@@ -16,12 +16,15 @@ import type { GameState } from './state';
  * investigator as part of something bigger (`RemoveLocation`), so every move pays an unrevealed
  * destination's cost to enter unless `paidAtTable` (a mandatory instruction pays none), leaves
  * behind an engaged enemy a card keeps out (Barricade FAQ) and reveals the destination the same
- * way. See `handleMoveInvestigator` for the rules.
+ * way. See `handleMoveInvestigator` for the rules. With `despiteClosure`, the move also enters a
+ * destination a card keeps investigators out of: their own location is leaving play, and an effect
+ * that would leave them at no location is ignored (RR "Being at No Location", FAQ 1.21).
  */
 export function investigatorMoveEvents(
   ctx: EngineContext,
   state: GameState,
   cmd: MoveInvestigator,
+  { despiteClosure = false }: { despiteClosure?: boolean } = {},
 ): Event[] {
   const investigator = activeInvestigator(state, cmd.investigatorId);
   const destination = requireLocationInPlay(state, cmd.to);
@@ -38,7 +41,7 @@ export function investigatorMoveEvents(
     !neighbours(ctx, state, investigator.locationId).includes(cmd.to)
   )
     throw new CommandRejected({ code: 'notConnected', from: investigator.locationId, to: cmd.to });
-  requireNotRestricted(ctx, state, destination, 'moveInto', investigator.id);
+  if (!despiteClosure) requireNotRestricted(ctx, state, destination, 'moveInto', investigator.id);
 
   const paid = cmd.paidAtTable
     ? []

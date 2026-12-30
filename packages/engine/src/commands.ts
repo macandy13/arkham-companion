@@ -415,7 +415,7 @@ export interface RemoveEmptySpace {
  * Takes a location off the map as a card says, moving what stands there to another location
  * first, since investigators and enemies are never at no location (RR "Being at No Location"): the
  * active investigators there move to the location `moveTo` as a card effect moves them, ignoring
- * connections and without paying a cost to enter, the enemies there follow, every other card there
+ * connections and any card that keeps them out, and without paying a cost to enter, the enemies there follow, every other card there
  * is discarded, and the location goes to `to` (out of the game unless given; set aside for one a
  * scenario brings back; beneath a card that collects locations, as Shattered Aeons' act 4 does),
  * losing its tokens and attachments as any card leaving play does. Enemies

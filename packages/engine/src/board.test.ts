@@ -25,6 +25,7 @@ import {
   openConnections,
   perInvestigator,
   replay,
+  requireInvestigator,
   shortestPaths,
   trait,
   type CardStats,
@@ -558,18 +559,30 @@ describe('RemoveLocation', () => {
   });
 
   it('shuffles the study face down into the exploration deck without its clues, for a scenario that explored it', () => {
-    const { context, state } = studyAboutToGo();
+    const cavern = instanceId('cavern');
+    const { context, state } = newGame()
+      .withLocation(study, studyCard, { revealed: true, clues: 2 })
+      .withLocation(hall, hallCard, { revealed: true })
+      .withScenarioDecks([explorationDeck])
+      .withCard(cavern, blankLocation('cavern'), scenarioDeck(explorationDeck))
+      .start();
 
-    const after = stateAfter(context, state, {
-      ...removeStudyToHall,
-      to: scenarioDeck(explorationDeck),
-    });
+    const after = runFrom(context, state, [
+      { ...removeStudyToHall, to: scenarioDeck(explorationDeck) },
+    ]);
 
-    expect(after.cards[study]).toMatchObject({
+    expect(after.state.cards[study]).toMatchObject({
       zone: scenarioDeck(explorationDeck),
       faceUp: false,
       tokens: {},
     });
+    expect(after.events).toContainEqual(
+      expect.objectContaining({
+        type: 'DeckShuffled',
+        zone: scenarioDeck(explorationDeck),
+        order: expect.arrayContaining([study, cavern]),
+      }),
+    );
   });
 
   it('sets the study aside instead, for a scenario that brings it back', () => {
@@ -596,7 +609,7 @@ describe('RemoveLocation', () => {
     expect(checkInvariants(after)).toEqual([]);
   });
 
-  it('refuses to move alice into a parlor that prints "You cannot move into the parlor"', () => {
+  it('moves alice into the parlor although it prints "You cannot move into the parlor", as she would be at no location', () => {
     const parlor = instanceId('parlor');
     const { context, state } = newGame()
       .withLocation(study, studyCard, { revealed: true })
@@ -608,9 +621,13 @@ describe('RemoveLocation', () => {
       .withInvestigator(alice, { locationId: study })
       .start();
 
-    expect(
-      rejectionFrom(context, state, { type: 'RemoveLocation', locationId: study, moveTo: parlor }),
-    ).toEqual({ code: 'restricted', cannot: 'moveInto', locationId: parlor, cardId: parlor });
+    const after = stateAfter(context, state, {
+      type: 'RemoveLocation',
+      locationId: study,
+      moveTo: parlor,
+    });
+
+    expect(requireInvestigator(after, alice).locationId).toBe(parlor);
   });
 
   describe('with nowhere to move to, as The Essex County Express removes its train cars', () => {

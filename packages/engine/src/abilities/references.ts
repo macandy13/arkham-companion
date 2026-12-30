@@ -1,4 +1,3 @@
-import { isRestricted } from '../restrictions';
 import { matchesFlooded } from '../flood';
 import { assertNever } from '@arkham/util';
 import { comparableName, resolveAmount, type EngineContext } from '../cards';
@@ -61,7 +60,7 @@ export type WindowView = Omit<OpenedWindow, 'window' | 'scope' | 'cardId'> & {
 /**
  * The cards or investigators `picked` may stand for when `cardId`'s ability resolves: those its
  * `among` names, left out what `except` names and, with `attachable`, the locations `cardId` may
- * not attach to and, with `enterable`, those investigators can't enter, and with `within` those it leaves out; with `best`, only those that measure the
+ * not attach to, and with `within` those it leaves out; with `best`, only those that measure the
  * most or fewest among the rest (`measureOf`).
  */
 export function candidatesFor(
@@ -78,9 +77,7 @@ export function candidatesFor(
       id !== except &&
       (within === undefined || within.includes(id)) &&
       (picked.attachable === undefined ||
-        mayAttach(ctx, state, cardId, requireCard(state.cards, id as InstanceId))) &&
-      (picked.enterable === undefined ||
-        !isRestricted(ctx, state, requireCard(state.cards, id as InstanceId), 'moveInto')),
+        mayAttach(ctx, state, cardId, requireCard(state.cards, id as InstanceId))),
   );
   const { best } = picked;
   if (best === undefined) return open;

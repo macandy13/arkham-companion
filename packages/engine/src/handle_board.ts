@@ -324,7 +324,8 @@ function explorerMoves(ctx: EngineContext, state: GameState, card: CardInstance)
  * moves them (`investigatorMoveEvents`, ignoring connections: an unrevealed destination is
  * revealed, an engaged enemy a card keeps out of `moveTo` stays behind as the Barricade FAQ has
  * it), without paying its cost to enter, as the removal is a mandatory instruction (RR
- * "Additional Costs"). Then each enemy still there is placed at `moveTo`, so neither is left at no
+ * "Additional Costs"), and even when a card keeps investigators out of it (No Turning Back), as they
+ * would be at no location otherwise (RR "Being at No Location"). Then each enemy still there is placed at `moveTo`, so neither is left at no
  * location (RR "Being at No Location"); an enemy a card keeps out of `moveTo` (Barricade) has
  * nowhere to go and is discarded with the location's other cards (our ruling). Every other card
  * at the location (a story asset) is discarded, as each card that removes a location says. Then
@@ -362,14 +363,19 @@ export function handleRemoveLocation(
               investigatorId: id,
               cause: 'cardEffect',
             })
-          : investigatorMoveEvents(ctx, current, {
-              type: 'MoveInvestigator',
-              investigatorId: id,
-              to: destination.id,
-              ignoreConnections: true,
-              avoidEngagement: true,
-              paidAtTable: true,
-            }),
+          : investigatorMoveEvents(
+              ctx,
+              current,
+              {
+                type: 'MoveInvestigator',
+                investigatorId: id,
+                to: destination.id,
+                ignoreConnections: true,
+                avoidEngagement: true,
+                paidAtTable: true,
+              },
+              { despiteClosure: true },
+            ),
       );
   play(
     cardsInZone(current, atLocation(location.id)).flatMap((cardId) => {

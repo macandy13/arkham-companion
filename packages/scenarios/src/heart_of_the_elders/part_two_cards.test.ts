@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  atLocation,
   attachedTo,
   blankEnemy,
   type Command,
@@ -17,7 +18,7 @@ import {
   PlayTable,
   scenarioDeck,
 } from '@arkham/engine';
-import { answer, cardIn } from '@arkham/engine/test/utils';
+import { answer, cardIn, rejectionOf } from '@arkham/engine/test/utils';
 import {
   DARK_HOLLOW_DECISION,
   DEPTHS_BENEATH_DECISION,
@@ -356,6 +357,18 @@ describe('Vast Passages', () => {
     expect(exploresOffered(aliceAt(tunnel))).toEqual([{ label: undefined, actions: 1 }]);
   });
 
+  it('refuses alice, with 1 action left, the Explore for 2', () => {
+    const table = aliceAt(vastPassages);
+    table.spendAction(alice, 2);
+
+    const exploreForTwo = table.board
+      .cardActions(alice)
+      .find(({ label }) => label === withoutBinoculars);
+    expect(
+      rejectionOf(() => table.useCardAction(alice, lonelyCaverns, exploreForTwo?.action)),
+    ).toMatchObject({ code: 'invalidActionAdjustment', delta: -2, actionsRemaining: 1 });
+  });
+
   it('offers no Explore while a clue is left on Vast Passages', () => {
     expect(exploresOffered(aliceAt(vastPassages, { clues: 1 }))).toEqual([]);
   });
@@ -368,19 +381,25 @@ describe('Cavern of the Forgotten Age', () => {
   const farTunnel = instanceId('far_tunnel');
   const cave = instanceId('cave');
   const serpent = instanceId('serpent');
-  const key = 'scenario.heartOfTheEldersPartTwo.scout';
+  const jaguar = instanceId('jaguar');
+  const scoutKey = 'scenario.heartOfTheEldersPartTwo.scout';
 
   /**
    * Act 1 advances with alice, the lead, at the Mouth, and bob in the cave, engaged with a
-   * serpent; the lead chooses `scout`, who gives `answered`. The cave connects to the near tunnel,
-   * next to the Mouth, and to the far one behind it, with No Turning Back on `noTurningBackOn`. No location holds a clue before.
+   * serpent, an unengaged jaguar there too; the lead chooses `scout`, who gives `answered`. The
+   * cave connects to the near tunnel, next to the Mouth, and to the far one behind it, which is
+   * next to the Mouth too with `farTunnelNextToTheMouth`; No Turning Back is on `noTurningBackOn`.
+   * No location holds a clue before.
    */
   const actAdvances = (
     scout: InvestigatorId,
     answered: 'chalk' | 'none',
-    { noTurningBackOn = [] }: { noTurningBackOn?: readonly InstanceId[] } = {},
+    {
+      noTurningBackOn,
+      farTunnelNextToTheMouth = false,
+    }: { noTurningBackOn?: InstanceId; farTunnelNextToTheMouth?: boolean } = {},
   ) => {
-    const game = newGame()
+    let game = newGame()
       .withAct(
         cavernOfTheForgottenAge,
         cardIn(heartOfTheEldersPartTwoCards, codes.cavernOfTheForgottenAge),
@@ -403,26 +422,24 @@ describe('Cavern of the Forgotten Age', () => {
       .withInvestigator(alice, { locationId: mouth })
       .withInvestigator(bob, { locationId: cave })
       .withCard(serpent, blankEnemy('serpent'), engagedWith(bob))
+      .withCard(jaguar, blankEnemy('jaguar'), atLocation(cave))
       .withScenarioDecks([explorationDeck])
       .withCard(
         instanceId('descent_to_yoth'),
         cardIn(heartOfTheEldersPartTwoCards, codes.descentToYoth),
         { kind: 'setAside' },
       );
-    const table = PlayTable.start(
-      noTurningBackOn.reduce(
-        (closing, location) =>
-          closing.withCard(
-            instanceId(`no_turning_back_on_${location}`),
-            cardIn(heartOfTheEldersPartTwoCards, codes.noTurningBack),
-            attachedTo(location),
-          ),
-        game,
-      ),
-    );
+    if (noTurningBackOn !== undefined)
+      game = game.withCard(
+        instanceId('no_turning_back'),
+        cardIn(heartOfTheEldersPartTwoCards, codes.noTurningBack),
+        attachedTo(noTurningBackOn),
+      );
+    if (farTunnelNextToTheMouth) game = game.withConnection(mouth, farTunnel);
+    const table = PlayTable.start(game);
     table.play({ type: 'Advance', deck: 'act' });
     table.play(answer('pick:cavern_of_the_forgotten_age', scout));
-    table.answerDecision(SCOUT_DECISION, `${key}.${answered}`);
+    table.answerDecision(SCOUT_DECISION, `${scoutKey}.${answered}`);
     return table;
   };
   const cluesOn = (table: PlayTable, ...locations: InstanceId[]) =>
@@ -444,28 +461,22 @@ describe('Cavern of the Forgotten Age', () => {
     expect(table.state.cards[serpent]?.zone).toEqual(engagedWith(bob));
   });
 
-  it.each([
-    {
-      closed: 'the near tunnel is closed',
-      noTurningBackOn: [nearTunnel],
-      bobIsIn: farTunnel,
-      caveIsIn: 'scenarioDeck',
-    },
-    {
-      closed: 'both tunnels are closed',
-      noTurningBackOn: [nearTunnel, farTunnel],
-      bobIsIn: cave,
-      caveIsIn: 'location',
-    },
-  ])(
-    'leaves bob, the scout without chalk, in the $bobIsIn when $closed by No Turning Back',
-    ({ noTurningBackOn, bobIsIn, caveIsIn }) => {
-      const table = actAdvances(bob, 'none', { noTurningBackOn });
+  it('moves bob, the scout without chalk, to the near tunnel although No Turning Back closes it', () => {
+    const table = actAdvances(bob, 'none', { noTurningBackOn: nearTunnel });
 
-      expect(table.board.locationOf(bob)).toBe(bobIsIn);
-      expect(table.state.cards[cave]?.zone.kind).toBe(caveIsIn);
-    },
-  );
+    expect(table.state.cards[cave]?.zone).toEqual(scenarioDeck(explorationDeck));
+    expect(table.board.locationOf(bob)).toBe(nearTunnel);
+  });
+
+  it('asks alice, the lead, between two tunnels next to the Mouth, and moves bob and the roaming jaguar to the one she picks', () => {
+    const table = actAdvances(bob, 'none', { farTunnelNextToTheMouth: true });
+
+    expect(table.state.pending[0]?.decider).toEqual({ kind: 'lead' });
+    table.play(answer('pick:cavern_of_the_forgotten_age', farTunnel));
+
+    expect(table.board.locationOf(bob)).toBe(farTunnel);
+    expect(table.state.cards[jaguar]?.zone).toEqual(engagedWith(bob));
+  });
 
   it('only places the clues with alice, at the double-sided Mouth, as the scout without chalk', () => {
     const table = actAdvances(alice, 'none');
