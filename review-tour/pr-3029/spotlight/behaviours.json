@@ -1,0 +1,15 @@
+{
+  "head": "9a27ead0a802c8317b2e90e50d98a249495dce31",
+  "behaviours": [
+    {
+      "texts": [],
+      "test": "play_header.spec.ts › play two rounds and reload in the middle of the mythos phase",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-flow-picture_play_header.spec.ts_play-two-rounds-and-reload-in-the-middle-of-the-mythos-phase.png",
+        "after": "after-golden-flow-picture_play_header.spec.ts_play-two-rounds-and-reload-in-the-middle-of-the-mythos-phase.png"
+      },
+      "phone": {}
+    }
+  ]
+}
