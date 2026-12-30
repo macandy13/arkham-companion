@@ -2613,6 +2613,15 @@ export function placeRandomKey(card: RelativeCard = self()): AbilityEffect {
 }
 
 /**
+ * "Randomly choose 1 of the set-aside facedown keys and place it on [card] without looking at it"
+ * (The Innsmouth Conspiracy's Unfamiliar Chamber, Tidal Pool): like `placeRandomKey`, among the
+ * face-down set-aside keys only, and the key stays face down on `card`.
+ */
+export function placeRandomFaceDownKey(card: RelativeCard = self()): AbilityEffect {
+  return { type: 'PlaceRandomKey', cardId: card, faceDown: true };
+}
+
+/**
  * "Place N breaches on [location]": breaches from the token pool, one at a time, an incursion
  * instead of any 4th (`MoveTokens`, `breaches.ts`); with `{ upTo }`, as many as bring it to that
  * count ("place breaches on attached location until there are exactly 3", Primordial Gateway).

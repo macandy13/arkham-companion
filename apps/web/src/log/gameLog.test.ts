@@ -600,6 +600,25 @@ describe('gameLog', () => {
     expect(lastStepOf(t, table)).toEqual([line]);
   });
 
+  it.each<{ case: string; to: KeyPlace; line: string }>([
+    {
+      case: 'placed on the Study, still face down',
+      to: { kind: 'card', cardId: study },
+      line: 'A face-down key is placed on Study',
+    },
+    {
+      case: 'taken by Roland, who turns it face up',
+      to: { kind: 'investigator', investigatorId: roland },
+      line: 'Roland Banks takes control of the Red key',
+    },
+  ])('tells that the face-down red key was $case', ({ to, line }) => {
+    const table = PlayTable.start(rolandsTurn.withSetAsideKeysFaceDown(['red']));
+
+    table.play({ type: 'MoveKey', key: 'red', to });
+
+    expect(lastStepOf(t, table)).toEqual([line]);
+  });
+
   it('tells that the Time counter was removed', () => {
     const table = PlayTable.start(rolandsTurn);
     table.play({ type: 'ChangeScenarioCounter', name: counterName('Time'), by: 1 });

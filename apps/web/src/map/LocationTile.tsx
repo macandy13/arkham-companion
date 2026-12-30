@@ -35,7 +35,7 @@ import { signed } from '../tokens/tokenValue';
 import { useDoubleTap } from '../screens/useDoubleTap';
 import { heldTokens, type GameTokenKind } from '../tokens/GameToken';
 import { keyName } from '../tokens/keyName';
-import { SvgChaosToken } from '../tokens/SvgChaosToken';
+import { SvgKey } from '../tokens/SvgKey';
 import { LOCATION_FACE, LocationOrnament } from './cardOrnament';
 import { HostChanges, TriggerChip } from './HostChanges';
 import { connectionGlyph } from './connectionSymbol';
@@ -246,9 +246,20 @@ export function LocationTile({
           })}
           {(location.keys ?? []).map((key, i) => {
             const centre = footTokenCentre(footTokens.length + i);
+            const faceDown = location.faceDownKeys?.includes(key) ?? false;
             return (
-              <g key={key} role="img" aria-label={keyName(key, t)} transform={grown(centre)}>
-                <SvgChaosToken token={key} centre={centre} radius={LOCATION_FACE.disc.radius} />
+              <g
+                key={key}
+                role="img"
+                aria-label={keyName(key, t, faceDown)}
+                transform={grown(centre)}
+              >
+                <SvgKey
+                  token={key}
+                  faceDown={faceDown}
+                  centre={centre}
+                  radius={LOCATION_FACE.disc.radius}
+                />
               </g>
             );
           })}

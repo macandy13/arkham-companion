@@ -484,11 +484,14 @@ export interface ByHandStep {
 /**
  * Sets `keys` aside, out of play (Rules Reference, "Keys"; For the Greater Good: "Set 1 [skull]
  * token, 1 [cultist] token, 1 [tablet] token, and 1 [elder_thing] token aside … These tokens are
- * keys"). Card effects place them later (`PlaceRandomKey`).
+ * keys"). Card effects place them later (`PlaceRandomKey`). With `faceDown`, they are set aside
+ * face down, shuffled so nobody knows which is which (The Pit of Despair: "Set the red, yellow,
+ * and purple keys aside, facedown"); a scenario with both kinds takes one step for each.
  */
 export interface SetAsideKeysStep {
   kind: 'setAsideKeys';
   keys: readonly Key[];
+  faceDown?: true;
 }
 
 /**
@@ -677,6 +680,8 @@ interface SetupDraft {
   readonly investigatorClues: number;
   /** The keys `setAsideKeys` steps set aside, in setup order. */
   readonly keys: readonly Key[];
+  /** Those of `keys` set aside face down (`SetAsideKeysStep.faceDown`). */
+  readonly faceDownKeys: readonly Key[];
   /** The counters `startCounter` steps start, in setup order. */
   readonly counters: readonly ScenarioCounter[];
   /** The translation keys of the `byHand` steps taken, in setup order. */
@@ -753,6 +758,7 @@ export function compileSetup(ctx: ScenarioContext, options: SetupOptions): Start
     records: [],
     investigatorClues: 0,
     keys: [],
+    faceDownKeys: [],
     counters: [],
     byHand: [],
   };
@@ -789,6 +795,7 @@ export function compileSetup(ctx: ScenarioContext, options: SetupOptions): Start
     }),
     ...(draft.records.length > 0 && { records: draft.records }),
     ...(draft.keys.length > 0 && { keys: draft.keys }),
+    ...(draft.faceDownKeys.length > 0 && { faceDownKeys: draft.faceDownKeys }),
     ...(draft.counters.length > 0 && { counters: draft.counters }),
     ...(draft.byHand.length > 0 && { byHand: draft.byHand }),
   };
@@ -1440,7 +1447,11 @@ function applyStep(draft: SetupDraft, step: PlacingStep, env: SetupEnv): SetupDr
         ? draft
         : { ...draft, records: [...draft.records, { key: step.key, value: step.value }] };
     case 'setAsideKeys':
-      return { ...draft, keys: [...draft.keys, ...step.keys] };
+      return {
+        ...draft,
+        keys: [...draft.keys, ...step.keys],
+        faceDownKeys: step.faceDown ? [...draft.faceDownKeys, ...step.keys] : draft.faceDownKeys,
+      };
     case 'startCounter':
       return { ...draft, counters: [...draft.counters, { name: step.name, value: step.value }] };
     case 'removeFromGame':

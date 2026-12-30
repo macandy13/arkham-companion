@@ -1082,6 +1082,12 @@ export interface GameState {
    */
   keys?: Partial<Record<Key, KeyPlace>>;
   /**
+   * The keys that lie face down, set aside so nobody knows which colour each is or placed "without
+   * looking at it" (`KeyMoved.faceDown`); an investigator taking control flips one face up. None
+   * when no key ever lay face down.
+   */
+  faceDownKeys?: readonly Key[];
+  /**
    * The keys of the story records the players wrote during this game (`CampaignStoryRecorded`),
    * in the order first written; their values are in `campaign.story`. The resolution writes them
    * into the campaign log (`proposeResolution`). None when absent.

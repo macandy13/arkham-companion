@@ -1,3 +1,4 @@
+import { keyWord } from '../tokens/keyName';
 import type { TFunction } from 'i18next';
 import type {
   CardCode,
@@ -479,12 +480,14 @@ function eventLine(t: TFunction, names: Names, state: GameState, event: Event): 
       if (event.to === undefined) return t('log.counterRemoved', { name: event.name });
       return t('log.counterChanged', { name: event.name, from: event.from, to: event.to });
     case 'KeyMoved': {
-      const key = t(`chaosToken.${event.key}`);
+      const key = keyWord(event.key, t);
       switch (event.to.kind) {
         case 'setAside':
-          return t('log.keySetAside', { key });
+          return event.faceDown ? t('log.faceDownKeySetAside') : t('log.keySetAside', { key });
         case 'card':
-          return t('log.keyPlaced', { key, card: names.card(event.to.cardId) });
+          return event.faceDown
+            ? t('log.faceDownKeyPlaced', { card: names.card(event.to.cardId) })
+            : t('log.keyPlaced', { key, card: names.card(event.to.cardId) });
         case 'investigator':
           return t('log.keyTaken', {
             key,

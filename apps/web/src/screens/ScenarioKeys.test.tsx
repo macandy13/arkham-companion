@@ -63,6 +63,31 @@ describe('the scenario page’s keys', () => {
     ).toBe('Move');
   });
 
+  it('names the blue key by its colour and the face-down keys without theirs', () => {
+    const innsmouth = PlayTable.start(
+      newGame()
+        .withLocation(lobby, blankLocation('Lobby'), { revealed: true })
+        .withInvestigator(roland, { name: 'Roland Banks', locationId: lobby })
+        .withSetAsideKeysFaceDown(['red', 'yellow'], ['blue']),
+    );
+    innsmouth.play(moveKey('red', { kind: 'card', cardId: lobby }));
+
+    render(
+      <PlayingOn table={innsmouth}>
+        <ScenarioKeys board={innsmouth.board} />
+      </PlayingOn>,
+    );
+
+    const rows = within(screen.getByRole('region', { name: 'Keys' }))
+      .getAllByRole('listitem')
+      .map((row) => [...row.querySelectorAll('p')].map((line) => line.textContent));
+    expect(rows).toEqual([
+      ['Blue key', 'set aside'],
+      ['Face-down key', 'on Lobby'],
+      ['Face-down key', 'set aside'],
+    ]);
+  });
+
   it('shows no keys section in a scenario without keys', () => {
     const keyless = PlayTable.start(newGame().withLocation(lobby, blankLocation('Lobby')));
 

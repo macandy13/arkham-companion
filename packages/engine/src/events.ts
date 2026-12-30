@@ -205,12 +205,15 @@ export type ScenarioCounterChanged = { type: 'ScenarioCounterChanged'; name: Cou
 /**
  * A key went to `to` (`GameState.keys`): set aside at setup, placed on a card, taken or given by
  * an investigator. Produced by `MoveKey`, `PlaceRandomKey`, `TakeKeys` and `GiveKeys`. A random
- * placement carries the RNG state after its pick.
+ * placement carries the RNG state after its pick. `faceDown` says it lies face down at `to`
+ * (`GameState.faceDownKeys`); without it the key lies face up, as one an investigator takes
+ * control of is flipped (`keyMoved`).
  */
 export interface KeyMoved {
   type: 'KeyMoved';
   key: Key;
   to: KeyPlace;
+  faceDown?: true;
   rngState?: RngState;
 }
 

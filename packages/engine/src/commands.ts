@@ -238,6 +238,8 @@ export interface StartScenario {
   records?: readonly SetupRecord[];
   /** The scenario's keys, set aside as the game starts (`SetAsideKeysStep`). */
   keys?: readonly Key[];
+  /** Those of `keys` set aside face down (`SetAsideKeysStep.faceDown`). */
+  faceDownKeys?: readonly Key[];
   /** The counters the scenario card starts with (`StartCounterStep`), in setup order. */
   counters?: readonly ScenarioCounter[];
   /** Whether the players read each reverse side before the deck goes on (`SetupOptions.readsReverseSides`). */
@@ -1374,12 +1376,15 @@ export interface MoveKey {
 
 /**
  * "Place 1 random set-aside key on it": one of the set-aside keys, picked with the game's RNG, goes
- * onto `cardId`. Produces `KeyMoved` with the new RNG state; nothing when no key is set aside
- * (all four are out, so there is none to place).
+ * onto `cardId`. With `faceDown`, only the face-down ones are picked from, and the key stays face
+ * down ("Randomly choose 1 of the set-aside facedown keys and place it on … without looking at
+ * it", The Innsmouth Conspiracy). Produces `KeyMoved` with the new RNG state; nothing when no
+ * such key is set aside (all are out, so there is none to place).
  */
 export interface PlaceRandomKey {
   type: 'PlaceRandomKey';
   cardId: InstanceId;
+  faceDown?: true;
 }
 
 /**

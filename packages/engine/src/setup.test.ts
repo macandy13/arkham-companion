@@ -2303,6 +2303,24 @@ describe('compileSetup setAsideKeys', () => {
       elderThing: { kind: 'setAside' },
     });
   });
+
+  it('sets the blue and green keys aside face up and the red, yellow and purple face down', () => {
+    const def = makeDefinition({
+      setup: [
+        { kind: 'setAsideKeys', keys: ['blue', 'green'] },
+        { kind: 'setAsideKeys', keys: ['red', 'yellow', 'purple'], faceDown: true },
+      ],
+    });
+    const command = scenario.compileSetup(
+      { cards: investigatorCards, scenario: def },
+      makeSetupOptions(),
+    );
+
+    const { state } = execute({ cards: investigatorCards, scenario: def }, emptyState(), command);
+
+    expect(Object.keys(state.keys ?? {})).toEqual(['blue', 'green', 'red', 'yellow', 'purple']);
+    expect(state.faceDownKeys).toEqual(['red', 'yellow', 'purple']);
+  });
 });
 
 describe('compileSetup startCounter (Current Depth, The Depths of Yoth)', () => {

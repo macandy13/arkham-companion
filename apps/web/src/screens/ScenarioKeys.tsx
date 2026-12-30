@@ -1,7 +1,14 @@
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { assertNever } from '@arkham/util';
-import { moveKey, sameKeyPlace, type BoardView, type Key, type KeyPlace } from '@arkham/engine';
+import {
+  isKeyColour,
+  moveKey,
+  sameKeyPlace,
+  type BoardView,
+  type Key,
+  type KeyPlace,
+} from '@arkham/engine';
 import { keyName } from '../tokens/keyName';
 import { usePlay } from './PlayContext';
 import { SplitAction, type ActionWay } from './SplitAction';
@@ -40,15 +47,15 @@ export function ScenarioKeys({ board }: { board: BoardView }) {
     <section aria-labelledby="scenario-keys-title">
       <h3 id="scenario-keys-title">{t('keys.title')}</h3>
       <ul>
-        {board.keys.map(({ key, place }) => (
-          <li key={key} data-chaos-token={key}>
+        {board.keys.map(({ key, place, faceDown = false }) => (
+          <li key={key} {...keyFaceAttribute(key, faceDown)}>
             <span aria-hidden="true" />
-            <p>{keyName(key, t)}</p>
+            <p>{keyName(key, t, faceDown)}</p>
             <p>{placeName(place)}</p>
             <SplitAction
               icon="move"
               caption={t('moveTo.caption')}
-              waysName={t('keys.moveWays', { key: keyName(key, t) })}
+              waysName={t('keys.moveWays', { key: keyName(key, t, faceDown) })}
               ways={keyDestinations(
                 board,
                 key,
@@ -63,6 +70,19 @@ export function ScenarioKeys({ board }: { board: BoardView }) {
       </ul>
     </section>
   );
+}
+
+/**
+ * What draws the key's medallion in its row (`scenario_face.css`): a chaos token used as a key by
+ * its symbol, a coloured key by its colour, and one lying face down by the side every key shares,
+ * so the row doesn't give its colour away.
+ */
+function keyFaceAttribute(
+  key: Key,
+  faceDown: boolean,
+): { 'data-chaos-token': Key } | { 'data-key-colour': string } {
+  if (faceDown) return { 'data-key-colour': 'faceDown' };
+  return isKeyColour(key) ? { 'data-key-colour': key } : { 'data-chaos-token': key };
 }
 
 /**

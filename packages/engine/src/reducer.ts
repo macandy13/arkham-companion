@@ -146,14 +146,18 @@ export function apply(state: GameState, event: Event): GameState {
               );
       return { ...state, counters };
     }
-    case 'KeyMoved':
+    case 'KeyMoved': {
+      const others = (state.faceDownKeys ?? []).filter((key) => key !== event.key);
+      const faceDownKeys = event.faceDown ? [...others, event.key] : others;
       return {
         ...state,
         keys: { ...state.keys, [event.key]: event.to },
+        ...(faceDownKeys.length > 0 || state.faceDownKeys !== undefined ? { faceDownKeys } : {}),
         ...(event.rngState === undefined
           ? {}
           : { meta: { ...state.meta, rngState: event.rngState } }),
       };
+    }
     case 'CampaignStoryRecorded': {
       if (state.campaign === undefined) return state;
       const written = state.storyRecordedInGame ?? [];

@@ -103,6 +103,7 @@ export {
 } from './board_view';
 export type { AssetLimits } from './assets';
 export {
+  isKeyColour,
   keyPlace,
   keysControlledBy,
   keysOnCard,
@@ -110,6 +111,7 @@ export {
   setAsideKey,
   setAsideKeys,
   type Key,
+  type KeyColour,
   type KeyPlace,
 } from './keys';
 export {
@@ -319,6 +321,7 @@ export {
   setForTheGame,
   shuffleEncounterDeck,
   placeRandomKey,
+  placeRandomFaceDownKey,
   placeBreachesOn,
   placeBreachesAtRandom,
   removeBreachesFromCurrentAct,

@@ -1,5 +1,5 @@
 import { abilitySteps, windowsOpenedBy } from './abilities';
-import { keysControlledBy, setAsideKey, type KeyPlace } from './keys';
+import { keyMoved, keysControlledBy, setAsideKey, type KeyPlace } from './keys';
 import type { EngineContext } from './cards';
 import { arrivalEngagements } from './engagement';
 import { decisionId, type InstanceId } from './ids';
@@ -200,7 +200,7 @@ function keyEvents(state: GameState, investigator: Investigator): KeyMoved[] {
     investigator.locationId === undefined
       ? setAsideKey
       : { kind: 'card', cardId: investigator.locationId };
-  return keysControlledBy(state, investigator.id).map((key) => ({ type: 'KeyMoved', key, to }));
+  return keysControlledBy(state, investigator.id).map((key) => keyMoved(state, key, to));
 }
 
 /**

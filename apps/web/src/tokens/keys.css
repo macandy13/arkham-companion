@@ -1,0 +1,59 @@
+/*
+ * The coloured key tokens (`KeyFace`): a disc in the key's colour with a key drawn on it, the size
+ * of a chaos token; face down, the universal key side every key shares.
+ */
+[data-key-face] {
+  position: relative;
+  display: inline-block;
+  box-sizing: border-box;
+  width: var(--chaos-token-size);
+  height: var(--chaos-token-size);
+  border: var(--border-width) solid var(--color-key-rim);
+  border-radius: 50%;
+  background: var(--key-colour);
+}
+
+[data-key-face]::before {
+  position: absolute;
+  inset: 0;
+  width: var(--chaos-symbol-share);
+  height: var(--chaos-symbol-share);
+  margin: auto;
+  content: '';
+  background: var(--key-glyph-colour, var(--color-key-glyph));
+  mask: url('../screens/icons/key.svg') center / contain no-repeat;
+}
+
+[data-key-face='red'] {
+  --key-colour: var(--color-key-red);
+}
+
+[data-key-face='blue'] {
+  --key-colour: var(--color-key-blue);
+}
+
+[data-key-face='green'] {
+  --key-colour: var(--color-key-green);
+}
+
+[data-key-face='yellow'] {
+  --key-colour: var(--color-key-yellow);
+  --key-glyph-colour: var(--color-key-glyph-dark);
+}
+
+[data-key-face='purple'] {
+  --key-colour: var(--color-key-purple);
+}
+
+[data-key-face='black'] {
+  --key-colour: var(--color-key-black);
+}
+
+[data-key-face='white'] {
+  --key-colour: var(--color-key-white);
+  --key-glyph-colour: var(--color-key-glyph-dark);
+}
+
+[data-key-face='faceDown'] {
+  --key-colour: var(--color-key-face-down);
+}

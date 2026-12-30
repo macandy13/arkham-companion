@@ -14,6 +14,7 @@ import {
   instanceId,
   investigatorId,
   newGame,
+  placeRandomFaceDownKey,
   placeRandomKey,
   sameKeyPlace,
   PlayTable,
@@ -79,6 +80,97 @@ describe('placing a random set-aside key', () => {
 
     const places = table.board.keys.map(({ place }) => place.kind).sort();
     expect(places).toEqual(['card', 'setAside']);
+  });
+});
+
+/**
+ * Alice and Bob in the Lobby, which has no clues, Carol in the Vault with no clues; the scenario
+ * set `faceUp` aside face up and `faceDown` face down.
+ */
+const pit = ({ faceUp, faceDown }: { faceUp: readonly Key[]; faceDown: readonly Key[] }) =>
+  PlayTable.start(
+    newGame()
+      .withLocation(lobby, blankLocation('lobby'), { revealed: true, clues: 0 })
+      .withLocation(vault, blankLocation('vault'), { revealed: true, clues: 0 })
+      .withInvestigator(alice, { locationId: lobby })
+      .withInvestigator(bob, { locationId: lobby })
+      .withInvestigator(carol, { locationId: vault })
+      .withSetAsideKeysFaceDown(faceDown, faceUp),
+  );
+
+describe('placing a random set-aside face-down key', () => {
+  it('places the one face-down key on the Vault, still face down, and never the face-up blue one', () => {
+    const table = pit({ faceUp: ['blue'], faceDown: ['red'] });
+
+    table.play({ type: 'PlaceRandomKey', cardId: vault, faceDown: true });
+
+    expect(table.board.keys).toEqual([
+      { key: 'blue', place: { kind: 'setAside' } },
+      { key: 'red', place: onCard(vault), faceDown: true },
+    ]);
+    expect(table.board.location(vault).faceDownKeys).toEqual(['red']);
+  });
+
+  it('places nothing once no key is set aside face down, though the blue one is', () => {
+    const table = pit({ faceUp: ['blue'], faceDown: [] });
+
+    table.play({ type: 'PlaceRandomKey', cardId: vault, faceDown: true });
+
+    expect(table.board.keys).toEqual([{ key: 'blue', place: { kind: 'setAside' } }]);
+  });
+
+  it('places one as the Vault is revealed, from its own text', () => {
+    const vaultCard = blankLocation('vault', {
+      abilities: [whenRevealed(placeRandomFaceDownKey())],
+    });
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(lobby, blankLocation('lobby'), { revealed: true, clues: 0 })
+        .withLocation(vault, vaultCard, { revealed: false, clues: 0 })
+        .withInvestigator(alice, { locationId: lobby })
+        .withSetAsideKeysFaceDown(['purple']),
+    );
+
+    table.play({ type: 'RevealLocation', locationId: vault });
+
+    expect(table.board.keys).toEqual([{ key: 'purple', place: onCard(vault), faceDown: true }]);
+  });
+});
+
+describe('a face-down key turned face up', () => {
+  it('turns the red key face up as Alice takes it from the cleared Lobby', () => {
+    const table = pit({ faceUp: [], faceDown: ['red'] });
+    moveKeys(table, ['red'], onCard(lobby));
+
+    table.play({ type: 'TakeKeys', investigatorId: alice });
+
+    expect(table.board.keys).toEqual([{ key: 'red', place: heldBy(alice) }]);
+  });
+
+  it('turns the red key face up as the players give it to Carol by hand', () => {
+    const table = pit({ faceUp: [], faceDown: ['red'] });
+
+    moveKeys(table, ['red'], heldBy(carol));
+
+    expect(table.board.keys).toEqual([{ key: 'red', place: heldBy(carol) }]);
+  });
+
+  it('keeps the red key face down as the players move it from the Lobby to the Vault by hand', () => {
+    const table = pit({ faceUp: [], faceDown: ['red'] });
+    moveKeys(table, ['red'], onCard(lobby));
+
+    moveKeys(table, ['red'], onCard(vault));
+
+    expect(table.board.keys).toEqual([{ key: 'red', place: onCard(vault), faceDown: true }]);
+  });
+
+  it('keeps the red key face up once Alice who took it gives it to Bob', () => {
+    const table = pit({ faceUp: [], faceDown: ['red'] });
+    moveKeys(table, ['red'], heldBy(alice));
+
+    table.play({ type: 'GiveKeys', from: alice, to: bob, keys: ['red'] });
+
+    expect(table.board.keys).toEqual([{ key: 'red', place: heldBy(bob) }]);
   });
 });
 
