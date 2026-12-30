@@ -1,30 +1,55 @@
 import {
+  addChaosToken,
+  afterTest,
+  anyInvestigator,
   cardCode,
   cardDbFrom,
   decisionId,
   defeatEachInvestigator,
+  drawTopEncounterCards,
+  eachInPlay,
   eachInZone,
   encounterSetCode,
   endScenario,
+  enemyAttacks,
+  explorationDeck,
   exploreAction,
   fixed,
   forEachCard,
   forEachInvestigator,
+  ifCondition,
+  ifValue,
   lead,
   locationOf,
+  move,
+  not,
+  onlyCopy,
+  parleyAction,
   perInvestigator,
+  placeCluesOnSelf,
+  playAreaOf,
+  rememberedOf,
+  rememberThat,
   resignAction,
   resolutionId,
+  scenarioDeck,
   setAsideCopy,
   shuffleEncounterDiscard,
   shuffleSetAsideIntoEncounterDeck,
   skillTest,
   spawnEnemyAt,
   takeDamageAndHorror,
+  thatCard,
   threatAreaOf,
   trait,
+  victoryDisplay,
   whenAdvanced,
+  whenEnemyDefeated,
+  whenTokensOn,
   you,
+  type AbilityCondition,
+  type AbilityEffect,
+  type CardCode,
   type CardDb,
   type CardStats,
 } from '@arkham/engine';
@@ -76,6 +101,21 @@ export const EXPLORING_THE_RAINFOREST_DECISION = decisionId(
   'theUntamedWilds.exploringTheRainforest',
 );
 
+/**
+ * The i18n keys of what act 2's reverse side has the players remember ("Remember that
+ * 'Ichtaca is leading the way'"), a reminder on the table until the scenario ends. Its objectives
+ * note it as they advance the act, so that the reverse side knows which of them was met.
+ */
+const ACT_TWO_FACTS = {
+  ichtacaLeadsTheWay: 'scenario.theUntamedWilds.actTwo.ichtacaLeadsTheWay',
+  foughtWithIchtaca: 'scenario.theUntamedWilds.actTwo.foughtWithIchtaca',
+} as const;
+
+/** "Advance to Act 3a – …": the current act advances and `act` becomes the current one. */
+function advanceActTo(act: CardCode): AbilityEffect {
+  return { type: 'Advance', deck: 'act', to: onlyCopy(act) };
+}
+
 const sets = UNTAMED_WILDS_SETS;
 const codes = { ...FORGOTTEN_AGE_CODES, ...UNTAMED_WILDS_CODES };
 const build = setBuilders(sets.wilds);
@@ -84,14 +124,15 @@ const build = setBuilders(sets.wilds);
  * The scenario's own cards as printed, entered by hand from ArkhamDB, the connection symbols
  * read from the card pictures. Rules are printed values, keywords, the agendas' Explore action,
  * the Expedition Camp's Resign, the reverse sides of agenda 1 (the Agents of Yig, the willpower
- * tests) and act 1 (Ichtaca entering play), act 1's clues spent as the round ends by those away from the
- * camp, and acts 3a's advancing: their clues spent at the
- * Ruins of Eztli, each ending the scenario with its resolution. By hand:
- * - act 2's objectives and its reverse side, which adds its chaos token for the campaign and
- *   advances to one of the two acts 3a with "Advance to…" (The Guarded Ruins waits set aside);
- * - acts 3a's constant texts (Eztli Guardians and Arrows from the Trees);
- * - agenda 2's Poisoned weaknesses (it defeats each investigator), the camp's map check, the
- *   Ruins of Eztli's forced draw, Ichtaca's Parley and Alejandro Vela's abilities.
+ * tests) and act 1 (Ichtaca entering play), act 1's clues spent as the round ends by those away
+ * from the camp, Ichtaca's Parley, act 2's two objectives with their
+ * reverse side (each adds its chaos token for the campaign and leads to its act 3a, of which The
+ * Guarded Ruins waits set aside), and acts 3a's advancing: their clues spent at the Ruins of
+ * Eztli, each ending the scenario with its resolution, with what they do to the Eztli Guardians
+ * and Arrows from the Trees. By hand:
+ * - advancing act 2 by hand: its chaos token, its reminder, Alejandro Vela and The Guarded Ruins;
+ * - agenda 2's Poisoned weaknesses (it defeats each investigator), the camp's map check and
+ *   Alejandro Vela's abilities.
  */
 const untamedWildsOwnCardDefs: readonly CardStats[] = [
   build.agenda({
@@ -155,23 +196,74 @@ const untamedWildsOwnCardDefs: readonly CardStats[] = [
       ),
     ],
   }),
-  build.act({ code: codes.huntressOfTheEztli, name: 'Huntress of the Eztli', stage: 2 }),
   build.act({
-    code: codes.searchForTheRuins,
-    name: 'Search for the Ruins',
-    stage: 3,
-    cluesPerInvestigator: 3,
-    spentAt: codes.ruinsOfEztli,
-    abilities: [whenAdvanced(endScenario(UNTAMED_WILDS_RESOLUTIONS.ledByIchtaca))],
+    code: codes.huntressOfTheEztli,
+    name: 'Huntress of the Eztli',
+    stage: 2,
+    abilities: [
+      whenEnemyDefeated(
+        codes.ichtaca,
+        rememberThat(ACT_TWO_FACTS.foughtWithIchtaca),
+        advanceActTo(codes.theGuardedRuins),
+      ),
+      whenTokensOn(
+        codes.ichtaca,
+        'clue',
+        perInvestigator(1),
+        rememberThat(ACT_TWO_FACTS.ichtacaLeadsTheWay),
+        move(onlyCopy(codes.ichtaca), victoryDisplay),
+        advanceActTo(codes.searchForTheRuins),
+      ),
+      ifValue(
+        rememberedOf(ACT_TWO_FACTS.ichtacaLeadsTheWay),
+        { min: 1 },
+        whenAdvanced(addChaosToken('cultist', 'campaign')),
+      ),
+      ifValue(
+        rememberedOf(ACT_TWO_FACTS.foughtWithIchtaca),
+        { min: 1 },
+        whenAdvanced(
+          move(setAsideCopy(codes.alejandroVela), playAreaOf(anyInvestigator())),
+          addChaosToken('tablet', 'campaign'),
+        ),
+      ),
+      // Both ways on shuffle the Ruins in, so advancing the act by hand does it as well.
+      whenAdvanced(
+        ...[codes.ruinsOfEztli, codes.templeOfTheFang, codes.overgrownRuins].map((ruins) =>
+          move(setAsideCopy(ruins), scenarioDeck(explorationDeck), 'shuffled'),
+        ),
+      ),
+    ],
   }),
-  build.act({
-    code: codes.theGuardedRuins,
-    name: 'The Guarded Ruins',
-    stage: 3,
-    cluesPerInvestigator: 2,
-    spentAt: codes.ruinsOfEztli,
-    abilities: [whenAdvanced(endScenario(UNTAMED_WILDS_RESOLUTIONS.foughtIchtaca))],
-  }),
+  {
+    ...build.act({
+      code: codes.searchForTheRuins,
+      name: 'Search for the Ruins',
+      stage: 3,
+      cluesPerInvestigator: 3,
+      spentAt: codes.ruinsOfEztli,
+      abilities: [whenAdvanced(endScenario(UNTAMED_WILDS_RESOLUTIONS.ledByIchtaca))],
+    }),
+    restrictions: [
+      { cannot: 'attack', of: 'eachEnemy', matching: { code: codes.eztliGuardian } },
+      { cannot: 'beAttacked', of: 'eachEnemy', matching: { code: codes.eztliGuardian } },
+    ],
+  },
+  {
+    ...build.act({
+      code: codes.theGuardedRuins,
+      name: 'The Guarded Ruins',
+      stage: 3,
+      cluesPerInvestigator: 2,
+      spentAt: codes.ruinsOfEztli,
+      abilities: [whenAdvanced(endScenario(UNTAMED_WILDS_RESOLUTIONS.foughtIchtaca))],
+    }),
+    keywordGrants: [{ gains: 'surge', of: 'eachTreachery', codes: [codes.arrowsFromTheTrees] }],
+    modifiers: [
+      { value: 'fight', of: 'eachEnemy', by: 1, matching: { code: codes.eztliGuardian } },
+      { value: 'evade', of: 'eachEnemy', by: 1, matching: { code: codes.eztliGuardian } },
+    ],
+  },
   build.location({
     code: codes.expeditionCamp,
     name: 'Expedition Camp',
@@ -206,6 +298,18 @@ const untamedWildsOwnCardDefs: readonly CardStats[] = [
     horror: 0,
     victory: 1,
     keywords: [{ name: 'alert' }, { name: 'retaliate' }],
+    actions: [
+      parleyAction({
+        effects: [
+          skillTest('intellect', 4, {
+            onPass: [placeCluesOnSelf(1)],
+            onFail: [
+              forEachCard(eachInPlay({ itself: true, ready: true }), enemyAttacks(thatCard())),
+            ],
+          }),
+        ],
+      }),
+    ],
   }),
   build.location({
     code: codes.ruinsOfEztli,
@@ -217,13 +321,32 @@ const untamedWildsOwnCardDefs: readonly CardStats[] = [
     victory: 2,
     symbol: 'hourglass',
     connectsTo: ['triangle', 'heart'],
+    abilities: [afterTest('investigate', 'fail', drawTopEncounterCards(1))],
   }),
 ];
+
+/**
+ * `card` as this scenario plays it: "Ignore the effects of each Arrows from the Trees treachery"
+ * (Search for the Ruins) leaves its revelation without effect while that act is current, and it is
+ * discarded as drawn. Any other card is as printed.
+ */
+function ignoredWhileSearching(card: CardStats): CardStats {
+  if (card.code !== codes.arrowsFromTheTrees) return card;
+  const searching: AbilityCondition = {
+    kind: 'currentCard',
+    deck: 'act',
+    codes: [codes.searchForTheRuins],
+  };
+  return {
+    ...card,
+    abilities: card.abilities?.map((ability) => ifCondition(not(searching), ability)),
+  };
+}
 
 /** Every card the scenario plays with: its own, the shared Forgotten Age sets and Ancient Evils. */
 export const untamedWildsCardDefs: readonly CardStats[] = [
   ...untamedWildsOwnCardDefs,
-  ...forgottenAgeEncounterCardDefs,
+  ...forgottenAgeEncounterCardDefs.map(ignoredWhileSearching),
   // Ancient Evils is the Core Set's set, as The Gathering plays it.
   ...theGatheringCardDefs.filter((card) => card.encounterCode === sets.ancientEvils),
 ];

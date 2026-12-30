@@ -1558,6 +1558,60 @@ describe('proposeResolution with steps that read the game', () => {
   });
 });
 
+describe('proposeResolution recording how many broods escaped, with a cellar beside the study', () => {
+  const brood = cardCode('brood');
+  const broodCard = blankEnemy('brood');
+  const cellar = instanceId('cellar');
+  const resolutions: ScenarioResolutions = {
+    byId: { [r1]: [{ kind: 'recordCopies', key: 'broodEscaped', card: { code: brood } }] },
+    none: [],
+  };
+  /** A log that says 4 broods escaped in an earlier game. */
+  const log = makeCampaignLog({
+    investigators: [campaignMember('alice', 'Alice', 8, 6), campaignMember('bob', 'Bob', 8, 6)],
+    story: { broodEscaped: { kind: 'count', value: 4 } },
+  });
+
+  it.each<{ where: string; zones: Zone[]; recorded: number }>([
+    {
+      where: 'one in the cellar and one set aside',
+      zones: [atLocation(cellar), setAside],
+      recorded: 2,
+    },
+    { where: 'one engaged with alice', zones: [engagedWith(alice)], recorded: 1 },
+    {
+      where: 'one set aside and two removed from the game',
+      zones: [setAside, outOfGame, outOfGame],
+      recorded: 1,
+    },
+    { where: 'two in the victory display', zones: [victoryDisplay, victoryDisplay], recorded: 0 },
+  ])('replaces the count with $recorded for $where', ({ zones, recorded }) => {
+    const { context, state } = zones
+      .reduce(
+        (builder, zone, i) => builder.withCard(instanceId(`brood_${i + 1}`), broodCard, zone),
+        table.withLocation(cellar, blankLocation('cellar')).withCampaign(log),
+      )
+      .start();
+
+    const proposal = campaign.proposeResolution(
+      context,
+      stateAfter(context, state, endWith(r1)),
+      resolutions,
+    );
+
+    expect(proposal).toEqual([
+      {
+        kind: 'command',
+        command: {
+          type: 'RecordStory',
+          key: 'broodEscaped',
+          value: { kind: 'count', value: recorded },
+        },
+      },
+    ]);
+  });
+});
+
 describe('proposeResolution recording the damage on the harbinger, with a cellar beside the study', () => {
   const harbinger = cardCode('harbinger');
   const cellar = instanceId('cellar');

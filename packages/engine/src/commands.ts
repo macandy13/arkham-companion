@@ -12,6 +12,7 @@ import type {
   CardCode,
   CardMark,
   CodexEntry,
+  FlashbackNumber,
   CounterName,
   DecisionId,
   InstanceId,
@@ -22,7 +23,7 @@ import type {
   ScenarioId,
   OptionId,
 } from './ids';
-import type { GridCell, MapPlacement, MapSpec } from './map';
+import type { GridCell, MapPlacement, MapSide, MapSpec } from './map';
 import type { ReminderEnd, ReminderHolder } from './reminders';
 import type { ReminderTrigger } from './reminders_due';
 import type { InvestigatorRestriction } from './restrictions';
@@ -57,6 +58,7 @@ export type Command = AskedByCard &
     | MoveCard
     | AddMap
     | PutLocationIntoPlay
+    | PutLocationsBeside
     | MoveLocationOnMap
     | PlaceEmptySpace
     | RemoveEmptySpace
@@ -82,6 +84,7 @@ export type Command = AskedByCard &
     | DamageAsset
     | ShuffleAssetIntoDeck
     | ReadCodexEntry
+    | ReadFlashback
     | TakeRandomBasicWeakness
     | PlayCard
     | SpendCluesAsGroup
@@ -336,6 +339,26 @@ export interface PutLocationIntoPlay {
    * Hour), who must be in the game; `CardInstance.inFrontOf`.
    */
   inFrontOf?: InvestigatorId;
+}
+
+/**
+ * "Put locations from the top of the Tidal Tunnel deck into play below, to the left, and to the
+ * right of that location" (The Pit of Despair): for each of `sides`, the top card of
+ * `from` goes into play on the place one card step that way from `locationId` on its map, as
+ * `PutLocationIntoPlay` puts it, unrevealed. A place another location holds takes none, and its
+ * card stays on the deck ("You cannot put a location into play where an existing location already
+ * is … the new location does not enter play"). A place left of the first column or above the first
+ * row shifts the map first (`MapLayoutShifted`), as the Tidal Tunnels have no edge.
+ * With fewer cards in `from` than free places, the lead picks the place for each card in turn
+ * (`placeBeside:<location>`), as the card names places and no order. Nothing once the deck is
+ * empty. Rejected for a location not on a map's layout
+ * (`notALocation`), such as one in front of an investigator.
+ */
+export interface PutLocationsBeside {
+  type: 'PutLocationsBeside';
+  from: ZoneOf<'scenarioDeck'>;
+  locationId: InstanceId;
+  sides: readonly MapSide[];
 }
 
 /**
@@ -805,8 +828,21 @@ export interface ReadCodexEntry {
 }
 
 /**
+ * "Read Flashback II in the Campaign Guide" (The Innsmouth Conspiracy): the investigator reads
+ * flashback `flashback` in the campaign guide. Its text is not in the app, so it is left to the
+ * players like `ReadCodexEntry`; what the flashback records or changes in the bag are effects of
+ * their own beside it (`RecordCampaignStory`, `ChangeChaosBag`).
+ */
+export interface ReadFlashback {
+  type: 'ReadFlashback';
+  investigatorId: InvestigatorId;
+  flashback: FlashbackNumber;
+}
+
+/**
  * The commands the engine defers to the players (`CommandDeferred`): those on player cards, reading
- * a codex entry in the campaign guide and taking a random basic weakness from the collection.
+ * a codex entry or a flashback in the campaign guide and taking a random basic weakness from the
+ * collection.
  */
 export type PlayerCardCommand = AskedByCard &
   (
@@ -823,6 +859,7 @@ export type PlayerCardCommand = AskedByCard &
     | DamageAsset
     | ShuffleAssetIntoDeck
     | ReadCodexEntry
+    | ReadFlashback
     | TakeRandomBasicWeakness
   );
 
@@ -846,6 +883,7 @@ export function takenAsAction(command: PlayerCardCommand): boolean {
     case 'DamageAsset':
     case 'ShuffleAssetIntoDeck':
     case 'ReadCodexEntry':
+    case 'ReadFlashback':
     case 'TakeRandomBasicWeakness':
       return false;
   }
@@ -1735,6 +1773,12 @@ export interface RecordCampaignStory {
   type: 'RecordCampaignStory';
   key: string;
   value: StoryValue;
+  /**
+   * For a `list` value: its names join those the record holds already, each once, instead of
+   * replacing them ("under 'Memories Recovered,' record a battle with a horrifying devil", where
+   * earlier memories stay). Written `addToStoryList(key, names)`.
+   */
+  adds?: true;
 }
 
 /**

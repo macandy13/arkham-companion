@@ -27,6 +27,7 @@ import type {
 import type { TraumaKind } from '../campaign/campaign_log';
 import {
   codexEntry,
+  flashbackNumber,
   type CardCode,
   type CardMark,
   type CounterName,
@@ -37,7 +38,7 @@ import {
   type ResolutionId,
   optionId,
 } from '../ids';
-import type { GridCell } from '../map';
+import type { GridCell, MapSide } from '../map';
 import type { UsageLimit } from '../usage_limits';
 import type { ModifierDuration } from '../lasting_modifiers';
 import { isSkillName } from '../state';
@@ -120,6 +121,15 @@ export function limited(ability: Ability, limit: UsageLimit | undefined): Abilit
  */
 export function whenRevealed(...effects: AbilityEffect[]): Ability {
   return { window: { on: 'revealed' }, effects };
+}
+
+/**
+ * A forced ability of a card in play "after a location is revealed", any location, which
+ * `itsLocation()` names: The Pit of Despair's act 2 (The Escape),
+ * `afterALocationIsRevealed(putTopLocationsBeside(tidalTunnelDeck, itsLocation(), sides))`.
+ */
+export function afterALocationIsRevealed(...effects: AbilityEffect[]): Ability {
+  return { window: { on: 'revealed', of: 'inPlay', filter: { typeCode: 'location' } }, effects };
 }
 
 /**
@@ -1344,6 +1354,18 @@ export function codex(
   who: RelativeInvestigator = { ref: 'windowInvestigator' },
 ): AbilityEffect {
   return { type: 'ReadCodexEntry', investigatorId: who, entry: codexEntry(entry) };
+}
+
+/**
+ * "Read Flashback II in the Campaign Guide": the investigator the window names reads that flashback
+ * (`ReadFlashback`), left to the players; written `readFlashback(2)` beside the flashback's own
+ * effects, `addToStoryList(…)` and `removeChaosToken(…, 'campaign')`.
+ */
+export function readFlashback(
+  flashback: number,
+  who: RelativeInvestigator = { ref: 'windowInvestigator' },
+): AbilityEffect {
+  return { type: 'ReadFlashback', investigatorId: who, flashback: flashbackNumber(flashback) };
 }
 
 /**
@@ -3051,6 +3073,20 @@ export function putIntoPlayConnectedToYourLocation(mapId: MapId): AbilityEffect[
     { type: 'PutLocationIntoPlay', locationId: self(), mapId },
     { type: 'AddConnection', mapId, from: yourLocation(), to: self() },
   ];
+}
+
+/**
+ * "Put locations from the top of the Tidal Tunnel deck into play below, to the left, and to the
+ * right of that location" (The Pit of Despair's act 2): one top card of `deck` for each free
+ * place on those `sides` of `location` (`PutLocationsBeside`), written
+ * `putTopLocationsBeside(tidalTunnelDeck, itsLocation(), ['below', 'left', 'right'])`.
+ */
+export function putTopLocationsBeside(
+  deck: ScenarioDeck,
+  location: RelativeCard,
+  sides: readonly MapSide[],
+): AbilityEffect {
+  return { type: 'PutLocationsBeside', from: scenarioDeck(deck), locationId: location, sides };
 }
 
 /**

@@ -223,6 +223,7 @@ export const appTexts = {
         '{{investigator}} shuffles each asset that took the damage and survived into its owner’s deck',
       damageAsset: '{{investigator}} deals damage to an asset',
       codex: '{{investigator}} reads codex entry {{entry}}',
+      flashback: '{{investigator}} reads Flashback {{flashback}}',
       randomWeakness: '{{investigator}} takes a random basic {{trait}} weakness into their hand',
       randomWeaknessIntoDeck:
         '{{investigator}} shuffles a random basic {{trait}} weakness into their deck',
@@ -688,6 +689,7 @@ export const appTexts = {
       damageAssetDamage: 'Deal {{amount}} damage to an asset with the trait {{trait}} you control',
       damageAssetHorror: 'Deal {{amount}} horror to an asset with the trait {{trait}} you control',
       codex: 'Read codex entry {{entry}} in the campaign guide',
+      flashback: 'Read Flashback {{flashback}} in the campaign guide',
       randomWeakness:
         'Search the collection for a random basic weakness with the trait {{trait}} and add it to your hand',
       randomWeaknessIntoDeck:
@@ -783,6 +785,7 @@ export const appTexts = {
     aloofNotEngaged: '{{card}} is aloof: engage it before attacking it.',
     massiveNotEngageable: '{{card}} is massive and cannot be engaged.',
     enemyCannotBeEngaged: '{{card}} cannot be engaged now.',
+    enemyCannotBeAttacked: '{{card}} cannot be attacked now.',
     enemyCannotMove: '{{card}} cannot move to {{to}}.',
     enemyNotInPlay: '{{card}} is not in play.',
     cardNotInPlay: '{{card}} is not in play.',
@@ -1475,6 +1478,7 @@ export const appTexts = {
         damaged: 'Can’t be damaged',
         move: 'Can’t move',
         attackOfOpportunity: 'Makes no attacks of opportunity',
+        beAttacked: 'Can’t be attacked',
         moreThan1DamagePerAttack: 'Takes at most 1 damage from each attack',
       },
     },
@@ -1703,6 +1707,14 @@ export const appTexts = {
       goesBackUnnamed: "Can't connect: it goes back and no one moves",
     },
     chooseCosmosNeighbour: 'Next to which location does {{card}} connect?',
+    choosePlaceBeside:
+      "Too few cards left: where next to {{card}} does the deck's top location go?",
+    placeBeside: {
+      above: 'Above',
+      left: 'To the left',
+      right: 'To the right',
+      below: 'Below',
+    },
     chooseCosmosSide: 'Where does {{card}} connect?',
     cosmosSide: {
       right: 'To the right',
@@ -1721,6 +1733,7 @@ export const appTexts = {
     chooseLeadInvestigator: 'Who becomes the lead investigator?',
     chooseKeyTaker: 'Who caused {{card}} to leave play and takes its keys?',
     keysToLocation: 'Nobody: the keys stay at its location',
+    keysStayOnIt: 'Nobody: the keys stay on it',
     chooseLocationToMove: 'Where do you move for {{card}}?',
     chooseLocationToAttach: 'Where does {{card}} attach?',
     chooseInvestigatorFor: 'Which investigator does {{card}} affect?',

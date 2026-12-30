@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   atLocation,
+  blankAct,
   blankAgenda,
   blankEnemy,
   blankLocation,
@@ -18,7 +19,7 @@ import {
   type Command,
   type Zone,
 } from './index';
-import { answer, stateAfter } from '../test/utils';
+import { answer, rejectionOf, stateAfter } from '../test/utils';
 import { dealDamageTo } from './abilities/dsl';
 
 const alice = investigatorId('alice');
@@ -140,5 +141,76 @@ describe('an enemy that cannot take more than 1 damage from each attack', () => 
     const after = stateAfter(context, state, dealDamageTo(ghoul, 2));
 
     expect(after.cards[ghoul]?.tokens.damage).toBe(2);
+  });
+});
+
+describe('an enemy that cannot be attacked', () => {
+  const guardian = instanceId('guardian');
+  const rat = instanceId('rat');
+  /**
+   * An act like Search for the Ruins ("Each Eztli Guardian enemy cannot … be attacked") on alice's
+   * turn, the 2-health guardian and a rat engaged with her in the hall.
+   */
+  const aliceEngagedWithGuardianAndRat = () =>
+    PlayTable.start(
+      newGame()
+        .withAct(
+          instanceId('act'),
+          blankAct('act', {
+            restrictions: [
+              {
+                cannot: 'beAttacked',
+                of: 'eachEnemy',
+                matching: { code: cardCode('guardian') },
+              },
+            ],
+          }),
+        )
+        .withLocation(hall, blankLocation('hall'), { revealed: true })
+        .withInvestigator(alice, { locationId: hall })
+        .withCard(guardian, blankEnemy('guardian', { health: fixed(2) }), engagedWith(alice))
+        .withCard(rat, blankEnemy('rat'), engagedWith(alice))
+        .withTurnOf(alice),
+    );
+
+  it('refuses alice a fight against the guardian, also with a weapon', () => {
+    const table = aliceEngagedWithGuardianAndRat();
+    const weaponFight: Command = {
+      type: 'Fight',
+      investigatorId: alice,
+      enemyId: guardian,
+      damage: 2,
+    };
+
+    expect(rejectionOf(() => table.fight(alice, guardian))).toEqual({
+      code: 'enemyCannotBeAttacked',
+      cardId: guardian,
+    });
+    expect(rejectionOf(() => table.play(weaponFight))).toEqual({
+      code: 'enemyCannotBeAttacked',
+      cardId: guardian,
+    });
+  });
+
+  it('offers alice only to evade the guardian, but to fight and evade the rat', () => {
+    const { board } = aliceEngagedWithGuardianAndRat();
+
+    expect(board.enemyActions(alice, guardian)).toEqual(['evade']);
+    expect(board.enemyActions(alice, rat)).toEqual(['fight', 'evade']);
+  });
+
+  it('offers alice to engage a guardian that is in the hall with her unengaged', () => {
+    const table = aliceEngagedWithGuardianAndRat();
+    table.play({ type: 'MoveCard', cardId: guardian, to: atLocation(hall) });
+
+    expect(table.board.enemyActions(alice, guardian)).toEqual(['engage']);
+  });
+
+  it('deals the guardian the 1 damage of a card effect, which is no attack', () => {
+    const table = aliceEngagedWithGuardianAndRat();
+
+    table.play(dealDamageTo(guardian, 1));
+
+    expect(table.state.cards[guardian]?.tokens.damage).toBe(1);
   });
 });

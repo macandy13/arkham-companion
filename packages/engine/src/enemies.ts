@@ -16,7 +16,7 @@ import { cardsInZone, matchesCard, requireCard, traitsOf, type CardFilter } from
 import { playerOrder, findInvestigator } from './investigators';
 import { cardHasKeyword } from './card_keywords';
 import { CommandRejected } from './rejection';
-import { victoryDisplay } from './zone';
+import { pursuit, victoryDisplay } from './zone';
 import { isEnemyRestricted } from './restrictions';
 import { discardPileOf } from './player_cards';
 import type { CardInstance, GameState, Investigator, TokenKind } from './state';
@@ -297,7 +297,8 @@ export function healthDefeatEvents(ctx: EngineContext, state: GameState): EnemyD
 }
 
 /**
- * The `EnemyDefeated` of `enemy`: to the victory display if it has victory, else to its encounter
+ * The `EnemyDefeated` of `enemy`: to the scenario's out-of-play area for one that says so
+ * (`CardStats.defeatedTo`, The Amalgam), to the victory display if it has victory, else to its encounter
  * discard, or back to its owner for a weakness (`CardInstance.owner`), out of the scenario. Victory
  * wins for a weakness too: it replaces "the discard pile", whichever pile that is (Rules
  * Reference, "Victory Display"; FAQ v2.5 §1.12: an encounter-type weakness in play counts as an
@@ -309,7 +310,12 @@ export function enemyDefeatedEvent(
   enemy: CardInstance,
   stats: CardStats,
 ): EnemyDefeated {
-  const to = goesToVictoryDisplay(stats) ? victoryDisplay : discardPileOf(ctx, enemy);
+  const to =
+    stats.defeatedTo === 'pursuit'
+      ? pursuit
+      : goesToVictoryDisplay(stats)
+        ? victoryDisplay
+        : discardPileOf(ctx, enemy);
   return {
     type: 'EnemyDefeated',
     enemyId: enemy.id,

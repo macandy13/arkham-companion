@@ -74,6 +74,7 @@ import {
   type ScenarioTokenKind,
   pursuit,
   type GameBuilder,
+  type PursuitArea,
 } from './index';
 import { answer, resolveRevelation, stateAfter } from '../test/utils';
 import { blankUntilTurnEnds } from './player_effects';
@@ -1725,6 +1726,28 @@ describe('encounter piles', () => {
     const { context, state } = build().withLocation(study, blankLocation('study')).start();
 
     expect(boardView(context, state).encounter.pursuit?.map(({ name }) => name)).toEqual(names);
+  });
+
+  it.each<{ table: string; build: () => GameBuilder; area: PursuitArea }>([
+    {
+      table: 'The Depths of Yoth',
+      build: () => newGame().withPursuitArea('pursuit'),
+      area: 'pursuit',
+    },
+    {
+      table: 'The Pit of Despair',
+      build: () => newGame().withPursuitArea('theDepths'),
+      area: 'theDepths',
+    },
+    {
+      table: 'a scenario without one, Yig moved there',
+      build: () => newGame().withCard(instanceId('yig'), blankEnemy('yig'), pursuit),
+      area: 'pursuit',
+    },
+  ])('names the area for $table: $area', ({ build, area }) => {
+    const { context, state } = build().withLocation(study, blankLocation('study')).start();
+
+    expect(boardView(context, state).encounter.pursuitArea).toBe(area);
   });
 });
 

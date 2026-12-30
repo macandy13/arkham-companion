@@ -289,6 +289,8 @@ export {
   nearestLocation,
   leftmostLocation,
   putIntoPlayConnectedToYourLocation,
+  putTopLocationsBeside,
+  afterALocationIsRevealed,
   randomCard,
   removeLocationOutright,
   nearestToIt,
@@ -393,6 +395,7 @@ export {
   shuffleAssetIntoDeck,
   removeTopOfDeckFromGame,
   codex,
+  readFlashback,
   takeRandomBasicWeakness,
   shuffleRandomBasicWeaknessIntoDeck,
   discardAtRandom,
@@ -466,7 +469,6 @@ export type {
 export { MAX_TRIGGERED_COMMANDS } from './triggers';
 export {
   cosmosPositions,
-  type CosmosDirection,
   type CosmosInstruction,
   type CosmosPrice,
   type CosmosPlacement,

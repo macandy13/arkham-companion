@@ -20,6 +20,7 @@ import { apply } from './reducer';
 import { shuffle } from './rng';
 import { engagementsOnceGrantsChange } from './engagement';
 import { discardPileOf } from './player_cards';
+import { keepsTokensIn } from './scenario';
 import { CommandRejected, requireTokenDelta } from './rejection';
 import { TOKEN_KINDS, type CardInstance, type GameState } from './state';
 import { attachedTo, type Zone } from './zone';
@@ -42,7 +43,7 @@ function assertNotCurrentStage(state: GameState, cardId: InstanceId): void {
  * `MoveCard`: the same move a `ManualAdjust` makes, as a game event. A card it takes out of play (to
  * a deck or pile, the victory display, set aside, out of the game or beneath a card) leaves its
  * tokens and attachments behind first (except into The Depths of Yoth's pursuit area, which keeps
- * them), is readied, a revealed location set aside or put into a deck is unrevealed again
+ * them, while The Innsmouth Conspiracy's depths keeps only the keys), is readied, a revealed location set aside or put into a deck is unrevealed again
  * (`unrevealed`), and a keyword it granted enemies goes with it
  * (`engagementsOnceGrantsChange`); a player card sent to the encounter discard goes out of the game
  * (Rules Reference, "Leaves Play"; "Escape the Dorms" removes Your Friend's Room with its Fire! and sets
@@ -72,8 +73,9 @@ export function handleMoveCard(
     ? [{ type: 'ExhaustChanged', cardId: card.id, exhausted: false }]
     : [];
   // The Depths of Yoth's Pursuit rule: "Although the pursuit area is out of play, whenever an
-  // enemy moves to the pursuit area, it keeps all tokens and attachments."
-  const keepsAll = to.kind === 'pursuit';
+  // enemy moves to the pursuit area, it keeps all tokens and attachments." The Innsmouth
+  // Conspiracy's depths instead removes all tokens but keys, which are no tokens here (`keyPlace`).
+  const keepsAll = to.kind === 'pursuit' && keepsTokensIn(ctx.scenario?.pursuitArea ?? 'pursuit');
   const attachments = keepsAll
     ? []
     : cardsInZone(state, attachedTo(card.id)).flatMap((attachedId) =>

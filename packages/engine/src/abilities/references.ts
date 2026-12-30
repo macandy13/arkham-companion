@@ -48,7 +48,7 @@ import {
   type RepeatedRef,
   inRange,
 } from './types';
-import type { OpenedWindow } from './windows';
+import type { OpenedWindow } from './window_listeners';
 import { heldTokens } from '../tokens';
 
 /**

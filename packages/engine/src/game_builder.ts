@@ -22,7 +22,12 @@ import {
 } from './ids';
 import type { Edge, GridCell, MapSpec } from './map';
 import { blankInvestigator } from './blank_cards';
-import type { ScenarioDefinition, ScenarioReference, SecondEncounterDeck } from './scenario';
+import type {
+  PursuitArea,
+  ScenarioDefinition,
+  ScenarioReference,
+  SecondEncounterDeck,
+} from './scenario';
 import {
   emptyState,
   type ChaosToken,
@@ -363,9 +368,13 @@ export class GameBuilder {
     return this.withRules({ scenarioDecks });
   }
 
-  /** The table playing a scenario with a pursuit area (`ScenarioDefinition.pursuitArea`). */
-  withPursuitArea(): GameBuilder {
-    return this.withRules({ pursuitArea: true });
+  /**
+   * The table playing a scenario with an out-of-play area beside the act and agenda decks
+   * (`ScenarioDefinition.pursuitArea`): The Depths of Yoth's pursuit area unless `area` says
+   * otherwise.
+   */
+  withPursuitArea(area: PursuitArea = 'pursuit'): GameBuilder {
+    return this.withRules({ pursuitArea: area });
   }
 
   /**

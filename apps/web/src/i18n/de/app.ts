@@ -225,6 +225,7 @@ export const appTexts = {
         '{{investigator}} mischt jede Vorteilskarte, die den Schaden genommen und überstanden hat, in das Deck ihres Besitzers',
       damageAsset: '{{investigator}} fügt einer Vorteilskarte Schaden zu',
       codex: '{{investigator}} liest Codex-Eintrag {{entry}}',
+      flashback: '{{investigator}} liest Rückblende {{flashback}}',
       randomWeakness:
         '{{investigator}} nimmt eine zufällige Basis-Schwäche ({{trait}}) auf die Hand',
       randomWeaknessIntoDeck:
@@ -693,6 +694,7 @@ export const appTexts = {
       damageAssetHorror:
         'Füge einer Vorteilskarte mit dem Merkmal {{trait}}, die du kontrollierst, {{amount}} Horror zu',
       codex: 'Lies Codex-Eintrag {{entry}} im Kampagnenbuch',
+      flashback: 'Lies Rückblende {{flashback}} im Kampagnenbuch',
       randomWeakness:
         'Suche in der Sammlung eine zufällige Basis-Schwäche mit dem Merkmal {{trait}} und nimm sie auf die Hand',
       randomWeaknessIntoDeck:
@@ -794,6 +796,7 @@ export const appTexts = {
     massiveNotEngageable:
       '{{card}} ist massiv, mit ihm kann man sich nicht in einen Kampf verwickeln.',
     enemyCannotBeEngaged: 'Mit {{card}} kann man sich gerade nicht in einen Kampf verwickeln.',
+    enemyCannotBeAttacked: '{{card}} kann gerade nicht angegriffen werden.',
     enemyCannotMove: '{{card}} kann sich nicht nach {{to}} bewegen.',
     enemyNotInPlay: '{{card}} ist nicht im Spiel.',
     cardNotInPlay: '{{card}} ist nicht im Spiel.',
@@ -1497,6 +1500,7 @@ export const appTexts = {
         damaged: 'Kann keinen Schaden nehmen',
         move: 'Kann sich nicht bewegen',
         attackOfOpportunity: 'Macht keine Gelegenheitsangriffe',
+        beAttacked: 'Kann nicht angegriffen werden',
         moreThan1DamagePerAttack: 'Erleidet höchstens 1 Schaden pro Angriff',
       },
     },
@@ -1729,6 +1733,14 @@ export const appTexts = {
       goesBackUnnamed: 'Kann nicht angelegt werden: Der Ort geht zurück, niemand bewegt sich',
     },
     chooseCosmosNeighbour: 'Neben welchem Ort wird {{card}} angelegt?',
+    choosePlaceBeside:
+      'Zu wenige Karten übrig: Wohin neben {{card}} kommt der oberste Ort des Decks?',
+    placeBeside: {
+      above: 'Darüber',
+      left: 'Links daneben',
+      right: 'Rechts daneben',
+      below: 'Darunter',
+    },
     chooseCosmosSide: 'Wo wird {{card}} angelegt?',
     cosmosSide: {
       right: 'Rechts daneben',
@@ -1747,6 +1759,7 @@ export const appTexts = {
     chooseLeadInvestigator: 'Wer wird Ermittlungsleiter?',
     chooseKeyTaker: 'Wer hat {{card}} aus dem Spiel gebracht und übernimmt die Schlüssel?',
     keysToLocation: 'Niemand: Die Schlüssel bleiben an seinem Ort',
+    keysStayOnIt: 'Niemand: Die Schlüssel bleiben auf ihm',
     chooseLocationToMove: 'Wohin bewegst du dich für {{card}}?',
     chooseLocationToAttach: 'Wo wird {{card}} angehängt?',
     chooseInvestigatorFor: 'Welchen Ermittler betrifft {{card}}?',

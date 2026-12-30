@@ -296,6 +296,13 @@ export interface CardStats {
    * (`handleEnemyAttacks`); alert still needs it ready.
    */
   retaliatesWhileExhausted?: true;
+  /**
+   * Where the enemy goes when it is defeated, instead of a discard pile or the victory display:
+   * `pursuit` for "Forced – When The Amalgam is defeated: Place it in the depths" (The Pit of
+   * Despair), the scenario's out-of-play area (`ScenarioDefinition.pursuitArea`), from which card
+   * effects bring it back (`enemyDefeatedEvent`).
+   */
+  defeatedTo?: 'pursuit';
   victory?: number;
   /**
    * Vengeance X (The Forgotten Age): at the end of the scenario, this card in the victory display

@@ -130,6 +130,7 @@ import { attacksStillDue } from './phases';
 import {
   SYMBOL_TOKENS,
   pickReferenceSide,
+  type PursuitArea,
   type ReferenceSide,
   type SymbolToken,
   type SymbolTokenEffect,
@@ -901,6 +902,12 @@ export interface EncounterPilesView {
    */
   pursuit?: readonly EncounterCardView[];
   /**
+   * Which area `pursuit` is, for the screen to name it: The Depths of Yoth's pursuit area or The
+   * Innsmouth Conspiracy's depths (`ScenarioDefinition.pursuitArea`); the pursuit area for a
+   * scenario that declares none.
+   */
+  pursuitArea?: PursuitArea;
+  /**
    * The scenario's second encounter deck (`ScenarioDefinition.secondEncounterDeck`, The Wages of
    * Sin's spectral deck) with its own discard pile, which the screen shows beside the standard
    * ones; none in a scenario with one encounter deck.
@@ -964,8 +971,8 @@ export interface ReferenceRowView extends SymbolTokenEffect {
 /**
  * The encounter card being resolved (`BoardView.resolving`): a drawn card waits in the `resolving`
  * zone while its revelation asks the players something. `drawnBy` is the investigator it was drawn
- * for (from its queued placement), and `keywords` its printed keywords plus surge when it gained
- * surge while resolving.
+ * for (from its queued placement), and `keywords` the keywords it has now (`cardKeywords`), plus
+ * surge when it gained surge while resolving.
  */
 export interface ResolvingCardView extends EncounterCardView {
   drawnBy?: InvestigatorId;
@@ -1396,6 +1403,7 @@ export class BoardView {
       })),
       ...((this.ctx.scenario?.pursuitArea || cardsInZone(this.state, pursuit).length > 0) && {
         pursuit: cardsIn(pursuit),
+        pursuitArea: this.ctx.scenario?.pursuitArea ?? 'pursuit',
       }),
       ...(second && {
         secondDeck: {
@@ -1491,13 +1499,13 @@ export class BoardView {
    */
   resolvingCard(id: InstanceId): ResolvingCardView {
     const card = requireCard(this.state.cards, id);
-    const printed = cardStats(this.ctx.cards, card.code).keywords ?? [];
-    const surged = card.gainedSurge && !printed.some(({ name }) => name === 'surge');
+    const keywords = cardKeywords(this.ctx, this.state, card);
+    const surged = card.gainedSurge && !keywords.some(({ name }) => name === 'surge');
     const placement = queuedPlacementOf(this.state, id);
     return {
       ...encounterCardView(this.ctx, card),
       ...(placement ? { drawnBy: placement.drawn.investigatorId } : {}),
-      keywords: surged ? [...printed, { name: 'surge' }] : printed,
+      keywords: surged ? [...keywords, { name: 'surge' }] : keywords,
     };
   }
 

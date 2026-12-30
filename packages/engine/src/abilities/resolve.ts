@@ -33,7 +33,7 @@ import {
   type WindowEvent,
   defaultScope,
 } from './types';
-import type { OpenedWindow } from './windows';
+import type { OpenedWindow } from './window_listeners';
 import {
   afterAttacking,
   checkDoomThreshold,

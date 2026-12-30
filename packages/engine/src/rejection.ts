@@ -274,6 +274,8 @@ export type Rejection =
   | { code: 'massiveNotEngageable'; cardId: InstanceId }
   /** `EngageEnemy` for an enemy a card says cannot be engaged (Heretic at a non-Spectral location). */
   | { code: 'enemyCannotBeEngaged'; cardId: InstanceId }
+  /** `Fight` against an enemy a card says cannot be attacked (Eztli Guardians, Search for the Ruins). */
+  | { code: 'enemyCannotBeAttacked'; cardId: InstanceId }
   /** `MoveEnemy` to a `to` that is no first step of its way `toward`. */
   | { code: 'enemyCannotMove'; cardId: InstanceId; to: InstanceId }
   /** A command no decision waits for (`CommandSpec.allowedWhilePending`) while `decisionId` is pending. */
@@ -689,6 +691,8 @@ function describe(r: Rejection): string {
       return `${r.cardId} is massive and already engaged with everyone at its location`;
     case 'enemyCannotBeEngaged':
       return `${r.cardId} cannot be engaged`;
+    case 'enemyCannotBeAttacked':
+      return `${r.cardId} cannot be attacked`;
     case 'enemyCannotMove':
       return `${r.cardId} cannot move to ${r.to}`;
     case 'decisionPending':

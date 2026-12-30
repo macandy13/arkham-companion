@@ -4,7 +4,14 @@ import { cardStats, type EngineContext } from '../cards';
 import { isInPlay } from '../doom';
 import type { InvestigatorCode, ResolutionId } from '../ids';
 import { matchesCard, type CardFilter } from '../lookup';
-import type { ChaosBagChange, ChaosToken, GameState, Investigator, TokenKind } from '../state';
+import type {
+  CardInstance,
+  ChaosBagChange,
+  ChaosToken,
+  GameState,
+  Investigator,
+  TokenKind,
+} from '../state';
 import { vengeancePoints, victoryPoints } from '../victory';
 import type { CampaignCommand } from './campaign_commands';
 import {
@@ -322,6 +329,7 @@ function gameReader(
     teamSize: () => game.investigators.length,
     vengeance: () => vengeancePoints(ctx, game),
     tokensOn: (card, token) => tokensOnCardAtLarge(ctx, game, card, token),
+    copiesAtLarge: (card) => cardsAtLarge(ctx, game, card).length,
     storyCount: (key) => countRecord(game.campaign?.story[key]),
     storyNames: (key) => listRecord(game.campaign?.story[key]),
     // The game's copy of the log, which the players' records during the game have changed.
@@ -349,6 +357,19 @@ function tokensOnCardAtLarge(
       matchesCard(ctx, game, each, filter),
   );
   return card === undefined ? undefined : (card.tokens[token] ?? 0);
+}
+
+/**
+ * The cards `filter` names in play or set aside in the ended `game`: "the total number of Brood
+ * of Yog-Sothoth still in play or set aside" escaped into the wild, while those in the victory
+ * display or removed from the game at setup did not.
+ */
+function cardsAtLarge(ctx: EngineContext, game: GameState, filter: CardFilter): CardInstance[] {
+  return Object.values(game.cards).filter(
+    (each) =>
+      (each.zone.kind === 'setAside' || isInPlay(game, each)) &&
+      matchesCard(ctx, game, each, filter),
+  );
 }
 
 function targetInvestigators(game: GameState, target: StepTarget): Investigator[] {

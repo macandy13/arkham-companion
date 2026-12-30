@@ -1,3 +1,4 @@
+import type { AbilityEffect } from './abilities/types';
 import type { StoryValue } from './campaign/campaign_log';
 import type { FloodLevel } from './flood';
 import type {
@@ -388,9 +389,25 @@ export function removeScenarioCounter(name: CounterName): RemoveScenarioCounter 
   return { type: 'RemoveScenarioCounter', name };
 }
 
-/** The players write `value` under `key` into the game's campaign log by hand (`RecordCampaignStory`). */
-export function recordStory(key: string, value: StoryValue): RecordCampaignStory {
+/**
+ * `value` written under `key` into the game's campaign log (`RecordCampaignStory`): by the players
+ * by hand, or by a card ("In the Campaign Log, under 'Memories Recovered,' record a battle with a
+ * horrifying devil", a flashback), which records nothing in a standalone game.
+ */
+export function recordStory(key: string, value: StoryValue): RecordCampaignStory & AbilityEffect {
   return { type: 'RecordCampaignStory', key, value };
+}
+
+/**
+ * "In the Campaign Log, under 'Memories Recovered,' record a battle with a horrifying devil": the
+ * `names` join the list `key` holds, each once (`RecordCampaignStory` `adds`), a card's record into
+ * the game's copy of the log.
+ */
+export function addToStoryList(
+  key: string,
+  names: readonly string[],
+): RecordCampaignStory & AbilityEffect {
+  return { type: 'RecordCampaignStory', key, value: { kind: 'list', entries: names }, adds: true };
 }
 
 /** The players write `text` into the game log as a note of their own (`WriteNote`). */

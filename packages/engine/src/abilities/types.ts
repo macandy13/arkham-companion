@@ -47,7 +47,11 @@ export type TimingWindow = WindowEvent & { of?: ListenerScope; filter?: CardFilt
  * the test's action and outcome, the token placed). Who hears each is `ListenerScope`.
  */
 export type WindowEvent =
-  /** The card is turned face up: a location revealed, or a drawn encounter card (its revelation). */
+  /**
+   * The card is turned face up: a location revealed, or a drawn encounter card (its revelation).
+   * A revealed location is heard by every card in play too (`of: 'inPlay'`), naming it as the
+   * window's location: "After a location is revealed" (`afterALocationIsRevealed`).
+   */
   | { on: 'revealed' }
   /**
    * The end of an investigator's turn (`EndTurn`), naming them: "at the end of your turn" for a
@@ -711,6 +715,8 @@ export type AbilityCommand =
           | 'DamageAsset'
           | 'ShuffleAssetIntoDeck'
           | 'ReadCodexEntry'
+          | 'ReadFlashback'
+          | 'RecordCampaignStory'
           | 'TakeRandomBasicWeakness'
           | 'TakeDamageAndHorror'
           | 'CheckDoomThreshold'
@@ -739,6 +745,7 @@ export type AbilityCommand =
           | 'MoveInvestigator'
           | 'AddMap'
           | 'PutLocationIntoPlay'
+          | 'PutLocationsBeside'
           | 'AddConnection'
           | 'RemoveConnection'
           | 'RemoveLocation'

@@ -4,6 +4,7 @@ import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import {
   blankLocation,
   codexEntry,
+  flashbackNumber,
   instanceId,
   investigatorId,
   newGame,
@@ -188,6 +189,10 @@ describe('TableTaskGroups', () => {
     {
       command: { type: 'ReadCodexEntry', investigatorId: roland, entry: codexEntry(6) },
       text: 'Read codex entry 6 in the campaign guide',
+    },
+    {
+      command: { type: 'ReadFlashback', investigatorId: roland, flashback: flashbackNumber(2) },
+      text: 'Read Flashback II in the campaign guide',
     },
     {
       command: { type: 'TakeRandomBasicWeakness', investigatorId: roland, trait: trait('Madness') },
