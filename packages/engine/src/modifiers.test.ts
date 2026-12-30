@@ -1031,25 +1031,25 @@ describe('a location whose shroud changes only while someone investigates it', (
       },
     ],
   });
-  /** The difficulty of the open investigation, whose raw command leaves the test unanswered. */
+  /** The difficulty of `investigator`'s investigation, its test left open. */
   const difficultyFor = (table: PlayTable, investigator: InvestigatorId) => {
-    table.play({ type: 'Investigate', investigatorId: investigator, asAction: true });
+    table.investigate(investigator, { result: 'open' });
     return table.state.pending[0]?.skillTest?.difficulty;
   };
 
   it.each([
-    { left: 3, afterPaying: 2, difficulty: 6 },
-    { left: 1, afterPaying: 0, difficulty: 2 },
+    { spentBefore: 0, afterPaying: 2, difficulty: 6 },
+    { spentBefore: 2, afterPaying: 0, difficulty: 2 },
   ])(
     'tests alice against $difficulty at the lake (shroud 2) with $afterPaying actions left once she paid for it',
-    ({ left, difficulty }) => {
+    ({ spentBefore, difficulty }) => {
       const table = PlayTable.start(
         newGame()
           .withLocation(lake, lakeCard, { revealed: true })
           .withInvestigator(alice, { locationId: lake })
           .withTurnOf(alice),
       );
-      if (left < 3) table.play({ type: 'AdjustActions', investigatorId: alice, delta: left - 3 });
+      if (spentBefore > 0) table.spendAction(alice, spentBefore);
 
       expect(table.board.location(lake)).toMatchObject({ shroud: 2 });
       expect(difficultyFor(table, alice)).toBe(difficulty);
