@@ -2,7 +2,10 @@ import { type StoreApi } from 'zustand/vanilla';
 import type { CampaignId, GameStore, GameSummary } from '@arkham/engine';
 import { type AppState, type ImportedFile } from './app_state';
 
-/** The game and campaign open on the table, which deleting them must close (`createAppStore`). */
+/**
+ * The open game and the campaign it belongs to, which deleting either must close
+ * (`createAppStore`).
+ */
 interface OpenOnTable {
   /** The campaign the open game belongs to, if any. */
   campaignId(): CampaignId | undefined;
@@ -20,8 +23,8 @@ export async function gamesOf(
 
 /**
  * The library's operations on stored games and campaigns, apart from playing them: listing,
- * renaming, duplicating, deleting, exporting and importing (`AppState`). Deleting the game or
- * campaign that is open closes it through `open`.
+ * renaming, duplicating, deleting, exporting and importing (`AppState`). `open` closes the open
+ * game when it, or its campaign, is deleted.
  */
 export function libraryActions(
   gameStore: GameStore,
