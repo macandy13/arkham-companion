@@ -31,10 +31,12 @@ import type {
   SkillTest,
   SkillTestOutcome,
 } from './state';
+import type { InvestigatorId } from './ids';
 
 /**
  * A `skill` test against `value` of `card` now (`effectiveValue`), with the printed value and the
- * cards in play that changed it (`modifiedValue`), so the trace names each card.
+ * cards in play that changed it (`modifiedValue`), so the trace names each card. `investigatedBy`
+ * is the investigator of an investigation (`effectiveValue`).
  */
 function testAgainst(
   ctx: EngineContext,
@@ -42,11 +44,12 @@ function testAgainst(
   skill: SkillName,
   card: CardInstance,
   value: CardValue,
+  investigatedBy?: InvestigatorId,
 ): SkillTest {
-  const modifiedFrom = modifiedValue(ctx, state, card, value);
+  const modifiedFrom = modifiedValue(ctx, state, card, value, investigatedBy);
   return {
     skill,
-    difficulty: effectiveValue(ctx, state, card, value),
+    difficulty: effectiveValue(ctx, state, card, value, investigatedBy),
     ...(modifiedFrom.changes.length > 0 ? { modifiedFrom } : {}),
   };
 }
@@ -112,7 +115,14 @@ export function handleInvestigate(
     prompt: 'decision.investigate',
     subject: location.id,
     test: {
-      ...testAgainst(ctx, state, investigationSkill(ctx, state, location), location, 'shroud'),
+      ...testAgainst(
+        ctx,
+        state,
+        investigationSkill(ctx, state, location),
+        location,
+        'shroud',
+        investigator.id,
+      ),
       action: 'investigate',
     },
     ...(clues > 0 ? { passAmount: { default: 1, min: 1, max: clues } } : {}),

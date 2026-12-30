@@ -152,6 +152,12 @@ type ModifierChange =
        * `{ of: 'eachLocation', matching: { hosting: relicOfAges } }`).
        */
       matching?: CardFilter;
+      /**
+       * "While you are investigating Lake Xochimilco, it gets +2 shroud for each action you have
+       * remaining": it changes only the difficulty of an investigation of the location, whose
+       * investigator is the `you()` of `by` and `while` (`ModifiedSubject.investigatedBy`).
+       */
+      whileInvestigating?: true;
     }
   | {
       value: EnemyValue;
@@ -189,7 +195,13 @@ export type ModifierAmount = TokenAmount | { per: Quantity; by: TokenAmount };
 
 /** What a modifier is applied to: a card in play or an investigator. */
 export type ModifiedSubject =
-  { kind: 'card'; card: CardInstance } | { kind: 'investigator'; investigatorId: InvestigatorId };
+  | {
+      kind: 'card';
+      card: CardInstance;
+      /** The investigator investigating the location `card` now, whom `whileInvestigating` reads. */
+      investigatedBy?: InvestigatorId;
+    }
+  | { kind: 'investigator'; investigatorId: InvestigatorId };
 
 /** A modifier that applies now, with the card whose constant ability it is and its amount now. */
 export interface ActiveModifier {
@@ -207,47 +219,56 @@ export function modifiersOn(
   state: GameState,
   subject: ModifiedSubject,
 ): readonly ActiveModifier[] {
+  const you = subject.kind === 'card' ? subject.investigatedBy : undefined;
   return cardsInPlay(state)
     .filter((source) => hasActiveAbilities(ctx, state, source))
     .flatMap((source) =>
       (cardStats(ctx.cards, source.code).modifiers ?? [])
         .filter((modifier) => names(ctx, state, source, modifier, subject))
+        .filter((modifier) => !('whileInvestigating' in modifier) || you !== undefined)
         // After `names`, so a condition that reads an investigator's modified limits never asks
         // for the modifier it decides.
         .filter(
           (modifier) =>
             modifier.while === undefined ||
-            constantConditionHolds(ctx, state, modifier.while, source),
+            constantConditionHolds(ctx, state, modifier.while, source, you),
         )
-        .map((modifier) => ({ source, modifier, by: amountOf(ctx, state, source, modifier.by) })),
+        .map((modifier) => ({
+          source,
+          modifier,
+          by: amountOf(ctx, state, source, modifier.by, you),
+        })),
     );
 }
 
-/** What `amount` of a modifier on `source` comes to now (`ModifierAmount`). */
+/** What `amount` of a modifier on `source` comes to now (`ModifierAmount`), `you()` being `you`. */
 function amountOf(
   ctx: EngineContext,
   state: GameState,
   source: CardInstance,
   amount: ModifierAmount,
+  you: InvestigatorId | undefined,
 ): number {
   return typeof amount === 'object' && 'per' in amount
     ? resolveAmount(amount.by, state.meta.playerCount) *
-        quantityFrom(ctx, state, amount.per, source)
+        quantityFrom(ctx, state, amount.per, source, you)
     : resolveAmount(amount, state.meta.playerCount);
 }
 
 /**
  * The value `value` of `card` now: the printed value (0 when the card has none) plus every
  * active modifier that names the card, never below 0 (Rules Reference, "Modifiers"). The skill
- * test handlers, the suggestion and the views all read it, so they agree.
+ * test handlers, the suggestion and the views all read it, so they agree; an investigation adds
+ * `investigatedBy`, for the shroud changes that hold only then (`whileInvestigating`).
  */
 export function effectiveValue(
   ctx: EngineContext,
   state: GameState,
   card: CardInstance,
   value: CardValue,
+  investigatedBy?: InvestigatorId,
 ): number {
-  const { printed, changes } = modifiedValue(ctx, state, card, value);
+  const { printed, changes } = modifiedValue(ctx, state, card, value, investigatedBy);
   return Math.max(
     0,
     changes.reduce((total, { by }) => total + by, printed),
@@ -267,12 +288,13 @@ export function modifiedValue(
   state: GameState,
   card: CardInstance,
   value: CardValue,
+  investigatedBy?: InvestigatorId,
 ): { printed: number; changes: CardChange[] } {
   const printed = printedValue(ctx, state, card, value);
   const set = setValueOf(state, card.id, value);
   if (set !== undefined)
     return { printed, changes: [{ cardId: set.sourceId, by: set.setTo - printed }] };
-  const changes = modifiersOn(ctx, state, { kind: 'card', card })
+  const changes = modifiersOn(ctx, state, { kind: 'card', card, investigatedBy })
     .filter(({ modifier }) => modifier.value === value)
     .map(({ source, by }) => ({ cardId: source.id, by }));
   return {
@@ -415,7 +437,7 @@ export function attackDamageBonus(
 
 /**
  * What `measure` reads from `investigator` (`InvestigatorMeasure`): a counter, remaining health or
- * sanity (of the limits the cards in play give, `withModifiedLimits`), or a skill with its boosts and the changes in play (`skillValues`).
+ * sanity (of the limits the cards in play give, `withModifiedLimits`), the actions left, or a skill with its boosts and the changes in play (`skillValues`).
  */
 export function investigatorMeasure(
   ctx: EngineContext,
@@ -428,6 +450,8 @@ export function investigatorMeasure(
       return remainingHealth(withModifiedLimits(ctx, state, investigator));
     case 'remainingSanity':
       return remainingSanity(withModifiedLimits(ctx, state, investigator));
+    case 'remainingActions':
+      return investigator.actionsRemaining;
     case 'willpower':
     case 'intellect':
     case 'combat':

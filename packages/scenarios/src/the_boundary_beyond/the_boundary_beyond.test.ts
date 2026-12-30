@@ -1349,3 +1349,76 @@ describe('The Boundary Beyond’s Hands of the Brotherhood', () => {
     },
   );
 });
+
+describe('The Boundary Beyond’s Ancient locations while Roland investigates them', () => {
+  /** Roland in `place` with the Ancient `top` on it, `held` wounds added, on his turn with 3 actions. */
+  function rolandAt(
+    place: InstanceId,
+    top: CardCode,
+    held: { damage: number } | { horror: number } | undefined,
+  ): PlayTable {
+    const table = PlayTable.from(ctx, setupOf());
+    table.play(answer(`setupByHand:${setupKey('zocaloOrCoyoacan')}`, 'done'));
+    table.play({
+      type: 'CoverLocation',
+      locationId: place,
+      deck: explorationDeck,
+      topId: instanceId(`${top}#1`),
+    });
+    table.play({
+      type: 'MoveInvestigator',
+      investigatorId: roland,
+      to: place,
+      ignoreConnections: true,
+    });
+    if (held !== undefined) {
+      const token = 'damage' in held ? 'damage' : 'horror';
+      const amount = 'damage' in held ? held.damage : held.horror;
+      table.play({
+        type: 'MoveTokens',
+        token,
+        amount,
+        from: 'pool',
+        to: { investigator: roland },
+      });
+    }
+    table.nextPhase();
+    table.startTurn(roland);
+    return table;
+  }
+  /** The difficulty of Roland's open investigation, whose raw command leaves the test unanswered. */
+  const difficultyFor = (table: PlayTable) => {
+    table.play({ type: 'Investigate', investigatorId: roland, asAction: true });
+    return table.state.pending[0]?.skillTest?.difficulty;
+  };
+
+  it.each([
+    { damage: 6, left: 3, difficulty: 1 },
+    { damage: 5, left: 4, difficulty: 3 },
+  ])(
+    'test $difficulty at the Temples of Tenochtitlán (shroud 3) with $left remaining health',
+    ({ damage, difficulty }) => {
+      const table = rolandAt(cathedral, codes.templesOfTenochtitlanDamage, { damage });
+
+      expect(difficultyFor(table)).toBe(difficulty);
+    },
+  );
+
+  it.each([
+    { horror: 2, left: 3, difficulty: 2 },
+    { horror: 1, left: 4, difficulty: 4 },
+  ])(
+    'test $difficulty at Lake Xochimilco (shroud 4) with $left remaining sanity',
+    ({ horror, difficulty }) => {
+      const table = rolandAt(xochimilco, codes.lakeXochimilcoHorror, { horror });
+
+      expect(difficultyFor(table)).toBe(difficulty);
+    },
+  );
+
+  it('test 6 at the other Lake Xochimilco (shroud 2) with 2 actions left after the investigation’s', () => {
+    const table = rolandAt(xochimilco, codes.lakeXochimilcoActions, undefined);
+
+    expect(difficultyFor(table)).toBe(6);
+  });
+});

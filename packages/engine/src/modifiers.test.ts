@@ -28,6 +28,8 @@ import {
   perInvestigator,
   playAreaOf,
   self,
+  PlayTable,
+  type InvestigatorId,
   statOf,
   thereAre,
   tokensOn,
@@ -998,6 +1000,80 @@ describe('a modifier that holds only while its condition does', () => {
       fight,
     );
   });
+});
+
+describe('a location whose shroud changes only while someone investigates it', () => {
+  const bob = investigatorId('bob');
+  const lake = instanceId('lake');
+  const temple = instanceId('temple');
+  /** "While you are investigating the lake, it gets +2 shroud for each action you have remaining." */
+  const lakeCard = blankLocation('lake', {
+    shroud: 2,
+    modifiers: [
+      {
+        value: 'shroud',
+        of: 'self',
+        whileInvestigating: true,
+        by: { per: statOf(you(), 'remainingActions'), by: 2 },
+      },
+    ],
+  });
+  /** "While you are investigating the temple, if you have 3 or fewer remaining sanity, it gets -2 shroud." */
+  const templeCard = blankLocation('temple', {
+    shroud: 4,
+    modifiers: [
+      {
+        value: 'shroud',
+        of: 'self',
+        whileInvestigating: true,
+        by: -2,
+        while: { kind: 'valueOf', value: statOf(you(), 'remainingSanity'), max: 3 },
+      },
+    ],
+  });
+  /** The difficulty of the open investigation, whose raw command leaves the test unanswered. */
+  const difficultyFor = (table: PlayTable, investigator: InvestigatorId) => {
+    table.play({ type: 'Investigate', investigatorId: investigator, asAction: true });
+    return table.state.pending[0]?.skillTest?.difficulty;
+  };
+
+  it.each([
+    { left: 3, afterPaying: 2, difficulty: 6 },
+    { left: 1, afterPaying: 0, difficulty: 2 },
+  ])(
+    'tests alice against $difficulty at the lake (shroud 2) with $afterPaying actions left once she paid for it',
+    ({ left, difficulty }) => {
+      const table = PlayTable.start(
+        newGame()
+          .withLocation(lake, lakeCard, { revealed: true })
+          .withInvestigator(alice, { locationId: lake })
+          .withTurnOf(alice),
+      );
+      if (left < 3) table.play({ type: 'AdjustActions', investigatorId: alice, delta: left - 3 });
+
+      expect(table.board.location(lake)).toMatchObject({ shroud: 2 });
+      expect(difficultyFor(table, alice)).toBe(difficulty);
+    },
+  );
+
+  it.each([
+    { investigator: alice, sanity: 'alice’s 3', difficulty: 2 },
+    { investigator: bob, sanity: 'bob’s 4', difficulty: 4 },
+  ])(
+    'tests against $difficulty at the temple (shroud 4) with $sanity remaining sanity, the other there too',
+    ({ investigator, difficulty }) => {
+      const table = PlayTable.start(
+        newGame()
+          .withLocation(temple, templeCard, { revealed: true })
+          .withInvestigator(alice, { locationId: temple, sanity: 6, tokens: { horror: 3 } })
+          .withInvestigator(bob, { locationId: temple, sanity: 6, tokens: { horror: 2 } })
+          .withTurnOf(investigator),
+      );
+
+      expect(table.board.location(temple)).toMatchObject({ shroud: 4 });
+      expect(difficultyFor(table, investigator)).toBe(difficulty);
+    },
+  );
 });
 
 describe('an ally that adds damage to attacks on Monsters while someone controls it', () => {

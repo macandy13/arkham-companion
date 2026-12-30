@@ -602,7 +602,8 @@ export type PickMeasure =
   | { kind: 'distanceTo'; card: RelativeCard };
 
 /** What a `stat` measure reads from an investigator. */
-export type InvestigatorMeasure = TokenKind | 'remainingHealth' | 'remainingSanity' | SkillName;
+export type InvestigatorMeasure =
+  TokenKind | 'remainingHealth' | 'remainingSanity' | 'remainingActions' | SkillName;
 
 /**
  * Which locations in play `locationWith` picks among: those its print matches (`CardFilter`, "a
@@ -1035,7 +1036,8 @@ export type TokenX =
 
 /**
  * A number on the table a `valueOf` condition reads:
- * - `stat`: what each investigator `who` names has of `stat`; every one of them must be within
+ * - `stat`: what each investigator `who` names has of `stat` (`investigatorMeasure`: a counter,
+ *   remaining health, sanity or actions, or a skill); every one of them must be within
  *   the range, and none named (a window without an investigator) fails.
  * - `tokens`: the tokens of `token` on each card `on` names, likewise.
  * - `groupClues`: the clues the investigators at the only copy of `location` who may spend them
@@ -1060,7 +1062,7 @@ export type TokenX =
  *   cards in play" (Pnakotus).
  */
 export type Quantity =
-  | { kind: 'stat'; stat: TokenKind; who: RelativeInvestigator }
+  | { kind: 'stat'; stat: InvestigatorMeasure; who: RelativeInvestigator }
   | { kind: 'tokens'; token: TokenKind; on: RelativeCard }
   | { kind: 'groupClues'; location?: CardCode }
   | { kind: 'counter'; name: CounterName }

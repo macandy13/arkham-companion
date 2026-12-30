@@ -45,6 +45,7 @@ import {
   self,
   skillTest,
   spawnEnemyAt,
+  statOf,
   takeDamage,
   takeDamageAndHorror,
   takeHorror,
@@ -57,11 +58,13 @@ import {
   whenEnemyDefeated,
   whenEntersPlay,
   whenRevealed,
+  you,
   youMustEither,
   move,
   type Ability,
   type AbilityEffect,
   type CardAction,
+  type Modifier,
   type CardDb,
   type CardStats,
   type DifficultyChange,
@@ -148,6 +151,18 @@ const plusOnePerAncientLocation: DifficultyChange[] = [1, 2, 3, 4, 5, 6].map((co
     1,
   ),
 );
+
+/**
+ * "While you are investigating [this location], if you have 3 or fewer remaining [health /
+ * sanity], [it] gets -2 shroud" (Temples of Tenochtitlán, Lake Xochimilco).
+ */
+const lowersItsShroudAt3OrFewer = (remaining: 'remainingHealth' | 'remainingSanity'): Modifier => ({
+  value: 'shroud',
+  of: 'self',
+  whileInvestigating: true,
+  by: -2,
+  while: { kind: 'valueOf', value: statOf(you(), remaining), max: 3 },
+});
 
 /** "While [this enemy] is at an [[Ancient]] location with clues on it" (Serpent of Tenochtitlán). */
 const atAncientLocationWithClues = thereAre(
@@ -248,8 +263,8 @@ const sixTenochtitlanCleared: readonly Ability[] = (() => {
  * - the Present-Day locations' costs on player cards (6 cards in hand at the Cathedral, discards
  *   at the Zócalo) and their constant texts (Chapultepec Park's forced horror, Xochimilco's
  *   resources);
- * - the other Ancient locations' constant texts (the shroud changes while investigating, Sacred
- *   Woods' costs), their reactions and actions, Templo Mayor's weakness draw, Chapultepec Hill's
+ * - the other Ancient locations' constant texts (Sacred Woods' costs and its shroud change
+ *   for each asset), their reactions and actions, Templo Mayor's weakness draw, Chapultepec Hill's
  *   discards, Sacred Woods' deck discard.
  */
 const boundaryBeyondOwnCardDefs: readonly CardStats[] = [
@@ -425,6 +440,7 @@ const boundaryBeyondOwnCardDefs: readonly CardStats[] = [
     symbol: 'square',
     connectsTo: ['diamond', 'circle'],
     abilities: [whenEntersPlay(direct(takeDamage(1, eachInvestigator({ at: self() }))))],
+    modifiers: [lowersItsShroudAt3OrFewer('remainingHealth')],
   }),
   ancientLocation({
     code: codes.templesOfTenochtitlanDoom,
@@ -502,6 +518,14 @@ const boundaryBeyondOwnCardDefs: readonly CardStats[] = [
     abilities: [
       { ...whenEntersPlay(loseActions('all')), forEach: eachInvestigator({ at: self() }) },
     ],
+    modifiers: [
+      {
+        value: 'shroud',
+        of: 'self',
+        whileInvestigating: true,
+        by: { per: statOf(you(), 'remainingActions'), by: 2 },
+      },
+    ],
   }),
   ancientLocation({
     code: codes.lakeXochimilcoHorror,
@@ -511,6 +535,7 @@ const boundaryBeyondOwnCardDefs: readonly CardStats[] = [
     symbol: 'heart',
     connectsTo: ['diamond', 'star'],
     abilities: [whenEntersPlay(direct(takeHorror(1, eachInvestigator({ at: self() }))))],
+    modifiers: [lowersItsShroudAt3OrFewer('remainingSanity')],
   }),
   ancientLocation({
     code: codes.sacredWoodsDeck,
