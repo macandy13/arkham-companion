@@ -1276,3 +1276,71 @@ describe('The Boundary Beyond’s Padma Amrita', () => {
     expect(forbiddenAtTheLake(exhausted)).toBeUndefined();
   });
 });
+
+describe('The Boundary Beyond’s Hands of the Brotherhood', () => {
+  const readyHand = instanceId(`${codes.handOfTheBrotherhood}#1`);
+  const exhaustedHand = instanceId(`${codes.handOfTheBrotherhood}#2`);
+  /** The doom on the ready Hand and on the exhausted one. */
+  const doomOnTheHands = ({ cards }: GameState) =>
+    [readyHand, exhaustedHand].map((id) => cards[id]?.tokens.doom ?? 0);
+
+  /**
+   * Roland at Xochimilco with 4 clues, those the Ancient Lake Xochimilco enters play with on top of
+   * it if `ancient`, else 4 from the pool; a ready and an exhausted Hand in the Chapultepec Park.
+   */
+  function rolandAtXochimilco(ancient: boolean): GameState {
+    const fourClues: Command = ancient
+      ? {
+          type: 'CoverLocation',
+          locationId: xochimilco,
+          deck: explorationDeck,
+          topId: instanceId(`${codes.lakeXochimilcoHorror}#1`),
+        }
+      : { type: 'MoveTokens', token: 'clue', amount: 4, from: 'pool', to: { card: xochimilco } };
+    return stateAfter(
+      ctx,
+      started(),
+      fourClues,
+      { type: 'MoveInvestigator', investigatorId: roland, to: xochimilco, ignoreConnections: true },
+      { type: 'MoveCard', cardId: readyHand, to: atLocation(chapultepecPark) },
+      { type: 'MoveCard', cardId: exhaustedHand, to: atLocation(chapultepecPark) },
+      { type: 'ExhaustCard', cardId: exhaustedHand },
+    );
+  }
+
+  it.each<{ clues: 3 | 4; from: string; ancient: boolean; doom: [number, number] }>([
+    { clues: 4, from: 'the Ancient Lake Xochimilco', ancient: true, doom: [1, 0] },
+    { clues: 3, from: 'the Ancient Lake Xochimilco', ancient: true, doom: [0, 0] },
+    { clues: 4, from: 'the Present-Day Xochimilco', ancient: false, doom: [0, 0] },
+  ])(
+    'have $doom doom, the ready one first, after Roland discovers $clues of the 4 clues of $from',
+    ({ clues, ancient, doom }) => {
+      const after = stateAfter(ctx, rolandAtXochimilco(ancient), {
+        type: 'DiscoverClues',
+        investigatorId: roland,
+        locationId: xochimilco,
+        amount: clues,
+      });
+
+      expect(doomOnTheHands(after)).toEqual(doom);
+    },
+  );
+
+  it.each([
+    { where: 'the connecting Coyoacán', at: coyoacan, explores: false },
+    { where: 'the Chapultepec Park two locations away', at: chapultepecPark, explores: true },
+  ])(
+    'let Roland in the Zócalo explore with a ready one in $where: $explores',
+    ({ at, explores }) => {
+      const table = PlayTable.from(ctx, setupOf());
+      table.play(answer(`setupByHand:${setupKey('zocaloOrCoyoacan')}`, 'done'));
+      table.play({ type: 'MoveCard', cardId: readyHand, to: atLocation(at) });
+      table.nextPhase();
+      table.startTurn(roland);
+
+      expect(table.board.cardActions(roland).some(({ cardId }) => cardId === zocalo)).toBe(
+        explores,
+      );
+    },
+  );
+});

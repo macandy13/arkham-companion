@@ -1,6 +1,8 @@
 import {
   advanceAct,
   afterAttacking,
+  afterTheLastClueIsDiscovered,
+  alsoIf,
   atEndOfRound,
   cardCode,
   cardDbFrom,
@@ -34,6 +36,7 @@ import {
   perInvestigator,
   placeDoomOn,
   placeDoomOnAgenda,
+  placeDoomOnSelf,
   placeResourcesOnSelf,
   plusDifficultyIf,
   replaceStageDeck,
@@ -47,6 +50,7 @@ import {
   takeHorror,
   thatCard,
   thereAre,
+  thisIsReady,
   trait,
   victoryDisplay,
   whenAdvanced,
@@ -237,16 +241,16 @@ const sixTenochtitlanCleared: readonly Ability[] = (() => {
  * Time, Timeline Destabilization and the Ancient locations' "after it enters play" effects on the
  * investigators there, an enemy or the location itself, Templo Mayor's dig for a Serpent enemy,
  * the Canals' shroud and evade changes and resource discard, Chapultepec Hill's -2
- * [willpower], the Serpent of Tenochtitlán's changing keywords and its poison, and Padma Amrita's
- * lock on the Ancient locations' clues and what follows her attack. By hand:
+ * [willpower], the Serpent of Tenochtitlán's changing keywords and its poison, Padma Amrita's
+ * lock on the Ancient locations' clues and what follows her attack, and the Hand of the
+ * Brotherhood's doom and its lock on the abilities of the locations around it. By hand:
  * - act 1's reverse side's [willpower] test (its explorer is no longer known as the act advances);
  * - the Present-Day locations' costs on player cards (6 cards in hand at the Cathedral, discards
  *   at the Zócalo) and their constant texts (Chapultepec Park's forced horror, Xochimilco's
  *   resources);
  * - the other Ancient locations' constant texts (the shroud changes while investigating, Sacred
  *   Woods' costs), their reactions and actions, Templo Mayor's weakness draw, Chapultepec Hill's
- *   discards, Sacred Woods' deck discard;
- * - the Hand of the Brotherhood's doom and ability lock.
+ *   discards, Sacred Woods' deck discard.
  */
 const boundaryBeyondOwnCardDefs: readonly CardStats[] = [
   build.agenda({
@@ -579,6 +583,25 @@ const boundaryBeyondOwnCardDefs: readonly CardStats[] = [
     horror: 1,
     quantity: 2,
     keywords: [spawn('Any empty location')],
+    restrictions: [
+      {
+        cannot: ['trigger'],
+        what: 'actions',
+        of: 'investigatorsHereOrConnecting',
+        with: { typeCode: 'location' },
+        whileReady: true,
+      },
+      {
+        cannot: ['trigger'],
+        what: 'reactions',
+        of: 'investigatorsHereOrConnecting',
+        with: { typeCode: 'location' },
+        whileReady: true,
+      },
+    ],
+    abilities: [
+      alsoIf(thisIsReady(), afterTheLastClueIsDiscovered({ trait: ancient }, placeDoomOnSelf(1))),
+    ],
   }),
   build.treachery({
     code: codes.windowToAnotherTime,

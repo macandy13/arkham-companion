@@ -358,9 +358,10 @@ export function windowsOpenedBy(
       const discovered = {
         window: { on: 'cluesDiscovered' },
         subjectId: locationId,
+        locationId,
         investigatorId,
       } as const;
-      return openFor(ctx, state, discovered, 'self', 'currentActOrAgenda');
+      return openFor(ctx, state, discovered, 'self', 'currentActOrAgenda', 'inPlay');
     }
     case 'SkillTestResolved': {
       const { action, subject, outcome, investigatorId, revealed, margin } = event;

@@ -144,7 +144,8 @@ export type WindowEvent =
   /**
    * "After you discover clues at [this location]": opened by
    * `CluesDiscovered` for the location, naming the investigator. The current agenda and act hear it
-   * too (`of: 'currentActOrAgenda'`), for an objective on the clues left on locations.
+   * too (`of: 'currentActOrAgenda'`), for an objective on the clues left on locations, and so does
+   * every card in play (`of: 'inPlay'`, Hand of the Brotherhood).
    */
   | { on: 'cluesDiscovered' }
   /**
@@ -466,6 +467,8 @@ export type EachInPlayRef = {
    * of 'Ichtaca's destinations'" isn't met by an unrevealed one, which has yet to get its clues.
    */
   revealed?: boolean;
+  /** Only ready ones: with `itself`, "if [this enemy] is ready" (`thisIsReady`). */
+  ready?: true;
   /**
    * Only the location lying on this place of a map: "the location where the investigators began
    * at this depth level" (The Depths of Yoth, whose levels each start in the middle of the map).
