@@ -95,7 +95,7 @@ export const theDunwichLegacyTexts = {
         powder:
           'Ein Ermittler mit dem Pulver von Ibn-Ghazi im Deck darf sein Deck danach durchsuchen und es ins Spiel bringen.',
         weakness:
-          'Jeder Ermittler durchsucht die Sammlung nach einer zufälligen Wahnsinn-, Verletzung- oder Pakt-Grundschwäche und fügt sie für den Rest der Kampagne seinem Deck hinzu.',
+          'Jeder Ermittler durchsucht die Sammlung nach einer zufälligen Wahnsinns-, Verletzungs- oder Pakt-Grundschwäche und fügt sie für den Rest der Kampagne seinem Deck hinzu.',
       },
       toweringBeasts: {
         prompt: 'Hängt die Karte an der Brut von Yog-Sothoth an deinem Ort?',
