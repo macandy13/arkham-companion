@@ -88,11 +88,11 @@ export function handleMoveInvestigator(
     requireNotRestrictedFor(ctx, state, cmd.investigatorId, 'move', 'self');
     requireNotRestricted(ctx, state, requireCard(state.cards, from), 'leave', cmd.investigatorId);
   }
-  // A card's instruction to move is mandatory, so it pays no additional cost (RR "Additional Costs").
+  // A move a revelation or forced ability makes is a mandatory instruction, which pays no
+  // additional cost (RR "Additional Costs"); one an activated ability makes is the mover's choice.
+  const mandatory = cmd.source !== undefined && cmd.source.window !== 'action';
   const costTest =
-    from === undefined || cmd.source !== undefined
-      ? undefined
-      : moveCostTestCard(ctx, state, from, cmd);
+    from === undefined || mandatory ? undefined : moveCostTestCard(ctx, state, from, cmd);
   if (costTest !== undefined) {
     // Checked now, so a move the rules refuse is refused before the test rather than after it.
     investigatorMoveEvents(ctx, state, cmd);

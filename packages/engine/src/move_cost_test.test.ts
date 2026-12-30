@@ -117,8 +117,24 @@ describe('a test as an additional cost to move into or out of the attached locat
     expect(table.board.decisions).toEqual([]);
   });
 
+  it('asks the test as alice moves out by a location’s [action] ability, a move she chose', () => {
+    const table = aliceInTheHallWithTheBarrierOn(hall);
+
+    table.play({
+      type: 'MoveInvestigator',
+      investigatorId: alice,
+      to: study,
+      source: { cardId: hall, window: 'action' },
+    });
+
+    expect(table.board.decisions).toEqual([expect.objectContaining({ about: 'barrier' })]);
+  });
+
   describe('with a barrier on the hall and another on the study', () => {
     const studyBarrier = instanceId('study_barrier');
+    const otherArcaneBarrier = blankTreachery('study barrier', {
+      moveCostTest: { skill: 'willpower', difficulty: 4, orDiscardTopOfDeck: 5 },
+    });
     /** Alice in the hall next to the study, on her turn, a barrier attached to each. */
     const betweenTwoBarriers = () =>
       PlayTable.start(
@@ -128,7 +144,7 @@ describe('a test as an additional cost to move into or out of the attached locat
           .withConnection(hall, study)
           .withInvestigator(alice, { locationId: hall })
           .withCard(barrier, arcaneBarrier, attachedTo(hall))
-          .withCard(studyBarrier, arcaneBarrier, attachedTo(study))
+          .withCard(studyBarrier, otherArcaneBarrier, attachedTo(study))
           .withTurnOf(alice),
       );
 
@@ -140,7 +156,7 @@ describe('a test as an additional cost to move into or out of the attached locat
       const second = table.board.decisions.map(({ about }) => about);
       table.resolveTest('pass');
 
-      expect(second).toEqual(['barrier']);
+      expect(second).toEqual(['study barrier']);
       expect(table.state.cards[studyBarrier]?.zone).toEqual(encounterDiscard);
       expect(table.board.investigator(alice)).toMatchObject({ at: 'study', actions: 2 });
     });
