@@ -1765,6 +1765,7 @@ function spendCluesAsGroup(amount: ScaledValue, at?: CardCode | CardFilter): Abi
  * "When the round ends, investigators in the Hallway may, as a group, spend the requisite number
  * of clues to advance" (The Barrier): at the end of each round, once those at `at` hold
  * `clues`, the lead decides for the group (`decision`) whether they spend them and advance the act.
+ * Holding more than that, they choose who pays how many (`splitsClues`).
  * `at` is a location or a filter ("investigators at any non-[[Campsite]] locations", Exploring the
  * Rainforest); without it ("Where There's Smoke…") every investigator's clues count.
  */
@@ -1785,6 +1786,7 @@ export function advanceBySpendingCluesAtRoundEnd(
         {
           id: 'spend',
           label: 'decision.spendClues',
+          splitsClues: true,
           effects: [spendCluesAsGroup(clues, at), advanceAct()],
         },
         { id: 'keep', label: 'decision.keepClues', effects: [] },

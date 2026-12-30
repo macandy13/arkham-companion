@@ -1101,6 +1101,7 @@ describe('The Gathering end to end: Roland, Daisy and Wendy, seed 24', () => {
         prompt: 'decision.spendCluesAtRoundEnd',
         kind: 'chooseOption',
         options: ['spend clues', 'keep clues'],
+        splitsClues: { 'spend clues': 9 },
         labels: { 'spend clues': 'decision.spendClues', 'keep clues': 'decision.keepClues' },
       },
     ]);

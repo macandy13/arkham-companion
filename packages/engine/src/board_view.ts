@@ -26,7 +26,7 @@ import {
 import {
   advanceActionOf,
   cardActionsOfferedTo,
-  groupCostLocation,
+  groupCostPlace,
   printedActions,
   type OfferedCardAction,
   type PrintedActionView,
@@ -1210,8 +1210,9 @@ export class BoardView {
    * advance, a `CardActionView.groupClues` cost): the active investigators no card forbids to spend
    * clues, in seat order, each with the clues they hold and what the engine's split has them pay
    * when the players name no payers (`first` all they can, then the others). With `payingFor`, the
-   * card whose cost it is, only those at the location its group cost names (`ActionCost`'s `at`,
-   * Mysterious Gateway's Guest Hall; a location's cost to enter, Walter Gilman's Room's Moldy Halls). The players change the split and send it as
+   * card whose cost it is, only those where its group cost or round-end objective asks them to be
+   * (`groupCostPlace`: Mysterious Gateway's Guest Hall, Exploring the Rainforest's non-[[Campsite]]
+   * locations; a location's cost to enter, Walter Gilman's Room's Moldy Halls). The players change the split and send it as
    * `UseCardAction.spend`.
    */
   cluePayers(
@@ -1225,7 +1226,7 @@ export class BoardView {
         ? undefined
         : enterCost(this.ctx, this.state, card) !== undefined
           ? enterCostPayersAt(this.ctx, this.state, card)
-          : groupCostLocation(this.ctx, this.state, card.id);
+          : groupCostPlace(this.ctx, this.state, card.id);
     const among = clueSpendersAt(this.ctx, this.state, at);
     const split = defaultCluePayments(this.ctx, this.state, first, required, among);
     return among.map((inv) => {

@@ -468,7 +468,7 @@ export function handleSpendCluesAsGroup(
     state,
     cmd.spend,
     required,
-    cmd.locationId ?? cmd.locationWith,
+    cmd.locationWith ?? cmd.locationId,
     state.meta.leadInvestigator,
   );
 }

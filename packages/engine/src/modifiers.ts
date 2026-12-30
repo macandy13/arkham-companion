@@ -19,7 +19,7 @@ import {
   type InvestigatorScope,
 } from './scopes';
 import type { AbilityCondition, InvestigatorMeasure, Quantity } from './abilities/types';
-import { constantConditionHolds, quantityFrom } from './abilities/resolve';
+import { constantConditionHolds, quantityFrom } from './abilities/conditions';
 import { boostedSkills, remainingHealth, remainingSanity } from './investigators';
 import { heldTokens } from './tokens';
 import { locationOfCard, matchesCard, type CardFilter } from './lookup';

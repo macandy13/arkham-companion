@@ -1390,6 +1390,12 @@ describe('advancing the act by spending clues at the end of the round', () => {
     expect(table.state.pending.map((decision) => decision.id)).toEqual([spendAtRoundEnd]);
   });
 
+  it('offers only alice in the hall as payer while bob holds his clue in the cellar', () => {
+    const table = PlayTable.start(firstActWithBobAt(cellar));
+
+    expect(table.board.cluePayers(alice, 1, firstAct).map(({ id }) => id)).toEqual([alice]);
+  });
+
   it('rejects bob in the cellar paying for the investigators in the hall', () => {
     const { context, state } = firstActWithBobAt(cellar).start();
 
@@ -1476,19 +1482,19 @@ describe('advancing the act by spending clues at any non-Campsite location at th
   const ruins = instanceId('ruins');
   const firstAct = instanceId('first_act');
   const spendAwayFromCamp = decisionId('spend_away_from_camp');
-  /** Both turns, then the enemy and upkeep phases, which end the round. */
-  const endTheRound: Command[] = [
-    { type: 'EndTurn', investigatorId: alice },
-    { type: 'StartTurn', investigatorId: bob },
-    { type: 'EndTurn', investigatorId: bob },
-    { type: 'NextPhase' },
-    { type: 'NextPhase' },
-  ];
+  /** Alice's and bob's turns, then the enemy and upkeep phases, which end the round. */
+  const endTheRound = (table: PlayTable) => {
+    table.endTurn(alice);
+    table.startTurn(bob);
+    table.endTurn(bob);
+    table.nextPhase();
+    table.nextPhase();
+  };
   /**
    * The first act lets investigators at any non-Campsite location spend 1 clue per investigator
-   * as the round ends; alice holds `alicesClues` at `aliceAt`, bob 1 in the ruins.
+   * as the round ends; alice holds `alicesClues` at `aliceAt`, bob `bobsClues` in the ruins.
    */
-  const actAwayFromCamp = (aliceAt: InstanceId, alicesClues: number) =>
+  const actAwayFromCamp = (aliceAt: InstanceId, alicesClues: number, bobsClues: number) =>
     newGame()
       .withLocation(camp, blankLocation('camp', { traits: [trait('Campsite')] }), {
         revealed: true,
@@ -1508,13 +1514,13 @@ describe('advancing the act by spending clues at any non-Campsite location at th
       )
       .withAct(instanceId('second_act'), blankAct('second_act'))
       .withInvestigator(alice, { locationId: aliceAt, tokens: { clue: alicesClues } })
-      .withInvestigator(bob, { locationId: ruins, tokens: { clue: 1 } })
+      .withInvestigator(bob, { locationId: ruins, tokens: { clue: bobsClues } })
       .withTurnOf(alice);
 
   it('counts alice in the jungle and bob in the ruins together, asks, and both pay to advance', () => {
-    const table = PlayTable.start(actAwayFromCamp(jungle, 1));
+    const table = PlayTable.start(actAwayFromCamp(jungle, 1, 1));
     const held = table.board.act?.advance;
-    endTheRound.forEach((command) => table.play(command));
+    endTheRound(table);
 
     table.answerDecision(spendAwayFromCamp, 'spend clues');
 
@@ -1524,9 +1530,9 @@ describe('advancing the act by spending clues at any non-Campsite location at th
   });
 
   it('does not ask while alice holds 5 clues in the camp, as bob alone holds 1 of the 2', () => {
-    const table = PlayTable.start(actAwayFromCamp(camp, 5));
+    const table = PlayTable.start(actAwayFromCamp(camp, 5, 1));
 
-    endTheRound.forEach((command) => table.play(command));
+    endTheRound(table);
 
     expect(table.board.act?.advance).toEqual({
       kind: 'spendCluesAtRoundEnd',
@@ -1536,8 +1542,34 @@ describe('advancing the act by spending clues at any non-Campsite location at th
     expect(table.state.pending).toEqual([]);
   });
 
+  it('asks who pays how many as alice in the jungle and bob in the ruins hold 2 clues each for the 2, and each pays 1', () => {
+    const table = PlayTable.start(actAwayFromCamp(jungle, 2, 2));
+    endTheRound(table);
+    const splitsClues = table.board.decisions[0]?.splitsClues;
+
+    table.play({
+      ...answer(spendAwayFromCamp, 'spend'),
+      spend: [
+        { investigatorId: alice, amount: 1 },
+        { investigatorId: bob, amount: 1 },
+      ],
+    });
+
+    expect(splitsClues).toEqual({ 'spend clues': 2 });
+    expect(table.state.act.current).toBe(instanceId('second_act'));
+    expect(table.board.perInvestigator('clues')).toEqual({ alice: 1, bob: 1 });
+  });
+
+  it('offers only bob in the ruins as payer while alice holds 5 clues in the camp', () => {
+    const table = PlayTable.start(actAwayFromCamp(camp, 5, 2));
+
+    const payers = table.board.cluePayers(alice, 2, firstAct);
+
+    expect(payers.map(({ id, pays }) => ({ id, pays }))).toEqual([{ id: bob, pays: 2 }]);
+  });
+
   it('rejects alice in the camp paying for bob in the ruins', () => {
-    const { context, state } = actAwayFromCamp(camp, 5).start();
+    const { context, state } = actAwayFromCamp(camp, 5, 1).start();
 
     const rejection = rejectionFrom(context, state, {
       type: 'SpendCluesAsGroup',

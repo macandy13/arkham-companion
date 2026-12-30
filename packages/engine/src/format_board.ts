@@ -94,9 +94,10 @@ function actLine(ctx: EngineContext, state: GameState): string {
       code === undefined ? [] : [ctx.cards.get(code)?.name ?? code],
     ),
   );
+  const withoutTrait = atRoundEnd?.locationWith?.withoutTrait;
   const heldAt =
     atRoundEnd?.locationWith !== undefined
-      ? ' at the locations it names'
+      ? ` at ${withoutTrait === undefined ? 'the' : `non-${withoutTrait}`} locations its objective names`
       : places.length === 0
         ? ''
         : ` at ${places.join(' or ')}`;

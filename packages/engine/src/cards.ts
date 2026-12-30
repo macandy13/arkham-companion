@@ -673,14 +673,17 @@ export type ActAdvanceRule =
       atOnce?: true;
       onlyIf?: AbilityCondition;
     }
-  | {
+  | ({
       kind: 'spendCluesAtRoundEnd';
       clues: ScaledValue;
-      location?: CardCode | readonly CardCode[];
-      locationWith?: CardFilter;
       decision: DecisionId;
-    }
+    } & ObjectivePlace)
   | { kind: 'cluesOnSelf'; clues: ScaledValue };
+
+/** Where a round-end objective's payers must be (`ActAdvanceRule`): named by code or by a filter, never both. */
+type ObjectivePlace =
+  | { location?: CardCode | readonly CardCode[]; locationWith?: never }
+  | { location?: never; locationWith: CardFilter };
 
 /**
  * `base` plus `extra`, e.g. a scenario's cards plus the chosen investigators;

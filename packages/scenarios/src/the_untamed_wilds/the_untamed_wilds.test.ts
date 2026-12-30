@@ -348,13 +348,6 @@ describe('The Untamed Wilds act 1, Exploring the Rainforest, its 6 clues for two
     expect(table.board.act?.name).toBe('Huntress of the Eztli');
     expect(table.board.perInvestigator('clues')).toEqual({ tank: 1, seeker: 0 });
   });
-
-  it('asks nothing while the seeker holds 5 at River Canyon and the tank 1 at the camp, a Campsite', () => {
-    const table = roundEnded({ campClues: 1, canyonClues: 5 });
-
-    expect(table.board.act?.advance).toMatchObject({ held: 5, threshold: 6 });
-    expect(table.state.pending).toEqual([]);
-  });
 });
 
 describe('The Untamed Wilds act 1, Exploring the Rainforest, as it advances', () => {

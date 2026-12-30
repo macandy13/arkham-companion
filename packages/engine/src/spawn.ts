@@ -1,4 +1,4 @@
-import { candidatesOf } from './abilities/resolve';
+import { candidatesOf } from './abilities/references';
 import { locationsInPlay, locationsNamed, requireLocationInPlay } from './board';
 import type { CardStats, EngineContext } from './cards';
 import type { SpawnEnemy } from './commands';
