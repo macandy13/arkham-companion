@@ -94,6 +94,7 @@ import {
   disengageFromEachEnemy,
   engageReadyEnemies,
   eachEnemy,
+  yourLocation,
   eachInPlay,
   thereAre,
   playAreaOf,
@@ -5261,6 +5262,49 @@ describe('a picked card the effect neither moves to nor attaches', () => {
     const asked = stateAfter(context, state, aliceDraws, resolveRevelation('omen'));
 
     expect(asked.pending).toMatchObject([{ id: decisionId('pick:omen'), kind, prompt, options }]);
+  });
+});
+
+describe('a pick among the locations investigators may enter (enterable)', () => {
+  it('moves alice to the shrine without asking, as a card bars the crypt', () => {
+    const crypt = instanceId('crypt');
+    const shrine = instanceId('shrine');
+    /** "Investigators cannot enter attached location." */
+    const barricade = blankTreachery('barricade', {
+      restrictions: [{ cannot: 'moveInto', of: 'host' }],
+    });
+    /** "Revelation – Move to a location connecting to yours", one that can be entered. */
+    const tremor = blankTreachery('tremor', {
+      abilities: [
+        whenRevealed(
+          moveTo({
+            ref: 'pick',
+            among: eachInPlay({ typeCode: 'location', connectedTo: yourLocation() }),
+            enterable: true,
+            chooser: 'lead',
+          }),
+        ),
+      ],
+    });
+    const { context, state } = newGame()
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withLocation(crypt, blankLocation('crypt'), { revealed: true })
+      .withLocation(shrine, blankLocation('shrine'), { revealed: true })
+      .withConnection(hall, crypt)
+      .withConnection(hall, shrine)
+      .withInvestigator(alice, { locationId: hall })
+      .withCard(instanceId('barricade'), barricade, attachedTo(crypt))
+      .withCard(instanceId('tremor'), tremor, encounterDeck)
+      .start();
+
+    const after = stateAfter(
+      context,
+      state,
+      { type: 'DrawCard', investigatorId: alice, from: encounterDeck },
+      resolveRevelation('tremor'),
+    );
+
+    expect(after.investigators[0]?.locationId).toBe(shrine);
   });
 });
 

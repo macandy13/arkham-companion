@@ -209,6 +209,7 @@ const theScoutChecksForChalk = onChosen(
             moveTo: {
               ref: 'pick',
               among: eachInPlay({ typeCode: 'location', connectedTo: yourLocation() }),
+              enterable: true,
               best: {
                 measure: { kind: 'distanceTo', card: onlyCopy(codes.theDepthsBeneath) },
                 extreme: 'fewest',

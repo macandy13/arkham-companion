@@ -595,7 +595,9 @@ export type RelativeInvestigator =
 /**
  * A reference that stands for one of several candidates: those `among` names, without the one
  * `except` names ("other than your location") and, with `attachable`, only the locations the card
- * with the ability may attach to (its `CardStats.limit`: "without a copy of Locked Door attached").
+ * with the ability may attach to (its `CardStats.limit`: "without a copy of Locked Door attached")
+ * or, with `enterable`, only those no card keeps investigators out of (`restrictions` `moveInto`:
+ * No Turning Back), for an effect that moves investigators there.
  * With `best`, only those that measure the most or the fewest (`PickMeasure`). The only candidate
  * is taken; of several, `chooser` picks one: the lead investigator for a tie the card leaves open
  * (Rules Reference, "Choices"), the investigator the window names (`you`) for a choice the card
@@ -609,6 +611,7 @@ interface Selector<Among> {
   among: Among;
   except?: RelativeCard;
   attachable?: true;
+  enterable?: true;
   best?: { measure: PickMeasure; extreme: 'most' | 'fewest' };
   chooser: 'lead' | 'you' | 'random';
   /** How many different candidates a `random` chooser picks; one when absent. */
