@@ -55,8 +55,8 @@
   Test: [`packages/engine/src/lasting_modifiers.test.ts › Modify › ends with the ghoul leaving play`](../../packages/engine/src/lasting_modifiers.test.ts#L112)
   Test: [`packages/engine/src/lasting_modifiers.test.ts › Modify › ends with the ghoul defeated`](../../packages/engine/src/lasting_modifiers.test.ts#L125)
   - A revealed location set aside or put into a scenario deck or the encounter deck is no longer revealed: put into play again, it is revealed anew and gets its clues again (The Depths of Yoth's levels reuse the same locations). In the victory display it stays as it was.
-    Test: [`packages/engine/src/triggers.test.ts › the revealed cellar, holding 2 clues, leaving play › is revealed: $revealed once $where`](../../packages/engine/src/triggers.test.ts#L6894)
-    Test: [`packages/engine/src/triggers.test.ts › the revealed cellar, holding 2 clues, leaving play › gets its 2 clues again when it is set aside, put back into play and revealed`](../../packages/engine/src/triggers.test.ts#L6902)
+    Test: [`packages/engine/src/triggers.test.ts › the revealed cellar, holding 2 clues, leaving play › is revealed: $revealed once $where`](../../packages/engine/src/triggers.test.ts#L6931)
+    Test: [`packages/engine/src/triggers.test.ts › the revealed cellar, holding 2 clues, leaving play › gets its 2 clues again when it is set aside, put back into play and revealed`](../../packages/engine/src/triggers.test.ts#L6939)
   - Cards enter play ready ([Ready](https://arkhamdb.com/rules#Ready)), so a Servant of Flame evaded before it was set aside engages again when act 3 puts it into play.
     Test: [`packages/engine/src/engine.test.ts › MoveCard out of play › readies an exhausted ghoul it sets aside, as cards enter play ready`](../../packages/engine/src/engine.test.ts#L586)
   - A blank on a card ends as it leaves play, so a blank treachery shuffled back into the encounter deck comes back with its text.
@@ -351,7 +351,7 @@
   - Arrows from the Trees ("Take 1 damage, plus 1 additional damage for each [[Ally]] asset you control. Each other investigator at an [[Ancient]] location must also resolve that effect.") asks its drawer, then each other investigator at an Ancient location, how many Ally assets they control (none to three) and deals each 1 damage more than that; an investigator elsewhere is not asked. An investigator with 4 or more allies takes the rest by hand.
     Test: [`packages/scenarios/src/the_forgotten_age/encounter_sets.test.ts › The Forgotten Age shared treacheries › Arrows from the Trees › deals alice 3 damage for her 2 allies and bob in the Ancient ruins 1 for none`](../../packages/scenarios/src/the_forgotten_age/encounter_sets.test.ts#L930)
     Test: [`packages/scenarios/src/the_forgotten_age/encounter_sets.test.ts › The Forgotten Age shared treacheries › Arrows from the Trees › spares bob at the camp, not an Ancient location`](../../packages/scenarios/src/the_forgotten_age/encounter_sets.test.ts#L941)
-    Test: [`packages/engine/src/triggers.test.ts › each other investigator at a location with a trait › frightens alice once in the Ancient ruins, bob there too, and not carol in the plain hall`](../../packages/engine/src/triggers.test.ts#L6157)
+    Test: [`packages/engine/src/triggers.test.ts › each other investigator at a location with a trait › frightens alice once in the Ancient ruins, bob there too, and not carol in the plain hall`](../../packages/engine/src/triggers.test.ts#L6194)
   - Ants! asks once for each point failed by: a random discard from hand, or a card from the play area. The players carry out both, so both options stay.
     Test: [`packages/scenarios/src/heart_of_the_elders/cards.test.ts › Ants! › asks alice to discard once for each of the 2 points she failed by`](../../packages/scenarios/src/heart_of_the_elders/cards.test.ts#L18)
   - An option done at the table (no effect the engine runs) always stays.
