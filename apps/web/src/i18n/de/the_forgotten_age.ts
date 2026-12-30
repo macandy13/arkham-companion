@@ -185,6 +185,15 @@ export const theForgottenAgeTexts = {
         binoculars: 'Du hast ein Fernglas: Dir passiert nichts',
         none: 'Du hast kein Fernglas: Lege Karten vom Begegnungsdeck ab, bis ein Gegner abgelegt wird, und bringe diesen Gegner an deinem Ort ins Spiel',
       },
+      stoneAltar: {
+        prompt:
+          '{{card}}: Enthülle einen zufälligen Chaosmarker aus dem Chaosbeutel, eurem eigenen oder dem der App (zieh diese Seite nach unten, um ihn zu erreichen). Welcher Marker ist es?',
+        loseAnAction:
+          'Älteres Zeichen, Schädel, Kultist, Steintafel, Älteres Wesen oder Automatischer Fehlschlag: Verliere 1 Aktion',
+        takeHorror:
+          'Älteres Zeichen, Schädel, Kultist, Steintafel, Älteres Wesen oder Automatischer Fehlschlag: Nimm 1 Horror, da du keine Aktion zu verlieren hast',
+        noSymbol: 'Ein anderer Marker: Nichts passiert',
+      },
       setup: {
         consult:
           'Lest die Einleitung. Spielt ihr dieses Szenario erneut, befragt dieselbe Person wie zuvor. Wen befragt ihr? Ichtaca (wenn ein Ermittler sie im Deck hat), Alejandro Vela (wenn ein Ermittler ihn im Deck hat) oder das Tagebuch der Expedition (wenn ein Ermittler es im Deck hat) oder niemanden: Der Ermittler mit dieser Karte beginnt das Szenario mit dieser Karte im Spiel.',

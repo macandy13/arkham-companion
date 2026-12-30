@@ -112,6 +112,7 @@ describe('Union and Disillusion Forbidding Shore, alice there without an action 
       const table = enemyPhaseWith(resources);
       table.takeEnemyAttack(firstHound, alice);
       table.takeEnemyAttack(secondHound, alice);
+      expect(offered(table)).toEqual(['resources']);
 
       table.answerDecision(
         FORBIDDING_SHORE_DECISION,

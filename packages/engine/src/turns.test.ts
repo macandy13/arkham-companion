@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import {
-  apply,
   direct,
   atEndOfTurn,
   blankLocation,
@@ -11,6 +10,7 @@ import {
   investigatorId,
   newGame,
   putIntoThreatArea,
+  replay,
   skillTest,
   takeHorror,
   threatAreaOf,
@@ -124,10 +124,13 @@ describe('EndTurn', () => {
   it('leaves alice the 3 actions of a turn saved without its forfeited ones, so a later loss of 1 still replays', () => {
     const { state } = aliceAndBobInHall.withTurnOf(alice).start();
 
-    const replayed = [
-      { type: 'TurnEnded', investigatorId: alice } as const,
-      { type: 'ActionsAdjusted', investigatorId: alice, delta: -1 } as const,
-    ].reduce(apply, state);
+    const replayed = replay(
+      [
+        { type: 'TurnEnded', investigatorId: alice },
+        { type: 'ActionsAdjusted', investigatorId: alice, delta: -1 },
+      ],
+      state,
+    );
 
     expect(investigatorOf(replayed, alice).actionsRemaining).toBe(2);
   });
