@@ -13,12 +13,10 @@ import {
 import { asRevealed, ifYouFail, referenceCard } from '../reference_card';
 import { GATHERING_SETS } from '../the_gathering/cards';
 import { INNSMOUTH_CODES, INNSMOUTH_SETS } from '../the_innsmouth_conspiracy/encounter_sets';
-import { INNSMOUTH_MEMORIES, INNSMOUTH_STORY } from '../the_innsmouth_conspiracy/story';
-import { MIDNIGHT_MASKS_SETS } from '../the_midnight_masks/cards';
+import { MIDNIGHT_MASKS_CODES, MIDNIGHT_MASKS_SETS } from '../the_midnight_masks/cards';
 import { thePitOfDespair } from '../the_pit_of_despair/scenario';
 import {
   beneathFindingAgentHarper,
-  HUNTING_NIGHTGAUNT,
   HIDEOUTS,
   INNSMOUTH_STREETS,
   LEFT_OUT_OF_THE_MIDNIGHT_MASKS,
@@ -83,9 +81,9 @@ const leadsSetup: readonly SetupStep[] = [
  * campaign guide describes: the seven streets in play, each investigator at Innsmouth Square; one
  * random Suspect and one random Hideout beneath Finding Agent Harper, the other ten shuffled into
  * the Leads deck; agenda 3 set aside (act 2 is simply the next act, as the accusation advances to
- * it); Elina Harper, Finding Agent Harper, both Hunting Nightgaunts and the Winged One set aside,
- * Thomas Dawson too when "a decision to stick together" is a memory recovered (agenda 1b gives him
- * out only then); the encounter deck without The Midnight Masks' Masked Hunter. The "Unspent
+ * it); Elina Harper, Thomas Dawson, both Hunting Nightgaunts and the Winged One set aside, and
+ * Finding Agent Harper, which the guide puts in play next to the reference card but no rule reads
+ * there, kept out of play until the accusation turns it over; the encounter deck without The Midnight Masks' Masked Hunter. The "Unspent
  * Experience" of The Pit of Despair and Puzzle Pieces is spent now, at the players' table.
  */
 export const theVanishingOfElinaHarper: ScenarioDefinition = {
@@ -129,22 +127,11 @@ export const theVanishingOfElinaHarper: ScenarioDefinition = {
         codes.franticPursuit,
         codes.findingAgentHarper,
         codes.elinaHarper,
+        codes.thomasDawson,
         INNSMOUTH_CODES.wingedOne,
-        HUNTING_NIGHTGAUNT,
-        HUNTING_NIGHTGAUNT,
+        MIDNIGHT_MASKS_CODES.huntingNightgaunt,
+        MIDNIGHT_MASKS_CODES.huntingNightgaunt,
       ],
-    },
-    {
-      kind: 'when',
-      condition: {
-        kind: 'story',
-        story: {
-          kind: 'listsName',
-          key: INNSMOUTH_STORY.memoriesRecovered,
-          name: INNSMOUTH_MEMORIES.aDecisionToStickTogether,
-        },
-      },
-      then: [{ kind: 'setAside', codes: [codes.thomasDawson] }],
     },
     {
       kind: 'buildEncounterDeck',

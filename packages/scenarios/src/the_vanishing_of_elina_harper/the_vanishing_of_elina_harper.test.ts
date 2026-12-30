@@ -3,6 +3,7 @@ import {
   beneath,
   campaign,
   cardDbWith,
+  cardsInZones,
   decisionId,
   encounterDeck,
   instanceId,
@@ -10,17 +11,21 @@ import {
   PlayTable,
   scenarioDeck,
   setAside,
+  skillTestSuggestion,
   victoryDisplay,
   type Command,
+  type Difficulty,
   type InstanceId,
   type ScenarioContext,
   type ScenarioOutcome,
+  type Zone,
 } from '@arkham/engine';
 import {
   daisyMember,
   makeCampaignLog,
   namesIn,
   resolutionSummary,
+  rejectionOf,
   rolandMember,
 } from '@arkham/engine/test/utils';
 import {
@@ -85,6 +90,11 @@ function inTheCampaign(memories: readonly string[]): PlayTable {
       story: { [INNSMOUTH_STORY.memoriesRecovered]: { kind: 'list', entries: [...memories] } },
     }),
   });
+}
+
+/** The cards in `zone`, top first. */
+function cardsIn(table: PlayTable, zone: Zone): readonly InstanceId[] {
+  return cardsInZones(ctx, table.state, [zone], {}).map(({ id }) => id);
 }
 
 /** Starts the first investigation phase with Roland's turn. */
@@ -152,24 +162,16 @@ describe('The Vanishing of Elina Harper setup', () => {
     expect(namesIn(ctx.cards, table.state, scenarioDeck(leadsDeck))).toHaveLength(10);
   });
 
-  it('sets agenda 3, Finding Agent Harper, Elina Harper, the Winged One and both Hunting Nightgaunts aside', () => {
+  it('sets agenda 3, Finding Agent Harper, Elina Harper, Thomas Dawson, the Winged One and both Hunting Nightgaunts aside', () => {
     expect(namesIn(ctx.cards, started().state, setAside).sort()).toEqual([
       'Elina Harper',
       'Finding Agent Harper',
       'Frantic Pursuit',
       'Hunting Nightgaunt',
       'Hunting Nightgaunt',
+      'Thomas Dawson',
       'Winged One',
     ]);
-  });
-
-  it.each([
-    { memories: [INNSMOUTH_MEMORIES.aDecisionToStickTogether], dawson: true },
-    { memories: [INNSMOUTH_MEMORIES.aMeetingWithThomasDawson], dawson: false },
-  ])('sets Thomas Dawson aside: $dawson, with $memories recovered', ({ memories, dawson }) => {
-    const table = inTheCampaign(memories);
-
-    expect(namesIn(ctx.cards, table.state, setAside).includes('Thomas Dawson')).toBe(dawson);
   });
 });
 
@@ -212,8 +214,10 @@ describe('The Vanishing of Elina Harper act 1', () => {
     expect(table.state.pending[0]?.options.map(({ id }) => id)).toEqual(['top1', 'top2']);
   });
 
-  it('draws the one of the top 2 Leads Roland picks, then shuffles the top encounter card into the Leads deck', () => {
+  it('draws the one of the top 2 Leads Roland picks, Robert Friendly over Innsmouth Jail, then shuffles the top encounter card into the Leads deck', () => {
     const table = started();
+    const [, secondLead] = namesIn(ctx.cards, table.state, scenarioDeck(leadsDeck));
+    const [topEncounterCard] = cardsIn(table, encounterDeck);
     rolandsTurn(table);
     giveClues(table, roland, 4);
 
@@ -221,13 +225,16 @@ describe('The Vanishing of Elina Harper act 1', () => {
     table.answerOnly(leads('top2'));
     table.answerOnly('Robert Friendly');
 
+    expect(secondLead).toBe('Robert Friendly');
     expect(table.board.investigator(roland).clues).toBe(0);
     expect(table.state.cards[robertFriendly]?.zone).toEqual({
       kind: 'atLocation',
       locationId: at(codes.innsmouthHarbour),
     });
-    expect(namesIn(ctx.cards, table.state, scenarioDeck(leadsDeck))).toHaveLength(10);
-    expect(namesIn(ctx.cards, table.state, encounterDeck)).toHaveLength(24);
+    expect(table.state.cards[innsmouthJail]?.zone).toEqual(scenarioDeck(leadsDeck));
+    expect(topEncounterCard && table.state.cards[topEncounterCard]?.zone).toEqual(
+      scenarioDeck(leadsDeck),
+    );
   });
 
   it('asks the lead at the end of the round whether to make the accusation now', () => {
@@ -336,6 +343,38 @@ describe('The Vanishing of Elina Harper accusation', () => {
     },
   );
 
+  it('offers neither Robert Friendly, in play, nor Innsmouth Jail, in play, as an accusation', () => {
+    const table = started();
+    drawnFromTheLeads(table, robertFriendly);
+    drawnFromTheLeads(table, innsmouthJail);
+
+    table.play(advanceAct);
+    const suspects = table.state.pending[0]?.options.map(({ id }) => id);
+    table.answerOnly('scenario.theVanishingOfElinaHarper.suspect.zadokAllen');
+    const hideouts = table.state.pending[0]?.options.map(({ id }) => id);
+
+    expect(suspects).not.toContain('robertFriendly.wrong');
+    expect(hideouts).not.toContain('innsmouthJail.wrong');
+  });
+
+  it('removes the doom on each card in play as agenda 3 replaces the agenda', () => {
+    const table = started();
+    drawnFromTheLeads(table, robertFriendly);
+    table.play({
+      type: 'MoveTokens',
+      token: 'doom',
+      amount: 2,
+      from: 'pool',
+      to: { card: robertFriendly },
+    });
+
+    table.play(advanceAct);
+    table.answerOnly('scenario.theVanishingOfElinaHarper.suspect.barnabasMarsh');
+    table.answerOnly('scenario.theVanishingOfElinaHarper.hideout.newChurchGreen');
+
+    expect(table.state.cards[robertFriendly]?.tokens.doom).toBeUndefined();
+  });
+
   it('ends the game in R1 for accusing Robert Friendly at Innsmouth Jail, both wrong', () => {
     const table = accuse('robertFriendly', 'innsmouthJail');
 
@@ -367,6 +406,58 @@ describe('The Vanishing of Elina Harper act 2', () => {
     expect(table.state.cards[barnabasMarsh]?.tokens.damage).toBe(2);
   });
 
+  it('refuses a parley with Barnabas Marsh, the kidnapper', () => {
+    const table = rescueBegun();
+    rolandsTurn(table);
+    rolandAt(table, newChurchGreen);
+
+    expect(rejectionOf(() => table.useCardAction(roland, barnabasMarsh)).code).toBe(
+      'cardActionConditionUnmet',
+    );
+  });
+
+  it('records nobody out for blood as Roland defeats Barnabas Marsh, the kidnapper', () => {
+    const table = inTheCampaign([]);
+    table.answerDecision(spendExperience, 'setup by hand done');
+    table.play(advanceAct);
+    table.answerOnly('scenario.theVanishingOfElinaHarper.suspect.barnabasMarsh');
+    table.answerOnly('scenario.theVanishingOfElinaHarper.hideout.newChurchGreen');
+    rolandsTurn(table);
+    rolandAt(table, newChurchGreen);
+
+    table.fight(roland, barnabasMarsh, { damage: 6 });
+
+    expect(table.state.campaign?.story[outForBlood('barnabasMarsh')]).toBeUndefined();
+  });
+
+  it('stays on act 2 for two investigators once Barnabas Marsh is defeated while New Church Green still holds clues', () => {
+    const table = rescueBegun();
+    rolandsTurn(table);
+    rolandAt(table, newChurchGreen);
+
+    table.fight(roland, barnabasMarsh, { damage: 6 });
+
+    expect(table.board.act?.name).toBe('The Rescue');
+    expect(table.state.meta.resolution).toBeUndefined();
+  });
+
+  it('ends in R5 for Roland alone once Barnabas Marsh, the kidnapper, is defeated, New Church Green still holding clues', () => {
+    const table = PlayTable.setUp(ctx, {
+      seed: 1,
+      investigators: [{ id: roland, code: rolandBanks.code }],
+    });
+    table.answerDecision(spendExperience, 'setup by hand done');
+    table.play(advanceAct);
+    table.answerOnly('scenario.theVanishingOfElinaHarper.suspect.barnabasMarsh');
+    table.answerOnly('scenario.theVanishingOfElinaHarper.hideout.newChurchGreen');
+    rolandsTurn(table);
+    rolandAt(table, newChurchGreen);
+
+    table.fight(roland, barnabasMarsh, { damage: 5 });
+
+    expect(table.state.meta.resolution).toBe(VANISHING_OF_ELINA_HARPER_RESOLUTIONS.barnabasMarsh);
+  });
+
   it('ends in R5 once Barnabas Marsh is defeated and New Church Green holds no clues', () => {
     const table = rescueBegun();
     table.play({
@@ -386,17 +477,20 @@ describe('The Vanishing of Elina Harper act 2', () => {
 });
 
 describe('The Vanishing of Elina Harper agenda 1', () => {
-  it('shuffles the Winged One and both Hunting Nightgaunts into the encounter deck as it advances', () => {
+  it('shuffles the Winged One and both Hunting Nightgaunts into the encounter deck as it advances, and keeps Thomas Dawson aside without the memory', () => {
     const table = started();
 
     table.play(advanceAgenda);
 
+    expect(namesIn(ctx.cards, table.state, encounterDeck)).toEqual(
+      expect.arrayContaining(['Winged One', 'Hunting Nightgaunt', 'Hunting Nightgaunt']),
+    );
     expect(namesIn(ctx.cards, table.state, setAside).sort()).toEqual([
       'Elina Harper',
       'Finding Agent Harper',
       'Frantic Pursuit',
+      'Thomas Dawson',
     ]);
-    expect(namesIn(ctx.cards, table.state, encounterDeck)).toHaveLength(28);
   });
 
   it('gives Thomas Dawson to the investigator the lead picks as it advances, with a decision to stick together recovered', () => {
@@ -410,6 +504,129 @@ describe('The Vanishing of Elina Harper agenda 1', () => {
       kind: 'playArea',
       investigatorId: daisy,
     });
+  });
+});
+
+describe('The Vanishing of Elina Harper agendas 2 and 3', () => {
+  it('ends the game in R1 as agenda 2 advances', () => {
+    const table = started();
+    table.play(advanceAgenda);
+
+    table.play(advanceAgenda);
+
+    expect(table.state.meta.resolution).toBe(VANISHING_OF_ELINA_HARPER_RESOLUTIONS.missionFailed);
+  });
+
+  it('ends the game in R1 as agenda 3 advances, once the rescue has begun', () => {
+    const table = started();
+    table.play(advanceAct);
+    table.answerOnly('scenario.theVanishingOfElinaHarper.suspect.barnabasMarsh');
+    table.answerOnly('scenario.theVanishingOfElinaHarper.hideout.newChurchGreen');
+
+    table.play(advanceAgenda);
+
+    expect(table.state.meta.resolution).toBe(VANISHING_OF_ELINA_HARPER_RESOLUTIONS.missionFailed);
+  });
+});
+
+describe('The Vanishing of Elina Harper locations', () => {
+  const bookshop = at(codes.theLittleBookshop);
+
+  it('shuffles the top encounter card into the Leads deck as Roland fails to investigate The Little Bookshop', () => {
+    const table = started();
+    const [topEncounterCard] = cardsIn(table, encounterDeck);
+    rolandsTurn(table);
+    rolandAt(table, bookshop);
+
+    table.investigate(roland, { result: 'fail' });
+
+    expect(topEncounterCard && table.state.cards[topEncounterCard]?.zone).toEqual(
+      scenarioDeck(leadsDeck),
+    );
+  });
+
+  it('places 1 doom on Shoreward Slums as Roland fails to investigate it, which lowers its shroud of 5 by 2', () => {
+    const table = started();
+    const slums = at(codes.shorewardSlums);
+    drawnFromTheLeads(table, slums);
+    rolandsTurn(table);
+    rolandAt(table, slums);
+
+    table.investigate(roland, { result: 'fail' });
+
+    expect(table.state.cards[slums]?.tokens.doom).toBe(1);
+    expect(table.board.location(slums)).toMatchObject({ printedShroud: 5, shroud: 3 });
+  });
+
+  it.each([
+    { name: 'Marsh Refinery', code: codes.marshRefinery },
+    { name: 'First National Grocery', code: codes.firstNationalGrocery },
+    { name: 'Fish Street Bridge', code: codes.fishStreetBridge },
+  ])('lets Roland use the action of $name once per game', ({ code }) => {
+    const table = started();
+    rolandsTurn(table);
+    rolandAt(table, at(code));
+    table.useCardAction(roland, at(code));
+    table.adjustActions(roland, 3);
+
+    expect(rejectionOf(() => table.useCardAction(roland, at(code))).code).toBe(
+      'cardActionLimitReached',
+    );
+  });
+
+  it('charges Roland 3 resources for a parley with Othera Gilman, who gives him 1 of her clues', () => {
+    const table = started();
+    const otheraGilman = at(codes.otheraGilman);
+    drawnFromTheLeads(table, otheraGilman);
+    rolandsTurn(table);
+    rolandAt(table, at(codes.gilmanHouse));
+
+    table.useCardAction(roland, otheraGilman);
+
+    expect(table.board.investigator(roland)).toMatchObject({ resources: 2, clues: 1 });
+  });
+});
+
+describe('The Vanishing of Elina Harper chaos tokens', () => {
+  /** The change the skull makes to Roland's test on `difficulty`, after `agendaAdvances` agenda advances. */
+  function skullChange(difficulty: Difficulty, agendaAdvances: number): number {
+    const table = PlayTable.setUp(ctx, { seed: 1, investigators, difficulty });
+    table.answerDecision(spendExperience, 'setup by hand done');
+    for (let advance = 0; advance < agendaAdvances; advance++) table.play(advanceAgenda);
+    const suggestion = skillTestSuggestion(
+      ctx,
+      table.state,
+      { investigatorId: roland, skill: 'intellect', difficulty: 3, locationId: square },
+      { tokens: ['skull'] },
+    );
+    return suggestion.trace.find((step) => step.source.kind === 'chaosToken')?.change ?? 0;
+  }
+
+  it.each<{ difficulty: Difficulty; agenda: number; agendaAdvances: number; change: number }>([
+    { difficulty: 'standard', agenda: 1, agendaAdvances: 0, change: -1 },
+    { difficulty: 'standard', agenda: 2, agendaAdvances: 1, change: -2 },
+    { difficulty: 'hard', agenda: 1, agendaAdvances: 0, change: -2 },
+  ])(
+    'reads the skull as $change on $difficulty at agenda $agenda',
+    ({ difficulty, agendaAdvances, change }) => {
+      expect(skullChange(difficulty, agendaAdvances)).toBe(change);
+    },
+  );
+
+  it('asks Roland to take 1 horror for a failed test with the tablet on Standard', () => {
+    const table = started();
+    table.play({
+      type: 'TestSkill',
+      investigatorId: roland,
+      cardId: square,
+      test: { skill: 'intellect', difficulty: 3 },
+      onPass: [],
+      onFail: [],
+    });
+
+    table.resolveTest('fail', { revealed: ['tablet'] });
+
+    expect(table.state.pending.map(({ id }) => id)).toContain(`wounds:${square}:${roland}`);
   });
 });
 

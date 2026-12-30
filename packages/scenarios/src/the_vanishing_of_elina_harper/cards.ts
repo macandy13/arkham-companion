@@ -16,6 +16,7 @@ import {
   endScenario,
   fixed,
   forEachCard,
+  ifCondition,
   gainClues,
   gainResources,
   ifValue,
@@ -35,6 +36,7 @@ import {
   recordStory,
   rememberedOf,
   rememberThat,
+  removeDoomFrom,
   replaceStageDeck,
   resignAction,
   resolutionId,
@@ -85,7 +87,11 @@ import {
   innsmouthEncounterCardDefs,
   INNSMOUTH_CODES,
 } from '../the_innsmouth_conspiracy/encounter_sets';
-import { outForBlood } from '../the_innsmouth_conspiracy/story';
+import {
+  INNSMOUTH_MEMORIES,
+  INNSMOUTH_STORY,
+  outForBlood,
+} from '../the_innsmouth_conspiracy/story';
 import {
   MIDNIGHT_MASKS_CODES,
   MIDNIGHT_MASKS_SETS,
@@ -245,10 +251,6 @@ const hiddenCopy = (code: CardCode) =>
 /** `code` is the card hidden beneath Finding Agent Harper. */
 const isHidden = (code: CardCode): AbilityCondition => thereAre(hiddenCopy(code), { min: 1 });
 
-/** The Winged One of Fog over Innsmouth and the Hunting Nightgaunt of The Midnight Masks' Nightgaunts. */
-const WINGED_ONE = INNSMOUTH_CODES.wingedOne;
-export const HUNTING_NIGHTGAUNT = cardCode('01172');
-
 const build = setBuilders(VANISHING_OF_ELINA_HARPER_SET);
 const innsmouth = ['Innsmouth'];
 
@@ -398,18 +400,30 @@ const takeTheSuspectsClues: readonly Ability[] = SUSPECTS.map(({ name, code }) =
  * Agenda 1b: "Shuffle the set-aside Winged One and both Hunting Nightgaunts into the encounter
  * deck, along with the encounter discard pile. If a decision to stick together is listed under
  * 'Memories Recovered': Choose an investigator to take control of the set-aside Thomas Dawson
- * story asset." The setup sets Thomas Dawson aside only when that memory is listed, so he is
- * there to take only then.
+ * story asset." The group chooses, the lead deciding.
  */
-const theTownGrowsHostile = whenAdvanced(
-  move(eachInZone(setAside, { code: WINGED_ONE }), encounterDeck, 'shuffled'),
-  move(eachInZone(setAside, { code: HUNTING_NIGHTGAUNT }), encounterDeck, 'shuffled'),
-  shuffleEncounterDiscard(),
-  forEachCard(
-    eachInZone(setAside, { code: codes.thomasDawson }),
-    move(thatCard(), playAreaOf(anyInvestigator())),
+const theTownGrowsHostile: readonly Ability[] = [
+  whenAdvanced(
+    move(eachInZone(setAside, { code: INNSMOUTH_CODES.wingedOne }), encounterDeck, 'shuffled'),
+    move(
+      eachInZone(setAside, { code: MIDNIGHT_MASKS_CODES.huntingNightgaunt }),
+      encounterDeck,
+      'shuffled',
+    ),
+    shuffleEncounterDiscard(),
   ),
-);
+  ifCondition(
+    {
+      kind: 'story',
+      story: {
+        kind: 'listsName',
+        key: INNSMOUTH_STORY.memoriesRecovered,
+        name: INNSMOUTH_MEMORIES.aDecisionToStickTogether,
+      },
+    },
+    whenAdvanced(move(setAsideCopy(codes.thomasDawson), playAreaOf(anyInvestigator()))),
+  ),
+];
 
 /**
  * Act 1's "[fast] The investigators spend X [per_investigator] clues, as a group: Parley. Reveal the
@@ -470,6 +484,12 @@ const followALead: CardAction = {
  * game.
  */
 const theRescueBegins: readonly AbilityEffect[] = [
+  // "Advance the agenda directly": an agenda advancing removes all doom from each card in play
+  // (Rules Reference, "Act Deck and Agenda Deck", step 1); the replaced agenda's own goes with it.
+  forEachCard(
+    eachInPlay({ holding: { token: 'doom', min: 1 } }),
+    removeDoomFrom(thatCard(), 'all'),
+  ),
   replaceStageDeck('agenda', setAsideCopy(codes.franticPursuit)),
   // The kidnapper spawns inside the loop over the Hideouts, where the place is known by its code:
   // a location picked among those with Elina beneath would be picked before she is there.
@@ -532,7 +552,11 @@ function accuseHideout(suspectRight: boolean): AbilityEffect {
       {
         id: `${name}.wrong`,
         label: `${texts}.hideout.${name}`,
-        when: not(isHidden(code)),
+        // "Nor can the hideout be a location that is currently in play."
+        when: {
+          kind: 'allOf',
+          conditions: [not(isHidden(code)), thereAre(eachInPlay({ code }), { max: 0 })],
+        },
         effects: suspectRight
           ? oneRight
           : [endScenario(VANISHING_OF_ELINA_HARPER_RESOLUTIONS.missionFailed)],
@@ -562,7 +586,15 @@ const theAccusation = whenAdvanced(
       {
         id: `${name}.wrong`,
         label: `${texts}.suspect.${name}`,
-        when: not(isHidden(code)),
+        // "The suspect cannot be an enemy who is currently in play or in the victory display."
+        when: {
+          kind: 'allOf',
+          conditions: [
+            not(isHidden(code)),
+            thereAre(eachInPlay({ code }), { max: 0 }),
+            thereAre(eachInZone(victoryDisplay, { code }), { max: 0 }),
+          ],
+        },
         effects: [accuseHideout(false)],
       },
     ]),
@@ -672,7 +704,8 @@ const kidnapperIsTougher: readonly Modifier[] = SUSPECTS.map(({ name, code }) =>
  * By hand: Brian Burnham's discard cost, Gilman House's heal, Innsmouth Square's paid move, the
  * looks at the Leads deck (Innsmouth Harbour, New Church Green), the Esoteric Order of Dagon's,
  * The House on Water Street's and Innsmouth Jail's Forced, Sawbone Alley's Humanoid enemies,
- * the Angry Mob's "cannot make attacks of opportunity", Thomas Dawson's and Elina Harper's text.
+ * the Angry Mob's "cannot make attacks of opportunity", Thomas Dawson's and Elina Harper's text
+ * (Thomas Dawson taking up no ally slot included).
  */
 export const vanishingOfElinaHarperOwnCardDefs: readonly CardStats[] = [
   build.agenda({
@@ -680,7 +713,7 @@ export const vanishingOfElinaHarperOwnCardDefs: readonly CardStats[] = [
     name: 'Decrepit Decay',
     stage: 1,
     doom: 6,
-    abilities: [...takeTheSuspectsClues, theTownGrowsHostile],
+    abilities: [...takeTheSuspectsClues, ...theTownGrowsHostile],
   }),
   build.agenda({
     code: codes.growingSuspicion,
