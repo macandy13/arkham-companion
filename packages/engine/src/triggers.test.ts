@@ -6165,6 +6165,25 @@ describe('a reaction after you draw a Hex card, at your location, once per phase
     expect(table.board.perInvestigator('damage')).toMatchObject({ alice: 1 });
   });
 
+  it('asks alice about the curse, the first of 2 cards drawn together, only once the rats after its revelation are resolved', () => {
+    const table = onTheHill(
+      [
+        [curse, curseCard],
+        [rats, bitingRatsCard],
+      ],
+      hillDrawingTwo,
+    );
+
+    table.useCardAction(alice, hill);
+    table.answerOnly('curse');
+    table.resolveRevelation(curse);
+    expect(pendingIds(table.state)).toEqual(['revelation:rats']);
+    table.resolveRevelation(rats);
+
+    expect(pendingIds(table.state)).toEqual(['reaction:hill:0']);
+    expect(table.board.perInvestigator('damage')).toMatchObject({ alice: 1 });
+  });
+
   it.each<{ drawer: InvestigatorId; taker: InvestigatorId; asks: string[] }>([
     { drawer: bob, taker: alice, asks: ['reaction:hill:0'] },
     { drawer: alice, taker: bob, asks: [] },

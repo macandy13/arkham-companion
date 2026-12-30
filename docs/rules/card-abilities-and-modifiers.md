@@ -55,8 +55,8 @@
   Test: [`packages/engine/src/lasting_modifiers.test.ts › Modify › ends with the ghoul leaving play`](../../packages/engine/src/lasting_modifiers.test.ts#L112)
   Test: [`packages/engine/src/lasting_modifiers.test.ts › Modify › ends with the ghoul defeated`](../../packages/engine/src/lasting_modifiers.test.ts#L125)
   - A revealed location set aside or put into a scenario deck or the encounter deck is no longer revealed: put into play again, it is revealed anew and gets its clues again (The Depths of Yoth's levels reuse the same locations). In the victory display it stays as it was.
-    Test: [`packages/engine/src/triggers.test.ts › the revealed cellar, holding 2 clues, leaving play › is revealed: $revealed once $where`](../../packages/engine/src/triggers.test.ts#L6513)
-    Test: [`packages/engine/src/triggers.test.ts › the revealed cellar, holding 2 clues, leaving play › gets its 2 clues again when it is set aside, put back into play and revealed`](../../packages/engine/src/triggers.test.ts#L6521)
+    Test: [`packages/engine/src/triggers.test.ts › the revealed cellar, holding 2 clues, leaving play › is revealed: $revealed once $where`](../../packages/engine/src/triggers.test.ts#L6532)
+    Test: [`packages/engine/src/triggers.test.ts › the revealed cellar, holding 2 clues, leaving play › gets its 2 clues again when it is set aside, put back into play and revealed`](../../packages/engine/src/triggers.test.ts#L6540)
   - Cards enter play ready ([Ready](https://arkhamdb.com/rules#Ready)), so a Servant of Flame evaded before it was set aside engages again when act 3 puts it into play.
     Test: [`packages/engine/src/engine.test.ts › MoveCard out of play › readies an exhausted ghoul it sets aside, as cards enter play ready`](../../packages/engine/src/engine.test.ts#L586)
   - A blank on a card ends as it leaves play, so a blank treachery shuffled back into the encounter deck comes back with its text.
