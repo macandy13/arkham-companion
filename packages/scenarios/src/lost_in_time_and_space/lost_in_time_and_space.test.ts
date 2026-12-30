@@ -89,11 +89,14 @@ function copyOf(table: PlayTable, code: CardCode): InstanceId {
   return card.id;
 }
 
-/** A copy of `code` moved onto the top of the encounter deck. */
+/** A copy of `code` still in the encounter deck, moved onto its top. */
 function onTopOfTheEncounterDeck(table: PlayTable, code: CardCode): InstanceId {
-  const card = copyOf(table, code);
-  table.play({ type: 'MoveCard', cardId: card, to: encounterDeck, index: 0 });
-  return card;
+  const card = Object.values(table.state.cards).find(
+    (each) => each.code === code && each.zone.kind === 'encounterDeck',
+  );
+  if (!card) throw new Error(`no ${code} left in the encounter deck`);
+  table.play({ type: 'MoveCard', cardId: card.id, to: encounterDeck, index: 0 });
+  return card.id;
 }
 
 /** The tank's turn in round 1. */
@@ -120,11 +123,7 @@ const agendaAdvances: Command = { type: 'Advance', deck: 'agenda' };
  */
 function throughAgenda3(table: PlayTable): void {
   for (let agenda = 1; agenda <= 2; agenda++) {
-    const bridge = Object.values(table.state.cards).find(
-      ({ code, zone }) => code === codes.endlessBridge && zone.kind === 'encounterDeck',
-    );
-    if (!bridge) throw new Error('no Endless Bridge left in the encounter deck');
-    table.play({ type: 'MoveCard', cardId: bridge.id, to: encounterDeck, index: 0 });
+    onTopOfTheEncounterDeck(table, codes.endlessBridge);
     table.play(agendaAdvances);
   }
   table.play(agendaAdvances);
@@ -303,11 +302,7 @@ describe('Lost in Time and Space locations from the encounter deck', () => {
     ({ rifts, difficulty }) => {
       const table = tankTurn();
       for (const rift of rifts) {
-        const copy = Object.values(table.state.cards).find(
-          ({ code, zone }) => code === rift && zone.kind === 'encounterDeck',
-        );
-        if (!copy) throw new Error(`no ${rift} left in the encounter deck`);
-        table.play({ type: 'MoveCard', cardId: copy.id, to: encounterDeck, index: 0 });
+        onTopOfTheEncounterDeck(table, rift);
         table.drawEncounterCard(tank);
       }
       onTopOfTheEncounterDeck(table, codes.vastExpanse);
@@ -318,6 +313,42 @@ describe('Lost in Time and Space locations from the encounter deck', () => {
       expect(table.state.pending[0]?.skillTest).toMatchObject({ skill: 'willpower', difficulty });
     },
   );
+
+  /** The tank on the Dimensional Doorway he drew, holding `resources`. */
+  function onTheDoorway(resources: number): { table: PlayTable; doorway: InstanceId } {
+    const table = tankTurn();
+    const doorway = drawnByTheTank(table, codes.dimensionalDoorway);
+    table.play({
+      type: 'MoveInvestigator',
+      investigatorId: tank,
+      to: doorway,
+      ignoreConnections: true,
+    });
+    table.spendResources(tank, table.board.investigator(tank).resources - resources);
+    return { table, doorway };
+  }
+
+  it('takes 2 of the tank’s 3 resources when he ends his turn at the Dimensional Doorway and picks the spend', () => {
+    const { table, doorway } = onTheDoorway(3);
+
+    table.endTurn(tank);
+    table.answerDecision(
+      DIMENSIONAL_DOORWAY_DECISION,
+      'scenario.lostInTimeAndSpace.dimensionalDoorway.resources',
+    );
+
+    expect(table.board.investigator(tank).resources).toBe(1);
+    expect(table.state.cards[doorway]?.zone.kind).toBe('location');
+  });
+
+  it('shuffles the Dimensional Doorway back without asking when the tank ends his turn there with 1 resource', () => {
+    const { table, doorway } = onTheDoorway(1);
+
+    table.endTurn(tank);
+
+    expect(table.state.cards[doorway]?.zone).toEqual(encounterDeck);
+    expect(table.board.investigator(tank).resources).toBe(1);
+  });
 
   it('shuffles the Dimensional Doorway back into the encounter deck when the tank ends his turn there and picks the shuffle', () => {
     const table = tankTurn();
@@ -364,6 +395,15 @@ describe('Lost in Time and Space acts and agendas', () => {
     return table;
   }
 
+  /** The Endless Bridge agenda 1 put into play. */
+  function bridgeInPlay(table: PlayTable): InstanceId {
+    const bridge = Object.values(table.state.cards).find(
+      ({ code, zone }) => code === codes.endlessBridge && zone.kind === 'location',
+    );
+    if (!bridge) throw new Error('no Endless Bridge in play');
+    return bridge.id;
+  }
+
   it('deals each investigator 1 horror as agenda 1 advances when the investigators failed to save the students', () => {
     const table = agenda1Advanced(true);
 
@@ -382,38 +422,44 @@ describe('Lost in Time and Space acts and agendas', () => {
   });
 
   it('has the lead resolve the Endless Bridge agenda 1 turns up exactly once, losing 2 resources', () => {
+    const before = tankTurn().board.investigator(tank).resources;
+
     const table = agenda1Advanced(false);
 
-    expect(table.board.investigator(tank).resources).toBe(3);
-    expect(table.board.location(copyOf(table, codes.endlessBridge)).clues).toBe(2);
+    expect(table.board.investigator(tank).resources).toBe(before - 2);
+    expect(table.board.location(bridgeInPlay(table)).clues).toBe(2);
   });
 
-  it.each<{ names: number; difficulty: number | undefined }>([
-    { names: 0, difficulty: undefined },
-    { names: 2, difficulty: 2 },
-    { names: 6, difficulty: 6 },
-  ])(
-    'tests the tank’s willpower against $difficulty as agenda 2 advances with $names names sacrificed to Yog-Sothoth',
-    ({ names, difficulty }) => {
-      const sacrificed = ['Armitage', 'Morgan', 'Rice', 'Zebulon', 'Earl', 'Sefina'].slice(
-        0,
-        names,
-      );
-      const table = tankTurn(
-        logWith({ [DUNWICH_STORY.sacrificedToYogSothoth]: { kind: 'list', entries: sacrificed } }),
-      );
-      for (let agenda = 1; agenda <= 2; agenda++) {
-        const bridge = Object.values(table.state.cards).find(
-          ({ code, zone }) => code === codes.endlessBridge && zone.kind === 'encounterDeck',
-        );
-        if (!bridge) throw new Error('no Endless Bridge left in the encounter deck');
-        table.play({ type: 'MoveCard', cardId: bridge.id, to: encounterDeck, index: 0 });
-        table.play(agendaAdvances);
-      }
+  /** The table after agendas 1 and 2 advanced, with the sacrificed names `sacrificed` in the log. */
+  function agenda2AdvancedWith(sacrificed: string[]): PlayTable {
+    const table = tankTurn(
+      logWith({ [DUNWICH_STORY.sacrificedToYogSothoth]: { kind: 'list', entries: sacrificed } }),
+    );
+    for (let agenda = 1; agenda <= 2; agenda++) {
+      onTopOfTheEncounterDeck(table, codes.endlessBridge);
+      table.play(agendaAdvances);
+    }
+    return table;
+  }
 
-      const test = table.state.pending.find((pending) => pending.skillTest)?.skillTest;
-      if (difficulty === undefined) expect(test).toBeUndefined();
-      else expect(test).toMatchObject({ skill: 'willpower', difficulty });
+  it('tests nobody as agenda 2 advances without a name sacrificed to Yog-Sothoth', () => {
+    const table = agenda2AdvancedWith([]);
+
+    expect(table.state.pending.find((pending) => pending.skillTest)).toBeUndefined();
+  });
+
+  it.each<{ sacrificed: string[]; difficulty: number }>([
+    { sacrificed: ['Armitage', 'Morgan'], difficulty: 2 },
+    { sacrificed: ['Armitage', 'Morgan', 'Rice', 'Zebulon', 'Earl', 'Sefina'], difficulty: 6 },
+  ])(
+    'tests the tank’s willpower against $difficulty as agenda 2 advances with $difficulty names sacrificed to Yog-Sothoth',
+    ({ sacrificed, difficulty }) => {
+      const table = agenda2AdvancedWith(sacrificed);
+
+      expect(table.state.pending.find((pending) => pending.skillTest)?.skillTest).toMatchObject({
+        skill: 'willpower',
+        difficulty,
+      });
     },
   );
 
@@ -438,6 +484,8 @@ describe('Lost in Time and Space acts and agendas', () => {
     expect(table.board.investigator(tank)).toMatchObject({ damage: 1, horror: 5 });
     expect(table.board.investigator(seeker)).toMatchObject({ damage: 1, horror: 5 });
     expect(table.board.agenda?.name).toBe('The End of All Things');
+    expect(table.state.cards[copyOf(table, codes.theEndOfAllThings)]?.faceUp).toBe(true);
+    expect(table.state.meta.ended).toBeFalsy();
   });
 
   it('advances act 2 as the tank enters The Edge of the Universe', () => {
@@ -548,11 +596,7 @@ describe('Lost in Time and Space reference card', () => {
       table.nextPhase();
       table.startTurn(tank);
       for (let drawn = 0; drawn < rifts; drawn++) {
-        const bridge = Object.values(table.state.cards).find(
-          ({ code, zone }) => code === codes.endlessBridge && zone.kind === 'encounterDeck',
-        );
-        if (!bridge) throw new Error('no Endless Bridge left in the encounter deck');
-        table.play({ type: 'MoveCard', cardId: bridge.id, to: encounterDeck, index: 0 });
+        onTopOfTheEncounterDeck(table, codes.endlessBridge);
         table.drawEncounterCard(tank);
       }
 

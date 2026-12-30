@@ -62,6 +62,8 @@ import {
   type CardStats,
   type GridCell,
   type RelativeCard,
+  statOf,
+  you,
 } from '@arkham/engine';
 import { decisionTextKey, setBuilders, spawn } from '../card_builders';
 import { DEVOURER_BELOW_SETS, theDevourerBelowCardDefs } from '../the_devourer_below/cards';
@@ -564,6 +566,9 @@ const lostInTimeAndSpaceOwnCardDefs: readonly CardStats[] = [
           {
             id: 'resources',
             label: `${dimensionalDoorway}.resources`,
+            // A spend is paid in full, so with fewer than 2 resources only the shuffle can change
+            // the game state (RR "Must").
+            when: { kind: 'valueOf', value: statOf(you(), 'resource'), min: 2 },
             effects: [loseResources(2)],
           },
           {
