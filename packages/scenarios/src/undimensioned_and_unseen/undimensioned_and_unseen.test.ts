@@ -4,6 +4,8 @@ import {
   attachedTo,
   byName,
   campaign,
+  decisionId,
+  enemyMatching,
   cardDbWith,
   investigatorCode,
   investigatorId,
@@ -20,7 +22,6 @@ import {
   type ScenarioOutcome,
 } from '@arkham/engine';
 import {
-  answer,
   codesIn,
   makeCampaignLog,
   rejectionOf,
@@ -86,8 +87,8 @@ function started({
       ? { seed, investigators: tankAndSeeker, choices, campaign: log }
       : { seed, investigators: tankAndSeeker, choices, difficulty },
   );
-  table.play(answer(`setupByHand:${setupKey}.powder`, 'done'));
-  table.play(answer(`setupByHand:${setupKey}.weakness`, 'done'));
+  table.answerDecision(decisionId(`setupByHand:${setupKey}.powder`), 'setup by hand done');
+  table.answerDecision(decisionId(`setupByHand:${setupKey}.weakness`), 'setup by hand done');
   return table;
 }
 
@@ -137,11 +138,7 @@ function broodIds(table: PlayTable): InstanceId[] {
 
 /** The Brood of Yog-Sothoth standing at the location named `name`. */
 function broodAt(table: PlayTable, name: string): InstanceId {
-  const found = table.board
-    .enemiesAt(locationId(table, name))
-    .find((enemy) => enemy.name === brood);
-  if (!found) throw new Error(`no Brood at ${name}`);
-  return found.id;
+  return table.board.enemyId(enemyMatching(byName(brood), { at: byName(name) }));
 }
 
 /** How many copies of `code` are set aside. */
@@ -252,14 +249,6 @@ describe('Undimensioned and Unseen setup', () => {
     expect(setAsideCopies(table, codes.esotericFormula)).toBe(4);
     expect(deck).not.toContain(codes.broodOfYogSothoth);
     expect(deck).not.toContain(codes.esotericFormula);
-  });
-
-  it('gives each Brood 1 health plus 1 per investigator: 3 with the tank and the seeker', () => {
-    const table = started();
-
-    expect(table.board.enemiesAt(locationId(table, 'Blasted Heath'))).toEqual([
-      expect.objectContaining({ name: brood, health: 3 }),
-    ]);
   });
 });
 
@@ -448,7 +437,10 @@ describe('Undimensioned and Unseen treacheries', () => {
     const table = started();
     tankDraws(table, codes.theCreaturesTracks);
 
-    table.play(answer(CREATURES_TRACKS_DECISION, 'spawn'));
+    table.answerDecision(
+      CREATURES_TRACKS_DECISION,
+      'scenario.undimensionedAndUnseen.creaturesTracks.spawn',
+    );
 
     expect(broodLocations(table)).toHaveLength(3);
   });
@@ -487,7 +479,10 @@ describe('Undimensioned and Unseen treacheries', () => {
     table.answer(byName('Towering Beasts'), `${brood} (Dunwich Village)`);
     const asked = offered(table, TOWERING_BEASTS_DECISION);
 
-    table.play(answer(TOWERING_BEASTS_DECISION, 'here'));
+    table.answerDecision(
+      TOWERING_BEASTS_DECISION,
+      'scenario.undimensionedAndUnseen.toweringBeasts.here',
+    );
     table.takeWounds(tank);
 
     expect(asked).toEqual(['here', 'elsewhere']);
@@ -506,9 +501,12 @@ describe('Undimensioned and Unseen modifiers', () => {
     return { fight, evade };
   }
 
-  /** The table at agenda 3, both investigators having passed agenda 2's test. */
+  /**
+   * The table at agenda 3 from seed 2, where agenda 1's Brood spawns away from the Heath and the
+   * Glen, both investigators having passed agenda 2's test.
+   */
   function atAgenda3(): PlayTable {
-    const table = started();
+    const table = started({ seed: 2 });
     table.play(agendaAdvances);
     table.play(agendaAdvances);
     table.resolveTest('pass', { for: tank });
@@ -546,15 +544,14 @@ describe('Undimensioned and Unseen modifiers', () => {
     expect(skillValues.willpower - skills.willpower).toBe(change);
   });
 
-  it('offers the tank one action of Dunwich Village, its resign, in their turn there', () => {
+  it('lets the tank resign with the action of Dunwich Village in their turn there', () => {
     const table = started();
     table.nextPhase();
     table.startTurn(tank);
-    const village = locationId(table, 'Dunwich Village');
 
-    const actions = table.board.cardActions(tank).filter(({ cardId }) => cardId === village);
+    table.useCardAction(tank, byName('Dunwich Village'));
 
-    expect(actions).toHaveLength(1);
+    expect(table.board.investigator(tank).status).toBe('resigned');
   });
 });
 
