@@ -58,6 +58,7 @@ import {
   SHATTERED_AEONS_RESOLUTIONS,
   shatteredAeons,
   OFFER_DECISION,
+  RELIC_LOST_DECISION,
   shatteredAeonsCards,
   shatteredAeonsResolutions,
   theUntamedWilds,
@@ -353,6 +354,121 @@ describe('Shattered Aeons agendas', () => {
   });
 });
 
+describe('Shattered Aeons agendas as an investigator is eliminated, the Relic of Ages missing in the log', () => {
+  const missing = logWith({ [story.relicIsMissing]: yes });
+  /** Roland controls the relic, Daisy doesn't. */
+  const rolandHasTheRelic: Command = { type: 'MoveCard', cardId: relic, to: playAreaOf(roland) };
+  const defeatRoland: Command = { type: 'DefeatInvestigator', investigatorId: roland };
+  const defeatDaisy: Command = { type: 'DefeatInvestigator', investigatorId: daisy };
+
+  it.each<{ agenda: string; advances: Command[] }>([
+    { agenda: 'Threads of Time', advances: [] },
+    { agenda: 'Pendulous Threads', advances: [advanceAgenda] },
+    { agenda: 'Snapped Threads', advances: [advanceAgenda, advanceAgenda] },
+  ])(
+    'ends the game with Resolution 4 at $agenda as Roland, who controls the relic, is defeated and Daisy plays on',
+    ({ agenda, advances }) => {
+      const state = stateAfter(ctx, started(missing), ...advances, rolandHasTheRelic);
+      expect(currentName(state, 'agenda')).toBe(agenda);
+
+      expect(stateAfter(ctx, state, defeatRoland).meta).toMatchObject({
+        ended: true,
+        resolution: SHATTERED_AEONS_RESOLUTIONS.fabricOfTimeUnwoven,
+      });
+    },
+  );
+
+  it('ends the game with Resolution 4 without the reverse sides of the agendas it skips: Formless Spawn stays set aside', () => {
+    const state = stateAfter(ctx, started(missing), rolandHasTheRelic, defeatRoland);
+
+    expect(namesIn(state, { kind: 'setAside' })).toContain('Formless Spawn');
+    expect(namesIn(state, victoryDisplay)).toEqual([]);
+  });
+
+  it('ends the game with Resolution 4 as Roland resigns with the relic', () => {
+    const state = stateAfter(ctx, started(missing), rolandHasTheRelic, {
+      type: 'Resign',
+      investigatorId: roland,
+      immediately: true,
+    });
+
+    expect(state.meta.resolution).toBe(SHATTERED_AEONS_RESOLUTIONS.fabricOfTimeUnwoven);
+  });
+
+  it.each<{ relic: string; moves: Command[] }>([
+    { relic: 'Roland controls', moves: [rolandHasTheRelic] },
+    { relic: 'still set aside', moves: [] },
+  ])('goes on without a question as Daisy is defeated, the relic $relic', ({ moves }) => {
+    const state = stateAfter(ctx, started(missing), ...moves, defeatDaisy);
+
+    expect(state.meta.ended).toBeUndefined();
+    expect(state.pending).toEqual([]);
+  });
+
+  it('asks Daisy as Roland is defeated once the relic he took lies in a discard pile', () => {
+    const state = stateAfter(
+      ctx,
+      started(missing),
+      rolandHasTheRelic,
+      { type: 'MoveCard', cardId: relic, to: encounterDiscard },
+      defeatRoland,
+    );
+
+    expect(state.pending.map(({ id }) => id)).toEqual([RELIC_LOST_DECISION]);
+  });
+});
+
+describe('Shattered Aeons agendas as Roland, the lead, is eliminated, the Relic of Ages perhaps in his deck', () => {
+  const defeatRoland: Command = { type: 'DefeatInvestigator', investigatorId: roland };
+
+  it('asks Daisy, the new lead, whether he had the relic', () => {
+    const state = stateAfter(ctx, started(logWith({})), defeatRoland);
+
+    expect(state.meta.leadInvestigator).toBe(daisy);
+    expect(state.pending).toMatchObject([{ id: RELIC_LOST_DECISION, decider: { kind: 'lead' } }]);
+  });
+
+  it('ends the game with Resolution 4 when he had it', () => {
+    const state = stateAfter(
+      ctx,
+      started(logWith({})),
+      defeatRoland,
+      answer(RELIC_LOST_DECISION, 'lost'),
+    );
+
+    expect(state.meta).toMatchObject({
+      ended: true,
+      resolution: SHATTERED_AEONS_RESOLUTIONS.fabricOfTimeUnwoven,
+    });
+  });
+
+  it('goes on when he did not have it', () => {
+    const state = stateAfter(
+      ctx,
+      started(logWith({})),
+      defeatRoland,
+      answer(RELIC_LOST_DECISION, 'safe'),
+    );
+
+    expect(state.meta.ended).toBeUndefined();
+    expect(state.pending).toEqual([]);
+  });
+
+  it('ends the game without a resolution, and without the question, as Daisy leaves after him', () => {
+    const state = stateAfter(
+      ctx,
+      started(logWith({})),
+      defeatRoland,
+      answer(RELIC_LOST_DECISION, 'safe'),
+      { type: 'DefeatInvestigator', investigatorId: daisy },
+    );
+
+    expect(state.meta.ended).toBe(true);
+    expect(state.meta.resolution).toBeUndefined();
+    expect(state.pending).toEqual([]);
+  });
+});
+
 describe('Shattered Aeons acts 1 to 3', () => {
   /** The game at act 2 with A Pocket in Time drawn and put into play beside the Nexus. */
   function pocketInPlay(log: CampaignLog): GameState {
@@ -422,6 +538,7 @@ describe('Shattered Aeons acts 1 to 3', () => {
       ctx,
       pocketInPlay(logWith({})),
       { type: 'Resign', investigatorId: daisy, immediately: true },
+      answer(RELIC_LOST_DECISION, 'safe'),
       ...discardsTopFirst,
       advanceAct,
     );
@@ -763,6 +880,7 @@ describe('Shattered Aeons act 4, attaching Shattered locations to the relic', ()
   it('still counts Daisy, who has resigned: 2 locations do not advance Mend the Shatter', () => {
     const table = rolandsTurn({ at: atlantis, clues: 0, attached: [mu] });
     table.play({ type: 'Resign', investigatorId: daisy, immediately: true });
+    table.play(answer(RELIC_LOST_DECISION, 'safe'));
 
     rolandAttaches(table, mendTheShatter);
 
@@ -1463,6 +1581,7 @@ describe('Shattered Aeons Between Worlds, drawn by Roland at the Nexus of N’ka
 
     endTheRound(table);
     table.takeWounds(roland);
+    table.play(answer(RELIC_LOST_DECISION, 'safe'));
 
     expect(table.board.investigator(roland).status).toBe('defeated');
     expect(table.state.cards[betweenWorlds]?.zone).toEqual(encounterDiscard);
