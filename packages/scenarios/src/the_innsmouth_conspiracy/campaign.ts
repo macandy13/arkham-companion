@@ -7,7 +7,9 @@ import {
   type LogCondition,
 } from '@arkham/engine';
 import { thePitOfDespair } from '../the_pit_of_despair/scenario';
-import { INNSMOUTH_MEMORIES, INNSMOUTH_STORY, type InnsmouthMemory } from './story';
+import type { SuspectName } from '../the_vanishing_of_elina_harper/cards';
+import { theVanishingOfElinaHarper } from '../the_vanishing_of_elina_harper/scenario';
+import { INNSMOUTH_MEMORIES, INNSMOUTH_STORY, outForBlood, type InnsmouthMemory } from './story';
 
 /** "If <memory> is listed under 'Memories Recovered'". */
 function recovered(memory: InnsmouthMemory): LogCondition {
@@ -51,18 +53,36 @@ export const PUZZLE_PIECES: InterludeDefinition = {
   ],
 };
 
+/** The Suspects of The Vanishing of Elina Harper whom the log can note as "out for blood". */
+const OUT_FOR_BLOOD = (
+  [
+    'brianBurnham',
+    'otheraGilman',
+    'joyceLittle',
+    'barnabasMarsh',
+    'zadokAllen',
+    'robertFriendly',
+  ] satisfies SuspectName[]
+).map(outForBlood);
+
 /**
- * The Innsmouth Conspiracy, as far as it is imported: The Pit of Despair and Interlude I, Puzzle
- * Pieces. Its bag is the campaign guide's, the same in every scenario. The log lists the memories
- * the flashbacks recovered ("Memories Recovered"), which later scenarios count and read by name.
+ * The Innsmouth Conspiracy, as far as it is imported: The Pit of Despair, Interlude I, Puzzle
+ * Pieces, and The Vanishing of Elina Harper. Its bag is the campaign guide's, the same in every
+ * scenario. The log lists the memories the flashbacks recovered ("Memories Recovered"), which
+ * later scenarios count and read by name, and notes the mission's outcome and each Suspect out for
+ * blood.
  */
 export const theInnsmouthConspiracy: CampaignDefinition = {
   id: campaignDefinitionId('the-innsmouth-conspiracy'),
-  scenarios: [thePitOfDespair.id],
+  scenarios: [thePitOfDespair.id, theVanishingOfElinaHarper.id],
   chaosBag: thePitOfDespair.chaosBag,
   interludes: [PUZZLE_PIECES],
   log: {
-    notes: [],
+    notes: [
+      INNSMOUTH_STORY.theMissionFailed,
+      INNSMOUTH_STORY.theMissionWasSuccessful,
+      ...OUT_FOR_BLOOD,
+    ],
     sheets: [{ kind: 'nameList', record: INNSMOUTH_STORY.memoriesRecovered }],
   },
 };

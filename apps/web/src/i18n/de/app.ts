@@ -605,6 +605,8 @@ export const appTexts = {
     potentialSacrifices: 'Mögliche Opfer',
     sacrificed: 'Unter dem Agendadeck',
     tidalTunnel: 'Gezeitentunnel-Deck',
+    leads: 'Spurendeck',
+    beneathFindingAgentHarper: 'Unter „Agent Harper finden“',
   },
   cardMarks: {
     ichtacasPrey: 'Ichtacas Beute',

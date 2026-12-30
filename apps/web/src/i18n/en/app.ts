@@ -601,6 +601,8 @@ export const appTexts = {
     potentialSacrifices: 'Potential sacrifices',
     sacrificed: 'Underneath the agenda deck',
     tidalTunnel: 'Tidal Tunnel deck',
+    leads: 'Leads deck',
+    beneathFindingAgentHarper: 'Beneath Finding Agent Harper',
   },
   /** What a card says to remember about a card (`CardMark`), as the log says it. */
   cardMarks: {

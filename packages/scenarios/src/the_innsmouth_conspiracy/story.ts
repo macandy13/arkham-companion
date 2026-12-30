@@ -1,3 +1,5 @@
+import type { SuspectName } from '../the_vanishing_of_elina_harper/cards';
+
 /**
  * The story record keys of The Innsmouth Conspiracy's campaign log, shared by the scenario that
  * writes a record and the ones that read it.
@@ -18,7 +20,7 @@ export const INNSMOUTH_STORY = {
  * "(Name of enemy) is out for blood": a Suspect of The Vanishing of Elina Harper defeated while it
  * wasn't the kidnapper, keyed by its name as the scenario's texts write it (`brianBurnham`).
  */
-export const outForBlood = (suspect: string): string => `${suspect}IsOutForBlood`;
+export const outForBlood = (suspect: SuspectName): string => `${suspect}IsOutForBlood`;
 
 /** The memories each flashback records under "Memories Recovered", as the campaign guide writes them. */
 export const INNSMOUTH_MEMORIES = {

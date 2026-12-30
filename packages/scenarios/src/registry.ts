@@ -128,6 +128,8 @@ import { theBoundaryBeyond } from './the_boundary_beyond/scenario';
 import { theInnsmouthConspiracy } from './the_innsmouth_conspiracy/campaign';
 import { pitOfDespairCards } from './the_pit_of_despair/cards';
 import { thePitOfDespair } from './the_pit_of_despair/scenario';
+import { vanishingOfElinaHarperCards } from './the_vanishing_of_elina_harper/cards';
+import { theVanishingOfElinaHarper } from './the_vanishing_of_elina_harper/scenario';
 import { threadsOfFateCards } from './threads_of_fate/cards';
 import { threadsOfFate } from './threads_of_fate/scenario';
 
@@ -392,6 +394,11 @@ export const SCENARIOS: readonly PlayableScenario[] = [
     packCodes: ['rttcu'],
   },
   { definition: thePitOfDespair, cards: pitOfDespairCards, textKey: 'thePitOfDespair' },
+  {
+    definition: theVanishingOfElinaHarper,
+    cards: vanishingOfElinaHarperCards,
+    textKey: 'theVanishingOfElinaHarper',
+  },
 ];
 
 /** Every playable campaign, in play order. */
