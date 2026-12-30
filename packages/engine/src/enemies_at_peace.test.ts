@@ -315,3 +315,39 @@ describe('Serpents that do not attack while the table remembers a truce', () => 
     expect(enemyAttackList(context, after).map(({ enemyId }) => enemyId)).toEqual(attackers);
   });
 });
+
+describe('Serpents that engage nobody while the table remembers a truce', () => {
+  it('has the snake in the hall with alice engage her once the reminder is taken away', () => {
+    const { context, state } = newGame()
+      .withAct(
+        instanceId('act'),
+        blankAct('truce_with_serpents', {
+          restrictions: [
+            {
+              cannot: 'engaged',
+              of: 'eachEnemy',
+              matching: { trait: trait('Serpent') },
+              while: { kind: 'valueOf', value: rememberedOf('truce'), min: 1 },
+            },
+          ],
+        }),
+      )
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withInvestigator(alice, { locationId: hall })
+      .withCard(snake, snakeCard, setAside)
+      .start();
+
+    const atPeace = stateAfter(context, state, rememberFact('truce'), {
+      type: 'SpawnEnemy',
+      enemyId: snake,
+      at: hall,
+    });
+    const after = stateAfter(context, atPeace, {
+      type: 'RemoveReminder',
+      reminderId: reminderId('reminder_1'),
+    });
+
+    expect(zoneOf(atPeace, snake)).toEqual(atLocation(hall));
+    expect(zoneOf(after, snake)).toEqual(engagedWith(alice));
+  });
+});

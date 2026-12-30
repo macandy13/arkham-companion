@@ -263,7 +263,7 @@ export interface LastingRestriction {
  * unless it is printed on the unrevealed side (`unrevealed`, the Parlor's barrier), which holds
  * until then. `isRestricted`, `isRestrictedFor`, `isClosedToEnemy` and `isEnemyRestricted` are
  * the only places that enforce them, and `hostRestrictions` lists an attached card's with the same
- * `exceptTraits` and `atLocationWith` checks, so the handlers and the views agree.
+ * `exceptTraits`, `matching`, `while` and `atLocationWith` checks, so the handlers and the views agree.
  */
 export type CardRestriction =
   | LocationCardRestriction
