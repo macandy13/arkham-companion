@@ -303,6 +303,7 @@ export {
   statOf,
   tokensOn,
   keysControlled,
+  keyIsSetAside,
   counterOf,
   chaosTokensInBagOrSealed,
   vengeancePoints,

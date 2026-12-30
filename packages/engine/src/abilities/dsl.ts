@@ -3169,6 +3169,11 @@ export function spawnEnemyEngagedWith(
   return { type: 'SpawnEnemy', enemyId: enemy, engagedWith: who };
 }
 
+/** "The set-aside [key] key": holds while `key` is still set aside (Altar to Dagon). */
+export function keyIsSetAside(key: Key): AbilityCondition {
+  return { kind: 'keySetAside', key };
+}
+
 /**
  * Moves `card` (`MoveCard`) to the bottom of `to` or, with `'top'`, onto its top. Card data names
  * the zone with the zone helpers: "Remove the Study from the game" is

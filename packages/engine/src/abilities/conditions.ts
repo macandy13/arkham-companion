@@ -2,7 +2,7 @@ import { vengeanceInDisplay } from '../victory';
 import { assertNever, sum } from '@arkham/util';
 import { cardStats, type EngineContext } from '../cards';
 import { doomGatheredOn, doomInPlay } from '../doom';
-import { keysControlledBy } from '../keys';
+import { keyPlace, keysControlledBy } from '../keys';
 import { type InstanceId, type InvestigatorId } from '../ids';
 import { effectiveValue, investigatorMeasure } from '../modifiers';
 import { discoverableClues } from '../restrictions';
@@ -89,6 +89,8 @@ export function conditionHolds(
       const now = heldTokens(card, placed.token);
       return now >= condition.nth && now - placed.amount < condition.nth;
     }
+    case 'keySetAside':
+      return keyPlace(state, condition.key)?.kind === 'setAside';
     case 'revealedToken':
       return opened?.revealed?.some((token) => condition.tokens.includes(token)) ?? false;
     case 'turn': {
