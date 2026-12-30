@@ -967,6 +967,14 @@ describe('skillTestSuggestion: a test that a revealed cultist fails automaticall
     expect(suggestion).toMatchObject({ outcome });
   });
 
+  it('asks for no value of the skull revealed beside the cultist, the test failing anyway', () => {
+    const suggestion = suggestSkillTest(context, asked, asked.pending[0]!, {
+      tokens: ['skull', 'cultist'],
+    });
+
+    expect(suggestion).toMatchObject({ outcome: 'fail', unknownTokens: [] });
+  });
+
   it('shows the automatic failure as the last step of her skill', () => {
     const suggestion = suggestSkillTest(context, asked, asked.pending[0]!, { tokens: ['cultist'] });
 

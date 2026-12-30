@@ -287,13 +287,10 @@ export function skillTestSuggestion(
     difficulty: difficulty.total,
     outcome: passes ? 'pass' : 'fail',
     margin: Math.abs(skill.total - difficulty.total),
-    unknownTokens: tokenChanges
-      // A token that fails the test by itself needs no value: the test fails whatever it is.
-      .filter(
-        ({ token, change }) =>
-          token !== 'autoFail' && !test.failsOn?.includes(token) && change === undefined,
-      )
-      .map(({ token }) => token),
+    // A test that fails by itself needs no token's value: it fails whatever they are.
+    unknownTokens: autoFail
+      ? []
+      : tokenChanges.filter(({ change }) => change === undefined).map(({ token }) => token),
     trace: [...skill.steps, ...difficulty.steps],
   };
 }
