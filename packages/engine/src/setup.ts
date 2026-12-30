@@ -484,7 +484,7 @@ export interface ByHandStep {
 /**
  * Sets `keys` aside, out of play (Rules Reference, "Keys"; For the Greater Good: "Set 1 [skull]
  * token, 1 [cultist] token, 1 [tablet] token, and 1 [elder_thing] token aside … These tokens are
- * keys"). Card effects place them later (`PlaceRandomKey`).
+ * keys"). Card effects place them later (`MoveKey` of a `RandomKey`).
  */
 export interface SetAsideKeysStep {
   kind: 'setAsideKeys';

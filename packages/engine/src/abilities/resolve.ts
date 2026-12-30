@@ -704,7 +704,7 @@ export function resolveEffect(
   const [first, ...others] = candidates;
   if (first === undefined) return [];
   if (others.length === 0) return commandsFor(first);
-  if (picked.chooser === 'random') return [randomPick(picked, candidates, commandsFor)];
+  if (picked.chooser === 'random') return [randomPick(state, picked, candidates, commandsFor)];
   return [pickDecision(ctx, state, opened.cardId, offered, picked, you, candidates, commandsFor)];
 }
 
@@ -734,7 +734,8 @@ function onChosen(
   if (others.length === 0) return deferred(effect.commands, forCard(first));
   const commandsFor = (id: InstanceId | InvestigatorId): Command[] =>
     deferred(effect.commands, forCard(id));
-  if (effect.pick.chooser === 'random') return [randomPick(effect.pick, candidates, commandsFor)];
+  if (effect.pick.chooser === 'random')
+    return [randomPick(state, effect.pick, candidates, commandsFor)];
   // The question names what happens to the chosen card by the first effect, as the card's text
   // does ("Place 1 doom on that location"); the rest follows from it.
   const asked = effect.commands[0] ?? effect;
@@ -964,6 +965,32 @@ function pickedRef(effect: unknown): PickedRef | undefined {
 }
 
 /**
+ * `effect` with the `count` of its random selector multiplied by `times`, undefined when it has no
+ * random selector with a fixed count. "For each point you fail by, place 1 breach on a random
+ * location" is one pick of that many different locations, never that many picks of one, which
+ * could land on the same location twice (`ForEachPoint`).
+ */
+export function withRandomCountTimes(
+  effect: AbilityEffect,
+  times: number,
+): AbilityEffect | undefined {
+  const picked = pickedRef(effect);
+  if (picked?.chooser !== 'random' || typeof picked.count !== 'number') return undefined;
+  const scaled: PickedRef = { ...picked, count: picked.count * times };
+  return replaced(effect, picked, scaled) as AbilityEffect;
+}
+
+/** `value` with `from`, found by identity, replaced by `to`; other objects copied as they are. */
+function replaced(value: unknown, from: object, to: object): unknown {
+  if (value === from) return to;
+  if (Array.isArray(value)) return value.map((item) => replaced(item, from, to));
+  if (typeof value !== 'object' || value === null) return value;
+  return Object.fromEntries(
+    Object.entries(value).map(([key, field]) => [key, replaced(field, from, to)]),
+  );
+}
+
+/**
  * The cards or investigators `picked` may stand for when `cardId`'s ability resolves: those its
  * `among` names, left out what `except` names and, with `attachable`, the locations `cardId` may
  * not attach to, and with `within` those it leaves out; with `best`, only those that measure the
@@ -1132,19 +1159,26 @@ function pickDecision(
   };
 }
 
-/** Several candidates for `picked` that nobody chooses: the game picks one (`ResolveAtRandom`). */
+/**
+ * Several candidates for `picked` that nobody chooses: the game picks one, or `count` different
+ * ones (`ResolveAtRandom`).
+ */
 function randomPick(
+  state: GameState,
   picked: PickedRef,
   candidates: readonly (InstanceId | InvestigatorId)[],
   commandsFor: (pickedId: InstanceId | InvestigatorId) => Command[],
 ): ResolveAtRandom {
   const investigators = picked.among.ref === 'eachInvestigator';
+  const count =
+    picked.count === undefined ? 1 : resolveAmount(picked.count, state.meta.playerCount);
   return {
     type: 'ResolveAtRandom',
     options: candidates.map((id) => ({
       pick: investigators ? { investigator: id as InvestigatorId } : { card: id as InstanceId },
       commands: commandsFor(id),
     })),
+    ...(count === 1 ? {} : { count }),
   };
 }
 

@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { migrateLog, type LogMigration, type LoggedEventJson } from './log_migrations';
+import {
+  LOG_MIGRATIONS,
+  migrateLog,
+  type LogMigration,
+  type LoggedEventJson,
+} from './log_migrations';
 
 const entry = (event: LoggedEventJson) => ({ timestamp: 1, commandId: 'move_1', event });
 
@@ -67,5 +72,41 @@ describe('migrateLog', () => {
       { timestamp: 5, commandId: 'upkeep', cause: 'rule', event: { type: 'CardsDrawn' } },
       { timestamp: 5, commandId: 'upkeep', cause: 'rule', event: { type: 'DeckShuffled' } },
     ]);
+  });
+});
+
+describe('the migration to version 9: one event for every random pick', () => {
+  const rngState = [1, 2, 3, 4];
+
+  it.each([
+    {
+      name: 'locations picked at random for breaches become one pick each',
+      events: [
+        { type: 'LocationsPickedAtRandom', locationIds: ['hall', 'attic'], rngState },
+        { type: 'TokensChanged', token: 'breach' },
+      ],
+      migrated: [
+        { type: 'PickedAtRandom', picked: { card: 'hall' }, rngState },
+        { type: 'PickedAtRandom', picked: { card: 'attic' }, rngState },
+        { type: 'TokensChanged', token: 'breach' },
+      ],
+    },
+    {
+      name: 'a random key placed on a card becomes its pick, then the plain move',
+      events: [{ type: 'KeyMoved', key: 'skull', to: { kind: 'card', cardId: 'lobby' }, rngState }],
+      migrated: [
+        { type: 'PickedAtRandom', picked: { key: 'skull' }, rngState },
+        { type: 'KeyMoved', key: 'skull', to: { kind: 'card', cardId: 'lobby' } },
+      ],
+    },
+    {
+      name: 'a key moved by hand stays as it is',
+      events: [{ type: 'KeyMoved', key: 'skull', to: { kind: 'setAside' } }],
+      migrated: [{ type: 'KeyMoved', key: 'skull', to: { kind: 'setAside' } }],
+    },
+  ])('$name', ({ events, migrated }) => {
+    const log = migrateLog('game', 8, events.map(entry), LOG_MIGRATIONS);
+
+    expect(log.map((e) => e.event)).toEqual(migrated);
   });
 });

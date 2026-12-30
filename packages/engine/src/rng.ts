@@ -83,21 +83,21 @@ export function shuffle<T>(items: readonly T[], state: RngState): [T[], RngState
 
 /**
  * `count` different items of `items`, drawn one at a time without putting any back (at most all
- * of them), in the order drawn; returns them and the advanced RNG state. "Place 1 breach on 3
- * different random locations" (`PlaceBreachesAtRandom`).
+ * of them), in the order drawn, each with the RNG state after its draw, so each pick can be its
+ * own event. "Place 1 breach on 3 different random locations" (`ResolveAtRandom.count`).
  */
 export function pickDistinct<T>(
   items: readonly T[],
   count: number,
   state: RngState,
-): [T[], RngState] {
+): [T, RngState][] {
   const left = items.slice();
-  const picked: T[] = [];
+  const picked: [T, RngState][] = [];
   let s = state;
   while (picked.length < count && left.length > 0) {
     const [index, next] = nextInt(s, left.length);
     s = next;
-    picked.push(...left.splice(index, 1));
+    picked.push([left.splice(index, 1)[0]!, s]);
   }
-  return [picked, s];
+  return picked;
 }

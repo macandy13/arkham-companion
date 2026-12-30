@@ -44,7 +44,8 @@ import {
   skillTest,
   whenAdvanced,
   whenRevealed,
-  type LocationsPickedAtRandom,
+  type Event,
+  type InstanceId,
   type ScaledValue,
 } from './index';
 import { encounterDraw } from './handle_encounter';
@@ -197,12 +198,9 @@ describe('breaches placed at random for each point a test fails by', () => {
       { ...answer('test:manifest', 'fail'), margin: 3 },
     );
 
-    const picks = result.events.filter(
-      (event): event is LocationsPickedAtRandom => event.type === 'LocationsPickedAtRandom',
-    );
-    expect(picks.map(({ locationIds }) => new Set(locationIds).size)).toEqual([3]);
-    for (const id of picks[0]!.locationIds)
-      expect(result.state.cards[id]!.tokens).toEqual({ breach: 1 });
+    const picked = pickedCards(result.events);
+    expect(new Set(picked).size).toBe(3);
+    for (const id of picked) expect(result.state.cards[id]!.tokens).toEqual({ breach: 1 });
   });
 });
 
@@ -622,41 +620,115 @@ describe('an enemy that places 1 breach on each location it enters', () => {
   });
 });
 
-describe('PlaceBreachesAtRandom', () => {
+describe('a treachery placing 1 breach on different random locations (placeBreachesAtRandom)', () => {
+  const rift = instanceId('rift');
+
   it.each<{ what: string; count: ScaledValue; picked: number }>([
     { what: '1 more than the 2 investigators', count: { fixed: 1, perInvestigator: 1 }, picked: 3 },
     { what: '9, more than the 4 locations in play', count: fixed(9), picked: 4 },
   ])(
     'picks $picked different locations for $what and places 1 breach on each',
     ({ count, picked }) => {
-      const { context, state } = arkham().start();
+      const riftTreachery = blankTreachery('rift_treachery', {
+        abilities: [whenRevealed(placeBreachesAtRandom(count))],
+      });
+      const { context, state } = arkham()
+        .withCard(rift, riftTreachery, { kind: 'encounterDeck' })
+        .start();
 
-      const result = execute(context, state, placeBreachesAtRandom(count));
+      const { events, state: after } = runFrom(context, state, [
+        encounterDraw(alice),
+        resolveRevelation('rift'),
+      ]);
 
-      const [pick] = result.events.filter(
-        (event): event is LocationsPickedAtRandom => event.type === 'LocationsPickedAtRandom',
-      );
-      expect(new Set(pick!.locationIds).size).toBe(picked);
-      for (const id of pick!.locationIds)
-        expect(result.state.cards[id]!.tokens).toEqual({ breach: 1 });
+      const locations = pickedCards(events);
+      expect(new Set(locations).size).toBe(picked);
+      for (const id of locations) expect(after.cards[id]!.tokens).toEqual({ breach: 1 });
     },
   );
 
   it('picks the same locations when replayed from the same state, and moves the RNG on', () => {
-    const { context, state } = arkham().start();
+    const riftTreachery = blankTreachery('rift_treachery', {
+      abilities: [whenRevealed(placeBreachesAtRandom(fixed(2)))],
+    });
+    const { context, state } = arkham()
+      .withCard(rift, riftTreachery, { kind: 'encounterDeck' })
+      .start();
+    const steps = [encounterDraw(alice), resolveRevelation('rift')];
 
-    const first = execute(context, state, placeBreachesAtRandom(fixed(2)));
-    const again = execute(context, state, placeBreachesAtRandom(fixed(2)));
+    const first = runFrom(context, state, steps);
+    const again = runFrom(context, state, steps);
 
-    expect(again.events).toEqual(first.events);
+    expect(pickedCards(again.events)).toEqual(pickedCards(first.events));
     expect(first.state.meta.rngState).not.toEqual(state.meta.rngState);
+  });
+});
+
+/** The cards `events` picked at random, in the order they were picked. */
+function pickedCards(events: readonly Event[]): InstanceId[] {
+  return events.flatMap((event) =>
+    event.type === 'PickedAtRandom' && 'card' in event.picked ? [event.picked.card] : [],
+  );
+}
+
+describe('breaches placed on 2 random locations one at a time', () => {
+  const chaosManifest = instanceId('chaos_manifest');
+  const chariot = {
+    ...blankAgenda('the_chariot', fixed(7)),
+    doomInstead: { breachesOnRandomLocations: fixed(2) },
+  };
+
+  /**
+   * Only Rivertown and Southside, connected, each with 3 breaches. The first pick's breach is an
+   * incursion whose breach on the other location is an incursion there too; only then does the
+   * second pick's own breach go on, placed directly, so it lands on that emptied location.
+   * Placing both breaches before any incursion would leave both locations without breaches.
+   */
+  const twoFullLocations = () =>
+    newGame()
+      .withScenarioTokens(['breach'])
+      .withLocation(rivertown, blankLocation('rivertown'), { breaches: 3 })
+      .withLocation(southside, blankLocation('southside'), { breaches: 3 })
+      .withConnection(rivertown, southside)
+      .withInvestigator(alice, { locationId: rivertown })
+      .withAgenda(agenda, chariot);
+
+  it('resolves the first pick’s incursion before the second pick’s breach, from a treachery', () => {
+    const chaosManifestTreachery = blankTreachery('chaos_manifest_treachery', {
+      abilities: [whenRevealed(placeBreachesAtRandom(fixed(2)))],
+    });
+    const { context, state } = twoFullLocations()
+      .withCard(chaosManifest, chaosManifestTreachery, { kind: 'encounterDeck' })
+      .withCard(instanceId('keeps_deck_from_reshuffling'), blankTreachery('filler'), {
+        kind: 'encounterDeck',
+      })
+      .start();
+
+    const { events, state: after } = runFrom(context, state, [
+      encounterDraw(alice),
+      resolveRevelation('chaos_manifest'),
+    ]);
+
+    const [first, second] = pickedCards(events);
+    expect(after.cards[first!]!.tokens).toEqual({ doom: 1 });
+    expect(after.cards[second!]!.tokens).toEqual({ doom: 1, breach: 1 });
+  });
+
+  it('resolves the first pick’s incursion before the second pick’s breach, from doom The Chariot turns into breaches', () => {
+    const { context, state } = twoFullLocations().start();
+
+    const { events, state: after } = runFrom(context, state, [placeDoomOnAgenda(1)]);
+
+    const [first, second] = pickedCards(events);
+    expect(after.cards[first!]!.tokens).toEqual({ doom: 1 });
+    expect(after.cards[second!]!.tokens).toEqual({ doom: 1, breach: 1 });
   });
 });
 
 describe('an agenda whose doom becomes breaches (doomInstead)', () => {
   const chariot = {
     ...blankAgenda('the_chariot', fixed(7)),
-    doomInstead: placeBreachesAtRandom({ fixed: 1, perInvestigator: 1 }),
+    doomInstead: { breachesOnRandomLocations: { fixed: 1, perInvestigator: 1 } },
   };
 
   it('places 1 breach on 1 more random locations than investigators instead of doom on the agenda', () => {

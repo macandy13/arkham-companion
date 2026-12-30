@@ -27,7 +27,28 @@ export interface LogMigration {
  * The migrations of every `STATE_VERSION` bump that changed an event's shape, oldest first. Add
  * one with the bump, so saves and exports from before it keep loading.
  */
-export const LOG_MIGRATIONS: readonly LogMigration[] = [];
+export const LOG_MIGRATIONS: readonly LogMigration[] = [
+  {
+    // Version 9 (MG.5): every random pick is a `PickedAtRandom`. "Place 1 breach on N different
+    // random locations" logged one `LocationsPickedAtRandom` for all; a random key rode on its
+    // `KeyMoved` as `rngState`. Only the RNG state after the last pick was kept, which is the one
+    // the next draw starts from, so each split pick carries it.
+    to: 9,
+    gameEvent: (event) => {
+      if (event.type === 'LocationsPickedAtRandom') {
+        const { locationIds, rngState } = event as LoggedEventJson & {
+          locationIds: readonly string[];
+        };
+        return locationIds.map((card) => ({ type: 'PickedAtRandom', picked: { card }, rngState }));
+      }
+      if (event.type === 'KeyMoved' && 'rngState' in event) {
+        const { rngState, ...moved } = event;
+        return [{ type: 'PickedAtRandom', picked: { key: moved['key'] }, rngState }, moved];
+      }
+      return [event];
+    },
+  },
+];
 
 /** Which log an event list is: a game's or a campaign's (`LogMigration`). */
 export type LogKind = 'game' | 'campaign';

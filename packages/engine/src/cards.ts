@@ -1,7 +1,6 @@
 import { stripTrailingDot } from '@arkham/util';
 import type { Ability, AbilityCondition } from './abilities';
 import type { CardAction, GroupClueCost } from './card_actions';
-import type { PlaceBreachesAtRandom } from './commands';
 import type { CosmosInstruction } from './cosmos';
 import type { Modifier } from './modifiers';
 import type { CardRestriction } from './restrictions';
@@ -76,8 +75,14 @@ export interface ScaledValue {
   readonly perInvestigator: number;
 }
 
-/** What an agenda does instead of taking doom (`CardStats.doomInstead`). */
-export type DoomReplacement = PlaceBreachesAtRandom;
+/**
+ * What an agenda does instead of taking doom (`CardStats.doomInstead`): 1 breach on each of
+ * `breachesOnRandomLocations` different random locations (`randomBreachEvents`), "place 1 breach on
+ * X different random locations" (The Chariot · VII).
+ */
+export interface DoomReplacement {
+  readonly breachesOnRandomLocations: TokenAmount;
+}
 
 /** The total of a `ScaledValue` for `playerCount` investigators. */
 export function resolveValue(value: ScaledValue, playerCount: number): number {

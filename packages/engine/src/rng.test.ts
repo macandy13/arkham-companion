@@ -81,7 +81,7 @@ describe('pickDistinct', () => {
     { count: 6, picked: 4 },
     { count: 0, picked: 0 },
   ])('picks $picked different locations of the 4 when asked for $count', ({ count, picked }) => {
-    const [drawn] = pickDistinct(locations, count, seedRng(7));
+    const drawn = pickDistinct(locations, count, seedRng(7)).map(([location]) => location);
 
     expect(drawn).toHaveLength(picked);
     expect(new Set(drawn).size).toBe(picked);
@@ -89,10 +89,10 @@ describe('pickDistinct', () => {
   });
 
   it('draws the same locations from the same state and moves the state on', () => {
-    const [first, after] = pickDistinct(locations, 3, seedRng(7));
-    const [again] = pickDistinct(locations, 3, seedRng(7));
+    const first = pickDistinct(locations, 3, seedRng(7));
+    const again = pickDistinct(locations, 3, seedRng(7));
 
     expect(again).toEqual(first);
-    expect(after).not.toEqual(seedRng(7));
+    expect(first.map(([, after]) => after)).not.toContainEqual(seedRng(7));
   });
 });

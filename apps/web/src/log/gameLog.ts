@@ -465,11 +465,9 @@ function eventLine(t: TFunction, names: Names, state: GameState, event: Event): 
         name:
           'card' in event.picked
             ? names.card(event.picked.card)
-            : names.investigator(event.picked.investigator),
-      });
-    case 'LocationsPickedAtRandom':
-      return t('log.locationsPickedAtRandom', {
-        names: event.locationIds.map((id) => names.card(id)).join(', '),
+            : 'key' in event.picked
+              ? t(`chaosToken.${event.picked.key}`)
+              : names.investigator(event.picked.investigator),
       });
     case 'IncursionResolved':
       return t('log.incursion', { location: names.card(event.locationId) });
