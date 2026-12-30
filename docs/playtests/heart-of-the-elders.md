@@ -24,7 +24,8 @@ Both parts were imported by the recipe of `docs/tasks/README.md` ("Recipe per ne
 
 **Part 1 play**
 
-- [ ] The agendas offer Explore; agenda 1 advancing shuffles the encounter discard pile back, agenda 2 makes everyone resign.
+- [ ] The agendas offer Explore; agenda 1 advancing shuffles the encounter discard pile back and has the lead choose a lookout, who says whether they have binoculars: without them, cards are discarded until an enemy is, and it spawns at the lookout's location. Agenda 2 makes everyone resign.
+- [ ] The Mouth's second action asks whether you have a compass. With one, it shows the top 3 cards of the exploration deck and asks which goes on the bottom, then which of the other 2 goes on top.
 - [ ] Act 1 advancing puts The Winged Serpent into play at the Mouth; it makes no attacks of opportunity.
 - [ ] Act 2's action at the Mouth spends 1 clue per investigator for a pillar token; the sixth pillar token advances act 2 to Resolution 1.
 - [ ] Poisonous Spores attaches to the drawer's location; at the end of the round it deals 2 horror to each poisoned investigator there, gives each one there who isn't poisoned a set-aside Poisoned, and is discarded.

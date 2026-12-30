@@ -51,10 +51,8 @@ import {
   whenEnemyDefeated,
   whenTokensOn,
   you,
-  youMustEither,
   type AbilityCondition,
   type AbilityEffect,
-  type CardAction,
   type CardCode,
   type CardDb,
   type CardStats,
@@ -67,6 +65,7 @@ import {
   FORGOTTEN_AGE_SETS,
   forgottenAgeEncounterCardDefs,
 } from '../the_forgotten_age/encounter_sets';
+import { lookAtTheTopThreeWith } from '../the_forgotten_age/supply_checks';
 
 /**
  * ArkhamDB encounter set codes of The Untamed Wilds, The Forgotten Age's first scenario: its own
@@ -114,50 +113,6 @@ const ACT_TWO_FACTS = {
 
 /** Id of the question the Expedition Camp's action asks its taker: a map or not. */
 export const EXPEDITION_CAMP_DECISION = decisionId('theUntamedWilds.expeditionCamp');
-
-const expeditionCampKey = 'scenario.theUntamedWilds.expeditionCamp';
-
-/** "Place 1 [of the top 3 cards] on the bottom": the taker, who looks at them, picks it. */
-const placeOneOnTheBottom = move(
-  { ref: 'pick', among: eachInZone(scenarioDeck(explorationDeck), { top: 3 }), chooser: 'you' },
-  scenarioDeck(explorationDeck),
-);
-
-/** "… and the other 2 on top, in any order": they lie on top already, so the taker picks the first. */
-const orderTheOtherTwo = move(
-  { ref: 'pick', among: eachInZone(scenarioDeck(explorationDeck), { top: 2 }), chooser: 'you' },
-  scenarioDeck(explorationDeck),
-  'top',
-);
-
-/** The exploration deck holds 3 cards or more. */
-const threeCardsToLookAt = thereAre(eachInZone(scenarioDeck(explorationDeck)), { min: 3 });
-
-/**
- * The Expedition Camp's "[action]: Check your supplies. If you have a map, look at the top 3 cards
- * of the exploration deck. Place 1 on the bottom and the other 2 on top, in any order." A
- * standalone game knows no supplies, so the map is an answer, as the torches are at the Entryway.
- * With 2 cards left, the one not put on the bottom is on top already.
- */
-const checkForAMap: CardAction = {
-  effects: [
-    youMustEither(EXPEDITION_CAMP_DECISION, `${expeditionCampKey}.prompt`, [
-      {
-        id: 'map',
-        label: `${expeditionCampKey}.map`,
-        when: threeCardsToLookAt,
-        effects: [placeOneOnTheBottom, orderTheOtherTwo],
-      },
-      {
-        id: 'mapForTheLastTwo',
-        label: `${expeditionCampKey}.map`,
-        when: not(threeCardsToLookAt),
-        effects: [placeOneOnTheBottom],
-      },
-      { id: 'none', label: `${expeditionCampKey}.none`, effects: [] },
-    ]),
-  ],
-};
 
 /** "Advance to Act 3a – …": the current act advances and `act` becomes the current one. */
 function advanceActTo(act: CardCode): AbilityEffect {
@@ -319,7 +274,14 @@ const untamedWildsOwnCardDefs: readonly CardStats[] = [
     cluesPerInvestigator: 0,
     symbol: 'circle',
     connectsTo: ['square', 'diamond', 'moon'],
-    actions: [resignAction(), checkForAMap],
+    actions: [
+      resignAction(),
+      lookAtTheTopThreeWith(
+        'map',
+        EXPEDITION_CAMP_DECISION,
+        'scenario.theUntamedWilds.expeditionCamp',
+      ),
+    ],
   }),
   {
     code: codes.alejandroVela,
