@@ -1454,6 +1454,22 @@ export function damageAsset(
   return { type: 'DamageAsset', investigatorId: who, stat, amount, trait: assetTrait };
 }
 
+/**
+ * "Deal 1 damage to each of your [[Ally]] assets" (`DamageAsset` with `each`), left to the
+ * players like `damageAsset`: `damageEachAsset('damage', 1, trait('Ally'))` (Passage into the
+ * Veil).
+ */
+export function damageEachAsset(stat: WoundKind, amount: number, assetTrait: Trait): AbilityEffect {
+  return {
+    type: 'DamageAsset',
+    investigatorId: { ref: 'windowInvestigator' },
+    stat,
+    amount,
+    trait: assetTrait,
+    each: true,
+  };
+}
+
 /** "Gain N clues from the token pool" (Northside): a `MoveTokens` from the pool. */
 export function gainClues(amount: number, who: InvestigatorId): MoveTokens;
 export function gainClues(amount: number, who?: RelativeInvestigator): AbilityEffect;
@@ -1714,7 +1730,8 @@ export function loseClues(
  * elsewhere; with `connectedTo`, each one at a location connecting to that one; with `holding`, each one with that many tokens: `takeHorror(2, eachInvestigator({
  * holding: { token: 'clue', min: 2 } }))` (Masked Horrors); with `maySpendClues`, only those who may pay a
  * group clue spend; with `threatenedBy`, each one with such a card in their threat area: `takeDamage(1,
- * eachInvestigator({ threatenedBy: { code: codes.poisoned } }))` (Creeping Poison).
+ * eachInvestigator({ threatenedBy: { code: codes.poisoned } }))` (Creeping Poison); with `withEnemy`,
+ * each one at the same location as such an enemy (Ruin and Destruction).
  */
 export function eachInvestigator(
   filter: Pick<
@@ -1729,6 +1746,7 @@ export function eachInvestigator(
     | 'threatenedBy'
     | 'maySpendClues'
     | 'atLocationWith'
+    | 'withEnemy'
     | 'others'
   > = {},
 ): Extract<RelativeInvestigator, { ref: 'eachInvestigator' }> {

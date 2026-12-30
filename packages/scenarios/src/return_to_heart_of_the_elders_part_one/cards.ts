@@ -51,11 +51,11 @@ const healAndExhaust: readonly AbilityEffect[] = [
  * successful exploration ends: Shuffle the top card of the encounter deck into the exploration
  * deck." Rules are printed values, keywords, the Feathered Serpent's X fight (the pillar tokens
  * on the Mouth), the new act 1 turning over into the new Winged Serpent at the Mouth of K'n-yan,
- * and that Serpent's "cannot make attacks of opportunity" and its healing and exhaustion after 5 damage or a pillar token; with
- * no health it cannot be defeated, as the original. By hand, from the cards' details: the scenario
- * card's other rule (the Mouth's "check your supplies" from any location, an ability the players
- * already play from its details),
- * and the Feathered Serpent's alert and hunter from 3 pillar tokens and its Mysterious Scepter evade.
+ * and that Serpent's "cannot make attacks of opportunity" and its healing and exhaustion after 5
+ * damage or a pillar token; with no health it cannot be defeated, as the original. By hand, from
+ * the cards' details: the scenario card's other rule (the Mouth's "check your supplies" from any
+ * location, which the app offers only to an investigator there), and the Feathered Serpent's alert
+ * and hunter from 3 pillar tokens and its Mysterious Scepter evade.
  */
 export const returnToHeartOfTheEldersPartOneCardDefs: readonly CardStats[] = [
   scenarioCard({

@@ -601,6 +601,8 @@ export const appTexts = {
     potentialSacrifices: 'Potential sacrifices',
     sacrificed: 'Underneath the agenda deck',
     tidalTunnel: 'Tidal Tunnel deck',
+    leads: 'Leads deck',
+    beneathFindingAgentHarper: 'Beneath Finding Agent Harper',
   },
   /** What a card says to remember about a card (`CardMark`), as the log says it. */
   cardMarks: {
@@ -701,6 +703,10 @@ export const appTexts = {
         'Shuffle each asset that took part of this damage and was not defeated into its owner’s deck',
       damageAssetDamage: 'Deal {{amount}} damage to an asset with the trait {{trait}} you control',
       damageAssetHorror: 'Deal {{amount}} horror to an asset with the trait {{trait}} you control',
+      damageEachAssetDamage:
+        'Deal {{amount}} damage to each asset with the trait {{trait}} you control',
+      damageEachAssetHorror:
+        'Deal {{amount}} horror to each asset with the trait {{trait}} you control',
       codex: 'Read codex entry {{entry}} in the campaign guide',
       flashback: 'Read Flashback {{flashback}} in the campaign guide',
       randomWeakness:

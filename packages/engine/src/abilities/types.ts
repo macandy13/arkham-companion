@@ -567,6 +567,11 @@ export type EachInvestigatorRef = {
   /** Only those no card forbids to spend clues (`clueSpenders`), who pay a group clue spend. */
   maySpendClues?: true;
   /**
+   * Only those at the same location as an enemy the filter matches, engaged with them or not:
+   * "each investigator at the same location as a Brood of Yog-Sothoth" (Ruin and Destruction).
+   */
+  withEnemy?: CardFilter;
+  /**
    * "Each other investigator": all but the one the window names (the drawer), as Arrows from the
    * Trees' "Each other investigator at an [[Ancient]] location must also resolve that effect".
    */

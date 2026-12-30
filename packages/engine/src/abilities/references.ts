@@ -430,6 +430,7 @@ export function eachId(
             (each.threatenedBy === undefined ||
               isThreatenedBy(ctx, state, inv, each.threatenedBy)) &&
             (!each.maySpendClues || maySpendClues(ctx, state, inv.id)) &&
+            (each.withEnemy === undefined || isWithEnemy(ctx, state, inv, each.withEnemy)) &&
             (!each.others || inv.id !== refs.windowInvestigator) &&
             (!each.resolving || !refs.namesInvestigator || inv.id === refs.windowInvestigator) &&
             (measuring === undefined ||
@@ -536,6 +537,21 @@ export function eachId(
     default:
       return assertNever(each);
   }
+}
+
+/** Whether an enemy `filter` matches is at `investigator`'s location, engaged or not. */
+function isWithEnemy(
+  ctx: EngineContext,
+  state: GameState,
+  investigator: Investigator,
+  filter: CardFilter,
+): boolean {
+  return (
+    investigator.locationId !== undefined &&
+    enemiesAt(ctx, state, investigator.locationId).some((enemy) =>
+      matchesCard(ctx, state, enemy, filter),
+    )
+  );
 }
 
 /** Whether a card `filter` matches is in `investigator`'s threat area. */

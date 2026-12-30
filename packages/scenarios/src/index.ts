@@ -625,6 +625,7 @@ export {
   INNSMOUTH_MEMORIES,
   INNSMOUTH_STORY,
   outForBlood,
+  underlinedHideout,
   type InnsmouthMemory,
 } from './the_innsmouth_conspiracy/story';
 export {

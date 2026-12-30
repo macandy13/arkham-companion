@@ -169,6 +169,17 @@ export const theForgottenAgeTexts = {
         hand: 'Discard a random card from your hand',
         playArea: 'Choose and discard a card from your play area',
       },
+      mouthOfKnYan: {
+        prompt: '{{card}}: check your supplies',
+        compass:
+          'You have a compass: look at the top 3 cards of the exploration deck, place 1 on the bottom and the other 2 on top, in any order',
+        none: 'You have no compass, or the exploration deck is empty',
+      },
+      lookout: {
+        prompt: 'You are the group’s lookout: check your supplies',
+        binoculars: 'You have binoculars: nothing happens to you',
+        none: 'You have no binoculars: discard cards from the encounter deck until an enemy is discarded, and spawn that enemy at your location',
+      },
       setup: {
         consult:
           'Read the introduction. If you are replaying this scenario, consult the same one as before. Who do you consult? Ichtaca (if an investigator has her in their deck), Alejandro Vela (if an investigator has him in their deck) or the Expedition Journal (if an investigator has it in their deck), or nobody: the investigator with that card begins the scenario with that card in play.',

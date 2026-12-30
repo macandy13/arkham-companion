@@ -1,4 +1,29 @@
 import {
+  readyCard,
+  engagesYou,
+  enemyAttacks,
+  eachInvestigator,
+  yourLocation,
+  not,
+  gainSurge,
+  plusDifficultyIf,
+  youMustEither,
+  discardTopOfDeck,
+  direct,
+  takeDamage,
+  damageEachAsset,
+  forEachCard,
+  eachInZone,
+  encounterDeck,
+  encounterDiscard,
+  setAside,
+  spawnEnemyEngagedWith,
+  thatCard,
+  shuffleEncounterDeck,
+  whenRevealed,
+  skillTest,
+  forEachPoint,
+  loseActions,
   advanceAct,
   afterDiscoveringClues,
   atStage,
@@ -112,6 +137,19 @@ const sets = MISKATONIC_MUSEUM_SETS;
 const resolutions = MISKATONIC_MUSEUM_RESOLUTIONS;
 const build = setBuilders(sets.theMiskatonicMuseum);
 const necronomicon = decisionTextKey(THE_NECRONOMICON_DECISION);
+
+/** Id of Passage into the Veil's choice: discard 5 cards, or direct damage and damage to allies. */
+export const PASSAGE_INTO_THE_VEIL_DECISION = decisionId('theMiskatonicMuseum.passageIntoTheVeil');
+const passage = decisionTextKey(PASSAGE_INTO_THE_VEIL_DECISION);
+
+/** Hunting Horror, the scenario's only copy. */
+const huntingHorror = onlyCopy(codes.huntingHorror);
+/** "If Hunting Horror is in play": at a location or engaged, not set aside in the void. */
+const huntingHorrorInPlay = thereAre(eachInPlay({ code: codes.huntingHorror }), { min: 1 });
+/** "If Hunting Horror is at your location", engaged with someone there or not. */
+const huntingHorrorHere = thereAre(eachInPlay({ code: codes.huntingHorror, at: yourLocation() }), {
+  min: 1,
+});
 const miskatonic = ['Miskatonic'];
 
 const oneCard = GRID_CELLS_PER_CARD;
@@ -177,7 +215,7 @@ const doomOnTheHuntingHorror = ifThereAre(
  * cards' details:
  * - the void: Hunting Horror leaving play waits set aside ("place it in the void"), and every
  *   search for it (the cultist token, agenda 1's and 2's reverse sides when it is not in play, the
- *   acts 2's reverse sides, Slithering Behind You); the agendas' Shadow-spawned on it;
+ *   acts 2's reverse sides); the agendas' Shadow-spawned on it;
  * - act 1's door: the Museum Entrance's [action] that the unrevealed Museum Halls give, which, on a
  *   success, advances act 1 to Breaking and Entering (Advance to, from act 1's details) instead of
  *   Night at the Museum; Adam Lynch (act 1, clues spent) or Harold Walsted (Breaking and Entering)
@@ -186,7 +224,9 @@ const doomOnTheHuntingHorror = ifThereAre(
  * - act 3's objective when the Restricted Hall's clues leave it another way than by an
  *   investigator discovering them;
  * - the locations' texts, Hunting Horror's forced abilities, Shadow-spawned, Harold's and Adam's
- *   texts, and every treachery.
+ *   texts.
+ * The scenario's other treacheries run; Slithering Behind You searches the void, which is the
+ * set-aside zone here.
  */
 const theMiskatonicMuseumOwnCardDefs: readonly CardStats[] = [
   build.agenda({
@@ -436,44 +476,74 @@ const theMiskatonicMuseumOwnCardDefs: readonly CardStats[] = [
     name: 'Stalked in the Dark',
     traits: ['Tactic'],
     quantity: 2,
-    byHand: true,
-    usualPlaces: { threatArea: false, location: false },
-    revelationTests: [],
-    revelationWounds: [],
-    revelationDoom: [],
+    abilities: [
+      ifCondition(
+        huntingHorrorInPlay,
+        whenRevealed(
+          readyCard(huntingHorror),
+          engagesYou(huntingHorror),
+          enemyAttacks(huntingHorror, eachInvestigator({ at: yourLocation() })),
+        ),
+      ),
+      ifCondition(not(huntingHorrorInPlay), whenRevealed(gainSurge())),
+    ],
   }),
   build.treachery({
     code: codes.passageIntoTheVeil,
     name: 'Passage into the Veil',
     traits: ['Power'],
     quantity: 3,
-    byHand: true,
-    usualPlaces: { threatArea: false, location: false },
-    revelationTests: [{ skill: 'willpower', difficulty: 3 }],
-    revelationWounds: [{ damage: 1, horror: 0, direct: true }],
-    revelationDoom: [],
+    abilities: [
+      whenRevealed(
+        skillTest('willpower', 3, {
+          difficultyChanges: [plusDifficultyIf(huntingHorrorHere, 2)],
+          onFail: [
+            youMustEither(PASSAGE_INTO_THE_VEIL_DECISION, `${passage}.prompt`, [
+              { id: 'discard', label: `${passage}.discard`, effects: [discardTopOfDeck(5)] },
+              {
+                id: 'damage',
+                label: `${passage}.damage`,
+                // Allies are player cards: the players deal their damage.
+                effects: [direct(takeDamage(1)), damageEachAsset('damage', 1, trait('Ally'))],
+              },
+            ]),
+          ],
+        }),
+      ),
+    ],
   }),
   build.treachery({
     code: codes.ephemeralExhibits,
     name: 'Ephemeral Exhibits',
     traits: ['Terror'],
     quantity: 2,
-    byHand: true,
-    usualPlaces: { threatArea: false, location: false },
-    revelationTests: [{ skill: 'intellect', difficulty: 3 }],
-    revelationWounds: [],
-    revelationDoom: [],
+    abilities: [
+      whenRevealed(skillTest('intellect', 3, { onFail: [forEachPoint(loseActions(1))] })),
+    ],
   }),
   build.treachery({
     code: codes.slitheringBehindYou,
     name: 'Slithering Behind You',
     traits: [],
     quantity: 2,
-    byHand: true,
-    usualPlaces: { threatArea: false, location: false },
-    revelationTests: [],
-    revelationWounds: [],
-    revelationDoom: [],
+    abilities: [
+      ifCondition(huntingHorrorInPlay, whenRevealed(placeDoomOn(huntingHorror, 1))),
+      ifCondition(
+        not(huntingHorrorInPlay),
+        whenRevealed(
+          forEachCard(
+            eachInZone([encounterDeck, encounterDiscard, setAside], {
+              code: codes.huntingHorror,
+              first: fixed(1),
+            }),
+            spawnEnemyEngagedWith(thatCard()),
+          ),
+        ),
+      ),
+      // "Shuffle the encounter deck" is its own sentence, so it shuffles with Hunting Horror in play
+      // too, as Mask of Umôrdhoth's does.
+      whenRevealed(shuffleEncounterDeck()),
+    ],
   }),
 ];
 
