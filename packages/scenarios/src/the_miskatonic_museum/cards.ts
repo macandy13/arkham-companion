@@ -1,4 +1,8 @@
 import {
+  whenRevealed,
+  skillTest,
+  forEachPoint,
+  loseActions,
   advanceAct,
   afterDiscoveringClues,
   atStage,
@@ -186,7 +190,7 @@ const doomOnTheHuntingHorror = ifThereAre(
  * - act 3's objective when the Restricted Hall's clues leave it another way than by an
  *   investigator discovering them;
  * - the locations' texts, Hunting Horror's forced abilities, Shadow-spawned, Harold's and Adam's
- *   texts, and every treachery.
+ *   texts, and every treachery but Ephemeral Exhibits.
  */
 const theMiskatonicMuseumOwnCardDefs: readonly CardStats[] = [
   build.agenda({
@@ -458,11 +462,9 @@ const theMiskatonicMuseumOwnCardDefs: readonly CardStats[] = [
     name: 'Ephemeral Exhibits',
     traits: ['Terror'],
     quantity: 2,
-    byHand: true,
-    usualPlaces: { threatArea: false, location: false },
-    revelationTests: [{ skill: 'intellect', difficulty: 3 }],
-    revelationWounds: [],
-    revelationDoom: [],
+    abilities: [
+      whenRevealed(skillTest('intellect', 3, { onFail: [forEachPoint(loseActions(1))] })),
+    ],
   }),
   build.treachery({
     code: codes.slitheringBehindYou,

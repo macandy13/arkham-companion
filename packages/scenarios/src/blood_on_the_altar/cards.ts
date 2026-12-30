@@ -22,6 +22,7 @@ import {
   mapId,
   onlyCopy,
   perInvestigator,
+  placeCluesOn,
   putIntoPlayConnectedToYourLocation,
   randomCard,
   resignAction,
@@ -44,6 +45,7 @@ import {
   whenRevealed,
   yourLocation,
   type Ability,
+  type AbilityCondition,
   type AbilityEffect,
   type CardAction,
   type CardCode,
@@ -313,6 +315,23 @@ const lastClueAdvancesTheAct = ifCondition(
   afterDiscoveringClues(advanceAct()),
 );
 
+/** "1 … (2 instead if there are 3 or 4 investigators in the game)": the smaller count. */
+const oneOrTwoInvestigators = thereAre(eachInvestigator(), { max: 2 });
+/** The larger count of the same sentence. */
+const threeOrFourInvestigators = thereAre(eachInvestigator(), { min: 3 });
+
+/**
+ * Strange Signs: "Test [intellect] (3). If you fail, add 1 clue from the token pool to your
+ * location (2 clues instead if there are 3 or 4 investigators in the game)", one ability for each
+ * count, whose conditions exclude each other.
+ */
+function strangeSigns(count: AbilityCondition, clues: 1 | 2): Ability {
+  return ifCondition(
+    count,
+    whenRevealed(skillTest('intellect', 3, { onFail: [placeCluesOn(yourLocation(), clues)] })),
+  );
+}
+
 /**
  * The scenario's own cards as printed, entered by hand from ArkhamDB, with the locations'
  * connection symbols read from their pictures. Rules are printed values, keywords, Village
@@ -330,8 +349,8 @@ const lastClueAdvancesTheAct = ifCondition(
  * - act 2's objective when the Chamber's clues leave it another way than by an investigator
  *   discovering them, or when it holds none as act 2 begins; act 1's move of clues that lie on
  *   other cards than the locations and investigators;
- * - every treachery (Kidnapped! adds the players' own ally to the potential sacrifices, which the
- *   game doesn't hold, so agendas 1 and 2 ask the lead first), Servant of Many Mouths' clue
+ * - Kidnapped! (it adds the players' own ally to the potential sacrifices, which the game doesn't
+ *   hold, so agendas 1 and 2 ask the lead first), Servant of Many Mouths' clue
  *   after its defeat, and Powder of Ibn-Ghazi.
  */
 const bloodOnTheAltarOwnCardDefs: readonly CardStats[] = [
@@ -568,11 +587,7 @@ const bloodOnTheAltarOwnCardDefs: readonly CardStats[] = [
     name: 'Strange Signs',
     traits: ['Omen'],
     quantity: 2,
-    byHand: true,
-    usualPlaces: { threatArea: false, location: false },
-    revelationTests: [{ skill: 'intellect', difficulty: 3 }],
-    revelationWounds: [],
-    revelationDoom: [],
+    abilities: [strangeSigns(oneOrTwoInvestigators, 1), strangeSigns(threeOrFourInvestigators, 2)],
   }),
   build.treachery({
     code: codes.rottingRemains,

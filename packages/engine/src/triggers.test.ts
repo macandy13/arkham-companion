@@ -6302,6 +6302,46 @@ describe('each other investigator at a location with a trait', () => {
   });
 });
 
+describe('each investigator at the same location as an enemy', () => {
+  const bob = investigatorId('bob');
+  const carol = investigatorId('carol');
+  const glen = instanceId('glen');
+  const heath = instanceId('heath');
+  const roaming = instanceId('roaming_brood');
+  const hunting = instanceId('hunting_brood');
+  const quake = instanceId('quake');
+  const broodCard = blankEnemy('brood');
+  /** "Each investigator at the same location as a Brood takes 1 damage." */
+  const quakeCard = blankTreachery('quake', {
+    abilities: [
+      whenRevealed(takeDamage(1, eachInvestigator({ withEnemy: { code: cardCode('brood') } }))),
+    ],
+  });
+
+  it('hurts alice beside an unengaged Brood and bob engaged with one, not carol in the plain hall', () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(hall, blankLocation('hall'), { revealed: true })
+        .withLocation(glen, blankLocation('glen'), { revealed: true })
+        .withLocation(heath, blankLocation('heath'), { revealed: true })
+        .withCard(quake, quakeCard, encounterDeck)
+        .withInvestigator(alice, { locationId: glen })
+        .withInvestigator(bob, { locationId: heath })
+        .withInvestigator(carol, { locationId: hall })
+        .withCard(roaming, broodCard, atLocation(glen))
+        .withCard(hunting, broodCard, engagedWith(bob))
+        .withTurnOf(alice),
+    );
+
+    table.drawEncounterCard(alice);
+    table.resolveRevelation(quake);
+    table.takeWounds(alice);
+    table.takeWounds(bob);
+
+    expect(table.board.perInvestigator('damage')).toEqual({ alice: 1, bob: 1, carol: 0 });
+  });
+});
+
 describe('abilities after an enemy is defeated at their location', () => {
   const study = instanceId('study');
   const cellar = instanceId('cellar');
