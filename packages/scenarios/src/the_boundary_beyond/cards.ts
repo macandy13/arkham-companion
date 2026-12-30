@@ -303,12 +303,11 @@ const sixTenochtitlanCleared: readonly Ability[] = (() => {
  * [willpower] and its clue after a drawn Hex, Templo Mayor's clue after a defeated or evaded
  * Serpent, the Serpent of Tenochtitlán's changing keywords and its poison, Padma Amrita's
  * lock on the Ancient locations' clues and what follows her attack, the Hand of the
- * Brotherhood's doom and its lock on the abilities of the locations around it, and Xochimilco's
- * ban on gaining resources. By hand:
+ * Brotherhood's doom and its lock on the abilities of the locations around it, Xochimilco's
+ * ban on gaining resources, and Sacred Woods' higher card costs. By hand:
  * - the Present-Day locations' costs on player cards (6 cards in hand at the Cathedral, discards
  *   at the Zócalo);
- * - the other Ancient locations' constant texts (Sacred Woods' costs and its shroud change
- *   for each asset). The
+ * - Sacred Woods' -1 shroud for each asset its investigator controls. The
  *   actions of Templo Mayor ("Shuffle a weakness from your discard pile into your deck"),
  *   Chapultepec Hill ("Discard your hand of at least 3 cards") and Sacred Woods ("If you
  *   have no cards remaining in your deck") are offered whatever the investigator holds, as the game
@@ -659,6 +658,9 @@ const boundaryBeyondOwnCardDefs: readonly CardStats[] = [
     cluesPerInvestigator: 1,
     symbol: 'star',
     connectsTo: ['heart', 'triangle'],
+    // "While you are investigating Sacred Woods, it gets -1 shroud for each asset you control": the
+    // players count their assets, which the app only partly knows.
+    modifiers: [{ value: 'cardCost', of: 'investigatorsHere', by: 2 }],
   }),
   build.enemy({
     code: codes.padmaAmrita,

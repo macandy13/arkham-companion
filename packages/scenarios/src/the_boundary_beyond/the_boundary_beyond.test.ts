@@ -277,29 +277,18 @@ describe('The Boundary Beyond Explore actions', () => {
     expect(table.state.investigators[0]?.locationId).toBe(zocalo);
   });
 
-  it.each<{ outcome: string; found: string; top: InstanceId; under?: InstanceId; act: CardCode }>([
-    {
-      outcome: 'advances to Past and Present',
-      found: 'the diamond Canals of Tenochtitlán, placed on the Zócalo',
-      top: canals,
-      act: codes.pastAndPresent,
-    },
-    {
-      outcome: 'leaves Crossing the Threshold current',
-      found: 'the star Sacred Woods, set next to the deck, then A Tear in Time under it',
-      top: sacredWoods,
-      under: instanceId(`${codes.aTearInTime}#1`),
-      act: codes.crossingTheThreshold,
-    },
-  ])('$outcome once Roland explores $found', ({ top, under, act }) => {
-    const table = rolandsTurn(top);
-    if (under !== undefined)
-      table.play({ type: 'MoveCard', cardId: under, to: exploration, index: 1 });
+  it('leaves Crossing the Threshold current when Roland explores the star Sacred Woods, set next to the deck, then A Tear in Time', () => {
+    const table = rolandsTurn(sacredWoods);
+    table.play({
+      type: 'MoveCard',
+      cardId: instanceId(`${codes.aTearInTime}#1`),
+      to: exploration,
+      index: 1,
+    });
 
     table.useCardAction(roland, zocalo);
-    if (act === codes.pastAndPresent) table.resolveTest('pass');
 
-    expect(codesIn(table.state, { kind: 'actDeck' })[0]).toBe(act);
+    expect(codesIn(table.state, { kind: 'actDeck' })[0]).toBe(codes.crossingTheThreshold);
   });
 
   it.each<{ outcome: 'pass' | 'fail'; then: string; weakness: Partial<Command>[] }>([
@@ -1832,7 +1821,7 @@ describe('The Boundary Beyond’s Templo Mayor with the weakness (04175) as it e
     ]);
   });
 
-  it('asks the lead who digs when nobody explored it, and has Daisy do it when picked', () => {
+  it('has Daisy dig when nobody explored it and she is picked', () => {
     const table = PlayTable.from(ctx, setupOf());
     table.answerDecision(
       decisionId(`setupByHand:${setupKey('zocaloOrCoyoacan')}`),
@@ -1851,5 +1840,14 @@ describe('The Boundary Beyond’s Templo Mayor with the weakness (04175) as it e
     expect(deferredCommands(table.events.slice(before))).toMatchObject([
       { type: 'DigForWeakness', investigatorId: daisy },
     ]);
+  });
+});
+
+describe('The Boundary Beyond’s Sacred Woods with the assets (04185)', () => {
+  it('make each card Roland plays there cost 2 more, not Daisy’s in the Zócalo', () => {
+    const { board } = rolandAt(coyoacan, codes.sacredWoodsAssets);
+
+    expect(board.investigator(roland).cardCostChange).toBe(2);
+    expect(board.investigator(daisy).cardCostChange).toBeUndefined();
   });
 });

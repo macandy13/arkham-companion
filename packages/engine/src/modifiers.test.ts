@@ -793,6 +793,34 @@ describe('an enemy whose health drops to its damage', () => {
   });
 });
 
+describe('a card cost modifier', () => {
+  it('raises what each card alice plays costs by 2 while she is in the thicket, not bob’s in the hall', () => {
+    const bob = investigatorId('bob');
+    const thicket = instanceId('thicket');
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(hall, blankLocation('hall'), { revealed: true })
+        .withLocation(
+          thicket,
+          blankLocation('thicket', {
+            modifiers: [{ value: 'cardCost', of: 'investigatorsHere', by: 2 }],
+          }),
+          { revealed: true },
+        )
+        .withConnection(hall, thicket)
+        .withInvestigator(alice, { locationId: thicket })
+        .withInvestigator(bob, { locationId: hall }),
+    );
+
+    expect(table.board.investigator(alice).cardCostChange).toBe(2);
+    expect(table.board.investigator(bob).cardCostChange).toBeUndefined();
+
+    table.moveTo(alice, hall, { free: true });
+
+    expect(table.board.investigator(alice).cardCostChange).toBeUndefined();
+  });
+});
+
 describe('a hand size modifier', () => {
   const shackles = instanceId('shackles');
 

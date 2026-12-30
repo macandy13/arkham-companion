@@ -1345,6 +1345,31 @@ describe('InvestigatorBar', () => {
           .toMatchObject({ resources: left, actions: 2 });
       });
 
+      it('says that a card costs 2 more while alder is in a thicket that makes it so', () => {
+        const thicket = instanceId('thicket');
+        const table = PlayTable.start(
+          newGame()
+            .withLocation(
+              thicket,
+              blankLocation('thicket', {
+                modifiers: [{ value: 'cardCost', of: 'investigatorsHere', by: 2 }],
+              }),
+              { revealed: true },
+            )
+            .withInvestigator(alder, { locationId: thicket, tokens: { resource: 5 } })
+            .withTurnOf(alder),
+        );
+        render(
+          <PlayingOn table={table}>
+            <InvestigatorBar board={table.board} />
+          </PlayingOn>,
+        );
+
+        fireEvent.click(within(panel('alder')).getByRole('button', { name: 'Play a card' }));
+
+        expect(within(playSheet()).getByText('Each card you play costs 2 more now.')).toBeTruthy();
+      });
+
       it('closes with × without playing, so alder keeps all three actions', () => {
         const table = aldersTurnWithFive();
         render(

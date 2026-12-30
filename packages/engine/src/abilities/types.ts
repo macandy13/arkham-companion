@@ -1,5 +1,6 @@
 import { resolveAmount, type ScaledValue, type TokenAmount } from '../cards';
 import type {
+  Advance,
   ByMargin,
   Command,
   ForEachPoint,
@@ -741,7 +742,6 @@ export type AbilityCommand =
           | 'AddConnection'
           | 'RemoveConnection'
           | 'RemoveLocation'
-          | 'Advance'
           | 'BecomeActAndAgenda'
           | 'ReplaceStageDeck'
           | 'ResetDeck'
@@ -764,6 +764,7 @@ export type AbilityCommand =
           | 'EndScenario';
       }
     >
+  | AbilityAdvance
   | AbilityTest
   | AbilityDrawTogether
   | AbilityForEachPoint
@@ -773,6 +774,14 @@ export type AbilityCommand =
   | AbilityAmountPer
   | AbilityOnChosen
   | AbilityDividedWounds;
+
+/**
+ * `Advance` as card data writes it: `by` can only be the investigator the window names
+ * (`advanceActByYou`), whom the advance keeps even once they have left the scenario.
+ */
+type AbilityAdvance = Omit<Advance, 'by'> & {
+  by?: Extract<RelativeInvestigator, { ref: 'windowInvestigator' }>;
+};
 
 /**
  * `TakeDividedWounds` as card data writes it (`takeDividedWounds`): its total may be an X read
