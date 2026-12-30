@@ -54,7 +54,12 @@ describe('describeDecision', () => {
       prompt: 'decision.fight',
       skillTest: { skill: 'combat', difficulty: 1 },
       options: [
-        { id: 'pass', label: 'decision.pass', amount: { default: 1, min: 1 }, commands: [] },
+        {
+          id: 'pass',
+          label: 'decision.pass',
+          amounts: { amount: { default: 1, min: 1 } },
+          commands: [],
+        },
         { id: 'fail', label: 'decision.fail', commands: [] },
       ],
     };
@@ -73,7 +78,7 @@ describe('describeDecision', () => {
         {
           id: 'pass',
           label: 'decision.pass',
-          amount: { default: 1, min: 1, max: 3 },
+          amounts: { amount: { default: 1, min: 1, max: 3 } },
           commands: [],
         },
       ],

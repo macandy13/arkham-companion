@@ -61,7 +61,32 @@ export const LOG_MIGRATIONS: readonly LogMigration[] = [
       return [atTable ? { ...started, atTable: true } : started];
     },
   },
+  {
+    // Version 11 (MS.8): an option's one count is a named count like an attack's damage, so its
+    // range moves from `amount` into `amounts`. Options sit in asked decisions and in the
+    // decisions their commands ask next, so every option in the event is rewritten.
+    to: 11,
+    gameEvent: (event) => [withOptionAmountsNamed(event) as LoggedEventJson],
+  },
 ];
+
+/** `value` with every decision option's `amount` range moved into its `amounts` (version 11). */
+function withOptionAmountsNamed(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(withOptionAmountsNamed);
+  if (typeof value !== 'object' || value === null) return value;
+  const entries = Object.entries(value).map(([key, field]) => [key, withOptionAmountsNamed(field)]);
+  const object: Record<string, unknown> = Object.fromEntries(entries);
+  const { amount, ...rest } = object;
+  const isOption = 'label' in object && 'commands' in object && isRange(amount);
+  if (!isOption) return object;
+  const amounts = typeof rest['amounts'] === 'object' ? rest['amounts'] : {};
+  return { ...rest, amounts: { amount, ...amounts } };
+}
+
+/** Whether `value` is an option's count range (`AmountRange`). */
+function isRange(value: unknown): boolean {
+  return typeof value === 'object' && value !== null && 'default' in value && 'min' in value;
+}
 
 /** Which log an event list is: a game's or a campaign's (`LogMigration`). */
 export type LogKind = 'game' | 'campaign';

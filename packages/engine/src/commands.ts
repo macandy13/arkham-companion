@@ -2025,18 +2025,10 @@ export interface ResolveDecision {
   decisionId: DecisionId;
   optionId: string;
   /**
-   * The count the players confirmed for an option with an `amount` range
-   * (clues discovered, damage dealt), which fills in the option's `{ answer: 'amount' }`
-   * (`AnsweredAmount`). Omit to accept the option's default. Rejected for an option
-   * without a range or outside it.
-   */
-  amount?: number;
-  /**
-   * The counts the players confirmed for an option with named `amounts`
-   * (an attack's damage and horror), filled into the option's commands where
-   * they name it (`AnsweredAmount`). Counts left out keep their default. Rejected for
-   * `damage` or `horror` when the option has no range for it, or outside its
-   * range; the type allows no other name.
+   * The counts the players confirmed for an option's `amounts` (clues discovered, an attack's
+   * damage and horror), filled into the option's commands where they name it (`AnsweredAmount`).
+   * Counts left out keep their default. Rejected for a count the option has no range for, or
+   * outside its range; the type allows no other name.
    */
   amounts?: Readonly<Partial<Record<NamedAmount, number>>>;
   /**
@@ -2381,7 +2373,7 @@ export interface EndSkillTest {
  * investigates another one (In the Know). The
  * players resolve the intellect test against its shroud at the table; the
  * engine raises a `skillTestResult` decision whose pass discovers clues: 1
- * by default, or the count the players confirm in `ResolveDecision.amount`
+ * by default, or the count the players confirm in `ResolveDecision.amounts.amount`
  * (cards that discover more, up to the clues on the location). A location
  * without clues when the answer arrives makes the pass discover nothing.
  * Skipping the test and using `DiscoverClues` directly is equally valid.
@@ -2403,7 +2395,7 @@ export interface Investigate extends ActionCommand {
  * Fight action: the investigator attacks an enemy at their location, or with `atAnyLocation`
  * one elsewhere (Marksmanship), as a card allows (combat test against its fight value). A pass deals `damage` via
  * `MoveTokens` from the pool, or the damage the players confirm in
- * `ResolveDecision.amount` (effects that add damage on a good result).
+ * `ResolveDecision.amounts.amount` (effects that add damage on a good result).
  * Produces `DecisionRequested`.
  */
 export interface Fight extends ActionCommand {

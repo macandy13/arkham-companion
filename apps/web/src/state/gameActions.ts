@@ -95,9 +95,7 @@ export type PlayerEffect = Extract<
 
 /** Counts the players confirm when they answer a decision (clues found, damage soaked). */
 export interface DecisionAmounts {
-  /** For an option with one `amount` range. */
-  amount?: number;
-  /** For an option with named ranges, such as an attack's `damage` and `horror`. */
+  /** The option's counts (`DecisionOption.amounts`): its one `amount`, an attack's `damage` and `horror`. */
   amounts?: ResolveDecision['amounts'];
   /** For a skill test: how much it passed or failed by, as the chaos draw worked it out. */
   margin?: number;

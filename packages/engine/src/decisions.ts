@@ -344,7 +344,6 @@ export function handleMarginEntry(): never {
  */
 function optionCommands(state: GameState, command: ResolveDecision): Command[] {
   const option = chosenOption(state, command);
-  if (command.amount !== undefined) checkAmount(command, option.amount, command.amount);
   for (const name of NAMED_AMOUNTS) {
     const amount = command.amounts?.[name];
     if (amount !== undefined) checkAmount(command, option.amounts?.[name], amount, name);
@@ -464,8 +463,7 @@ function isAnsweredAmount(value: unknown): value is AnsweredAmount {
 }
 
 /**
- * The count `name` the answer confirms, or the option's default for it: its one count for
- * `amount`. An option that names a count without a range for it cannot be answered
+ * The count `name` the answer confirms, or the option's default for it. An option that names a count without a range for it cannot be answered
  * (`amountNotAdjustable`).
  */
 function answeredAmount(
@@ -473,35 +471,30 @@ function answeredAmount(
   option: DecisionOption,
   command: ResolveDecision,
 ): number {
-  const amount =
-    name === 'amount'
-      ? (command.amount ?? option.amount?.default)
-      : (command.amounts?.[name] ?? option.amounts?.[name]?.default);
+  const amount = command.amounts?.[name] ?? option.amounts?.[name]?.default;
   if (amount === undefined)
     throw new CommandRejected({
       code: 'amountNotAdjustable',
       decisionId: command.decisionId,
       optionId: option.id,
-      ...(name === 'amount' ? {} : { name }),
+      ...namedIn(name),
     });
   return amount;
 }
 
-/**
- * Rejects `amount` unless the option has a `range` for it that holds it;
- * `name` is set for a named amount and absent for the plain `amount`.
- */
+/** A rejection's `name` of a count: left out for an option's one count, which needs no name. */
+function namedIn(name: NamedAmount): { name?: Exclude<NamedAmount, 'amount'> } {
+  return name === 'amount' ? {} : { name };
+}
+
+/** Rejects the count `name` unless the option has a `range` for it that holds it. */
 function checkAmount(
   command: ResolveDecision,
   range: AmountRange | undefined,
   amount: number,
-  name?: NamedAmount,
+  name: NamedAmount,
 ): void {
-  const where = {
-    decisionId: command.decisionId,
-    optionId: command.optionId,
-    ...(name === undefined ? {} : { name }),
-  };
+  const where = { decisionId: command.decisionId, optionId: command.optionId, ...namedIn(name) };
   if (!range) throw new CommandRejected({ code: 'amountNotAdjustable', ...where });
   if (!inRange(amount, range))
     throw new CommandRejected({

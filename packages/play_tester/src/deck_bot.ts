@@ -669,7 +669,7 @@ function answersOpenDecision(step: Step): boolean {
  * has no adjustable count (an investigation where no clues are left).
  */
 function passAmount(decision: Decision, extra: number): { amount?: number } {
-  const range = decision.options.find(({ id }) => id === 'pass')?.amount;
+  const range = decision.options.find(({ id }) => id === 'pass')?.amounts?.amount;
   if (!range) return {};
   return { amount: Math.min(range.default + extra, range.max ?? Infinity) };
 }

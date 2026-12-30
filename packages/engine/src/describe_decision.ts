@@ -73,11 +73,12 @@ export function describeDecision(ctx: EngineContext, state: GameState, decision:
 }
 
 function optionWithAmount(option: DecisionOption): string {
-  const named = NAMED_AMOUNTS.flatMap((name) => {
+  // An option's one count reads without its name, as it is the only one.
+  const counts = NAMED_AMOUNTS.flatMap((name) => {
     const range = option.amounts?.[name];
-    return range ? [`${name} ${amountText(range)}`] : [];
+    if (!range) return [];
+    return [name === 'amount' ? amountText(range) : `${name} ${amountText(range)}`];
   });
-  const counts = [...(option.amount ? [amountText(option.amount)] : []), ...named];
   return [optionName(option), ...counts].join(' ');
 }
 

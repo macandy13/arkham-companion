@@ -860,7 +860,7 @@ export class PlayTable {
         : 'failedBy' in result
           ? { optionId: 'fail', margin: result.failedBy }
           : { optionId: 'pass', margin: result.succeededBy }),
-      ...(amount === undefined ? {} : { amount }),
+      ...(amount === undefined ? {} : { amounts: { amount } }),
       ...(revealed === undefined ? {} : { revealed }),
     });
   }
@@ -879,7 +879,7 @@ export class PlayTable {
       type: 'ResolveDecision',
       decisionId: decision.id,
       optionId,
-      ...(amount === undefined ? {} : { amount }),
+      ...(amount === undefined ? {} : { amounts: { amount } }),
     });
   }
 

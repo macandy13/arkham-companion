@@ -369,10 +369,15 @@ export type Rejection =
   /** `NextPhase` out of investigation while these active investigators have not taken their turn. */
   | { code: 'turnsNotTaken'; investigatorIds: InvestigatorId[] }
   /**
-   * `ResolveDecision` with an `amount` (or a named one in `amounts`, then
-   * `name`) for an option that has no such adjustable count.
+   * `ResolveDecision` with a count in `amounts` (`name`, left out for the option's one count
+   * `amount`) for an option that has no such adjustable count.
    */
-  | { code: 'amountNotAdjustable'; decisionId: DecisionId; optionId: string; name?: NamedAmount }
+  | {
+      code: 'amountNotAdjustable';
+      decisionId: DecisionId;
+      optionId: string;
+      name?: Exclude<NamedAmount, 'amount'>;
+    }
   /** `ResolveDecision` with a `margin` for a decision that is not a skill test. */
   | { code: 'marginNotApplicable'; decisionId: DecisionId }
   /** `ResolveDecision.spend` for an option whose clues are not split (`DecisionOption.splitsClues`). */
@@ -388,12 +393,12 @@ export type Rejection =
   | { code: 'invalidMargin'; decisionId: DecisionId; margin: number }
   /** `ForEachPoint` or `ByMargin` outside a skill test's outcome, where no answer gives a margin. */
   | { code: 'marginOutsideTest' }
-  /** `ResolveDecision` with an `amount` (or the named one `name`) outside the option's range. */
+  /** `ResolveDecision` with a count in `amounts` (`name`, left out for `amount`) outside the option's range. */
   | {
       code: 'amountOutOfRange';
       decisionId: DecisionId;
       optionId: string;
-      name?: NamedAmount;
+      name?: Exclude<NamedAmount, 'amount'>;
       amount: number;
       min: number;
       max?: number;

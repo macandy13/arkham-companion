@@ -567,7 +567,7 @@ describe('DecisionDialog', () => {
       {
         answer: 'Passed',
         taps: ['Passed', 'Done'],
-        sends: ['pass', { amount: 1, revealed: ['-2'] }],
+        sends: ['pass', { amounts: { amount: 1 }, revealed: ['-2'] }],
       },
     ])('answering "$answer" after the draw sends $sends', ({ taps, sends }) => {
       const table = aldersInvestigationWithAMinusTwo();

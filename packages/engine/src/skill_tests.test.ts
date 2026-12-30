@@ -141,7 +141,7 @@ describe('Investigate', () => {
           {
             id: 'pass',
             label: 'decision.pass',
-            amount: { default: 1, min: 1, max: 2 },
+            amounts: { amount: { default: 1, min: 1, max: 2 } },
             commands: [
               {
                 type: 'DiscoverClues',
@@ -446,7 +446,7 @@ describe('Fight', () => {
       options: [
         {
           id: 'pass',
-          amount: { default: 1, min: 1 },
+          amounts: { amount: { default: 1, min: 1 } },
           commands: [
             {
               type: 'MoveTokens',

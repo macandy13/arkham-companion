@@ -11,7 +11,7 @@ import type { CampaignLog, CampaignResult } from './campaign/campaign_log';
  * Version of the persisted `GameState` and event shapes, written into every export. Bump it when
  * either changes; a bump that changes an event's shape adds its `LogMigration`.
  */
-export const STATE_VERSION = 10;
+export const STATE_VERSION = 11;
 
 /** Optional metadata given to `GameStore.createGame`. */
 export interface NewGame {

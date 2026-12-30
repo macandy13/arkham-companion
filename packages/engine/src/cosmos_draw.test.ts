@@ -129,7 +129,7 @@ describe('drawing from the Cosmos (DrawFromCosmos)', () => {
     expect(asked.pending).toEqual([
       expect.objectContaining({
         id: 'cosmosCount:alice',
-        options: [expect.objectContaining({ amount: { min: 1, max: 2, default: 1 } })],
+        options: [expect.objectContaining({ amounts: { amount: { min: 1, max: 2, default: 1 } } })],
       }),
     ]);
   });

@@ -314,7 +314,7 @@ interface SkillTestRequest {
   test: SkillTest;
   /**
    * Makes the pass of an action's test a count the players confirm (clues
-   * discovered, damage dealt), which fills in its `{ answer: 'amount' }` (`DecisionOption.amount`).
+   * discovered, damage dealt), which fills in its `{ answer: 'amount' }` (`DecisionOption.amounts.amount`).
    */
   passAmount?: AmountRange;
   outcomes: SkillTestOutcomes;
@@ -355,7 +355,9 @@ function skillTest(
   const decision: Decision = {
     ...asked,
     options: asked.options.map((option) =>
-      passAmount && option.id === 'pass' ? { ...option, amount: passAmount } : option,
+      passAmount && option.id === 'pass'
+        ? { ...option, amounts: { ...option.amounts, amount: passAmount } }
+        : option,
     ),
   };
   return requestDecision(state, withSuggestion(ctx, state, decision));

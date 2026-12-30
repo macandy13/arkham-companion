@@ -2288,7 +2288,7 @@ describe('a decision with one adjustable amount', () => {
             id: 'discover',
             label: 'discover',
             commands: [],
-            amount: { default: 2, min: 0, max: 3 },
+            amounts: { amount: { default: 2, min: 0, max: 3 } },
           },
         ],
       },
