@@ -1,0 +1,30 @@
+{
+  "head": "892d1948983a6e0c2e87f75741022122e614714d",
+  "behaviours": [
+    {
+      "texts": [
+        "The Innsmouth Conspiracy",
+        "The Pit of Despair"
+      ],
+      "test": "game_screen.spec.ts › the exploration deck open in The Untamed Wilds, its label still clear of the encounter deck’s",
+      "tablet": {
+        "before": "before-spotlight-a67bb132fb446797a059-771f659d0db6dff6d6fd-0-3.png",
+        "after": "after-spotlight-a67bb132fb446797a059-771f659d0db6dff6d6fd-0-3.png"
+      },
+      "phone": {
+        "before": "before-spotlight-phone-1f1785dee40219527314-267b79578d05751f04f7-0-3.png",
+        "after": "after-spotlight-phone-1f1785dee40219527314-267b79578d05751f04f7-0-3.png"
+      }
+    },
+    {
+      "texts": [],
+      "test": "settings_screen.spec.ts › the settings with nothing owned yet",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-screenshot_shots_settings_screen.spec.ts_the-settings-with-nothing-owned-yet.png",
+        "after": "after-golden-screenshot_shots_settings_screen.spec.ts_the-settings-with-nothing-owned-yet.png"
+      },
+      "phone": {}
+    }
+  ]
+}
