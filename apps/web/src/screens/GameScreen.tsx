@@ -4,24 +4,13 @@ import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
 import { useStore } from 'zustand';
 import type { StoreApi } from 'zustand/vanilla';
-import { assertNever, keyOf } from '@arkham/util';
 import {
-  attachedTo,
   gainResources,
   isUpkeepDraw,
-  move,
-  type DecisionId,
-  type Reliance,
   type EncounterCardView,
   gameId as toGameId,
   type InstanceId,
   type InvestigatorId,
-  type MapId,
-  type PutLocationIntoPlay,
-  spawnEnemyAt,
-  moveLocationOnMap,
-  placeLocation,
-  placeLocationInFrontOf,
 } from '@arkham/engine';
 import { noticeOf, type AppState } from '../state/appStore';
 import { useCatalog, type CatalogSource } from '../catalog/useCatalog';
@@ -34,14 +23,13 @@ import {
 import { InvestigatorBar } from '../investigators/InvestigatorBar';
 import { TurnDock } from '../investigators/TurnDock';
 import { LocationFocus } from '../map/LocationFocus';
-import { MapBoard, type DraggedMove, type PlacePick } from '../map/MapBoard';
-import { DecisionDialog, optionLabel } from './DecisionDialog';
+import { MapBoard, type DraggedMove } from '../map/MapBoard';
+import { DecisionDialog } from './DecisionDialog';
 import { DecisionHostContext } from './DetailsDialog';
 import { DetailControls } from './DetailControls';
 import { GameHeader } from './GameHeader';
 import { printedReferenceOf } from './ScenarioStatus';
 import { GameStatus } from './GameStatus';
-import { moveByCardTargets } from '../map/moveByCard';
 import { MapPickStrip } from './MapPickStrip';
 import { MapStrip } from './MapStrip';
 import { RefusalPage } from './RefusalPage';
@@ -57,7 +45,8 @@ import { swipeAction } from './detailSwipe';
 import './game.css';
 import { PlayProvider } from './PlayContext';
 import { DoneByAppContext } from './ReverseSidePage';
-import { askingOf, changesAsking } from '../log/gameLog';
+import { useMapPick } from './map_pick';
+import { changesAskedBefore, useReadBefore } from './read_before';
 
 /**
  * Route `/game/:id`: loads the game named in the URL (so deep links and reloads work)
@@ -109,16 +98,9 @@ export function GameScreen({
   const tableProfile = useTableProfileOf(open?.board, cardTexts);
   const phone = usePhone();
   const detail = useDetailView();
-  const [pickingFor, setPickingFor] = useState<DecisionId>();
-  // A decision that puts a card in a map cell starts on the map; raising its dialog keeps it up.
-  const [raisedFor, setRaisedFor] = useState<DecisionId>();
+  const mapPick = useMapPick(store, open, t);
+  const readBefore = useReadBefore(open, t);
   const [hosted, setHosted] = useState(false);
-  /**
-   * The asking of a question whose page of what came before it (`before`) the players have read,
-   * by its decision id and where the log requested it: a revelation's id comes back when its card
-   * is drawn again, which asks anew.
-   */
-  const [readBefore, setReadBefore] = useState<string>();
   const [shownInvestigator, setShownInvestigator] = useState<InvestigatorId>();
   // Read once: the setting changes only on the Settings screen, which the board is left for.
   const [closesAfter] = useState(() => closingSeconds(loadSettings().pagesClose));
@@ -178,36 +160,8 @@ export function GameScreen({
   }
   const { board } = open;
   const [decision] = board.decisions;
-  const changesBefore = (reliance: Reliance) =>
-    pending !== undefined && open.log
-      ? changesAsking(t, open.log.ctx, open.log.state, open.log.entries, pending, reliance)
-      : undefined;
-  const doneByApp = decision?.kind === 'reverseSide' ? (changesBefore('display')?.lines ?? []) : [];
-  // What the step did before a drawn card's question (the mythos phase's doom) is a page of its
-  // own ahead of the question, so the players read it before the card rather than after its
-  // question, and the question's dialog tells only the card.
-  // A location the asking step put into play or revealed is read before the question too (the
-  // Attic before its horror), with what that step did; but for an advancing card's back, whose own
-  // page tells what it did, so the players read the back through before turning to the locations.
-  const asking =
-    pending !== undefined && open.log ? askingOf(open.log.entries, pending) : undefined;
-  const unread = decision !== undefined && asking !== undefined && readBefore !== asking;
-  const locationsBefore =
-    unread && !isUpkeepDraw(decision) && decision.kind !== 'reverseSide'
-      ? (noticeOf(open, 'newLocations')?.locations ?? []).filter(({ id }) =>
-          board.locations.some((location) => location.id === id),
-        )
-      : [];
-  const before =
-    unread && (board.resolving !== undefined || locationsBefore.length > 0)
-      ? changesBefore(open.reliance)
-      : undefined;
-  const readsBefore =
-    (before !== undefined && before.lines.length > 0) || locationsBefore.length > 0;
-  const spawning = open.picking?.kind === 'spawn' ? open.picking.enemy : undefined;
-  const placing = open.picking?.kind === 'place' ? open.picking.location : undefined;
-  const attaching = open.picking?.kind === 'attach' ? open.picking.card : undefined;
-  const relocating = open.picking?.kind === 'moveLocation' ? open.picking.location : undefined;
+  const doneByApp =
+    decision?.kind === 'reverseSide' ? (changesAskedBefore(open, t, 'display')?.lines ?? []) : [];
   // A location goes into a free place on the map, a treachery onto a location, an enemy spawns at one.
   const putIntoPlay = (card: EncounterCardView) =>
     store
@@ -219,37 +173,6 @@ export function GameScreen({
             ? { kind: 'attach', card }
             : { kind: 'spawn', enemy: card },
       );
-  const mover =
-    open.picking?.kind === 'moveByCard' ? board.investigator(open.picking.investigator) : undefined;
-  const placesToPick = decision?.places;
-  const pickingPlaces =
-    placesToPick !== undefined &&
-    pending !== undefined &&
-    (pickingFor === pending || raisedFor !== pending);
-  const picking =
-    pickingPlaces ||
-    (decision?.locations !== undefined && pending !== undefined && pickingFor === pending);
-  const onPicking = (to: boolean) => {
-    setPickingFor(to ? pending : undefined);
-    setRaisedFor(to ? undefined : pending);
-    // Raising the dialog gives up a pick its page started (a drawn treachery's Attach).
-    if (!to && open.picking !== undefined) store.getState().cancelPick();
-  };
-  // Any pick on the map lowers the decision's dialog, so the map shows the locations to tap.
-  const dialogPicking = picking || open.picking !== undefined;
-  const pickable = mover
-    ? moveByCardTargets(board, mover.id)
-    : attaching
-      ? board.locations.map(({ id }) => id)
-      : picking
-        ? Object.values(decision?.locations ?? {})
-        : undefined;
-  const pickAnswer = (location: InstanceId) => {
-    setPickingFor(undefined);
-    // A location option carries no counts or follow-up choice (`chooseLocation`), so its name alone answers it.
-    const option = keyOf(decision?.locations ?? {}, location);
-    if (option !== undefined) void store.getState().actions.answer(option);
-  };
   // The drag's move notice shows only until the next step: the log has grown or shrunk since.
   const draggedNow =
     dragged && dragged.entries === (open.log?.entries.length ?? 0) ? dragged.move : undefined;
@@ -263,18 +186,15 @@ export function GameScreen({
   const upkeepDraw = drawnAnswer !== undefined;
   const focusId = detailTarget?.row === 'map' ? detailTarget.location : undefined;
   // A location that left play, or a location to pick on the map, brings the whole map back.
-  const focused =
-    spawning || placing || attaching || relocating || picking || mover
-      ? undefined
-      : board.locations.find(({ id }) => id === focusId);
+  const focused = mapPick.active ? undefined : board.locations.find(({ id }) => id === focusId);
   const showLocation =
     showDetail && ((location: InstanceId) => showDetail({ row: 'map', location }));
 
   const host = {
     decision: decision && pending !== undefined ? { view: decision, id: pending } : undefined,
     setHosted,
-    picking: dialogPicking,
-    onPicking,
+    picking: mapPick.active,
+    onPicking: mapPick.onPicking,
   };
 
   return (
@@ -292,7 +212,7 @@ export function GameScreen({
                   id="board"
                   ref={boardElement}
                   data-view={detailTarget?.row}
-                  data-spawning={spawning ? true : undefined}
+                  data-spawning={mapPick.spawning ? true : undefined}
                 >
                   <GameHeader
                     open={open}
@@ -336,77 +256,17 @@ export function GameScreen({
                     ) : (
                       <MapBoard
                         board={board}
-                        onPick={
-                          spawning
-                            ? (location) => {
-                                store.getState().cancelPick();
-                                void store
-                                  .getState()
-                                  .actions.perform(spawnEnemyAt(spawning.id, location));
-                              }
-                            : attaching
-                              ? (location) => {
-                                  store.getState().cancelPick();
-                                  void store
-                                    .getState()
-                                    .actions.perform(move(attaching.id, attachedTo(location)));
-                                }
-                              : mover
-                                ? (location) => {
-                                    store.getState().cancelPick();
-                                    void store
-                                      .getState()
-                                      .actions.move(location, { byCard: mover.id });
-                                  }
-                                : picking && !pickingPlaces
-                                  ? pickAnswer
-                                  : undefined
-                        }
-                        pickable={pickable}
+                        onPick={mapPick.tap.onPick}
+                        pickable={mapPick.tap.pickable}
                         onDragMove={(move) => {
                           const now = store.getState().current;
                           // A refused move (too few actions left) leaves the pawn where it was.
                           if (now?.board?.locationOf(move.investigator) !== move.to) return;
                           setDragged({ move, entries: now.log?.entries.length ?? 0 });
                         }}
-                        onPickPlace={
-                          placing
-                            ? (mapId, place) => {
-                                store.getState().cancelPick();
-                                void store
-                                  .getState()
-                                  .actions.perform(placementOf(placing.id, mapId, place));
-                              }
-                            : relocating
-                              ? (_mapId, place) => {
-                                  // Only the location's own map offers places, and no lane.
-                                  if (place.kind !== 'cell') return;
-                                  store.getState().cancelPick();
-                                  void store
-                                    .getState()
-                                    .actions.perform(moveLocationOnMap(relocating.id, place.at));
-                                }
-                              : undefined
-                        }
-                        moving={relocating?.id}
-                        answerPlaces={
-                          pickingPlaces && decision
-                            ? {
-                                places: Object.entries(placesToPick).map(([option, place]) => ({
-                                  option,
-                                  label: optionLabel(t, decision, option),
-                                  mapId: place.mapId,
-                                  at: place.at,
-                                  priced: place.priced === true,
-                                })),
-                                onPick: (option) => {
-                                  setPickingFor(undefined);
-                                  // A place's option carries no counts or follow-up choice, so its name alone answers it.
-                                  void store.getState().actions.answer(option);
-                                },
-                              }
-                            : undefined
-                        }
+                        onPickPlace={mapPick.tap.onPickPlace}
+                        moving={mapPick.tap.moving}
+                        answerPlaces={mapPick.tap.answerPlaces}
                         onOpenLocation={showLocation}
                         follow={shownInvestigator}
                       />
@@ -451,14 +311,14 @@ export function GameScreen({
                       onClose={focused ? undefined : detail.close}
                     />
                   )}
-                  {decision && !hosted && !upkeepDraw && !readsBefore && (
+                  {decision && !hosted && !upkeepDraw && !readBefore.reads && (
                     <DecisionDialog
                       key={pending}
                       board={board}
                       decision={decision}
                       justDrawn={justDrawn && decision.card?.id === board.resolving?.id}
-                      picking={dialogPicking}
-                      onPicking={onPicking}
+                      picking={mapPick.active}
+                      onPicking={mapPick.onPicking}
                     />
                   )}
                   <ResolutionPrompt
@@ -483,17 +343,15 @@ export function GameScreen({
                     // The questions come first, but in the setup: the opening hands come before the
                     // scenario's own setup (Rules Reference, Setup), which may discard from them.
                     held={decision !== undefined && board.phase !== 'setup' && !upkeepDraw}
-                    toldElsewhere={
-                      decision?.kind === 'reverseSide' ||
-                      (asking !== undefined && readBefore === asking)
-                    }
+                    toldElsewhere={decision?.kind === 'reverseSide' || readBefore.read}
                     picking={open.picking !== undefined}
                     closesAfter={closesAfter}
                     freeBoard={freeBoard}
-                    {...(readsBefore && {
-                      ...(before && before.lines.length > 0 && { before }),
-                      locationsBefore,
-                      onReadBefore: () => setReadBefore(asking),
+                    {...(readBefore.reads && {
+                      ...(readBefore.before &&
+                        readBefore.before.lines.length > 0 && { before: readBefore.before }),
+                      locationsBefore: readBefore.locationsBefore,
+                      onReadBefore: readBefore.onRead,
                     })}
                     {...(drawnAnswer !== undefined && {
                       onAnswer: (gaining) =>
@@ -527,38 +385,10 @@ export function GameScreen({
                       },
                     })}
                   />
-                  {spawning && (
+                  {mapPick.tap.strip && (
                     <MapPickStrip
-                      label={t('encounter.spawnLabel')}
-                      prompt={t('encounter.spawnPrompt', { card: spawning.name })}
-                      onCancel={() => store.getState().cancelPick()}
-                    />
-                  )}
-                  {placing && (
-                    <MapPickStrip
-                      label={t('encounter.placeLabel')}
-                      prompt={t('encounter.placePrompt', { card: placing.name })}
-                      onCancel={() => store.getState().cancelPick()}
-                    />
-                  )}
-                  {relocating && (
-                    <MapPickStrip
-                      label={t('location.moveOnMap.label')}
-                      prompt={t('location.moveOnMap.prompt', { location: relocating.name })}
-                      onCancel={() => store.getState().cancelPick()}
-                    />
-                  )}
-                  {attaching && (
-                    <MapPickStrip
-                      label={t('encounter.attachLabel')}
-                      prompt={t('encounter.attachPrompt', { card: attaching.name })}
-                      onCancel={() => store.getState().cancelPick()}
-                    />
-                  )}
-                  {mover && (
-                    <MapPickStrip
-                      label={t('moveByCard.label')}
-                      prompt={t('moveByCard.prompt', { investigator: mover.name })}
+                      label={mapPick.tap.strip.label}
+                      prompt={mapPick.tap.strip.prompt}
                       onCancel={() => store.getState().cancelPick()}
                     />
                   )}
@@ -578,16 +408,4 @@ export function GameScreen({
       </CardTextsContext.Provider>
     </PlayProvider>
   );
-}
-
-/** The command that puts the location `location` into play where the players picked (`PlacePick`). */
-function placementOf(location: InstanceId, map: MapId, place: PlacePick): PutLocationIntoPlay {
-  switch (place.kind) {
-    case 'cell':
-      return placeLocation(location, map, place.at);
-    case 'lane':
-      return placeLocationInFrontOf(location, map, place.inFrontOf);
-    default:
-      return assertNever(place);
-  }
 }
