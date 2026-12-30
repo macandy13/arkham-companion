@@ -19,6 +19,21 @@ import { TaskRows, type TableTask } from './TaskRows';
 const OPENING_HAND_SIZE = 5;
 
 /**
+ * The by-hand line of a deferred `DamageAsset`, by whether it hits each matching asset or one the
+ * investigator picks, and by what it deals.
+ */
+const DAMAGE_ASSET_KEYS = {
+  one: {
+    damage: 'skipped.deferred.damageAssetDamage',
+    horror: 'skipped.deferred.damageAssetHorror',
+  },
+  each: {
+    damage: 'skipped.deferred.damageEachAssetDamage',
+    horror: 'skipped.deferred.damageEachAssetHorror',
+  },
+} as const;
+
+/**
  * The jobs of one investigator, named by their portrait and name, or those that belong to nobody
  * in particular (an effect skipped for a missing card), without either.
  */
@@ -120,16 +135,10 @@ export function TableTaskGroups({
       case 'DamageAsset':
         return {
           kind: 'asset',
-          text: t(
-            command.each
-              ? command.stat === 'damage'
-                ? 'skipped.deferred.damageEachAssetDamage'
-                : 'skipped.deferred.damageEachAssetHorror'
-              : command.stat === 'damage'
-                ? 'skipped.deferred.damageAssetDamage'
-                : 'skipped.deferred.damageAssetHorror',
-            { amount: command.amount, trait: command.trait },
-          ),
+          text: t(DAMAGE_ASSET_KEYS[command.each === true ? 'each' : 'one'][command.stat], {
+            amount: command.amount,
+            trait: command.trait,
+          }),
         };
       case 'ReadCodexEntry':
         return { kind: 'codex', text: t('skipped.deferred.codex', { entry: command.entry }) };

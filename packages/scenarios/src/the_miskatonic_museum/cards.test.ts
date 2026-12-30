@@ -198,7 +198,9 @@ describe('the Hunting Horror treacheries', () => {
   describe('Slithering Behind You', () => {
     /** Whether the encounter deck was shuffled after alice drew the card. */
     const shuffled = (table: PlayTable): boolean =>
-      table.events.some((event) => event.type === 'DeckShuffled');
+      table.events.some(
+        (event) => event.type === 'DeckShuffled' && event.zone.kind === 'encounterDeck',
+      );
 
     it('places 1 doom on Hunting Horror while it is in play, and shuffles the encounter deck', () => {
       const table = drawnByAlice(codes.slitheringBehindYou, atLocation(hall));
