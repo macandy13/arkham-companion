@@ -1018,8 +1018,9 @@ export type TokenMoveAmount =
  * `woundEvents`, so they can defeat them ("heal 1 horror" is a move back to the pool). A card counting its own tokens
  * (`whenTokensOnSelf`) sees moved ones like placed ones, and an enemy that ends up with as much
  * damage as its health is defeated. Doom on the agenda is checked at the mythos threshold step
- * only (`CheckDoomThreshold`), and an agenda that takes no doom resolves its replacement instead
- * (`CardStats.doomInstead`). Breaches go onto a location one at a time, an incursion instead of
+ * only (`CheckDoomThreshold`). A card's forced abilities on tokens that would be placed on it or
+ * on the investigator whose threat area it is in change the placement (`TokenReplacement`: The
+ * Chariot · VII takes breaches instead of doom). Breaches go onto a location one at a time, an incursion instead of
  * any 4th (`breaches.ts`). The players' own corrections stay a `ManualAdjust`. Produces
  * `TokensChanged` for each card and investigator, then any
  * `EnemyDefeated`.

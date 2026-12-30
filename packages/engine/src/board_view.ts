@@ -624,7 +624,7 @@ export interface AgendaView {
   doomCounted: number;
   threshold?: number;
   /**
-   * Set when something else takes its doom (`CardStats.doomInstead`): The Chariot · VII
+   * Set when something else takes its doom (a `breachesInstead` `TokenReplacement`): The Chariot · VII
    * (In the Clutches of Chaos), where the mythos phase places breaches on random locations instead.
    */
   doomInstead?: true;
@@ -2266,7 +2266,11 @@ function agendaView(
   agenda: CardInstance,
   number: DeckNumber | undefined,
 ): AgendaView {
-  const { imageSrc, encounterCode, doomInstead } = cardStats(ctx.cards, agenda.code);
+  const { imageSrc, encounterCode, tokenReplacements } = cardStats(ctx.cards, agenda.code);
+  const doomInstead = tokenReplacements?.some(
+    (rule) =>
+      rule.token === 'doom' && rule.onto === 'self' && rule.change.kind === 'breachesInstead',
+  );
   const threshold = agendaThreshold(ctx, state, agenda);
   return {
     id: agenda.id,
@@ -2276,7 +2280,7 @@ function agendaView(
     doom: agenda.tokens.doom ?? 0,
     doomCounted: doomTowards(state, agenda.id),
     ...(threshold === undefined ? {} : { threshold }),
-    ...(doomInstead === undefined ? {} : { doomInstead: true }),
+    ...(doomInstead === true ? { doomInstead: true } : {}),
     ...(number === undefined ? {} : { number }),
   };
 }

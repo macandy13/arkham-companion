@@ -1,4 +1,6 @@
 import {
+  resetStageDeck,
+  type CardFilter,
   revealLocation,
   anyLocation,
   putLocationIntoPlay,
@@ -250,9 +252,10 @@ const nextLocation = eachInZone(scenarioDeck(explorationDeck), {
 /**
  * Act 1, Worlds Beyond: "Forced - When an enemy would spawn at an empty location and there are no
  * empty locations in play: Reveal cards from the exploration deck until a location is revealed. Put
- * that location into play and spawn that enemy there. Shuffle the exploration deck." The location is
- * then the only empty one, and revealed with its clues, as it is single-sided. A deck without a location left leaves the enemy discarded and is
- * shuffled all the same, as its cards were revealed.
+ * that location into play and spawn that enemy there. Shuffle the exploration deck." The location
+ * is then the only empty one, and revealed with its clues, as it is single-sided. A deck without a
+ * location left leaves the enemy discarded and is shuffled all the same, as its cards were
+ * revealed.
  */
 const findsAPlaceForTheEnemy: Ability = {
   window: { on: 'noEmptyLocation' },
@@ -363,8 +366,8 @@ const advancesOnceTheRelicIsControlled: readonly Ability[] = [
 
 /**
  * Act 3b, The Relic Is the Key: whoever the log sets against the investigators joins the fight,
- * Ichtaca in the Nexus of N'kai, Alejandro in A Pocket in Time. Its lasting rule (the relic
- * leaving play resets the act deck) is by hand.
+ * Ichtaca in the Nexus of N'kai, Alejandro in A Pocket in Time. Its lasting rule is on
+ * each act 4 (`resetsOnceTheRelicLeavesPlay`).
  */
 const theRelicIsTheKey = [
   ifCondition(
@@ -437,6 +440,32 @@ const attachToTheRelic: CardAction = {
         },
       ],
     }),
+  ],
+};
+
+/**
+ * The locations matching `filter` that are attached to the Relic of Ages, which the game keeps
+ * beneath the act 4 they were attached at: those attached at Mend the Shatter stay beneath it when
+ * an accepted offer replaces it.
+ */
+const attachedToTheRelic = (filter: CardFilter) =>
+  eachInZone(
+    [codes.mendTheShatter, codes.paradiseLost, codes.timelock].map((act) => beneath(onlyCopy(act))),
+    filter,
+  );
+
+/**
+ * Act 3b's "For the remainder of the scenario, if the Relic of Ages leaves play for any reason,
+ * shuffle each location attached to it into the exploration deck and reset the act deck to act 3a",
+ * printed on each act 4 instead: one of them is current from act 3b on, and at act 3 there is
+ * nothing to reset. It hears the encounter relic; for a player's own relic, which the game doesn't
+ * see, the players do it by hand.
+ */
+const resetsOnceTheRelicLeavesPlay: Ability = {
+  window: { on: 'leftPlay', of: 'currentActOrAgenda', filter: encounterRelic },
+  effects: [
+    move(attachedToTheRelic({ typeCode: 'location' }), scenarioDeck(explorationDeck), 'shuffled'),
+    resetStageDeck('act', onlyCopy(codes.theYithianRelic)),
   ],
 };
 
@@ -537,12 +566,10 @@ const parleyWithAlejandro = pleadForYourLife('tablet', {
 /**
  * "Objective - If [location] is attached to the Relic of Ages, advance" (Paradise Lost, Timelock),
  * checked as the act becomes current too: the location may have been attached at Mend the Shatter,
- * before the investigators accepted the offer, and then lies beneath that act.
+ * before the investigators accepted the offer.
  */
 function advancesWithAttached(location: CardCode): readonly Ability[] {
-  const attached = eachInZone([beneath(self()), beneath(onlyCopy(codes.mendTheShatter))], {
-    code: location,
-  });
+  const attached = attachedToTheRelic({ code: location });
   return [
     {
       window: { on: 'becameCurrent' },
@@ -665,9 +692,11 @@ const dispelTheDarkness: CardAction = {
  * - The agendas' Resolution 4 as an investigator with the relic is eliminated, asked when the
  *   relic is a player's (`endsOnceTheRelicIsLost`).
  * - Act 1 putting a location of the exploration deck into play for an enemy that finds no empty one.
- * By hand (`docs/tasks/README.md`, the recipe's first pass): act 3's search for the relic, its
- * objective with a relic from an investigator's deck, and its reset with the locations beneath act
- * 4; Ruins of New York's Flying Polyps; Formless Spawn staying put; the relic's ability.
+ * - Act 3 again, the attached locations back in the exploration deck, once the encounter relic
+ *   leaves play (`resetsOnceTheRelicLeavesPlay`).
+ * By hand (`docs/tasks/README.md`, the recipe's first pass): act 3's search for the relic; its
+ * objective and act 3b's reset with a relic from an investigator's deck; Ruins of New York's
+ * Flying Polyps; Formless Spawn staying put; the relic's ability.
  */
 export const shatteredAeonsOwnCardDefs: readonly CardStats[] = [
   build.agenda({
@@ -747,6 +776,7 @@ export const shatteredAeonsOwnCardDefs: readonly CardStats[] = [
         advanceAct(),
       ),
       itIsDone,
+      resetsOnceTheRelicLeavesPlay,
     ],
   }),
   build.act({
@@ -757,6 +787,7 @@ export const shatteredAeonsOwnCardDefs: readonly CardStats[] = [
     abilities: [
       ...advancesWithAttached(codes.valusia),
       whenAdvanced(endScenario(SHATTERED_AEONS_RESOLUTIONS.savedTheSerpents)),
+      resetsOnceTheRelicLeavesPlay,
     ],
   }),
   build.act({
@@ -767,6 +798,7 @@ export const shatteredAeonsOwnCardDefs: readonly CardStats[] = [
     abilities: [
       ...advancesWithAttached(codes.pnakotus),
       whenAdvanced(endScenario(SHATTERED_AEONS_RESOLUTIONS.savedTheYithians)),
+      resetsOnceTheRelicLeavesPlay,
     ],
   }),
   build.location({

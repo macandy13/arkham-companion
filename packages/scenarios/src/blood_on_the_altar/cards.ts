@@ -39,6 +39,7 @@ import {
   whenAdvanced,
   whenAnInvestigatorEnters,
   whenEnemyDefeated,
+  addToAnyThreatArea,
   whenRevealed,
   yourLocation,
   type Ability,
@@ -551,11 +552,15 @@ const bloodOnTheAltarOwnCardDefs: readonly CardStats[] = [
     traits: ['Omen'],
     quantity: 2,
     keywords: [{ name: 'surge' }, { name: 'peril' }],
-    byHand: true,
-    usualPlaces: { threatArea: true, location: false },
-    revelationTests: [],
-    revelationWounds: [],
-    revelationDoom: [],
+    abilities: [whenRevealed(addToAnyThreatArea())],
+    tokenReplacements: [
+      {
+        token: 'damage',
+        onto: 'you',
+        change: { kind: 'additional', amount: 2 },
+        thenDiscardSelf: true,
+      },
+    ],
   }),
   build.treachery({
     code: codes.strangeSigns,
