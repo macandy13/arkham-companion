@@ -91,6 +91,10 @@ export function TableTaskGroups({
             { count: command.amount },
           ),
         };
+      case 'DigForWeakness':
+        return { kind: 'search', text: t('skipped.deferred.digForWeakness') };
+      case 'ShuffleWeaknessIntoDeck':
+        return { kind: 'search', text: t('skipped.deferred.shuffleWeakness') };
       case 'DiscardAsset':
         return { kind: 'asset', text: t('skipped.deferred.discardAsset') };
       case 'ShuffleAssetIntoDeck':

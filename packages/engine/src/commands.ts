@@ -74,6 +74,8 @@ export type Command = AskedByCard &
     | SearchDeck
     | DiscardFromHand
     | DiscardFromDeck
+    | DigForWeakness
+    | ShuffleWeaknessIntoDeck
     | DiscardHandDownTo
     | DiscardAsset
     | HealAsset
@@ -737,6 +739,26 @@ export interface ShuffleAssetIntoDeck {
 }
 
 /**
+ * "Shuffle your discard pile into your deck. Discard cards from the top of your deck until a
+ * weakness is discarded. Draw that weakness" (Templo Mayor): the investigator does it with their
+ * own deck, so it is left to the players like `DiscardFromDeck`. The weakness they draw comes into
+ * the game as any other (`DrawWeakness`).
+ */
+export interface DigForWeakness {
+  type: 'DigForWeakness';
+  investigatorId: InvestigatorId;
+}
+
+/**
+ * "Shuffle a weakness from your discard pile into your deck" (Templo Mayor's cost), left to the
+ * players like `DiscardFromDeck`, who also check that their discard pile holds one.
+ */
+export interface ShuffleWeaknessIntoDeck {
+  type: 'ShuffleWeaknessIntoDeck';
+  investigatorId: InvestigatorId;
+}
+
+/**
  * "Deal 5 damage to an [[Ally]] asset you control" (Snake Bite): the investigator deals `amount`
  * of `stat` to an asset with `trait` they control. Assets are player cards, so it is left to the
  * players like `HealAsset`.
@@ -782,6 +804,8 @@ export type PlayerCardCommand = AskedByCard &
     | PlayCard
     | DiscardFromHand
     | DiscardFromDeck
+    | DigForWeakness
+    | ShuffleWeaknessIntoDeck
     | DiscardHandDownTo
     | DiscardAsset
     | HealAsset
@@ -803,6 +827,8 @@ export function takenAsAction(command: PlayerCardCommand): boolean {
     case 'SearchDeck':
     case 'DiscardFromHand':
     case 'DiscardFromDeck':
+    case 'DigForWeakness':
+    case 'ShuffleWeaknessIntoDeck':
     case 'DiscardHandDownTo':
     case 'DiscardAsset':
     case 'HealAsset':

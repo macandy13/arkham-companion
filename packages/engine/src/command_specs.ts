@@ -341,6 +341,8 @@ const COMMAND_SPECS: CommandSpecs = {
   SearchDeck: { handle: deferToPlayers },
   DiscardFromHand: { handle: deferToPlayers },
   DiscardFromDeck: { handle: deferToPlayers },
+  DigForWeakness: { handle: deferToPlayers },
+  ShuffleWeaknessIntoDeck: { handle: deferToPlayers },
   DiscardHandDownTo: { handle: deferToPlayers },
   DiscardAsset: { handle: deferToPlayers },
   HealAsset: { handle: deferToPlayers },

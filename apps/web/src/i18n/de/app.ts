@@ -218,6 +218,8 @@ export const appTexts = {
       play: '{{investigator}} spielt eine Karte',
       search: '{{investigator}} durchsucht das eigene Deck',
       healAsset: '{{investigator}} heilt eine Vorteilskarte',
+      digForWeakness: '{{investigator}} legt Karten vom Deck ab, bis eine Schwäche gezogen wird',
+      shuffleWeakness: '{{investigator}} mischt eine Schwäche in das Deck',
       shuffleAsset: '{{investigator}} mischt eine Vorteilskarte in sein Deck',
       shuffleDamagedAssets:
         '{{investigator}} mischt jede Vorteilskarte, die den Schaden genommen und überstanden hat, in das Deck ihres Besitzers',
@@ -677,6 +679,9 @@ export const appTexts = {
         'Heile {{amount}} Schaden von einer Vorteilskarte mit dem Merkmal {{trait}} an deinem Ort',
       healAssetHorror:
         'Heile {{amount}} Horror von einer Vorteilskarte mit dem Merkmal {{trait}} an deinem Ort',
+      digForWeakness:
+        'Mische deinen Ablagestapel in dein Deck, lege oberste Karten ab, bis eine Schwäche kommt, und ziehe sie',
+      shuffleWeakness: 'Mische eine Schwäche aus deinem Ablagestapel in dein Deck',
       shuffleAsset:
         'Mische eine Nicht-Story-Vorteilskarte, die du kontrollierst, in dein Deck und verschiebe ihren Schaden und Horror auf deinen Ermittler',
       shuffleDamagedAssets:

@@ -150,6 +150,14 @@ describe('TableTaskGroups', () => {
       text: 'Remove the top 2 cards of your deck from the game',
     },
     {
+      command: { type: 'DigForWeakness', investigatorId: roland },
+      text: 'Shuffle your discard pile into your deck, discard from the top until a weakness turns up, then draw it',
+    },
+    {
+      command: { type: 'ShuffleWeaknessIntoDeck', investigatorId: roland },
+      text: 'Shuffle a weakness from your discard pile into your deck',
+    },
+    {
       command: { type: 'ShuffleAssetIntoDeck', investigatorId: roland },
       text: 'Shuffle a non-story asset you control into your deck and move its damage and horror to your investigator',
     },

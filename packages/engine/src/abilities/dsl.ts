@@ -1215,6 +1215,25 @@ export function discardTopOfDeck(
 }
 
 /**
+ * "Shuffle your discard pile into your deck. Discard cards from the top of your deck until a
+ * weakness is discarded. Draw that weakness", of `who` (Templo Mayor), left to the players
+ * (`DigForWeakness`).
+ */
+export function digForWeakness(
+  who: RelativeInvestigator = { ref: 'windowInvestigator' },
+): AbilityEffect {
+  return { type: 'DigForWeakness', investigatorId: who };
+}
+
+/**
+ * "Shuffle a weakness from your discard pile into your deck" (Templo Mayor), left to the players
+ * (`ShuffleWeaknessIntoDeck`).
+ */
+export function shuffleWeaknessIntoDeck(): AbilityEffect {
+  return { type: 'ShuffleWeaknessIntoDeck', investigatorId: { ref: 'windowInvestigator' } };
+}
+
+/**
  * "Remove the top N cards of your deck from the game", of `who` (Lost Humanity, once per point
  * failed by), left to the players like `discardTopOfDeck` (`DiscardFromDeck.removedFromGame`).
  */
@@ -1592,7 +1611,8 @@ export function loseClues(
  * elsewhere; with `holding`, each one with that many tokens: `takeHorror(2, eachInvestigator({
  * holding: { token: 'clue', min: 2 } }))` (Masked Horrors); with `maySpendClues`, only those who may pay a
  * group clue spend; with `threatenedBy`, each one with such a card in their threat area: `takeDamage(1,
- * eachInvestigator({ threatenedBy: { code: codes.poisoned } }))` (Creeping Poison).
+ * eachInvestigator({ threatenedBy: { code: codes.poisoned } }))` (Creeping Poison); `resolving` is
+ * `whoeverResolvesIt`'s.
  */
 export function eachInvestigator(
   filter: Pick<
@@ -1607,6 +1627,7 @@ export function eachInvestigator(
     | 'maySpendClues'
     | 'atLocationWith'
     | 'others'
+    | 'resolving'
   > = {},
 ): Extract<RelativeInvestigator, { ref: 'eachInvestigator' }> {
   return { ref: 'eachInvestigator', ...filter };
@@ -1619,6 +1640,18 @@ export function eachInvestigator(
  */
 export function anyInvestigator(): Extract<RelativeInvestigator, { ref: 'pick' }> {
   return { ref: 'pick', among: eachInvestigator(), chooser: 'lead' };
+}
+
+/**
+ * The "you" of an ability that may have nobody to name: the investigator the window names (who
+ * explored Templo Mayor), or, in a window that names none (an act or agenda placed it), the one
+ * the group picks, the lead investigator being asked: "whenever it is unclear who is resolving an
+ * ability, the investigators may choose who is resolving it" (FAQ on Templo Mayor). The same FAQ
+ * has the investigator who advanced the act resolve it; the game doesn't know who that was, so the
+ * players pick them.
+ */
+export function whoeverResolvesIt(): Extract<RelativeInvestigator, { ref: 'pick' }> {
+  return { ref: 'pick', among: eachInvestigator({ resolving: true }), chooser: 'lead' };
 }
 
 /**

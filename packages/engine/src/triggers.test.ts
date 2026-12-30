@@ -26,6 +26,7 @@ import {
   gainResources,
   anInvestigator,
   anyInvestigator,
+  whoeverResolvesIt,
   heal,
   thisLocation,
   lead,
@@ -3304,6 +3305,55 @@ describe("a pick the lead makes on an act's reverse side", () => {
 
     expect(asked.pending).toMatchObject([{ decider: { kind: 'lead' } }]);
     expect(state.cards[storyAsset]?.zone).toEqual(playAreaOf(bob));
+  });
+});
+
+describe('an ability whose “you” may be nobody (whoeverResolvesIt)', () => {
+  const bob = investigatorId('bob');
+  const shrine = instanceId('shrine');
+  /** "Forced – When the shrine is revealed: Gain 1 resource", next to the hall and unrevealed. */
+  const shrineNextToHall = newGame()
+    .withLocation(
+      shrine,
+      blankLocation('shrine', { abilities: [whenRevealed(gainResources(1, whoeverResolvesIt()))] }),
+      { revealed: false },
+    )
+    .withLocation(hall, blankLocation('hall'), { revealed: true })
+    .withConnection(hall, shrine)
+    .withInvestigator(alice, { locationId: hall, tokens: { resource: 0 } });
+  const aliceAndBob = shrineNextToHall.withInvestigator(bob, {
+    locationId: hall,
+    tokens: { resource: 0 },
+  });
+
+  it('is resolved by bob without asking when he reveals the shrine', () => {
+    const table = PlayTable.start(aliceAndBob);
+
+    table.moveTo(bob, shrine, { free: true });
+
+    expect(table.state.pending).toEqual([]);
+    expect(table.board.perInvestigator('resources')).toEqual({ alice: 0, bob: 1 });
+  });
+
+  it('asks the lead who resolves it when nobody revealed the shrine, bob here', () => {
+    const table = PlayTable.start(aliceAndBob);
+
+    table.play(revealLocation(shrine));
+    const [asked] = table.state.pending;
+    table.play(answer('pick:shrine', bob));
+
+    expect(asked).toMatchObject({ kind: 'chooseInvestigator', decider: { kind: 'lead' } });
+    expect(asked?.options.map(({ id }) => id)).toEqual(['alice', 'bob']);
+    expect(table.board.perInvestigator('resources')).toEqual({ alice: 0, bob: 1 });
+  });
+
+  it('is resolved by alice without asking when she plays alone', () => {
+    const table = PlayTable.start(shrineNextToHall);
+
+    table.play(revealLocation(shrine));
+
+    expect(table.state.pending).toEqual([]);
+    expect(table.board.perInvestigator('resources')).toEqual({ alice: 1 });
   });
 });
 
