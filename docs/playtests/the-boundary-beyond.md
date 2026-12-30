@@ -50,12 +50,16 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 
 - [ ] Words of Power goes into the drawer's threat area. While an enemy with doom is at their location (engaged or not), their passed attack on it deals no damage and they can't discover clues there; two actions discard it.
 
+**Enemies**
+
+- [ ] Serpent of Tenochtitlán is alert and retaliates at an Ancient location with clues, and hunts anywhere else; its attack, when it deals damage, puts a set-aside Poisoned into the threat area of an investigator who isn't poisoned. If a reaction such as Guard Dog's defeats the enemy during its attack, move the Poisoned back to the set-aside cards by hand.
+
 **The end**
 
 - [ ] The log counts the paths known (Tenochtitlán locations in the victory display, at act 2 also those in play without clues); each earns 1 experience.
 - [ ] Resolution 1 with 3 or more paths known records that Ichtaca has confidence in you.
 - [ ] With the log saying the Harbinger is still alive, it waits set aside with its logged damage; as agenda 1 advances it spawns at the location farthest from all investigators, or at the lead investigator's location with 6 or more marks under Yig's Fury. At the end its damage replaces the logged number, or the sentence is crossed out once it is in the victory display.
-- [ ] Poisoned weaknesses are by hand; vengeance adds marks under Yig's Fury.
+- [ ] A Poisoned weakness is added to its investigator's deck by hand; vengeance adds marks under Yig's Fury.
 
 **The Jungle Beckons**
 

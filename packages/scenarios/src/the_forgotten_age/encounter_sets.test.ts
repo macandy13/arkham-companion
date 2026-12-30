@@ -3,19 +3,23 @@ import {
   atLocation,
   blankEnemy,
   blankLocation,
+  blankPlayerAsset,
   blankTreachery,
   byName,
   cardDbFrom,
+  dealDamageTo,
   encounterDeck,
   encounterDiscard,
   engagedWith,
   explore,
   explorationDeck,
+  fixed,
   instanceId,
   investigatorId,
   effectiveValue,
   newGame,
   nextToDeck,
+  playAreaOf,
   PlayTable,
   takeOneClue,
   threatAreaOf,
@@ -24,6 +28,7 @@ import {
   type InstanceId,
 } from '@arkham/engine';
 import {
+  answer,
   cardIn,
   deferredCommands,
   pendingIds,
@@ -264,6 +269,65 @@ describe('The Forgotten Age shared treacheries', () => {
       table.takeWounds(poisoned);
 
       expect(table.board.perInvestigator('damage')).toEqual(expected);
+    });
+  });
+
+  describe('Pit Viper, engaged with alice', () => {
+    const viper = instanceId('viper');
+    const setAsidePoisoned = instanceId('set_aside_poisoned');
+    const viperOnAlice = () =>
+      aliceAndBobAtCamp()
+        .withCard(viper, cardOf(FORGOTTEN_AGE_CODES.pitViper), engagedWith(alice))
+        .withCard(setAsidePoisoned, cardOf(FORGOTTEN_AGE_CODES.poisoned), { kind: 'setAside' });
+    const attackOnAlice = { type: 'EnemyAttacks', enemyId: viper, investigatorId: alice } as const;
+
+    it('poisons alice with a set-aside Poisoned after its attack deals her its 1 damage', () => {
+      const table = PlayTable.start(viperOnAlice());
+
+      table.play(attackOnAlice);
+      table.answerOnly('attack');
+
+      expect(table.board.perInvestigator('damage')).toEqual({ alice: 1, bob: 0 });
+      expect(table.state.cards[setAsidePoisoned]?.zone).toEqual(threatAreaOf(alice));
+    });
+
+    it('leaves the set-aside Poisoned where it is when alice is already Poisoned', () => {
+      const table = PlayTable.start(
+        viperOnAlice().withCard(
+          instanceId('alices_poisoned'),
+          cardOf(FORGOTTEN_AGE_CODES.poisoned),
+          threatAreaOf(alice),
+        ),
+      );
+
+      table.play(attackOnAlice);
+      table.answerOnly('attack');
+
+      expect(table.state.cards[setAsidePoisoned]?.zone).toEqual({ kind: 'setAside' });
+    });
+
+    it('poisons alice though her Guard Dog, which took the damage, defeats the viper: the players move the Poisoned back by hand', () => {
+      const guardDog = instanceId('guard_dog');
+      const table = PlayTable.start(
+        viperOnAlice().withCard(
+          guardDog,
+          blankPlayerAsset('guard_dog', { health: fixed(3) }),
+          playAreaOf(alice),
+        ),
+      );
+      table.play(attackOnAlice);
+      table.play({
+        ...answer(`cardAttack:${viper}:${alice}`, 'attack'),
+        amounts: { damage: 0, horror: 0 },
+        assets: [{ cardId: guardDog, damage: 1, horror: 0 }],
+      });
+      table.play(dealDamageTo(viper, 1));
+      expect(table.state.cards[viper]?.zone).toEqual(victoryDisplay);
+      expect(table.state.cards[setAsidePoisoned]?.zone).toEqual(threatAreaOf(alice));
+
+      table.play({ type: 'MoveCard', cardId: setAsidePoisoned, to: { kind: 'setAside' } });
+
+      expect(table.state.cards[setAsidePoisoned]?.zone).toEqual({ kind: 'setAside' });
     });
   });
 

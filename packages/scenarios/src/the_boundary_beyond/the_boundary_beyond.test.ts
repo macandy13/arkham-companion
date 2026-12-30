@@ -2,12 +2,14 @@ import { describe, expect, it } from 'vitest';
 import {
   atLocation,
   beneath,
+  boardView,
   campaign,
   cardCode,
   cardDbWith,
   cardStats,
   effectiveValue,
   emptyState,
+  engagedWith,
   execute,
   explorationDeck,
   instanceId,
@@ -19,6 +21,7 @@ import {
   requireInvestigator,
   skillTestSuggestion,
   skillValues,
+  threatAreaOf,
   type CampaignLog,
   type CardCode,
   type ChaosToken,
@@ -50,6 +53,7 @@ import {
   theBoundaryBeyond,
 } from '../index';
 import { DOOM_OF_EZTLI_CODES } from '../the_doom_of_eztli/cards';
+import { FORGOTTEN_AGE_CODES } from '../the_forgotten_age/encounter_sets';
 import { daisyWalker, rolandBanks, zealotInvestigatorCards } from '../investigators';
 
 const ctx: ScenarioContext = {
@@ -1142,5 +1146,69 @@ describe('The Boundary Beyond agenda 3, Time Collapsing', () => {
       ended: true,
       resolution: BOUNDARY_BEYOND_RESOLUTIONS.leftBehind,
     });
+  });
+});
+
+describe('The Boundary Beyond’s Serpent of Tenochtitlán', () => {
+  const serpent = instanceId(`${codes.serpentOfTenochtitlan}#1`);
+  const serpentIn = (location: InstanceId): Command => ({
+    type: 'MoveCard',
+    cardId: serpent,
+    to: atLocation(location),
+  });
+  /** Lake Xochimilco, an Ancient location, over Xochimilco with 4 clues, no explorer there. */
+  const lakeOverXochimilco: Command = {
+    type: 'CoverLocation',
+    locationId: xochimilco,
+    deck: explorationDeck,
+    topId: instanceId(`${codes.lakeXochimilcoHorror}#1`),
+  };
+  const clue = { type: 'MoveTokens', token: 'clue' } as const;
+
+  it.each<{ where: string; moves: Command[]; keywords: string[] }>([
+    {
+      where: 'at the Ancient Lake Xochimilco with clues on it',
+      moves: [lakeOverXochimilco, serpentIn(xochimilco)],
+      keywords: ['alert', 'retaliate'],
+    },
+    {
+      where: 'at Lake Xochimilco once its clues are gone',
+      moves: [
+        lakeOverXochimilco,
+        serpentIn(xochimilco),
+        { ...clue, amount: 'all', from: { card: xochimilco }, to: 'pool' },
+      ],
+      keywords: ['hunter'],
+    },
+    {
+      where: 'at the Present-Day Xochimilco, though 1 clue is on it',
+      moves: [
+        serpentIn(xochimilco),
+        { ...clue, amount: 1, from: 'pool', to: { card: xochimilco } },
+      ],
+      keywords: ['hunter'],
+    },
+    {
+      where: 'engaged with Roland, who is in the Zócalo, while Lake Xochimilco has clues',
+      moves: [lakeOverXochimilco, { type: 'MoveCard', cardId: serpent, to: engagedWith(roland) }],
+      keywords: ['hunter'],
+    },
+  ])('has only $keywords $where', ({ moves, keywords }) => {
+    const state = stateAfter(ctx, started(), ...moves);
+
+    const stats = boardView(ctx, state).enemyStats(serpent);
+    expect(stats.keywords.map(({ name }) => name).sort()).toEqual(keywords);
+  });
+
+  it('poisons Roland, its attack dealing him 1 damage', () => {
+    const state = stateAfter(
+      ctx,
+      started(),
+      { type: 'MoveCard', cardId: serpent, to: engagedWith(roland) },
+      { type: 'EnemyAttacks', enemyId: serpent, investigatorId: roland },
+      answer(`cardAttack:${serpent}:${roland}`, 'attack'),
+    );
+
+    expect(codesIn(state, threatAreaOf(roland))).toEqual([FORGOTTEN_AGE_CODES.poisoned]);
   });
 });

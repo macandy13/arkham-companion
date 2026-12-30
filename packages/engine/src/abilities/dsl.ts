@@ -313,6 +313,15 @@ export function afterAttacking(...effects: AbilityEffect[]): Ability {
   return { window: { on: 'attacked' }, effects };
 }
 
+/**
+ * A forced ability "after [this enemy] deals you damage from its attack", written
+ * `afterDealingAttackDamage(…)`: not after an attack that dealt none, and also when assets took
+ * the damage for you.
+ */
+export function afterDealingAttackDamage(...effects: AbilityEffect[]): Ability {
+  return { window: { on: 'attacked', damaged: true }, effects };
+}
+
 /** A forced ability "after [this enemy] is evaded", written `afterEvaded(move(self(), victoryDisplay))`. */
 export function afterEvaded(...effects: AbilityEffect[]): Ability {
   return { window: { on: 'evaded' }, effects };

@@ -193,6 +193,7 @@ export {
   afterSuccessfulExploration,
   afterYouExploreSuccessfully,
   afterAttacking,
+  afterDealingAttackDamage,
   haunted,
   resolveHauntedAbilities,
   whenTheAgendaAdvances,
