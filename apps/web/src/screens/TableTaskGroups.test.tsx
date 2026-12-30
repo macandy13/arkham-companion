@@ -193,6 +193,16 @@ describe('TableTaskGroups', () => {
       command: { type: 'TakeRandomBasicWeakness', investigatorId: roland, trait: trait('Madness') },
       text: 'Search the collection for a random basic weakness with the trait Madness and add it to your hand',
     },
+    {
+      command: {
+        type: 'TakeRandomBasicWeakness',
+        investigatorId: roland,
+        trait: trait('Madness'),
+        orTrait: trait('Injury'),
+        into: 'deck',
+      },
+      text: 'Search the collection for a random basic weakness with the trait Madness or Injury and shuffle it into your deck',
+    },
   ] as const)('lists a card effect on Roland Banks’ own cards: $text', ({ command, text }) => {
     render(
       <TableTaskGroups

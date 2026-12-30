@@ -437,7 +437,11 @@ export function windowsOpenedBy(
       return openFor(
         ctx,
         state,
-        { window: { on: 'advanced' }, subjectId: event.cardId },
+        {
+          window: { on: 'advanced' },
+          subjectId: event.cardId,
+          investigatorId: event.investigatorId,
+        },
         // "When the agenda advances" on another card starts before the advance takes effect
         // (RR "When"), so before the advancing card's reverse side.
         'inPlay',

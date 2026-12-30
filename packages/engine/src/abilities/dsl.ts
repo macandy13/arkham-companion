@@ -842,6 +842,9 @@ export function attachAtRandom(): AbilityEffect {
 /** A card a `Selector` picks, as card effects name one. */
 type PickedCard = Extract<RelativeCard, { ref: 'pick' }>;
 
+/** An investigator a `Selector` picks, as card effects name one. */
+type PickedInvestigator = Extract<RelativeInvestigator, { ref: 'pick' }>;
+
 /** The candidates nearest to the investigator the window names (`PickMeasure`). */
 const NEAREST = { measure: { kind: 'distance' }, extreme: 'fewest' } as const;
 
@@ -928,9 +931,14 @@ export function aLocation(filter: Omit<EachInPlayRef, 'ref' | 'typeCode'> = {}):
  * "Choose a location … Place 1 doom on that location. Each investigator at the chosen location
  * takes 1 horror.": the card `pick` names, chosen once, then `effects` for it, each naming it as
  * `thatCard()`, in turn (`AbilityOnChosen`). Written `onChosen(aLocation(…), placeDoomOn(thatCard(),
- * 1), takeHorror(1, eachInvestigator({ at: thatCard() })))` (Ill Omen).
+ * 1), takeHorror(1, eachInvestigator({ at: thatCard() })))` (Ill Omen). An investigator `pick`
+ * names is the "you" of `effects` instead: `onChosen(whoeverResolvesIt(), skillTest('willpower',
+ * 4))`.
  */
-export function onChosen(pick: PickedCard, ...effects: AbilityEffect[]): AbilityEffect {
+export function onChosen(
+  pick: PickedCard | PickedInvestigator,
+  ...effects: AbilityEffect[]
+): AbilityEffect {
   return { type: 'OnChosen', pick, commands: effects };
 }
 
@@ -1314,6 +1322,20 @@ export function takeRandomBasicWeakness(
 }
 
 /**
+ * "Search the collection for a random basic [[Madness]] or [[Injury]] weakness and shuffle it into
+ * your deck" (Crossing the Threshold): `takeRandomBasicWeakness`, into the deck instead.
+ */
+export function shuffleRandomBasicWeaknessIntoDeck(trait: Trait, orTrait: Trait): AbilityEffect {
+  return {
+    type: 'TakeRandomBasicWeakness',
+    investigatorId: { ref: 'windowInvestigator' },
+    trait,
+    orTrait,
+    into: 'deck',
+  };
+}
+
+/**
  * "([codex] N)": the investigator the window names reads entry `entry` of the scenario's codex in
  * the campaign guide (`ReadCodexEntry`), left to the players.
  */
@@ -1610,8 +1632,7 @@ export function loseClues(
  * elsewhere; with `holding`, each one with that many tokens: `takeHorror(2, eachInvestigator({
  * holding: { token: 'clue', min: 2 } }))` (Masked Horrors); with `maySpendClues`, only those who may pay a
  * group clue spend; with `threatenedBy`, each one with such a card in their threat area: `takeDamage(1,
- * eachInvestigator({ threatenedBy: { code: codes.poisoned } }))` (Creeping Poison); `resolving` is
- * `whoeverResolvesIt`'s.
+ * eachInvestigator({ threatenedBy: { code: codes.poisoned } }))` (Creeping Poison).
  */
 export function eachInvestigator(
   filter: Pick<
@@ -1626,7 +1647,6 @@ export function eachInvestigator(
     | 'maySpendClues'
     | 'atLocationWith'
     | 'others'
-    | 'resolving'
   > = {},
 ): Extract<RelativeInvestigator, { ref: 'eachInvestigator' }> {
   return { ref: 'eachInvestigator', ...filter };
@@ -1637,7 +1657,7 @@ export function eachInvestigator(
  * Henry Armitage into play under any investigator's control"): the group picks, and the lead
  * investigator decides when it can't agree (Rules Reference, "Choices"), so the lead is asked.
  */
-export function anyInvestigator(): Extract<RelativeInvestigator, { ref: 'pick' }> {
+export function anyInvestigator(): PickedInvestigator {
   return { ref: 'pick', among: eachInvestigator(), chooser: 'lead' };
 }
 
@@ -1649,8 +1669,8 @@ export function anyInvestigator(): Extract<RelativeInvestigator, { ref: 'pick' }
  * has the investigator who advanced the act resolve it; the game doesn't know who that was, so the
  * players pick them.
  */
-export function whoeverResolvesIt(): Extract<RelativeInvestigator, { ref: 'pick' }> {
-  return { ref: 'pick', among: eachInvestigator({ resolving: true }), chooser: 'lead' };
+export function whoeverResolvesIt(): PickedInvestigator {
+  return { ref: 'pick', among: { ref: 'eachInvestigator', resolving: true }, chooser: 'lead' };
 }
 
 /**
@@ -1659,9 +1679,7 @@ export function whoeverResolvesIt(): Extract<RelativeInvestigator, { ref: 'pick'
  * equally near ones (Rules Reference, "Choices"), and among all of them when that card is out of
  * play (Threads of Fate's act 3 backs handing over Ichtaca).
  */
-export function investigatorNearestTo(
-  card: RelativeCard,
-): Extract<RelativeInvestigator, { ref: 'pick' }> {
+export function investigatorNearestTo(card: RelativeCard): PickedInvestigator {
   return {
     ref: 'pick',
     among: eachInvestigator(),
@@ -1674,9 +1692,7 @@ export function investigatorNearestTo(
  * "An investigator [at a location]" (`anInvestigator`), picked by the investigator the window
  * names when several stand there: `heal('horror', 1, anInvestigator({ at: thisLocation() }))`.
  */
-export function anInvestigator(
-  filter: { at?: RelativeCard } = {},
-): Extract<RelativeInvestigator, { ref: 'pick' }> {
+export function anInvestigator(filter: { at?: RelativeCard } = {}): PickedInvestigator {
   return { ref: 'pick', among: eachInvestigator(filter), chooser: 'you' };
 }
 
@@ -2283,6 +2299,14 @@ export function discardEachEnemy(filter: EachEnemyFilter = {}): AbilityEffect {
 /** "Advance": the current act advances without spending clues, as an objective does. */
 export function advanceAct(): Advance & AbilityEffect {
   return { type: 'Advance', deck: 'act' };
+}
+
+/**
+ * "Advance", for an act whose reverse side speaks of the investigator who fulfilled its objective:
+ * the one the window names, whom the `whenAdvanced` effects then name as `you()` (`Advance.by`).
+ */
+export function advanceActByYou(): AbilityEffect {
+  return { type: 'Advance', deck: 'act', by: { ref: 'windowInvestigator' } };
 }
 
 /**

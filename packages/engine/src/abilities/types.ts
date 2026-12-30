@@ -552,7 +552,7 @@ export type EachInvestigatorRef = {
   /**
    * Only the investigator the window names, or each of them in a window that names nobody: who
    * may resolve a "you" of an ability nobody set off, such as a location an act places
-   * (`whoeverResolvesIt`).
+   * (`whoeverResolvesIt`). Nobody once the one it names has left the scenario.
    */
   resolving?: true;
 };
@@ -815,12 +815,13 @@ export type MultipliedEffect = Extract<AbilityEffect, { readonly type: Multiplie
  * "Choose a location where there is at least 1 investigator. Place 1 doom on that location. Each
  * investigator at the chosen location takes 1 horror." (Ill Omen): one card `pick` names, chosen
  * once, then `commands` for it, each naming it as `thatCard()` (`onChosen`). A `pick` in a single
- * effect would ask again for every effect; this asks once. Only card data has it: each option of
+ * effect would ask again for every effect; this asks once. An investigator `pick` names becomes
+ * the "you" of `commands` instead, so a `skillTest` is theirs (Crossing the Threshold). Only card data has it: each option of
  * the choice resolves the commands in turn, after the answer.
  */
 interface AbilityOnChosen {
   type: 'OnChosen';
-  pick: Extract<RelativeCard, { ref: 'pick' }>;
+  pick: PickedRef;
   commands: readonly AbilityEffect[];
 }
 

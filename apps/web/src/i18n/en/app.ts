@@ -224,6 +224,8 @@ export const appTexts = {
       damageAsset: '{{investigator}} deals damage to an asset',
       codex: '{{investigator}} reads codex entry {{entry}}',
       randomWeakness: '{{investigator}} takes a random basic {{trait}} weakness into their hand',
+      randomWeaknessIntoDeck:
+        '{{investigator}} shuffles a random basic {{trait}} weakness into their deck',
     },
     discovered: '{{investigator}} discovers {{amount}} at {{location}}',
     test: {
@@ -688,6 +690,8 @@ export const appTexts = {
       codex: 'Read codex entry {{entry}} in the campaign guide',
       randomWeakness:
         'Search the collection for a random basic weakness with the trait {{trait}} and add it to your hand',
+      randomWeaknessIntoDeck:
+        'Search the collection for a random basic weakness with the trait {{trait}} and shuffle it into your deck',
       play: 'Play a card',
       or: ' or ',
     },
