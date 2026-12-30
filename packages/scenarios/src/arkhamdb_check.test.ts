@@ -28,7 +28,7 @@ import { NEW_HORIZONS_SETS, newHorizonsCardDefs } from './new_horizons/cards';
 import { BLOOD_MONEY_SETS, bloodMoneyCardDefs } from './blood_money/cards';
 import { smokeAndMirrorsCardDefs } from './smoke_and_mirrors/cards';
 import { spreadingFlamesCardDefs } from './spreading_flames/cards';
-import { theDevourerBelowCardDefs } from './the_devourer_below/cards';
+import { DEVOURER_BELOW_SETS, theDevourerBelowCardDefs } from './the_devourer_below/cards';
 import { twilightEstateCardDefs } from './disappearance_at_the_twilight_estate/cards';
 import { WITCHING_HOUR_CODES, witchingHourCardDefs } from './the_witching_hour/cards';
 import { DEATHS_DOORSTEP_CODES, deathsDoorstepOwnCardDefs } from './at_deaths_doorstep/cards';
@@ -48,6 +48,7 @@ import { blackThroneOwnCardDefs } from './before_the_black_throne/cards';
 import { MIDNIGHT_MASKS_CODES, theMidnightMasksCardDefs } from './the_midnight_masks/cards';
 import { DOOM_OF_EZTLI_SETS, doomOfEztliCardDefs } from './the_doom_of_eztli/cards';
 import { untamedWildsCardDefs } from './the_untamed_wilds/cards';
+import { pitOfDespairCardDefs } from './the_pit_of_despair/cards';
 import {
   EXTRACURRICULAR_ACTIVITY_SETS,
   extracurricularActivityCardDefs,
@@ -317,7 +318,8 @@ type CheckedPack =
   | 'tmm'
   | 'tece'
   | 'bota'
-  | 'uau';
+  | 'uau'
+  | 'tic';
 
 /**
  * The cards of ArkhamDB pack `pack` as `pnpm carddata:fetch` cached them, or none when it hasn't
@@ -594,6 +596,16 @@ describe.each<{ campaign: string; pack: CheckedPack; cards: readonly CardStats[]
     pack: 'uau',
     cards: undimensionedAndUnseenCardDefs.filter(
       (card) => card.encounterCode === UNDIMENSIONED_AND_UNSEEN_SETS.undimensionedAndUnseen,
+    ),
+  },
+  {
+    campaign: 'The Innsmouth Conspiracy',
+    pack: 'tic',
+    // Agents of Cthulhu and Rats are the Core Set's sets, held to the Core Set pack above.
+    cards: pitOfDespairCardDefs.filter(
+      (card) =>
+        card.encounterCode !== DEVOURER_BELOW_SETS.agentsOfCthulhu &&
+        card.encounterCode !== GATHERING_SETS.rats,
     ),
   },
 ])('the hand-entered $campaign cards', ({ pack, cards }) => {

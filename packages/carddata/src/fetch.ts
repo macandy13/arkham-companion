@@ -37,6 +37,7 @@ export const DEFAULT_PACKS = [
   'tece',
   'bota',
   'uau',
+  'tic',
 ];
 
 /** The ArkhamDB address of one pack's cards, encounter cards included, in `lang`. */
