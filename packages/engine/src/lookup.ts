@@ -1,5 +1,4 @@
 import { findInvestigator } from './investigators';
-import { matchesFlooded, type FloodedFilter } from './flood';
 import { DECK_NUMBERS, type DeckNumber, type StageDeck } from './commands';
 import { assertNever, unique } from '@arkham/util';
 import {
@@ -260,11 +259,6 @@ export interface CardFilter {
    * its attachments with it (`EnemyDefeated`), so its `defeated` window still finds them.
    */
   hosting?: CardCode;
-  /**
-   * Only locations at this flood level (`FloodedFilter`): "each flooded location" (`'any'`), "a
-   * fully flooded location" (`'full'`); a card that floods never, as a non-location, is unflooded.
-   */
-  flooded?: FloodedFilter;
   name?: string | readonly string[];
   withoutName?: string;
   trait?: Trait | readonly Trait[];
@@ -338,10 +332,9 @@ export function matchesCard(
   card: CardInstance,
   filter: CardFilter,
 ): boolean {
-  const { marked, hosting, flooded, ...rest } = filter;
+  const { marked, hosting, ...rest } = filter;
   if (marked !== undefined && card.flags[marked] !== true) return false;
   if (hosting !== undefined && !hosts(state, card, hosting)) return false;
-  if (flooded !== undefined && !matchesFlooded(card, flooded)) return false;
   return matchesPrint(ctx, state, card, rest);
 }
 

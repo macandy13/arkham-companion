@@ -33,7 +33,7 @@ const innsmouth = () =>
       .withInvestigator(alice, { locationId: harbour }),
   );
 
-/** The Harbour brought to `level` by hand, one step at a time. */
+/** The Harbour set to `level` by hand, directly. */
 const harbourAt = (level: FloodLevel) => {
   const table = innsmouth();
   if (level !== 'unflooded')

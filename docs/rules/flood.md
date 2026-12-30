@@ -2,8 +2,7 @@
 
 [Flood Tokens](https://arkhamdb.com/rules#Flood_Tokens) (The Innsmouth Conspiracy).
 
-- A location is unflooded, partially flooded or fully flooded; the level has no effect of its own, only card effects read it. A location without a flood token is unflooded.
-- Increasing steps the level up one (unflooded → partial → full) and decreasing steps it down one; a fully flooded location stays full when increased and an unflooded one stays unflooded when decreased. Some effects set a level directly.
+- A location is unflooded, partially flooded or fully flooded; the level has no effect of its own, only card effects read it. A location without a flood token is unflooded. Increasing steps the level up one (unflooded → partial → full) and decreasing steps it down one; a fully flooded location stays full when increased and an unflooded one stays unflooded when decreased. Some effects set a level directly.
   Test: [`packages/engine/src/flood.test.ts › changing a location’s flood level › leaves the Harbour $to after a $change from $from`](../../packages/engine/src/flood.test.ts#L54)
 - Only locations have a flood level.
   Test: [`packages/engine/src/flood.test.ts › changing a location’s flood level › refuses to flood an enemy, which is no location`](../../packages/engine/src/flood.test.ts#L62)
@@ -15,4 +14,3 @@
   Test: [`packages/engine/src/setup.test.ts › compileSetup › partially floods the harbour and the slums on the map, but not the set-aside reef`](../../packages/engine/src/setup.test.ts#L470)
 - A location that leaves play loses its flood token, like every token on it, and comes back unflooded.
   Test: [`packages/engine/src/flood.test.ts › a flooded location leaving play › takes its flood token off the Slums as it is set aside, so it comes back unflooded`](../../packages/engine/src/flood.test.ts#L128)
-- FAQ: a location flooded "after it is revealed" was unflooded when the investigator entered it (relevant to effects such as struggling for air).
