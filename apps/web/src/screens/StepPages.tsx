@@ -1,25 +1,16 @@
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ComponentProps,
-  type ReactNode,
-} from 'react';
+import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import {
   cannotGainResources,
   type BoardView,
   type EncounterCardView,
-  type ExploredLocationView,
   type InvestigatorId,
   type Reliance,
 } from '@arkham/engine';
 import type { GameLogSource } from '../state/app_state';
 import type { SkippedEffect } from '../state/gameSession';
-import { automaticChanges, type AutomaticChanges } from '../log/gameLog';
+import { type AutomaticChanges } from '../log/gameLog';
 import { LineText } from '../log/LineText';
 import { DrawnCardPage } from '../encounter/DrawnCardPage';
 import type { DrawnCard } from '../encounter/drawnCards';
@@ -30,40 +21,16 @@ import { FreeBoardBox } from './FreeBoardBox';
 import { ModalDialog } from './ModalDialog';
 import { TaskRows } from './TaskRows';
 import { TableTaskGroups, tableTasksKicker } from './TableTaskGroups';
+import {
+  PIP_OF,
+  readsBeforeQuestion,
+  stepPagesOf,
+  upkeepsOf,
+  type StepPage,
+} from './step_page_list';
+import { useToldStep } from './told_step';
+import { FoundPage } from './FoundPage';
 import './step_pages.css';
-
-/**
- * One page of the step's dialog: what the game did by itself, what the players do at the table
- * with their own cards, a page per location it put into play or revealed, then a page per
- * encounter card it drew, last since putting one into play plays a step of its own (see
- * `StepPages`); and, once those are read, a location an Explore found, until it is put into play.
- */
-type StepPage =
-  | { readonly kind: 'changes'; readonly changes: AutomaticChanges }
-  | { readonly kind: 'found'; readonly found: ExploredLocationView }
-  | { readonly kind: 'move'; readonly text: string; readonly changes?: AutomaticChanges }
-  | { readonly kind: 'location'; readonly location: NewLocation }
-  | { readonly kind: 'drawn'; readonly drawn: DrawnCard }
-  | { readonly kind: 'tasks'; readonly effects: readonly SkippedEffect[] }
-  | {
-      readonly kind: 'upkeep';
-      readonly changes?: AutomaticChanges;
-      readonly effects: readonly SkippedEffect[];
-    };
-
-/**
- * How a page shows in the row of pips over the kicker: a card's outline for a card drawn or a
- * location, else a dot.
- */
-const PIP_OF: Readonly<Record<StepPage['kind'], 'card' | 'page'>> = {
-  changes: 'page',
-  found: 'card',
-  move: 'page',
-  location: 'card',
-  drawn: 'card',
-  tasks: 'page',
-  upkeep: 'page',
-};
 
 /**
  * The one dialog that tells the players what a step did (MO.1): every notice of the step is a page
@@ -189,34 +156,19 @@ export function StepPages({
   onReadBefore?: () => void;
 }) {
   const { t } = useTranslation();
-  const [{ changes, skipped, drawn, locations: toldLocations }, clearTold, told] = useToldStep(
+  const [toldStep, clearTold, told] = useToldStep(
     log,
     reliance,
     { skipped: skippedNow, drawn: drawnNow, locations: locationsNow },
     held,
     toldElsewhere,
   );
-  // The upkeep happens to every investigator at once, so what the app did and what the players
-  // do in it are one page (MO.3), not two.
-  const onlyUpkeep = skipped.length > 0 && skipped.every(({ kind }) => kind === 'upkeep');
-  // The upkeep draw's question asks every active investigator, whatever notices are left: after an
-  // Undo back to it there are none. Once Done answered it, its page stays closed while the answer
-  // is played.
+  // Once Done answered the upkeep draw's question, its page stays closed while the answer is
+  // played.
   const [answeredAt, setAnsweredAt] = useState<number>();
   const asksUpkeep = onAnswer !== undefined && answeredAt !== told;
-  const upkeeps: Extract<SkippedEffect, { kind: 'upkeep' }>[] = board.investigators
-    .filter((investigator) => investigator.status === 'active')
-    .map(({ id, name }) => ({
-      kind: 'upkeep',
-      investigatorId: id,
-      investigator: name,
-      draw:
-        skipped.find(
-          (effect): effect is Extract<SkippedEffect, { kind: 'upkeep' }> =>
-            effect.kind === 'upkeep' && effect.investigatorId === id,
-        )?.draw ?? 1,
-    }));
-  const others = skipped.filter(({ kind }) => kind !== 'upkeep');
+  const { skipped } = toldStep;
+  const upkeeps = upkeepsOf(board, skipped);
   const [gaining, setGaining] = useState<{
     readonly told: number;
     readonly ids: ReadonlySet<InvestigatorId>;
@@ -238,49 +190,14 @@ export function StepPages({
   // Done with a resource left unticked warns once, as forgetting it is likelier than a card
   // skipping it; a second Done goes on without it.
   const [warned, setWarned] = useState<number>();
-  // A later step the pages merged in may have taken a location out of play again.
-  const inPlay = new Set(board.locations.map(({ id }) => id));
-  const locationPages = toldLocations
-    .filter(({ id }) => inPlay.has(id))
-    .map((location) => ({ kind: 'location', location }) as const);
-  const readsBefore = before !== undefined || locationsBefore.length > 0;
-  const toldPages: StepPage[] = readsBefore
-    ? [
-        ...(before ? [{ kind: 'changes', changes: before } as const] : []),
-        ...locationsBefore
-          .filter(({ id }) => inPlay.has(id))
-          .map((location) => ({ kind: 'location', location }) as const),
-      ]
-    : asksUpkeep
-      ? [
-          { kind: 'upkeep', ...(changes && { changes }), effects: upkeeps },
-          ...(others.length > 0 ? [{ kind: 'tasks', effects: others } as const] : []),
-          ...locationPages,
-          ...drawn.map((card) => ({ kind: 'drawn', drawn: card }) as const),
-        ]
-      : [
-          ...(onlyUpkeep
-            ? [{ kind: 'upkeep', ...(changes && { changes }), effects: skipped } as const]
-            : []),
-          // A pawn dragged to a connected location spent an action: the move and what it set off
-          // are one page, with Make free beside it (MO.4c).
-          ...(moved
-            ? [{ kind: 'move', text: moved.text, ...(changes && { changes }) } as const]
-            : []),
-          ...(changes && !onlyUpkeep && !moved ? [{ kind: 'changes', changes } as const] : []),
-          // The drawn cards last: Put into play on one plays a step of its own, which replaces this
-          // step's notices, so a page after it would be lost unread.
-          ...(skipped.length > 0 && !onlyUpkeep
-            ? [{ kind: 'tasks', effects: skipped } as const]
-            : []),
-          ...locationPages,
-          ...drawn.map((card) => ({ kind: 'drawn', drawn: card }) as const),
-        ];
-  // A location an Explore found waits set aside, out of sight, until the players place it, so its
-  // page stays until then, one at a time, once the step's own pages are read (MO.4b).
-  const [found] = board.encounter.explored;
-  const pages: StepPage[] =
-    toldPages.length > 0 || held || found === undefined ? toldPages : [{ kind: 'found', found }];
+  const readsBefore = readsBeforeQuestion(before, locationsBefore);
+  const pages = stepPagesOf(board, toldStep, {
+    ...(before && { before }),
+    locationsBefore,
+    ...(asksUpkeep && { upkeeps }),
+    ...(moved && { moved: moved.text }),
+    held,
+  });
   const [turned, setTurned] = useState<{ readonly told: number; readonly page: number }>({
     told,
     page: 0,
@@ -416,45 +333,15 @@ export function StepPages({
   }
 
   if (page.kind === 'found') {
-    const { card, explorer } = page.found;
     return (
-      <CardDialog
-        key={`found-${card.id}`}
-        name="step"
-        card={board.cardFace(card.id)}
-        justDrawn
-        kicker={t('encounter.foundLabel')}
-        title={card.name}
-        onCancel={(event) => event.preventDefault()}
-      >
-        <TaskRows
-          label={t('tableTasks.title')}
-          tasks={[
-            {
-              kind: 'effect',
-              text: t('encounter.foundPrompt', {
-                card: card.name,
-                name: board.investigator(explorer).name,
-              }),
-            },
-          ]}
-        />
-        <form
-          onSubmit={(event) => {
-            event.preventDefault();
-            onPutIntoPlay(card);
-          }}
-        >
-          <footer>
-            {canUndo && (
-              <button type="button" disabled={busy} onClick={onUndo}>
-                {t('header.undo')}
-              </button>
-            )}
-            <button type="submit">{t('encounter.move.putIntoPlay')}</button>
-          </footer>
-        </form>
-      </CardDialog>
+      <FoundPage
+        board={board}
+        found={page.found}
+        onPutIntoPlay={onPutIntoPlay}
+        onUndo={onUndo}
+        canUndo={canUndo}
+        busy={busy}
+      />
     );
   }
 
@@ -593,72 +480,4 @@ export function phaseOf(board: BoardView, t: TFunction): string {
   return board.phase === 'setup'
     ? t('games.phases.setup')
     : t('games.roundPhase', { round: board.round, phase: t(`games.phases.${board.phase}`) });
-}
-
-/**
- * What the pages tell: the step's changes, the jobs it left, the locations it put into play or
- * revealed and the cards it drew.
- */
-interface ToldStep {
-  readonly changes?: AutomaticChanges;
-  readonly skipped: readonly SkippedEffect[];
-  readonly drawn: readonly DrawnCard[];
-  readonly locations: readonly NewLocation[];
-}
-
-/**
- * What the pages tell for `log` and the last step's notices, a way to clear it and how many times
- * a step was told (which keys the dialog): the changes of the last step played while the screen
- * showed it that changed something by itself, and the jobs and cards drawn the notices hold, until
- * cleared or undone. `held` tells whether a decision waits, which the players answer before they
- * read the pages; `changesTold` whether that decision's own page tells the changes. The notices of
- * an answering step hold the asking step's too, as the store keeps them (`GameSession`, MO.3d).
- */
-function useToldStep(
-  log: GameLogSource | undefined,
-  reliance: Reliance,
-  notices: Omit<ToldStep, 'changes'>,
-  held: boolean,
-  changesTold: boolean,
-): [ToldStep, () => void, number] {
-  const { t } = useTranslation();
-  const changes = useMemo(
-    () => log && automaticChanges(t, log.ctx, log.state, log.entries, reliance),
-    [t, log, reliance],
-  );
-  const length = log?.entries.length ?? 0;
-  const [seen, setSeen] = useState(length);
-  const [shown, setShown] = useState<AutomaticChanges>();
-  const [kept, setKept] = useState(notices);
-  const [told, setTold] = useState(0);
-  const [answering, setAnswering] = useState(held);
-  const [answeringTold, setAnsweringTold] = useState(changesTold);
-  // Worked out while rendering rather than in an effect, so the page shows with the step's board.
-  // A step that answers a decision keeps what the step before it told and adds its own, as the
-  // players read the pages only once the questions are answered; any other step starts afresh, so
-  // the pages never tell two moments. Undo back to an open question tells the asking step again
-  // once it is answered anew; any other Undo drops what was told. A decision whose page told the
-  // changes (a card's back) drops them once answered, so none is told twice.
-  if (held !== answering) setAnswering(held);
-  if (changesTold !== answeringTold) setAnsweringTold(changesTold);
-  if (length < seen && held) {
-    setSeen(length);
-    setShown(changes);
-    setKept(notices);
-  } else if (length !== seen) {
-    setSeen(length);
-    const grew = length > seen;
-    const keepsChanges = grew && answering && !answeringTold;
-    const ownChanges = grew ? changes : undefined;
-    const lines = [...(keepsChanges ? (shown?.lines ?? []) : []), ...(ownChanges?.lines ?? [])];
-    setShown(ownChanges ? { step: ownChanges.step, lines } : keepsChanges ? shown : undefined);
-    if (grew) setTold(told + 1);
-    // The store keeps the asking step's notices through its answers (MO.3d).
-    setKept(notices);
-  }
-  const clear = useCallback(() => {
-    setShown(undefined);
-    setKept({ skipped: [], drawn: [], locations: [] });
-  }, []);
-  return [{ ...kept, ...(shown && { changes: shown }) }, clear, told];
 }
