@@ -8,7 +8,17 @@ export const INNSMOUTH_STORY = {
    * Pieces, The Lair of Dagon and the epilogue count and read by name (`INNSMOUTH_MEMORIES`).
    */
   memoriesRecovered: 'memoriesRecovered',
+  /** "The mission failed." (The Vanishing of Elina Harper, R1 or no resolution.) */
+  theMissionFailed: 'theMissionFailed',
+  /** "The mission was successful." (The Vanishing of Elina Harper, R2–R7), which The Syzygy reads. */
+  theMissionWasSuccessful: 'theMissionWasSuccessful',
 } as const;
+
+/**
+ * "(Name of enemy) is out for blood": a Suspect of The Vanishing of Elina Harper defeated while it
+ * wasn't the kidnapper, keyed by its name as the scenario's texts write it (`brianBurnham`).
+ */
+export const outForBlood = (suspect: string): string => `${suspect}IsOutForBlood`;
 
 /** The memories each flashback records under "Memories Recovered", as the campaign guide writes them. */
 export const INNSMOUTH_MEMORIES = {

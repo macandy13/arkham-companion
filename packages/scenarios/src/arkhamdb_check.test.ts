@@ -50,6 +50,10 @@ import { DOOM_OF_EZTLI_SETS, doomOfEztliCardDefs } from './the_doom_of_eztli/car
 import { untamedWildsCardDefs } from './the_untamed_wilds/cards';
 import { pitOfDespairCardDefs } from './the_pit_of_despair/cards';
 import {
+  VANISHING_OF_ELINA_HARPER_CODES,
+  vanishingOfElinaHarperOwnCardDefs,
+} from './the_vanishing_of_elina_harper/cards';
+import {
   EXTRACURRICULAR_ACTIVITY_SETS,
   extracurricularActivityCardDefs,
 } from './extracurricular_activity/cards';
@@ -188,6 +192,8 @@ const UNCHECKED_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   // as none.
   [SHATTERED_AEONS_CODES.ichtaca]: ['hunter', 'retaliate'],
   [SHATTERED_AEONS_CODES.alejandroVela]: ['alert', 'hunter'],
+  // "<p>Hunter. Massive. Retaliate.</p>" on the back of Finding Agent Harper.
+  [VANISHING_OF_ELINA_HARPER_CODES.angryMob]: ['hunter', 'massive', 'retaliate'],
   // "Massive." follows the spawn line, which `parseKeywords` reads to the end of the text.
   [SHATTERED_AEONS_CODES.formlessSpawn]: ['massive'],
   // A spawn instruction of two sentences, which `parseKeywords` drops.
@@ -626,6 +632,12 @@ describe.each<{ campaign: string; pack: CheckedPack; cards: readonly CardStats[]
         card.encounterCode !== DEVOURER_BELOW_SETS.agentsOfCthulhu &&
         card.encounterCode !== GATHERING_SETS.rats,
     ),
+  },
+  {
+    campaign: 'The Vanishing of Elina Harper',
+    pack: 'tic',
+    // The shared Innsmouth sets are held to The Pit of Despair's entry, which plays with all of them.
+    cards: vanishingOfElinaHarperOwnCardDefs,
   },
 ])('the hand-entered $campaign cards', ({ pack, cards }) => {
   const fetched = cachedPack(pack);
