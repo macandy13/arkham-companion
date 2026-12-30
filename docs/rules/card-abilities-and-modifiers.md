@@ -287,8 +287,10 @@
     Test: [`packages/engine/src/card_sides.test.ts › a card that changes › offers the action of the card on its back afresh, though alice used the front’s`](../../packages/engine/src/card_sides.test.ts#L349)
     Test: [`packages/engine/src/card_sides.test.ts › a card that changes › offers the action of its new card afresh, though alice used the old card’s`](../../packages/engine/src/card_sides.test.ts#L311)
   - "Max X per period" counts the uses of all copies of a card (by title) for all players. Deep Dark's "At the end of the round: Discard 1 copy of Deep Dark from play. (Max once per round.)" discards one copy however many are in play: the first copy in play fires for all of them.
-    Test: [`packages/engine/src/ability_uses.test.ts › a forced ability limited for all copies of its card (Max) › discards only the first copy as the first round ends`](../../packages/engine/src/ability_uses.test.ts#L259)
+    Test: [`packages/engine/src/ability_uses.test.ts › a forced ability limited for all copies of its card (Max) › discards only the first copy as the first round ends`](../../packages/engine/src/ability_uses.test.ts#L285)
     Test: [`packages/scenarios/src/the_forgotten_age/encounter_sets.test.ts › The Forgotten Age shared treacheries › Deep Dark › discards only one of its two copies as the round ends`](../../packages/scenarios/src/the_forgotten_age/encounter_sets.test.ts#L1122)
+    - A use still counts once the copy that made it has left play.
+      Test: [`packages/engine/src/ability_uses.test.ts › a forced ability limited for all copies of its card (Max) › still counts the use of a copy that has left play: alice takes no horror in the second attic`](../../packages/engine/src/ability_uses.test.ts#L259)
   - An action whose effect can't change the game state can't be taken ([Triggered Abilities](https://arkhamdb.com/rules#Triggered_Abilities)), so its limit isn't used up either: St. Mary's Hospital ("Heal 3 damage") with no damage isn't offered.
     Test: [`packages/engine/src/card_actions.test.ts › actions that would change nothing › neither offers nor accepts healing alice with no damage`](../../packages/engine/src/card_actions.test.ts#L664)
     Test: [`packages/engine/src/card_actions.test.ts › actions that would change nothing › offers and heals alice with 1 damage`](../../packages/engine/src/card_actions.test.ts#L674)

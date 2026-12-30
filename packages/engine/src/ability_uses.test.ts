@@ -256,6 +256,32 @@ describe('a forced ability limited for all copies of its card (Max)', () => {
     return table;
   };
 
+  it('still counts the use of a copy that has left play: alice takes no horror in the second attic', () => {
+    const firstAttic = instanceId('first_attic');
+    const secondAttic = instanceId('second_attic');
+    /** "Forced – After you enter the attic: Take 1 horror. (Max once per game.)" */
+    const atticCard = blankLocation('attic', {
+      abilities: [limited(afterEntering(direct(takeHorror(1))), { per: 'game', max: true })],
+    });
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(hall, blankLocation('hall'), { revealed: true })
+        .withLocation(firstAttic, atticCard, { revealed: true })
+        .withLocation(secondAttic, atticCard, { revealed: true })
+        .withConnection(hall, firstAttic)
+        .withConnection(hall, secondAttic)
+        .withInvestigator(alice, { locationId: hall }),
+    );
+    table.nextPhase();
+    table.startTurn(alice);
+    table.moveTo(alice, firstAttic);
+    table.play({ type: 'RemoveLocation', locationId: firstAttic, moveTo: hall });
+
+    table.moveTo(alice, secondAttic);
+
+    expect(table.board.investigator(alice).horror).toBe(1);
+  });
+
   it('discards only the first copy as the first round ends', () => {
     const table = twoCopiesInPlay();
 
