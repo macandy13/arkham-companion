@@ -1,3 +1,4 @@
+import { assertNever } from '@arkham/util';
 import type { ScenarioResolutions } from './campaign/resolution';
 import type { Trait } from './cards';
 import type { CardCode, InvestigatorCode, ScenarioId } from './ids';
@@ -19,6 +20,32 @@ export interface SecondEncounterDeck {
   name: EncounterDeckName;
   /** The trait of the cards in the deck and of the locations whose investigators use it. */
   trait: Trait;
+}
+
+/**
+ * Which out-of-play area beside the act and agenda decks a scenario has (`Zone` `pursuit`); both
+ * hold enemies that card effects move there and bring back, and a card there keeps its keys.
+ * - `pursuit`: The Depths of Yoth's pursuit area, where an enemy "keeps all tokens and
+ *   attachments".
+ * - `theDepths`: The Innsmouth Conspiracy's depths (The Pit of Despair's Amalgam): "When The
+ *   Amalgam moves from play to the depths, remove all tokens from it except for its key tokens."
+ */
+export type PursuitArea = 'pursuit' | 'theDepths';
+
+/**
+ * Whether an enemy moved into `area` keeps its tokens and attachments (The Depths of Yoth's
+ * "keeps all tokens and attachments") or leaves them as any card leaving play does, keeping only
+ * its keys (The Innsmouth Conspiracy's depths).
+ */
+export function keepsTokensIn(area: PursuitArea): boolean {
+  switch (area) {
+    case 'pursuit':
+      return true;
+    case 'theDepths':
+      return false;
+    default:
+      return assertNever(area);
+  }
 }
 
 /**
@@ -57,10 +84,11 @@ export interface ScenarioDefinition {
    */
   scenarioDecks?: readonly ScenarioDeck[];
   /**
-   * Whether the scenario has a pursuit area (`Zone` `pursuit`, The Depths of Yoth), which the screen
-   * then shows while empty too (`BoardView.encounter.pursuit`).
+   * The out-of-play area beside the act and agenda decks the scenario has (`Zone` `pursuit`), which
+   * the screen then shows while empty too (`BoardView.encounter.pursuit`), under its name
+   * (`BoardView.encounter.pursuitArea`). Absent for a scenario without one.
    */
-  pursuitArea?: true;
+  pursuitArea?: PursuitArea;
   /** A second encounter deck beside the standard one (The Wages of Sin's spectral deck). */
   secondEncounterDeck?: SecondEncounterDeck;
   /**

@@ -204,7 +204,9 @@ function emit(resolution: Resolution, emitted: readonly Event[]): void {
     const before = resolution.state;
     resolution.state = apply(before, event);
     if (before.keys !== undefined)
-      resolution.keysLeavingPlay.push(...keysLeavingPlay(resolution.ctx, before, resolution.state));
+      resolution.keysLeavingPlay.push(
+        ...keysLeavingPlay(resolution.ctx, before, resolution.state, event),
+      );
     resolution.events.push(event);
     resolution.causes.push(resolution.cause);
   }

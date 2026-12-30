@@ -177,8 +177,8 @@ function connectsAdjacentLocations(ctx: EngineContext, state: GameState): boolea
  * locations (`ConnectionRule` `adjacent`): one two-way edge for each pair of locations of one map
  * one card step apart in its layout, none while no such card is in play or has gone on as the
  * last agenda (`agendaGoneOn`) and the scenario doesn't connect them throughout
- * (`ScenarioDefinition.connectsAdjacent`, The Innsmouth Conspiracy's grids). Derived from the layout, so a location entering play next to
- * another needs nothing kept in sync.
+ * (`ScenarioDefinition.connectsAdjacent`, The Innsmouth Conspiracy's grids). Derived from the
+ * layout, so a location entering play next to another needs nothing kept in sync.
  */
 function adjacentConnections(ctx: EngineContext, state: GameState): Edge[] {
   if (!connectsAdjacentLocations(ctx, state)) return [];

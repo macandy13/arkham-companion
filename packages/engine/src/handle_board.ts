@@ -139,11 +139,11 @@ export function handlePutLocationsBeside(
 ): Event[] {
   const location = requireLocationInPlay(state, cmd.locationId);
   const mapId = location.zone.kind === 'location' ? location.zone.mapId : undefined;
-  if (mapId === undefined || state.board.maps[mapId]?.layout[location.id] === undefined)
+  const at = mapId === undefined ? undefined : state.board.maps[mapId]?.layout[location.id];
+  if (mapId === undefined || at === undefined)
     throw new CommandRejected({ code: 'notALocation', cardId: location.id });
-  const at = state.board.maps[mapId]?.layout[location.id];
   const free = cmd.sides.filter(
-    (side) => at !== undefined && locationAtCell(state, mapId, cellBeside(at, side)) === undefined,
+    (side) => locationAtCell(state, mapId, cellBeside(at, side)) === undefined,
   );
   const left = cardsInZone(state, cmd.from).length;
   if (left === 0 || free.length === 0) return [];

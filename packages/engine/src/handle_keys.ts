@@ -13,6 +13,7 @@ import {
   setAsideFaceDownKeys,
   setAsideKey,
   setAsideKeys,
+  type Key,
   type KeyPlace,
 } from './keys';
 import { locationOfCard, requireCard } from './lookup';
@@ -80,6 +81,15 @@ export interface KeysLeavingPlay {
   /** Its location as it left; none for a location itself, which has no other to leave them on. */
   locationId?: InstanceId;
   enemy: boolean;
+  /**
+   * It went into the scenario's out-of-play area beside the act and agenda decks (`Zone`
+   * `pursuit`), where it keeps its keys: "Key tokens are not removed from The Amalgam when it enters
+   * the depths unless it was defeated by an investigator, in which case that investigator takes
+   * control of each of its keys" (The Pit of Despair).
+   */
+  keptInPursuit?: true;
+  /** It left play defeated (`EnemyDefeated`). */
+  defeated?: true;
 }
 
 /**
@@ -90,6 +100,7 @@ export function keysLeavingPlay(
   ctx: EngineContext,
   before: GameState,
   after: GameState,
+  event: Event,
 ): KeysLeavingPlay[] {
   const holders = new Set(
     keysOf(before).flatMap((key) => {
@@ -108,6 +119,8 @@ export function keysLeavingPlay(
         cardId,
         ...(locationId === undefined ? {} : { locationId }),
         enemy: isEnemyCardOnTable(ctx, card),
+        ...(now?.zone.kind === 'pursuit' && { keptInPursuit: true }),
+        ...(event.type === 'EnemyDefeated' && event.enemyId === cardId && { defeated: true }),
       },
     ];
   });
@@ -125,6 +138,7 @@ export function keysLeavingPlay(
 export function keysLeftPlayEvents(state: GameState, left: KeysLeavingPlay): Event[] {
   const keys = keysOnCard(state, left.cardId);
   if (keys.length === 0) return [];
+  if (left.keptInPursuit) return left.defeated ? keysOfDefeatedInPursuit(state, left, keys) : [];
   const atLocation: KeyPlace =
     left.locationId === undefined ? setAsideKey : { kind: 'card', cardId: left.locationId };
   const moveKeysTo = (to: KeyPlace): AnswerableCommand[] =>
@@ -149,6 +163,39 @@ export function keysLeftPlayEvents(state: GameState, left: KeysLeavingPlay): Eve
         ...(left.locationId === undefined ? {} : { target: left.locationId }),
         commands: moveKeysTo(atLocation),
       },
+    ],
+  });
+}
+
+/**
+ * The keys of an enemy defeated into the scenario's out-of-play area (`KeysLeavingPlay`
+ * `keptInPursuit`): the group says which investigator defeated it and takes them, or that nobody
+ * did, and they stay on it there (The Pit of Despair's depths: "unless it was defeated by an
+ * investigator, in which case that investigator takes control of each of its keys").
+ */
+function keysOfDefeatedInPursuit(
+  state: GameState,
+  left: KeysLeavingPlay,
+  keys: readonly Key[],
+): Event[] {
+  return requestDecision(state, {
+    id: decisionId(`enemyKeys:${left.cardId}`),
+    kind: 'chooseInvestigator',
+    subject: left.cardId,
+    prompt: 'decision.chooseKeyTaker',
+    decider: { kind: 'group' },
+    options: [
+      ...activeInvestigators(state).map((investigator) => ({
+        id: targetOption(investigator.id),
+        label: investigator.name,
+        target: investigator.id,
+        commands: keys.map((key): AnswerableCommand => ({
+          type: 'MoveKey',
+          key,
+          to: { kind: 'investigator', investigatorId: investigator.id },
+        })),
+      })),
+      { id: optionId('nobody'), label: 'decision.keysStayOnIt', commands: [] },
     ],
   });
 }
