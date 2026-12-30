@@ -7,7 +7,8 @@ The code lives in [`abilities/`](../../packages/engine/src/abilities/), one file
 
 - `types.ts`: `Ability`, `TimingWindow`, `AbilityEffect` and the references (`RelativeCard`, `RelativeInvestigator`);
 - `dsl.ts`: the factories card data is written with (`whenRevealed`, `takeHorror`, `self()`), most of what scenarios use besides the types. One verb per effect takes its target as an argument (`placeTokens(self(), 'doom', 1)`, `removeTokens('currentAgenda', 'doom', 'all')`, MS.9), with an id overload the play screen uses for the same step; a shorthand (`placeDoomOnSelf`) stays only where three or more cards say the same;
-- `windows.ts`: which cards an event opens a window for (`windowsOpenedBy`);
+- `windows.ts`: which windows an event opens (`windowsOpenedBy`, one function per event with more to it), with the windows of cards moving in `card_move_windows.ts` and of skill tests in `test_windows.ts`;
+- `window_listeners.ts`: opening one window for each card that hears it (`openFor`, `OpenedWindow`);
 - `resolve.ts`: turning an ability into steps and resolving its effects (`abilitySteps`, `resolveEffect`, deferred outcomes);
 - `conditions.ts`: whether a condition holds and what a quantity counts (`conditionHolds`, `quantityFrom`);
 - `references.ts`: which cards or investigators a reference names (`eachId`, `candidatesOf`, picks and their questions, `missingCopies`);
