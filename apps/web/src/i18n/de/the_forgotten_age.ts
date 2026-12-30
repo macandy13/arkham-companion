@@ -50,6 +50,11 @@ export const theForgottenAgeTexts = {
       },
     },
     theUntamedWilds: {
+      expeditionCamp: {
+        prompt: '{{card}}: Prüfe deine Vorräte',
+        map: 'Du hast eine Landkarte: Sieh dir die obersten 3 Karten des Erkundungsdecks an, lege 1 davon unter das Deck und die anderen 2 in beliebiger Reihenfolge obenauf',
+        none: 'Du hast keine Landkarte',
+      },
       actTwo: {
         ichtacaLeadsTheWay: 'Merkt euch, dass „Ichtaca den Weg weist“.',
         foughtWithIchtaca: 'Merkt euch, dass ihr „mit Ichtaca gekämpft habt“.',

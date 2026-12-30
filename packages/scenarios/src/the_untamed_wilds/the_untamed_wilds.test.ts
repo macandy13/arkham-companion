@@ -3,6 +3,7 @@ import {
   campaign,
   cardDbWith,
   cardStats,
+  decisionId,
   emptyState,
   execute,
   explorationDeck,
@@ -45,6 +46,7 @@ import {
   untamedWildsCards,
   untamedWildsResolutions,
 } from '../index';
+import { EXPEDITION_CAMP_DECISION } from './cards';
 import { FORGOTTEN_AGE_DECISIONS } from '../the_forgotten_age/encounter_sets';
 
 const ctx: ScenarioContext = {
@@ -316,6 +318,33 @@ describe('The Untamed Wilds agenda 2, Intruders', () => {
     expect(ended.investigators.map(({ status }) => status)).toEqual(['defeated', 'defeated']);
     expect(ended.meta).toMatchObject({ ended: true });
     expect(ended.meta.resolution).toBeUndefined();
+  });
+
+  it('leaves each investigator a Poisoned to add to their deck: the poisoned tank’s own, a set-aside one for the seeker', () => {
+    const tanksPoisoned = instanceId(`${FORGOTTEN_AGE_CODES.poisoned}#1`);
+    const setAsidePoisoned = instanceId(`${FORGOTTEN_AGE_CODES.poisoned}#2`);
+    const table = PlayTable.setUp(ctx, { seed: 1, investigators: tankAndSeeker });
+    table.play({ type: 'Advance', deck: 'agenda' });
+    table.resolveTest('pass', { for: tank });
+    table.resolveTest('pass', { for: seeker });
+    table.play({ type: 'MoveCard', cardId: tanksPoisoned, to: threatAreaOf(tank) });
+
+    table.play({ type: 'Advance', deck: 'agenda' });
+
+    const poisonedMoves = table.events.flatMap((event) =>
+      event.type === 'CardMoved' && [tanksPoisoned, setAsidePoisoned].includes(event.cardId)
+        ? [{ card: event.cardId, to: event.to }]
+        : [],
+    );
+    expect(poisonedMoves).toEqual([
+      { card: tanksPoisoned, to: threatAreaOf(tank) },
+      { card: setAsidePoisoned, to: threatAreaOf(seeker) },
+      { card: tanksPoisoned, to: { kind: 'outOfGame' } },
+      { card: setAsidePoisoned, to: { kind: 'outOfGame' } },
+    ]);
+    expect(
+      namesIn(table.state, { kind: 'setAside' }).filter((name) => name === 'Poisoned'),
+    ).toEqual(['Poisoned', 'Poisoned']);
   });
 });
 
@@ -751,6 +780,73 @@ describe('The Untamed Wilds resolutions', () => {
       );
     },
   );
+});
+
+describe('The Expedition Camp’s map check, taken by the tank on their turn', () => {
+  const ropeBridge = instanceId(`${FORGOTTEN_AGE_CODES.ropeBridge}#1`);
+  const riverCanyon = instanceId(`${FORGOTTEN_AGE_CODES.riverCanyon}#1`);
+  const pathOfThorns = instanceId(`${FORGOTTEN_AGE_CODES.pathOfThorns}#1`);
+  const serpentsHaven = instanceId(`${FORGOTTEN_AGE_CODES.serpentsHaven}#1`);
+  const deck = scenarioDeck(explorationDeck);
+
+  /** The tank takes the camp's second action with an exploration deck of just `cards`, top first. */
+  function tankChecksTheMap(cards: InstanceId[]): PlayTable {
+    const table = PlayTable.setUp(ctx, { seed: 1, investigators: tankAndSeeker });
+    for (const cardId of table.state.order[zoneKey(deck)] ?? [])
+      table.play({ type: 'MoveCard', cardId, to: { kind: 'setAside' } });
+    for (const cardId of cards) table.play({ type: 'MoveCard', cardId, to: deck });
+    table.nextPhase();
+    table.startTurn(tank);
+    table.useCardAction(tank, expeditionCamp, 1);
+    return table;
+  }
+  const deckOf = (table: PlayTable) => table.state.order[zoneKey(deck)];
+  const pick = decisionId(`pick:${expeditionCamp}`);
+
+  it('has the tank with a map put 1 of the top 3 cards on the bottom, then say which of the other 2 is on top', () => {
+    const table = tankChecksTheMap([ropeBridge, riverCanyon, pathOfThorns, serpentsHaven]);
+
+    table.answerDecision(EXPEDITION_CAMP_DECISION, 'scenario.theUntamedWilds.expeditionCamp.map');
+
+    expect(table.state.pending).toMatchObject([
+      {
+        prompt: 'decision.chooseCardForDeckBottom',
+        decider: { investigatorId: tank },
+        options: [{ target: ropeBridge }, { target: riverCanyon }, { target: pathOfThorns }],
+      },
+    ]);
+    table.answerDecision(pick, 'Rope Bridge');
+    expect(table.state.pending).toMatchObject([
+      {
+        prompt: 'decision.chooseCardForDeckTop',
+        decider: { investigatorId: tank },
+        options: [{ target: riverCanyon }, { target: pathOfThorns }],
+      },
+    ]);
+    table.answerDecision(pick, 'Path of Thorns');
+    expect(table.state.pending).toEqual([]);
+    expect(deckOf(table)).toEqual([pathOfThorns, riverCanyon, serpentsHaven, ropeBridge]);
+  });
+
+  it('has the tank with a map put 1 of the last 2 cards on the bottom, the other being on top', () => {
+    const table = tankChecksTheMap([ropeBridge, riverCanyon]);
+
+    table.answerDecision(EXPEDITION_CAMP_DECISION, 'scenario.theUntamedWilds.expeditionCamp.map');
+    table.answerDecision(pick, 'Rope Bridge');
+
+    expect(table.state.pending).toEqual([]);
+    expect(deckOf(table)).toEqual([riverCanyon, ropeBridge]);
+  });
+
+  it('leaves the deck as it is for the tank without a map, who spent the action', () => {
+    const table = tankChecksTheMap([ropeBridge, riverCanyon, pathOfThorns]);
+
+    table.answerDecision(EXPEDITION_CAMP_DECISION, 'scenario.theUntamedWilds.expeditionCamp.none');
+
+    expect(table.state.pending).toEqual([]);
+    expect(deckOf(table)).toEqual([ropeBridge, riverCanyon, pathOfThorns]);
+    expect(table.board.investigator(tank).actions).toBe(2);
+  });
 });
 
 describe('Alejandro Vela, controlled by the tank on their turn', () => {

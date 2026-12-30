@@ -1766,6 +1766,8 @@ export const appTexts = {
     chooseEnemyFor: 'Welchen Gegner betrifft {{card}}?',
     chooseLocationFor: 'Welchen Ort betrifft {{card}}?',
     chooseCardFor: 'Welche Karte betrifft {{card}}?',
+    chooseCardForDeckTop: '{{card}}: Welche Karte kommt oben auf das Deck?',
+    chooseCardForDeckBottom: '{{card}}: Welche Karte kommt unter das Deck?',
     chooseSpawnLocation: 'Wo erscheint {{card}}?',
     spawnByHand: 'Beiseitelegen und das Erscheinen von Hand ausführen',
     investigate: 'Ermitteln: {{card}}',

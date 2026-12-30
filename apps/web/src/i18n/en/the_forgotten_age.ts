@@ -45,6 +45,11 @@ export const theForgottenAgeTexts = {
       },
     },
     theUntamedWilds: {
+      expeditionCamp: {
+        prompt: '{{card}}: check your supplies',
+        map: 'You have a map: look at the top 3 cards of the exploration deck, place 1 on the bottom and the other 2 on top, in any order',
+        none: 'You have no map',
+      },
       actTwo: {
         ichtacaLeadsTheWay: 'Remember that “Ichtaca is leading the way”.',
         foughtWithIchtaca: 'Remember that “you fought with Ichtaca”.',
