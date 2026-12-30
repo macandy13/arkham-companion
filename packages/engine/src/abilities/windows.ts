@@ -7,6 +7,7 @@ import type {
   EnemyEngaged,
   EnemyEvaded,
   CardMoved,
+  EncounterCardDrawn,
   Event,
   InvestigatorMoved,
   SkillTestResolved,
@@ -552,6 +553,16 @@ export function windowsOpenedBy(
     default:
       return [];
   }
+}
+
+/** The `drawResolved` windows of the drawn card `drawn`, once it is placed. */
+export function drawResolvedWindows(
+  ctx: EngineContext,
+  state: GameState,
+  { cardId, investigatorId }: EncounterCardDrawn,
+): OpenedWindow[] {
+  const window = { on: 'drawResolved' } as const;
+  return openFor(ctx, state, { window, subjectId: cardId, investigatorId }, 'yours');
 }
 
 /** The `defeatedOrEvaded` window of an enemy at `locationId` for the cards there, naming `by`. */

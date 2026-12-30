@@ -1,7 +1,13 @@
-import { abilitySteps, isReactionOffer, windowsOpenedBy, type AbilityStep } from './abilities';
+import {
+  abilitySteps,
+  drawResolvedWindows,
+  isReactionOffer,
+  windowsOpenedBy,
+  type AbilityStep,
+} from './abilities';
 import type { EngineContext } from './cards';
 import type { Command } from './commands';
-import type { Event } from './events';
+import type { EncounterCardDrawn, Event } from './events';
 import { reminderDueDecision, remindersDueWith, type DueReminder } from './reminders_due';
 import { apply } from './reducer';
 import type { GameState, QueuedStep } from './state';
@@ -66,6 +72,20 @@ export function triggeredSteps(
     ...steps.filter((step) => !isReactionOffer(step)),
     ...steps.filter((step) => isReactionOffer(step)),
   ];
+}
+
+/**
+ * The steps of the abilities that wait for the draw of `drawn` to be over ("after you draw a
+ * [[Hex]] card", `drawResolved`): they follow what placing the card triggers.
+ */
+export function afterDrawSteps(
+  ctx: EngineContext,
+  state: GameState,
+  drawn: EncounterCardDrawn,
+): TriggeredStep[] {
+  return drawResolvedWindows(ctx, state, drawn).flatMap((opened) =>
+    abilitySteps(ctx, state, opened),
+  );
 }
 
 /**

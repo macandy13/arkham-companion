@@ -41,7 +41,7 @@ import {
   type HeldAction,
   type QueuedStep,
 } from './state';
-import { followUpStep, MAX_TRIGGERED_COMMANDS, triggeredSteps } from './triggers';
+import { afterDrawSteps, followUpStep, MAX_TRIGGERED_COMMANDS, triggeredSteps } from './triggers';
 
 /**
  * Validates a command against the current state and returns the resulting events.
@@ -513,6 +513,7 @@ function resolveQueuedStep(
         (state.cards[drawn.cardId]?.gainedSurge === true ||
           events.some(({ type }) => type === 'SurgeGained'));
       const placed = emitWithEffects(resolution, events);
+      placed.push(...afterDrawSteps(ctx, resolution.state, drawn));
       if (!gained) return placed;
       // Counted as before the draw, like a printed surge: the drawn card is still resolving.
       budget.encounterCards ??= encounterCardCount(ctx, state) + 1;

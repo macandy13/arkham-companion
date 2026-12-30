@@ -177,6 +177,13 @@ export type WindowEvent =
    */
   | { on: 'drawn' }
   /**
+   * "After you draw a [[Hex]] card" (Chapultepec Hill): the draw is over, the card's revelation
+   * resolved and the card placed, spawned or discarded (Rules Reference, "After"), before a surge
+   * draws the next one. Heard by the drawer's own cards (`yours`), naming the drawer and the card.
+   * No event marks that moment: the step that places a drawn card opens it (`afterDrawSteps`).
+   */
+  | { on: 'drawResolved' }
+  /**
    * "After you enter [this location]": an investigator moved into the
    * location (`InvestigatorMoved`), naming them. When the move turned it
    * face up, it fires before the reveal's abilities: a fixed stand-in, as
@@ -330,6 +337,7 @@ export function defaultScope(on: WindowEvent['on']): ListenerScope {
   switch (on) {
     case 'turnEnds':
     case 'turnBegins':
+    case 'drawResolved':
       return 'yours';
     case 'phaseEnds':
     case 'roundEnds':

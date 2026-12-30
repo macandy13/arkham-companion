@@ -1597,3 +1597,35 @@ describe('The Boundary Beyond’s Templo Mayor with the Serpents', () => {
     expect(table.state.pending).toEqual([]);
   });
 });
+
+describe('The Boundary Beyond’s Chapultepec Hill with the Hex reaction', () => {
+  it('offers Roland 1 of its 2 clues after he draws Words of Power, a Hex', () => {
+    const wordsOfPower = instanceId(`${FORGOTTEN_AGE_CODES.wordsOfPower}#1`);
+    const table = rolandAt(chapultepecPark, codes.chapultepecHillHex);
+    table.play({ type: 'MoveCard', cardId: wordsOfPower, to: { kind: 'encounterDeck' }, index: 0 });
+
+    table.drawEncounterCard(roland);
+    table.resolveRevelation(wordsOfPower);
+    table.answerOnly('use reaction');
+
+    expect(table.board.investigator(roland).clues).toBe(1);
+    expect(table.board.location(chapultepecPark)).toMatchObject({ clues: 1 });
+  });
+
+  it('asks Roland nothing after he draws Words of Power with no clue left there', () => {
+    const wordsOfPower = instanceId(`${FORGOTTEN_AGE_CODES.wordsOfPower}#1`);
+    const table = rolandAt(chapultepecPark, codes.chapultepecHillHex);
+    table.play({ type: 'MoveCard', cardId: wordsOfPower, to: { kind: 'encounterDeck' }, index: 0 });
+    table.play({
+      type: 'DiscoverClues',
+      investigatorId: roland,
+      locationId: chapultepecPark,
+      amount: 2,
+    });
+
+    table.drawEncounterCard(roland);
+    table.resolveRevelation(wordsOfPower);
+
+    expect(table.state.pending).toEqual([]);
+  });
+});
