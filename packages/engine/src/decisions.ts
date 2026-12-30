@@ -174,7 +174,7 @@ function skillTestResolved(
       ? { investigatorId: decision.decider.investigatorId }
       : {}),
     ...(decision.subject ? { subject: decision.subject } : {}),
-    skillTest,
+    skillTest: command.skill === undefined ? skillTest : { ...skillTest, skill: command.skill },
     ...(skillTest.action === undefined ? {} : { action: skillTest.action }),
     outcome: answerOutcome(command),
     ...(margin === undefined ? {} : { margin }),

@@ -560,7 +560,23 @@ describe('DecisionDialog', () => {
       expect(pressed()).toEqual(['Willpower 1']);
       // Willpower 1 with the -2 is 0 against the shroud of 2, where intellect would fail by 1.
       tap('Done');
-      expect(answered).toHaveBeenCalledWith('fail', { margin: 2, revealed: ['-2'] });
+      expect(answered).toHaveBeenCalledWith('fail', {
+        margin: 2,
+        revealed: ['-2'],
+        skill: 'willpower',
+      });
+    });
+
+    it('leaves the test one of its own skill when the players only add a second one', () => {
+      const table = aldersInvestigationWithAMinusTwo();
+      const answered = vi.fn(async () => {});
+      renderFirstDecision(table, { ...actionsOn(table), answer: answered });
+
+      fireEvent.click(screen.getByRole('button', { name: 'Willpower 1' }));
+      tap('Failed');
+      tap('Done');
+
+      expect(answered).toHaveBeenCalledWith('fail', {});
     });
 
     it.each([

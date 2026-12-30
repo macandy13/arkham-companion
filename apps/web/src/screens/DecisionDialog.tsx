@@ -244,6 +244,7 @@ function AnswerPage({
         ...(option === suggested?.outcome ? { margin: suggested.margin } : {}),
         ...(asksMarginOf(option) ? { margin: margins[option] } : {}),
         ...(run?.finished ? answeredTokens(run.drawn) : {}),
+        ...(run && run.skills[0] !== test?.skill ? { skill: run.skills[0] } : {}),
         ...(spend === undefined ? {} : { spend }),
       },
       ...(next === undefined ? [] : [{ option: next, counts: countsOf(nextCounts[next]) }]),

@@ -376,13 +376,13 @@ export function windowsOpenedBy(
     }
     case 'SkillTestResolved': {
       const { action, subject, outcome, investigatorId, revealed, margin } = event;
-      const atTheTestLocation = [
+      const aboutAnyTest = [
         ...(outcome === 'pass'
           ? succeededWindows(ctx, state, event)
           : failedWindows(ctx, state, event)),
         ...tokenRevealedWindows(ctx, state, event),
       ];
-      if (subject === undefined) return atTheTestLocation;
+      if (subject === undefined) return aboutAnyTest;
       const self = [subject, ...cardsInZone(state, { kind: 'attachedTo', hostId: subject })];
       const tested = testWindows('tested', outcome, action).flatMap((window) =>
         openFor(
@@ -400,7 +400,7 @@ export function windowsOpenedBy(
           'self',
         ),
       );
-      return [...tested, ...atTheTestLocation];
+      return [...tested, ...aboutAnyTest];
     }
     case 'SkillTestEnded': {
       const { action, outcome, subject, investigatorId } = event;
@@ -634,7 +634,7 @@ function succeededWindows(
   );
 }
 
-/** The `failed` window of a failed test, for the tester's location and threat area. */
+/** The `failed` window of a failed test's skill, for the tester's location and threat area. */
 function failedWindows(
   ctx: EngineContext,
   state: GameState,
