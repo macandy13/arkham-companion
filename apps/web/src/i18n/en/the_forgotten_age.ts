@@ -45,6 +45,10 @@ export const theForgottenAgeTexts = {
       },
     },
     theUntamedWilds: {
+      actTwo: {
+        ichtacaLeadsTheWay: 'Remember that “Ichtaca is leading the way”.',
+        foughtWithIchtaca: 'Remember that “you fought with Ichtaca”.',
+      },
       resolution: {
         poisoned:
           'Each investigator with a Poisoned weakness in their threat area adds it to their deck. It does not count toward deck size.',

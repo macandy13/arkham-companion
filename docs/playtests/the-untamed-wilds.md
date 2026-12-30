@@ -47,10 +47,10 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 
 **Act 2, Huntress of the Eztli**
 
-- [ ] Ichtaca's Parley (test intellect 4, a clue on her from the bank) is done by hand with the token controls.
-- [ ] With 1 clue per investigator on her, "Move to" puts her in the victory display; or she is defeated. Then advance the act by hand with "Advance to…": Search for the Ruins if she leads the way, The Guarded Ruins (set aside) if you fought her.
-- [ ] Its back's chaos token ("for the remainder of the campaign") is added with the chaos bag's "for the campaign" change, and Alejandro goes to an investigator by hand when you fought her.
-- [ ] The three Ruins are shuffled into the exploration deck by hand.
+- [ ] Ichtaca's Parley tests intellect (4): a pass places a clue from the bank on her, a fail has her attack if she is ready.
+- [ ] With 1 clue per investigator on her, she goes to the victory display, a cultist token joins the bag for the campaign and Search for the Ruins becomes current.
+- [ ] If you defeat her, the lead chooses who takes Alejandro Vela, a tablet token joins the bag for the campaign and The Guarded Ruins becomes current.
+- [ ] Either way the three Ruins are shuffled into the exploration deck, and the table shows the "Remember that …" reminder.
 
 **Act 3a, Search for the Ruins or The Guarded Ruins**
 
