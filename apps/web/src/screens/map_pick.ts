@@ -47,7 +47,9 @@ interface MapTap {
  * itself onto the map or rises off it.
  */
 export interface MapPickState {
+  /** What a tap on the map does now. */
   readonly tap: MapTap;
+  /** A pick is open, which lowers the decision's dialog and brings the whole map back. */
   readonly active: boolean;
   /** The enemy being spawned, which the board marks while its locations wait for the tap. */
   readonly spawning?: InstanceId;
