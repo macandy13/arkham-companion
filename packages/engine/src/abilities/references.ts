@@ -315,6 +315,10 @@ export function repeatedRef(effect: unknown): RepeatedRef | undefined {
   return findRef(effect, (ref) => (isRepeatedRef(ref) ? ref : undefined));
 }
 
+/**
+ * Whether `ref` is an `each…` reference, which repeats its effect once for each card or
+ * investigator it names.
+ */
 export function isRepeatedRef(ref: RelativeCard | RelativeInvestigator): ref is RepeatedRef {
   return ref.ref.startsWith('each');
 }
@@ -643,6 +647,11 @@ function mayAttach(
   return !limitReached(ctx, state, cardId, { kind: 'attachedTo', hostId: location.id });
 }
 
+/**
+ * `value` with each relative reference in it replaced by what `refs` resolves it to; deferred parts
+ * (`isDeferred`) stay as they are, to resolve in their own turn. `undefined` when a reference names
+ * nobody, which drops the command.
+ */
 export function resolveRefs(value: unknown, refs: ResolvedRefs): unknown {
   if (typeof value !== 'object' || value === null || isDeferred(value)) return value;
   if (Array.isArray(value)) {
