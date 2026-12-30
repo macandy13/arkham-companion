@@ -51,9 +51,10 @@ import {
 } from '@arkham/engine/test/utils';
 import {
   CREEPING_DARKNESS_DECISION,
+  FORGOTTEN_AGE_CODES,
   FORGOTTEN_AGE_STORY,
-  MEND_DECISION,
   MIDNIGHT_MASKS_CODES,
+  MEND_DECISION,
   NKAI,
   SHATTERED_AEONS_CODES,
   SHATTERED_AEONS_RESOLUTIONS,
@@ -1942,6 +1943,8 @@ describe('Shattered Aeons parleys at act 4 with Ichtaca and Alejandro Vela, both
   const mendTheShatter = instanceId(`${codes.mendTheShatter}#1`);
   const valusia = instanceId(`${codes.valusia}#1`);
   const pnakotus = instanceId(`${codes.pnakotus}#1`);
+  const serpentFromYoth = instanceId(`${FORGOTTEN_AGE_CODES.serpentFromYoth}#1`);
+  const acolyte = instanceId(`${MIDNIGHT_MASKS_CODES.acolyte}#1`);
   const engagedWithRoland = { kind: 'engaged', investigatorId: roland } as const;
 
   /** Roland's turn, with `yigsFury` tally marks under Yig's Fury. */
@@ -2080,6 +2083,66 @@ describe('Shattered Aeons parleys at act 4 with Ichtaca and Alejandro Vela, both
 
       expect(table.state.meta).toMatchObject({ ended: true, resolution });
     });
+  });
+
+  type Peace = {
+    name: string;
+    enemy: InstanceId;
+    peaceful: string;
+    attacker: string;
+    attackerId: InstanceId;
+  };
+  it.each<Peace>([
+    {
+      name: 'Ichtaca',
+      enemy: ichtaca,
+      peaceful: 'the Serpent from Yoth',
+      attacker: 'the Acolyte, a Cultist',
+      attackerId: acolyte,
+    },
+    {
+      name: 'Alejandro Vela',
+      enemy: alejandro,
+      peaceful: 'the Acolyte, a Cultist',
+      attacker: 'the Serpent from Yoth',
+      attackerId: serpentFromYoth,
+    },
+  ])(
+    'has only $attacker and not $peaceful engage and attack Roland once he accepted the offer of $name',
+    ({ enemy, attackerId }) => {
+      const table = rolandsTurn({ yigsFury: 0 });
+      // Exhausted, so that neither Ichtaca nor Alejandro attacks for the resource action.
+      table.play({ type: 'ExhaustCard', cardId: ichtaca });
+      table.play({ type: 'ExhaustCard', cardId: alejandro });
+
+      rolandAnswers(table, enemy, 'accept');
+      for (const arriving of [serpentFromYoth, acolyte]) {
+        table.play({ type: 'SpawnEnemy', enemyId: arriving, engagedWith: roland });
+      }
+      table.takeResource(roland);
+
+      expect(
+        [serpentFromYoth, acolyte].filter((id) => table.state.cards[id]?.zone.kind === 'engaged'),
+      ).toEqual([attackerId]);
+      expect(table.state.pending.map(({ id }) => id)).toEqual([
+        `attackOfOpportunity:${attackerId}`,
+      ]);
+    },
+  );
+
+  it('has the Serpent from Yoth that was engaged with Roland before he accepted Ichtaca’s offer stay engaged with him and not attack, also after act 3 is current again', () => {
+    const table = rolandsTurn({ yigsFury: 0 });
+    // Exhausted, so that Alejandro doesn't attack for the resource action.
+    table.play({ type: 'ExhaustCard', cardId: alejandro });
+    table.play({ type: 'MoveCard', cardId: serpentFromYoth, to: engagedWithRoland });
+
+    rolandAnswers(table, ichtaca, 'accept');
+    table.play({ type: 'ResetDeck', deck: 'act', to: theYithianRelic });
+    table.takeResource(roland);
+
+    expect(currentName(table.state, 'act')).toBe('The Yithian Relic');
+    expect(table.state.cards[serpentFromYoth]?.zone).toEqual(engagedWithRoland);
+    expect(table.state.pending).toEqual([]);
   });
 
   it.each<{ enemy: string; id: InstanceId; tallyMarks: number; asked: string[] }>([

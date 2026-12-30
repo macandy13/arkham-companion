@@ -831,7 +831,10 @@ describe('suggestions on skill test decisions', () => {
 describe('skillTestSuggestion: an enemy that doubles negative tokens while evaded', () => {
   const gaunt = instanceId('gaunt');
   /** Like Hunting Nightgaunt: evade 1, each revealed token's negative modifier doubled while evading it. */
-  const gauntCard = blankEnemy('gaunt', { evade: 1, negativeTokensDoubledWhile: 'evade' });
+  const gauntCard = blankEnemy('gaunt', {
+    evade: 1,
+    tokenRule: { during: 'evade', effect: { kind: 'doubleNegative' } },
+  });
   /** A reference card whose skull is -2 on Easy/Standard. */
   const skullMinusTwo: ScenarioReference = {
     easyStandard: { skull: { modifier: -2, effectKey: 'skull' } },
@@ -903,6 +906,24 @@ describe('skillTestSuggestion: an enemy that doubles negative tokens while evade
     });
 
     expect(suggestSkillTest(context, asked, asked.pending[0]!, { tokens: ['-1'] })?.skill).toBe(0);
+  });
+
+  it('doubles the -1 fighting an enemy whose rule names no action: combat 3 - 2 = 1', () => {
+    const anyTestGaunt = blankEnemy('any_test_gaunt', {
+      tokenRule: { effect: { kind: 'doubleNegative' } },
+    });
+    const { context, state } = aliceInStudy
+      .withCard(gaunt, anyTestGaunt, engagedWith(alice))
+      .start();
+    const fightGaunt: SkillTestContext = {
+      investigatorId: alice,
+      skill: 'combat',
+      difficulty: 2,
+      action: 'fight',
+      subject: gaunt,
+    };
+
+    expect(skillTestSuggestion(context, state, fightGaunt, { tokens: ['-1'] }).skill).toBe(1);
   });
 });
 

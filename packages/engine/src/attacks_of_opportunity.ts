@@ -3,7 +3,7 @@ import { findInvestigator, requireInvestigator } from './investigators';
 import type { CardStats, EngineContext } from './cards';
 import type { BeginEnemyAttack, DealEnemyAttack, EnemyAttacks } from './commands';
 import { requestDecision } from './decisions';
-import { enemyAttackEvents, enemyAttackValues, readyEngagedEnemies } from './enemies';
+import { enemyAttackEvents, enemyAttackValues, attackersOf } from './enemies';
 import type { DecisionRequested, EnemyAttackBegan, Event } from './events';
 import { attackDecision, type KeywordAttackKind } from './forced_attacks';
 import { enemyOf, isEnemyOnTable } from './enemies';
@@ -38,7 +38,7 @@ export function attackOfOpportunityDecisions(
 ): DecisionRequested[] {
   const investigator = findInvestigator(state, actorOf(action));
   if (investigator?.status !== 'active') return [];
-  return readyEngagedEnemies(ctx, state, investigator)
+  return attackersOf(ctx, state, investigator)
     .filter(
       (enemyId) =>
         !isEnemyRestricted(ctx, state, requireCard(state.cards, enemyId), 'attackOfOpportunity'),
@@ -117,7 +117,7 @@ function forcedAttackEvents(ctx: EngineContext, state: GameState, cmd: DealEnemy
 /**
  * `EnemyAttacks`: the `cardAttack` decision for the attacked investigator (the keyword's, for a
  * keyword attack), unless the enemy is off the table, exhausted for a keyword attack (unless it
- * `retaliatesWhileExhausted`), or the investigator no longer active, which leaves nothing to
+ * `retaliatesWhileExhausted`), kept from attacking (`isEnemyRestricted` `attack`), or the investigator no longer active, which leaves nothing to
  * attack (see the command).
  */
 export function handleEnemyAttacks(
@@ -128,6 +128,7 @@ export function handleEnemyAttacks(
   const { enemy, stats } = enemyOf(ctx, state, cmd.enemyId);
   const investigator = requireInvestigator(state, cmd.investigatorId);
   if (investigator.status !== 'active' || !isEnemyOnTable(enemy)) return [];
+  if (isEnemyRestricted(ctx, state, enemy, 'attack')) return [];
   if (cmd.kind !== undefined && enemy.exhausted && !attacksWhileExhausted(cmd.kind, stats))
     return [];
   return requestDecision(

@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { assertNever } from '@arkham/util';
+import { assertNever, localIsoDateTime } from '@arkham/util';
 import { useAppBar } from '../screens/AppBar';
 import { REPOSITORY_URL, type BuildInfo, type Deployment } from './buildInfo';
 import './about.css';
@@ -13,11 +13,12 @@ const SHORT_COMMIT_LENGTH = 7;
  * pull request's preview and an older copy the service worker still holds. It ends with the
  * notice that the app is an unofficial fan project, with the publisher's copyright credit, which
  * the fan content policy requires for using the game's names; card art is never bundled, only
- * fetched from ArkhamDB on the device. Written like the Settings form: a label in spaced capitals
+ * fetched from ArkhamDB on the device. The build time is an ISO date (`2026-12-26 11:31`) in every
+ * language. Written like the Settings form: a label in spaced capitals
  * per row.
  */
 export function AboutScreen({ build }: { readonly build: BuildInfo }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   useAppBar({
     title: t('about.title'),
     subtitle: t('appBar.about'),
@@ -44,12 +45,7 @@ export function AboutScreen({ build }: { readonly build: BuildInfo }) {
           </dd>
           <dt>{t('about.builtAt')}</dt>
           <dd>
-            <time dateTime={build.builtAt.toISOString()}>
-              {build.builtAt.toLocaleString(i18n.resolvedLanguage, {
-                dateStyle: 'medium',
-                timeStyle: 'short',
-              })}
-            </time>
+            <time dateTime={build.builtAt.toISOString()}>{localIsoDateTime(build.builtAt)}</time>
           </dd>
           <dt>{t('about.deployment')}</dt>
           <dd>

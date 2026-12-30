@@ -118,7 +118,7 @@ export function revealsAnotherToken(token: ChaosToken): boolean {
  * (`tokensRevealingAnother`), and `extra` is how many more tokens the test reveals and resolves
  * once a reveal is done, each starting a reveal of its own ("Reveal and resolve an additional
  * chaos token", Lakeside and Wooden Bridge). `firstRevealing` are the tokens of which only the
- * first one revealed in the test makes the tester reveal another (`CardStats.firstTokenRevealsAnother`,
+ * first one revealed in the test makes the tester reveal another (`TokenRule` `firstRevealsAnother`,
  * Mu); absent where no location says so.
  */
 export interface RevealRules {
@@ -415,7 +415,7 @@ function tokenChange(
 
 /**
  * Whether the test's subject counts each revealed token's negative modifier twice during the
- * test's basic action (`CardStats.negativeTokensDoubledWhile`: evading Hunting Nightgaunt), while
+ * test's basic action (`TokenRule` `doubleNegative`: evading Hunting Nightgaunt), while
  * it is in play with its text.
  */
 function doublesNegativeTokens(
@@ -425,10 +425,12 @@ function doublesNegativeTokens(
 ): boolean {
   if (test.action === undefined || test.subject === undefined) return false;
   const subject = state.cards[test.subject];
+  const rule = subject && cardStats(ctx.cards, subject.code).tokenRule;
   return (
     subject !== undefined &&
     hasActiveAbilities(ctx, state, subject) &&
-    cardStats(ctx.cards, subject.code).negativeTokensDoubledWhile === test.action
+    rule?.effect.kind === 'doubleNegative' &&
+    (rule.during === undefined || rule.during === test.action)
   );
 }
 
