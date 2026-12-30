@@ -7,8 +7,10 @@ import {
   neighbours,
   requireLocationInPlay,
   shortestPaths,
+  shortestPathsOver,
 } from './board';
-import type { EngineContext } from './cards';
+import { unbarredConnections } from './barriers';
+import { cardStats, type EngineContext } from './cards';
 import type { EnemyDestination } from './commands';
 import { locationOf } from './enemies';
 import { investigatorsAt } from './engagement';
@@ -128,6 +130,7 @@ function nearestRoutes(ctx: EngineContext, state: GameState, hunter: CardInstanc
   // step into one; with no other step on its shortest routes, it stays.
   return routes
     .filter((route) => route.distance === shortest)
+    .map((route) => ({ ...route, steps: stepsAroundBarriers(ctx, state, hunter, from, route) }))
     .map((route) => ({ ...route, steps: openSteps(ctx, state, hunter, route.steps) }))
     .filter((route) => route.steps.length > 0);
 }
@@ -158,6 +161,28 @@ function routeTo(
       ),
     },
   ];
+}
+
+/**
+ * In Too Deep: "When a hunter enemy moves, after determining which investigator it moves toward, it
+ * follows the shortest path not blocked by barriers. If no such path exists, it ignores barriers."
+ * So the investigator is chosen by `route`'s plain distance, and its steps are the first ones of
+ * the shortest unbarred paths there, or `route`'s own without any. A hunter that "ignores all
+ * barriers" as it hunts (`CardStats.huntsPastBarriers`, Innsmouth Shoggoth) keeps its own.
+ */
+function stepsAroundBarriers(
+  ctx: EngineContext,
+  state: GameState,
+  hunter: CardInstance,
+  from: InstanceId,
+  route: Route,
+): InstanceId[] {
+  if (state.board.barriers === undefined || cardStats(ctx.cards, hunter.code).huntsPastBarriers)
+    return route.steps;
+  const around = firstSteps(
+    shortestPathsOver(state, unbarredConnections(ctx, state), from, route.investigator.locationId),
+  );
+  return around.length > 0 ? around : route.steps;
 }
 
 function openSteps(

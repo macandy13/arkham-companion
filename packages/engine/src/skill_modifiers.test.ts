@@ -8,6 +8,7 @@ import {
   blankLocation,
   beneath,
   blankTreachery,
+  boardView,
   decisionId,
   eachEnemy,
   eachInPlay,
@@ -166,6 +167,49 @@ describe('skillTestSuggestion: an ally that raises the skill value of an investi
     });
 
     expect(suggestion.skill).toBe(7);
+  });
+});
+
+describe('skillTestSuggestion: a treachery that lowers the skill value of every test', () => {
+  /** Like Cursed Luck, in alice's threat area: "You get -1 skill value during skill tests." */
+  const curseCard = blankTreachery('curse', {
+    modifiers: [{ value: 'testedSkill', of: 'threatArea', by: -1 }],
+  });
+  /** Alice, with the curse, and bob, without it, in the study. */
+  const { context, state } = aliceInStudy
+    .withInvestigator(bob, {
+      locationId: study,
+      skills: { willpower: 2, intellect: 4, combat: 3, agility: 1 },
+    })
+    .withCard(instanceId('curse'), curseCard, threatAreaOf(alice))
+    .start();
+
+  it.each<{ test: string; context: SkillTestContext; skill: number }>([
+    {
+      test: 'alice’s investigation of the study, intellect 4',
+      context: { ...investigateStudy, action: 'investigate', subject: study },
+      skill: 3,
+    },
+    {
+      test: 'alice’s willpower test of a revelation, willpower 2',
+      context: { ...investigateStudy, skill: 'willpower' },
+      skill: 1,
+    },
+    {
+      test: 'bob’s investigation, who has no curse',
+      context: { ...investigateStudy, action: 'investigate', subject: study, investigatorId: bob },
+      skill: 4,
+    },
+  ])('reads $skill for $test', ({ context: test, skill }) => {
+    expect(skillTestSuggestion(context, state, test).skill).toBe(skill);
+  });
+
+  it('leaves alice’s skills on the table as printed, as it only counts during a test', () => {
+    const printed = { willpower: 2, intellect: 4, combat: 3, agility: 1 };
+    expect(boardView(context, state).perInvestigator('skillValues')).toEqual({
+      alice: printed,
+      bob: printed,
+    });
   });
 });
 

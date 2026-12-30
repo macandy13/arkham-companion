@@ -581,7 +581,7 @@ export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
           {
             id: 'asset',
             label: `${choiceKey}.lostInTime.asset`,
-            effects: [shuffleAssetIntoDeck()],
+            effects: [shuffleAssetIntoDeck({ movingTokens: true })],
           },
           { id: 'hand', label: `${choiceKey}.lostInTime.hand`, effects: [discardFromHand(3)] },
         ]),

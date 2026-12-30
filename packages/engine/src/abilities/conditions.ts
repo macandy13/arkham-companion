@@ -3,6 +3,7 @@ import { assertNever, sum } from '@arkham/util';
 import { cardStats, type EngineContext } from '../cards';
 import { doomGatheredOn, doomInPlay } from '../doom';
 import { keyPlace, keysControlledBy } from '../keys';
+import { barrierCountAround } from '../barriers';
 import { type InstanceId, type InvestigatorId } from '../ids';
 import { effectiveValue, investigatorMeasure } from '../modifiers';
 import { discoverableClues } from '../restrictions';
@@ -291,6 +292,10 @@ export function quantities(
       return [copiesInBagOrSealed(quantity.token, state.chaosBag, state.sealedTokens)];
     case 'carried':
       return [opened?.carried?.[quantity.token] ?? 0];
+    case 'barriers':
+      return namedIds(ctx, state, quantity.around, refs).map((id) =>
+        barrierCountAround(state, id as InstanceId),
+      );
     default:
       return assertNever(quantity);
   }

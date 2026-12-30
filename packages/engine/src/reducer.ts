@@ -54,6 +54,7 @@ import {
   type SkillName,
   type StageDeckState,
 } from './state';
+import { withoutBarriersAround } from './barriers';
 import { zoneKey, type Zone, type ZoneKey } from './zone';
 import { DECK_NUMBERS } from './commands';
 import {
@@ -72,6 +73,7 @@ import {
   applyConnectionChanged,
   applyEmptySpace,
   applyFloodLevelChanged,
+  applyBarriersChanged,
   applyLayoutCellSet,
   applyLocationExplored,
   applyLocationPutInFrontOf,
@@ -204,6 +206,8 @@ export function apply(state: GameState, event: Event): GameState {
       return applyLocationExplored(state, event);
     case 'FloodLevelChanged':
       return applyFloodLevelChanged(state, event);
+    case 'BarriersChanged':
+      return applyBarriersChanged(state, event);
     case 'ExplorationEnded':
       // The location's move and its explorer's already changed the state; the event is a timing point.
       return state;
@@ -516,7 +520,12 @@ function moveCard(state: GameState, cardId: InstanceId, to: Zone, index?: number
   const kept = withoutKey(placed, 'exploredBy');
   // A location leaving play loses its flood token with its other tokens.
   const dried = to.kind === 'location' ? kept : withoutKey(kept, 'flood');
-  return { ...state, cards: { ...state.cards, [cardId]: { ...dried, zone: to } }, order };
+  // Barriers stand between two locations in play, so one leaving play takes those around it away.
+  const board =
+    card.zone.kind === 'location' && to.kind !== 'location'
+      ? withoutBarriersAround(state.board, cardId)
+      : state.board;
+  return { ...state, board, cards: { ...state.cards, [cardId]: { ...dried, zone: to } }, order };
 }
 
 function applyPlayerCardAttached(state: GameState, e: PlayerCardAttached): GameState {

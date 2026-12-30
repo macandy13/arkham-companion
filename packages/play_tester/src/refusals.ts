@@ -18,6 +18,7 @@ const REFUSAL_KINDS: Readonly<Record<RejectionCode, RefusalKind>> = {
   investigatorNotActive: 'expected',
   investigatorHasNoLocation: 'expected',
   notConnected: 'expected',
+  barred: 'expected',
   restricted: 'expected',
   restrictedFor: 'expected',
   alreadyAtLocation: 'expected',

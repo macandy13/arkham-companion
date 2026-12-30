@@ -334,6 +334,15 @@ export function afterDealingAttackDamage(...effects: AbilityEffect[]): Ability {
   return { window: { on: 'attacked', damaged: true }, effects };
 }
 
+/**
+ * A forced ability "after [this enemy] makes an attack of opportunity against you", written
+ * `afterAttackOfOpportunity(…)`. The action that provoked the attack has yet to take effect then,
+ * and still does after an `endYourTurn()` here.
+ */
+export function afterAttackOfOpportunity(...effects: AbilityEffect[]): Ability {
+  return { window: { on: 'attacked', opportunity: true }, effects };
+}
+
 /** A forced ability "after [this enemy] is evaded", written `afterEvaded(move(self(), victoryDisplay))`. */
 export function afterEvaded(...effects: AbilityEffect[]): Ability {
   return { window: { on: 'evaded' }, effects };
@@ -369,6 +378,19 @@ export function afterSucceedingHere(
 ): Ability {
   return {
     window: action === undefined ? { on: 'succeeded' } : { on: 'succeeded', action },
+    effects,
+    ...(by === undefined ? {} : { condition: { kind: 'margin', min: by } }),
+  };
+}
+
+/**
+ * "After you succeed at a skill test by N or more" on a card in your threat area (Cursed Luck,
+ * `afterYouSucceed({ by: 1 }, discardSelf())`): the `succeeded` window heard by the tester's own
+ * cards (`of: 'yours'`), so only the investigator whose threat area holds it triggers it.
+ */
+export function afterYouSucceed({ by }: { by?: number }, ...effects: AbilityEffect[]): Ability {
+  return {
+    window: { on: 'succeeded', of: 'yours' },
     effects,
     ...(by === undefined ? {} : { condition: { kind: 'margin', min: by } }),
   };
@@ -1329,17 +1351,28 @@ export function removeTopOfDeckFromGame(
 }
 
 /**
- * "Shuffle a non-story asset you control into your deck, moving all damage and horror from that
- * asset to your investigator" (Lost in Time), of `who`, left to the players
- * (`ShuffleAssetIntoDeck`). With `damagedNow`, the assets the damage just before it was assigned
- * to instead: "each asset assigned damage by this effect that is not defeated is shuffled into its
- * owner's deck" (Wracked by Time, `shuffleAssetIntoDeck({ damagedNow: true })`).
+ * "Choose and shuffle a non-story asset you control into your deck" (Pushed into the Beyond), of
+ * `who`, left to the players (`ShuffleAssetIntoDeck`); with `movingTokens`, "moving all damage and
+ * horror from that asset to your investigator" (Lost in Time). With `damagedNow`, the assets the
+ * damage just before it was assigned to instead: "each asset assigned damage by this effect that
+ * is not defeated is shuffled into its owner's deck" (Wracked by Time,
+ * `shuffleAssetIntoDeck({ damagedNow: true })`).
  */
 export function shuffleAssetIntoDeck({
   damagedNow = false,
+  movingTokens = false,
   who = { ref: 'windowInvestigator' },
-}: { damagedNow?: boolean; who?: RelativeInvestigator } = {}): AbilityEffect {
-  return { type: 'ShuffleAssetIntoDeck', investigatorId: who, ...(damagedNow && { damagedNow }) };
+}: {
+  damagedNow?: boolean;
+  movingTokens?: boolean;
+  who?: RelativeInvestigator;
+} = {}): AbilityEffect {
+  return {
+    type: 'ShuffleAssetIntoDeck',
+    investigatorId: who,
+    ...(damagedNow && { damagedNow }),
+    ...(movingTokens && { movingTokens }),
+  };
 }
 
 /**
@@ -1563,7 +1596,10 @@ export function setForTheGame(card: RelativeCard, value: CardValue, setTo: numbe
   return { type: 'Modify', cardId: card, value, setTo, until: 'game' };
 }
 
-/** "End your turn" (`EndTurn`): does nothing outside the turn of the investigator the window names. */
+/**
+ * "End your turn" (`EndTurn`): does nothing outside the turn of the investigator the window names.
+ * What is still resolving goes on after it, as does the action that provoked an attack of opportunity.
+ */
 export function endYourTurn(): AbilityEffect {
   return { type: 'EndTurn', investigatorId: { ref: 'windowInvestigator' } };
 }
@@ -1689,19 +1725,22 @@ export function anEnemy(filter: { at?: RelativeCard } & EnemyFilter = {}): Picke
  * `moveEnemyTowards(eachEnemy({ trait: trait('Ghoul'), unengaged: true }), onlyCopy(codes.parlor))`.
  * With `forced`, an engaged enemy disengages and moves too ("Forced – When the round ends: each
  * [[Cultist]] enemy moves once toward Underground Cistern"); with `attacksIfItEngages`, an enemy
- * that engages an investigator where it arrives attacks them (Aerial Pursuit).
+ * that engages an investigator where it arrives attacks them (Aerial Pursuit), or with
+ * `attacksIfItEngages: you()` only when it engages you (Hunted Down).
  */
 export function moveEnemyTowards(
   enemy: RelativeCard,
   location: RelativeCard,
-  options: { forced?: true; attacksIfItEngages?: true } = {},
+  options: { forced?: true; attacksIfItEngages?: true | RelativeInvestigator } = {},
 ): AbilityEffect {
   return {
     type: 'MoveEnemy',
     enemyId: enemy,
     toward: location,
     ...(options.forced === true ? { forced: true } : {}),
-    ...(options.attacksIfItEngages === true ? { attacksIfItEngages: true } : {}),
+    ...(options.attacksIfItEngages === undefined
+      ? {}
+      : { attacksIfItEngages: options.attacksIfItEngages }),
   };
 }
 
@@ -1826,6 +1865,25 @@ export function moveTo(
     investigatorId: who,
     to: location,
     ignoreConnections: true,
+  };
+}
+
+/**
+ * "Move to the connecting location to the east, ignoring all barriers" (In Too Deep's cultist
+ * token, Pulled Back): `moveTo` past any barrier between the two (`MoveInvestigator.ignoreBarriers`),
+ * written `moveIgnoringBarriers(aLocation({ connectedTo: yourLocation(), beside: { of:
+ * yourLocation(), side: 'right' } }))`.
+ */
+export function moveIgnoringBarriers(
+  location: RelativeCard,
+  who: RelativeInvestigator = { ref: 'windowInvestigator' },
+): AbilityEffect {
+  return {
+    type: 'MoveInvestigator',
+    investigatorId: who,
+    to: location,
+    ignoreConnections: true,
+    ignoreBarriers: true,
   };
 }
 
@@ -2322,6 +2380,61 @@ export function changeFloodLevel(
 }
 
 /**
+ * Barriers between the locations `a` and `b` name change by `delta` (`ChangeBarriers`, In Too
+ * Deep): one placed (`1`) or removed (`-1`). The effects below write the cards' wordings with it.
+ */
+export function changeBarriers(a: RelativeCard, b: RelativeCard, delta: number): AbilityEffect {
+  return { type: 'ChangeBarriers', between: [a, b], delta };
+}
+
+/**
+ * "Remove 1 barrier between this location and a connecting location": the investigator the window
+ * names picks one of the connecting locations with a barrier toward `from` (the ability's own
+ * location by default; `yourLocation()` for act 1a's "your location"), and nothing happens while
+ * none has one.
+ */
+export function removeBarrier(from: RelativeCard = self()): AbilityEffect {
+  return changeBarriers(
+    from,
+    aLocation({ connectedTo: from, barriersToward: { location: from, min: 1 } }),
+    -1,
+  );
+}
+
+/**
+ * "Place 1 barrier between your location and …": one barrier between `from` (your location by
+ * default) and the location `toward` names, such as "a connecting location with no barriers
+ * between it and your location" (the tablet token), `aLocation({ connectedTo: yourLocation(),
+ * barriersToward: { location: yourLocation(), max: 0 }, takesBarriers: true })`. Next to a
+ * location that refuses barriers it places none (`CardStats.refusesBarriers`).
+ */
+export function placeBarrier(
+  toward: RelativeCard,
+  from: RelativeCard = yourLocation(),
+): AbilityEffect {
+  return changeBarriers(from, toward, 1);
+}
+
+/**
+ * "Move 1 barrier between this location and a connecting location so it is between this location
+ * and a different connecting location" (Innsmouth Square): the investigator the window names picks
+ * a connecting location with a barrier, which loses one, then another connecting location that
+ * may take one, which gets it. Nothing moves while no path holds a barrier. It assumes another
+ * connecting location can take it, as every In Too Deep layout gives the Square: with none, the
+ * barrier would only be removed.
+ */
+export function moveBarrier(from: RelativeCard = self()): AbilityEffect {
+  return onChosen(
+    aLocation({ connectedTo: from, barriersToward: { location: from, min: 1 } }),
+    changeBarriers(from, thatCard(), -1),
+    placeBarrier(
+      { ...aLocation({ connectedTo: from, takesBarriers: true }), except: thatCard() },
+      from,
+    ),
+  );
+}
+
+/**
  * "Exhaust it / each enemy at your location" (`ExhaustCard`), an enemy or an asset; a card that
  * is exhausted already stays as it is.
  */
@@ -2733,6 +2846,15 @@ export function vengeancePoints(): Quantity {
  */
 export function tokensItCarried(token: TokenKind): Quantity {
   return { kind: 'carried', token };
+}
+
+/**
+ * The barriers between the location `around` names and all its connecting locations (`Quantity`
+ * `barriers`): In Too Deep's elder thing, "-X. X is the number of barriers between your location
+ * and all connecting locations", is `minusX({ kind: 'sum', of: barriersAround(yourLocation()) })`.
+ */
+export function barriersAround(around: RelativeCard): Quantity {
+  return { kind: 'barriers', around };
 }
 
 /**

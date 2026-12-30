@@ -186,6 +186,9 @@ export const appTexts = {
       partial: '{{card}} is now partially flooded',
       full: '{{card}} is now fully flooded',
     },
+    barriers_one: 'Now 1 barrier stands between {{one}} and {{other}}',
+    barriers_other: 'Now {{count}} barriers stand between {{one}} and {{other}}',
+    barriersCleared: 'No barrier stands between {{one}} and {{other}} any more',
     reminderAdded: 'Reminder on {{holder}}: {{text}}',
     reminderOnTable: 'Reminder: {{text}}',
     reminderRemoved: 'Reminder removed: {{text}}',
@@ -697,7 +700,8 @@ export const appTexts = {
       digForWeakness:
         'Shuffle your discard pile into your deck, discard from the top until a weakness turns up, then draw it',
       shuffleWeakness: 'Shuffle a weakness from your discard pile into your deck',
-      shuffleAsset:
+      shuffleAsset: 'Choose and shuffle a non-story asset you control into your deck',
+      shuffleAssetMovingTokens:
         'Shuffle a non-story asset you control into your deck and move its damage and horror to your investigator',
       shuffleDamagedAssets:
         'Shuffle each asset that took part of this damage and was not defeated into its owner’s deck',
@@ -788,6 +792,7 @@ export const appTexts = {
     investigatorHasNoLocation: '{{investigator}} is not at any location.',
     alreadyLeadInvestigator: '{{investigator}} is already the lead investigator.',
     notConnected: '{{to}} is not connected to {{from}}.',
+    barred: 'A barrier stands between {{from}} and {{to}}.',
     alreadyAtLocation: '{{investigator}} is already at {{location}}.',
     investigatorNotAtLocation: '{{investigator}} is not at {{location}}.',
     cannotPayCluesFromHere: '{{investigator}} may not spend clues on this from their location.',
@@ -2028,6 +2033,8 @@ export const appTexts = {
       flooded_partial_other: '{{cards}} start partially flooded',
       flooded_full_one: '{{cards}} starts fully flooded',
       flooded_full_other: '{{cards}} start fully flooded',
+      barriers_one: '1 barrier goes between two locations',
+      barriers_other: '{{count}} barriers go between the locations',
       victoryDisplay_one: '{{cards}} goes to the victory display',
       victoryDisplay_other: '{{cards}} go to the victory display',
       spawn: '{{card}} spawns at {{location}}',

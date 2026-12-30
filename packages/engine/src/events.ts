@@ -59,6 +59,7 @@ export type Event =
   | CardMoved
   | TokensChanged
   | FloodLevelChanged
+  | BarriersChanged
   | ChaosBagChanged
   | ChaosTokenSealed
   | PlayerCardAttached
@@ -905,6 +906,8 @@ export interface EnemyAttacked {
   investigatorId: InvestigatorId;
   /** The attack dealt at least 1 damage, to the investigator or to assets that took it for them. */
   damaged?: true;
+  /** It was an attack of opportunity. */
+  opportunity?: true;
 }
 
 /**
@@ -962,6 +965,17 @@ export interface CardMarked {
   type: 'CardMarked';
   cardId: InstanceId;
   mark: CardMark;
+}
+
+/**
+ * The barriers between the two locations `between` went from `from` to `to` (`Board.barriers`).
+ * Produced by `ChangeBarriers` and, for those the setup places, `StartScenario`.
+ */
+export interface BarriersChanged {
+  type: 'BarriersChanged';
+  between: readonly [InstanceId, InstanceId];
+  from: number;
+  to: number;
 }
 
 /**
@@ -1102,6 +1116,12 @@ export interface ActionsReset {
 export interface TurnEnded {
   type: 'TurnEnded';
   investigatorId: InvestigatorId;
+  /**
+   * The unused actions they forfeit with it (`Investigator.actionsRemaining`), absent when none are
+   * left. The event names them, as a game saved before the engine forfeited them may take actions
+   * away later that round: its turns must replay with the actions they left then.
+   */
+  forfeitedActions?: number;
 }
 
 /**

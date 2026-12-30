@@ -1,3 +1,4 @@
+import { barriersBetween } from './barriers';
 import { neighbours, requireLocationInPlay, revealEvents } from './board';
 import type { EngineContext } from './cards';
 import type { MoveInvestigator } from './commands';
@@ -16,7 +17,7 @@ import type { GameState } from './state';
  * investigator as part of something bigger (`RemoveLocation`), so every move pays an unrevealed
  * destination's cost to enter unless `paidAtTable` (a mandatory instruction pays none), leaves
  * behind an engaged enemy a card keeps out (Barricade FAQ) and reveals the destination the same
- * way. See `handleMoveInvestigator` for the rules. With `despiteClosure`, no card keeps the
+ * way. See `handleMoveInvestigator` for the rules. With `despiteClosure`, no card or barrier keeps the
  * investigator or an enemy engaged with them out of the destination: the location they leave is
  * leaving play, and an effect that would put them at no location is ignored (RR "Being at No
  * Location", FAQ 1.21).
@@ -42,6 +43,15 @@ export function investigatorMoveEvents(
     !neighbours(ctx, state, investigator.locationId).includes(cmd.to)
   )
     throw new CommandRejected({ code: 'notConnected', from: investigator.locationId, to: cmd.to });
+  // In Too Deep: with a barrier between them, "investigators cannot move from one of those
+  // locations to the other, even if they are connected", so a card's move is stopped too.
+  if (
+    investigator.locationId !== undefined &&
+    !despiteClosure &&
+    !cmd.ignoreBarriers &&
+    barriersBetween(state, investigator.locationId, cmd.to) > 0
+  )
+    throw new CommandRejected({ code: 'barred', from: investigator.locationId, to: cmd.to });
   if (!despiteClosure) requireNotRestricted(ctx, state, destination, 'moveInto', investigator.id);
 
   const paid = cmd.paidAtTable

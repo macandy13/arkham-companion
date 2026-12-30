@@ -186,6 +186,9 @@ export const appTexts = {
       partial: '{{card}} ist jetzt teilweise überflutet',
       full: '{{card}} ist jetzt vollständig überflutet',
     },
+    barriers_one: 'Jetzt liegt 1 Barriere zwischen {{one}} und {{other}}',
+    barriers_other: 'Jetzt liegen {{count}} Barrieren zwischen {{one}} und {{other}}',
+    barriersCleared: 'Zwischen {{one}} und {{other}} liegt keine Barriere mehr',
     reminderAdded: 'Erinnerung an {{holder}}: {{text}}',
     reminderOnTable: 'Erinnerung: {{text}}',
     reminderRemoved: 'Erinnerung entfernt: {{text}}',
@@ -701,6 +704,8 @@ export const appTexts = {
         'Mische deinen Ablagestapel in dein Deck, lege oberste Karten ab, bis eine Schwäche kommt, und ziehe sie',
       shuffleWeakness: 'Mische eine Schwäche aus deinem Ablagestapel in dein Deck',
       shuffleAsset:
+        'Wähle eine Nicht-Story-Vorteilskarte, die du kontrollierst, und mische sie in dein Deck',
+      shuffleAssetMovingTokens:
         'Mische eine Nicht-Story-Vorteilskarte, die du kontrollierst, in dein Deck und verschiebe ihren Schaden und Horror auf deinen Ermittler',
       shuffleDamagedAssets:
         'Mische jede Vorteilskarte, die einen Teil dieses Schadens genommen hat und nicht besiegt wurde, in das Deck ihres Besitzers',
@@ -795,6 +800,7 @@ export const appTexts = {
     investigatorHasNoLocation: '{{investigator}} ist an keinem Ort.',
     alreadyLeadInvestigator: '{{investigator}} ist bereits der leitende Ermittler.',
     notConnected: '{{to}} ist nicht mit {{from}} verbunden.',
+    barred: 'Zwischen {{from}} und {{to}} liegt eine Barriere.',
     alreadyAtLocation: '{{investigator}} ist bereits an {{location}}.',
     investigatorNotAtLocation: '{{investigator}} ist nicht an {{location}}.',
     cannotPayCluesFromHere:
@@ -2055,6 +2061,8 @@ export const appTexts = {
       flooded_partial_other: '{{cards}} beginnen teilweise überflutet',
       flooded_full_one: '{{cards}} beginnt vollständig überflutet',
       flooded_full_other: '{{cards}} beginnen vollständig überflutet',
+      barriers_one: '1 Barriere kommt zwischen zwei Orte',
+      barriers_other: '{{count}} Barrieren kommen zwischen die Orte',
       victoryDisplay_one: '{{cards}} kommt in die Siegpunktanzeige',
       victoryDisplay_other: '{{cards}} kommen in die Siegpunktanzeige',
       spawn: '{{card}} erscheint in {{location}}',

@@ -3,6 +3,14 @@ import type { CampaignTexts } from '../index';
 /** The Dunwich Legacy's German strings: its name, its scenarios and its log. */
 export const theDunwichLegacyTexts = {
   scenario: {
+    theDunwichLegacy: {
+      pushedIntoTheBeyond: {
+        prompt:
+          '{{card}}: War unter den 3 abgelegten Karten ein Exemplar der Vorteilskarte, die du ins Deck gemischt hast?',
+        copy: 'Ja: Nimm 2 Horror',
+        noCopy: 'Nein',
+      },
+    },
     theHouseAlwaysWins: {
       resolution: {
         cheated: {

@@ -42,6 +42,7 @@ import {
 import {
   type AddChaosTokensStep,
   type AddMapStep,
+  type BarriersByCode,
   type DealBeneathStep,
   type DealInFrontStep,
   type MapCell,
@@ -79,6 +80,8 @@ export interface SetupDraft {
   readonly faceDownKeys: readonly Key[];
   /** The face-down keys that start on a location (`SetAsideKeysStep.oneOn`). */
   readonly keysOn: readonly KeyOnLocationCode[];
+  /** The barriers `placeBarriers` steps place, between locations named by code. */
+  readonly barriers: readonly BarriersByCode[];
   /** The counters `startCounter` steps start, in setup order. */
   readonly counters: readonly ScenarioCounter[];
   /** The translation keys of the `byHand` steps taken, in setup order. */
@@ -157,6 +160,8 @@ export function applyStep(draft: SetupDraft, step: PlacingStep, env: SetupEnv): 
       );
     case 'placeTokens':
       return withTokens(draft, step, env.playerCount);
+    case 'placeBarriers':
+      return { ...draft, barriers: [...draft.barriers, ...step.barriers] };
     case 'flood':
       return {
         ...draft,

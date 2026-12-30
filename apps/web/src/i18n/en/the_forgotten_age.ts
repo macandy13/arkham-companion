@@ -180,6 +180,20 @@ export const theForgottenAgeTexts = {
         binoculars: 'You have binoculars: nothing happens to you',
         none: 'You have no binoculars: discard cards from the encounter deck until an enemy is discarded, and spawn that enemy at your location',
       },
+      strangleweed: {
+        prompt:
+          '{{card}} made an attack of opportunity: check your supplies. Do you have a pocketknife?',
+        pocketknife: 'A pocketknife: nothing happens',
+        none: 'None: lose all remaining actions and end your turn. This action still takes effect',
+      },
+      stoneAltar: {
+        prompt:
+          '{{card}}: reveal a random chaos token from the chaos bag, your own or the app’s (lower this page to reach it). Which token is it?',
+        loseAnAction: 'Elder sign, skull, cultist, tablet, elder thing or auto-fail: lose 1 action',
+        takeHorror:
+          'Elder sign, skull, cultist, tablet, elder thing or auto-fail: take 1 horror, as you have no action to lose',
+        noSymbol: 'Another token: nothing happens',
+      },
       setup: {
         consult:
           'Read the introduction. If you are replaying this scenario, consult the same one as before. Who do you consult? Ichtaca (if an investigator has her in their deck), Alejandro Vela (if an investigator has him in their deck) or the Expedition Journal (if an investigator has it in their deck), or nobody: the investigator with that card begins the scenario with that card in play.',

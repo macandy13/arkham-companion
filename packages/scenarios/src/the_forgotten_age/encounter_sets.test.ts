@@ -423,7 +423,10 @@ describe('The Forgotten Age shared treacheries', () => {
     };
 
     it.each([
-      { pick: 'asset', handedOver: [{ type: 'ShuffleAssetIntoDeck', investigatorId: alice }] },
+      {
+        pick: 'asset',
+        handedOver: [{ type: 'ShuffleAssetIntoDeck', investigatorId: alice, movingTokens: true }],
+      },
       { pick: 'hand', handedOver: [{ type: 'DiscardFromHand', investigatorId: alice, amount: 3 }] },
     ])('hands $handedOver.0.type to the players when alice picks $pick', ({ pick, handedOver }) => {
       const table = drawn();

@@ -90,6 +90,7 @@ const CARD_EVENTS = [
   'CardMarked',
   'CardBlanked',
   'FloodLevelChanged',
+  'BarriersChanged',
   'ReminderAdded',
   'ReminderRemoved',
   'PickedAtRandom',
@@ -321,6 +322,12 @@ function cardLine(
       return t('log.blanked', { card: names.card(event.cardId) });
     case 'FloodLevelChanged':
       return t(`log.flooded.${event.to}`, { card: names.card(event.locationId) });
+    case 'BarriersChanged': {
+      const [one, other] = event.between.map((location) => names.card(location));
+      return event.to === 0
+        ? t('log.barriersCleared', { one, other })
+        : t('log.barriers', { count: event.to, one, other });
+    }
     case 'ReminderAdded': {
       const { on, blank } = event.reminder;
       const text = plainCardText(

@@ -1,5 +1,10 @@
 import {
   advanceAct,
+  afterAttackOfOpportunity,
+  endYourTurn,
+  afterEntering,
+  loseActions,
+  statOf,
   afterTokensPlacedOn,
   anyInvestigator,
   discardEncounterCardsUntil,
@@ -16,8 +21,11 @@ import {
   forEachInvestigator,
   fromSetAside,
   host,
+  move,
   takeHorror,
   threatAreaOf,
+  trait,
+  victoryDisplay,
   you,
   yourLocation,
   cardCode,
@@ -47,6 +55,7 @@ import {
   eachInvestigatorResigns,
   whenAdvanced,
   type Ability,
+  type CardAction,
   type CardDb,
   type CardStats,
 } from '@arkham/engine';
@@ -93,6 +102,16 @@ export const HEART_OF_THE_ELDERS_CODES = {
 export const ANTS_DECISION = decisionId('heartOfTheEldersPartOne.ants');
 
 const antsKey = 'scenario.heartOfTheEldersPartOne.ants';
+
+/** Id of the question Stone Altar asks whoever entered it: the chaos token they revealed. */
+export const STONE_ALTAR_DECISION = decisionId('heartOfTheEldersPartOne.stoneAltar');
+
+const stoneAltarKey = 'scenario.heartOfTheEldersPartOne.stoneAltar';
+
+/** Id of the question Apex Strangleweed asks after its attack of opportunity: a pocketknife or not. */
+export const STRANGLEWEED_DECISION = decisionId('heartOfTheEldersPartOne.strangleweed');
+
+const strangleweedKey = 'scenario.heartOfTheEldersPartOne.strangleweed';
 
 /** Part 1's resolution: R1 once the six pillars open the way into K'n-yan (act 2). */
 export const HEART_OF_THE_ELDERS_RESOLUTIONS = {
@@ -168,17 +187,75 @@ const sporesAtRoundEnd: readonly Ability[] = [
 ];
 
 /**
+ * Time-Wracked Woods' "[action][action]: Choose a non-[[Elite]] card worth vengeance points in the
+ * victory display. Place that card in the encounter discard pile. (Group limit once per game.)"
+ * The investigator taking the action picks between several.
+ */
+const putAVengeanceCardBack: CardAction = {
+  actions: 2,
+  effects: [
+    move(
+      {
+        ref: 'pick',
+        among: eachInZone(victoryDisplay, { vengeance: true, withoutTrait: trait('Elite') }),
+        chooser: 'you',
+      },
+      encounterDiscard,
+    ),
+  ],
+  limit: { per: 'game', group: true },
+};
+
+/**
+ * Apex Strangleweed's "Check your supplies. If you do not have a pocket knife, lose all remaining
+ * actions and end your turn." The app asks, as the Entryway does for torches. The action that
+ * provoked the attack still takes effect after the turn has ended (`endYourTurn`).
+ */
+const checkForAPocketknife = youMustEither(STRANGLEWEED_DECISION, `${strangleweedKey}.prompt`, [
+  { id: 'pocketknife', label: `${strangleweedKey}.pocketknife`, effects: [] },
+  { id: 'none', label: `${strangleweedKey}.none`, effects: [loseActions('all'), endYourTurn()] },
+]);
+
+const actionsRemaining = statOf(you(), 'remainingActions');
+
+/**
+ * Stone Altar's "Reveal a random chaos token from the chaos bag. If you reveal a [elder_sign],
+ * [skull], [cultist], [tablet], [elder_thing], or [auto_fail] symbol, lose 1 action. If you cannot,
+ * take 1 horror instead." The token comes out of the players' own bag or the app's (its chaos bag
+ * pulls tokens outside a test), so the app asks which one it was.
+ */
+const revealAtTheAltar = youMustEither(STONE_ALTAR_DECISION, `${stoneAltarKey}.prompt`, [
+  {
+    id: 'loseAnAction',
+    label: `${stoneAltarKey}.loseAnAction`,
+    when: { kind: 'valueOf', value: actionsRemaining, min: 1 },
+    effects: [loseActions(1)],
+  },
+  {
+    id: 'takeHorror',
+    label: `${stoneAltarKey}.takeHorror`,
+    when: { kind: 'valueOf', value: actionsRemaining, max: 0 },
+    effects: [takeHorror(1)],
+  },
+  { id: 'noSymbol', label: `${stoneAltarKey}.noSymbol`, effects: [] },
+]);
+
+/**
  * Part 1's own cards as printed, entered by hand from ArkhamDB, the connection symbols read from
  * the card pictures. The pillar tokens are resources on the Mouth of K'n-yan. Rules are printed
- * values, keywords, The Winged Serpent's "cannot make attacks of opportunity" and its exhaustion
- * after a pillar token, the agendas' Explore action, agenda 1 shuffling the encounter discard pile
- * back and having the lead choose a lookout as it advances, agenda 2 making each investigator
- * resign, the Mouth's Resign and compass check, act 1 turning over into The Winged Serpent at the
- * Mouth, act 2's pillar action (1 [per_investigator] clues from the investigators at the Mouth) and
- * its objective, which leads to Resolution 1. By hand, from the cards' details: the Basilisks'
- * forced ability after a pillar token, Apex Strangleweed's pocket knife, Time-Wracked Woods'
- * action, Stone Altar's chaos token, and the treacheries but Ants! and Poisonous Spores, which are
- * marked `byHand`.
+ * values, keywords and:
+ * - the agendas' Explore action, agenda 1 shuffling the encounter discard pile back and having the
+ *   lead choose a lookout as it advances, and agenda 2 making each investigator resign;
+ * - act 1 turning over into The Winged Serpent at the Mouth, act 2's pillar action (1
+ *   [per_investigator] clues from the investigators at the Mouth) and its objective, which leads to
+ *   Resolution 1;
+ * - the Mouth's Resign and compass check, Time-Wracked Woods' action and Stone Altar's chaos token,
+ *   which the players reveal;
+ * - The Winged Serpent's "cannot make attacks of opportunity" and its exhaustion after a pillar
+ *   token, and Apex Strangleweed's check for a pocketknife.
+ *
+ * By hand, from the cards' details: the Basilisks' forced ability after a pillar token, and the
+ * treacheries but Ants! and Poisonous Spores, which are marked `byHand`.
  */
 export const heartOfTheEldersOwnCardDefs: readonly CardStats[] = [
   build.agenda({
@@ -279,6 +356,7 @@ export const heartOfTheEldersOwnCardDefs: readonly CardStats[] = [
     victory: 1,
     symbol: 'circle',
     connectsTo: ['square', 'diamond', 'moon'],
+    actions: [putAVengeanceCardBack],
   }),
   build.location({
     code: codes.stoneAltar,
@@ -290,6 +368,7 @@ export const heartOfTheEldersOwnCardDefs: readonly CardStats[] = [
     victory: 1,
     symbol: 'hourglass',
     connectsTo: ['triangle', 'heart', 'double_slash'],
+    abilities: [afterEntering(revealAtTheAltar)],
   }),
   build.enemy({
     code: codes.apexStrangleweed,
@@ -303,6 +382,7 @@ export const heartOfTheEldersOwnCardDefs: readonly CardStats[] = [
     horror: 1,
     victory: 1,
     keywords: [{ name: 'alert' }, { name: 'retaliate' }],
+    abilities: [afterAttackOfOpportunity(checkForAPocketknife)],
   }),
   build.enemy({
     code: codes.basilisk,

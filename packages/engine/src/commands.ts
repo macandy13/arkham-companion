@@ -1,4 +1,5 @@
 import type { Key, KeyPlace } from './keys';
+import type { Barriers } from './barriers';
 import type { FloodChange, FloodLevel } from './flood';
 import type { KeyOnLocation, SetupRecord } from './setup_steps';
 import type { LastingChange, LastingSetValue } from './lasting_modifiers';
@@ -139,6 +140,7 @@ export type Command = AskedByCard &
     | DefeatEnemy
     | ExhaustCard
     | ChangeFloodLevel
+    | ChangeBarriers
     | MarkCard
     | ResolveHauntedAbilities
     | RetreatEnemy
@@ -249,6 +251,8 @@ export interface StartScenario {
   faceDownKeys?: readonly Key[];
   /** Those of `faceDownKeys` that start on a location in play instead (`SetAsideKeysStep.oneOn`). */
   keysOn?: readonly KeyOnLocation[];
+  /** The barriers between locations in play as the game starts (`PlaceBarriersStep`). */
+  barriers?: readonly Barriers[];
   /** The counters the scenario card starts with (`StartCounterStep`), in setup order. */
   counters?: readonly ScenarioCounter[];
   /** Whether players play it at the app's table (`SetupOptions.atTable`). */
@@ -561,8 +565,16 @@ export interface MoveInvestigator extends ActionCommand {
   type: 'MoveInvestigator';
   investigatorId: InvestigatorId;
   to: InstanceId;
-  /** Skip the connection check (card effects). Default false. */
+  /**
+   * Skip the connection check (card effects). Default false. Barriers still stop the move: they
+   * block "even if they are connected", whatever moves the investigator.
+   */
   ignoreConnections?: boolean;
+  /**
+   * The move goes past barriers between the two locations (`Board.barriers`), as an effect says
+   * ("move to the connecting location to the east, ignoring all barriers", In Too Deep).
+   */
+  ignoreBarriers?: true;
   /**
    * The enemies at the destination do not engage (card effects that move
    * "without being engaged"; they stay unengaged there until a rule engages
@@ -772,9 +784,11 @@ export interface HealAsset {
 }
 
 /**
- * "Shuffle a non-story asset you control into your deck, moving all damage and horror from that
- * asset to your investigator" (Lost in Time): the investigator does it with their own cards, so it
- * is left to the players like `DiscardAsset`, the damage and horror they move included.
+ * "Choose and shuffle a non-story asset you control into your deck" (Pushed into the Beyond): the
+ * investigator does it with their own cards, so it is left to the players like `DiscardAsset`. The
+ * asset's tokens go back to the pool as it leaves play (RR Leaves Play); with `movingTokens` they
+ * move onto the investigator instead, "moving all damage and horror from that asset to your
+ * investigator" (Lost in Time).
  *
  * With `damagedNow` it is Wracked by Time's "Each asset assigned damage by this effect that is not
  * defeated is shuffled into its owner's deck" instead: every asset of the investigator that took
@@ -785,6 +799,7 @@ export interface ShuffleAssetIntoDeck {
   type: 'ShuffleAssetIntoDeck';
   investigatorId: InvestigatorId;
   damagedNow?: true;
+  movingTokens?: true;
 }
 
 /**
@@ -1934,6 +1949,20 @@ export interface ExhaustCard {
 }
 
 /**
+ * Places (`delta` above 0) or removes (below 0) barriers between two locations (In Too Deep's
+ * barriers, `Board.barriers`), as a card effect or the players by hand say; moving one is a
+ * removal and a placement. A barrier goes only between connected locations, so placing one
+ * between two that aren't is rejected, as is a pair that isn't two locations in play, and a card
+ * effect (one with a `source`) places none next to a location with `CardStats.refusesBarriers`.
+ * Removing more than there are leaves none. Produces `BarriersChanged`, or nothing when the count stays.
+ */
+export interface ChangeBarriers {
+  type: 'ChangeBarriers';
+  between: readonly [InstanceId, InstanceId];
+  delta: number;
+}
+
+/**
  * Changes the flood level of the location `locationId` (Rules Reference, "Flood Tokens"): one
  * step up or down ("increase its flood level") or to a level ("becomes fully flooded"), as a card
  * effect or the players by hand say. Produces `FloodLevelChanged`; nothing when the level stays
@@ -2020,9 +2049,11 @@ export type MoveEnemy = {
   /**
    * "If it engages an investigator, it makes an immediate attack" (Aerial Pursuit): the
    * `EnemyAttacks` decision follows the engagement, or each option of the players' choice of whom
-   * it engages attacks the one it names.
+   * it engages attacks the one it names. With an investigator, only an engagement with them: "Each
+   * [[Criminal]] enemy that engages you as a result of this effect makes an immediate attack"
+   * (Hunted Down), so an enemy that engages someone else on its way attacks nobody.
    */
-  attacksIfItEngages?: true;
+  attacksIfItEngages?: true | InvestigatorId;
 } & (
   | { to: InstanceId; toward?: never }
   | {

@@ -239,8 +239,8 @@ export function theOnlyCopy(state: GameState, code: CardCode): InstanceId | unde
  * stop, as card text writes names), those not named `withoutName` ("each location other than
  * Nexus of N'kai"), those with `trait`, or any of a list of traits ("[[Shattered]] or
  * [[Extradimensional]] location"), and without `withoutTrait`
- * ("each non-Elite enemy"), those of type `typeCode`, and with `unique` only unique ones. A field
- * left out matches every card. The one description of a card's print: references filter with it
+ * ("each non-Elite enemy"), those of type `typeCode`, with `unique` only unique ones and with
+ * `vengeance` only those worth vengeance points. A field left out matches every card. The one description of a card's print: references filter with it
  * (`eachInZone`, `eachInPlay`, and with what the table adds `eachEnemy` and `locationWith`), and so
  * does a matched encounter draw (`DrawPick`). Two exceptions to the print: `marked`, what the players
  * remember about the card (`MarkCard`), as it stays with the card in every zone, in play or not,
@@ -265,6 +265,11 @@ export interface CardFilter {
   withoutTrait?: Trait;
   typeCode?: CardType;
   unique?: true;
+  /**
+   * Only cards worth at least 1 vengeance point: "a card worth vengeance points" (Time-Wracked
+   * Woods). A printed Vengeance 0 is worth none, so it doesn't match.
+   */
+  vengeance?: true;
 }
 
 /**
@@ -383,7 +388,8 @@ export function matchesStats(stats: CardStats, filter: CardFilter): boolean {
       [filter.trait].flat().some((each) => stats.traits.includes(each))) &&
     (filter.withoutTrait === undefined || !stats.traits.includes(filter.withoutTrait)) &&
     (filter.typeCode === undefined || stats.typeCode === filter.typeCode) &&
-    (filter.unique === undefined || stats.unique === true)
+    (filter.unique === undefined || stats.unique === true) &&
+    (filter.vengeance === undefined || (stats.vengeance ?? 0) > 0)
   );
 }
 

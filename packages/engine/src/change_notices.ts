@@ -103,6 +103,7 @@ export function noticeKindOf(event: Event): NoticeKind | undefined {
     case 'LocationPutInFrontOf':
     case 'LocationExplored':
     case 'FloodLevelChanged':
+    case 'BarriersChanged':
     case 'ExplorationEnded':
     case 'LocationCovered':
     case 'HauntedResolved':

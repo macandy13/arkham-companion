@@ -78,6 +78,15 @@ export function attackersOf(
   });
 }
 
+/** What an enemy's attack deals (`enemyAttackEvents`): to the investigator, and to the assets that take a part of it. */
+interface DealtAttack {
+  damage: number;
+  horror: number;
+  assets?: readonly AssetWounds[] | undefined;
+  /** It is an attack of opportunity (`EnemyAttacked.opportunity`). */
+  opportunity?: boolean;
+}
+
 /**
  * One attack of `enemyId`: its damage and horror, then `EnemyAttacked`
  * (so the log reads in rule order), then a single defeat check over both, as
@@ -92,15 +101,14 @@ export function enemyAttackEvents(
   state: GameState,
   enemyId: InstanceId,
   investigator: Investigator,
-  damage: number,
-  horror: number,
-  assets: readonly AssetWounds[] = [],
+  { damage, horror, assets = [], opportunity = false }: DealtAttack,
 ): Event[] {
   const attacked: EnemyAttacked = {
     type: 'EnemyAttacked',
     enemyId,
     investigatorId: investigator.id,
     ...(damage + sum(assets.map((wounds) => wounds.damage)) > 0 && { damaged: true }),
+    ...(opportunity && { opportunity: true }),
   };
   const amounts = { damage: attackAmount(damage), horror: attackAmount(horror) };
   return [

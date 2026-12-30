@@ -2,10 +2,10 @@ import { cardStats, type EngineContext } from '../cards';
 import type { Event, SkillTestResolved } from '../events';
 import type { InstanceId, InvestigatorId } from '../ids';
 import { findInvestigator } from '../investigators';
-import { cardsInZone, cardsWhoseLocationIs, locationOfCard } from '../lookup';
+import { cardsInZone, locationOfCard } from '../lookup';
 import type { CardInstance, Decision, GameState, SkillTestOutcome, TestedAction } from '../state';
-import { type WindowEvent } from './types';
-import { type OpenedWindow, openFor } from './window_listeners';
+import { defaultScope, type ListenerScope, type WindowEvent } from './types';
+import { listeners, type Occurrence, type OpenedWindow, openFor } from './window_listeners';
 
 /** The windows `SkillTestResolved` opens (`windowsOpenedBy`). */
 export function skillTestResolvedWindows(
@@ -55,8 +55,10 @@ export function testWindows(
 }
 
 /**
- * The `succeeded` windows of a passed test, for the cards at its location (`testLocation`): one
- * for any test and one more for the basic action it belongs to.
+ * The `succeeded` windows of a passed test, for the cards at its location (`testLocation`) and,
+ * with `of: 'yours'`, for the tester's own cards ("After you succeed at a skill test", Cursed
+ * Luck in their threat area, which another investigator's test at that location must not fire):
+ * one for any test and one more for the basic action it belongs to.
  */
 function succeededWindows(
   ctx: EngineContext,
@@ -83,6 +85,7 @@ function succeededWindows(
         ...(margin === undefined ? {} : { margin }),
       },
       'here',
+      'yours',
     ),
   );
 }
@@ -141,8 +144,9 @@ function testLocation(
 }
 
 /**
- * Whether how much the skill test `decision` passes by matters to a card: one at its location has
- * a `succeeded` ability with a `margin` condition (Margaret Liu's "by 2 or more"), or the card
+ * Whether how much the skill test `decision` passes by matters to a card: one at its location or
+ * in the tester's threat area has a `succeeded` ability with a `margin` condition (Margaret Liu's
+ * "by 2 or more", Cursed Luck's "by 1 or more"), or the card
  * tested or one attached to it has a passed `tested` one (Grand Chamber's "do not succeed by at
  * least 2"). The answer then says the margin (`DecisionView.asksMargin`), as a threshold counts
  * only with a margin the players confirm.
@@ -154,7 +158,14 @@ export function passMarginMatters(
 ): boolean {
   if (decision.decider.kind !== 'investigator') return false;
   const where = testLocation(state, decision.subject, decision.decider.investigatorId);
-  const here = where === undefined ? [] : cardsWhoseLocationIs(state, where);
+  const tester = decision.decider.investigatorId;
+  const succeeded: Occurrence = {
+    window: { on: 'succeeded' },
+    investigatorId: tester,
+    ...(where && { locationId: where }),
+  };
+  const hearing = (scope: ListenerScope) =>
+    listeners(ctx, state, succeeded, scope).flatMap((id) => state.cards[id] ?? []);
   const tested =
     decision.subject === undefined
       ? []
@@ -163,19 +174,23 @@ export function passMarginMatters(
           ...cardsInZone(state, { kind: 'attachedTo', hostId: decision.subject }),
         ].flatMap((id) => state.cards[id] ?? []);
   return (
-    here.some((card) => hasMarginAbility(ctx, card, 'succeeded')) ||
-    tested.some((card) => hasMarginAbility(ctx, card, 'tested'))
+    hearing('here').some((card) => hasMarginAbility(ctx, card, 'succeeded', 'here')) ||
+    hearing('yours').some((card) => hasMarginAbility(ctx, card, 'succeeded', 'yours')) ||
+    tested.some((card) => hasMarginAbility(ctx, card, 'tested', 'self'))
   );
 }
 
+/** Whether `card` has an ability on `on`, heard in `scope`, that a margin condition limits. */
 function hasMarginAbility(
   ctx: EngineContext,
   card: CardInstance,
   on: 'succeeded' | 'tested',
+  scope: ListenerScope,
 ): boolean {
   return (cardStats(ctx.cards, card.code).abilities ?? []).some(
     ({ window, condition }) =>
       window.on === on &&
+      (window.of ?? defaultScope(window.on)) === scope &&
       (window.on !== 'tested' || window.outcome === 'pass') &&
       condition?.kind === 'margin',
   );

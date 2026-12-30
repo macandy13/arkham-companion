@@ -28,6 +28,7 @@ import { engagementsOnceFactsChange, readyEnemyEngagements } from './engagement'
 import { handleMarkCard } from './handle_card_marks';
 import { handleResolveHauntedAbilities } from './handle_haunted';
 import { handleExhaustCard, handleReadyCard } from './handle_exhaust';
+import { barriersChangedEvents } from './barriers';
 import { handleChangeFloodLevel } from './handle_flood';
 import { handlePickAtRandom, handleResolveAtRandom, pickedOutcome } from './handle_random';
 import { handleConnectFromCosmos, handleDrawFromCosmos } from './cosmos';
@@ -487,6 +488,7 @@ const COMMAND_SPECS: CommandSpecs = {
     handle: (ctx, state, cmd) => handleChangeFloodLevel(ctx, state, cmd),
     byHand: true,
   },
+  ChangeBarriers: { handle: barriersChangedEvents, byHand: true },
   MarkCard: { handle: handleMarkCard },
   ResolveHauntedAbilities: { handle: handleResolveHauntedAbilities },
   RetreatEnemy: { handle: handleRetreatEnemy },

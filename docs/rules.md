@@ -49,6 +49,7 @@ Each topic page links to its section on [ArkhamDB's copy of the Rules Reference]
 - [Campaign](rules/campaign.md)
 - [Keys](rules/keys.md)
 - [Flood levels](rules/flood.md)
+- [Barriers](rules/barriers.md)
 
 ## Card rulings
 

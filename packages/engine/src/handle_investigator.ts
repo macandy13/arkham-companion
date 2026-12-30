@@ -67,7 +67,8 @@ import { withTokenDelta } from './tokens';
  * engagement (`avoidEngagement`). Rejected into a location a card forbids moving into
  * (`isRestricted`, the Parlor's barrier), whatever the move, and for an investigator a card forbids
  * to move (`isRestrictedFor` `self`, Lost in the Wilds) or to leave where they are (`isRestricted`
- * `leave`, No Turning Back). An unrevealed destination's cost to
+ * `leave`, No Turning Back), and along a path with a barrier on it unless `ignoreBarriers` (In Too
+ * Deep, `Board.barriers`). An unrevealed destination's cost to
  * enter (`enterCostPayment`, Underground Cistern's clues as a group) is paid first, by any move.
  * A location with a test to move out of it (`CardStats.leaveTest`, Twisting Paths) asks it
  * first, after the action's cost and any attack of opportunity: a pass resumes the move

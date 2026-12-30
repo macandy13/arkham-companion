@@ -257,6 +257,16 @@ export interface CardStats {
    */
   floodsAtMost?: 'partial';
   /**
+   * Only on locations: card effects cannot place barriers between it and its connecting locations
+   * (Desolate Coastline, In Too Deep; `refusesBarriers`). The setup's barriers aren't card effects.
+   */
+  refusesBarriers?: true;
+  /**
+   * Only on hunter enemies: "When [it] moves via its hunter keyword, it ignores all barriers"
+   * (Innsmouth Shoggoth, In Too Deep), where other hunters go around them (`stepsAroundBarriers`).
+   */
+  huntsPastBarriers?: true;
+  /**
    * Only on locations: the skill an investigation of it tests instead of the one the attempt
    * names ("This location is investigated using [willpower] instead …", the Arkham Woods' Old
    * House). A constant of its revealed side, so `investigationSkill` reads it only then.

@@ -10,7 +10,7 @@ import type {
   TestSkill,
 } from '../commands';
 import type { CardCode, CounterName, InstanceId, InvestigatorId, MapId } from '../ids';
-import type { GridCell } from '../map';
+import type { GridCell, MapSide } from '../map';
 import type { Key } from '../keys';
 import type { UsageLimit } from '../usage_limits';
 import type { EnemyFilter } from '../enemies';
@@ -106,7 +106,9 @@ export type WindowEvent =
    * successfully investigate [its] location" with `action` (David Renfield): an investigator
    * passed a test (`SkillTestResolved`), any test, or with `action` the basic action's. Opened at
    * ST.6, like `tested`, for the cards at the test's location (`here`), naming the tester and
-   * carrying the margin when the answer gave one (`OpenedWindow.margin`).
+   * carrying the margin when the answer gave one (`OpenedWindow.margin`). With `of: 'yours'`, the
+   * tester's own cards hear it instead: "After you succeed at a skill test by 1 or more" on a card
+   * in their threat area (Cursed Luck, `afterYouSucceed`).
    */
   | { on: 'succeeded'; action?: TestedAction }
   /**
@@ -138,8 +140,10 @@ export type WindowEvent =
    * of opportunity opens it too, being an attack; an investigator the attack
    * defeated is nobody by then. With `damaged`, "after [this enemy] deals you damage from its
    * attack" (Pit Viper): opened once more only when the attack dealt damage (`EnemyAttacked.damaged`).
+   * With `opportunity`, "after [this enemy] makes an attack of opportunity against you" (Apex
+   * Strangleweed): opened once more only for such an attack (`EnemyAttacked.opportunity`).
    */
-  | { on: 'attacked'; damaged?: true }
+  | { on: 'attacked'; damaged?: true; opportunity?: true }
   /**
    * "When [this enemy] attacks you": opened by `EnemyAttackBegan` for the enemy, naming the
    * investigator, before the attack's damage and horror (Servant of the Lurker). The attack
@@ -530,6 +534,21 @@ export type EachInPlayRef = {
    * exists only while the location is in play, so this belongs to the table, not to `CardFilter`.
    */
   flooded?: FloodedFilter;
+  /**
+   * Only locations with a number of barriers in range between them and the location `location`
+   * names (`barriersBetween`, In Too Deep): "a connecting location with no barriers between it and
+   * your location" is `{ location: yourLocation(), max: 0 }` with `connectedTo`. None while it
+   * names none.
+   */
+  barriersToward?: { location: RelativeCard } & StatRange;
+  /**
+   * Only the location one card step to `side` of the location `of` names on its map
+   * (`cellBeside`): "the connecting location to the east" is `{ of: yourLocation(), side: 'right' }`
+   * with `connectedTo`. None while it names none or has no place on a map.
+   */
+  beside?: { of: RelativeCard; side: MapSide };
+  /** Only locations card effects may place barriers next to, not Desolate Coastline (`CardStats.refusesBarriers`). */
+  takesBarriers?: true;
 } & CardFilter;
 
 /**
@@ -762,6 +781,7 @@ export type AbilityCommand =
           | 'ReadyCard'
           | 'ExhaustCard'
           | 'ChangeFloodLevel'
+          | 'ChangeBarriers'
           | 'MarkCard'
           | 'AddReminder'
           | 'ResolveHauntedAbilities'
@@ -1165,6 +1185,9 @@ export type TokenX =
  *   (`EnemyDefeated.carried`), which went back to the pool as it left play: "If you defeat a
  *   [[Suspect]] enemy …: Take control of each clue on that enemy" (The Vanishing of Elina
  *   Harper's agendas); 0 in any other window.
+ * - `barriers`: the barriers between each location `around` names and all its connecting
+ *   locations (`barrierCountAround`): "X is the number of barriers between your location and all
+ *   connecting locations" (In Too Deep's elder thing).
  */
 export type Quantity =
   | { kind: 'stat'; stat: InvestigatorMeasure; who: RelativeInvestigator }
@@ -1180,7 +1203,8 @@ export type Quantity =
   | { kind: 'remembered'; facts: readonly string[] }
   | { kind: 'keys'; who: RelativeInvestigator; key?: Key; together?: true }
   | { kind: 'chaosTokens'; token: ChaosToken }
-  | { kind: 'carried'; token: TokenKind };
+  | { kind: 'carried'; token: TokenKind }
+  | { kind: 'barriers'; around: RelativeCard };
 
 /**
  * What the table adds to a card's skill test difficulty (`TestSkill.difficultyChanges`):
