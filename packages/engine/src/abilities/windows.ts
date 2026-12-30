@@ -1,4 +1,4 @@
-import { type EngineContext } from '../cards';
+import { cardStats, type EngineContext } from '../cards';
 import { doomGatheredOn } from '../doom';
 import type {
   EnemyAttackBegan,
