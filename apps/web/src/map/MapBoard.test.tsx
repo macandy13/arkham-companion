@@ -3,6 +3,7 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   addReminder,
+  setFloodLevel,
   afterEntering,
   afterTest,
   atLocation,
@@ -745,6 +746,70 @@ describe('MapBoard', () => {
 
     expect(within(tile('study')).getByRole('img', { name: 'Face-down key' })).toBeTruthy();
     expect(within(tile('hallway')).getByRole('img', { name: 'rats, Red key' })).toBeTruthy();
+  });
+
+  describe('a location’s flood level', () => {
+    const tap = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
+
+    it('shows the water of the partially flooded study on its tile', () => {
+      const table = PlayTable.start(house.withFloods());
+      table.play(setFloodLevel(study, 'partial'));
+
+      render(
+        <PlayingOn table={table}>
+          <MapBoard board={table.board} />
+        </PlayingOn>,
+      );
+
+      expect(within(tile('study')).getByRole('img', { name: 'Partially flooded' })).toBeTruthy();
+    });
+
+    it('lets the players flood the study fully by hand in a scenario that floods', async () => {
+      const table = PlayTable.start(house.withFloods());
+      render(
+        <PlayingOn table={table}>
+          <MapBoard board={table.board} />
+        </PlayingOn>,
+      );
+      tapOnce(tile('study'));
+
+      tap('Flood level of study');
+      tap('Fully flooded');
+      await act(async () => {});
+
+      expect(table.board.location(study).flood).toBe('full');
+    });
+
+    it('offers the two other levels for the partially flooded study', () => {
+      const table = PlayTable.start(house.withFloods());
+      table.play(setFloodLevel(study, 'partial'));
+      render(
+        <PlayingOn table={table}>
+          <MapBoard board={table.board} />
+        </PlayingOn>,
+      );
+      tapOnce(tile('study'));
+
+      tap('Flood level of study');
+
+      expect(
+        within(screen.getByRole('list', { name: 'Flood level of study' }))
+          .getAllByRole('button')
+          .map((item) => item.textContent),
+      ).toEqual(['Unflooded', 'Fully flooded']);
+    });
+
+    it('offers no flood level on the study in a scenario without flood tokens', () => {
+      const table = PlayTable.start(house);
+      render(
+        <PlayingOn table={table}>
+          <MapBoard board={table.board} />
+        </PlayingOn>,
+      );
+      tapOnce(tile('study'));
+
+      expect(screen.queryByRole('button', { name: 'Flood level of study' })).toBeNull();
+    });
   });
 
   it('lets the clue taken from a location rise from its count, and marks no count first shown', () => {

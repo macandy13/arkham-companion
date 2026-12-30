@@ -1,5 +1,5 @@
 import { includesAny, unique } from '@arkham/util';
-import { constantConditionHolds } from './abilities/resolve';
+import { constantConditionHolds } from './abilities/conditions';
 import { cardStats, type EngineContext } from './cards';
 import { cardsInPlay, hasActiveAbilities, isBlank } from './doom';
 import { isAtLocationMatching, traitsOf } from './lookup';

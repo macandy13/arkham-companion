@@ -1,5 +1,7 @@
 import type { StoryValue } from './campaign/campaign_log';
+import type { FloodLevel } from './flood';
 import type {
+  ChangeFloodLevel,
   AddConnection,
   AssetWounds,
   AddReminder,
@@ -449,4 +451,12 @@ export function placeLocationInFrontOf(
 /** The game picks one of `among` at random with its seeded RNG (`PickAtRandom`). */
 export function pickAtRandom(among: RandomPickSet): PickAtRandom {
   return { type: 'PickAtRandom', among };
+}
+
+/**
+ * The players setting a location's flood level by hand (`ChangeFloodLevel`), as a card that
+ * floods it would, written `setFloodLevel(harbour, 'full')`.
+ */
+export function setFloodLevel(location: InstanceId, level: FloodLevel): ChangeFloodLevel {
+  return { type: 'ChangeFloodLevel', locationId: location, change: level };
 }

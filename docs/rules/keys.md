@@ -30,21 +30,21 @@
   Test: [`packages/engine/src/keys.test.ts › a face-down key turned face up › keeps the red key face up once Alice who took it gives it to Bob`](../../packages/engine/src/keys.test.ts#L176)
   Test: [`packages/engine/src/keys.test.ts › the keys of a defeated enemy › turns the face-down red key on it face up only if $answer takes it`](../../packages/engine/src/keys.test.ts#L398)
   Test: [`apps/web/src/screens/ScenarioKeys.test.tsx › the scenario page’s keys › names the blue key by its colour and the face-down keys without theirs`](../../apps/web/src/screens/ScenarioKeys.test.tsx#L66)
-  Test: [`apps/web/src/map/MapBoard.test.tsx › MapBoard › names the face-down key on the Study and the red key beside the rats by colour`](../../apps/web/src/map/MapBoard.test.tsx#L730)
+  Test: [`apps/web/src/map/MapBoard.test.tsx › MapBoard › names the face-down key on the Study and the red key beside the rats by colour`](../../apps/web/src/map/MapBoard.test.tsx#L731)
 - As a [free] ability, an investigator takes control of each key on their location once it has no clues. The rule doesn't say where the investigator must be; the app reads it as at the location, like a location's own abilities and its clues.
   Test: [`packages/engine/src/keys.test.ts › taking the keys of a cleared location › gives Alice every key on the Lobby, which has no clues`](../../packages/engine/src/keys.test.ts#L187)
   Test: [`packages/engine/src/keys.test.ts › taking the keys of a cleared location › refuses Alice keys on the Lobby, which has none`](../../packages/engine/src/keys.test.ts#L199)
   Test: [`packages/engine/src/keys.test.ts › taking the keys of a cleared location › refuses Carol the key on the Vault while it still has clues`](../../packages/engine/src/keys.test.ts#L207)
   The play screen offers it on the location's details to the investigator whose turn it is, standing there, and turns it off while clues remain; at other times the players take keys by hand.
-  Test: [`apps/web/src/map/MapBoard.test.tsx › MapBoard › the location details › the keys on a location and in alder’s hands › gives alder the skull key on the hallway, without an action`](../../apps/web/src/map/MapBoard.test.tsx#L2897)
-  Test: [`apps/web/src/map/MapBoard.test.tsx › MapBoard › the location details › the keys on a location and in alder’s hands › offers the skull key on the study, which still has 2 clues, but turns it off`](../../apps/web/src/map/MapBoard.test.tsx#L2913)
+  Test: [`apps/web/src/map/MapBoard.test.tsx › MapBoard › the location details › the keys on a location and in alder’s hands › gives alder the skull key on the hallway, without an action`](../../apps/web/src/map/MapBoard.test.tsx#L2962)
+  Test: [`apps/web/src/map/MapBoard.test.tsx › MapBoard › the location details › the keys on a location and in alder’s hands › offers the skull key on the study, which still has 2 clues, but turns it off`](../../apps/web/src/map/MapBoard.test.tsx#L2978)
 - As an [action] ability, an investigator gives any number of their keys to another investigator at the same location.
   Test: [`packages/engine/src/keys.test.ts › giving keys › lets Alice give the skull key to Bob in the Lobby`](../../packages/engine/src/keys.test.ts#L218)
   Test: [`packages/engine/src/keys.test.ts › giving keys › refuses Alice giving $case`](../../packages/engine/src/keys.test.ts#L252)
   The play screen offers it on the location's details to the investigator whose turn it is, as an [action] ability is taken on one's own turn: all their keys, or any selection of them, for one action.
-  Test: [`apps/web/src/map/MapBoard.test.tsx › MapBoard › the location details › the keys on a location and in alder’s hands › lets alder give the skull key to bea for an action`](../../apps/web/src/map/MapBoard.test.tsx#L2933)
-  Test: [`apps/web/src/map/MapBoard.test.tsx › MapBoard › the location details › the keys on a location and in alder’s hands › lets alder give bea the skull and tablet keys of the three he holds, for one action`](../../apps/web/src/map/MapBoard.test.tsx#L2950)
-  Test: [`apps/web/src/map/MapBoard.test.tsx › MapBoard › the location details › the keys on a location and in alder’s hands › offers bea no giving of her skull key on alder’s turn`](../../apps/web/src/map/MapBoard.test.tsx#L2969)
+  Test: [`apps/web/src/map/MapBoard.test.tsx › MapBoard › the location details › the keys on a location and in alder’s hands › lets alder give the skull key to bea for an action`](../../apps/web/src/map/MapBoard.test.tsx#L2998)
+  Test: [`apps/web/src/map/MapBoard.test.tsx › MapBoard › the location details › the keys on a location and in alder’s hands › lets alder give bea the skull and tablet keys of the three he holds, for one action`](../../apps/web/src/map/MapBoard.test.tsx#L3015)
+  Test: [`apps/web/src/map/MapBoard.test.tsx › MapBoard › the location details › the keys on a location and in alder’s hands › offers bea no giving of her skull key on alder’s turn`](../../apps/web/src/map/MapBoard.test.tsx#L3034)
 - The players can move any key the scenario set aside anywhere by hand, for the card effects the app doesn't carry out.
   Test: [`packages/engine/src/keys.test.ts › moving a key by hand › refuses $case`](../../packages/engine/src/keys.test.ts#L305)
   Test: [`apps/web/src/screens/ScenarioKeys.test.tsx › moving a key by hand from the scenario page › gives the skull key to Roland Banks`](../../apps/web/src/screens/ScenarioKeys.test.tsx#L139)

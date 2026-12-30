@@ -740,7 +740,7 @@ describe('Smoke and Mirrors card abilities', () => {
       expect(state.cards[mark]?.zone).toEqual(threatAreaOf(alice));
     });
 
-    it('lets alice discard it with its two-action ability', () => {
+    it('leaves the game, back to alice’s own discard, as she discards it with its two-action ability', () => {
       const mark = instanceId('mark_of_elokoss');
       const { context, state: started } = newGame()
         .withLocation(northside, cardOf('12149'), { revealed: true })
@@ -756,7 +756,7 @@ describe('Smoke and Mirrors card abilities', () => {
         action: 0,
       });
 
-      expect(state.cards[mark]?.zone).toEqual(encounterDiscard);
+      expect(state.cards[mark]?.zone).toEqual({ kind: 'outOfGame' });
     });
   });
 

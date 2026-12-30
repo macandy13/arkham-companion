@@ -123,6 +123,7 @@ export {
   type PhaseStop,
   type SkillTestResult,
 } from './play_table';
+export { FLOOD_LEVELS } from './flood';
 export type { FloodChange, FloodLevel, FloodedFilter } from './flood';
 export { CommandRejected, type Rejection, type RejectionCode } from './rejection';
 export { execute, type ExecuteResult } from './execute';
@@ -260,7 +261,6 @@ export {
   endScenario,
   leadDecides,
   youMustEither,
-  moveEachInvestigatorTo,
   move,
   setAsideKeeping,
   onlyCopy,
@@ -375,7 +375,6 @@ export {
   byMargin,
   skillTestOfEither,
   cardsInYourHand,
-  spawnEachSetAsideAt,
   spawnEnemyAt,
   spawnEnemyEngagedWith,
   placeYourClues,

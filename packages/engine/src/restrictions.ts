@@ -1,5 +1,5 @@
 import { includesAny, sum, withoutEmptyLists } from '@arkham/util';
-import { constantConditionHolds } from './abilities/resolve';
+import { constantConditionHolds } from './abilities/conditions';
 import type { AbilityCondition } from './abilities/types';
 import { cardStats, type EngineContext, type Trait } from './cards';
 import { cardsInPlay, isBlank } from './doom';

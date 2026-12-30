@@ -6,7 +6,9 @@ import {
   cardStats,
   emptyState,
   execute,
+  instanceId,
   investigatorCode,
+  investigatorId,
   scenario,
   skillTestSuggestion,
   zoneKey,
@@ -26,6 +28,7 @@ import {
   answer,
   runFrom,
   startScenario,
+  stateAfter,
 } from '@arkham/engine/test/utils';
 import {
   BLOOD_STORY,
@@ -73,6 +76,28 @@ function timesOfDay(state: GameState): string[] {
     ),
   ];
 }
+
+describe('River of Blood’s set-aside The Blood Blight', () => {
+  it('leaves the game with the tank, whose threat area holds it as they are defeated, not for the encounter discard', () => {
+    const tank = investigatorId('tank');
+    const tanksBloodBlight = instanceId(`${CHILDREN_OF_BLOOD_CODES.theBloodBlight}#1`);
+
+    const after = stateAfter(
+      ctx,
+      started('standard', 2),
+      answer('setupByHand:scenario.riverOfBlood.setup.beneathTheLairs', 'done'),
+      {
+        type: 'MoveCard',
+        cardId: tanksBloodBlight,
+        to: { kind: 'threatArea', investigatorId: tank },
+      },
+      { type: 'DefeatInvestigator', investigatorId: tank },
+    );
+
+    expect(after.cards[tanksBloodBlight]?.zone).toEqual({ kind: 'outOfGame' });
+    expect(namesIn(after, { kind: 'encounterDiscard' })).toEqual([]);
+  });
+});
 
 describe('River of Blood setup', () => {
   it.each<{ difficulty: Difficulty; time: string }>([

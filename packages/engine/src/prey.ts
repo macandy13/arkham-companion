@@ -1,4 +1,4 @@
-import { candidatesOf } from './abilities/resolve';
+import { candidatesOf } from './abilities/references';
 import { cardStats, comparableName, type CardStats, type EngineContext } from './cards';
 import { activeInvestigators } from './investigators';
 import type { PreyInstruction } from './prey_instruction';

@@ -869,6 +869,10 @@ export const appTexts = {
       'Dieses Spiel kann nicht gespielt werden: Diese App-Version kennt sein Szenario nicht.',
   },
   map: {
+    flood: {
+      partial: 'Teilweise überflutet',
+      full: 'Vollständig überflutet',
+    },
     title: 'Karte',
     tabs: 'Karten',
     zoom: 'Zoom',
@@ -984,6 +988,13 @@ export const appTexts = {
       caption: 'Entfernen',
       ways: '{{location}} entfernen, was dort ist, bewegen nach…',
       to: 'Alles nach {{location}} bewegen',
+    },
+    flood: {
+      caption: 'Flut',
+      ways: 'Flutstufe von {{location}}',
+      unflooded: 'Nicht überflutet',
+      partial: 'Teilweise überflutet',
+      full: 'Vollständig überflutet',
     },
   },
   skill: {

@@ -216,7 +216,7 @@ function breachesForEachPointBy(skill: SkillName): CardAction {
   return {
     effects: [
       skillTest(skill, 2, {
-        onPass: [forEachPoint(moveTokens('breach', 1, self(), 'currentAct'))],
+        onPass: [forEachPoint(moveTokens(self(), 'breach', 1, 'currentAct'))],
       }),
     ],
   };
@@ -235,7 +235,7 @@ function breachForAPrice(price: { cost: ActionCost } | { wound: AbilityEffect })
     ...('cost' in price ? { cost: price.cost } : {}),
     effects: [
       ...('wound' in price ? [price.wound] : []),
-      moveTokens('breach', 1, self(), 'currentAct'),
+      moveTokens(self(), 'breach', 1, 'currentAct'),
     ],
   };
 }
