@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import type { StoreApi } from 'zustand/vanilla';
-import type { AppState, OpenGame } from '../state/appStore';
+import type { AppState, OpenGame } from '../state/app_state';
 import { ResolutionDialog } from './ResolutionDialog';
 import { ResolutionInLogDialog } from './ResolutionInLogDialog';
 

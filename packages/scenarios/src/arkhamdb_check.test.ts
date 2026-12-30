@@ -59,6 +59,10 @@ import {
   theEssexCountyExpressCardDefs,
 } from './the_essex_county_express/cards';
 import { BLOOD_ON_THE_ALTAR_SETS, bloodOnTheAltarCardDefs } from './blood_on_the_altar/cards';
+import {
+  UNDIMENSIONED_AND_UNSEEN_SETS,
+  undimensionedAndUnseenCardDefs,
+} from './undimensioned_and_unseen/cards';
 import { dunwichEncounterCardDefs } from './the_dunwich_legacy/encounter_sets';
 import {
   THREADS_OF_FATE_CODES,
@@ -312,7 +316,8 @@ type CheckedPack =
   | 'dwl'
   | 'tmm'
   | 'tece'
-  | 'bota';
+  | 'bota'
+  | 'uau';
 
 /**
  * The cards of ArkhamDB pack `pack` as `pnpm carddata:fetch` cached them, or none when it hasn't
@@ -582,6 +587,13 @@ describe.each<{ campaign: string; pack: CheckedPack; cards: readonly CardStats[]
     pack: 'bota',
     cards: bloodOnTheAltarCardDefs.filter(
       (card) => card.encounterCode === BLOOD_ON_THE_ALTAR_SETS.bloodOnTheAltar,
+    ),
+  },
+  {
+    campaign: 'Undimensioned and Unseen',
+    pack: 'uau',
+    cards: undimensionedAndUnseenCardDefs.filter(
+      (card) => card.encounterCode === UNDIMENSIONED_AND_UNSEEN_SETS.undimensionedAndUnseen,
     ),
   },
 ])('the hand-entered $campaign cards', ({ pack, cards }) => {

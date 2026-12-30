@@ -39,6 +39,7 @@ import {
   optionId,
 } from '../ids';
 import type { GridCell, MapSide } from '../map';
+import type { Key } from '../keys';
 import type { UsageLimit } from '../usage_limits';
 import type { ModifierDuration } from '../lasting_modifiers';
 import { isSkillName } from '../state';
@@ -696,6 +697,8 @@ export interface TestOutcomes {
   difficultyChanges?: DifficultyChange[];
   /** "If a [token] symbol is revealed during this test, you automatically succeed" (`SkillTest.succeedsOn`). */
   succeedsOn?: readonly ChaosToken[];
+  /** "If you reveal a [cultist] token during this test, you automatically fail" (`SkillTest.failsOn`). */
+  failsOn?: readonly ChaosToken[];
 }
 
 function testOf(
@@ -711,6 +714,7 @@ function testOf(
       skill,
       difficulty,
       ...(outcomes.succeedsOn === undefined ? {} : { succeedsOn: outcomes.succeedsOn }),
+      ...(outcomes.failsOn === undefined ? {} : { failsOn: outcomes.failsOn }),
     },
     ...(outcomes.difficultyChanges === undefined
       ? {}
@@ -2581,6 +2585,27 @@ export function tokensOn(on: RelativeCard, token: TokenKind): Quantity {
  */
 export function cluesToDiscoverAt(location: RelativeCard): Quantity {
   return { kind: 'discoverableClues', at: location };
+}
+
+/**
+ * The keys `who` controls (`Quantity` `keys`), for `ifValue`, an action's condition and a test's
+ * difficulty: "if you control the yellow key" is
+ * `{ kind: 'valueOf', value: keysControlled(you(), { key: 'yellow' }), min: 1 }`; with
+ * `together`, the keys of all the investigators `who` names counted as one ("if investigators at
+ * Altar to Dagon control … three or more other keys"). Such a count takes in every key: "the blue
+ * key or three or more other keys" is the `anyOf` of the blue key and three or more of any, since
+ * without the blue key all of them are other keys.
+ */
+export function keysControlled(
+  who: RelativeInvestigator,
+  { key, together }: { key?: Key; together?: true } = {},
+): Quantity {
+  return {
+    kind: 'keys',
+    who,
+    ...(key === undefined ? {} : { key }),
+    ...(together ? { together } : {}),
+  };
 }
 
 /**

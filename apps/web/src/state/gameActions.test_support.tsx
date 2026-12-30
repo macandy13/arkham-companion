@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { PlayTable } from '@arkham/engine';
 import { PlayProvider } from '../screens/PlayContext';
-import type { MapPick } from './appStore';
+import type { MapPick } from './app_state';
 import { gameActions, type GameActions } from './gameActions';
 
 /**

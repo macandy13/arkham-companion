@@ -8,7 +8,7 @@ import { CatalogFailed } from '../catalog/CatalogFailed';
 import { useCatalog, type CatalogSource } from '../catalog/useCatalog';
 import { InvestigatorPicker } from '../picker/InvestigatorPicker';
 import { loadSettings } from '../settings/settings';
-import type { AppState } from '../state/appStore';
+import type { AppState } from '../state/app_state';
 import { chosenInvestigators, seatsFor, standInCatalog, standInsFor } from '../wizard/seating';
 import { SetupStep } from '../wizard/SetupStep';
 import { newGameFacts, setupAnswers } from '../wizard/setupQuestions';

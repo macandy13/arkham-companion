@@ -1,0 +1,112 @@
+import { describe, expect, it } from 'vitest';
+import { heldBy, rejectionOf } from '../test/utils';
+import {
+  atEndOfTurn,
+  blankLocation,
+  direct,
+  eachInvestigator,
+  ifValue,
+  instanceId,
+  investigatorId,
+  keysControlled,
+  newGame,
+  PlayTable,
+  takeHorror,
+  yourLocation,
+  you,
+  type KeyPlace,
+} from './index';
+
+const bonePit = instanceId('bone_ridden_pit');
+const alice = investigatorId('alice');
+const bob = investigatorId('bob');
+
+/**
+ * Alice and Bob on Alice's turn in the Bone-Ridden Pit, whose action scares its taker only "if you
+ * control the yellow key". The yellow and red keys are set aside.
+ */
+const pit = newGame()
+  .withLocation(
+    bonePit,
+    blankLocation('bone_ridden_pit', {
+      actions: [
+        {
+          condition: {
+            kind: 'valueOf',
+            value: keysControlled(you(), { key: 'yellow' }),
+            min: 1,
+          },
+          effects: [direct(takeHorror(1))],
+        },
+      ],
+    }),
+    { revealed: true },
+  )
+  .withInvestigator(alice, { locationId: bonePit })
+  .withInvestigator(bob, { locationId: bonePit })
+  .withTurnOf(alice)
+  .withSetAsideKeys(['yellow', 'red']);
+
+describe('the keys an investigator controls, read by a card ("if you control the yellow key")', () => {
+  it('offers Alice the action once she holds the yellow key', () => {
+    const table = PlayTable.start(pit);
+    table.play({ type: 'MoveKey', key: 'yellow', to: heldBy(alice) });
+
+    table.useCardAction(alice, bonePit);
+
+    expect(table.board.investigator(alice).horror).toBe(1);
+  });
+
+  it('refuses Alice the action while only Bob holds the yellow key and she holds the red one', () => {
+    const table = PlayTable.start(pit);
+    table.play({ type: 'MoveKey', key: 'yellow', to: heldBy(bob) });
+    table.play({ type: 'MoveKey', key: 'red', to: heldBy(alice) });
+
+    const rejection = rejectionOf(() => table.useCardAction(alice, bonePit));
+
+    expect(rejection?.code).toBe('cardActionConditionUnmet');
+  });
+});
+
+describe('the keys several investigators control together', () => {
+  const cave = instanceId('cave');
+  /**
+   * Alice and Bob on Alice's turn in the cave, which scares her at the end of her turn "if the
+   * investigators at your location control 2 or more keys"; the yellow and red keys set aside.
+   */
+  const cavern = newGame()
+    .withLocation(
+      cave,
+      blankLocation('cave', {
+        abilities: [
+          ifValue(
+            keysControlled(eachInvestigator({ at: yourLocation() }), { together: true }),
+            { min: 2 },
+            atEndOfTurn(direct(takeHorror(1))),
+          ),
+        ],
+      }),
+      { revealed: true },
+    )
+    .withInvestigator(alice, { locationId: cave })
+    .withInvestigator(bob, { locationId: cave })
+    .withTurnOf(alice)
+    .withSetAsideKeys(['yellow', 'red']);
+
+  it.each<{ held: string; red: KeyPlace; horror: number }>([
+    { held: 'the yellow key and Bob the red one', red: heldBy(bob), horror: 1 },
+    {
+      held: 'the yellow key and the red one is still set aside',
+      red: { kind: 'setAside' },
+      horror: 0,
+    },
+  ])('gives Alice $horror horror when she holds $held', ({ red, horror }) => {
+    const table = PlayTable.start(cavern);
+    table.play({ type: 'MoveKey', key: 'yellow', to: heldBy(alice) });
+    table.play({ type: 'MoveKey', key: 'red', to: red });
+
+    table.endTurn(alice);
+
+    expect(table.board.investigator(alice).horror).toBe(horror);
+  });
+});

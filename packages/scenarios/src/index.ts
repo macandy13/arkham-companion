@@ -578,3 +578,15 @@ export {
 } from './blood_on_the_altar/cards';
 export { bloodOnTheAltar } from './blood_on_the_altar/scenario';
 export { bloodOnTheAltarResolutions } from './blood_on_the_altar/resolutions';
+export {
+  COUNTRYSIDE,
+  CREATURES_TRACKS_DECISION,
+  TOWERING_BEASTS_DECISION,
+  UNDIMENSIONED_AND_UNSEEN_CODES,
+  UNDIMENSIONED_AND_UNSEEN_RESOLUTIONS,
+  UNDIMENSIONED_AND_UNSEEN_SETS,
+  undimensionedAndUnseenCardDefs,
+  undimensionedAndUnseenCards,
+} from './undimensioned_and_unseen/cards';
+export { undimensionedAndUnseen } from './undimensioned_and_unseen/scenario';
+export { undimensionedAndUnseenResolutions } from './undimensioned_and_unseen/resolutions';

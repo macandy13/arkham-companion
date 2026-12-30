@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { campaign, type CampaignCommand, type ScenarioOutcome } from '@arkham/engine';
-import type { PendingResolution } from '../state/appStore';
+import type { PendingResolution } from '../state/app_state';
 import {
   findCampaignOfScenario,
   findScenario,

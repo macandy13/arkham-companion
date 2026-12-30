@@ -15,7 +15,7 @@ import {
   type MapId,
   type PutLocationIntoPlay,
 } from '@arkham/engine';
-import type { AppState, MapPick, OpenGame } from '../state/appStore';
+import type { AppState, MapPick, OpenGame } from '../state/app_state';
 import type { AnswerPlaces, PlacePick } from '../map/MapBoard';
 import { moveByCardTargets } from '../map/moveByCard';
 import { optionLabel } from './DecisionDialog';

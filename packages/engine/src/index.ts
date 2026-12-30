@@ -301,6 +301,7 @@ export {
   atLeast,
   statOf,
   tokensOn,
+  keysControlled,
   counterOf,
   chaosTokensInBagOrSealed,
   vengeancePoints,

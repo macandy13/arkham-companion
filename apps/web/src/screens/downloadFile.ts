@@ -1,7 +1,7 @@
 import type { StoreApi } from 'zustand/vanilla';
 import { fileStem } from '@arkham/util';
 import type { CampaignId, GameId } from '@arkham/engine';
-import type { AppState } from '../state/appStore';
+import type { AppState } from '../state/app_state';
 
 /**
  * Offers `text` to the user as a file download. Uses a temporary object URL and anchor click

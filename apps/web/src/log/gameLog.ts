@@ -14,7 +14,7 @@ import type {
 } from '@arkham/engine';
 import { DEFAULT_RELIANCE, noticeKindOf, PHASE_OF_STEP, showsNotice } from '@arkham/engine';
 import { assertNever, runsBy } from '@arkham/util';
-import type { GameLogSource } from '../state/appStore';
+import type { GameLogSource } from '../state/app_state';
 
 import { eventLine, namesIn, type Names } from './event_lines';
 

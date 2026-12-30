@@ -76,6 +76,17 @@ export const DUNWICH_STORY = {
    * beneath the agenda deck. They leave every deck for the rest of the campaign.
    */
   sacrificedToYogSothoth: 'sacrificedToYogSothoth',
+  /** "You calmed the townsfolk." (Undimensioned and Unseen's intro choice). */
+  calmedTheTownsfolk: 'calmedTheTownsfolk',
+  /** "You warned the townsfolk." (Undimensioned and Unseen's intro choice). */
+  warnedTheTownsfolk: 'warnedTheTownsfolk',
+  /**
+   * "X brood escaped into the wild." (Undimensioned and Unseen, R1): a count, the Brood of
+   * Yog-Sothoth still in play or set aside.
+   */
+  broodEscapedIntoTheWild: 'broodEscapedIntoTheWild',
+  /** "No brood escaped into the wild." (Undimensioned and Unseen, R2). */
+  noBroodEscapedIntoTheWild: 'noBroodEscapedIntoTheWild',
 } as const;
 
 /** A flag of The Dunwich Legacy's story. */

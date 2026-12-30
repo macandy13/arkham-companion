@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { TFunction } from 'i18next';
 import { isUpkeepDraw, type Reliance } from '@arkham/engine';
-import { noticeOf, type OpenGame } from '../state/appStore';
+import { noticeOf, type OpenGame } from '../state/app_state';
 import { askingOf, changesAsking, type AutomaticChanges } from '../log/gameLog';
 import type { NewLocation } from '../map/newLocations';
 

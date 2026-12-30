@@ -12,7 +12,7 @@ import {
   type InstanceId,
   type InvestigatorId,
 } from '@arkham/engine';
-import { noticeOf, type AppState } from '../state/appStore';
+import { noticeOf, type AppState } from '../state/app_state';
 import { useCatalog, type CatalogSource } from '../catalog/useCatalog';
 import { CardTextsContext, type CardTextLookup } from '../catalog/cardTexts';
 import { TableProfileContext, useTableProfileOf } from '../catalog/table_profile';
