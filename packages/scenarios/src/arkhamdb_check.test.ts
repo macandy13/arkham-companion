@@ -64,6 +64,7 @@ import {
   UNDIMENSIONED_AND_UNSEEN_SETS,
   undimensionedAndUnseenCardDefs,
 } from './undimensioned_and_unseen/cards';
+import { WHERE_DOOM_AWAITS_SETS, whereDoomAwaitsCardDefs } from './where_doom_awaits/cards';
 import { dunwichEncounterCardDefs } from './the_dunwich_legacy/encounter_sets';
 import {
   THREADS_OF_FATE_CODES,
@@ -319,6 +320,7 @@ type CheckedPack =
   | 'tece'
   | 'bota'
   | 'uau'
+  | 'wda'
   | 'tic';
 
 /**
@@ -596,6 +598,13 @@ describe.each<{ campaign: string; pack: CheckedPack; cards: readonly CardStats[]
     pack: 'uau',
     cards: undimensionedAndUnseenCardDefs.filter(
       (card) => card.encounterCode === UNDIMENSIONED_AND_UNSEEN_SETS.undimensionedAndUnseen,
+    ),
+  },
+  {
+    campaign: 'Where Doom Awaits',
+    pack: 'wda',
+    cards: whereDoomAwaitsCardDefs.filter(
+      (card) => card.encounterCode === WHERE_DOOM_AWAITS_SETS.whereDoomAwaits,
     ),
   },
   {
