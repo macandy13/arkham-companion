@@ -152,6 +152,6 @@ The investigator cards are parchment in both themes, like printed cards and the 
 
 ## Extension points
 
-- **A new event:** its line (or `undefined` for bookkeeping) in `eventLine`'s `switch`, which fails to compile until it has one, with en and de strings under `log`.
+- **A new event:** its line (or `undefined` for bookkeeping) in [`event_lines.ts`](../../apps/web/src/log/event_lines.ts): its type joins one family's list (the scenario and round, cards and tokens on the table, or investigators and enemies) and that family's `switch`, or the bookkeeping cases in `eventLine`, which fails to compile until it has one, with en and de strings under `log`.
 - **A new game symbol:** cut it from the symbol sheet into `symbols/<name>.svg` (one path, 100×100 box, no colour) and draw it with `mask: url(...)`.
 - **A part that changes on a phone:** add its rules to the phone block of its stylesheet (same query as in `tokens.css`), and a size to the phone block of `tokens.css`; hide what the phone leaves out rather than rendering per screen size.

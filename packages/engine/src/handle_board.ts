@@ -21,6 +21,7 @@ import type {
   PlaceEmptySpace,
   RemoveEmptySpace,
   PutLocationIntoPlay,
+  PutLocationsBeside,
   RemoveConnection,
   RemoveLocation,
   RevealLocation,
@@ -35,26 +36,31 @@ import type {
   CardFlipped,
   CardMoved,
   ConnectionChanged,
+  DecisionRequested,
   EmptySpaceRemoved,
   ExplorationEnded,
   LayoutCellSet,
   LocationPutInFrontOf,
   MapAdded,
+  MapLayoutShifted,
   TokensChanged,
 } from './events';
 import { clearTokensEvents, discardEncounterCard, moveCardEvent } from './placement';
 import { cardsInZone, requireCard } from './lookup';
 import { replay } from './reducer';
 import {
+  cellBeside,
   createMap,
   hasEmptySpace,
   layoutOf,
   locationAtCell,
   type Edge,
   type GridCell,
+  type MapSide,
 } from './map';
 import { CommandRejected } from './rejection';
-import type { MapId } from './ids';
+import { decisionId, type InstanceId, type MapId, optionId } from './ids';
+import { requestDecision } from './decisions';
 import type { CardInstance, GameState } from './state';
 import { atLocation, attachedTo, outOfGame, victoryDisplay } from './zone';
 import { isCleared } from './victory';
@@ -99,6 +105,91 @@ export function handleAddMap(
   validateConnections(ctx, state.cards, { ...state.board.maps, [cmd.mapId]: map });
   validateLayout(cmd.mapId, map, new Set(locationIds));
   return [{ type: 'MapAdded', mapId: cmd.mapId, map }, ...moves];
+}
+
+/**
+ * `locationId` entering play at cell `at` of map `mapId`, as `PutLocationIntoPlay` puts it: the
+ * map shifted first when the cell lies left of the first column or above the first row, so every
+ * cell stays a whole number of 0 or more (the Cosmos and the Tidal Tunnels have no edge).
+ */
+export function putLocationIntoPlayAt(
+  ctx: EngineContext,
+  state: GameState,
+  locationId: InstanceId,
+  mapId: MapId,
+  at: GridCell,
+): Event[] {
+  const by = { column: Math.max(0, -at.column), row: Math.max(0, -at.row) };
+  const shift: MapLayoutShifted[] =
+    by.column === 0 && by.row === 0 ? [] : [{ type: 'MapLayoutShifted', mapId, by }];
+  const placed = handlePutLocationIntoPlay(ctx, replay(shift, state), {
+    type: 'PutLocationIntoPlay',
+    locationId,
+    mapId,
+    at: { column: at.column + by.column, row: at.row + by.row },
+  });
+  return [...shift, ...placed];
+}
+
+/** `PutLocationsBeside`: see the command. */
+export function handlePutLocationsBeside(
+  ctx: EngineContext,
+  state: GameState,
+  cmd: PutLocationsBeside,
+): Event[] {
+  const location = requireLocationInPlay(state, cmd.locationId);
+  const mapId = location.zone.kind === 'location' ? location.zone.mapId : undefined;
+  if (mapId === undefined || state.board.maps[mapId]?.layout[location.id] === undefined)
+    throw new CommandRejected({ code: 'notALocation', cardId: location.id });
+  const at = state.board.maps[mapId]?.layout[location.id];
+  const free = cmd.sides.filter(
+    (side) => at !== undefined && locationAtCell(state, mapId, cellBeside(at, side)) === undefined,
+  );
+  const left = cardsInZone(state, cmd.from).length;
+  if (left === 0 || free.length === 0) return [];
+  // The card names places, not an order, and no one to choose: when the deck can't fill them all,
+  // the lead decides which get a card (Rules Reference, "Choices, and the Grim Rule").
+  if (left < free.length) return whichPlaceBeside(state, cmd, location.id, free);
+  const events: Event[] = [];
+  let current = state;
+  for (const side of free) {
+    const top = cardsInZone(current, cmd.from)[0];
+    // Read afresh: a shift for an earlier side has moved the location's own cell.
+    const cell = current.board.maps[mapId]?.layout[location.id];
+    if (top === undefined || cell === undefined) break;
+    const placed = putLocationIntoPlayAt(ctx, current, top, mapId, cellBeside(cell, side));
+    events.push(...placed);
+    current = replay(placed, current);
+  }
+  return events;
+}
+
+/**
+ * Asks the lead which of the `free` places beside `locationId` the deck's top card goes to, when it
+ * holds fewer cards than there are places. Each option puts it there and then goes on with the
+ * other places, which asks again while the deck still falls short.
+ */
+function whichPlaceBeside(
+  state: GameState,
+  cmd: PutLocationsBeside,
+  locationId: InstanceId,
+  free: readonly MapSide[],
+): DecisionRequested[] {
+  return requestDecision(state, {
+    id: decisionId(`placeBeside:${locationId}`),
+    kind: 'chooseOption',
+    subject: locationId,
+    decider: { kind: 'lead' },
+    prompt: 'decision.choosePlaceBeside',
+    options: free.map((side) => ({
+      id: optionId(side),
+      label: `decision.placeBeside.${side}`,
+      commands: [
+        { ...cmd, sides: [side] },
+        { ...cmd, sides: free.filter((other) => other !== side) },
+      ],
+    })),
+  });
 }
 
 /**

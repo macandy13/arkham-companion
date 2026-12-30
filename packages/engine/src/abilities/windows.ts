@@ -217,7 +217,9 @@ function enteredLocation(
 
 /**
  * The `revealed` window of the card turned face up, naming who drew it when it was drawn, or who
- * entered it when a location was revealed by their move.
+ * entered it when a location was revealed by their move. A revealed location is heard by every
+ * card in play too, naming it as the window's location ("After a location is revealed", The Pit
+ * of Despair's act 2, The Escape).
  */
 function revealed(
   ctx: EngineContext,
@@ -225,12 +227,21 @@ function revealed(
   cardId: InstanceId,
   investigatorId?: InvestigatorId,
 ) {
-  return openFor(
-    ctx,
-    state,
-    { window: { on: 'revealed' }, subjectId: cardId, investigatorId },
-    'self',
-  );
+  const card = state.cards[cardId];
+  const location = card !== undefined && cardStats(ctx.cards, card.code).typeCode === 'location';
+  const window = { on: 'revealed' } as const;
+  return [
+    ...openFor(ctx, state, { window, subjectId: cardId, investigatorId }, 'self'),
+    // Only the other cards' window names the location, so the card's own "it" stays as it was.
+    ...(location
+      ? openFor(
+          ctx,
+          state,
+          { window, subjectId: cardId, investigatorId, locationId: cardId },
+          'inPlay',
+        )
+      : []),
+  ];
 }
 
 /**

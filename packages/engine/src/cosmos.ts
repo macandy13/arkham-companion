@@ -2,8 +2,8 @@ import { assertNever, isPositiveInteger, unique, uniqueBy } from '@arkham/util';
 import { cardStats, type EngineContext } from './cards';
 import type { Command, ConnectFromCosmos, DrawFromCosmos } from './commands';
 import { cardOptionLabels, requestDecision } from './decisions';
-import type { Event, MapLayoutShifted, TokensChanged } from './events';
-import { handlePutLocationIntoPlay } from './handle_board';
+import type { Event, TokensChanged } from './events';
+import { putLocationIntoPlayAt } from './handle_board';
 import { handleShuffleScenarioDeck } from './handle_encounter';
 import {
   decisionId,
@@ -17,12 +17,13 @@ import { investigatorMoveEvents } from './investigator_moves';
 import { activeInvestigator, isActiveInvestigator } from './investigators';
 import { cardsInZone, requireCard } from './lookup';
 import {
-  GRID_CELLS_PER_CARD,
+  cellBeside,
   hasEmptySpace,
   locationAtCell,
   mapLocations,
   sameCell,
   type GridCell,
+  type MapSide,
 } from './map';
 import { replay } from './reducer';
 import { CommandRejected } from './rejection';
@@ -75,18 +76,8 @@ export interface CosmosInstruction {
   readonly otherwise?: { readonly connect: CosmosPlacement; readonly price: CosmosPrice };
 }
 
-/** A side of a location on the grid a Cosmos location may connect to. */
-export type CosmosDirection = 'right' | 'left' | 'above' | 'below';
-
-const DIRECTIONS: readonly CosmosDirection[] = ['right', 'left', 'above', 'below'];
-
-/** The cell one card step from `cell` in `direction`; columns grow rightwards, rows downwards. */
-const STEPS: Readonly<Record<CosmosDirection, GridCell>> = {
-  right: { column: GRID_CELLS_PER_CARD, row: 0 },
-  left: { column: -GRID_CELLS_PER_CARD, row: 0 },
-  above: { column: 0, row: -GRID_CELLS_PER_CARD },
-  below: { column: 0, row: GRID_CELLS_PER_CARD },
-};
+/** The sides of a location a Cosmos location may connect to, in the order they are offered. */
+const DIRECTIONS: readonly MapSide[] = ['right', 'left', 'above', 'below'];
 
 /**
  * One position a Cosmos location may take: the free cell `at` of map `mapId`, in `direction` of
@@ -95,7 +86,7 @@ const STEPS: Readonly<Record<CosmosDirection, GridCell>> = {
 export interface CosmosPosition {
   readonly mapId: MapId;
   readonly nextTo: InstanceId;
-  readonly direction: CosmosDirection;
+  readonly direction: MapSide;
   readonly at: GridCell;
   readonly atCost: boolean;
 }
@@ -136,28 +127,24 @@ export function cosmosPositions(
     const best = most(...revealedCells.map(({ cell }) => pick(cell)));
     return revealedCells.filter(({ cell }) => pick(cell) === best).map(({ id }) => id);
   };
-  const stepFrom = (from: GridCell, direction: CosmosDirection): GridCell => ({
-    column: from.column + STEPS[direction].column,
-    row: from.row + STEPS[direction].row,
-  });
   /**
    * The sides of the drawer's location nearest to the location printed `code` on this map, by
    * the straight distance from the cell each side would take to that location's cell; both sides
    * when it lies diagonally between them. Every side while it isn't on the map.
    */
-  const sidesNearest = (code: CardCode): readonly CosmosDirection[] => {
+  const sidesNearest = (code: CardCode): readonly MapSide[] => {
     const from = cellOf(here.id);
     const target = mapLocations(state, mapId).find((id) => state.cards[id]?.code === code);
     const goal = target === undefined ? undefined : cellOf(target);
     if (from === undefined || goal === undefined) return DIRECTIONS;
-    const distance = (direction: CosmosDirection) => {
-      const cell = stepFrom(from, direction);
+    const distance = (direction: MapSide) => {
+      const cell = cellBeside(from, direction);
       return (cell.column - goal.column) ** 2 + (cell.row - goal.row) ** 2;
     };
     const nearest = Math.min(...DIRECTIONS.map(distance));
     return DIRECTIONS.filter((direction) => distance(direction) === nearest);
   };
-  const references = (placement: CosmosPlacement): [InstanceId, readonly CosmosDirection[]][] => {
+  const references = (placement: CosmosPlacement): [InstanceId, readonly MapSide[]][] => {
     if (typeof placement === 'object') return [[here.id, sidesNearest(placement.nearestTo)]];
     switch (placement) {
       case 'right':
@@ -187,7 +174,7 @@ export function cosmosPositions(
       const from = cellOf(nextTo);
       if (from === undefined) return [];
       return directions.flatMap((direction) => {
-        const at = stepFrom(from, direction);
+        const at = cellBeside(from, direction);
         return allows(placement, at) ? [{ mapId, nextTo, direction, at, atCost }] : [];
       });
     });
@@ -420,23 +407,12 @@ function connectionEvents(
   cardId: InstanceId,
   position: CosmosPosition,
 ): Event[] {
-  const by = { column: Math.max(0, -position.at.column), row: Math.max(0, -position.at.row) };
-  const shift: MapLayoutShifted[] =
-    by.column === 0 && by.row === 0
-      ? []
-      : [{ type: 'MapLayoutShifted', mapId: position.mapId, by }];
-  const shiftedState = replay(shift, state);
-  const placed = handlePutLocationIntoPlay(ctx, shiftedState, {
-    type: 'PutLocationIntoPlay',
-    locationId: cardId,
-    mapId: position.mapId,
-    at: { column: position.at.column + by.column, row: position.at.row + by.row },
-  });
-  const moved = investigatorMoveEvents(ctx, replay(placed, shiftedState), {
+  const placed = putLocationIntoPlayAt(ctx, state, cardId, position.mapId, position.at);
+  const moved = investigatorMoveEvents(ctx, replay(placed, state), {
     type: 'MoveInvestigator',
     investigatorId: investigator.id,
     to: cardId,
     ignoreConnections: true,
   });
-  return [...shift, ...placed, ...moved];
+  return [...placed, ...moved];
 }

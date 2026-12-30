@@ -88,6 +88,25 @@ export function sameCell(a: GridCell, b: GridCell): boolean {
   return a.column === b.column && a.row === b.row;
 }
 
+/** A side of a location on its map's grid: the place one card step away in that direction. */
+export type MapSide = 'right' | 'left' | 'above' | 'below';
+
+/** One card step in each `MapSide`; columns grow rightwards, rows downwards. */
+const SIDE_STEPS: Readonly<Record<MapSide, GridCell>> = {
+  right: { column: GRID_CELLS_PER_CARD, row: 0 },
+  left: { column: -GRID_CELLS_PER_CARD, row: 0 },
+  above: { column: 0, row: -GRID_CELLS_PER_CARD },
+  below: { column: 0, row: GRID_CELLS_PER_CARD },
+};
+
+/**
+ * The cell one card step from `cell` towards `side`: left of the first column or above the first
+ * row it is negative, and a location put there shifts its map first (`putLocationIntoPlayAt`).
+ */
+export function cellBeside(cell: GridCell, side: MapSide): GridCell {
+  return { column: cell.column + SIDE_STEPS[side].column, row: cell.row + SIDE_STEPS[side].row };
+}
+
 /** True when `a` and `b` are one card step apart, side by side or one above the other. */
 export function adjacentCells(a: GridCell, b: GridCell): boolean {
   const across = Math.abs(a.column - b.column);
