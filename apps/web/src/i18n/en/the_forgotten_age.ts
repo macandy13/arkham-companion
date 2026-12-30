@@ -180,6 +180,12 @@ export const theForgottenAgeTexts = {
         binoculars: 'You have binoculars: nothing happens to you',
         none: 'You have no binoculars: discard cards from the encounter deck until an enemy is discarded, and spawn that enemy at your location',
       },
+      strangleweed: {
+        prompt:
+          '{{card}} made an attack of opportunity: check your supplies. Do you have a pocketknife?',
+        pocketknife: 'A pocketknife: nothing happens',
+        none: 'None: lose all remaining actions and end your turn. This action still takes effect',
+      },
       stoneAltar: {
         prompt:
           '{{card}}: reveal a random chaos token from the chaos bag, your own or the app’s (lower this page to reach it). Which token is it?',

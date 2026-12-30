@@ -50,6 +50,7 @@ export function handleStartTurn(state: GameState, cmd: StartTurn): TurnStarted[]
  * Their unused actions are forfeited (Rules Reference, "Gaining, Spending, and Forfeiting Actions").
  * `TurnEnded` opens the `turnEnds` window for the cards in their threat
  * area (Frozen in Fear's test) and for the location they end it at (Flooded Crypt).
+ * An action still held behind its attacks of opportunity (`QueuedStep`) takes effect after it.
  */
 export function handleEndTurn(state: GameState, cmd: EndTurn, strict: boolean): TurnEnded[] {
   if (!strict && state.meta.turn?.investigatorId !== cmd.investigatorId) return [];

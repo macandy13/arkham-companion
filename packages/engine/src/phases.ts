@@ -305,15 +305,11 @@ export function handleEnemyPhaseAttack(
   // A cancelled attack ends "with no further consequences": nothing dealt, no "after it attacks".
   const dealt = cmd.cancelled
     ? []
-    : enemyAttackEvents(
-        ctx,
-        state,
-        cmd.enemyId,
-        investigator,
-        cmd.damage ?? due.damage,
-        cmd.horror ?? due.horror,
-        cmd.assets,
-      );
+    : enemyAttackEvents(ctx, state, cmd.enemyId, investigator, {
+        damage: cmd.damage ?? due.damage,
+        horror: cmd.horror ?? due.horror,
+        assets: cmd.assets,
+      });
   const order = playerOrder(state).map(({ id }) => id);
   const attacked: AttackStep = {
     id: 'enemiesAttack',

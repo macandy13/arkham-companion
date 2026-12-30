@@ -906,6 +906,8 @@ export interface EnemyAttacked {
   investigatorId: InvestigatorId;
   /** The attack dealt at least 1 damage, to the investigator or to assets that took it for them. */
   damaged?: true;
+  /** It was an attack of opportunity. */
+  opportunity?: true;
 }
 
 /**

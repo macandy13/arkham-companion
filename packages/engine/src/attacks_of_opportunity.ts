@@ -103,15 +103,12 @@ function forcedAttackEvents(ctx: EngineContext, state: GameState, cmd: DealEnemy
   const investigator = requireInvestigator(state, cmd.investigatorId);
   if (cmd.cancelled || investigator.status !== 'active' || !isEnemyOnTable(enemy)) return [];
   const { damage, horror } = enemyAttackValues(ctx, state, enemy);
-  return enemyAttackEvents(
-    ctx,
-    state,
-    cmd.enemyId,
-    investigator,
-    cmd.damage ?? damage,
-    cmd.horror ?? horror,
-    cmd.assets,
-  );
+  return enemyAttackEvents(ctx, state, cmd.enemyId, investigator, {
+    damage: cmd.damage ?? damage,
+    horror: cmd.horror ?? horror,
+    assets: cmd.assets,
+    opportunity: cmd.kind === 'attackOfOpportunity',
+  });
 }
 
 /**

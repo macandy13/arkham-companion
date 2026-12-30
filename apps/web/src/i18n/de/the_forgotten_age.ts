@@ -185,6 +185,12 @@ export const theForgottenAgeTexts = {
         binoculars: 'Du hast ein Fernglas: Dir passiert nichts',
         none: 'Du hast kein Fernglas: Lege Karten vom Begegnungsdeck ab, bis ein Gegner abgelegt wird, und bringe diesen Gegner an deinem Ort ins Spiel',
       },
+      strangleweed: {
+        prompt:
+          '{{card}} hat einen Gelegenheitsangriff durchgeführt: Überprüfe deine Vorräte. Hast du ein Taschenmesser?',
+        pocketknife: 'Ein Taschenmesser: Nichts passiert',
+        none: 'Keines: Verliere alle übrigen Aktionen und beende deinen Zug. Diese Aktion wird noch ausgeführt',
+      },
       stoneAltar: {
         prompt:
           '{{card}}: Enthülle einen zufälligen Chaosmarker aus dem Chaosbeutel, eurem eigenen oder dem der App (zieh diese Seite nach unten, um ihn zu erreichen). Welcher Marker ist es?',
