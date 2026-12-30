@@ -44,7 +44,7 @@ An `Ability` is:
     - `testEnded` once that test has ended (`EndSkillTest`, the last command of each outcome of every test, after its results, ST.8), for "after applying all results" keywords; like `tested`, once for any test and once more with its action,
     - `engaged` either way round,
     - `attacks` as the attack begins, before its damage and horror (`whenAttacking`, Servant of the Lurker): the attack question puts `BeginEnemyAttack`, whose `EnemyAttackBegan` opens it, ahead of `DealEnemyAttack` for an enemy with such an ability, so its effects resolve first; a cancelled attack opens none,
-    - `attacked` (attacks of opportunity included),
+    - `attacked` (attacks of opportunity included), with `damaged` only by an attack that dealt damage, to the investigator or to their assets (`EnemyAttacked.damaged`; `afterDealingAttackDamage`, Pit Viper),
     - `evaded` for the enemy, naming the evader, once `EvadeEnemy` (a passed evasion or an effect) has exhausted and disengaged it, so later than `tested` (`afterEvaded`, Ruth Turner), and once more with `successful` after a passed evasion test only, not an automatic evade (`afterEvadingSuccessfully`, Cornelia Akely),
     - `cluesDiscovered` for the location, also heard by the current agenda and act (`of: 'currentActOrAgenda'`) for an objective on the clues left on locations (Strange Occurrences),
     - `becameCurrent` for an agenda or act as it becomes the current card of its deck (`CurrentCardChanged`), so an "If …, advance" objective that holds already as its card turns up fires then,

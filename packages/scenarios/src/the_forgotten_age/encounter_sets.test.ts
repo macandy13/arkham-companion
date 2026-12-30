@@ -267,6 +267,41 @@ describe('The Forgotten Age shared treacheries', () => {
     });
   });
 
+  describe('Pit Viper, engaged with alice', () => {
+    const viper = instanceId('viper');
+    const setAsidePoisoned = instanceId('set_aside_poisoned');
+    const viperOnAlice = () =>
+      aliceAndBobAtCamp()
+        .withCard(viper, cardOf(FORGOTTEN_AGE_CODES.pitViper), engagedWith(alice))
+        .withCard(setAsidePoisoned, cardOf(FORGOTTEN_AGE_CODES.poisoned), { kind: 'setAside' });
+    const attackOnAlice = { type: 'EnemyAttacks', enemyId: viper, investigatorId: alice } as const;
+
+    it('poisons alice with a set-aside Poisoned after its attack deals her its 1 damage', () => {
+      const table = PlayTable.start(viperOnAlice());
+
+      table.play(attackOnAlice);
+      table.answerOnly('attack');
+
+      expect(table.board.perInvestigator('damage')).toEqual({ alice: 1, bob: 0 });
+      expect(table.state.cards[setAsidePoisoned]?.zone).toEqual(threatAreaOf(alice));
+    });
+
+    it('leaves the set-aside Poisoned where it is when alice is already Poisoned', () => {
+      const table = PlayTable.start(
+        viperOnAlice().withCard(
+          instanceId('alices_poisoned'),
+          cardOf(FORGOTTEN_AGE_CODES.poisoned),
+          threatAreaOf(alice),
+        ),
+      );
+
+      table.play(attackOnAlice);
+      table.answerOnly('attack');
+
+      expect(table.state.cards[setAsidePoisoned]?.zone).toEqual({ kind: 'setAside' });
+    });
+  });
+
   describe('Snake Bite', () => {
     const snakeBite = instanceId('snake_bite');
     const poisoned = instanceId('set_aside_poisoned');

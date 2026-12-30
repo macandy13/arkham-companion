@@ -25,6 +25,8 @@ import {
   fixed,
   loseActions,
   forEachCard,
+  locationOf,
+  not,
   onlyCopy,
   perInvestigator,
   placeDoomOn,
@@ -64,6 +66,7 @@ import { MIDNIGHT_MASKS_SETS, theMidnightMasksCardDefs } from '../the_midnight_m
 import {
   FORGOTTEN_AGE_SETS,
   forgottenAgeEncounterCardDefs,
+  poisonsWithItsAttack,
 } from '../the_forgotten_age/encounter_sets';
 
 /**
@@ -137,6 +140,17 @@ const plusOnePerAncientLocation: DifficultyChange[] = [1, 2, 3, 4, 5, 6].map((co
     thereAre(eachInPlay({ typeCode: 'location', trait: ancient }), { min: count }),
     1,
   ),
+);
+
+/** "While [this enemy] is at an [[Ancient]] location with clues on it" (Serpent of Tenochtitlán). */
+const atAncientLocationWithClues = thereAre(
+  eachInPlay({
+    typeCode: 'location',
+    trait: ancient,
+    at: locationOf(self()),
+    holding: { token: 'clue', min: 1 },
+  }),
+  { min: 1 },
 );
 
 /**
@@ -219,8 +233,8 @@ const sixTenochtitlanCleared: readonly Ability[] = (() => {
  * cleared Tenochtitlán locations, act 3's clue spend in either Templo Mayor), Window to Another
  * Time, Timeline Destabilization and the Ancient locations' "after it enters play" effects on the
  * investigators there, an enemy or the location itself, Templo Mayor's dig for a Serpent enemy,
- * the Canals' shroud and evade changes and resource discard, and Chapultepec Hill's -2
- * [willpower]. By hand:
+ * the Canals' shroud and evade changes and resource discard, Chapultepec Hill's -2
+ * [willpower], and the Serpent of Tenochtitlán's changing keywords and its poison. By hand:
  * - act 1's reverse side's [willpower] test (its explorer is no longer known as the act advances);
  * - the Present-Day locations' costs on player cards (6 cards in hand at the Cathedral, discards
  *   at the Zócalo) and their constant texts (Chapultepec Park's forced horror, Xochimilco's
@@ -228,8 +242,7 @@ const sixTenochtitlanCleared: readonly Ability[] = (() => {
  * - the other Ancient locations' constant texts (the shroud changes while investigating, Sacred
  *   Woods' costs), their reactions and actions, Templo Mayor's weakness draw, Chapultepec Hill's
  *   discards, Sacred Woods' deck discard;
- * - the enemies' texts beyond their keywords (Padma Amrita's clue lock and attack, the Serpent's
- *   changing keywords and Poisoned, the Hand of the Brotherhood's spawn and ability lock).
+ * - the enemies' texts beyond their keywords (Padma Amrita's clue lock and attack, the Hand of the Brotherhood's spawn and ability lock).
  */
 const boundaryBeyondOwnCardDefs: readonly CardStats[] = [
   build.agenda({
@@ -532,6 +545,12 @@ const boundaryBeyondOwnCardDefs: readonly CardStats[] = [
     horror: 1,
     victory: 1,
     vengeance: 1,
+    keywordGrants: [
+      { gains: 'retaliate', of: 'self', while: atAncientLocationWithClues },
+      { gains: 'alert', of: 'self', while: atAncientLocationWithClues },
+      { gains: 'hunter', of: 'self', while: not(atAncientLocationWithClues) },
+    ],
+    abilities: [poisonsWithItsAttack],
   }),
   build.enemy({
     code: codes.handOfTheBrotherhood,

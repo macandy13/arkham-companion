@@ -1,4 +1,5 @@
 import {
+  afterDealingAttackDamage,
   aLocation,
   gainSurge,
   ifThereAre,
@@ -10,6 +11,7 @@ import {
   eachInPlay,
   enemyValueOf,
   forEachInvestigator,
+  type Ability,
   type AbilityEffect,
   attachTo,
   cardCode,
@@ -155,6 +157,19 @@ const jungle = ['Jungle'];
 const ancientRuins = ['Ancient', 'Ruins'];
 
 /**
+ * "If you are not poisoned, put a set-aside Poisoned weakness into play in your threat area": a
+ * second Poisoned can't enter a threat area that holds one (Limit 1 per investigator), so this
+ * changes nothing for a poisoned investigator.
+ */
+const becomePoisoned = (): AbilityEffect[] => fromSetAside([codes.poisoned], threatAreaOf(you()));
+
+/**
+ * "Forced - After [this enemy] deals you damage from its attack: If you are not poisoned, put a
+ * set-aside Poisoned weakness into play in your threat area" (Pit Viper, Serpent of Tenochtitlán).
+ */
+export const poisonsWithItsAttack: Ability = afterDealingAttackDamage(...becomePoisoned());
+
+/**
  * The shared sets' cards as printed, entered by hand from ArkhamDB, the connection symbols read
  * from the card pictures. The Rainforest's locations are single-sided: they wait in the
  * exploration deck and come into play revealed. Rules are printed values, keywords, the
@@ -162,8 +177,8 @@ const ancientRuins = ['Ancient', 'Ruins'];
  * A Tear in Time, whose choices the drawer makes, Final Mistake's test, Words of Power, which keeps its investigator from damaging enemies with doom at their location and discovering clues there until two actions discard it, Creeping Poison's damage to each poisoned investigator, and Overgrowth, which
  * keeps everyone at its location from exploring until a combat or intellect (4) test discards it,
  * and Lost in the Wilds, whose failed test costs 1 horror per point and keeps its drawer from
- * moving or exploring until the end of their turn, Shadowed's doom and test on the nearest Cultist, and the Brotherhood Cultist's +1 fight and evade per doom; every other treachery is marked `byHand`; the locations' forced abilities and costs ("check
- * your supplies"), the other serpents' poison, the Agents of Yig's vengeance-scaled values and
+ * moving or exploring until the end of their turn, Pit Viper's poison (`poisonsWithItsAttack`), Shadowed's doom and test on the nearest Cultist, and the Brotherhood Cultist's +1 fight and evade per doom; every other treachery is marked `byHand`; the locations' forced abilities and costs ("check
+ * your supplies"), the Agents of Yig's vengeance-scaled values and
  * the doom the Brotherhood Cultist gains as it is attacked are played from the cards' details (`docs/tasks/README.md`, the recipe's first pass).
  */
 export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
@@ -287,6 +302,7 @@ export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
     horror: 0,
     vengeance: 1,
     quantity: 3,
+    abilities: [poisonsWithItsAttack],
   }),
   build.enemy({
     code: '04079',
@@ -321,13 +337,8 @@ export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
               {
                 id: 'direct',
                 label: `${choiceKey}.snakeBite.direct`,
-                // The Poisoned is part of this option, not of the ally one. "If you are not
-                // poisoned": a second Poisoned can't enter a threat area that holds one (Limit 1
-                // per investigator), so the move changes nothing for a poisoned investigator.
-                effects: [
-                  direct(takeDamage(1)),
-                  ...fromSetAside([codes.poisoned], threatAreaOf(you())),
-                ],
+                // The Poisoned is part of this option, not of the ally one.
+                effects: [direct(takeDamage(1)), ...becomePoisoned()],
               },
             ]),
           ],
@@ -665,7 +676,7 @@ export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
             label: `${choiceKey}.serpentsCall.poisoned`,
             // With every Poisoned in play it would change nothing, so the drawer must draw.
             when: thereAre(eachInZone(setAside, { code: codes.poisoned }), { min: 1 }),
-            effects: fromSetAside([codes.poisoned], threatAreaOf(you())),
+            effects: becomePoisoned(),
           },
           {
             id: 'draw',

@@ -2,6 +2,10 @@ import { assertNever, unique } from '@arkham/util';
 import { cardStats, type EngineContext } from '../cards';
 import { cardsWithActiveAbilities, doomGatheredOn, isInPlay } from '../doom';
 import type {
+  EnemyAttackBegan,
+  EnemyAttacked,
+  EnemyEngaged,
+  EnemyEvaded,
   CardMoved,
   Event,
   InvestigatorMoved,
@@ -342,11 +346,11 @@ export function windowsOpenedBy(
         { window: { on }, subjectId: enemyId, investigatorId },
         'self',
       );
-      if (event.type !== 'EnemyEvaded' || !event.successful) return opened;
-      const successful = { on: 'evaded', successful: true } as const;
+      const narrower = narrowerEnemyWindow(event);
+      if (narrower === undefined) return opened;
       return [
         ...opened,
-        ...openFor(ctx, state, { window: successful, subjectId: enemyId, investigatorId }, 'self'),
+        ...openFor(ctx, state, { window: narrower, subjectId: enemyId, investigatorId }, 'self'),
       ];
     }
     case 'CluesDiscovered': {
@@ -722,6 +726,18 @@ function hasMarginAbility(
       (window.on !== 'tested' || window.outcome === 'pass') &&
       condition?.kind === 'margin',
   );
+}
+
+/**
+ * The window an attack or evasion opens besides its plain one, for the abilities that ask for more:
+ * an attack that dealt damage, an evasion by a passed test.
+ */
+function narrowerEnemyWindow(
+  event: EnemyEngaged | EnemyAttackBegan | EnemyAttacked | EnemyEvaded,
+): WindowEvent | undefined {
+  if (event.type === 'EnemyAttacked' && event.damaged) return { on: 'attacked', damaged: true };
+  if (event.type === 'EnemyEvaded' && event.successful) return { on: 'evaded', successful: true };
+  return undefined;
 }
 
 /** The window each enemy event opens for the enemy. */

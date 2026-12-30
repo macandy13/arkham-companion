@@ -37,6 +37,7 @@ import {
   atEndOfTurn,
   advanceAct,
   afterAttacking,
+  afterDealingAttackDamage,
   whenAttacking,
   whenTheAgendaAdvances,
   afterDiscoveringClues,
@@ -58,12 +59,14 @@ import {
   alsoIf,
   anyLocation,
   type GridCell,
+  type ResolveDecision,
   atLocation,
   attachedTo,
   blankAct,
   boardView,
   blankAgenda,
   blankAsset,
+  blankPlayerAsset,
   blankEnemy,
   blankLocation,
   blankTreachery,
@@ -1348,6 +1351,59 @@ describe('trigger bus', () => {
       );
 
       expect(tokensOf(after, alice)).toMatchObject({ damage: 0, horror: 0 });
+    });
+  });
+
+  describe('abilities after an enemy deals damage from its attack', () => {
+    const viper = instanceId('viper');
+    const guardDog = instanceId('guard_dog');
+    /** An enemy whose attack deals 1 damage and 1 horror, and then puts 1 doom on itself. */
+    const viperCard = blankEnemy('viper', {
+      damage: 1,
+      horror: 1,
+      abilities: [afterDealingAttackDamage(placeDoomOnSelf(1))],
+    });
+
+    it.each<{ name: string; attack: ResolveDecision; doom: 0 | 1 }>([
+      { name: 'its damage on alice', attack: answer('cardAttack:viper:alice', 'attack'), doom: 1 },
+      {
+        name: 'its damage on alice’s Guard Dog',
+        attack: {
+          ...answer('cardAttack:viper:alice', 'attack'),
+          amounts: { damage: 0, horror: 1 },
+          assets: [{ cardId: guardDog, damage: 1, horror: 0 }],
+        },
+        doom: 1,
+      },
+      {
+        name: 'its damage prevented, only its horror on alice',
+        attack: {
+          ...answer('cardAttack:viper:alice', 'attack'),
+          amounts: { damage: 0, horror: 1 },
+        },
+        doom: 0,
+      },
+      {
+        name: 'the attack cancelled',
+        attack: answer('cardAttack:viper:alice', 'skip'),
+        doom: 0,
+      },
+    ])('puts $doom doom on the viper with $name', ({ attack, doom }) => {
+      const { context, state } = newGame()
+        .withLocation(hall, blankLocation('hall'), { revealed: true })
+        .withInvestigator(alice, { locationId: hall })
+        .withCard(viper, viperCard, engagedWith(alice))
+        .withCard(guardDog, blankPlayerAsset('guard_dog', { health: fixed(3) }), playAreaOf(alice))
+        .start();
+
+      const after = stateAfter(
+        context,
+        state,
+        { type: 'EnemyAttacks', enemyId: viper, investigatorId: alice },
+        attack,
+      );
+
+      expect(after.cards[viper]?.tokens.doom ?? 0).toBe(doom);
     });
   });
 

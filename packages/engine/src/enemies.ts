@@ -1,3 +1,4 @@
+import { sum } from '@arkham/util';
 import {
   cardStats,
   goesToVictoryDisplay,
@@ -99,6 +100,7 @@ export function enemyAttackEvents(
     type: 'EnemyAttacked',
     enemyId,
     investigatorId: investigator.id,
+    ...(damage + sum(assets.map((wounds) => wounds.damage)) > 0 && { damaged: true }),
   };
   const amounts = { damage: attackAmount(damage), horror: attackAmount(horror) };
   return [
