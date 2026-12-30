@@ -47,6 +47,7 @@ const CANNOT_SYMBOL = {
   // Crossed-out enemy, as for enemies kept out: no engagement icon exists yet.
   engaged: 'enemy',
   attack: 'combat',
+  beAttacked: 'combat',
   ready: 'ready',
   placeDoom: 'doom',
   damaged: 'damage',
