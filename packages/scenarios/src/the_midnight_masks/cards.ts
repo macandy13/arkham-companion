@@ -12,7 +12,8 @@ import {
   cardImagePath,
   disengageFromEachEnemy,
   drawCards,
-  drawFromScenarioDeck,
+  drawCard,
+  scenarioDeck,
   move,
   perInvestigator,
   engageReadyEnemies,
@@ -188,7 +189,7 @@ export const theMidnightMasksCardDefs: readonly CardStats[] = [
     actions: [
       {
         cost: { spend: 'groupClues', amount: perInvestigator(2) },
-        effects: [drawFromScenarioDeck(CULTIST_DECK)],
+        effects: [drawCard(scenarioDeck(CULTIST_DECK))],
       },
     ],
   }),

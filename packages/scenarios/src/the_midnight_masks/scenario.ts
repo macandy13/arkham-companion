@@ -85,7 +85,7 @@ function arkham(withYourHouse: boolean): AddMapStep {
  * burned and the priest is dead, as the campaign guide's standalone setup
  * says ("your house has burned to the ground", no Ghoul Priest). The Cult of
  * Umôrdhoth's five unique cultists form the Cultist deck, shuffled, drawn
- * with `DrawCard` (the act's action, `drawFromScenarioDeck`). The
+ * with `DrawCard` (the act's action, `drawCard(scenarioDeck(CULTIST_DECK))`). The
  * Masked Hunter is set aside: it stands for agenda 1's reverse side, which
  * the players flip into play by hand. Pass the whole
  * definition as `EngineContext.scenario` with The Gathering's cards joined

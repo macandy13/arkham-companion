@@ -33,7 +33,7 @@ import {
   removeDoomFrom,
   removeTokens,
   setAside,
-  shuffleSelfIntoEncounterDeck,
+  self,
   shuffleSetAsideIntoEncounterDeck,
   takeCluesFrom,
   threatAreaOf,
@@ -140,7 +140,7 @@ describe('card effects that shuffle cards into the encounter deck', () => {
   it('shuffles a drawn treachery back into the encounter deck instead of discarding it', () => {
     /** "Revelation – Shuffle it into the encounter deck." */
     const omenCard = blankTreachery('omen', {
-      abilities: [whenRevealed(...shuffleSelfIntoEncounterDeck())],
+      abilities: [whenRevealed(move(self(), encounterDeck, 'shuffled'))],
     });
     const { context, state } = newGame()
       .withLocation(hall, blankLocation('hall'), { revealed: true })
@@ -262,7 +262,7 @@ describe('a single card shuffled into an empty encounter deck', () => {
   it('discards a drawn treachery that shuffles itself in, before the empty deck takes the discard back', () => {
     /** "Revelation – Shuffle it into the encounter deck." */
     const omenCard = blankTreachery('omen', {
-      abilities: [whenRevealed(...shuffleSelfIntoEncounterDeck())],
+      abilities: [whenRevealed(move(self(), encounterDeck, 'shuffled'))],
     });
 
     const { events } = drawOmen(omenCard, []);

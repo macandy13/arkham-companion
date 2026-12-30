@@ -16,7 +16,8 @@ import {
   changeDrawer,
   checkInvariants,
   CommandRejected,
-  drawBeneathYourLocation,
+  drawCard,
+  yourLocation,
   encounterDeck,
   encounterDiscard,
   victoryDisplay,
@@ -806,7 +807,10 @@ describe('DrawCard', () => {
     it("draws the suspect beneath her location through the act's action", () => {
       const act = instanceId('act');
       const { context, state } = aliceInHallWithCellar
-        .withAct(act, blankAct('act', { actions: [{ effects: [drawBeneathYourLocation()] }] }))
+        .withAct(
+          act,
+          blankAct('act', { actions: [{ effects: [drawCard(beneath(yourLocation()))] }] }),
+        )
         .withCard(suspect, foeCard, beneath(hall), { faceUp: false })
         .withCard(instanceId('other_suspect'), foeCard, beneath(cellar), { faceUp: false })
         .withTurnOf(alice)

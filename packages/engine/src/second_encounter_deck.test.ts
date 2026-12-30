@@ -26,7 +26,7 @@ import {
   discardEncounterCardsUntil,
   drawDiscardingUntil,
   lead,
-  shuffleSelfIntoEncounterDeck,
+  self,
   whenAdvanced,
   blankAgenda,
   fixed,
@@ -453,7 +453,7 @@ describe("card effects on the drawer's encounter deck", () => {
 
   it('shuffles a plain card alice at the Spectral hall reveals back into the spectral deck', () => {
     const goesBack = blankTreachery('goes_back', {
-      abilities: [whenRevealed(...shuffleSelfIntoEncounterDeck())],
+      abilities: [whenRevealed(move(self(), encounterDeck, 'shuffled'))],
     });
     const table = PlayTable.start(
       twoDecks

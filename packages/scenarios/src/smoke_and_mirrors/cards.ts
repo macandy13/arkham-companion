@@ -17,7 +17,7 @@ import {
   codex,
   decisionId,
   discardSelf,
-  drawBeneathYourLocation,
+  drawCard,
   eachInvestigator,
   eachInvestigatorResigns,
   eachInZone,
@@ -210,7 +210,7 @@ export const smokeAndMirrorsCardDefs: readonly CardStats[] = [
     actions: [
       {
         cost: { spend: 'groupClues', amount: perInvestigator(2) },
-        effects: [drawBeneathYourLocation()],
+        effects: [drawCard(beneath(yourLocation()))],
       },
     ],
     abilities: [

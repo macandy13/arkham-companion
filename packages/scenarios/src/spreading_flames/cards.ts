@@ -35,7 +35,7 @@ import {
   loseResources,
   discardAtRandom,
   discardSelf,
-  drawFromEncounterDiscard,
+  drawCard,
   duringPhase,
   eachEnemy,
   eachInvestigator,
@@ -263,7 +263,10 @@ export const spreadingFlamesCardDefs: readonly CardStats[] = [
     doom: 10,
     actions: [parleyWithABystander],
     abilities: [
-      afterTokensPlaced('doom', drawFromEncounterDiscard({ name: 'Fire!' }, lead())),
+      afterTokensPlaced(
+        'doom',
+        drawCard(encounterDiscard, { match: { name: 'Fire!' }, who: lead() }),
+      ),
       whenAdvanced(defeatEachInvestigator({ trauma: 'physical' })),
     ],
   }),
