@@ -695,7 +695,7 @@ describe('gameLog', () => {
     ]);
   });
 
-  it('keeps the colour of a face-down key a random placement picks unnamed', () => {
+  it('keeps the colour of a face-down key a random placement picked unnamed, also once Roland took it', () => {
     const table = PlayTable.start(
       newGame()
         .withLocation(study, blankLocation('Study'), { revealed: true })
@@ -708,8 +708,13 @@ describe('gameLog', () => {
       key: { random: 'setAside', faceDown: true },
       to: { kind: 'card', cardId: study },
     });
+    table.play({
+      type: 'MoveKey',
+      key: 'red',
+      to: { kind: 'investigator', investigatorId: roland },
+    });
 
-    expect(lastStepOf(t, table)).toEqual([
+    expect(textOf(logOf(t, table).at(-2))).toEqual([
       'Face-down key picked at random',
       'A face-down key is placed on Study',
     ]);

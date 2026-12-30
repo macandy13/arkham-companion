@@ -164,6 +164,11 @@ function eventLines(
     event.type === 'CluesDiscovered' ? [event] : [],
   );
   const names = namesIn(ctx, state);
+  // A random face-down key keeps its colour hidden in its pick's line too; the step's own
+  // `KeyMoved` says so, while today's state may show it face up since an investigator took it.
+  const faceDownPlaced = entries.flatMap(({ event }) =>
+    event.type === 'KeyMoved' && event.faceDown ? [event.key] : [],
+  );
   return entries.flatMap(({ event, cause }) => {
     // A discovery is the only clue change of its step: no rule moves clues while a test resolves.
     const isDiscovery =
@@ -175,7 +180,12 @@ function eventLines(
           : found.investigatorId === event.investigatorId,
       );
     if (isDiscovery) return [];
-    const text = eventLine(t, names, state, event);
+    const text =
+      event.type === 'PickedAtRandom' &&
+      'key' in event.picked &&
+      faceDownPlaced.includes(event.picked.key)
+        ? t('log.pickedAtRandom', { name: t('keys.faceDownName') })
+        : eventLine(t, names, state, event);
     if (text === undefined) return [];
     const actor = actorOf(names, event);
     const told =
@@ -467,9 +477,7 @@ function eventLine(t: TFunction, names: Names, state: GameState, event: Event): 
           'card' in event.picked
             ? names.card(event.picked.card)
             : 'key' in event.picked
-              ? (state.faceDownKeys ?? []).includes(event.picked.key)
-                ? t('keys.faceDownName')
-                : keyWord(event.picked.key, t)
+              ? keyWord(event.picked.key, t)
               : names.investigator(event.picked.investigator),
       });
     case 'IncursionResolved':
