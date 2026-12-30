@@ -436,6 +436,20 @@ export function afterEnemyDefeatedHere(filter: CardFilter, ...effects: AbilityEf
 }
 
 /**
+ * "After you defeat or evade a [[Serpent]] enemy at this location" (Templo Mayor), for an enemy
+ * `filter` matches, written `reaction(afterYouDefeatOrEvadeHere({ trait: trait('Serpent') },
+ * discoverClues(1, self())), { per: 'phase', group: true })`. An evasion asks the evader and a
+ * won fight the fighter; any other defeat asks each investigator there, as the app doesn't know
+ * whose damage it was (`defeatedOrEvaded`).
+ */
+export function afterYouDefeatOrEvadeHere(
+  filter: CardFilter,
+  ...effects: AbilityEffect[]
+): Ability {
+  return { window: { on: 'defeatedOrEvaded', filter }, effects };
+}
+
+/**
  * An objective of an agenda or act that its current card fulfils when an
  * enemy of code `enemy` is defeated: "If the Ghoul Priest is defeated,
  * advance", written `whenEnemyDefeated(codes.ghoulPriest, advanceAct())`.

@@ -1548,3 +1548,52 @@ describe('The Boundary Beyond’s Ancient locations’ actions that discover clu
     });
   });
 });
+
+describe('The Boundary Beyond’s Templo Mayor with the Serpents', () => {
+  const temploMayor = templeRuins;
+  /** Roland in the Templo Mayor (2 clues), on his turn, and the Serpent it spawned engaged with him. */
+  function rolandAndASerpent(): { table: PlayTable; serpent: InstanceId } {
+    const table = rolandAt(temploMayor, codes.temploMayorSerpents);
+    const [serpent] = idsIn(table.state, engagedWith(roland));
+    if (serpent === undefined) throw new Error('the Templo Mayor spawned no Serpent');
+    return { table, serpent: instanceId(serpent) };
+  }
+
+  it.each<{ does: string; act: (table: PlayTable, serpent: InstanceId) => void }>([
+    { does: 'defeats', act: (table, serpent) => table.fight(roland, serpent, { damage: 10 }) },
+    { does: 'evades', act: (table, serpent) => table.evade(roland, serpent) },
+  ])('offers Roland 1 of its 2 clues after he $does the Serpent there', ({ act }) => {
+    const { table, serpent } = rolandAndASerpent();
+
+    act(table, serpent);
+    table.answerOnly('use reaction');
+
+    expect(table.board.investigator(roland).clues).toBe(1);
+    expect(table.board.location(temploMayor)).toMatchObject({ clues: 1 });
+  });
+
+  it('asks Roland nothing after he evades the Serpent with no clue left there', () => {
+    const { table, serpent } = rolandAndASerpent();
+    table.play({
+      type: 'DiscoverClues',
+      investigatorId: roland,
+      locationId: temploMayor,
+      amount: 2,
+    });
+
+    table.evade(roland, serpent);
+
+    expect(table.state.pending).toEqual([]);
+  });
+
+  it('asks Roland nothing after he evades it again, readied, in the phase he used it', () => {
+    const { table, serpent } = rolandAndASerpent();
+    table.evade(roland, serpent);
+    table.answerOnly('use reaction');
+    table.play({ type: 'ReadyCard', cardId: serpent });
+
+    table.evade(roland, serpent);
+
+    expect(table.state.pending).toEqual([]);
+  });
+});

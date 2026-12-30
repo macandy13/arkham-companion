@@ -8,7 +8,7 @@ import { defeatedByDamage } from './enemies';
 import { woundEvents } from './elimination';
 import type { DecisionRequested, Event } from './events';
 import { cardOptionLabels, nextQuestionNumber, requestDecision } from './decisions';
-import { decisionId, type InstanceId } from './ids';
+import { decisionId, type InstanceId, type InvestigatorId } from './ids';
 import { isActiveInvestigator, requireInvestigator } from './investigators';
 import { currentCardIds, requireCard } from './lookup';
 import { CommandRejected, requirePositiveAmount } from './rejection';
@@ -77,7 +77,7 @@ export function handleMoveTokens(ctx: EngineContext, state: GameState, cmd: Move
       cmd.additional ? { ...event, additional: true as const } : event,
     ),
     ...replaced.after,
-    ...defeatOf(ctx, state, to, token, replaced.amount),
+    ...defeatOf(ctx, state, to, token, replaced.amount, cmd.by),
   ];
 }
 
@@ -260,8 +260,9 @@ function defeatOf(
   to: ResolvedHolder,
   token: TokenKind,
   moved: number,
+  by: InvestigatorId | undefined,
 ): Event[] {
   if (to.kind !== 'card' || token !== 'damage') return [];
   const stats = cardStats(ctx.cards, to.card.code);
-  return stats.typeCode === 'enemy' ? defeatedByDamage(ctx, state, to.card, moved) : [];
+  return stats.typeCode === 'enemy' ? defeatedByDamage(ctx, state, to.card, moved, by) : [];
 }

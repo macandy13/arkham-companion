@@ -13,6 +13,7 @@ import type {
   TokensChanged,
 } from '../events';
 import type { InstanceId, InvestigatorId } from '../ids';
+import { investigatorsAt } from '../engagement';
 import { findInvestigator } from '../investigators';
 import { cardsInZone, cardsWhoseLocationIs, currentCardIds, locationOfCard } from '../lookup';
 import type {
@@ -352,11 +353,15 @@ export function windowsOpenedBy(
         'self',
       );
       const narrower = narrowerEnemyWindow(event);
-      if (narrower === undefined) return opened;
-      return [
-        ...opened,
-        ...openFor(ctx, state, { window: narrower, subjectId: enemyId, investigatorId }, 'self'),
-      ];
+      if (narrower !== undefined)
+        opened.push(
+          ...openFor(ctx, state, { window: narrower, subjectId: enemyId, investigatorId }, 'self'),
+        );
+      const enemy = state.cards[enemyId];
+      const locationId = enemy && locationOfCard(state, enemy);
+      if (event.type === 'EnemyEvaded' && locationId !== undefined)
+        opened.push(...defeatedOrEvaded(ctx, state, enemyId, locationId, investigatorId));
+      return opened;
     }
     case 'CluesDiscovered': {
       const { locationId, investigatorId } = event;
@@ -536,6 +541,10 @@ export function windowsOpenedBy(
           'here',
           'currentActOrAgenda',
         ),
+        ...(event.by === undefined
+          ? investigatorsAt(state, locationId).map(({ id }) => id)
+          : [event.by]
+        ).flatMap((by) => defeatedOrEvaded(ctx, state, enemyId, locationId, by)),
         ...leftPlayFrom(ctx, state, enemyId, locationId),
         ...(event.to.kind === 'victoryDisplay' ? addedToVictoryDisplay(ctx, state, enemyId) : []),
       ];
@@ -543,6 +552,27 @@ export function windowsOpenedBy(
     default:
       return [];
   }
+}
+
+/** The `defeatedOrEvaded` window of an enemy at `locationId` for the cards there, naming `by`. */
+function defeatedOrEvaded(
+  ctx: EngineContext,
+  state: GameState,
+  enemyId: InstanceId,
+  locationId: InstanceId,
+  by: InvestigatorId,
+): OpenedWindow[] {
+  return openFor(
+    ctx,
+    state,
+    {
+      window: { on: 'defeatedOrEvaded' },
+      subjectId: enemyId,
+      locationId,
+      investigatorId: by,
+    },
+    'here',
+  );
 }
 
 /**
