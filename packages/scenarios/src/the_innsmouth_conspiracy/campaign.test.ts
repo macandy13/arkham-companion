@@ -6,9 +6,17 @@ import {
   type Difficulty,
   scenarioId,
 } from '@arkham/engine';
-import { campaignContext, daisy, roland } from '@arkham/engine/test/utils';
+import {
+  campaignContext,
+  daisy,
+  daisyMember,
+  makeCampaignLog,
+  roland,
+  rolandMember,
+} from '@arkham/engine/test/utils';
+import { VANISHING_OF_ELINA_HARPER_CODES } from '../the_vanishing_of_elina_harper/cards';
 import { describe, expect, it } from 'vitest';
-import { PUZZLE_PIECES, theInnsmouthConspiracy } from './campaign';
+import { PUZZLE_PIECES, THE_SYZYGY, theInnsmouthConspiracy } from './campaign';
 import { INNSMOUTH_MEMORIES, INNSMOUTH_STORY, type InnsmouthMemory } from './story';
 
 /** An Innsmouth campaign of roland and daisy after The Pit of Despair, which recovered `memories`. */
@@ -107,6 +115,86 @@ describe("The Innsmouth Conspiracy's Interlude I, Puzzle Pieces", () => {
     expect(campaign.proposeInterlude(afterThePit([]), PUZZLE_PIECES, [])).toEqual({
       kind: 'changes',
       changes: [],
+    });
+  });
+});
+
+describe("The Innsmouth Conspiracy's Interlude II, The Syzygy", () => {
+  const takeElina = 0;
+  const leaveElinaOut = 1;
+  const spendExperience = {
+    kind: 'byHand',
+    textKey: 'story.theInnsmouthConspiracy.theSyzygy.spendExperience',
+  } as const;
+
+  /** Roland and Daisy after The Vanishing of Elina Harper, whose resolution recorded `record`. */
+  function afterTheVanishing(
+    record:
+      typeof INNSMOUTH_STORY.theMissionFailed | typeof INNSMOUTH_STORY.theMissionWasSuccessful,
+  ): CampaignLog {
+    return makeCampaignLog({
+      investigators: [rolandMember, daisyMember],
+      story: { [record]: { kind: 'flag', value: true } },
+    });
+  }
+
+  it('is due after The Vanishing of Elina Harper, which follows Puzzle Pieces', () => {
+    const afterTheInterlude = campaign.applyInterlude(
+      campaignContext,
+      afterThePit([]),
+      PUZZLE_PIECES,
+      [],
+    ).log;
+    const log = campaign.executeCommands(campaignContext, afterTheInterlude, [
+      { type: 'AdvanceScenario', outcome: { kind: 'noResolution' } },
+    ]).log;
+
+    expect(campaign.findDueInterlude(theInnsmouthConspiracy, log)).toBe(THE_SYZYGY);
+  });
+
+  it('asks whether anyone takes Elina Harper after the mission was successful', () => {
+    const log = afterTheVanishing(INNSMOUTH_STORY.theMissionWasSuccessful);
+
+    expect(campaign.proposeInterlude(log, THE_SYZYGY, [])).toMatchObject({
+      kind: 'question',
+      question: { questionKey: 'story.theInnsmouthConspiracy.theSyzygy.elinaHarper.question' },
+    });
+  });
+
+  it('lets the investigator the players pick add Elina Harper, then reminds them to spend their experience', () => {
+    const log = afterTheVanishing(INNSMOUTH_STORY.theMissionWasSuccessful);
+
+    expect(campaign.proposeInterlude(log, THE_SYZYGY, [takeElina])).toEqual({
+      kind: 'changes',
+      changes: [
+        {
+          kind: 'choice',
+          options: [rolandMember, daisyMember].map(({ code }) => ({
+            type: 'EarnCard',
+            code,
+            card: VANISHING_OF_ELINA_HARPER_CODES.elinaHarper,
+          })),
+        },
+        spendExperience,
+      ],
+    });
+  });
+
+  it('only reminds them to spend their experience when the players leave Elina Harper out', () => {
+    const log = afterTheVanishing(INNSMOUTH_STORY.theMissionWasSuccessful);
+
+    expect(campaign.proposeInterlude(log, THE_SYZYGY, [leaveElinaOut])).toEqual({
+      kind: 'changes',
+      changes: [spendExperience],
+    });
+  });
+
+  it('offers no Elina Harper after the mission failed', () => {
+    const log = afterTheVanishing(INNSMOUTH_STORY.theMissionFailed);
+
+    expect(campaign.proposeInterlude(log, THE_SYZYGY, [])).toEqual({
+      kind: 'changes',
+      changes: [spendExperience],
     });
   });
 });

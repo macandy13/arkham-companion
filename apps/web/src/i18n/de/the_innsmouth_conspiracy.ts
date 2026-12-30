@@ -74,7 +74,17 @@ export const theInnsmouthConspiracyTexts = {
       barnabasMarshIsOutForBlood: { yes: 'Barnabas Marsh will Blut sehen.' },
       zadokAllenIsOutForBlood: { yes: 'Zadok Allen will Blut sehen.' },
       robertFriendlyIsOutForBlood: { yes: 'Robert Friendly will Blut sehen.' },
-      interludes: { 'puzzle-pieces': 'Puzzleteile' },
+      interludes: { 'puzzle-pieces': 'Puzzleteile', 'the-syzygy': 'Das Syzygium' },
+      theSyzygy: {
+        elinaHarper: {
+          question:
+            'Elina Harper schließt sich euch an: Nimmt ein Ermittler die Story-Unterstützung Elina Harper in sein Deck auf? Sie zählt nicht zur Deckgröße.',
+          take: 'Ja, ein Ermittler nimmt sie',
+          nobody: 'Nein, ohne sie',
+        },
+        spendExperience:
+          'Jeder Ermittler darf jetzt die unter „Nicht ausgegebene Erfahrung“ notierte Erfahrung ausgeben.',
+      },
       puzzlePieces: {
         doNotSpend:
           'Notiert auch die Erfahrung aus den Erinnerungen unter „Nicht ausgegebene Erfahrung“, gebt aber noch nichts davon aus: Der Kampagnenleitfaden sagt euch, wann.',

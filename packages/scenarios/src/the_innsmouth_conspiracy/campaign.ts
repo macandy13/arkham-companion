@@ -5,9 +5,13 @@ import {
   type InterludeDefinition,
   type InterludeStep,
   type LogCondition,
+  logSays,
 } from '@arkham/engine';
 import { thePitOfDespair } from '../the_pit_of_despair/scenario';
-import type { SuspectName } from '../the_vanishing_of_elina_harper/cards';
+import {
+  VANISHING_OF_ELINA_HARPER_CODES,
+  type SuspectName,
+} from '../the_vanishing_of_elina_harper/cards';
 import { theVanishingOfElinaHarper } from '../the_vanishing_of_elina_harper/scenario';
 import { INNSMOUTH_MEMORIES, INNSMOUTH_STORY, outForBlood, type InnsmouthMemory } from './story';
 
@@ -53,6 +57,47 @@ export const PUZZLE_PIECES: InterludeDefinition = {
   ],
 };
 
+/** The translation keys of The Syzygy's texts, below the campaign's story key. */
+const syzygyTexts = 'story.theInnsmouthConspiracy.theSyzygy';
+
+/**
+ * Interlude II, The Syzygy, after The Vanishing of Elina Harper. After "the mission was
+ * successful", "any one investigator may add the Elina Harper story asset to their deck", so the
+ * players may also leave her out. Then "each investigator may now spend the experience recorded
+ * under 'Unspent Experience'", a by-hand reminder as the log keeps no separate unspent amount.
+ */
+export const THE_SYZYGY: InterludeDefinition = {
+  id: interludeId('the-syzygy'),
+  afterScenario: theVanishingOfElinaHarper.id,
+  steps: [
+    {
+      kind: 'when',
+      condition: logSays(INNSMOUTH_STORY.theMissionWasSuccessful),
+      then: [
+        {
+          kind: 'decide',
+          questionKey: `${syzygyTexts}.elinaHarper.question`,
+          options: [
+            {
+              labelKey: `${syzygyTexts}.elinaHarper.take`,
+              steps: [
+                {
+                  kind: 'earnCard',
+                  to: 'each',
+                  choose: true,
+                  card: VANISHING_OF_ELINA_HARPER_CODES.elinaHarper,
+                },
+              ],
+            },
+            { labelKey: `${syzygyTexts}.elinaHarper.nobody`, steps: [] },
+          ],
+        },
+      ],
+    },
+    { kind: 'byHand', textKey: `${syzygyTexts}.spendExperience` },
+  ],
+};
+
 /** The Suspects of The Vanishing of Elina Harper whom the log can note as "out for blood". */
 const OUT_FOR_BLOOD = (
   [
@@ -67,7 +112,7 @@ const OUT_FOR_BLOOD = (
 
 /**
  * The Innsmouth Conspiracy, as far as it is imported: The Pit of Despair, Interlude I, Puzzle
- * Pieces, and The Vanishing of Elina Harper. Its bag is the campaign guide's, the same in every
+ * Pieces, The Vanishing of Elina Harper and Interlude II, The Syzygy. Its bag is the campaign guide's, the same in every
  * scenario. The log lists the memories the flashbacks recovered ("Memories Recovered"), which
  * later scenarios count and read by name, and notes the mission's outcome and each Suspect out for
  * blood.
@@ -76,7 +121,7 @@ export const theInnsmouthConspiracy: CampaignDefinition = {
   id: campaignDefinitionId('the-innsmouth-conspiracy'),
   scenarios: [thePitOfDespair.id, theVanishingOfElinaHarper.id],
   chaosBag: thePitOfDespair.chaosBag,
-  interludes: [PUZZLE_PIECES],
+  interludes: [PUZZLE_PIECES, THE_SYZYGY],
   log: {
     notes: [
       INNSMOUTH_STORY.theMissionFailed,
