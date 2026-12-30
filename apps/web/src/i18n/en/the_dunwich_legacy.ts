@@ -86,6 +86,31 @@ export const theDunwichLegacyTexts = {
         },
       },
     },
+    undimensionedAndUnseen: {
+      setup: {
+        townsfolk: 'The townsfolk of Dunwich are in a panic. What do you do?',
+        calm: 'Try to calm down the townsfolk in order to learn more.',
+        warn: 'Try to warn the townsfolk and convince them to evacuate.',
+        powder:
+          'An investigator with the Powder of Ibn-Ghazi in their deck may search their deck for it and put it into play.',
+        weakness:
+          'Each investigator searches the collection for a random basic Madness, Injury or Pact weakness and adds it to their deck for the rest of the campaign.',
+      },
+      toweringBeasts: {
+        prompt: 'Did Towering Beasts attach to the Brood of Yog-Sothoth at your location?',
+        here: 'Yes: take 1 damage',
+        elsewhere: 'No: it attached to a Brood elsewhere',
+      },
+      creaturesTracks: {
+        prompt: "The Creatures' Tracks: what do you do?",
+        horror: 'Take 2 horror',
+        spawn: 'Spawn a set-aside Brood of Yog-Sothoth at a random location',
+      },
+      resolution: {
+        removePowder:
+          "If an investigator's deck contains the Powder of Ibn-Ghazi, remove it from that investigator's deck.",
+      },
+    },
   },
   scenarios: {
     extracurricularActivity: 'Extracurricular Activity',
@@ -93,6 +118,7 @@ export const theDunwichLegacyTexts = {
     theMiskatonicMuseum: 'The Miskatonic Museum',
     theEssexCountyExpress: 'The Essex County Express',
     bloodOnTheAltar: 'Blood on the Altar',
+    undimensionedAndUnseen: 'Undimensioned and Unseen',
   },
   campaigns: { theDunwichLegacy: 'The Dunwich Legacy' },
   // The campaign notes in our own words, not the campaign guide's.
@@ -134,7 +160,11 @@ export const theDunwichLegacyTexts = {
       francisMorganSurvived: { yes: 'Dr. Francis Morgan survived The Dunwich Legacy.' },
       zebulonWhateleySurvived: { yes: 'Zebulon Whateley survived The Dunwich Legacy.' },
       earlSawyerSurvived: { yes: 'Earl Sawyer survived The Dunwich Legacy.' },
+      calmedTheTownsfolk: { yes: 'You calmed the townsfolk.' },
+      warnedTheTownsfolk: { yes: 'You warned the townsfolk.' },
+      noBroodEscapedIntoTheWild: { yes: 'No brood escaped into the wild.' },
       sacrificedToYogSothoth: 'Sacrificed to Yog-Sothoth',
+      broodEscapedIntoTheWild: 'Brood escaped into the wild',
     },
   },
 } satisfies CampaignTexts;
