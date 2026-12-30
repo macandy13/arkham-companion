@@ -1212,3 +1212,67 @@ describe('The Boundary Beyond’s Serpent of Tenochtitlán', () => {
     expect(codesIn(state, threatAreaOf(roland))).toEqual([FORGOTTEN_AGE_CODES.poisoned]);
   });
 });
+
+describe('The Boundary Beyond’s Padma Amrita', () => {
+  const padma = instanceId(`${codes.padmaAmrita}#1`);
+
+  /** Padma attacked Roland, holding `clues`, once: she is engaged with him in the Zócalo. */
+  function afterHerAttackOnRoland(clues: 0 | 1 | 2): PlayTable {
+    const table = PlayTable.from(ctx, setupOf());
+    table.play(answer(`setupByHand:${setupKey('zocaloOrCoyoacan')}`, 'done'));
+    table.play({ type: 'MoveCard', cardId: padma, to: engagedWith(roland) });
+    if (clues > 0)
+      table.play({
+        type: 'MoveTokens',
+        token: 'clue',
+        amount: clues,
+        from: 'pool',
+        to: { investigator: roland },
+      });
+    table.play({ type: 'EnemyAttacks', enemyId: padma, investigatorId: roland });
+    table.play(answer(`cardAttack:${padma}:${roland}`, 'attack'));
+    return table;
+  }
+
+  it.each<{ clues: 1 | 2; left: 0 | 1 }>([
+    { clues: 1, left: 0 },
+    { clues: 2, left: 1 },
+  ])(
+    'turns 1 of Roland’s $clues clues to doom after she attacks him, with no horror',
+    ({ clues, left }) => {
+      const { state } = afterHerAttackOnRoland(clues);
+
+      const { tokens } = requireInvestigator(state, roland);
+      expect([tokens.clue ?? 0, tokens.doom, tokens.horror ?? 0]).toEqual([left, 1, 0]);
+      expect(state.pending).toEqual([]);
+    },
+  );
+
+  it('has Roland take 3 horror after she attacks him without a clue', () => {
+    const table = afterHerAttackOnRoland(0);
+    table.takeWounds(roland);
+
+    const { tokens } = requireInvestigator(table.state, roland);
+    expect([tokens.doom ?? 0, tokens.horror]).toEqual([0, 3]);
+  });
+
+  it('keeps the clues of the Ancient Lake Xochimilco from being discovered while she is ready, not once she is exhausted', () => {
+    const herInTheZocalo = stateAfter(
+      ctx,
+      started(),
+      {
+        type: 'CoverLocation',
+        locationId: xochimilco,
+        deck: explorationDeck,
+        topId: instanceId(`${codes.lakeXochimilcoHorror}#1`),
+      },
+      { type: 'MoveCard', cardId: padma, to: engagedWith(daisy) },
+    );
+    const forbiddenAtTheLake = (state: GameState) =>
+      boardView(ctx, state).location(xochimilco).forbidden;
+
+    expect(forbiddenAtTheLake(herInTheZocalo)).toEqual(['discoverClues']);
+    const exhausted = stateAfter(ctx, herInTheZocalo, { type: 'ExhaustCard', cardId: padma });
+    expect(forbiddenAtTheLake(exhausted)).toBeUndefined();
+  });
+});
