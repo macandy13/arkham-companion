@@ -56,6 +56,7 @@ const QUESTIONS: Readonly<Record<string, (subject: string) => string>> = {
   'decision.enemyAttack': (subject) => `${subject} attacks:`,
   'decision.wounds': (subject) => `Damage and horror from ${subject}:`,
   'decision.dividedWounds': (subject) => `${subject}: damage and horror, divided as you wish:`,
+  'decision.moveCostFailed': (subject) => `${subject}: cancel the move or discard to move?`,
   'decision.spendCluesAtRoundEnd': () => 'The round ends: spend the clues to advance the act?',
 };
 

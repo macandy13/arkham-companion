@@ -286,6 +286,15 @@ export interface CardStats {
    * every move out, by the move action or a card effect (FAQ 01151).
    */
   leaveTest?: Pick<SkillTest, 'skill' | 'difficulty'>;
+  /**
+   * A test an investigator takes as an additional cost to move into or out of the location this
+   * card is attached to: "As an additional cost to move into or out of attached location, test
+   * [willpower] (4). If successful, discard Arcane Barrier. Otherwise, you must either cancel the
+   * effects of the move or discard the top 5 cards of your deck" (`handleMoveInvestigator`). A pass
+   * discards this card and the move goes on; a fail asks the mover to cancel the move or to
+   * discard `orDiscardTopOfDeck` cards from their deck and move anyway (`moveCostDecision`).
+   */
+  moveCostTest?: MoveCostTest;
   /** Clues placed on a revealed location (an act's clue cost is its `advanceBySpendingClues`). */
   clues?: ScaledValue;
   fight?: number;
@@ -602,6 +611,13 @@ export type LocationSymbol =
  * revelation that would put it there leaves it to be discarded.
  */
 export type CopyLimit = 'onePerLocation' | 'onePerActOrAgenda' | 'onePerInvestigator';
+
+/**
+ * The test a card asks as an additional cost to move into or out of the location it is attached
+ * to (`CardStats.moveCostTest`, Arcane Barrier), and the cards from the top of their deck the mover
+ * may discard to move anyway after failing it.
+ */
+export type MoveCostTest = Pick<SkillTest, 'skill' | 'difficulty'> & { orDiscardTopOfDeck: number };
 
 /**
  * Read-only lookup of card definitions by code. The app backs it with the

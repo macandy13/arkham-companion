@@ -1836,6 +1836,10 @@ export const appTexts = {
     takeWounds: 'Hinnehmen',
     doesNotProvoke: 'Provoziert keinen Angriff',
     attackCancelled: 'Der Angriff wird verhindert',
+    moveCostFailed:
+      '{{card}}: Die Probe ist misslungen. Brich die Bewegung ab oder wirf die oberen Karten deines Decks ab, die sie nennt, und bewege dich.',
+    cancelMove: 'Bewegung abbrechen',
+    discardToMove: 'Vom Deck abwerfen und bewegen',
     revelation: 'Enthüllung von {{card}}',
     resolveRevelation: 'Abhandeln',
     cancelRevelation: 'Enthüllung verhindern',

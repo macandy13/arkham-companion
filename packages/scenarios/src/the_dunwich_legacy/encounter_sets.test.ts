@@ -261,6 +261,33 @@ describe('The Dunwich Legacy shared treacheries', () => {
     });
   });
 
+  describe('Arcane Barrier', () => {
+    it('attaches to alice’s field and asks her for a willpower (4) test as she moves out to the road', () => {
+      const road = instanceId('road');
+      const table = PlayTable.start(
+        newGame()
+          .withLocation(field, blankLocation('field'), { revealed: true })
+          .withLocation(road, blankLocation('road'), { revealed: true })
+          .withConnection(field, road)
+          .withInvestigator(alice, { locationId: field })
+          .withCard(instanceId('barrier'), cardOf(DUNWICH_CODES.arcaneBarrier), encounterDeck)
+          .withTurnOf(alice),
+      );
+      table.drawEncounterCard(alice);
+      table.resolveRevelation(byName('Arcane Barrier'));
+
+      table.moveTo(alice, road);
+
+      expect(table.state.cards[instanceId('barrier')]?.zone).toEqual(attachedTo(field));
+      expect(table.board.decisions).toEqual([
+        expect.objectContaining({
+          about: 'Arcane Barrier',
+          test: { skill: 'willpower', difficulty: 4 },
+        }),
+      ]);
+    });
+  });
+
   describe('Hunted Down', () => {
     const bob = investigatorId('bob');
     const road = instanceId('road');

@@ -1810,6 +1810,10 @@ export const appTexts = {
     takeWounds: 'Take them',
     doesNotProvoke: 'Does not provoke',
     attackCancelled: 'The attack is cancelled',
+    moveCostFailed:
+      '{{card}}: the test failed. Cancel the move, or discard the top cards of your deck it names and move.',
+    cancelMove: 'Cancel the move',
+    discardToMove: 'Discard from your deck and move',
     revelation: 'Revelation of {{card}}',
     resolveRevelation: 'Resolve',
     cancelRevelation: 'Cancel revelation',

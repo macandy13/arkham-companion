@@ -416,6 +416,8 @@ export interface TreacheryOptions {
   tokenReplacements?: CardStats['tokenReplacements'];
   /** "Treat all damage as direct damage and all horror as direct horror" (Light of Aforgomon, `CardStats.makesWoundsDirect`). */
   makesWoundsDirect?: true;
+  /** "As an additional cost to move into or out of attached location, test …" (Arcane Barrier, `CardStats.moveCostTest`). */
+  moveCostTest?: CardStats['moveCostTest'];
   /**
    * Set for a treachery whose text the game doesn't run yet (`CardStats.byHand`): drawn, it waits
    * for the players to do it by hand. Dropped once its abilities are written.
@@ -463,6 +465,7 @@ function treachery({
   blanksLocation,
   tokenReplacements,
   makesWoundsDirect,
+  moveCostTest,
   byHand,
   usualPlaces,
   revelationTests,
@@ -490,6 +493,7 @@ function treachery({
     ...(blanksLocation ? { blanksLocation } : {}),
     ...(tokenReplacements ? { tokenReplacements } : {}),
     ...(makesWoundsDirect ? { makesWoundsDirect } : {}),
+    ...(moveCostTest ? { moveCostTest } : {}),
     ...(byHand ? { byHand } : {}),
     ...(usualPlaces ? { usualPlaces } : {}),
     ...(revelationTests ? { revelationTests } : {}),
