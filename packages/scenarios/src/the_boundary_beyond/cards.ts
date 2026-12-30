@@ -485,8 +485,17 @@ const boundaryBeyondOwnCardDefs: readonly CardStats[] = [
     actions: [
       {
         ...groupLimitOncePerRound,
-        condition: { kind: 'allOf', conditions: [cluesHere, thereAre(eachEnemy(), { min: 1 })] },
-        effects: [onChosen(anEnemy(), placeDoomOn(thatCard(), 1), discoverClues(2, self()))],
+        condition: {
+          kind: 'allOf',
+          conditions: [cluesHere, thereAre(eachEnemy({ takesDoom: true }), { min: 1 })],
+        },
+        effects: [
+          onChosen(
+            anEnemy({ takesDoom: true }),
+            placeDoomOn(thatCard(), 1),
+            discoverClues(2, self()),
+          ),
+        ],
       },
     ],
   }),

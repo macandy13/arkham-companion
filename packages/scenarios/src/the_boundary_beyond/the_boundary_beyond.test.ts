@@ -58,10 +58,11 @@ import {
 } from '../index';
 import { DOOM_OF_EZTLI_CODES } from '../the_doom_of_eztli/cards';
 import { FORGOTTEN_AGE_CODES } from '../the_forgotten_age/encounter_sets';
+import { handcuffs } from '../player_cards';
 import { daisyWalker, rolandBanks, zealotInvestigatorCards } from '../investigators';
 
 const ctx: ScenarioContext = {
-  cards: cardDbWith(boundaryBeyondCards, zealotInvestigatorCards),
+  cards: cardDbWith(boundaryBeyondCards, [...zealotInvestigatorCards, handcuffs]),
   scenario: theBoundaryBeyond,
 };
 const codes = BOUNDARY_BEYOND_CODES;
@@ -1440,6 +1441,7 @@ describe('The Boundary Beyond’s Ancient locations’ actions that discover clu
   it('give Roland, with Words of Power, no clue once the doom is on the Serpent at the Temples of Tenochtitlán', () => {
     const table = rolandAt(cathedral, codes.templesOfTenochtitlanDoom);
     const wordsOfPower = instanceId(`${FORGOTTEN_AGE_CODES.wordsOfPower}#1`);
+    // It forbids Roland to discover clues while an enemy with doom is at his location.
     table.play({ type: 'MoveCard', cardId: wordsOfPower, to: threatAreaOf(roland) });
     table.play({ type: 'MoveCard', cardId: serpent, to: atLocation(cathedral) });
     table.play({ type: 'ExhaustCard', cardId: serpent });
@@ -1456,6 +1458,30 @@ describe('The Boundary Beyond’s Ancient locations’ actions that discover clu
     expect(rejectionOf(() => table.useCardAction(roland, cathedral))).toMatchObject({
       code: 'cardActionConditionUnmet',
     });
+  });
+
+  it('refuse Roland the Temples of Tenochtitlán’s while the only enemy in play, a Serpent in Handcuffs, takes no doom', () => {
+    const table = rolandAt(cathedral, codes.templesOfTenochtitlanDoom);
+    table.play({ type: 'MoveCard', cardId: serpent, to: atLocation(xochimilco) });
+    table.play({ type: 'AttachPlayerCard', hostId: serpent, code: handcuffs.code });
+
+    expect(rejectionOf(() => table.useCardAction(roland, cathedral))).toMatchObject({
+      code: 'cardActionConditionUnmet',
+    });
+  });
+
+  it('put the doom of the Temples of Tenochtitlán on the Hand without asking while the Serpent is in Handcuffs', () => {
+    const table = rolandAt(cathedral, codes.templesOfTenochtitlanDoom);
+    table.play({ type: 'MoveCard', cardId: serpent, to: atLocation(xochimilco) });
+    table.play({ type: 'AttachPlayerCard', hostId: serpent, code: handcuffs.code });
+    table.play({ type: 'MoveCard', cardId: hand, to: atLocation(coyoacan) });
+    // A ready Hand would lock the actions next to it.
+    table.play({ type: 'ExhaustCard', cardId: hand });
+
+    table.useCardAction(roland, cathedral);
+
+    expect(table.state.cards[hand]?.tokens.doom).toBe(1);
+    expect(cluesOf(table, cathedral)).toEqual({ roland: 2, left: 2 });
   });
 
   it('tell Roland to discard his hand for 2 of the 4 clues of Chapultepec Hill', () => {

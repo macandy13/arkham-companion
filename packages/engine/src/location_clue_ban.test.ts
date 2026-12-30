@@ -311,5 +311,6 @@ describe('an action that costs horror and discovers 2 clues, open while its take
     expect(rejectionOf(() => table.useCardAction(alice, hall))).toMatchObject({
       code: 'cardActionConditionUnmet',
     });
+    expect(table.board.perInvestigator('horror')).toMatchObject({ alice: 0 });
   });
 });
