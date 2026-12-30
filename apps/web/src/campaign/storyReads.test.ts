@@ -5,6 +5,7 @@ import {
   cardCode,
   investigatorCode,
   type CampaignLog,
+  type Key,
   type StoryRead,
 } from '@arkham/engine';
 import { initI18n } from '../i18n';
@@ -213,6 +214,18 @@ describe('storyReadLines', () => {
     ]);
   });
 
+  it('names the locations a step starts partially flooded', () => {
+    const lines = linesOf([
+      {
+        condition: { kind: 'flag', key: 'ghoulPriestStillAlive', value: true },
+        holds: true,
+        steps: [{ kind: 'flood', codes: [theArkhamWoods], level: 'partial' }],
+      },
+    ]);
+
+    expect(lines[0]?.effects).toEqual(['The Arkham Woods starts partially flooded']);
+  });
+
   it('names the cards a step puts into the victory display', () => {
     const lines = linesOf([
       {
@@ -223,6 +236,27 @@ describe('storyReadLines', () => {
     ]);
 
     expect(lines[0]?.effects).toEqual(['Ghoul Priest goes to the victory display']);
+  });
+
+  it.each<{ keys: Key[]; faceDown?: true; effect: string }>([
+    { keys: ['skull'], effect: 'Skull tokens from the collection are set aside as keys' },
+    { keys: ['blue', 'green'], effect: 'The Blue, Green keys are set aside face up' },
+    {
+      keys: ['red', 'purple'],
+      faceDown: true,
+      effect:
+        'The Red, Purple keys are set aside face down, shuffled so nobody knows which is which',
+    },
+  ])('words setting aside the $keys keys as "$effect"', ({ keys, faceDown, effect }) => {
+    const lines = linesOf([
+      {
+        condition: { kind: 'flag', key: 'ghoulPriestStillAlive', value: true },
+        holds: true,
+        steps: [{ kind: 'setAsideKeys', keys, ...(faceDown && { faceDown }) }],
+      },
+    ]);
+
+    expect(lines[0]?.effects).toEqual([effect]);
   });
 
   it.each<{ inPursuit: true | undefined; effect: string }>([

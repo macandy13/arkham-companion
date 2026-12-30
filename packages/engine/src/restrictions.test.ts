@@ -7,7 +7,9 @@ import {
   blankLocation,
   blankTreachery,
   atEndOfTurn,
+  direct,
   discardSelf,
+  encounterDiscard,
   engagedWith,
   perInvestigator,
   takeHorror,
@@ -1070,6 +1072,29 @@ describe('an enemy that keeps the abilities of the locations at and next to it f
       expect(askedAtTheEndOfHerTurn(table)).toEqual([`reaction:${card}:0`]);
     },
   );
+
+  it('lets alice defeat it with the basic fight action', () => {
+    const table = PlayTable.start(aliceAt(hall));
+
+    table.fight(alice, acolyte);
+
+    expect(table.state.cards[acolyte]?.zone).toEqual(encounterDiscard);
+  });
+
+  it('still has alice take the 1 horror of a location’s forced ability next to it', () => {
+    /** "Forced – At the end of your turn: Take 1 horror." */
+    const eerieCard = blankLocation('eerie', { abilities: [atEndOfTurn(direct(takeHorror(1)))] });
+    const { context, state } = newGame()
+      .withLocation(hall, eerieCard, { revealed: true })
+      .withCard(acolyte, acolyteCard, atLocation(hall))
+      .withInvestigator(alice, { locationId: hall })
+      .withTurnOf(alice)
+      .start();
+
+    const after = stateAfter(context, state, { type: 'EndTurn', investigatorId: alice });
+
+    expect(tokensOf(after, alice).horror).toBe(1);
+  });
 
   it('refuses alice the action of the street next to the acolyte', () => {
     const table = PlayTable.start(aliceAt(street));

@@ -14,6 +14,7 @@ import {
   type CardCode,
   type GameState,
   type InstanceId,
+  type InvestigatorId,
   type ProposedChange,
   type ResolutionId,
   type ScenarioOutcome,
@@ -872,5 +873,54 @@ describe('Union and Disillusion Whippoorwill, at the Miskatonic River with tank 
       [tank]: lessOne(before[tank]!),
       [seeker]: lessOne(before[seeker]!),
     });
+  });
+});
+
+describe("Union and Disillusion Psychopomp's Song and Death Approaches, drawn by tank", () => {
+  const tank = investigatorId('tank');
+  const seeker = investigatorId('seeker');
+  const psychopompsSong = instanceId('05269#1');
+  const deathApproaches = instanceId('05270#1');
+
+  /**
+   * Round 1's investigation phase, tank drawing `card` from the top of the encounter deck and
+   * resolving it, then adding it to the threat area of `holder`.
+   */
+  function tankDraws(card: InstanceId, holder: InvestigatorId): PlayTable {
+    const setup = scenario.compileSetup(ctx, {
+      seed: 1,
+      difficulty: 'standard',
+      investigators: investigatorSeats(2),
+    });
+    const table = PlayTable.from(ctx, setup);
+    table.play(answer('setupByHand:scenario.unionAndDisillusion.setup.missingPersons', 'done'));
+    table.nextPhase();
+    table.play({ type: 'MoveCard', cardId: card, to: { kind: 'encounterDeck' }, index: 0 });
+    table.drawEncounterCard(tank);
+    table.resolveRevelation(card);
+    table.play(answer(`pick:${card}`, holder));
+    return table;
+  }
+
+  it.each<{ name: string; card: InstanceId; holder: InvestigatorId }>([
+    { name: "Psychopomp's Song", card: psychopompsSong, holder: seeker },
+    { name: 'Death Approaches', card: deathApproaches, holder: tank },
+  ])('adds $name to the threat area of $holder, whom tank picks', ({ card, holder }) => {
+    const table = tankDraws(card, holder);
+
+    expect(table.state.cards[card]?.zone).toEqual({ kind: 'threatArea', investigatorId: holder });
+  });
+
+  it.each<{ name: string; card: InstanceId; dealt: 'damage' | 'horror' }>([
+    { name: "Psychopomp's Song", card: psychopompsSong, dealt: 'damage' },
+    { name: 'Death Approaches', card: deathApproaches, dealt: 'horror' },
+  ])('turns 1 $dealt on tank into 3 and discards $name', ({ card, dealt }) => {
+    const table = tankDraws(card, tank);
+
+    if (dealt === 'damage') table.takeDamage(tank, 1);
+    else table.takeHorror(tank, 1);
+
+    expect(table.board.investigator(tank)[dealt]).toBe(3);
+    expect(table.state.cards[card]?.zone).toEqual({ kind: 'encounterDiscard' });
   });
 });

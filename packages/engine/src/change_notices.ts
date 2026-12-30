@@ -102,6 +102,7 @@ export function noticeKindOf(event: Event): NoticeKind | undefined {
     case 'EmptySpaceRemoved':
     case 'LocationPutInFrontOf':
     case 'LocationExplored':
+    case 'FloodLevelChanged':
     case 'ExplorationEnded':
     case 'LocationCovered':
     case 'HauntedResolved':

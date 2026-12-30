@@ -8,7 +8,9 @@ import {
   keyPlace,
   keysControlledBy,
   keysOf,
+  keyMoved,
   keysOnCard,
+  setAsideFaceDownKeys,
   setAsideKey,
   setAsideKeys,
   type KeyPlace,
@@ -25,18 +27,15 @@ export function handleMoveKey(state: GameState, cmd: MoveKey): (KeyMoved | Picke
   if (cmd.to.kind === 'card') requireCard(state.cards, cmd.to.cardId);
   if (cmd.to.kind === 'investigator') activeInvestigator(state, cmd.to.investigatorId);
   if (isRandomKey(cmd.key)) {
-    const candidates = setAsideKeys(state);
+    const candidates = cmd.key.faceDown ? setAsideFaceDownKeys(state) : setAsideKeys(state);
     if (candidates.length === 0) return [];
     const [index, rngState] = nextInt(state.meta.rngState, candidates.length);
     const key = candidates[index]!;
-    return [
-      { type: 'PickedAtRandom', picked: { key }, rngState },
-      { type: 'KeyMoved', key, to: cmd.to },
-    ];
+    return [{ type: 'PickedAtRandom', picked: { key }, rngState }, keyMoved(state, key, cmd.to)];
   }
   if (keyPlace(state, cmd.key) === undefined && cmd.to.kind !== 'setAside')
     throw new CommandRejected({ code: 'keyNotThere', key: cmd.key });
-  return [{ type: 'KeyMoved', key: cmd.key, to: cmd.to }];
+  return [keyMoved(state, cmd.key, cmd.to)];
 }
 
 function isRandomKey(key: MoveKey['key']): key is RandomKey {
@@ -51,11 +50,9 @@ export function handleTakeKeys(state: GameState, cmd: TakeKeys): KeyMoved[] {
   const keys = location === undefined ? [] : keysOnCard(state, location.id);
   if (location === undefined || keys.length === 0 || (location.tokens.clue ?? 0) > 0)
     throw new CommandRejected({ code: 'noKeysToTake', investigatorId: investigator.id });
-  return keys.map((key) => ({
-    type: 'KeyMoved',
-    key,
-    to: { kind: 'investigator', investigatorId: investigator.id },
-  }));
+  return keys.map((key) =>
+    keyMoved(state, key, { kind: 'investigator', investigatorId: investigator.id }),
+  );
 }
 
 /** `GiveKeys`: see the command. */
@@ -69,11 +66,9 @@ export function handleGiveKeys(state: GameState, cmd: GiveKeys): KeyMoved[] {
   const held = keysControlledBy(state, giver.id);
   const missing = cmd.keys.find((key) => !held.includes(key));
   if (missing !== undefined) throw new CommandRejected({ code: 'keyNotThere', key: missing });
-  return cmd.keys.map((key) => ({
-    type: 'KeyMoved',
-    key,
-    to: { kind: 'investigator', investigatorId: taker.id },
-  }));
+  return cmd.keys.map((key) =>
+    keyMoved(state, key, { kind: 'investigator', investigatorId: taker.id }),
+  );
 }
 
 /**
@@ -134,7 +129,7 @@ export function keysLeftPlayEvents(state: GameState, left: KeysLeavingPlay): Eve
     left.locationId === undefined ? setAsideKey : { kind: 'card', cardId: left.locationId };
   const moveKeysTo = (to: KeyPlace): AnswerableCommand[] =>
     keys.map((key) => ({ type: 'MoveKey', key, to }));
-  if (!left.enemy) return keys.map((key) => ({ type: 'KeyMoved', key, to: atLocation }));
+  if (!left.enemy) return keys.map((key) => keyMoved(state, key, atLocation));
   return requestDecision(state, {
     id: decisionId(`enemyKeys:${left.cardId}`),
     kind: 'chooseInvestigator',

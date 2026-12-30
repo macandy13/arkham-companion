@@ -21,6 +21,7 @@ import {
   PlayTable,
   takeDamage,
   whenRevealed,
+  type CardStats,
 } from '@arkham/engine';
 import { brokenRule } from './oracles';
 
@@ -128,9 +129,15 @@ describe('an agenda whose doom becomes breaches', () => {
    * round 1, so the next "Next" runs round 2's mythos phase.
    */
   const atUpkeep = (doom: number) => {
-    const chariot = {
+    const chariot: CardStats = {
       ...blankAgenda('the_chariot', fixed(7)),
-      doomInstead: { breachesOnRandomLocations: { fixed: 1, perInvestigator: 1 } },
+      tokenReplacements: [
+        {
+          token: 'doom',
+          onto: 'self',
+          change: { kind: 'breachesInstead', onRandomLocations: { fixed: 1, perInvestigator: 1 } },
+        },
+      ],
     };
     const table = PlayTable.start(
       newGame()

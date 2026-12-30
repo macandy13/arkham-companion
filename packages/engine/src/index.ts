@@ -103,6 +103,7 @@ export {
 } from './board_view';
 export type { AssetLimits } from './assets';
 export {
+  isKeyColour,
   keyPlace,
   keysControlledBy,
   keysOnCard,
@@ -110,6 +111,7 @@ export {
   setAsideKey,
   setAsideKeys,
   type Key,
+  type KeyColour,
   type KeyPlace,
 } from './keys';
 export {
@@ -120,6 +122,7 @@ export {
   type PhaseStop,
   type SkillTestResult,
 } from './play_table';
+export type { FloodChange, FloodLevel, FloodedFilter } from './flood';
 export { CommandRejected, type Rejection, type RejectionCode } from './rejection';
 export { execute, type ExecuteResult } from './execute';
 export type * from './setup';
@@ -207,6 +210,7 @@ export {
   afterEnemyDefeatedHere,
   becomeActAndAgenda,
   replaceStageDeck,
+  resetStageDeck,
   flipBackOver,
   playingInCampaignMode,
   nextAgendaBecomesActAndAgenda,
@@ -323,6 +327,8 @@ export {
   setForTheGame,
   shuffleEncounterDeck,
   placeRandomKey,
+  placeRandomFaceDownKey,
+  changeFloodLevel,
   placeBreachesOn,
   placeBreachesAtRandom,
   removeBreachesFromCurrentAct,
@@ -350,6 +356,7 @@ export {
   enemyAttacks,
   engagesYou,
   putIntoThreatArea,
+  addToAnyThreatArea,
   takeControl,
   putMapIntoPlay,
   putLocationIntoPlay,

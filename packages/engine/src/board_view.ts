@@ -1,4 +1,14 @@
-import { keyPlace, keysControlledBy, keysOf, keysOnCard, type Key, type KeyPlace } from './keys';
+import {
+  faceDownKeysOnCard,
+  isKeyFaceDown,
+  keyPlace,
+  keysControlledBy,
+  keysOf,
+  keysOnCard,
+  type Key,
+  type KeyPlace,
+} from './keys';
+import type { FloodLevel } from './flood';
 import { handWrittenRecords, type HandWrittenRecord } from './campaign/campaign_log';
 import { resolutionIds } from './campaign/resolution';
 import { poolTokensLeft, type PoolToken } from './chaos_bag';
@@ -309,6 +319,8 @@ export interface EnemyView {
    * otherwise they go to its location (Rules Reference, "Keys").
    */
   keys?: Key[];
+  /** Those of `keys` that lie face down (`KeyView.faceDown`); left out while none. */
+  faceDownKeys?: Key[];
 }
 
 /**
@@ -391,6 +403,13 @@ interface LocationViewBase {
    * left out while none.
    */
   keys?: Key[];
+  /** Those of `keys` that lie face down, placed "without looking at it" (`KeyView.faceDown`); left out while none. */
+  faceDownKeys?: Key[];
+  /**
+   * Its flood token (Rules Reference, "Flood Tokens"): partially or fully flooded; left out while
+   * it is unflooded (`CardInstance.flood`).
+   */
+  flood?: Exclude<FloodLevel, 'unflooded'>;
   investigators?: InvestigatorId[];
   cards?: CardName[];
   attachments?: CardName[];
@@ -605,7 +624,7 @@ export interface AgendaView {
   doomCounted: number;
   threshold?: number;
   /**
-   * Set when something else takes its doom (`CardStats.doomInstead`): The Chariot · VII
+   * Set when something else takes its doom (a `breachesInstead` `TokenReplacement`): The Chariot · VII
    * (In the Clutches of Chaos), where the mythos phase places breaches on random locations instead.
    */
   doomInstead?: true;
@@ -974,10 +993,14 @@ export interface DueAttackView {
   investigator: InvestigatorId;
 }
 
-/** One key and where it is (`BoardView.keys`). */
+/**
+ * One key and where it is (`BoardView.keys`). `faceDown` marks one lying face down, whose colour
+ * the players don't know yet: the screen shows the universal key side and no name.
+ */
 export interface KeyView {
   key: Key;
   place: KeyPlace;
+  faceDown?: true;
 }
 
 /**
@@ -1406,7 +1429,11 @@ export class BoardView {
    * placed; none in a scenario without keys.
    */
   get keys(): readonly KeyView[] {
-    return keysOf(this.state).map((key) => ({ key, place: keyPlace(this.state, key)! }));
+    return keysOf(this.state).map((key) => ({
+      key,
+      place: keyPlace(this.state, key)!,
+      ...(isKeyFaceDown(this.state, key) && { faceDown: true }),
+    }));
   }
 
   /**
@@ -2081,6 +2108,7 @@ function enemyView(ctx: EngineContext, state: GameState, enemy: CardInstance): E
     ...listIfAny('attachments', cardNamesIn(ctx, state, { kind: 'attachedTo', hostId: enemy.id })),
     ...otherTokens(enemy, ['damage', 'doom']),
     ...listIfAny('keys', keysOnCard(state, enemy.id)),
+    ...listIfAny('faceDownKeys', faceDownKeysOnCard(state, enemy.id)),
   };
 }
 
@@ -2153,6 +2181,8 @@ function locationView(ctx: EngineContext, state: GameState, location: CardInstan
     ...(location.tokens.doom ? { doom: location.tokens.doom } : {}),
     ...otherTokens(location, ['clue', 'doom']),
     ...listIfAny('keys', keysOnCard(state, location.id)),
+    ...listIfAny('faceDownKeys', faceDownKeysOnCard(state, location.id)),
+    ...(location.flood === undefined ? {} : { flood: location.flood }),
     ...listIfAny(
       'investigators',
       present.map((inv) => inv.id),
@@ -2228,7 +2258,11 @@ function agendaView(
   agenda: CardInstance,
   number: DeckNumber | undefined,
 ): AgendaView {
-  const { imageSrc, encounterCode, doomInstead } = cardStats(ctx.cards, agenda.code);
+  const { imageSrc, encounterCode, tokenReplacements } = cardStats(ctx.cards, agenda.code);
+  const doomInstead = tokenReplacements?.some(
+    (rule) =>
+      rule.token === 'doom' && rule.onto === 'self' && rule.change.kind === 'breachesInstead',
+  );
   const threshold = agendaThreshold(ctx, state, agenda);
   return {
     id: agenda.id,
@@ -2238,7 +2272,7 @@ function agendaView(
     doom: agenda.tokens.doom ?? 0,
     doomCounted: doomTowards(state, agenda.id),
     ...(threshold === undefined ? {} : { threshold }),
-    ...(doomInstead === undefined ? {} : { doomInstead: true }),
+    ...(doomInstead === true ? { doomInstead: true } : {}),
     ...(number === undefined ? {} : { number }),
   };
 }

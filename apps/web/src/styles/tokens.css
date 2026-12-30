@@ -198,6 +198,21 @@
   --color-face-elder-thing: #4d3b63;
   --color-face-act-disc: #4a5236;
   /*
+   * The coloured key tokens (The Innsmouth Conspiracy, `KeyFace`), each in its printed colour, the
+   * shared face-down side, the rim round each and the key drawn on it (dark on the light ones).
+   */
+  --color-key-red: #a3262a;
+  --color-key-blue: #2b5c9e;
+  --color-key-green: #2f7a45;
+  --color-key-yellow: #d9b23a;
+  --color-key-purple: #6a3d8f;
+  --color-key-black: #1d1a1c;
+  --color-key-white: #ece8de;
+  --color-key-face-down: #5b4a36;
+  --color-key-rim: #2a2218;
+  --color-key-glyph: #f4efe2;
+  --color-key-glyph-dark: #2a2218;
+  /*
    * The ornament lines (the scrolls on enemy and treachery frames: a dark outline, the pale body,
    * a fine highlight), the printed heart and brain with their pale coronary lines, and an enemy's
    * fight, health and evade chevrons with their rims, the skill icons on them and their numbers.

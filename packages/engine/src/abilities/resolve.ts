@@ -2,6 +2,7 @@
 // while a command resolves, long after both modules have loaded.
 import { stepsChangeState } from '../handle';
 import { vengeanceInDisplay } from '../victory';
+import { matchesFlooded } from '../flood';
 import { assertNever, range, shallowEqual, sum, withoutKey } from '@arkham/util';
 import {
   cardStats,
@@ -1383,6 +1384,7 @@ function eachId(
               (location !== undefined && connecting.includes(location))) &&
             (each.revealed === undefined || card.faceUp === each.revealed) &&
             (each.ready === undefined || !card.exhausted) &&
+            (each.flooded === undefined || matchesFlooded(card, each.flooded)) &&
             (each.itself === undefined || card.id === resolveRefs({ ref: 'self' }, refs)) &&
             (each.controlled === undefined ||
               (card.zone.kind === 'playArea') === each.controlled) &&

@@ -1,3 +1,4 @@
+import type { FloodLevel } from './flood';
 import type { Key, KeyPlace } from './keys';
 import type { LastingModifier } from './lasting_modifiers';
 import type { CampaignLog, StoryValue, TraumaKind } from './campaign/campaign_log';
@@ -57,6 +58,7 @@ export type Event =
   | NoteWritten
   | CardMoved
   | TokensChanged
+  | FloodLevelChanged
   | ChaosBagChanged
   | ChaosTokenSealed
   | PlayerCardAttached
@@ -194,12 +196,15 @@ export type ScenarioCounterChanged = { type: 'ScenarioCounterChanged'; name: Cou
 /**
  * A key went to `to` (`GameState.keys`): set aside at setup, placed on a card, taken or given by
  * an investigator. Produced by `MoveKey`, `TakeKeys` and `GiveKeys`; a random key's
- * `PickedAtRandom` comes first.
+ * `PickedAtRandom` comes first. `faceDown` says it lies face down at `to`
+ * (`GameState.faceDownKeys`); without it the key lies face up, as one an investigator takes
+ * control of is flipped (`keyMoved`).
  */
 export interface KeyMoved {
   type: 'KeyMoved';
   key: Key;
   to: KeyPlace;
+  faceDown?: true;
 }
 
 /** A story record written during a campaign game. Produced by `RecordCampaignStory`. */
@@ -943,6 +948,17 @@ export interface CardMarked {
   type: 'CardMarked';
   cardId: InstanceId;
   mark: CardMark;
+}
+
+/**
+ * The location `locationId`'s flood level went from `from` to `to` (`CardInstance.flood`).
+ * Produced by `ChangeFloodLevel`.
+ */
+export interface FloodLevelChanged {
+  type: 'FloodLevelChanged';
+  locationId: InstanceId;
+  from: FloodLevel;
+  to: FloodLevel;
 }
 
 /** A card was exhausted or readied. Produced by `ExhaustCard` and `ReadyCard`. */

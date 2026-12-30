@@ -1243,7 +1243,11 @@ describe('The Boundary Beyond’s Padma Amrita', () => {
       const { state } = afterHerAttackOnRoland(clues);
 
       const { tokens } = requireInvestigator(state, roland);
-      expect([tokens.clue ?? 0, tokens.doom, tokens.horror ?? 0]).toEqual([left, 1, 0]);
+      expect({ clue: tokens.clue ?? 0, doom: tokens.doom, horror: tokens.horror ?? 0 }).toEqual({
+        clue: left,
+        doom: 1,
+        horror: 0,
+      });
       expect(state.pending).toEqual([]);
     },
   );
@@ -1253,7 +1257,7 @@ describe('The Boundary Beyond’s Padma Amrita', () => {
     table.takeWounds(roland);
 
     const { tokens } = requireInvestigator(table.state, roland);
-    expect([tokens.doom ?? 0, tokens.horror]).toEqual([0, 3]);
+    expect({ doom: tokens.doom ?? 0, horror: tokens.horror }).toEqual({ doom: 0, horror: 3 });
   });
 
   it('keeps the clues of the Ancient Lake Xochimilco from being discovered while she is ready, not once she is exhausted', () => {
@@ -1325,6 +1329,19 @@ describe('The Boundary Beyond’s Hands of the Brotherhood', () => {
       expect(doomOnTheHands(after)).toEqual(doom);
     },
   );
+
+  it('get no doom when a card takes the last clues off the Ancient Lake Xochimilco', () => {
+    const after = stateAfter(ctx, rolandAtXochimilco(true), {
+      type: 'MoveTokens',
+      token: 'clue',
+      amount: 4,
+      from: { card: xochimilco },
+      to: 'pool',
+    });
+
+    expect(after.cards[xochimilco]?.tokens.clue ?? 0).toBe(0);
+    expect(doomOnTheHands(after)).toEqual([0, 0]);
+  });
 
   it.each([
     { where: 'the connecting Coyoacán', at: coyoacan, explores: false },

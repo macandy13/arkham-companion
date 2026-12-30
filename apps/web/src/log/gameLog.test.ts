@@ -21,6 +21,7 @@ import {
   fixed,
   instanceId,
   investigatorId,
+  type FloodChange,
   type KeyPlace,
   type LoggedEvent,
   mapId,
@@ -618,6 +619,36 @@ describe('gameLog', () => {
     expect(lastStepOf(t, table)).toEqual([line]);
   });
 
+  it.each<{ case: string; to: KeyPlace; line: string }>([
+    {
+      case: 'placed on the Study, still face down',
+      to: { kind: 'card', cardId: study },
+      line: 'A face-down key is placed on Study',
+    },
+    {
+      case: 'taken by Roland, who turns it face up',
+      to: { kind: 'investigator', investigatorId: roland },
+      line: 'Roland Banks takes control of the Red key',
+    },
+  ])('tells that the face-down red key was $case', ({ to, line }) => {
+    const table = PlayTable.start(rolandsTurn.withSetAsideKeysFaceDown({ faceDown: ['red'] }));
+
+    table.play({ type: 'MoveKey', key: 'red', to });
+
+    expect(lastStepOf(t, table)).toEqual([line]);
+  });
+
+  it.each<{ change: FloodChange; line: string }>([
+    { change: 'increase', line: 'Study is now partially flooded' },
+    { change: 'full', line: 'Study is now fully flooded' },
+  ])('tells that the Study’s flood level changed by $change', ({ change, line }) => {
+    const table = PlayTable.start(rolandsTurn);
+
+    table.play({ type: 'ChangeFloodLevel', locationId: study, change });
+
+    expect(lastStepOf(t, table)).toEqual([line]);
+  });
+
   it('tells that the Time counter was removed', () => {
     const table = PlayTable.start(rolandsTurn);
     table.play({ type: 'ChangeScenarioCounter', name: counterName('Time'), by: 1 });
@@ -691,6 +722,31 @@ describe('gameLog', () => {
     expect(lastStepOf(t, table)).toEqual([
       'Skull picked at random',
       'The Skull key is placed on Study',
+    ]);
+  });
+
+  it('keeps the colour of a face-down key a random placement picked unnamed, also once Roland took it', () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(study, blankLocation('Study'), { revealed: true })
+        .withInvestigator(roland, { name: 'Roland Banks', locationId: study })
+        .withSetAsideKeysFaceDown({ faceDown: ['red'] }),
+    );
+
+    table.play({
+      type: 'MoveKey',
+      key: { random: 'setAside', faceDown: true },
+      to: { kind: 'card', cardId: study },
+    });
+    table.play({
+      type: 'MoveKey',
+      key: 'red',
+      to: { kind: 'investigator', investigatorId: roland },
+    });
+
+    expect(textOf(logOf(t, table).at(-2))).toEqual([
+      'Face-down key picked at random',
+      'A face-down key is placed on Study',
     ]);
   });
 
