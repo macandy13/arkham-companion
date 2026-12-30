@@ -48,6 +48,7 @@ import { RefusalPage } from './RefusalPage';
 import { ResolutionPrompt } from '../campaign/ResolutionPrompt';
 import { useJustDrawn } from '../encounter/justDrawn';
 import { closingSeconds, loadSettings } from '../settings/settings';
+import { useSettings } from '../settings/useSettings';
 import { StepPages } from './StepPages';
 import { useDetailView } from './useDetailView';
 import { usePhone } from './usePhone';
@@ -121,6 +122,12 @@ export function GameScreen({
   const [shownInvestigator, setShownInvestigator] = useState<InvestigatorId>();
   // Read once: the setting changes only on the Settings screen, which the board is left for.
   const [closesAfter] = useState(() => closingSeconds(loadSettings().pagesClose));
+  const [{ smallPages }, updateSettings] = useSettings();
+  const freeBoard = {
+    free: smallPages === 'leaveBoardFree',
+    onFree: (free: boolean) =>
+      updateSettings({ smallPages: free ? 'leaveBoardFree' : 'blockBoard' }),
+  };
   // The pawn's last dragged move, with the log's length right after it (`StepPages`' `moved`).
   const [dragged, setDragged] = useState<{ move: DraggedMove; entries: number }>();
   const boardElement = useRef<HTMLDivElement>(null);
@@ -482,6 +489,7 @@ export function GameScreen({
                     }
                     picking={open.picking !== undefined}
                     closesAfter={closesAfter}
+                    freeBoard={freeBoard}
                     {...(readsBefore && {
                       ...(before && before.lines.length > 0 && { before }),
                       locationsBefore,
@@ -556,6 +564,7 @@ export function GameScreen({
                   )}
                   {open.rejection && (
                     <RefusalPage
+                      freeBoard={freeBoard}
                       rejection={open.rejection}
                       board={board}
                       onDismiss={() => store.getState().dismissRejection()}

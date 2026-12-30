@@ -495,6 +495,14 @@ export function windowsOpenedBy(
     }
     case 'EnemySpawnBlocked': {
       const { enemyId, locationId, investigatorId } = event;
+      if (locationId === undefined) {
+        const noneEmpty = {
+          window: { on: 'noEmptyLocation' },
+          thatCardId: enemyId,
+          ...(investigatorId && { investigatorId }),
+        } as const;
+        return openFor(ctx, state, noneEmpty, 'inPlay');
+      }
       const blocked = {
         window: { on: 'spawnBlocked' },
         subjectId: locationId,
