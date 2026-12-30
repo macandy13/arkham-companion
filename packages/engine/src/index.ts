@@ -374,6 +374,7 @@ export {
   turnOver,
   swapFor,
   skillTest,
+  investigateInstead,
   plusDifficultyPer,
   plusDifficultyIf,
   forEachPoint,

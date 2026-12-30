@@ -27,6 +27,7 @@ import {
   parleyAction,
   perInvestigator,
   PlayTable,
+  byName,
   resignAction,
   exploreAction,
   explorationDeck,
@@ -46,6 +47,8 @@ import {
   skillTestDecision,
   victoryDisplay,
   youMustEither,
+  investigateInstead,
+  gainResources,
   type UsageLimit,
   type Command,
   type CardAction,
@@ -1815,5 +1818,59 @@ describe('an action that discovers all clues of the hall and draws that many car
     expect(rejectionFrom(context, state, useCardAction(alice, hall))).toMatchObject({
       code: 'changesNothing',
     });
+  });
+});
+
+describe('an investigate action that does something instead of discovering clues', () => {
+  /**
+   * Alice in the hall, which holds 2 clues and whose action is "Investigate. If you succeed,
+   * instead of discovering clues, gain 2 resources"; alice holds no resources and is in her turn
+   * after taking it.
+   */
+  function aliceInvestigatesTheHall(): PlayTable {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(
+          hall,
+          blankLocation('hall', { actions: [{ effects: [investigateInstead(gainResources(2))] }] }),
+          { revealed: true, clues: 2 },
+        )
+        .withInvestigator(alice, { locationId: hall, tokens: { resource: 0 } }),
+    );
+    table.nextPhase();
+    table.startTurn(alice);
+    table.useCardAction(alice, byName('hall'));
+    return table;
+  }
+
+  it('gives alice 2 resources and leaves both clues in the hall when she passes', () => {
+    const table = aliceInvestigatesTheHall();
+
+    table.resolveTest('pass', { for: alice });
+
+    expect(tokensOf(table.state, alice)).toMatchObject({ clue: 0, resource: 2 });
+    expect(cluesAndDoomOn(table.state, hall).clue).toBe(2);
+  });
+
+  it('gives alice nothing when she fails', () => {
+    const table = aliceInvestigatesTheHall();
+
+    table.resolveTest('fail', { for: alice });
+
+    expect(tokensOf(table.state, alice)).toMatchObject({ clue: 0, resource: 0 });
+  });
+
+  it("tests alice's intellect against the hall's shroud as an investigation", () => {
+    const table = aliceInvestigatesTheHall();
+
+    expect(table.state.pending).toEqual([
+      expect.objectContaining({ prompt: 'decision.investigate', subject: hall }),
+    ]);
+  });
+
+  it('takes one of her actions', () => {
+    const table = aliceInvestigatesTheHall();
+
+    expect(investigatorOf(table.state, alice).actionsRemaining).toBe(2);
   });
 });

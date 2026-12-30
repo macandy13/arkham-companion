@@ -125,8 +125,10 @@ export function handleInvestigate(
       }),
       action: 'investigate',
     },
-    ...(clues > 0 ? { passAmount: { default: 1, min: 1, max: clues } } : {}),
-    outcomes: { onPass: [discovery], onFail: [] },
+    ...(clues > 0 && cmd.instead === undefined
+      ? { passAmount: { default: 1, min: 1, max: clues } }
+      : {}),
+    outcomes: { onPass: cmd.instead === undefined ? [discovery] : [...cmd.instead], onFail: [] },
   });
 }
 
