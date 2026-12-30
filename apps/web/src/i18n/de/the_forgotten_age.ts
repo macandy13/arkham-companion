@@ -209,6 +209,15 @@ export const theForgottenAgeTexts = {
         rope: 'Ein Ermittler dort hat ein Seil: Nichts passiert',
         none: 'Niemand dort hat ein Seil: Lege 1 Verderben darauf',
       },
+      vastPassages: {
+        binoculars: 'Erkunden (Fernglas vor Ort)',
+        none: 'Erkunden (kein Fernglas vor Ort)',
+      },
+      scout: {
+        prompt: 'Du bist der Späher der Gruppe: Prüfe deine Vorräte',
+        chalk: 'Du hast Kreide: Dir passiert nichts',
+        none: 'Du hast keine Kreide: Lege 1 Hinweis auf jeden Ort; mische dann deinen Ort in das Erkundungsdeck, außer du bist am Maul von K’n-yan, und bewege alle dort zu einem verbundenen Ort, der dem Maul am nächsten ist',
+      },
       noTurningBack: {
         prompt: '{{card}}: Probe oder prüfe deine Vorräte',
         pickaxe: 'Du hast eine Spitzhacke: Wirf Kein Zurück ab',

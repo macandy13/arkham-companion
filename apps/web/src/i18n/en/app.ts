@@ -429,6 +429,7 @@ export const appTexts = {
     drawFor: 'Draw for {{name}}',
     exploreFor: 'Explore for {{name}}',
     exploreWith: 'Explore for {{name}} · {{card}}',
+    exploreNamed: '{{action}} · {{name}}',
     exploreByCardFor: 'Explore by a card effect for {{name}}',
     drawnFor: 'Drawn for {{name}}',
     keywords: 'Keywords',
