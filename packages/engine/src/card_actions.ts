@@ -407,10 +407,10 @@ export function withAdvance(stats: CardStats): CardStats {
         }),
       };
     case 'spendCluesAtRoundEnd': {
-      const { decision, clues, location } = advance;
+      const { decision, clues, location, locationWith } = advance;
       // One question per card the location is printed as; the ones out of play hold no clues.
       const asked = objectiveLocations(location).map((at) =>
-        advanceBySpendingCluesAtRoundEnd(decision, clues, at),
+        advanceBySpendingCluesAtRoundEnd(decision, clues, at ?? locationWith),
       );
       return { ...stats, abilities: [...(stats.abilities ?? []), ...asked] };
     }

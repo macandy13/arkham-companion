@@ -140,6 +140,8 @@ export type Rejection =
   | { code: 'removedLocationIsDestination'; locationId: InstanceId }
   /** The investigator is not at the location they would take clues from. */
   | { code: 'investigatorNotAtLocation'; investigatorId: InvestigatorId; locationId: InstanceId }
+  /** A payer of a group clue spend whose location the objective leaves out ("non-[[Campsite]] locations"). */
+  | { code: 'cannotPayCluesFromHere'; investigatorId: InvestigatorId }
   /** `DiscoverClues` for more clues than the location has. */
   | { code: 'notEnoughClues'; cardId: InstanceId; available: number; requested: number }
   /** An investigator would hold fewer than no tokens of a kind: they pay more than they have. */
@@ -584,6 +586,8 @@ function describe(r: Rejection): string {
       return `${r.cardId} is engaged with ${r.investigatorId} and moves only with them`;
     case 'investigatorNotAtLocation':
       return `investigator ${r.investigatorId} is not at ${r.locationId}`;
+    case 'cannotPayCluesFromHere':
+      return `${r.investigatorId} may not pay clues for this from their location`;
     case 'notEnoughClues':
       return `${r.cardId} has ${r.available} clues, ${r.requested} requested`;
     case 'tooFewTokens':

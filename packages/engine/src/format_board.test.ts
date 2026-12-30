@@ -19,6 +19,7 @@ import {
   newGame,
   perInvestigator,
   threatAreaOf,
+  trait,
   type GameState,
   placeDoomOnAgenda,
 } from './index';
@@ -141,6 +142,19 @@ describe('formatBoard', () => {
         advance: { kind: 'spendCluesAtRoundEnd', decision: decisionId('smoke'), clues: fixed(2) },
       }),
       line: 'Act: Smoke – needs 2 clues held by investigators when the round ends',
+    },
+    {
+      objective: 'at any location that is no campsite',
+      act: blankAct('smoke', {
+        name: 'Smoke',
+        advance: {
+          kind: 'spendCluesAtRoundEnd',
+          decision: decisionId('smoke'),
+          clues: fixed(2),
+          locationWith: { withoutTrait: trait('Campsite') },
+        },
+      }),
+      line: 'Act: Smoke – needs 2 clues held by investigators at the locations it names when the round ends',
     },
   ])('names the round-end clue objective $objective', ({ act, line }) => {
     const { context: actContext, state } = newGame()

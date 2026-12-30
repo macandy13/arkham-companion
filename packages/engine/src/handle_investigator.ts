@@ -454,7 +454,7 @@ function cardDiscovery(
 }
 
 /**
- * `SpendCluesAsGroup`: the investigators at its location (anywhere without one) pay its clues,
+ * `SpendCluesAsGroup`: the investigators at its location or locations (anywhere without one) pay its clues,
  * each what `spend` lists, or the lead first and then the others in seat order.
  */
 export function handleSpendCluesAsGroup(
@@ -468,7 +468,7 @@ export function handleSpendCluesAsGroup(
     state,
     cmd.spend,
     required,
-    cmd.locationId,
+    cmd.locationId ?? cmd.locationWith,
     state.meta.leadInvestigator,
   );
 }

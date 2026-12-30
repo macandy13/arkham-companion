@@ -22,6 +22,7 @@ const REFUSAL_KINDS: Readonly<Record<RejectionCode, RefusalKind>> = {
   restrictedFor: 'expected',
   alreadyAtLocation: 'expected',
   investigatorNotAtLocation: 'expected',
+  cannotPayCluesFromHere: 'expected',
   notEnoughClues: 'expected',
   wrongClueTotal: 'expected',
   tooFewTokens: 'expected',

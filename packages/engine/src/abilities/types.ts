@@ -1088,7 +1088,8 @@ export type TokenX =
  *   doom on an enemy: Discover 2 clues at this location" can't be initiated where it is 0.
  * - `groupClues`: the clues the investigators at the only copy of `location` who may spend them
  *   (`clueSpendersAt`) hold between them, so they can pay a `spendCluesAsGroup` there (The
- *   Barrier); without a location, all of them anywhere ("Where There's Smoke…").
+ *   Barrier), or at the locations `locationWith` matches (Exploring the Rainforest); without
+ *   either, all of them anywhere ("Where There's Smoke…").
  * - `counter`: the count of the scenario card's counter `name` (`GameState.counters`), 0 while
  *   the game keeps none ("X is the current depth level", The Depths of Yoth).
  * - `vengeance`: the vengeance points in the victory display (`vengeanceInDisplay`): "+1
@@ -1111,7 +1112,7 @@ export type Quantity =
   | { kind: 'stat'; stat: InvestigatorMeasure; who: RelativeInvestigator }
   | { kind: 'tokens'; token: TokenKind; on: RelativeCard }
   | { kind: 'discoverableClues'; at: RelativeCard }
-  | { kind: 'groupClues'; location?: CardCode }
+  | { kind: 'groupClues'; location?: CardCode; locationWith?: CardFilter }
   | { kind: 'counter'; name: CounterName }
   | { kind: 'vengeance' }
   | { kind: 'enemyValue'; value: 'fight' | 'evade'; of: RelativeCard }

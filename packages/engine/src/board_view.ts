@@ -2337,7 +2337,9 @@ function actAdvance(
       return {
         kind: 'spendCluesAtRoundEnd',
         held: sum(
-          objectiveLocations(advance.location).map((at) => cluesHeldForObjective(ctx, state, at)),
+          objectiveLocations(advance.location).map((at) =>
+            cluesHeldForObjective(ctx, state, at, advance.locationWith),
+          ),
         ),
         threshold,
       };

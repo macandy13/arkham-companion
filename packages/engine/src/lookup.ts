@@ -18,7 +18,7 @@ import {
   type InstanceId,
 } from './ids';
 import { CommandRejected } from './rejection';
-import type { CardInstance, GameState } from './state';
+import type { CardInstance, GameState, Investigator } from './state';
 import { attachedTo, zoneKey, type ScenarioDeck, type Zone } from './zone';
 
 /**
@@ -336,6 +336,18 @@ export function matchesCard(
   if (marked !== undefined && card.flags[marked] !== true) return false;
   if (hosting !== undefined && !hosts(state, card, hosting)) return false;
   return matchesPrint(ctx, state, card, rest);
+}
+
+/** Whether `investigator` is at a location `filter` matches. */
+export function isAtLocationWith(
+  ctx: EngineContext,
+  state: GameState,
+  investigator: Investigator,
+  filter: CardFilter,
+): boolean {
+  const location =
+    investigator.locationId === undefined ? undefined : state.cards[investigator.locationId];
+  return location !== undefined && matchesCard(ctx, state, location, filter);
 }
 
 /** Whether `card` is printed as `filter` says, read with what blanks it. */

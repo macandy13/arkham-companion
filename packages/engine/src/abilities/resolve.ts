@@ -40,6 +40,7 @@ import {
   maySpendClues,
 } from '../investigators';
 import {
+  isAtLocationWith,
   cardsIn,
   cardsInZone,
   cardsInZones,
@@ -588,7 +589,7 @@ function quantities(
       );
     }
     case 'groupClues':
-      return [cluesHeldForObjective(ctx, state, quantity.location)];
+      return [cluesHeldForObjective(ctx, state, quantity.location, quantity.locationWith)];
     case 'counter':
       return [counterValue(state, quantity.name) ?? 0];
     case 'vengeance':
@@ -1482,18 +1483,6 @@ function eachId(
     default:
       return assertNever(each);
   }
-}
-
-/** Whether `investigator` is at a location `filter` matches. */
-function isAtLocationWith(
-  ctx: EngineContext,
-  state: GameState,
-  investigator: Investigator,
-  filter: CardFilter,
-): boolean {
-  const location =
-    investigator.locationId === undefined ? undefined : state.cards[investigator.locationId];
-  return location !== undefined && matchesCard(ctx, state, location, filter);
 }
 
 /** Whether a card `filter` matches is in `investigator`'s threat area. */

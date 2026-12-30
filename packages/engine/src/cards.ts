@@ -661,6 +661,8 @@ function withInstructions(def: CardStats): CardStats {
  *   (everyone without one) spend `clues` as a group, the lead deciding (`decision`; The Barrier).
  *   A location printed as several cards, of which one is in the game, lists them all (New
  *   Horizons' Storage, a Day and a Night card): those at the one in play are asked.
+ *   `locationWith` asks those at any location it matches instead ("investigators at any
+ *   non-[[Campsite]] locations", Exploring the Rainforest).
  * - `cluesOnSelf`: an objective that advances it once `clues` are on it (Disrupting the Ritual).
  */
 export type ActAdvanceRule =
@@ -675,6 +677,7 @@ export type ActAdvanceRule =
       kind: 'spendCluesAtRoundEnd';
       clues: ScaledValue;
       location?: CardCode | readonly CardCode[];
+      locationWith?: CardFilter;
       decision: DecisionId;
     }
   | { kind: 'cluesOnSelf'; clues: ScaledValue };

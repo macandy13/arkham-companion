@@ -4,6 +4,7 @@ import type { EngineContext } from './cards';
 import type { ClueSpend } from './commands';
 import type { CluesDiscovered, DefeatCause, TokensChanged } from './events';
 import type { InstanceId, InvestigatorId } from './ids';
+import { isAtLocationWith, type CardFilter } from './lookup';
 import { CommandRejected, requirePositiveAmount } from './rejection';
 import { isRestrictedFor, requireNotRestrictedFor } from './restrictions';
 import { heldTokens } from './tokens';
@@ -110,22 +111,30 @@ export function cluesHeldByGroup(ctx: EngineContext, state: GameState): number {
   return sum(clueSpenders(ctx, state).map((inv) => heldTokens(inv, 'clue')));
 }
 
-/** The clues the investigators at `locationId` who may spend clues hold between them (`clueSpendersAt`). */
-export function cluesHeldAt(ctx: EngineContext, state: GameState, locationId: InstanceId): number {
-  return sum(clueSpendersAt(ctx, state, locationId).map((inv) => heldTokens(inv, 'clue')));
+/**
+ * Where investigators must be to pay a group clue spend: at one location ("investigators in the
+ * Hallway", The Barrier) or at any a filter matches ("investigators at any non-[[Campsite]]
+ * locations", Exploring the Rainforest).
+ */
+export type ClueSpendPlace = InstanceId | CardFilter;
+
+/** The clues the investigators at `place` who may spend clues hold between them (`clueSpendersAt`). */
+export function cluesHeldAt(ctx: EngineContext, state: GameState, place: ClueSpendPlace): number {
+  return sum(clueSpendersAt(ctx, state, place).map((inv) => heldTokens(inv, 'clue')));
 }
 
-/**
- * The investigators who may spend clues as a group at `locationId` ("investigators in the
- * Hallway", The Barrier): the `clueSpenders` there, or all of them without a location.
- */
+/** The investigators who may spend clues as a group at `place`: the `clueSpenders` there, or all of them without one. */
 export function clueSpendersAt(
   ctx: EngineContext,
   state: GameState,
-  locationId: InstanceId | undefined,
+  place: ClueSpendPlace | undefined,
 ): Investigator[] {
   return clueSpenders(ctx, state).filter(
-    (inv) => locationId === undefined || inv.locationId === locationId,
+    (inv) =>
+      place === undefined ||
+      (typeof place === 'string'
+        ? inv.locationId === place
+        : isAtLocationWith(ctx, state, inv, place)),
   );
 }
 
@@ -213,10 +222,10 @@ export function defaultCluePayments(
 }
 
 /**
- * The events that pay a group clue cost of `required` by the investigators at `locationId` (every
+ * The events that pay a group clue cost of `required` by the investigators at `place` (every
  * investigator who may spend clues without one, `clueSpendersAt`): each what `spend` lists, or
  * `first` all they can and then the others in seat order. Rejects a payer elsewhere
- * (`investigatorNotAtLocation`), so "only investigators in the Guest Hall may spend" holds whoever
+ * (`investigatorNotAtLocation`, `cannotPayCluesFromHere` for a filter), so "only investigators in the Guest Hall may spend" holds whoever
  * sends the split.
  */
 export function cluePaymentsAt(
@@ -224,21 +233,25 @@ export function cluePaymentsAt(
   state: GameState,
   spend: readonly ClueSpend[] | undefined,
   required: number,
-  locationId: InstanceId | undefined,
+  place: ClueSpendPlace | undefined,
   first: InvestigatorId | undefined,
 ): TokensChanged[] {
-  const payers = clueSpendersAt(ctx, state, locationId);
+  const payers = clueSpendersAt(ctx, state, place);
   const split = spend ?? defaultCluePayments(ctx, state, first, required, payers);
-  if (locationId !== undefined) {
+  if (place !== undefined) {
     const elsewhere = split.find(
       ({ investigatorId }) => !payers.some((inv) => inv.id === investigatorId),
     );
     if (elsewhere !== undefined)
-      throw new CommandRejected({
-        code: 'investigatorNotAtLocation',
-        investigatorId: elsewhere.investigatorId,
-        locationId,
-      });
+      throw new CommandRejected(
+        typeof place === 'string'
+          ? {
+              code: 'investigatorNotAtLocation',
+              investigatorId: elsewhere.investigatorId,
+              locationId: place,
+            }
+          : { code: 'cannotPayCluesFromHere', investigatorId: elsewhere.investigatorId },
+      );
   }
   return groupCluePayments(ctx, state, split, required);
 }
