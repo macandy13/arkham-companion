@@ -4,6 +4,7 @@ import {
   anyInvestigator,
   cardCode,
   cardDbFrom,
+  decisionId,
   defeatEachInvestigator,
   drawCards,
   drawTopEncounterCards,
@@ -50,8 +51,10 @@ import {
   whenEnemyDefeated,
   whenTokensOn,
   you,
+  youMustEither,
   type AbilityCondition,
   type AbilityEffect,
+  type CardAction,
   type CardCode,
   type CardDb,
   type CardStats,
@@ -109,6 +112,53 @@ const ACT_TWO_FACTS = {
   foughtWithIchtaca: 'scenario.theUntamedWilds.actTwo.foughtWithIchtaca',
 } as const;
 
+/** Id of the question the Expedition Camp's action asks its taker: a map or not. */
+export const EXPEDITION_CAMP_DECISION = decisionId('theUntamedWilds.expeditionCamp');
+
+const expeditionCampKey = 'scenario.theUntamedWilds.expeditionCamp';
+
+/** "Place 1 [of the top 3 cards] on the bottom": the taker, who looks at them, picks it. */
+const placeOneOnTheBottom = move(
+  { ref: 'pick', among: eachInZone(scenarioDeck(explorationDeck), { top: 3 }), chooser: 'you' },
+  scenarioDeck(explorationDeck),
+);
+
+/** "… and the other 2 on top, in any order": they lie on top already, so the taker picks the first. */
+const orderTheOtherTwo = move(
+  { ref: 'pick', among: eachInZone(scenarioDeck(explorationDeck), { top: 2 }), chooser: 'you' },
+  scenarioDeck(explorationDeck),
+  'top',
+);
+
+/** The exploration deck holds 3 cards or more. */
+const threeCardsToLookAt = thereAre(eachInZone(scenarioDeck(explorationDeck)), { min: 3 });
+
+/**
+ * The Expedition Camp's "[action]: Check your supplies. If you have a map, look at the top 3 cards
+ * of the exploration deck. Place 1 on the bottom and the other 2 on top, in any order." A
+ * standalone game knows no supplies, so the map is an answer, as the torches are at the Entryway.
+ * With 2 cards left, the one not put on the bottom is on top already.
+ */
+const checkForAMap: CardAction = {
+  effects: [
+    youMustEither(EXPEDITION_CAMP_DECISION, `${expeditionCampKey}.prompt`, [
+      {
+        id: 'map',
+        label: `${expeditionCampKey}.map`,
+        when: threeCardsToLookAt,
+        effects: [placeOneOnTheBottom, orderTheOtherTwo],
+      },
+      {
+        id: 'mapForTheLastTwo',
+        label: `${expeditionCampKey}.map`,
+        when: not(threeCardsToLookAt),
+        effects: [placeOneOnTheBottom],
+      },
+      { id: 'none', label: `${expeditionCampKey}.none`, effects: [] },
+    ]),
+  ],
+};
+
 /** "Advance to Act 3a – …": the current act advances and `act` becomes the current one. */
 function advanceActTo(act: CardCode): AbilityEffect {
   return { type: 'Advance', deck: 'act', to: onlyCopy(act) };
@@ -121,16 +171,16 @@ const build = setBuilders(sets.wilds);
 /**
  * The scenario's own cards as printed, entered by hand from ArkhamDB, the connection symbols
  * read from the card pictures. Rules are printed values, keywords, the agendas' Explore action,
- * the Expedition Camp's Resign, the reverse sides of agenda 1 (the Agents of Yig, the willpower
- * tests) and act 1 (Ichtaca entering play), Ichtaca's Parley, act 2's two objectives with their
+ * the Expedition Camp's Resign and map check, the reverse sides of agenda 1 (the Agents of Yig,
+ * the willpower tests), agenda 2 (the Poisoned weaknesses, everyone defeated) and act 1 (Ichtaca
+ * entering play), Ichtaca's Parley, act 2's two objectives with their
  * reverse side (each adds its chaos token for the campaign and leads to its act 3a, of which The
  * Guarded Ruins waits set aside), and acts 3a's advancing: their clues spent at the Ruins of
  * Eztli, each ending the scenario with its resolution, with what they do to the Eztli Guardians
  * and Arrows from the Trees. By hand:
  * - act 1's objective, as only investigators at non-Campsite locations may spend its clues when
  *   the round ends, and the engine can't yet leave out the camp's (follow-up MC6.6c, #2085);
- * - advancing act 2 by hand: its chaos token, its reminder, Alejandro Vela and The Guarded Ruins;
- * - agenda 2's Poisoned weaknesses (it defeats each investigator) and the camp's map check.
+ * - advancing act 2 by hand: its chaos token, its reminder, Alejandro Vela and The Guarded Ruins.
  */
 const untamedWildsOwnCardDefs: readonly CardStats[] = [
   build.agenda({
@@ -173,9 +223,14 @@ const untamedWildsOwnCardDefs: readonly CardStats[] = [
     stage: 2,
     doom: 9,
     actions: [exploreAction()],
-    // "Each investigator is defeated", so the game ends without a resolution. Each investigator
-    // who isn't poisoned adds a set-aside Poisoned weakness to their deck at the table.
-    abilities: [whenAdvanced(defeatEachInvestigator())],
+    // "Each investigator is defeated. Each investigator who is not poisoned adds a set-aside
+    // Poisoned weakness to his or her deck." The app holds no decks, so the weakness goes to their
+    // threat area first and leaves the game with them; the scenario's last page then has everyone
+    // who left the game with a Poisoned add it to their deck.
+    abilities: [
+      forEachInvestigator(whenAdvanced(...becomePoisoned())),
+      whenAdvanced(defeatEachInvestigator()),
+    ],
   }),
   build.act({
     code: codes.exploringTheRainforest,
@@ -264,7 +319,7 @@ const untamedWildsOwnCardDefs: readonly CardStats[] = [
     cluesPerInvestigator: 0,
     symbol: 'circle',
     connectsTo: ['square', 'diamond', 'moon'],
-    actions: [resignAction()],
+    actions: [resignAction(), checkForAMap],
   }),
   {
     code: codes.alejandroVela,

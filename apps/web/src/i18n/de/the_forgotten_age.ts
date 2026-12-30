@@ -50,13 +50,18 @@ export const theForgottenAgeTexts = {
       },
     },
     theUntamedWilds: {
+      expeditionCamp: {
+        prompt: '{{card}}: Prüfe deine Vorräte',
+        map: 'Du hast eine Landkarte: Sieh dir die obersten 3 Karten des Erkundungsdecks an, lege 1 davon unter das Deck und die anderen 2 in beliebiger Reihenfolge obenauf',
+        none: 'Du hast keine Landkarte, oder das Erkundungsdeck ist leer',
+      },
       actTwo: {
         ichtacaLeadsTheWay: 'Merkt euch, dass „Ichtaca den Weg weist“.',
         foughtWithIchtaca: 'Merkt euch, dass ihr „mit Ichtaca gekämpft habt“.',
       },
       resolution: {
         poisoned:
-          'Jeder Ermittler mit einer Vergiftet-Schwäche in seiner Bedrohungszone nimmt sie in sein Deck. Sie zählt nicht zur Deckgröße.',
+          'Jeder Ermittler, der am Ende oder beim Ausscheiden eine Vergiftet-Schwäche in seiner Bedrohungszone hatte, nimmt sie in sein Deck (Limit 1 pro Deck). Hat Agenda 2 das Spiel beendet, gehören alle dazu, die sie besiegt hat. Sie zählt nicht zur Deckgröße.',
       },
     },
     theDoomOfEztli: {
