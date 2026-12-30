@@ -6,6 +6,7 @@ import {
   direct,
   eachInvestigator,
   ifValue,
+  keyIsSetAside,
   instanceId,
   investigatorId,
   keysControlled,
@@ -108,5 +109,50 @@ describe('the keys several investigators control together', () => {
     table.endTurn(alice);
 
     expect(table.board.investigator(alice).horror).toBe(horror);
+  });
+});
+
+describe('a card that takes "the set-aside green key"', () => {
+  const altar = instanceId('altar_to_dagon');
+  /** Alice and Bob on Alice's turn at the altar, whose action gives her the set-aside green key. */
+  const temple = newGame()
+    .withLocation(
+      altar,
+      blankLocation('altar_to_dagon', {
+        actions: [
+          {
+            condition: keyIsSetAside('green'),
+            effects: [
+              {
+                type: 'MoveKey',
+                key: 'green',
+                to: { kind: 'investigator', investigatorId: you() },
+              },
+            ],
+          },
+        ],
+      }),
+      { revealed: true },
+    )
+    .withInvestigator(alice, { locationId: altar })
+    .withInvestigator(bob, { locationId: altar })
+    .withTurnOf(alice)
+    .withSetAsideKeys(['green']);
+
+  it('gives Alice the green key while it is set aside', () => {
+    const table = PlayTable.start(temple);
+
+    table.useCardAction(alice, altar);
+
+    expect(table.board.keys).toEqual([{ key: 'green', place: heldBy(alice) }]);
+  });
+
+  it('refuses Alice the action once Bob holds the green key', () => {
+    const table = PlayTable.start(temple);
+    table.play({ type: 'MoveKey', key: 'green', to: heldBy(bob) });
+
+    const rejection = rejectionOf(() => table.useCardAction(alice, altar));
+
+    expect(rejection?.code).toBe('cardActionConditionUnmet');
   });
 });
