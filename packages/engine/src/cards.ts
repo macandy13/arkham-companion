@@ -309,7 +309,10 @@ export interface CardStats {
    * effects bring it back (`enemyDefeatedEvent`).
    */
   defeatedTo?: 'pursuit';
-  /** Its printed Victory X, 0 included ("Victory 0.": to the victory display, worth no experience); absent without the keyword. */
+  /**
+   * Its printed Victory X, 0 included ("Victory 0.": to the victory display, worth no
+   * experience); absent without the keyword.
+   */
   victory?: number;
   /**
    * Vengeance X (The Forgotten Age): at the end of the scenario, this card in the victory display
