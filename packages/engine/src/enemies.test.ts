@@ -1086,6 +1086,7 @@ describe('damage and defeat', () => {
 
   it.each([
     { what: 'victory 1', card: victoryGhoulCard },
+    { what: 'victory 0, like a Suspect', card: blankEnemy('suspect', { victory: 0 }) },
     { what: 'vengeance 1 and no victory', card: blankEnemy('pit_viper', { vengeance: 1 }) },
     {
       what: 'vengeance 0, like Vengeful Serpent',
