@@ -748,6 +748,7 @@ describe('decisions raised by card abilities', () => {
     expect(pendingIds(advanced)).toEqual(['offer_resource']);
     expect(pendingIds(firstAnswered)).toEqual(['offer_resource']);
     expect(bothAnswered.pending).toEqual([]);
+    expect(tokensOf(bothAnswered, alice).resource - tokensOf(bothAsked, alice).resource).toBe(2);
   });
 });
 
