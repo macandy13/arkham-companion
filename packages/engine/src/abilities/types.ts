@@ -934,11 +934,14 @@ interface AbilityRepeat {
  * Pnakotus and draw that many cards": `effects`, each with its amount multiplied by `per`
  * (`amountForEach`). `per` is counted once as the ability resolves, before any of the effects
  * changes it; nothing happens at a count of 0. An `AbilityRepeat` would deal, discover and draw
- * each point by itself. Only card data has it.
+ * each point by itself. `plus` is what the count starts at instead of 0, for an amount the card
+ * raises: "take 1 damage and 1 horror …, +1 damage and +1 horror for each act deck completed"
+ * (`amountOnceAndForEach`). Only card data has it.
  */
 interface AbilityAmountPer {
   type: 'AmountPer';
   per: TokenX;
+  plus?: number;
   effects: readonly Extract<AbilityCommand, { readonly type: MultipliedType }>[];
 }
 
@@ -1248,6 +1251,8 @@ export type TokenX =
  *   (`effectiveValue`): "test [willpower] (X), where X is that enemy's fight value" (Shadowed).
  * - `actDecks`: the act decks still in play, those holding a card (`actDecksInPlay`): "if there
  *   are only 2 act decks in play" (Threads of Fate, whose acts run in three decks side by side).
+ * - `cards`: how many cards `of` names ("for each act deck the investigators have completed", whose
+ *   act 3 has left the game).
  * - `drawnThisRound`: the cards `filter` matches that each investigator `who` names drew from an
  *   encounter deck this round (its top, or a card searched out of it) (`GameMeta.encounterDraws`), the one just drawn included:
  *   "the first treachery you draw from the encounter deck each round" is at most 1.
@@ -1286,6 +1291,7 @@ export type Quantity =
   | { kind: 'vengeance' }
   | { kind: 'enemyValue'; value: 'fight' | 'evade' | 'damage'; of: RelativeCard }
   | { kind: 'actDecks' }
+  | { kind: 'cards'; of: Extract<RepeatedRef, RelativeCard> }
   | { kind: 'drawnThisRound'; who: RelativeInvestigator; filter: CardFilter }
   | { kind: 'drawnThisPhase'; filter: CardFilter }
   | { kind: 'remembered'; facts: readonly string[] }

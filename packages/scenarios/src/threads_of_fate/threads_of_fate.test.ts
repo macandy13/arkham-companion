@@ -1189,6 +1189,63 @@ describe("Threads of Fate: Ichtaca joining on the backs of Ichtaca's act 3s", ()
     },
   );
 
+  it('has Roland, the lead, pick between both when the players advance the act by hand once Maria left play without a defeat, though Daisy stood next to her', () => {
+    const mariaGone = stateAfter(
+      ctx,
+      mariaIsThePrey(),
+      {
+        type: 'MoveInvestigator',
+        investigatorId: daisy,
+        to: northside,
+        ignoreConnections: true,
+      },
+      {
+        type: 'MoveCard',
+        cardId: instanceId(`${codes.conspiratorMariaDeSilva}#1`),
+        to: { kind: 'outOfGame' },
+      },
+    );
+    expect(codesIn(mariaGone, { kind: 'actDeck', number: 3 })).toHaveLength(1);
+
+    const asked = stateAfter(ctx, mariaGone, { type: 'Advance', deck: 'act', number: 3 });
+
+    expect(asked.pending).toMatchObject([
+      { decider: { kind: 'lead' }, options: [{ id: roland }, { id: daisy }] },
+    ]);
+  });
+
+  it('hands Ichtaca to Daisy in the Black Cave as the Cultist prey is defeated with Roland in Northside', () => {
+    const preyInTheBlackCave = advanceActs(
+      startedWithActs([codes.theCaveOfDarknessPrey], {
+        ichtaca: 'scenario.threadsOfFate.setup.letHerGo',
+      }),
+      2,
+      3,
+    );
+    const prey = Object.values(preyInTheBlackCave.cards).filter(
+      ({ flags }) => flags[ICHTACAS_PREY] === true,
+    );
+    expect(prey).toHaveLength(1);
+    const enemyId = prey[0]?.id ?? instanceId('none');
+
+    const defeated = stateAfter(
+      ctx,
+      preyInTheBlackCave,
+      { type: 'MoveInvestigator', investigatorId: roland, to: northside, ignoreConnections: true },
+      { type: 'MoveEnemy', enemyId, to: northside },
+      {
+        type: 'MoveInvestigator',
+        investigatorId: daisy,
+        to: instanceId(`${codes.blackCave}#1`),
+        ignoreConnections: true,
+      },
+      { type: 'DefeatEnemy', enemyId },
+    );
+
+    expect(defeated.pending).toEqual([]);
+    expect(defeated.cards[ichtaca]?.zone).toEqual({ kind: 'playArea', investigatorId: daisy });
+  });
+
   it('has Roland, the lead, pick who gets Ichtaca, once, when he and Daisy are equally near to where Maria is defeated', () => {
     const defeated = stateAfter(ctx, mariaIsThePrey(), defeatMaria);
     expect(defeated.pending).toMatchObject([

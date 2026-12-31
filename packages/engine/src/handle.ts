@@ -28,6 +28,7 @@ import {
 import { limitDefeatEvents, newLeadInvestigatorEvents } from './elimination';
 import { engagementsOnceGrantsChange } from './engagement';
 import { healthDefeatEvents } from './enemies';
+import { selfDiscardEvents } from './self_discard';
 import { attackListEvents, exhaustAfterAttack, nextStepPlan } from './phases';
 import { apply } from './reducer';
 import { handleSpendActions } from './turns';
@@ -815,7 +816,8 @@ function emitWithEffects(resolution: Resolution, events: readonly Event[]): Step
  * `events`, then the defeats they cause by changing an investigator's health or sanity
  * (`limitDefeatEvents`), an enemy's health (`healthDefeatEvents`) or an asset's wounds
  * (`assetDefeatEvents`), as defeat is checked
- * constantly, then the tokens sealed on cards that have left play back into the bag
+ * constantly, then the cards that discard themselves in what is left (`selfDiscardEvents`), then the
+ * tokens sealed on cards that have left play back into the bag
  * (`releasedFromCardsOutOfPlay`), then the keys of the cards that have left play (`keysLeftPlayEvents`):
  * an enemy's to the investigator the group names as its cause, or to its location, another card's
  * to its location; returns all of them, for their triggers.
@@ -828,12 +830,22 @@ function emitWithDefeatChecks(resolution: Resolution, events: readonly Event[]):
   emit(resolution, enemyDefeats);
   const assetDefeats = assetDefeatEvents(resolution.ctx, resolution.state);
   emit(resolution, assetDefeats);
+  const selfDiscards = selfDiscardEvents(resolution.ctx, resolution.state);
+  emit(resolution, selfDiscards);
   const released = releasedFromCardsOutOfPlay(resolution.state);
   emit(resolution, released);
   const left = resolution.keysLeavingPlay.splice(0);
   const keyTakers = left.flatMap((card) => keysLeftPlayEvents(resolution.state, card));
   emit(resolution, keyTakers);
-  return [...events, ...defeats, ...enemyDefeats, ...assetDefeats, ...released, ...keyTakers];
+  return [
+    ...events,
+    ...defeats,
+    ...enemyDefeats,
+    ...assetDefeats,
+    ...selfDiscards,
+    ...released,
+    ...keyTakers,
+  ];
 }
 
 /** Continuation steps of a follow-up belong to it, so a rejection names it. */

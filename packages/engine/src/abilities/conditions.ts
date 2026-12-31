@@ -295,6 +295,8 @@ export function quantities(
       });
     case 'actDecks':
       return [currentCardIds(state, 'act').length];
+    case 'cards':
+      return [countOf(ctx, state, quantity.of, opened)];
     case 'drawnThisRound':
       return namedIds(ctx, state, quantity.who, refs).map(
         (id) =>

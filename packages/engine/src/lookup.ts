@@ -271,6 +271,8 @@ export interface CardFilter {
    * Woods). A printed Vengeance 0 is worth none, so it doesn't match.
    */
   vengeance?: true;
+  /** Only agendas or acts of this number, whichever version of the stage they are (`CardStage`). */
+  stage?: number;
 }
 
 /**
@@ -390,7 +392,8 @@ export function matchesStats(stats: CardStats, filter: CardFilter): boolean {
     (filter.withoutTrait === undefined || !stats.traits.includes(filter.withoutTrait)) &&
     (filter.typeCode === undefined || [filter.typeCode].flat().includes(stats.typeCode)) &&
     (filter.unique === undefined || stats.unique === true) &&
-    (filter.vengeance === undefined || (stats.vengeance ?? 0) > 0)
+    (filter.vengeance === undefined || (stats.vengeance ?? 0) > 0) &&
+    (filter.stage === undefined || stats.stage?.number === filter.stage)
   );
 }
 
