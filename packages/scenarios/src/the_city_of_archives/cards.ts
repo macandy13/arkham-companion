@@ -65,8 +65,12 @@ import {
   removeTopOfDeckFromGame,
   youMustEither,
   discardHandDownTo,
+  drawCards,
+  eachInvestigator,
+  youCarry,
 } from '@arkham/engine';
 import { picturesOf, setBuilders, spawn } from '../card_builders';
+import { FORGOTTEN_AGE_SUPPLIES } from '../the_forgotten_age/supplies';
 import { DEVOURER_BELOW_SETS, theDevourerBelowCardDefs } from '../the_devourer_below/cards';
 import { GATHERING_SETS, theGatheringCardDefs } from '../the_gathering/cards';
 import { MIDNIGHT_MASKS_SETS, theMidnightMasksCardDefs } from '../the_midnight_masks/cards';
@@ -329,12 +333,11 @@ const pnakotusLocation = (options: Omit<Parameters<typeof build.location>[0], 't
  * the table remembers (`rememberedOf`). Act 1b puts The Custodian at one of the new locations at
  * random, its Parley places clues on it and hands it over, and agendas 1 and 2 move it to the
  * location with the most clues as they advance while nobody controls it. Each Halls of Pnakotus moves an
- * investigator to another for a card from their hand (`HALLS_OF_PNAKOTUS_MOVE`).
+ * investigator to another for a card from their hand (`HALLS_OF_PNAKOTUS_MOVE`). Agenda 2b hands
+ * those with a pendant their 2 cards to draw, and agenda 3 leaves their hand size as it is.
  *
  * By hand, from the cards' details: agenda 1's Item restriction, agenda 1b's search, The
- * Custodian's draw for the investigators with it, agenda 2b's
- * pendant (its holders correct agenda 3's hand size by 4 themselves, as the game doesn't read who
- * carries one), the first Interview Room's draw and the Towers' action, act 3's
+ * Custodian's draw for the investigators with it, the first Interview Room's draw and the Towers' action, act 3's
  * draw action and objective, the Scholar's attack and Parley, Lost Humanity's count of the cards
  * left, which its drawer answers, Captive Mind's discard, which its drawer gets as a task and
  * counts by their own skill value, and the two cards Yithian Presence's action discards from
@@ -355,18 +358,29 @@ const cityOfArchivesOwnCardDefs: readonly CardStats[] = [
     name: 'Lost Memories',
     stage: 2,
     doom: 7,
-    abilities: [whenAdvanced(shuffleEncounterDiscard(), custodianMovesToTheClues)],
+    abilities: [
+      whenAdvanced(
+        shuffleEncounterDiscard(),
+        custodianMovesToTheClues,
+        drawCards(2, eachInvestigator({ carrying: FORGOTTEN_AGE_SUPPLIES.pendant })),
+      ),
+    ],
     modifiers: [{ value: 'handSize', of: 'eachInvestigator', by: -2 }],
   }),
-  build.agenda({
-    code: codes.humanityFading,
-    name: 'Humanity Fading',
-    stage: 3,
-    doom: 7,
-    // "Each surviving investigator is defeated", so the game ends without a resolution.
-    abilities: [whenAdvanced(defeatEachInvestigator())],
-    modifiers: [{ value: 'handSize', of: 'eachInvestigator', by: -4 }],
-  }),
+  {
+    ...build.agenda({
+      code: codes.humanityFading,
+      name: 'Humanity Fading',
+      stage: 3,
+      doom: 7,
+      // "Each surviving investigator is defeated", so the game ends without a resolution.
+      abilities: [whenAdvanced(defeatEachInvestigator())],
+      modifiers: [{ value: 'handSize', of: 'eachInvestigator', by: -4 }],
+    }),
+    // Printed on agenda 2b "for the remainder of the scenario", which is as long as this one, the
+    // last agenda, is in play.
+    handSizeNotReducedIf: youCarry(FORGOTTEN_AGE_SUPPLIES.pendant),
+  },
   exploringPnakotus(SET_ASIDE_LOCATION_CELLS),
   build.act({
     code: codes.restrictedAccess,

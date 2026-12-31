@@ -45,6 +45,7 @@ import {
   cityOfArchivesResolutions,
   theCityOfArchives,
 } from '../index';
+import { FORGOTTEN_AGE_SUPPLIES } from '../the_forgotten_age/supplies';
 import { daisyWalker, rolandBanks, zealotInvestigatorCards } from '../investigators';
 
 const ctx: ScenarioContext = {
@@ -93,13 +94,17 @@ function started(captivity: 'cooperate' | 'resist'): GameState {
 
 /**
  * `started(captivity)` as a table to play on, its setup's steps by hand done; `seed` decides
- * what the game picks at random (The Custodian's location).
+ * what the game picks at random (The Custodian's location), `campaign` is the log it starts from.
  */
-function startedTable(captivity: 'cooperate' | 'resist', seed = 1): PlayTable {
+function startedTable(
+  captivity: 'cooperate' | 'resist',
+  seed = 1,
+  campaign = logBefore,
+): PlayTable {
   const setup = scenario.compileSetup(ctx, {
     seed,
     investigators,
-    campaign: logBefore,
+    campaign,
     choices: { [`${setupKey}.captivity`]: `${setupKey}.${captivity}` },
   });
   const table = PlayTable.from(ctx, setup);
@@ -393,6 +398,49 @@ describe('The City of Archives hand size, Roland and Daisy in the Restraining Ch
       roland: table.board.investigator(roland).handSize ?? PRINTED_HAND_SIZE,
       daisy: table.board.investigator(daisy).handSize ?? PRINTED_HAND_SIZE,
     }).toEqual({ roland: 8, daisy: 6 });
+  });
+});
+
+describe('The City of Archives pendant, carried by Roland alone', () => {
+  const advanceAgenda: Command = { type: 'Advance', deck: 'agenda' };
+  const rolandWithPendant: CampaignLog = {
+    ...logBefore,
+    investigators: [
+      { ...rolandMember, supplies: { [FORGOTTEN_AGE_SUPPLIES.pendant]: 1 } },
+      daisyMember,
+    ],
+  };
+
+  it('hands Roland 2 cards to draw as agenda 2 advances', () => {
+    const table = startedTable('resist', 1, rolandWithPendant);
+    table.play(advanceAgenda);
+    expect(deferredCommands(table.events)).toEqual([]);
+
+    table.play(advanceAgenda);
+
+    expect(deferredCommands(table.events)).toMatchObject([
+      { type: 'DrawCards', investigatorId: roland, amount: 2 },
+    ]);
+  });
+
+  it('keeps his hand size at 8 under agenda 3, 10 in the Yithian Orrery, while Daisy’s is 4', () => {
+    const handSizeOf = (table: PlayTable, who: typeof roland) =>
+      table.board.investigator(who).handSize ?? PRINTED_HAND_SIZE;
+    const table = startedTable('resist', 1, rolandWithPendant);
+    table.play({ type: 'Advance', deck: 'act' });
+    table.play(advanceAgenda);
+    expect(handSizeOf(table, roland)).toBe(6);
+    table.play(advanceAgenda);
+
+    expect(handSizeOf(table, roland)).toBe(8);
+    expect(handSizeOf(table, daisy)).toBe(4);
+    table.play({
+      type: 'MoveInvestigator',
+      investigatorId: roland,
+      to: instanceId(`${codes.yithianOrrery}#1`),
+      ignoreConnections: true,
+    });
+    expect(handSizeOf(table, roland)).toBe(10);
   });
 });
 

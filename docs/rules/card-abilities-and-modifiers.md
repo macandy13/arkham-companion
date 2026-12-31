@@ -183,6 +183,8 @@
     Test: [`packages/engine/src/modifiers.test.ts › a hand size modifier › raises only alice’s hand size to 10 with a lab assistant in her play area, not bob’s`](../../packages/engine/src/modifiers.test.ts#L848)
   - A scenario card's "Each investigator's maximum hand size is reduced by 2" (Lost Memories; Humanity Fading's 4) lowers every active investigator's, wherever they are, while the card is in play.
     Test: [`packages/engine/src/modifiers.test.ts › a hand size modifier › lowers alice’s hand size in the study and bob’s in the hall to 6 under an agenda of each investigator -2`](../../packages/engine/src/modifiers.test.ts#L869)
+  - An investigator who "ignores any effect that would reduce" their maximum hand size (Lost Memories' pendant) keeps what raises it.
+    Test: [`packages/engine/src/modifiers.test.ts › a hand size modifier › shows alice’s hand size as $handSize with a -2 treachery and a +2 assistant: $counted`](../../packages/engine/src/modifiers.test.ts#L930)
   - A player card the app doesn't model that changes the hand size (Dr. Mya Badry's "Your maximum hand size is increased by 2") is the players' own signed correction, added with the card modifiers before the floor at 0 ([Modifiers](https://arkhamdb.com/rules#Modifiers)).
     Test: [`packages/engine/src/modifiers.test.ts › a hand size modifier › shows alice’s hand size as $handSize with $with`](../../packages/engine/src/modifiers.test.ts#L897)
   - An encounter card's forced "you" is the investigator its timing point names: the one who failed while investigating the Bedroom, the one the Grave-Eater attacked; a location's "after you enter" is the investigator who entered it (the Cellar's 1 damage).

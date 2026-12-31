@@ -34,7 +34,7 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 - [ ] Act 2 advances by itself once three are true: the tasks among the reminders, and The Custodian in someone's play area.
 - [ ] Under act 3 the Yithian Observers hunt; act 3's objective is by hand, and advancing it ends the game with Resolution 1.
 - [ ] Agenda 3 advancing defeats everyone, so the game ends without a resolution.
-- [ ] Each investigator card shows hand size 6 under agenda 2 and 4 under agenda 3, and 2 more while in the Yithian Orrery. Under agenda 3 an investigator with a pendant corrects theirs by 4 on their card (agenda 2b).
+- [ ] Each investigator card shows hand size 6 under agenda 2 and 4 under agenda 3, and 2 more while in the Yithian Orrery. As agenda 2 advances, each investigator with a pendant is handed 2 cards to draw, and under agenda 3 theirs stays 8 (10 in the Yithian Orrery).
 - [ ] Entering the Interview Room (Ichor-Filled Chamber) tests willpower (3) and deals 1 horror for each point it fails by.
 - [ ] At the end of each round the Great Library gets clues up to 4 again.
 - [ ] In a Halls of Pnakotus, during your turn, the location offers a move to another Halls of Pnakotus that costs no action: pick which one, then discard a card from your hand at the table. Each copy offers it once per turn.

@@ -473,6 +473,12 @@ export interface CardStats {
    */
   modifiers?: readonly Modifier[];
   /**
+   * While it is in play, each investigator this holds for, as "you", "ignores any effect that would
+   * reduce his or her maximum hand size" (Lost Memories' pendant, printed on Humanity Fading's
+   * data); read by `handSize`. The players' own correction still counts.
+   */
+  handSizeNotReducedIf?: AbilityCondition;
+  /**
    * Its constant "cannot" abilities ("The attached location cannot be investigated");
    * `isRestricted` reads them. None when absent.
    */
