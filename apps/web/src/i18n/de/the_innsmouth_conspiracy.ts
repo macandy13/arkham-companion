@@ -74,11 +74,28 @@ export const theInnsmouthConspiracyTexts = {
         leave: 'Nein, sie bleibt draußen',
       },
     },
+    devilReef: {
+      setup: {
+        removeElina:
+          'Sucht in jedem Ermittlerdeck nach Elina Harper und entfernt sie für dieses Szenario aus dem Spiel.',
+        dawsonInHand:
+          'Die Mission war erfolgreich: Sucht in der Sammlung nach Thomas Dawson und fügt ihn der Starthand eines beliebigen Ermittlers als zusätzliche Karte hinzu.',
+        dawsonInDeck:
+          'Sucht in der Sammlung nach Thomas Dawson und mischt ihn für dieses Szenario in das Deck eines Ermittlers.',
+      },
+      resolution: {
+        doNotSpend:
+          'Notiert die Erfahrung unter „Nicht ausgegebene Erfahrung“, gebt aber noch nichts davon aus: Der Kampagnenleitfaden sagt euch, wann.',
+        keepTheKeys:
+          'Lasst den lila, den weißen und den schwarzen Schlüssel, wo sie sind: Das nächste Zwischenspiel fragt, wo jeder von ihnen geendet hat.',
+      },
+    },
   },
   scenarios: {
     thePitOfDespair: 'Die Grube der Verzweiflung',
     theVanishingOfElinaHarper: 'Das Verschwinden der Elina Harper',
     inTooDeep: 'Zu tief drin',
+    devilReef: 'Das Teufelsriff',
   },
   campaigns: { theInnsmouthConspiracy: 'Die Innsmouth-Verschwörung' },
   // The campaign notes in our own words, not the campaign guide's.
@@ -117,7 +134,45 @@ export const theInnsmouthConspiracyTexts = {
       innsmouthWasConsumedByTheRisingTide: {
         yes: 'Innsmouth wurde durch die steigende Flut verzehrt.',
       },
-      interludes: { 'puzzle-pieces': 'Puzzleteile', 'the-syzygy': 'Das Syzygium' },
+      theTideHasGrownStronger: { yes: 'Die Gezeiten sind stärker geworden.' },
+      theTerrorOfDevilReefIsStillAlive: {
+        yes: 'Der Schrecken des Teufelsriffs ist noch am Leben.',
+      },
+      theTerrorOfDevilReefIsDead: { yes: 'Der Schrecken des Teufelsriffs ist tot.' },
+      theIdolWasBroughtToTheLighthouse: { yes: 'Der Götze wurde zum Leuchtturm gebracht.' },
+      theMantleWasBroughtToTheLighthouse: { yes: 'Der Mantel wurde zum Leuchtturm gebracht.' },
+      theHeaddressWasBroughtToTheLighthouse: {
+        yes: 'Der Kopfschmuck wurde zum Leuchtturm gebracht.',
+      },
+      interludes: {
+        'puzzle-pieces': 'Puzzleteile',
+        'the-syzygy': 'Das Syzygium',
+        'beneath-the-waves': 'Unter den Wellen',
+      },
+      beneathTheWaves: {
+        purpleKey: {
+          question:
+            'Lag der lila Schlüssel am Ende von „Das Teufelsriff“ auf dem aktuellen Szenenblatt oder hatte ihn ein Ermittler unter Kontrolle?',
+          yes: 'Ja: je 2 Erfahrung, ein Kultisten-Marker, der Götze wurde zum Leuchtturm gebracht',
+          no: 'Nein',
+        },
+        whiteKey: {
+          question:
+            'Lag der weiße Schlüssel am Ende von „Das Teufelsriff“ auf dem aktuellen Szenenblatt oder hatte ihn ein Ermittler unter Kontrolle?',
+          yes: 'Ja: je 2 Erfahrung, ein Steintafel-Marker, der Mantel wurde zum Leuchtturm gebracht',
+          no: 'Nein',
+        },
+        blackKey: {
+          question:
+            'Lag der schwarze Schlüssel am Ende von „Das Teufelsriff“ auf dem aktuellen Szenenblatt oder hatte ihn ein Ermittler unter Kontrolle?',
+          yes: 'Ja: je 2 Erfahrung, ein Älteres-Wesen-Marker, der Kopfschmuck wurde zum Leuchtturm gebracht',
+          no: 'Nein',
+        },
+        returnThomasDawson:
+          'Legt Thomas Dawson zurück in die Sammlung. Ein Ermittler, der Elina Harper verdient hat, darf sie wieder in sein Deck aufnehmen.',
+        spendExperience:
+          'Jeder Ermittler darf jetzt die unter „Nicht ausgegebene Erfahrung“ notierte Erfahrung ausgeben.',
+      },
       theSyzygy: {
         elinaHarper: {
           question:
