@@ -44,7 +44,7 @@ import type { Key } from '../keys';
 import type { UsageLimit } from '../usage_limits';
 import type { ModifierDuration } from '../lasting_modifiers';
 import { isSkillName } from '../state';
-import type { CardValue } from '../modifiers';
+import type { CardValue, PointsValue } from '../modifiers';
 import type { EnemyFilter } from '../enemies';
 import type { CardFilter } from '../lookup';
 import type { InvestigatorRestriction, PlayerCardType } from '../restrictions';
@@ -1636,7 +1636,7 @@ export function youCannotThisRound(restriction: InvestigatorRestriction): Abilit
  */
 export function modify(
   card: RelativeCard,
-  value: CardValue,
+  value: CardValue | PointsValue,
   by: number,
   until: ModifierDuration,
 ): AbilityEffect;
@@ -1648,7 +1648,7 @@ export function modify(
 ): AbilityEffect;
 export function modify(
   target: RelativeCard | RelativeInvestigator,
-  value: CardValue | SkillName,
+  value: CardValue | PointsValue | SkillName,
   by: number,
   until: ModifierDuration,
 ): AbilityEffect {

@@ -273,6 +273,8 @@ export const appTexts = {
       damage: 'attack damage',
       horror: 'attack horror',
       doomThreshold: 'doom threshold',
+      victory: 'victory',
+      vengeance: 'vengeance',
       willpower: 'willpower',
       intellect: 'intellect',
       combat: 'combat',

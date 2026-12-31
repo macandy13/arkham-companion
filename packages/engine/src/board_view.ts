@@ -164,7 +164,7 @@ import {
 import { skillTestOdds, type SkillTestOdds } from './skill_test_odds';
 import { boardAsRevealed } from './revealed_board';
 import { revealRules } from './token_effects';
-import { clearedLocations, isCleared, vengeancePoints, victoryPoints } from './victory';
+import { cardPoints, clearedLocations, isCleared, vengeancePoints, victoryPoints } from './victory';
 import { cardKeywords } from './card_keywords';
 import { assetLimits, type AssetLimits } from './assets';
 import type {
@@ -391,13 +391,13 @@ export type LocationView = LocationViewBase &
          */
         triggers?: readonly TriggerSummary[];
         /**
-         * The victory points its revealed side prints (`CardStats.victory`), which the card draws
-         * as a keyword chip in its text box. Absent when it prints none.
+         * The victory points its revealed side is worth (`cardPoints`), which the card draws as a
+         * keyword chip in its text box. Absent when it has none.
          */
         victory?: number;
         /**
-         * Set once it has no clues left and prints victory or vengeance (`isCleared`): it goes to
-         * the victory display as the scenario ends, and `BoardView.victoryPoints` counts it
+         * Set once it has no clues left and is worth victory or vengeance points (`isCleared`): it
+         * goes to the victory display as the scenario ends, and `BoardView.victoryPoints` counts it
          * already, so the map marks its Victory as earned. Absent otherwise.
          */
         cleared?: true;
@@ -876,7 +876,7 @@ export interface EncounterCardView {
   /** The picture of its front (`CardStats.imageSrc`), when the card data has one. */
   image?: CardImagePath;
   victory?: number;
-  /** Its printed "Vengeance X" (The Forgotten Age), 0 included (`CardStats.vengeance`). */
+  /** Its "Vengeance X" (The Forgotten Age), a printed 0 included (`cardPoints`). */
   vengeance?: number;
 }
 
@@ -1409,7 +1409,7 @@ export class BoardView {
     const second = this.ctx.scenario?.secondEncounterDeck;
     const cardsIn = (zone: Zone) =>
       cardsInZone(this.state, zone).map((id) =>
-        encounterCardView(this.ctx, requireCard(this.state.cards, id)),
+        encounterCardView(this.ctx, this.state, requireCard(this.state.cards, id)),
       );
     return {
       deckCount: cardsInZone(this.state, encounterDeck).length,
@@ -1427,7 +1427,7 @@ export class BoardView {
         );
         return [
           {
-            card: encounterCardView(this.ctx, card),
+            card: encounterCardView(this.ctx, this.state, card),
             explorer: exploredBy,
             ...(stays && { explorerStays: true as const }),
           },
@@ -1435,7 +1435,7 @@ export class BoardView {
       }),
       victoryDisplay: cardsIn(victoryDisplay),
       clearedLocations: clearedLocations(this.ctx, this.state).map((card) =>
-        encounterCardView(this.ctx, card),
+        encounterCardView(this.ctx, this.state, card),
       ),
       beneathAct:
         this.state.act.current === undefined
@@ -1557,7 +1557,7 @@ export class BoardView {
     const surged = card.gainedSurge && !keywords.some(({ name }) => name === 'surge');
     const placement = queuedPlacementOf(this.state, id);
     return {
-      ...encounterCardView(this.ctx, card),
+      ...encounterCardView(this.ctx, this.state, card),
       ...(placement ? { drawnBy: placement.drawn.investigatorId } : {}),
       keywords: surged ? [...keywords, { name: 'surge' }] : keywords,
     };
@@ -1565,7 +1565,7 @@ export class BoardView {
 
   /** The card `id` as the encounter piles show it, wherever it is now. */
   encounterCard(id: InstanceId): EncounterCardView {
-    return encounterCardView(this.ctx, requireCard(this.state.cards, id));
+    return encounterCardView(this.ctx, this.state, requireCard(this.state.cards, id));
   }
 
   /** Where the card `id` is now (`CardPlaceView`), e.g. where a drawn encounter card went. */
@@ -2281,7 +2281,8 @@ const NO_CLUES: ScaledValue = { fixed: 0, perInvestigator: 0 };
 function locationView(ctx: EngineContext, state: GameState, location: CardInstance): LocationView {
   const present = state.investigators.filter((inv) => inv.locationId === location.id);
   const stats = cardStats(ctx.cards, location.code);
-  const { imageSrc, backImageSrc, actions, clues, encounterCode, victory } = stats;
+  const { imageSrc, backImageSrc, actions, clues, encounterCode } = stats;
+  const victory = cardPoints(ctx, state, location, 'victory');
   const image = location.faceUp ? imageSrc : backImageSrc;
   const shownSymbol = printedSymbols(stats, location.faceUp ? 'revealed' : 'unrevealed').symbol;
   const facedown = cardsInZone(state, { kind: 'beneath', hostId: location.id }).filter(
@@ -2304,7 +2305,7 @@ function locationView(ctx: EngineContext, state: GameState, location: CardInstan
           ...listIfAny('printedActions', printedActions(actions ?? [])),
           ...listIfAny('triggers', locationTriggers(ctx, state, location, stats)),
           ...(victory === undefined ? {} : { victory }),
-          ...(isCleared(ctx, location) && { cleared: true as const }),
+          ...(isCleared(ctx, state, location) && { cleared: true as const }),
         }
       : { revealed: false as const }),
     clues: location.tokens.clue ?? 0,
@@ -2676,8 +2677,14 @@ function targetOf(state: GameState, action: HeldAction): InstanceId | undefined 
   }
 }
 
-function encounterCardView(ctx: EngineContext, card: CardInstance): EncounterCardView {
-  const { name, typeCode, traits, imageSrc, victory, vengeance } = cardStats(ctx.cards, card.code);
+function encounterCardView(
+  ctx: EngineContext,
+  state: GameState,
+  card: CardInstance,
+): EncounterCardView {
+  const { name, typeCode, traits, imageSrc } = cardStats(ctx.cards, card.code);
+  const victory = cardPoints(ctx, state, card, 'victory');
+  const vengeance = cardPoints(ctx, state, card, 'vengeance');
   return {
     id: card.id,
     code: card.code,

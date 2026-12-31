@@ -345,7 +345,8 @@ export function handleRemoveLocation(
     throw new CommandRejected({ code: 'removedLocationIsDestination', locationId: location.id });
   // Decided before anyone is defeated there: a defeated investigator's clues land on their
   // location (RR "Elimination"), which would otherwise keep a cleared location out of the display.
-  const goesTo = cmd.victory && isCleared(ctx, location) ? victoryDisplay : (cmd.to ?? outOfGame);
+  const goesTo =
+    cmd.victory && isCleared(ctx, state, location) ? victoryDisplay : (cmd.to ?? outOfGame);
   const events: Event[] = [];
   let current = state;
   const play = (more: readonly Event[]) => {
