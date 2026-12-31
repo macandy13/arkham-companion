@@ -229,7 +229,7 @@ describe('Interlude III, Beneath the Waves', () => {
         scenarioId,
         outcome: { kind: 'noResolution' as const },
       })),
-      position: 4,
+      position: theInnsmouthConspiracy.scenarios.length,
     });
 
     expect(campaign.findDueInterlude(theInnsmouthConspiracy, afterDevilReef)).toBe(
