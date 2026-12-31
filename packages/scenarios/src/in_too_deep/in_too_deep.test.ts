@@ -478,6 +478,39 @@ describe('In Too Deep flashbacks', () => {
       { type: 'ChaosBagChanged', token: 'tablet', change: 'remove', lasts: 'campaign' },
     ]);
   });
+
+  it('refuses Roland a second Flashback VII at Sawbone Alley, so the bag gains only one +1 token (once per game, our reading)', () => {
+    const table = rolandHoldingKeysAt(
+      sawbone,
+      ['red', 'blue', 'green', 'yellow', 'purple', 'white', 'black'],
+      {
+        [underlinedHideout('innsmouthJail')]: yes,
+      },
+    );
+    table.useCardAction(roland, sawbone);
+
+    expect(rejectionOf(() => table.useCardAction(roland, sawbone))?.code).toBe(
+      'cardActionLimitReached',
+    );
+  });
+
+  it('refuses Roland Flashback VIII at Innsmouth Jail while Daisy, not he, holds the black key', () => {
+    const table = rolandHoldingKeysAt(jail, [], { [underlinedHideout('innsmouthJail')]: yes }, [
+      '0',
+      'cultist',
+      'tablet',
+      'elderThing',
+    ]);
+    table.play({
+      type: 'MoveKey',
+      key: 'black',
+      to: { kind: 'investigator', investigatorId: daisy },
+    });
+
+    expect(rejectionOf(() => table.useCardAction(roland, jail, 1))?.code).toBe(
+      'cardActionConditionUnmet',
+    );
+  });
 });
 
 describe('In Too Deep Inundated', () => {
