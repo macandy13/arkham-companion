@@ -307,6 +307,7 @@ function location({
     ...(vengeance === undefined ? {} : { vengeance }),
     ...(vengeanceInDisplayWhile === undefined ? {} : { vengeanceInDisplayWhile }),
     ...(explorerMovesLater === undefined ? {} : { explorerMovesLater }),
+    ...(singleSided === undefined ? {} : { singleSided }),
     ...(abilities === undefined ? {} : { abilities }),
     ...(actions === undefined ? {} : { actions }),
     ...(symbol === undefined ? {} : { symbol }),

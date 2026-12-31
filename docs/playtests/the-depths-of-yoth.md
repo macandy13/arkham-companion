@@ -42,7 +42,7 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 - [ ] Drawing Pit Warden spawns it at Yig's location while Yig is in play, otherwise it goes into the pursuit area.
 - [ ] Failing a test with the cultist heals 2 damage from each Serpent enemy at your location or a connecting one.
 - [ ] Yig takes no damage while another ready Serpent enemy is at its location; each other Serpent there shows alert and retaliate.
-- [ ] Drawing Eater of the Depths puts a random set-aside location into play, unrevealed, with the Eater there; with none set aside the Eater is discarded.
+- [ ] Drawing Eater of the Depths puts a random set-aside location into play, revealed with its clues, with the Eater there; with none set aside the Eater is discarded.
 - [ ] Agenda 7 ends the game with Resolution 1.
 
 **End**

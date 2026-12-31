@@ -1976,7 +1976,7 @@ describe('The Depths of Yoth Eater of the Depths, drawn by Roland at Bright Cany
     { type: 'DrawCard', from: encounterDeck, investigatorId: roland },
   ];
 
-  it('spawns at one of the 4 set-aside locations, which enters play unrevealed, the other 3 left aside', () => {
+  it('spawns at one of the 4 set-aside locations, which enters play revealed, the other 3 left aside', () => {
     const before = started(logWith({ [story.yigsFury]: count(3) }));
 
     const after = stateAfter(ctx, before, ...rolandDrawsTheEater);
@@ -1988,12 +1988,12 @@ describe('The Depths of Yoth Eater of the Depths, drawn by Roland at Bright Cany
     expect(after.cards[eater]?.zone).toEqual(atLocation(arrived!));
     expect(after.cards[arrived!]).toMatchObject({
       zone: { kind: 'location', mapId: YOTH },
-      faceUp: false,
+      faceUp: true,
     });
     expect(after.pending).toEqual([]);
   });
 
-  it('has Caverns of Yoth, the only location set aside, get 1 clue for depth 1 as it enters play', () => {
+  it('has Caverns of Yoth, the only location set aside, enter play with 3 clues, 1 per investigator and 1 for depth 1', () => {
     const start = started(logWith({ [story.yigsFury]: count(3) }));
     const onlyTheCaverns = stateAfter(
       ctx,
@@ -2009,7 +2009,7 @@ describe('The Depths of Yoth Eater of the Depths, drawn by Roland at Bright Cany
     const after = stateAfter(ctx, onlyTheCaverns, ...rolandDrawsTheEater);
 
     expect(after.cards[eater]?.zone).toEqual(atLocation(cavernsOfYoth));
-    expect(after.cards[cavernsOfYoth]?.tokens.clue).toBe(1);
+    expect(after.cards[cavernsOfYoth]?.tokens.clue).toBe(3);
   });
 });
 
