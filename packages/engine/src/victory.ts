@@ -64,6 +64,8 @@ function vengeanceHolders(ctx: EngineContext, state: GameState): CardInstance[] 
         return investigatorsAt(state, card.id).length > 0;
       case 'noClues':
         return card.faceUp && (card.tokens.clue ?? 0) === 0;
+      case 'doomHere':
+        return (card.tokens.doom ?? 0) > 0;
       default:
         return assertNever(condition);
     }

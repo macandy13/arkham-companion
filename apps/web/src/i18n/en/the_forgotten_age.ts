@@ -262,6 +262,10 @@ export const theForgottenAgeTexts = {
           'Each investigator who had a Poisoned weakness in their threat area at the end, or as they left the game, adds it to their deck (limit 1 per deck). It does not count toward deck size.',
       },
     },
+    returnToTheDoomOfEztli: {
+      mysteriousScepter:
+        'You have recorded “mysterious scepter”: write it under the supplies of whoever took it in the campaign log.',
+    },
     returnToHeartOfTheEldersPartTwo: {
       ruinsOfKnYan: {
         prompt: '{{card}}: check your supplies',

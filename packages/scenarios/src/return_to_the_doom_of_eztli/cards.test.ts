@@ -16,8 +16,9 @@ import {
   victoryDisplay,
   type InvestigatorId,
 } from '@arkham/engine';
-import { cardIn, rejectionOf, stateAfter } from '@arkham/engine/test/utils';
+import { cardIn, logCarrying, rejectionOf, stateAfter } from '@arkham/engine/test/utils';
 import { DOOM_OF_EZTLI_CODES } from '../the_doom_of_eztli/cards';
+import { FORGOTTEN_AGE_SUPPLIES } from '../the_forgotten_age/supplies';
 import { RETURN_TO_THE_DOOM_OF_EZTLI_CODES, returnToTheDoomOfEztliCards } from './cards';
 
 describe('Return to The Doom of Eztli card data', () => {
@@ -238,6 +239,7 @@ describe('Return to Ancient Hall', () => {
     returnToTheDoomOfEztliCards,
     RETURN_TO_THE_DOOM_OF_EZTLI_CODES.ancientHall,
   );
+  const { compass } = FORGOTTEN_AGE_SUPPLIES;
 
   it.each([
     { investigators: [alice], doom: 1 },
@@ -291,6 +293,239 @@ describe('Return to Ancient Hall', () => {
     const table = aliceInAncientHall(0);
 
     expect(rejectionOf(() => table.useCardAction(alice, ancientHall)).code).toBe(
+      'cardActionConditionUnmet',
+    );
+  });
+
+  /** Alice in Ancient Hall with bob in round 1, 3 doom on it unless told otherwise; who has a compass is given. */
+  const withACompass = ({
+    alices,
+    bobs,
+    doom = 3,
+  }: {
+    alices: boolean;
+    bobs: boolean;
+    doom?: number;
+  }) =>
+    PlayTable.start(
+      newGame()
+        .withLocation(ancientHall, ancientHallCard, { revealed: true, clues: 1, doom })
+        .withInvestigator(alice, { locationId: ancientHall })
+        .withInvestigator(bob, { locationId: ancientHall })
+        .withCampaign(logCarrying({ alice: alices ? [compass] : [], bob: bobs ? [compass] : [] }))
+        .withTurnOf(alice),
+    );
+  const compassFlip = 1;
+
+  it('turns 1 of its 3 doom into a clue without an action for alice, who has a compass', () => {
+    const table = withACompass({ alices: true, bobs: false });
+
+    table.useCardAction(alice, ancientHall, compassFlip);
+
+    expect(table.state.cards[ancientHall]?.tokens).toMatchObject({ doom: 2, clue: 2 });
+    expect(table.board.investigator(alice).actions).toBe(3);
+  });
+
+  it.each([
+    { reason: 'when only bob has a compass', alices: false, bobs: true, doom: 3 },
+    {
+      reason: 'without doom to turn, though she has a compass',
+      alices: true,
+      bobs: false,
+      doom: 0,
+    },
+  ])('refuses alice the free flip $reason', ({ alices, bobs, doom }) => {
+    const table = withACompass({ alices, bobs, doom });
+
+    expect(rejectionOf(() => table.useCardAction(alice, ancientHall, compassFlip)).code).toBe(
+      'cardActionConditionUnmet',
+    );
+  });
+
+  it('offers alice the free flip in a standalone game that doesn’t know who has a compass', () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(ancientHall, ancientHallCard, { revealed: true, clues: 1, doom: 3 })
+        .withInvestigator(alice, { locationId: ancientHall })
+        .withTurnOf(alice),
+    );
+
+    table.useCardAction(alice, ancientHall, compassFlip);
+
+    expect(table.state.cards[ancientHall]?.tokens).toMatchObject({ doom: 2, clue: 2 });
+  });
+
+  it('refuses bob the free flip in the round alice took it, and lets him take it in the next', () => {
+    const table = withACompass({ alices: true, bobs: true });
+    table.useCardAction(alice, ancientHall, compassFlip);
+
+    const refused = rejectionOf(() => table.useCardAction(bob, ancientHall, compassFlip));
+    table.endTurn(alice);
+    table.startTurn(bob);
+    table.endTurn(bob);
+    while (table.state.meta.round === 1) table.nextPhase();
+    table.useCardAction(bob, ancientHall, compassFlip);
+
+    expect(refused.code).toBe('cardActionLimitReached');
+    expect(table.state.cards[ancientHall]?.tokens.doom).toBe(1);
+  });
+});
+
+/** Ends alice's turn and the rest of round 1, bob's turn in it too, and starts bob's turn in round 2. */
+function bobsTurnInRoundTwo(table: PlayTable): void {
+  const alice = investigatorId('alice');
+  const bob = investigatorId('bob');
+  table.endTurn(alice);
+  table.startTurn(bob);
+  table.endTurn(bob);
+  while (table.state.meta.round === 1 || table.state.meta.phase !== 'investigation')
+    table.nextPhase();
+  table.startTurn(bob);
+}
+
+describe('Mosaic Chamber', () => {
+  const alice = investigatorId('alice');
+  const bob = investigatorId('bob');
+  const mosaicChamber = instanceId('mosaic_chamber');
+  const camp = instanceId('camp');
+  const crypt = instanceId('crypt');
+  const { canteen } = FORGOTTEN_AGE_SUPPLIES;
+
+  /** Alice on her turn in Mosaic Chamber with bob; the camp holds `campDoom` doom, the crypt `cryptDoom`. */
+  const aliceAtTheBasin = ({
+    carrying,
+    campDoom = 1,
+    cryptDoom = 2,
+  }: {
+    carrying: Parameters<typeof logCarrying>[0];
+    campDoom?: number;
+    cryptDoom?: number;
+  }) =>
+    PlayTable.start(
+      newGame()
+        .withLocation(
+          mosaicChamber,
+          cardIn(returnToTheDoomOfEztliCards, RETURN_TO_THE_DOOM_OF_EZTLI_CODES.mosaicChamber),
+          { revealed: true, clues: 1 },
+        )
+        .withLocation(camp, blankLocation('camp'), { revealed: true, doom: campDoom })
+        .withLocation(crypt, blankLocation('crypt'), { revealed: true, doom: cryptDoom })
+        .withInvestigator(alice, { locationId: mosaicChamber })
+        .withInvestigator(bob, { locationId: mosaicChamber })
+        .withCampaign(logCarrying(carrying))
+        .withTurnOf(alice),
+    );
+
+  it('has alice, who has a canteen, pick between the camp and the crypt, which hold doom, and takes 1 doom from the crypt for an action', () => {
+    const table = aliceAtTheBasin({ carrying: { alice: [canteen], bob: [] } });
+
+    table.useCardAction(alice, mosaicChamber);
+    expect(table.state.pending).toMatchObject([
+      { decider: { investigatorId: alice }, options: [{ target: camp }, { target: crypt }] },
+    ]);
+    table.answerOnly('crypt');
+
+    expect(table.state.cards[camp]?.tokens.doom).toBe(1);
+    expect(table.state.cards[crypt]?.tokens.doom).toBe(1);
+    expect(table.board.investigator(alice).actions).toBe(2);
+  });
+
+  it.each([
+    {
+      reason: 'when only bob has a canteen',
+      carrying: { alice: [], bob: [canteen] },
+      campDoom: 1,
+    },
+    {
+      reason: 'when no location holds doom',
+      carrying: { alice: [canteen], bob: [] },
+      campDoom: 0,
+    },
+  ])('refuses alice its action $reason', ({ carrying, campDoom }) => {
+    const table = aliceAtTheBasin({ carrying, campDoom, cryptDoom: 0 });
+
+    expect(rejectionOf(() => table.useCardAction(alice, mosaicChamber)).code).toBe(
+      'cardActionConditionUnmet',
+    );
+  });
+
+  it('offers alice its action in a standalone game that doesn’t know who has a canteen', () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(
+          mosaicChamber,
+          cardIn(returnToTheDoomOfEztliCards, RETURN_TO_THE_DOOM_OF_EZTLI_CODES.mosaicChamber),
+          { revealed: true, clues: 1, doom: 2 },
+        )
+        .withInvestigator(alice, { locationId: mosaicChamber })
+        .withTurnOf(alice),
+    );
+
+    table.useCardAction(alice, mosaicChamber);
+
+    expect(table.state.cards[mosaicChamber]?.tokens.doom).toBe(1);
+  });
+
+  it('refuses bob, who has a canteen too, its action the round after alice has taken it', () => {
+    const table = aliceAtTheBasin({
+      carrying: { alice: [canteen], bob: [canteen] },
+      campDoom: 0,
+    });
+    table.useCardAction(alice, mosaicChamber);
+    bobsTurnInRoundTwo(table);
+
+    expect(table.state.cards[crypt]?.tokens.doom).toBe(1);
+    expect(rejectionOf(() => table.useCardAction(bob, mosaicChamber)).code).toBe(
+      'cardActionLimitReached',
+    );
+  });
+});
+
+describe('Throne Room', () => {
+  const alice = investigatorId('alice');
+  const bob = investigatorId('bob');
+  const throneRoom = instanceId('throne_room');
+
+  /** Alice on her turn in the Throne Room with bob, which holds `clues` and `doom`. */
+  const aliceAtTheThrone = ({ clues, doom }: { clues: number; doom: number }) =>
+    PlayTable.start(
+      newGame()
+        .withLocation(
+          throneRoom,
+          cardIn(returnToTheDoomOfEztliCards, RETURN_TO_THE_DOOM_OF_EZTLI_CODES.throneRoom),
+          { revealed: true, clues, doom },
+        )
+        .withInvestigator(alice, { locationId: throneRoom })
+        .withInvestigator(bob, { locationId: throneRoom })
+        .withTurnOf(alice),
+    );
+
+  it('counts its Vengeance 1 while it holds doom', () => {
+    expect(aliceAtTheThrone({ clues: 1, doom: 1 }).board.vengeancePoints).toBe(1);
+  });
+
+  it('reminds the table of the mysterious scepter for alice’s action, and refuses bob the same action the round after', () => {
+    const table = aliceAtTheThrone({ clues: 0, doom: 0 });
+
+    table.useCardAction(alice, throneRoom);
+
+    expect(table.state.meta.reminders).toMatchObject([
+      { text: 'scenario.returnToTheDoomOfEztli.mysteriousScepter', ends: 'scenario' },
+    ]);
+    expect(table.board.investigator(alice).actions).toBe(2);
+    bobsTurnInRoundTwo(table);
+    expect(rejectionOf(() => table.useCardAction(bob, throneRoom)).code).toBe(
+      'cardActionLimitReached',
+    );
+  });
+
+  it.each([
+    { holding: 'a clue', clues: 1, doom: 0 },
+    { holding: 'a doom', clues: 0, doom: 1 },
+  ])('refuses alice its action while it holds $holding', ({ clues, doom }) => {
+    const table = aliceAtTheThrone({ clues, doom });
+
+    expect(rejectionOf(() => table.useCardAction(alice, throneRoom)).code).toBe(
       'cardActionConditionUnmet',
     );
   });

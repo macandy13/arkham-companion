@@ -99,7 +99,7 @@ const discoverWithACompass: CardAction = {
 /**
  * Subterranean Swamp's "[free] If there are no clues on Subterranean Swamp: Check your supplies. If
  * you have a canteen, place 1 doom on this location and record 'sticky goop' in your supplies.
- * (Group limit once per game.)" A game changes no supplies (#2440), so a reminder on the table has
+ * (Group limit once per game.)" A game changes no supplies, so a reminder on the table has
  * the players write the goop in the campaign log.
  */
 const fillACanteen: CardAction = {
@@ -211,8 +211,8 @@ const clearWithAPickaxe: CardAction = {
  * card as a reminder; the setup keeps it next to the agenda deck instead, as the board has no
  * place on the reference card, for its rule "Forced - After a successful exploration ends: Shuffle
  * the top card of the encounter deck into the exploration deck." The new locations' "check your
- * supplies" abilities read the campaign log. By hand, from the card's details: the scenario card's other
- * rule (the Mouth's "check your supplies" from any location, discarding enemies as well).
+ * supplies" abilities read the campaign log. By hand, from the card's details: the scenario card's
+ * other rule (the Mouth's "check your supplies" from any location, discarding enemies as well).
  */
 export const returnToHeartOfTheEldersPartTwoCardDefs: readonly CardStats[] = [
   scenarioCard({

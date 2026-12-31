@@ -3,25 +3,34 @@ import {
   afterTestEnds,
   cardCode,
   cardDbWith,
+  eachInPlay,
   encounterSetCode,
   explorationDeck,
   flipDoomToClues,
+  noCluesHere,
+  not,
   perInvestigator,
   placeDoomOnSelf,
   placeResourcesOnSelf,
+  rememberThat,
+  removeDoomFrom,
   resignAction,
   self,
   setAsideKeeping,
   shuffleEncounterTopInto,
+  thereAre,
   tokensOn,
   whenEntersPlay,
   whenTokensOnSelf,
   type AbilityCondition,
+  type CardAction,
   type CardDb,
   type CardStats,
 } from '@arkham/engine';
 import { scenarioCard, setBuilders } from '../card_builders';
 import { returnToTheForgottenAgeEncounterCardDefs } from '../return_to_the_forgotten_age/encounter_sets';
+import { FORGOTTEN_AGE_SUPPLIES } from '../the_forgotten_age/supplies';
+import { mayHave } from '../the_forgotten_age/supply_checks';
 import { chamberOfTimeEntersPlay, doomOfEztliCards, templeActs } from '../the_doom_of_eztli/cards';
 
 /** ArkhamDB encounter set code of Return to The Doom of Eztli's own set. */
@@ -46,11 +55,50 @@ const codes = RETURN_TO_THE_DOOM_OF_EZTLI_CODES;
 const build = setBuilders(RETURN_TO_THE_DOOM_OF_EZTLI_SET);
 const ancientRuins = ['Ancient', 'Ruins'];
 
+/** There is doom on the location with the ability. */
+const doomHere: AbilityCondition = { kind: 'valueOf', value: tokensOn(self(), 'doom'), min: 1 };
+
 /** "While this enemy has 5 [per_investigator] or more damage on it" (Harbinger of Valusia). */
 const badlyDamaged: AbilityCondition = {
   kind: 'valueOf',
   value: tokensOn(self(), 'damage'),
   min: perInvestigator(5),
+};
+
+const key = 'scenario.returnToTheDoomOfEztli';
+
+/** "Remove 1 doom from any location in play": the locations with doom, one of which the taker picks. */
+const locationsWithDoom = eachInPlay({
+  typeCode: 'location',
+  holding: { token: 'doom', min: 1 },
+});
+
+/**
+ * Mosaic Chamber's "[action] Check your supplies. If you have a canteen: … Remove 1 doom from any
+ * location in play. (Group limit once per game.)" Where the game can't tell who has a canteen (a
+ * standalone Return to Turn Back Time), whoever takes the action says so by taking it.
+ */
+const offerWater: CardAction = {
+  limit: { per: 'game', group: true },
+  condition: {
+    kind: 'allOf',
+    conditions: [
+      mayHave(FORGOTTEN_AGE_SUPPLIES.canteen, 'you'),
+      thereAre(locationsWithDoom, { min: 1 }),
+    ],
+  },
+  effects: [removeDoomFrom({ ref: 'pick', among: locationsWithDoom, chooser: 'you' }, 1)],
+};
+
+/**
+ * Throne Room's "[action] If there are no clues or doom on Throne Room: Record 'mysterious scepter'
+ * in your supplies. (Group limit once per game.)" A game changes no supplies, so a reminder
+ * on the table has the players write it in the campaign log.
+ */
+const takeTheScepter: CardAction = {
+  limit: { per: 'game', group: true },
+  condition: { kind: 'allOf', conditions: [noCluesHere(), not(doomHere)] },
+  effects: [rememberThat(`${key}.mysteriousScepter`)],
 };
 
 /**
@@ -60,11 +108,9 @@ const badlyDamaged: AbilityCondition = {
  * in the app. The scenario card asks to be attached to the scenario reference card as a reminder; the
  * setup keeps it next to the agenda deck instead, as the board has no place on the reference card,
  * for its rule "Forced - After a successful exploration ends: Shuffle the top card of the
- * encounter deck into the exploration deck." By hand, from the cards' details: every "check your
- * supplies" ability (the Entryway's torches, Sealed Passage's Key of Eztli, Mosaic Chamber's
- * canteen, Tomb of the Ancients' rope, Ancient Hall's compass, Grand Chamber's map), the Throne
- * Room's Mysterious Scepter (the players record it in their supplies) and its vengeance while it
- * has doom, and Snake Pit's Pit Vipers.
+ * encounter deck into the exploration deck." By hand, from the cards' details: the Entryway's
+ * torches, Sealed Passage's Key of Eztli, Tomb of the Ancients' rope, Grand Chamber's map, Snake
+ * Pit's Pit Vipers and writing the Throne Room's mysterious scepter in the campaign log.
  */
 const returnToTheDoomOfEztliOwnCardDefs: readonly CardStats[] = [
   scenarioCard({
@@ -126,6 +172,7 @@ const returnToTheDoomOfEztliOwnCardDefs: readonly CardStats[] = [
     cluesPerInvestigator: 1,
     symbol: 'heart',
     connectsTo: ['square', 'plus', 't', 'triangle'],
+    actions: [offerWater],
   }),
   build.location({
     code: codes.tombOfTheAncients,
@@ -146,8 +193,10 @@ const returnToTheDoomOfEztliOwnCardDefs: readonly CardStats[] = [
     cluesPerInvestigator: 1,
     victory: 1,
     vengeance: 1,
+    vengeanceInDisplayWhile: 'doomHere',
     symbol: 'plus',
     connectsTo: ['star', 'heart', 't', 'triangle'],
+    actions: [takeTheScepter],
   }),
   build.location({
     code: codes.snakePit,
@@ -171,7 +220,18 @@ const returnToTheDoomOfEztliOwnCardDefs: readonly CardStats[] = [
     abilities: [whenEntersPlay(placeDoomOnSelf(perInvestigator(1)))],
     actions: [
       {
-        condition: { kind: 'valueOf', value: tokensOn(self(), 'doom'), min: 1 },
+        condition: doomHere,
+        effects: [flipDoomToClues(self(), 1)],
+      },
+      // "[fast]: Check your supplies. If you have a compass, …", the taker saying so by taking it
+      // where the game can't tell, as for the canteen.
+      {
+        free: true,
+        limit: { per: 'round', group: true },
+        condition: {
+          kind: 'allOf',
+          conditions: [mayHave(FORGOTTEN_AGE_SUPPLIES.compass, 'you'), doomHere],
+        },
         effects: [flipDoomToClues(self(), 1)],
       },
     ],
