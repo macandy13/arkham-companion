@@ -6,6 +6,7 @@ import {
   loseActions,
   modify,
   placeDoomOnSelf,
+  rememberThat,
   self,
   cluesHere,
   noCluesHere,
@@ -27,6 +28,8 @@ import {
   RETURN_TO_THE_DOOM_OF_EZTLI_CODES,
   returnToTheDoomOfEztliCardDefs,
 } from '../return_to_the_doom_of_eztli/cards';
+import { mayHave, mayLack } from '../the_forgotten_age/supply_checks';
+import { FORGOTTEN_AGE_SUPPLIES } from '../the_forgotten_age/supplies';
 import { returnToTheForgottenAgeEncounterCardDefs } from '../return_to_the_forgotten_age/encounter_sets';
 
 /** ArkhamDB encounter set code of Return to Heart of the Elders, Part 2's own set. */
@@ -46,23 +49,19 @@ const build = setBuilders(RETURN_TO_KNYAN_SET);
 const ancientCave = ['Ancient', 'Cave'];
 
 /** Id of the question Ruins of K'n-yan's action asks its taker: a compass or not. */
-export const RUINS_OF_KN_YAN_DECISION = decisionId('returnToHeartOfTheEldersPartTwo.ruinsOfKnYan');
+const RUINS_OF_KN_YAN_DECISION = decisionId('returnToHeartOfTheEldersPartTwo.ruinsOfKnYan');
 
 /** Id of the question Subterranean Swamp's free action asks its taker: a canteen or not. */
-export const SWAMP_CANTEEN_DECISION = decisionId('returnToHeartOfTheEldersPartTwo.swampCanteen');
+const SWAMP_CANTEEN_DECISION = decisionId('returnToHeartOfTheEldersPartTwo.swampCanteen');
 
 /** Id of the question Subterranean Swamp asks after a failed investigation: a pocketknife or not. */
-export const SWAMP_POCKETKNIFE_DECISION = decisionId(
-  'returnToHeartOfTheEldersPartTwo.swampPocketknife',
-);
+const SWAMP_POCKETKNIFE_DECISION = decisionId('returnToHeartOfTheEldersPartTwo.swampPocketknife');
 
 /** Id of the question Chthonian Depths asks once its clues are gone: whether anyone there has torches. */
-export const CHTHONIAN_DEPTHS_DECISION = decisionId(
-  'returnToHeartOfTheEldersPartTwo.chthonianDepths',
-);
+const CHTHONIAN_DEPTHS_DECISION = decisionId('returnToHeartOfTheEldersPartTwo.chthonianDepths');
 
 /** Id of the question Treacherous Descent's action asks its taker: a pickaxe or not. */
-export const TREACHEROUS_DESCENT_DECISION = decisionId(
+const TREACHEROUS_DESCENT_DECISION = decisionId(
   'returnToHeartOfTheEldersPartTwo.treacherousDescent',
 );
 
@@ -75,11 +74,24 @@ const key = 'scenario.returnToHeartOfTheEldersPartTwo';
 const discoverWithACompass: CardAction = {
   actions: 2,
   limit: { per: 'game', group: true },
-  condition: cluesHere(),
+  condition: {
+    kind: 'allOf',
+    conditions: [cluesHere(), mayHave(FORGOTTEN_AGE_SUPPLIES.compass, 'you')],
+  },
   effects: [
     youMustEither(RUINS_OF_KN_YAN_DECISION, `${key}.ruinsOfKnYan.prompt`, [
-      { id: 'compass', label: `${key}.ruinsOfKnYan.compass`, effects: [discoverClues(2)] },
-      { id: 'none', label: `${key}.ruinsOfKnYan.none`, effects: [] },
+      {
+        id: 'compass',
+        label: `${key}.ruinsOfKnYan.compass`,
+        when: mayHave(FORGOTTEN_AGE_SUPPLIES.compass, 'you'),
+        effects: [discoverClues(2)],
+      },
+      {
+        id: 'none',
+        label: `${key}.ruinsOfKnYan.none`,
+        when: mayLack(FORGOTTEN_AGE_SUPPLIES.compass, 'you'),
+        effects: [],
+      },
     ]),
   ],
 };
@@ -87,17 +99,30 @@ const discoverWithACompass: CardAction = {
 /**
  * Subterranean Swamp's "[free] If there are no clues on Subterranean Swamp: Check your supplies. If
  * you have a canteen, place 1 doom on this location and record 'sticky goop' in your supplies.
- * (Group limit once per game.)" The players write the goop in the campaign log, as the answer says:
- * a game changes no supplies (#2440).
+ * (Group limit once per game.)" A game changes no supplies (#2440), so a reminder on the table has
+ * the players write the goop in the campaign log.
  */
 const fillACanteen: CardAction = {
   free: true,
   limit: { per: 'game', group: true },
-  condition: noCluesHere(),
+  condition: {
+    kind: 'allOf',
+    conditions: [noCluesHere(), mayHave(FORGOTTEN_AGE_SUPPLIES.canteen, 'you')],
+  },
   effects: [
     youMustEither(SWAMP_CANTEEN_DECISION, `${key}.swampCanteen.prompt`, [
-      { id: 'canteen', label: `${key}.swampCanteen.canteen`, effects: [placeDoomOnSelf(1)] },
-      { id: 'none', label: `${key}.swampCanteen.none`, effects: [] },
+      {
+        id: 'canteen',
+        label: `${key}.swampCanteen.canteen`,
+        when: mayHave(FORGOTTEN_AGE_SUPPLIES.canteen, 'you'),
+        effects: [placeDoomOnSelf(1), rememberThat(`${key}.swampCanteen.remembered`)],
+      },
+      {
+        id: 'none',
+        label: `${key}.swampCanteen.none`,
+        when: mayLack(FORGOTTEN_AGE_SUPPLIES.canteen, 'you'),
+        effects: [],
+      },
     ]),
   ],
 };
@@ -111,10 +136,16 @@ const stuckWithoutAPocketknife: Ability = afterTest(
   'investigate',
   'fail',
   youMustEither(SWAMP_POCKETKNIFE_DECISION, `${key}.swampPocketknife.prompt`, [
-    { id: 'pocketknife', label: `${key}.swampPocketknife.pocketknife`, effects: [] },
+    {
+      id: 'pocketknife',
+      label: `${key}.swampPocketknife.pocketknife`,
+      when: mayHave(FORGOTTEN_AGE_SUPPLIES.pocketknife, 'you'),
+      effects: [],
+    },
     {
       id: 'none',
       label: `${key}.swampPocketknife.none`,
+      when: mayLack(FORGOTTEN_AGE_SUPPLIES.pocketknife, 'you'),
       effects: [loseActions('all'), endYourTurn()],
     },
   ]),
@@ -129,8 +160,18 @@ const darkWithoutTorches: Ability = {
   condition: noCluesHere(),
   effects: [
     youMustEither(CHTHONIAN_DEPTHS_DECISION, `${key}.chthonianDepths.prompt`, [
-      { id: 'torches', label: `${key}.chthonianDepths.torches`, effects: [] },
-      { id: 'none', label: `${key}.chthonianDepths.none`, effects: [placeDoomOnSelf(1)] },
+      {
+        id: 'torches',
+        label: `${key}.chthonianDepths.torches`,
+        when: mayHave(FORGOTTEN_AGE_SUPPLIES.torches, { at: self() }),
+        effects: [],
+      },
+      {
+        id: 'none',
+        label: `${key}.chthonianDepths.none`,
+        when: mayLack(FORGOTTEN_AGE_SUPPLIES.torches, { at: self() }),
+        effects: [placeDoomOnSelf(1)],
+      },
     ]),
   ],
 };
@@ -142,14 +183,21 @@ const darkWithoutTorches: Ability = {
  */
 const clearWithAPickaxe: CardAction = {
   limit: { per: 'game', times: 3, group: true },
+  condition: mayHave(FORGOTTEN_AGE_SUPPLIES.pickaxe, 'you'),
   effects: [
     youMustEither(TREACHEROUS_DESCENT_DECISION, `${key}.treacherousDescent.prompt`, [
       {
         id: 'pickaxe',
         label: `${key}.treacherousDescent.pickaxe`,
+        when: mayHave(FORGOTTEN_AGE_SUPPLIES.pickaxe, 'you'),
         effects: [modify(self(), 'shroud', -2, 'game')],
       },
-      { id: 'none', label: `${key}.treacherousDescent.none`, effects: [] },
+      {
+        id: 'none',
+        label: `${key}.treacherousDescent.none`,
+        when: mayLack(FORGOTTEN_AGE_SUPPLIES.pickaxe, 'you'),
+        effects: [],
+      },
     ]),
   ],
 };

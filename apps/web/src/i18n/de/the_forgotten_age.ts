@@ -279,6 +279,8 @@ export const theForgottenAgeTexts = {
         canteen:
           'Du hast eine Feldflasche: Lege 1 Verderben hierher und notiere im Kampagnenlogbuch „Klebrige Substanz“ bei deinen Vorräten',
         none: 'Du hast keine Feldflasche',
+        remembered:
+          'Wer die Feldflasche gefüllt hat, trägt „Klebrige Substanz“: Notiert sie im Kampagnenlogbuch bei den Vorräten dieses Ermittlers.',
       },
       swampPocketknife: {
         prompt: '{{card}}: Prüfe deine Vorräte',
@@ -353,12 +355,10 @@ export const theForgottenAgeTexts = {
         noRope: 'Kein Seil.',
       },
       strangeLiquid: {
-        prompt:
-          'Prüft eure Vorräte. Hat ein Ermittler eine Feldflasche, entscheidet dieser Ermittler über die seltsame Flüssigkeit:',
+        prompt: 'Du hast eine Feldflasche. Was machst du mit der seltsamen Flüssigkeit?',
         collect:
           'Das könnte nützlich sein: Merkt euch, dass ihr „eine seltsame Flüssigkeit gesammelt“ habt.',
-        leave:
-          'Niemand hat eine Feldflasche, oder sie gehen nicht in die Nähe davon: keine Folgen.',
+        leave: 'Ich gehe nicht in die Nähe davon: keine Folgen.',
         remembered: 'Merkt euch, dass ihr „eine seltsame Flüssigkeit gesammelt“ habt.',
       },
       oneLevelDeeper: {
@@ -455,7 +455,7 @@ export const theForgottenAgeTexts = {
     returnToTheDepthsOfYoth: {
       resolution: {
         strangeLiquid:
-          'Erinnert ihr euch, dass ihr „eine seltsame Flüssigkeit gesammelt“ habt, und hat ein Ermittler klebrigen Schleim in seinen Vorräten, löst die Flüssigkeit den Schleim auf: Notiert den Schlüssel von Eztli in den Vorräten eines beliebigen Ermittlers.',
+          'Erinnert ihr euch, dass ihr „eine seltsame Flüssigkeit gesammelt“ habt, und hat ein Ermittler „Klebrige Substanz“ in seinen Vorräten, löst die Flüssigkeit sie auf: Notiert den Schlüssel von Eztli in den Vorräten eines beliebigen Ermittlers.',
       },
     },
   },

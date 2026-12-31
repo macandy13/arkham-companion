@@ -13,6 +13,7 @@ import {
   answer,
   cardIn,
   deferredCommands,
+  logCarrying,
   pendingIds,
   takeWounds,
 } from '@arkham/engine/test/utils';
@@ -21,8 +22,8 @@ import {
   HEART_OF_THE_ELDERS_CODES,
   heartOfTheEldersCards,
   STONE_ALTAR_DECISION,
-  STRANGLEWEED_DECISION,
 } from './cards';
+import { FORGOTTEN_AGE_SUPPLIES } from '../the_forgotten_age/supplies';
 
 describe('Ants!', () => {
   const alice = investigatorId('alice');
@@ -140,19 +141,28 @@ describe('Stone Altar', () => {
 
 describe('Apex Strangleweed', () => {
   const alice = investigatorId('alice');
+  const bob = investigatorId('bob');
   const jungle = instanceId('jungle');
   const strangleweed = instanceId('strangleweed');
 
   it.each([
-    { knife: 'with a pocketknife', reply: 'pocketknife', actions: 2, turnOf: alice },
-    { knife: 'without one', reply: 'none', actions: 0, turnOf: undefined },
+    { carrier: 'alice', actions: 2, turnOf: alice },
+    { carrier: 'bob', actions: 0, turnOf: undefined },
   ])(
-    'leaves alice $actions actions $knife after its attack of opportunity on her resource action',
-    ({ reply, actions, turnOf }) => {
+    'leaves alice $actions actions after its attack of opportunity on her resource action when only $carrier has a pocketknife',
+    ({ carrier, actions, turnOf }) => {
+      const { pocketknife } = FORGOTTEN_AGE_SUPPLIES;
       const table = PlayTable.start(
         newGame()
           .withLocation(jungle, blankLocation('jungle'), { revealed: true })
           .withInvestigator(alice, { locationId: jungle, tokens: { resource: 0 } })
+          .withInvestigator(bob, { locationId: jungle })
+          .withCampaign(
+            logCarrying({
+              alice: carrier === 'alice' ? [pocketknife] : [],
+              bob: carrier === 'bob' ? [pocketknife] : [],
+            }),
+          )
           .withCard(
             strangleweed,
             cardIn(heartOfTheEldersCards, HEART_OF_THE_ELDERS_CODES.apexStrangleweed),
@@ -162,10 +172,6 @@ describe('Apex Strangleweed', () => {
       );
       table.takeResource(alice);
       table.play(answer(`attackOfOpportunity:${strangleweed}`, 'attack'));
-      table.answerDecision(
-        STRANGLEWEED_DECISION,
-        `scenario.heartOfTheEldersPartOne.strangleweed.${reply}`,
-      );
 
       expect(table.board.investigator(alice)).toMatchObject({ actions, resources: 1 });
       expect(table.state.meta.turn?.investigatorId).toBe(turnOf);

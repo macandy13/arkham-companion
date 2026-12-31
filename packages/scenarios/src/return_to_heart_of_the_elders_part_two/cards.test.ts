@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  blankLocation,
   instanceId,
   investigatorId,
   newGame,
@@ -7,31 +8,40 @@ import {
   type CardCode,
   type InstanceId,
 } from '@arkham/engine';
-import { cardIn, rejectionOf } from '@arkham/engine/test/utils';
+import { cardIn, logCarrying, rejectionOf } from '@arkham/engine/test/utils';
+import { FORGOTTEN_AGE_SUPPLIES } from '../the_forgotten_age/supplies';
 import {
-  CHTHONIAN_DEPTHS_DECISION,
   RETURN_TO_HEART_OF_THE_ELDERS_PART_TWO_CODES as codes,
   returnToHeartOfTheEldersPartTwoCards,
-  RUINS_OF_KN_YAN_DECISION,
-  SWAMP_CANTEEN_DECISION,
-  SWAMP_POCKETKNIFE_DECISION,
-  TREACHEROUS_DESCENT_DECISION,
 } from './cards';
 
 const alice = investigatorId('alice');
 const bob = investigatorId('bob');
-const key = 'scenario.returnToHeartOfTheEldersPartTwo';
+const camp = instanceId('camp');
 
-/** Alice's turn at the location printed as `code`, which holds `clues`, with bob there too. */
-const aliceAt = (location: InstanceId, code: CardCode, { clues }: { clues: number }) =>
+/**
+ * Alice's turn at the location printed as `code`, which holds `clues`, with bob there too, or at the
+ * camp; `carrying` is each one's supplies by the campaign log.
+ */
+const aliceAt = (
+  location: InstanceId,
+  code: CardCode,
+  {
+    clues,
+    carrying,
+    bobAt = location,
+  }: { clues: number; carrying: Parameters<typeof logCarrying>[0]; bobAt?: InstanceId },
+) =>
   PlayTable.start(
     newGame()
       .withLocation(location, cardIn(returnToHeartOfTheEldersPartTwoCards, code), {
         revealed: true,
         clues,
       })
+      .withLocation(camp, blankLocation('camp'), { revealed: true })
       .withInvestigator(alice, { locationId: location })
-      .withInvestigator(bob, { locationId: location })
+      .withInvestigator(bob, { locationId: bobAt })
+      .withCampaign(logCarrying(carrying))
       .withTurnOf(alice),
   );
 
@@ -74,35 +84,41 @@ describe('Return to Heart of the Elders, Part 2 card data', () => {
 
 describe("Ruins of K'n-yan", () => {
   const ruins = instanceId('ruins');
+  const { compass } = FORGOTTEN_AGE_SUPPLIES;
+
+  it('has 1 of its 3 clues left after alice, who has a compass, took its action for two actions', () => {
+    const table = aliceAt(ruins, codes.ruinsOfKnYan, {
+      clues: 3,
+      carrying: { alice: [compass], bob: [] },
+    });
+
+    table.useCardAction(alice, ruins);
+
+    expect(table.state.cards[ruins]?.tokens.clue).toBe(1);
+    expect(table.board.investigator(alice).actions).toBe(1);
+  });
 
   it.each([
-    { answered: 'compass', cluesLeft: 1 },
-    { answered: 'none', cluesLeft: 3 },
-  ])(
-    'has $cluesLeft of its 3 clues left after alice took its action and answered $answered',
-    ({ answered, cluesLeft }) => {
-      const table = aliceAt(ruins, codes.ruinsOfKnYan, { clues: 3 });
-
-      table.useCardAction(alice, ruins);
-      table.answerDecision(RUINS_OF_KN_YAN_DECISION, `${key}.ruinsOfKnYan.${answered}`);
-
-      expect(table.state.cards[ruins]?.tokens.clue).toBe(cluesLeft);
-      expect(table.board.investigator(alice).actions).toBe(1);
+    {
+      reason: 'while it holds no clue to discover',
+      clues: 0,
+      carrying: { alice: [compass], bob: [] },
     },
-  );
-
-  it('refuses alice its action while it holds no clue to discover', () => {
-    const table = aliceAt(ruins, codes.ruinsOfKnYan, { clues: 0 });
+    { reason: 'when only bob has a compass', clues: 3, carrying: { alice: [], bob: [compass] } },
+  ])('refuses alice its action $reason', ({ clues, carrying }) => {
+    const table = aliceAt(ruins, codes.ruinsOfKnYan, { clues, carrying });
 
     expect(rejectionOf(() => table.useCardAction(alice, ruins))).toMatchObject({
       code: 'cardActionConditionUnmet',
     });
   });
 
-  it('refuses bob its action once alice has taken it', () => {
-    const table = aliceAt(ruins, codes.ruinsOfKnYan, { clues: 3 });
+  it('refuses bob, who has a compass too, its action once alice has taken it', () => {
+    const table = aliceAt(ruins, codes.ruinsOfKnYan, {
+      clues: 3,
+      carrying: { alice: [compass], bob: [compass] },
+    });
     table.useCardAction(alice, ruins);
-    table.answerDecision(RUINS_OF_KN_YAN_DECISION, `${key}.ruinsOfKnYan.none`);
     table.endTurn(alice);
     table.startTurn(bob);
 
@@ -114,35 +130,43 @@ describe("Ruins of K'n-yan", () => {
 
 describe('Subterranean Swamp', () => {
   const swamp = instanceId('swamp');
+  const { canteen, pocketknife } = FORGOTTEN_AGE_SUPPLIES;
+
+  it('has 1 doom after alice, who has a canteen, used its free action, and reminds the table of the sticky goop', () => {
+    const table = aliceAt(swamp, codes.subterraneanSwamp, {
+      clues: 0,
+      carrying: { alice: [canteen], bob: [] },
+    });
+
+    table.useCardAction(alice, swamp);
+
+    expect(table.state.cards[swamp]?.tokens.doom).toBe(1);
+    expect(table.state.meta.reminders).toMatchObject([
+      {
+        text: 'scenario.returnToHeartOfTheEldersPartTwo.swampCanteen.remembered',
+        ends: 'scenario',
+      },
+    ]);
+    expect(table.board.investigator(alice).actions).toBe(3);
+  });
 
   it.each([
-    { answered: 'canteen', doom: 1 },
-    { answered: 'none', doom: 0 },
-  ])(
-    'has $doom doom after alice used its free action and answered $answered',
-    ({ answered, doom }) => {
-      const table = aliceAt(swamp, codes.subterraneanSwamp, { clues: 0 });
-
-      table.useCardAction(alice, swamp);
-      table.answerDecision(SWAMP_CANTEEN_DECISION, `${key}.swampCanteen.${answered}`);
-
-      expect(table.state.cards[swamp]?.tokens.doom ?? 0).toBe(doom);
-      expect(table.board.investigator(alice).actions).toBe(3);
-    },
-  );
-
-  it('refuses its free action while it holds a clue', () => {
-    const table = aliceAt(swamp, codes.subterraneanSwamp, { clues: 1 });
+    { reason: 'while it holds a clue', clues: 1, carrying: { alice: [canteen], bob: [] } },
+    { reason: 'when only bob has a canteen', clues: 0, carrying: { alice: [], bob: [canteen] } },
+  ])('refuses alice its free action $reason', ({ clues, carrying }) => {
+    const table = aliceAt(swamp, codes.subterraneanSwamp, { clues, carrying });
 
     expect(rejectionOf(() => table.useCardAction(alice, swamp))).toMatchObject({
       code: 'cardActionConditionUnmet',
     });
   });
 
-  it('refuses bob its free action once alice has used it', () => {
-    const table = aliceAt(swamp, codes.subterraneanSwamp, { clues: 0 });
+  it('refuses bob, who has a canteen too, its free action once alice has used it', () => {
+    const table = aliceAt(swamp, codes.subterraneanSwamp, {
+      clues: 0,
+      carrying: { alice: [canteen], bob: [canteen] },
+    });
     table.useCardAction(alice, swamp);
-    table.answerDecision(SWAMP_CANTEEN_DECISION, `${key}.swampCanteen.none`);
 
     expect(rejectionOf(() => table.useCardAction(bob, swamp))).toMatchObject({
       code: 'cardActionLimitReached',
@@ -150,15 +174,24 @@ describe('Subterranean Swamp', () => {
   });
 
   it.each([
-    { answered: 'pocketknife', actions: 2, stillHerTurn: true },
-    { answered: 'none', actions: 0, stillHerTurn: false },
+    {
+      carrier: 'she',
+      carrying: { alice: [pocketknife], bob: [] },
+      actions: 2,
+      stillHerTurn: true,
+    },
+    {
+      carrier: 'bob',
+      carrying: { alice: [], bob: [pocketknife] },
+      actions: 0,
+      stillHerTurn: false,
+    },
   ])(
-    'leaves alice $actions actions after she failed to investigate it and answered $answered, still her turn: $stillHerTurn',
-    ({ answered, actions, stillHerTurn }) => {
-      const table = aliceAt(swamp, codes.subterraneanSwamp, { clues: 1 });
+    'leaves alice $actions actions after she failed to investigate it when only $carrier has a pocketknife, still her turn: $stillHerTurn',
+    ({ carrying, actions, stillHerTurn }) => {
+      const table = aliceAt(swamp, codes.subterraneanSwamp, { clues: 1, carrying });
 
       table.investigate(alice, { result: 'fail' });
-      table.answerDecision(SWAMP_POCKETKNIFE_DECISION, `${key}.swampPocketknife.${answered}`);
 
       expect(table.board.investigator(alice).actions).toBe(actions);
       expect(table.board.turn === alice).toBe(stillHerTurn);
@@ -168,40 +201,50 @@ describe('Subterranean Swamp', () => {
 
 describe('Chthonian Depths', () => {
   const depths = instanceId('depths');
+  const onlyBobHasTorches = { alice: [], bob: [FORGOTTEN_AGE_SUPPLIES.torches] };
 
   it.each([
-    { answered: 'torches', doom: 0 },
-    { answered: 'none', doom: 1 },
+    { place: 'there with her', bobAt: depths, doom: 0 },
+    { place: 'at the camp', bobAt: camp, doom: 1 },
   ])(
-    'has $doom doom after alice discovered its last clue and answered $answered',
-    ({ answered, doom }) => {
-      const table = aliceAt(depths, codes.chthonianDepths, { clues: 1 });
+    'has $doom doom after alice discovered its last clue while bob, the only one with torches, is $place',
+    ({ bobAt, doom }) => {
+      const table = aliceAt(depths, codes.chthonianDepths, {
+        clues: 1,
+        carrying: onlyBobHasTorches,
+        bobAt,
+      });
 
       table.investigate(alice, { result: 'pass' });
-      table.answerDecision(CHTHONIAN_DEPTHS_DECISION, `${key}.chthonianDepths.${answered}`);
 
       expect(table.state.cards[depths]?.tokens.doom ?? 0).toBe(doom);
     },
   );
 
-  it('asks nothing while a clue is left on it', () => {
-    const table = aliceAt(depths, codes.chthonianDepths, { clues: 2 });
+  it('has no doom while a clue is left on it, though nobody there has torches', () => {
+    const table = aliceAt(depths, codes.chthonianDepths, {
+      clues: 2,
+      carrying: onlyBobHasTorches,
+      bobAt: camp,
+    });
 
     table.investigate(alice, { result: 'pass' });
 
-    expect(table.state.pending).toEqual([]);
+    expect(table.state.cards[depths]?.tokens.doom ?? 0).toBe(0);
   });
 });
 
 describe('Treacherous Descent', () => {
   const descent = instanceId('descent');
+  const { pickaxe } = FORGOTTEN_AGE_SUPPLIES;
 
-  it('has shroud 2 instead of 6 for the rest of the game after alice used it twice with a pickaxe and once without', () => {
-    const table = aliceAt(descent, codes.treacherousDescent, { clues: 1 });
-    for (const answered of ['pickaxe', 'none', 'pickaxe']) {
-      table.useCardAction(alice, descent);
-      table.answerDecision(TREACHEROUS_DESCENT_DECISION, `${key}.treacherousDescent.${answered}`);
-    }
+  it('has shroud 2 instead of 6 for the rest of the game after alice, who has a pickaxe, used it twice', () => {
+    const table = aliceAt(descent, codes.treacherousDescent, {
+      clues: 1,
+      carrying: { alice: [pickaxe], bob: [] },
+    });
+    table.useCardAction(alice, descent);
+    table.useCardAction(alice, descent);
     table.endTurn(alice);
     table.startTurn(bob);
     table.endTurn(bob);
@@ -211,12 +254,23 @@ describe('Treacherous Descent', () => {
     expect(table.board.location(descent)).toMatchObject({ shroud: 2, printedShroud: 6 });
   });
 
-  it('refuses bob a fourth use after alice’s three', () => {
-    const table = aliceAt(descent, codes.treacherousDescent, { clues: 1 });
-    for (const answered of ['none', 'none', 'none']) {
-      table.useCardAction(alice, descent);
-      table.answerDecision(TREACHEROUS_DESCENT_DECISION, `${key}.treacherousDescent.${answered}`);
-    }
+  it('refuses alice its action when only bob has a pickaxe', () => {
+    const table = aliceAt(descent, codes.treacherousDescent, {
+      clues: 1,
+      carrying: { alice: [], bob: [pickaxe] },
+    });
+
+    expect(rejectionOf(() => table.useCardAction(alice, descent))).toMatchObject({
+      code: 'cardActionConditionUnmet',
+    });
+  });
+
+  it('refuses bob, who has a pickaxe too, a fourth use after alice’s three', () => {
+    const table = aliceAt(descent, codes.treacherousDescent, {
+      clues: 1,
+      carrying: { alice: [pickaxe], bob: [pickaxe] },
+    });
+    for (let use = 1; use <= 3; use += 1) table.useCardAction(alice, descent);
     table.endTurn(alice);
     table.startTurn(bob);
 

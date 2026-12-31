@@ -58,7 +58,6 @@ import {
   doomOfEztliCards,
 } from '../index';
 import { daisyWalker, rolandBanks, zealotInvestigatorCards } from '../investigators';
-import { LOOKOUT_DECISION } from './cards';
 
 const ctx: ScenarioContext = {
   cards: cardDbWith(heartOfTheEldersCards, zealotInvestigatorCards),
@@ -519,9 +518,21 @@ describe('Heart of the Elders, Part 1 agenda 1, The Jungle’s Heart', () => {
     expect(state.cards[firstBasilisk]?.zone).toEqual({ kind: 'encounterDeck' });
   });
 
-  /** Agenda 1 advanced with the first Basilisk as the deck's only enemy, Daisy at the Woods chosen as lookout. */
-  function daisyIsTheLookout(): PlayTable {
-    const table = standaloneTable();
+  /**
+   * Agenda 1 advanced with the first Basilisk as the deck's only enemy, Daisy at the Woods chosen
+   * as lookout, the campaign log listing binoculars for `carrier` alone.
+   */
+  function daisyIsTheLookout({ carrier }: { carrier: 'Roland' | 'Daisy' }) {
+    const binoculars = { supplies: { [FORGOTTEN_AGE_SUPPLIES.binoculars]: 1 } };
+    const setup = setupOf({
+      ...logWith({}),
+      investigators: [
+        { ...rolandMember, ...(carrier === 'Roland' ? binoculars : {}) },
+        { ...daisyMember, ...(carrier === 'Daisy' ? binoculars : {}) },
+      ],
+    });
+    const table = PlayTable.from(ctx, setup);
+    for (const line of setup.byHand ?? []) table.play(answer(`setupByHand:${line}`, 'done'));
     table.play({
       type: 'PutLocationIntoPlay',
       locationId: timeWrackedWoods,
@@ -542,17 +553,14 @@ describe('Heart of the Elders, Part 1 agenda 1, The Jungle’s Heart', () => {
     expect(table.state.pending).toMatchObject([
       { decider: { kind: 'lead' }, options: [{ target: roland }, { target: daisy }] },
     ]);
+    const deckBefore = idsIn(table.state, { kind: 'encounterDeck' });
     table.answerDecision(table.state.pending[0]?.id ?? decisionId(''), 'Daisy Walker');
-    return table;
+    return { table, deckBefore };
   }
 
-  it('discards from the encounter deck until the Basilisk and spawns it at Daisy, the lookout Roland chose, who has no binoculars', () => {
-    const table = daisyIsTheLookout();
-    const deckBefore = idsIn(table.state, { kind: 'encounterDeck' });
+  it('discards from the encounter deck until the Basilisk and spawns it at Daisy, the lookout Roland chose, when only Roland has binoculars', () => {
+    const { table, deckBefore } = daisyIsTheLookout({ carrier: 'Roland' });
     const above = deckBefore.slice(0, deckBefore.indexOf(firstBasilisk));
-
-    expect(table.state.pending).toMatchObject([{ decider: { investigatorId: daisy } }]);
-    table.answerDecision(LOOKOUT_DECISION, 'scenario.heartOfTheEldersPartOne.lookout.none');
 
     expect(above).not.toEqual([]);
     expect(idsIn(table.state, { kind: 'encounterDiscard' }).sort()).toEqual(above.sort());
@@ -563,10 +571,7 @@ describe('Heart of the Elders, Part 1 agenda 1, The Jungle’s Heart', () => {
   });
 
   it('leaves the encounter deck alone when Daisy, the lookout Roland chose, has binoculars', () => {
-    const table = daisyIsTheLookout();
-    const deckBefore = idsIn(table.state, { kind: 'encounterDeck' });
-
-    table.answerDecision(LOOKOUT_DECISION, 'scenario.heartOfTheEldersPartOne.lookout.binoculars');
+    const { table, deckBefore } = daisyIsTheLookout({ carrier: 'Daisy' });
 
     expect(table.state.pending).toEqual([]);
     expect(idsIn(table.state, { kind: 'encounterDeck' })).toEqual(deckBefore);
@@ -620,10 +625,15 @@ describe('Heart of the Elders, Part 1 agenda 2, Setting Sun', () => {
   it('makes Roland and Daisy resign, ending the game without a resolution', () => {
     const state = stateAfter(
       ctx,
-      started(),
+      started({
+        ...logWith({}),
+        investigators: [
+          { ...rolandMember, supplies: { [FORGOTTEN_AGE_SUPPLIES.binoculars]: 1 } },
+          daisyMember,
+        ],
+      }),
       { type: 'Advance', deck: 'agenda' },
       answer(`pick:${codes.theJunglesHeart}#1`, roland),
-      answer(LOOKOUT_DECISION, 'binoculars'),
       { type: 'Advance', deck: 'agenda' },
     );
 

@@ -38,6 +38,7 @@ import {
   not,
   resolutionId,
   scenarioDeck,
+  self,
   setAsideCopy,
   tokensOn,
   whenAdvanced,
@@ -56,6 +57,8 @@ import {
   discardSelfByTestOrSupply,
   discardTopTreacheriesWith,
 } from '../the_forgotten_age/treachery_check';
+import { mayHave, mayLack } from '../the_forgotten_age/supply_checks';
+import { FORGOTTEN_AGE_SUPPLIES } from '../the_forgotten_age/supplies';
 import { FORGOTTEN_AGE_STORY } from '../the_forgotten_age/story';
 import { HEART_OF_THE_ELDERS_SETS, heartOfTheEldersOwnCardDefs } from './cards';
 
@@ -94,10 +97,10 @@ const ancientCave = ['Ancient', 'Cave'];
 const partTwoKey = 'scenario.heartOfTheEldersPartTwo';
 const vastPassagesKey = `${partTwoKey}.vastPassages`;
 
-/** Both agendas' "If there are no clues on your location", for an action that asks for `where` too. */
-const noCluesHereAnd = (where: AbilityCondition): AbilityCondition => ({
+/** Both agendas' "If there are no clues on your location", for an action that asks for more too. */
+const noCluesHereAnd = (...more: readonly AbilityCondition[]): AbilityCondition => ({
   kind: 'allOf',
-  conditions: [{ kind: 'valueOf', value: tokensOn(yourLocation(), 'clue'), max: 0 }, where],
+  conditions: [{ kind: 'valueOf', value: tokensOn(yourLocation(), 'clue'), max: 0 }, ...more],
 });
 
 const atVastPassages: AbilityCondition = thereAre(
@@ -108,9 +111,9 @@ const atVastPassages: AbilityCondition = thereAre(
 /**
  * Both agendas' "[action] If there are no clues on your location: Explore." with Vast Passages' "As
  * an additional cost for you to explore while at Vast Passages, check your supplies. If no
- * investigator at this location has binoculars, you must spend 1 additional action." The supplies are
- * the players' answer, so there the action is offered twice, for 1 action with binoculars at the
- * location and for 2 with none. The Rules Reference has the additional action paid after the attacks
+ * investigator at this location has binoculars, you must spend 1 additional action." There
+ * the action costs 1 action with binoculars at the location and 2 with none; where the game can't
+ * tell (`mayHave`), it is offered both ways. The Rules Reference has the additional action paid after the attacks
  * of opportunity, as the exploration would resolve ("Additional Costs"); counting it off with the
  * first one shows the whole cost before the players choose, and keeps an exploration they can't
  * afford from being taken at all.
@@ -120,13 +123,19 @@ const exploreWithoutCluesHere: readonly CardAction[] = [
   {
     ...exploreAction(),
     label: `${vastPassagesKey}.binoculars`,
-    condition: noCluesHereAnd(atVastPassages),
+    condition: noCluesHereAnd(
+      atVastPassages,
+      mayHave(FORGOTTEN_AGE_SUPPLIES.binoculars, { at: yourLocation() }),
+    ),
   },
   {
     ...exploreAction(),
     actions: 2,
     label: `${vastPassagesKey}.none`,
-    condition: noCluesHereAnd(atVastPassages),
+    condition: noCluesHereAnd(
+      atVastPassages,
+      mayLack(FORGOTTEN_AGE_SUPPLIES.binoculars, { at: yourLocation() }),
+    ),
   },
 ];
 
@@ -134,16 +143,16 @@ const exploreWithoutCluesHere: readonly CardAction[] = [
 const DEPTHS_BENEATH_DECISION = decisionId('heartOfTheEldersPartTwo.depthsBeneath');
 
 /** Id of the question Dark Hollow asks as it enters play: whether anyone has a map. */
-export const DARK_HOLLOW_DECISION = decisionId('heartOfTheEldersPartTwo.darkHollow');
+const DARK_HOLLOW_DECISION = decisionId('heartOfTheEldersPartTwo.darkHollow');
 
 /** Id of the question Perilous Gulch asks after a failed investigation: whether anyone there has rope. */
-export const PERILOUS_GULCH_DECISION = decisionId('heartOfTheEldersPartTwo.perilousGulch');
+const PERILOUS_GULCH_DECISION = decisionId('heartOfTheEldersPartTwo.perilousGulch');
 
 /** Id of the question No Turning Back's action asks its taker: a pickaxe or the test. */
 export const NO_TURNING_BACK_DECISION = decisionId('heartOfTheEldersPartTwo.noTurningBack');
 
 /** Id of the question act 1's reverse side asks the group's scout: chalk or not. */
-export const SCOUT_DECISION = decisionId('heartOfTheEldersPartTwo.scout');
+const SCOUT_DECISION = decisionId('heartOfTheEldersPartTwo.scout');
 
 const scoutKey = `${partTwoKey}.scout`;
 const darkHollowKey = `${partTwoKey}.darkHollow`;
@@ -152,15 +161,21 @@ const noTurningBackKey = `${partTwoKey}.noTurningBack`;
 
 /**
  * Dark Hollow's "Forced - After Dark Hollow enters play, check your supplies. If no investigator
- * has a map: Place 1 [per_investigator] additional clues on Dark Hollow." The question is about the
- * whole group, wherever they are, so the lead investigator answers it.
+ * has a map: Place 1 [per_investigator] additional clues on Dark Hollow." It is about the
+ * whole group, wherever they are; where the game can't tell, the lead investigator answers.
  */
 const darkHollowWithoutAMap: Ability = whenEntersPlay(
   leadDecides(DARK_HOLLOW_DECISION, `${darkHollowKey}.prompt`, [
-    { id: 'map', label: `${darkHollowKey}.map`, effects: [] },
+    {
+      id: 'map',
+      label: `${darkHollowKey}.map`,
+      when: mayHave(FORGOTTEN_AGE_SUPPLIES.map, {}),
+      effects: [],
+    },
     {
       id: 'none',
       label: `${darkHollowKey}.none`,
+      when: mayLack(FORGOTTEN_AGE_SUPPLIES.map, {}),
       effects: [placeCluesOnSelf(perInvestigator(1))],
     },
   ]),
@@ -174,8 +189,18 @@ const perilousGulchWithoutRope: Ability = afterTest(
   'investigate',
   'fail',
   youMustEither(PERILOUS_GULCH_DECISION, `${perilousGulchKey}.prompt`, [
-    { id: 'rope', label: `${perilousGulchKey}.rope`, effects: [] },
-    { id: 'none', label: `${perilousGulchKey}.none`, effects: [placeDoomOnSelf(1)] },
+    {
+      id: 'rope',
+      label: `${perilousGulchKey}.rope`,
+      when: mayHave(FORGOTTEN_AGE_SUPPLIES.rope, { at: self() }),
+      effects: [],
+    },
+    {
+      id: 'none',
+      label: `${perilousGulchKey}.none`,
+      when: mayLack(FORGOTTEN_AGE_SUPPLIES.rope, { at: self() }),
+      effects: [placeDoomOnSelf(1)],
+    },
   ]),
 );
 
@@ -191,10 +216,16 @@ const perilousGulchWithoutRope: Ability = afterTest(
 const theScoutChecksForChalk = onChosen(
   anyInvestigator(),
   youMustEither(SCOUT_DECISION, `${scoutKey}.prompt`, [
-    { id: 'chalk', label: `${scoutKey}.chalk`, effects: [] },
+    {
+      id: 'chalk',
+      label: `${scoutKey}.chalk`,
+      when: mayHave(FORGOTTEN_AGE_SUPPLIES.chalk, 'you'),
+      effects: [],
+    },
     {
       id: 'none',
       label: `${scoutKey}.none`,
+      when: mayLack(FORGOTTEN_AGE_SUPPLIES.chalk, 'you'),
       effects: [
         forEachCard(eachInPlay({ typeCode: 'location' }), placeCluesOn(thatCard(), 1)),
         forEachCard(

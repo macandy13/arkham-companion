@@ -65,7 +65,8 @@ import {
   FORGOTTEN_AGE_SETS,
   forgottenAgeEncounterCardDefs,
 } from '../the_forgotten_age/encounter_sets';
-import { lookAtTheTopThreeWith } from '../the_forgotten_age/supply_checks';
+import { lookAtTheTopThreeWith, mayHave, mayLack } from '../the_forgotten_age/supply_checks';
+import { FORGOTTEN_AGE_SUPPLIES } from '../the_forgotten_age/supplies';
 
 /**
  * ArkhamDB encounter set codes of Heart of the Elders, The Forgotten Age's fifth scenario, played
@@ -109,7 +110,7 @@ export const STONE_ALTAR_DECISION = decisionId('heartOfTheEldersPartOne.stoneAlt
 const stoneAltarKey = 'scenario.heartOfTheEldersPartOne.stoneAltar';
 
 /** Id of the question Apex Strangleweed asks after its attack of opportunity: a pocketknife or not. */
-export const STRANGLEWEED_DECISION = decisionId('heartOfTheEldersPartOne.strangleweed');
+const STRANGLEWEED_DECISION = decisionId('heartOfTheEldersPartOne.strangleweed');
 
 const strangleweedKey = 'scenario.heartOfTheEldersPartOne.strangleweed';
 
@@ -122,7 +123,7 @@ export const HEART_OF_THE_ELDERS_RESOLUTIONS = {
 const MOUTH_OF_KN_YAN_DECISION = decisionId('heartOfTheEldersPartOne.mouthOfKnYan');
 
 /** Id of the question agenda 1's reverse side asks the lookout: binoculars or not. */
-export const LOOKOUT_DECISION = decisionId('heartOfTheEldersPartOne.lookout');
+const LOOKOUT_DECISION = decisionId('heartOfTheEldersPartOne.lookout');
 
 const lookoutKey = 'scenario.heartOfTheEldersPartOne.lookout';
 
@@ -137,18 +138,23 @@ const mouth = onlyCopy(codes.mouthOfKnYan);
  * investigator chooses one investigator to be the group's lookout. That investigator checks his or
  * her supplies. … If the lookout does not have binoculars, discard cards from the top of the
  * encounter deck until an enemy is discarded. Spawn that enemy at the lookout's location." The
- * lookout answers for now (#3283). The discard was just shuffled in, so
- * the topmost enemy there is the one discarded.
+ * discard was just shuffled in, so the topmost enemy there is the one discarded.
  */
 const chooseALookout: Ability = whenAdvanced(
   shuffleEncounterDiscard(),
   onChosen(
     anyInvestigator(),
     youMustEither(LOOKOUT_DECISION, `${lookoutKey}.prompt`, [
-      { id: 'binoculars', label: `${lookoutKey}.binoculars`, effects: [] },
+      {
+        id: 'binoculars',
+        label: `${lookoutKey}.binoculars`,
+        when: mayHave(FORGOTTEN_AGE_SUPPLIES.binoculars, 'you'),
+        effects: [],
+      },
       {
         id: 'none',
         label: `${lookoutKey}.none`,
+        when: mayLack(FORGOTTEN_AGE_SUPPLIES.binoculars, 'you'),
         effects: [
           discardEncounterCardsUntil({ typeCode: 'enemy' }),
           forEachCard(
@@ -208,12 +214,21 @@ const putAVengeanceCardBack: CardAction = {
 
 /**
  * Apex Strangleweed's "Check your supplies. If you do not have a pocket knife, lose all remaining
- * actions and end your turn." The app asks, as the Entryway does for torches. The action that
- * provoked the attack still takes effect after the turn has ended (`endYourTurn`).
+ * actions and end your turn." The action that provoked the attack still takes effect after the turn has ended (`endYourTurn`).
  */
 const checkForAPocketknife = youMustEither(STRANGLEWEED_DECISION, `${strangleweedKey}.prompt`, [
-  { id: 'pocketknife', label: `${strangleweedKey}.pocketknife`, effects: [] },
-  { id: 'none', label: `${strangleweedKey}.none`, effects: [loseActions('all'), endYourTurn()] },
+  {
+    id: 'pocketknife',
+    label: `${strangleweedKey}.pocketknife`,
+    when: mayHave(FORGOTTEN_AGE_SUPPLIES.pocketknife, 'you'),
+    effects: [],
+  },
+  {
+    id: 'none',
+    label: `${strangleweedKey}.none`,
+    when: mayLack(FORGOTTEN_AGE_SUPPLIES.pocketknife, 'you'),
+    effects: [loseActions('all'), endYourTurn()],
+  },
 ]);
 
 const actionsRemaining = statOf(you(), 'remainingActions');

@@ -22,12 +22,9 @@ import {
 } from '@arkham/engine';
 import { answer, cardIn, logCarrying, rejectionOf } from '@arkham/engine/test/utils';
 import {
-  DARK_HOLLOW_DECISION,
   HEART_OF_THE_ELDERS_PART_TWO_CODES,
   NO_TURNING_BACK_DECISION,
   heartOfTheEldersPartTwoCards,
-  PERILOUS_GULCH_DECISION,
-  SCOUT_DECISION,
 } from './part_two_cards';
 import { FORGOTTEN_AGE_SUPPLIES } from '../the_forgotten_age/supplies';
 
@@ -90,13 +87,14 @@ describe('Mouth of K’n-yan, The Depths Beneath', () => {
 describe('Dark Hollow', () => {
   const cave = instanceId('cave');
   const darkHollow = instanceId('dark_hollow');
+  const { map } = FORGOTTEN_AGE_SUPPLIES;
 
   it.each([
-    { answered: 'map', clues: 2 },
-    { answered: 'none', clues: 4 },
+    { carrier: 'alice, who is still in the cave,', aliceCarries: [map], clues: 2 },
+    { carrier: 'nobody', aliceCarries: [], clues: 4 },
   ])(
-    'has $clues clues for two investigators after bob explored it and alice, the lead, answered $answered',
-    ({ answered, clues }) => {
+    'has $clues clues for two investigators after bob explored it when $carrier has a map',
+    ({ aliceCarries, clues }) => {
       const table = PlayTable.start(
         newGame()
           .withLocation(
@@ -108,6 +106,7 @@ describe('Dark Hollow', () => {
           )
           .withInvestigator(alice, { locationId: cave })
           .withInvestigator(bob, { locationId: cave })
+          .withCampaign(logCarrying({ alice: aliceCarries, bob: [] }))
           .withScenarioDecks([explorationDeck])
           .withCard(
             darkHollow,
@@ -119,12 +118,6 @@ describe('Dark Hollow', () => {
       table.play({ type: 'Explore', investigatorId: bob, deck: explorationDeck });
       table.play({ type: 'PutLocationIntoPlay', locationId: darkHollow, mapId: mapId('main') });
 
-      expect(table.state.pending[0]?.decider).toEqual({ kind: 'lead' });
-      table.answerDecision(
-        DARK_HOLLOW_DECISION,
-        `scenario.heartOfTheEldersPartTwo.darkHollow.${answered}`,
-      );
-
       expect(table.state.cards[darkHollow]?.tokens.clue).toBe(clues);
     },
   );
@@ -132,16 +125,27 @@ describe('Dark Hollow', () => {
 
 describe('Perilous Gulch', () => {
   const gulch = instanceId('gulch');
+  const camp = instanceId('camp');
+  const { rope } = FORGOTTEN_AGE_SUPPLIES;
 
-  /** Alice investigates Perilous Gulch on her turn, with `result`. */
-  const aliceInvestigates = (result: 'pass' | 'fail') => {
+  /**
+   * Alice investigates Perilous Gulch on her turn, with `result`, without rope by the campaign log;
+   * bob is at `bobAt` and has `bobCarries`.
+   */
+  const aliceInvestigates = (
+    result: 'pass' | 'fail',
+    { bobAt, bobCarries }: { bobAt: InstanceId; bobCarries: readonly SupplyId[] },
+  ) => {
     const table = PlayTable.start(
       newGame()
         .withLocation(gulch, cardIn(heartOfTheEldersPartTwoCards, codes.perilousGulch), {
           revealed: true,
           clues: 1,
         })
+        .withLocation(camp, blankLocation('camp'), { revealed: true })
         .withInvestigator(alice, { locationId: gulch })
+        .withInvestigator(bob, { locationId: bobAt })
+        .withCampaign(logCarrying({ alice: [], bob: bobCarries }))
         .withTurnOf(alice),
     );
     table.investigate(alice, { result });
@@ -149,26 +153,21 @@ describe('Perilous Gulch', () => {
   };
 
   it.each([
-    { answered: 'rope', doom: 0 },
-    { answered: 'none', doom: 1 },
+    { whoHasIt: 'bob, there with her, has rope', bobAt: gulch, bobCarries: [rope], doom: 0 },
+    { whoHasIt: 'only bob, at the camp, has rope', bobAt: camp, bobCarries: [rope], doom: 1 },
   ])(
-    'has $doom doom after alice failed to investigate it and answered $answered',
-    ({ answered, doom }) => {
-      const table = aliceInvestigates('fail');
-
-      table.answerDecision(
-        PERILOUS_GULCH_DECISION,
-        `scenario.heartOfTheEldersPartTwo.perilousGulch.${answered}`,
-      );
+    'has $doom doom after alice failed to investigate it when $whoHasIt',
+    ({ bobAt, bobCarries, doom }) => {
+      const table = aliceInvestigates('fail', { bobAt, bobCarries });
 
       expect(table.state.cards[gulch]?.tokens.doom ?? 0).toBe(doom);
     },
   );
 
-  it('asks nothing after a successful investigation', () => {
-    const table = aliceInvestigates('pass');
+  it('has no doom after alice investigated it successfully, though nobody has rope', () => {
+    const table = aliceInvestigates('pass', { bobAt: gulch, bobCarries: [] });
 
-    expect(table.state.pending).toEqual([]);
+    expect(table.state.cards[gulch]?.tokens.doom ?? 0).toBe(0);
   });
 });
 
@@ -344,8 +343,11 @@ describe('Vast Passages', () => {
   const withBinoculars = 'scenario.heartOfTheEldersPartTwo.vastPassages.binoculars';
   const withoutBinoculars = 'scenario.heartOfTheEldersPartTwo.vastPassages.none';
 
-  /** Alice's turn at Vast Passages, which holds `clues`, or in the tunnel, with a cavern to find. */
-  const aliceAt = (locationId: InstanceId, { clues = 0 } = {}) =>
+  /**
+   * Alice's turn at Vast Passages, which holds `clues`, or in the tunnel, with a cavern to find. By
+   * the campaign log only bob has binoculars, and he is `bobAt`, in the tunnel unless told otherwise.
+   */
+  const aliceAt = (locationId: InstanceId, { clues = 0, bobAt = tunnel } = {}) =>
     PlayTable.start(
       newGame()
         .withAgenda(lonelyCaverns, cardIn(heartOfTheEldersPartTwoCards, codes.theLonelyCaverns))
@@ -355,6 +357,8 @@ describe('Vast Passages', () => {
         })
         .withLocation(tunnel, blankLocation('tunnel'), { revealed: true })
         .withInvestigator(alice, { locationId })
+        .withInvestigator(bob, { locationId: bobAt })
+        .withCampaign(logCarrying({ alice: [], bob: [FORGOTTEN_AGE_SUPPLIES.binoculars] }))
         .withScenarioDecks([explorationDeck])
         .withCard(cavern, blankLocation('cavern'), scenarioDeck(explorationDeck))
         .withTurnOf(alice),
@@ -364,9 +368,14 @@ describe('Vast Passages', () => {
   const exploresOffered = (table: PlayTable) =>
     table.board.cardActions(alice).map(({ label, actions = 1 }) => ({ label, actions }));
 
-  it('offers alice, who is there, to explore with binoculars for 1 action or without for 2', () => {
-    expect(exploresOffered(aliceAt(vastPassages))).toEqual([
+  it('offers alice to explore from there for 1 action with bob, who has binoculars, there too', () => {
+    expect(exploresOffered(aliceAt(vastPassages, { bobAt: vastPassages }))).toEqual([
       { label: withBinoculars, actions: 1 },
+    ]);
+  });
+
+  it('offers alice to explore from there only for 2 actions while bob, who has binoculars, is in the tunnel', () => {
+    expect(exploresOffered(aliceAt(vastPassages, { bobAt: tunnel }))).toEqual([
       { label: withoutBinoculars, actions: 2 },
     ]);
   });
@@ -400,18 +409,19 @@ describe('Cavern of the Forgotten Age', () => {
   const cave = instanceId('cave');
   const serpent = instanceId('serpent');
   const jaguar = instanceId('jaguar');
-  const scoutKey = 'scenario.heartOfTheEldersPartTwo.scout';
+  const { chalk } = FORGOTTEN_AGE_SUPPLIES;
 
   /**
    * Act 1 advances with alice, the lead, at the Mouth, and bob in the cave, engaged with a
-   * serpent, an unengaged jaguar there too; the lead chooses `scout`, who gives `answered`. The
+   * serpent, an unengaged jaguar there too; the lead chooses `scout`. By the campaign log only
+   * `chalkWith` has chalk. The
    * cave connects to the near tunnel, next to the Mouth, and to the far one behind it, which is
    * next to the Mouth too with `farTunnelNextToTheMouth`; No Turning Back is on `noTurningBackOn`.
    * No location holds a clue before.
    */
   const actAdvances = (
     scout: InvestigatorId,
-    answered: 'chalk' | 'none',
+    chalkWith: InvestigatorId,
     {
       noTurningBackOn,
       farTunnelNextToTheMouth = false,
@@ -439,6 +449,12 @@ describe('Cavern of the Forgotten Age', () => {
       .withConnection(farTunnel, cave)
       .withInvestigator(alice, { locationId: mouth })
       .withInvestigator(bob, { locationId: cave })
+      .withCampaign(
+        logCarrying({
+          alice: chalkWith === alice ? [chalk] : [],
+          bob: chalkWith === bob ? [chalk] : [],
+        }),
+      )
       .withCard(serpent, blankEnemy('serpent'), engagedWith(bob))
       .withCard(jaguar, blankEnemy('jaguar'), atLocation(cave))
       .withScenarioDecks([explorationDeck])
@@ -458,25 +474,20 @@ describe('Cavern of the Forgotten Age', () => {
     table.play({ type: 'Advance', deck: 'act' });
     expect(table.state.pending[0]?.decider).toEqual({ kind: 'lead' });
     table.play(answer('pick:cavern_of_the_forgotten_age', scout));
-    expect(table.state.pending[0]?.decider).toEqual({
-      kind: 'investigator',
-      investigatorId: scout,
-    });
-    table.answerDecision(SCOUT_DECISION, `${scoutKey}.${answered}`);
     return table;
   };
   const cluesOn = (table: PlayTable, ...locations: InstanceId[]) =>
     locations.map((location) => table.state.cards[location]?.tokens.clue ?? 0);
 
   it('does nothing to bob, the scout, who has chalk', () => {
-    const table = actAdvances(bob, 'chalk');
+    const table = actAdvances(bob, bob);
 
     expect(cluesOn(table, mouth, nearTunnel, farTunnel, cave)).toEqual([0, 0, 0, 0]);
     expect(table.board.locationOf(bob)).toBe(cave);
   });
 
   it('shuffles the cave of bob, the scout without chalk, into the exploration deck after placing the clues, and moves him with the serpent engaged with him to the near tunnel', () => {
-    const table = actAdvances(bob, 'none');
+    const table = actAdvances(bob, alice);
 
     expect(cluesOn(table, mouth, nearTunnel, farTunnel, cave)).toEqual([1, 1, 1, 0]);
     expect(table.state.cards[cave]?.zone).toEqual(scenarioDeck(explorationDeck));
@@ -485,14 +496,14 @@ describe('Cavern of the Forgotten Age', () => {
   });
 
   it('moves bob, the scout without chalk, to the near tunnel although No Turning Back closes it', () => {
-    const table = actAdvances(bob, 'none', { noTurningBackOn: nearTunnel });
+    const table = actAdvances(bob, alice, { noTurningBackOn: nearTunnel });
 
     expect(table.state.cards[cave]?.zone).toEqual(scenarioDeck(explorationDeck));
     expect(table.board.locationOf(bob)).toBe(nearTunnel);
   });
 
   it('moves bob, the scout without chalk, to the far tunnel when it is as near to the Mouth as the near one, which No Turning Back closes', () => {
-    const table = actAdvances(bob, 'none', {
+    const table = actAdvances(bob, alice, {
       noTurningBackOn: nearTunnel,
       farTunnelNextToTheMouth: true,
     });
@@ -501,7 +512,7 @@ describe('Cavern of the Forgotten Age', () => {
   });
 
   it('asks alice, the lead, between two tunnels next to the Mouth, and moves bob and the roaming jaguar to the one she picks', () => {
-    const table = actAdvances(bob, 'none', { farTunnelNextToTheMouth: true });
+    const table = actAdvances(bob, alice, { farTunnelNextToTheMouth: true });
 
     expect(table.state.pending[0]?.decider).toEqual({ kind: 'lead' });
     table.play(answer('pick:cavern_of_the_forgotten_age', farTunnel));
@@ -511,7 +522,7 @@ describe('Cavern of the Forgotten Age', () => {
   });
 
   it('only places the clues with alice, at the double-sided Mouth, as the scout without chalk', () => {
-    const table = actAdvances(alice, 'none');
+    const table = actAdvances(alice, bob);
 
     expect(cluesOn(table, mouth, nearTunnel, farTunnel, cave)).toEqual([1, 1, 1, 1]);
     expect(table.board.locationOf(alice)).toBe(mouth);

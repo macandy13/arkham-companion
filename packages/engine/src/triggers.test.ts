@@ -7245,6 +7245,46 @@ describe('an act that leaves behind each investigator not in the hall', () => {
   });
 });
 
+describe('an act that has the lead choose an investigator to be the lookout', () => {
+  const bob = investigatorId('bob');
+  /** "Choose an investigator to be the lookout. If the lookout has a clue, they take 1 horror." */
+  const lookoutAct = blankAct('lookout_act', {
+    abilities: [
+      whenAdvanced(
+        onChosen(
+          anyInvestigator(),
+          youMustEither(decisionId('lookout'), 'lookout.prompt', [
+            {
+              id: 'seen',
+              label: 'lookout.seen',
+              when: { kind: 'valueOf', value: statOf(you(), 'clue'), min: 1 },
+              effects: [takeHorror(1)],
+            },
+          ]),
+        ),
+      ),
+    ],
+  });
+
+  it('offers bob, whom it would do nothing to, beside alice, who has a clue', () => {
+    const table = PlayTable.start(
+      newGame()
+        .withAct(act1, lookoutAct)
+        .withAct(act2, secondActCard)
+        .withLocation(hall, blankLocation('hall'), { revealed: true })
+        .withInvestigator(alice, { locationId: hall, tokens: { clue: 1 } })
+        .withInvestigator(bob, { locationId: hall }),
+    );
+
+    table.play({ type: 'Advance', deck: 'act' });
+    const [asked] = table.state.pending;
+    table.play(answer(asked?.id ?? '', bob));
+
+    expect(asked).toMatchObject({ options: [{ target: alice }, { target: bob }] });
+    expect(table.board.perInvestigator('horror')).toEqual({ alice: 0, bob: 0 });
+  });
+});
+
 describe('an act that puts a random set-aside location into play', () => {
   const attic = instanceId('attic');
   const main = mapId('main');

@@ -23,9 +23,9 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 
 - [ ] The Explore action works with no clues on your location.
 - [ ] At the end of a round with 3 clues per investigator at Steps of Yoth, the app asks whether to advance act 1; the clues stay.
-- [ ] Advancing adds 1 to the depth; with 5 clues per investigator at Steps of Yoth the app offers the rope for 1 more. Then the app resets the level: investigators not at Steps of Yoth are left behind and defeated, the others lose their clues, each enemy in play goes to the pursuit area, the locations are set aside, a random one comes into play in the middle of the map as the new start with everyone there, a new exploration deck of Steps of Yoth and 4 others is shuffled, and act 1 flips back over.
+- [ ] Advancing adds 1 to the depth; with 5 clues per investigator and an investigator with rope at Steps of Yoth the app offers the rope for 1 more. Then the app resets the level: investigators not at Steps of Yoth are left behind and defeated, the others lose their clues, each enemy in play goes to the pursuit area, the locations are set aside, a random one comes into play in the middle of the map as the new start with everyone there, a new exploration deck of Steps of Yoth and 4 others is shuffled, and act 1 flips back over.
 - [ ] As agendas 1 to 6 advance, the enemy in pursuit with the highest evade spawns at the location where the level began, without asking; agenda 4 first moves a set-aside Harbinger into pursuit, agenda 5 also spawns the set-aside Yig.
-- [ ] As agenda 2 advances the app asks whether an investigator with a canteen collects the strange liquid; collecting it puts "Remember that you have collected a strange liquid" among the reminders for the rest of the game.
+- [ ] As agenda 2 advances the app asks an investigator with a canteen whether they collect the strange liquid, and nobody when there is no canteen; collecting it puts "Remember that you have collected a strange liquid" among the reminders for the rest of the game.
 - [ ] The third doom on agenda 5 brings an enemy back from pursuit the same way, and so does each doom placed on agenda 6 and on agenda 7.
 - [ ] In a campaign, reaching depth 5 ends the game with Resolution 2.
 - [ ] Abandoned Site's shroud and Eater of the Depths' evade follow the depth.
