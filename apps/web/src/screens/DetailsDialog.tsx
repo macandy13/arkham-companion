@@ -153,7 +153,6 @@ export function DetailsDialog({
       drawn={own ? drawn : undefined}
       whole={own && whole}
       {...decisionHeading(t, board, view)}
-      board={board}
       onCancel={(event) => event.preventDefault()}
       lowered={loweredFor === id || picking}
       onLower={(to) => {

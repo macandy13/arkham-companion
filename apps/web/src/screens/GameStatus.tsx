@@ -28,8 +28,8 @@ import { turnIsTheStep } from '../investigators/turnSteps';
  * through their − / + bubbles (`CounterBubble`, M6.10), so there is no mode for corrections.
  * Next is the row's primary (`data-primary`, the amber gem) unless an investigator's turn is the
  * step at hand (`turnIsTheStep`, MI.13): then the turn's own Start turn or End is the one gem and
- * Next a plain word. Its buttons wait while a step is queued (`OpenGame.busy`), since a second tap would act
- * on whatever the first one leaves open; the log opens meanwhile, only its going back and writing
+ * Next a word in a pen outline. Its buttons wait while a step is queued (`OpenGame.busy`), since a
+ * second tap would act on whatever the first one leaves open; the log opens meanwhile, only its going back and writing
  * wait. The log takes the players' own notes (`WriteNote`), also while a question is asked or
  * after the game ended, as a note reports what the players see.
  * `board` is the open game's `OpenGame.board`.

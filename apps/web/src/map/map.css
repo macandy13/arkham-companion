@@ -337,9 +337,10 @@
 /*
  * A tile's card art shows once it has loaded (`data-picture`), in the art window (the nested svg)
  * under our own face. The "pictures" card theme shows it the same way: the landscape tile has no
- * room for the whole portrait card, so the map keeps its own frame in every theme.
+ * room for the whole portrait card, so the map keeps its own frame in every theme. The flood
+ * water is our own picture and tells the location's level, so it never waits for the card's.
  */
-#map svg [data-card]:not([data-picture]) > svg {
+#map svg [data-card]:not([data-picture]) > svg:not([data-flood]) {
   visibility: hidden;
 }
 

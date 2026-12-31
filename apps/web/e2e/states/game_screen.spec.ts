@@ -2,6 +2,7 @@ import { expect, test, type Page } from '../fixtures/test';
 import { readNewLocation } from '../fixtures/location_pages';
 import {
   cluesToShareExport,
+  floodedHouseExport,
   doomBesideDamageExport,
   fogInvestigationExport,
   ghoulPriestInCellarExport,
@@ -40,6 +41,16 @@ test('the Ghoul Priest in the Cellar with doom beside its damage, and doom on th
   const cellar = page.getByRole('figure', { name: 'House' }).getByRole('group', { name: 'Cellar' });
   await expect(cellar.getByRole('img', { name: 'Ghoul Priest, 2 damage, Doom 1' })).toBeVisible();
   await expect(cellar.getByRole('img', { name: 'Doom 1', exact: true })).toBeVisible();
+});
+
+test('the flooded Hallway without its card picture, still under water', async ({ page }) => {
+  await page.route('**/bundles/cards/**', (route) => route.abort());
+  await resumeImportedGame(page, 'A flooded house', floodedHouseExport('A flooded house'));
+
+  const hallway = page
+    .getByRole('figure', { name: 'House' })
+    .getByRole('group', { name: 'Hallway' });
+  await expect(hallway.getByRole('img', { name: 'Fully flooded' })).toBeVisible();
 });
 
 test('map tabs for the Study and the house, the house chosen', async ({ page }) => {

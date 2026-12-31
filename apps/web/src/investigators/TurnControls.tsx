@@ -41,7 +41,7 @@ const BASIC_ACTIONS = ['investigate', 'takeResource', 'drawCard', 'playCard'] as
  * when the players may pick them next (`canStart`: the investigation phase, no turn in progress,
  * not taken this round), "Start turn", since the players choose the order. "Start turn" and End
  * are the turn's own steps, its primary buttons (`data-primary`, base.css); the rest are icons in
- * rings and plain words.
+ * rings and words in a pen outline.
  * Nothing otherwise. The buttons wait while a step is queued (`usePlay().busy`).
  */
 export function TurnControls({

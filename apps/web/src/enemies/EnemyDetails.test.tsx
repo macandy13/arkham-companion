@@ -226,6 +226,8 @@ describe('EnemyDetails', () => {
       expect(screen.getByRole('dialog', { hidden: true, name: 'Fight ghoul' })).toBe(details);
       expect(within(details).getByRole('img', { hidden: true, name: 'Fight 3' })).toBeDefined();
       expect(within(details).queryByRole('button', { hidden: true, name: 'Close' })).toBeNull();
+      // The question can be lowered to reach the table, which has alder's counters.
+      expect(within(details).queryByText('Resources')).toBeNull();
     });
 
     it('leaves a decision that was open before it opened to the screen', () => {

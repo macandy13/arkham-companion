@@ -14,7 +14,7 @@ import { usePlay } from './PlayContext';
 
 /**
  * What an `ActionButton` does (`data-icon`), which `action_row.css` styles it by: fight, evade and
- * investigate are gems with the symbol of the skill they test, every other one a plain word.
+ * investigate are gems with the symbol of the skill they test, every other one a word in a pen outline.
  */
 export type ActionIcon =
   | 'fight'
