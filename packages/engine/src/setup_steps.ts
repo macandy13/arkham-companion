@@ -282,7 +282,8 @@ export type PlacedTokensStep = PlaceTokensStep & { amount: TokenAmount };
 /**
  * Spawns an enemy at the location with code `at` (see `spawnZone`), with `tokens` on it: a
  * forced "after it enters play" ability still triggers during setup (Acolyte's doom, FAQ), and
- * setup places what it would.
+ * setup places what it would. Any other card it puts into play at that location the same way
+ * ("Put the Fishing Vessel story asset into play at Churning Waters", Devil Reef).
  */
 export interface SpawnStep {
   kind: 'spawn';
@@ -312,6 +313,12 @@ export interface NextToDeckStep {
 export interface MoveInvestigatorsStep {
   kind: 'moveInvestigators';
   to: CardCode | MapCell;
+  /**
+   * The vehicle (`CardStats.vehicle`) of this code they begin in, which an earlier step put at
+   * that location ("Put the Fishing Vessel story asset into play at Churning Waters. Each
+   * investigator begins play in the Fishing Vessel", Devil Reef).
+   */
+  inVehicle?: CardCode;
 }
 
 /** A cell of a map's book layout, naming the location an `addMap` step drew there. */
