@@ -794,6 +794,48 @@ describe('The Depths of Yoth chaos tokens in Roland’s willpower test at Bright
     expect(failed.investigators[0]?.tokens).not.toHaveProperty('horror');
   });
 
+  it.each<{ difficulty: Difficulty }>([{ difficulty: 'standard' }, { difficulty: 'hard' }])(
+    'heals 2 of the 3 damage on each Serpent at Bright Canyon or a connecting location for a failed test with the cultist and a 0 on $difficulty',
+    ({ difficulty }) => {
+      const wardenBesideRoland = instanceId(`${codes.pitWarden}#1`);
+      const wardenAtForkedPath = instanceId(`${codes.pitWarden}#2`);
+      const wardenAtAbandonedSite = instanceId(`${codes.pitWarden}#3`);
+      /** At Bright Canyon, but no Serpent. */
+      const eater = instanceId(`${codes.eaterOfTheDepths}#1`);
+      const forkedPath = instanceId(`${codes.forkedPath}#1`);
+      const abandonedSite = instanceId(`${codes.abandonedSite}#1`);
+      const wounded = (enemyId: InstanceId, at: InstanceId): Command[] => [
+        { type: 'MoveCard', cardId: enemyId, to: atLocation(at) },
+        placeTokens(enemyId, 'damage', 3),
+      ];
+      const state = stateAfter(
+        ctx,
+        atDepthThree(difficulty),
+        { type: 'PutLocationIntoPlay', locationId: forkedPath, mapId: YOTH },
+        { type: 'PutLocationIntoPlay', locationId: abandonedSite, mapId: YOTH },
+        ...wounded(wardenBesideRoland, brightCanyon),
+        ...wounded(eater, brightCanyon),
+        ...wounded(wardenAtForkedPath, forkedPath),
+        ...wounded(wardenAtAbandonedSite, abandonedSite),
+      );
+
+      const failed = failedWith(state, ['cultist', '0']);
+
+      const damageOn = (enemyId: InstanceId) => failed.cards[enemyId]?.tokens.damage;
+      expect({
+        besideRoland: damageOn(wardenBesideRoland),
+        atForkedPathConnecting: damageOn(wardenAtForkedPath),
+        atAbandonedSiteNotConnecting: damageOn(wardenAtAbandonedSite),
+        eaterNoSerpent: damageOn(eater),
+      }).toEqual({
+        besideRoland: 1,
+        atForkedPathConnecting: 1,
+        atAbandonedSiteNotConnecting: 3,
+        eaterNoSerpent: 3,
+      });
+    },
+  );
+
   it('places 1 clue from the pool on Bright Canyon, which held 4, for a failed test with the tablet and a 0', () => {
     const failed = failedWith(atDepthThree('standard'), ['tablet', '0']);
 

@@ -1,10 +1,13 @@
 import {
   counterOf,
+  eachInPlay,
   explorationDeck,
+  healEnemy,
   placeCluesOn,
   scenarioDeck,
   scenarioId,
   takeHorror,
+  trait,
   vengeancePoints,
   yourLocation,
   type AbilityCondition,
@@ -47,6 +50,28 @@ const furyAtLeast = (count: number): SetupCondition => ({
   story: { kind: 'atLeastCount', key: story.yigsFury, count },
 });
 const byHandStep = (textKey: string): SetupStep => byHand(`${setupKey}.${textKey}`);
+
+/**
+ * The cultist, on both sides of the reference card: "Reveal another token. If you fail, each
+ * [[Serpent]] enemy at your location or a connecting location heals 2 damage."
+ */
+const serpentsHeal = {
+  value: null,
+  revealsAnother: revealAnother(),
+  effects: [
+    ifYouFail(
+      healEnemy(
+        eachInPlay({
+          typeCode: 'enemy',
+          trait: trait('Serpent'),
+          connectedTo: yourLocation(),
+          orThere: true,
+        }),
+        2,
+      ),
+    ),
+  ],
+};
 
 /**
  * Intro 2 to 8: forging their own path, the investigators turn on Ichtaca (Ichtaca is set against
@@ -237,8 +262,7 @@ const atLeastThreeVengeance: AbilityCondition = {
  * (`harbingerInTheDepths`); the current depth level at 1. By hand: the relic and Ichtaca leaving
  * the decks, returning a
  * Poisoned weakness already in a deck, and no mulligan when the way is shut. Standalone the bag
- * is the guide's (`STANDALONE_BAGS`), and the players choose Yig's Fury (`standaloneYigsFury`). The reference card's skull reads the depth; the cultist's healing is
- * played by hand.
+ * is the guide's (`STANDALONE_BAGS`), and the players choose Yig's Fury (`standaloneYigsFury`). The reference card's skull reads the depth.
  */
 export const theDepthsOfYoth: ScenarioDefinition = {
   id: scenarioId('the-depths-of-yoth'),
@@ -248,7 +272,7 @@ export const theDepthsOfYoth: ScenarioDefinition = {
   reference: referenceCard('theDepthsOfYoth', {
     easyStandard: {
       skull: { kind: 'minusX', x: { kind: 'sum', of: counterOf(CURRENT_DEPTH) } },
-      cultist: { value: null, revealsAnother: revealAnother() },
+      cultist: serpentsHeal,
       tablet: {
         value: null,
         revealsAnother: revealAnother(),
@@ -261,7 +285,7 @@ export const theDepthsOfYoth: ScenarioDefinition = {
         value: { kind: 'minusX', x: { kind: 'sum', of: counterOf(CURRENT_DEPTH) } },
         effects: [ifYouFail(takeHorror(1))],
       },
-      cultist: { value: null, revealsAnother: revealAnother() },
+      cultist: serpentsHeal,
       tablet: {
         value: null,
         revealsAnother: revealAnother(),

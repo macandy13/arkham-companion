@@ -530,7 +530,7 @@ const oneLevelDeeper = whenAdvanced(
  * - agenda 7 having the investigators draw 1 more encounter card for each doom in play each mythos
  *   phase, and ending the game with R1;
  * - the Eater of the Depths putting a random set-aside location into play and spawning there.
- * By hand: the cultist token healing Serpent enemies, and the relic's action.
+ * By hand: the relic's action.
  */
 export const depthsOfYothOwnCardDefs: readonly CardStats[] = [
   build.agenda({
