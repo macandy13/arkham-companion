@@ -60,6 +60,7 @@ export const theForgottenAgeTexts = {
         prompt: '{{card}}: check your supplies',
         compass: 'An investigator here has a compass: no additional cost',
         none: 'Nobody here has a compass: spend 3 resources',
+        cannotPay: 'Nobody here has a compass: without 3 resources, nothing happens',
       },
       arrowsFromTheTrees: {
         prompt: '{{card}}: how many Ally assets do you control?',

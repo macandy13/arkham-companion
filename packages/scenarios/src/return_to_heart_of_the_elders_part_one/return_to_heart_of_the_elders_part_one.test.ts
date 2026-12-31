@@ -329,6 +329,31 @@ describe('Return to Heart of the Elders, Part 1 Feathered Serpent’s scepter ev
     expect(table.state.pending).toEqual([]);
   });
 
+  it('has Daisy, not Roland, the lead, choose who takes its damage among the enemies at its location', () => {
+    const basilisk = instanceId(`${original.basilisk}#1`);
+    const wingedSerpent = instanceId(`${returnTo.theWingedSerpent}#1`);
+    const woods = instanceId(`${original.timeWrackedWoods}#1`);
+    const table = serpentsAtTheMouth('Daisy');
+    table.play({ type: 'SpawnEnemy', enemyId: basilisk, at: mouth });
+    table.play(answer(`engage:${basilisk}`, roland));
+    table.play(placeLocation(woods, PILLARS_OF_JUDGMENT, { column: 0, row: 4 }));
+    table.play({ type: 'SpawnEnemy', enemyId: wingedSerpent, at: woods });
+    table.endTurn(roland);
+    table.startTurn(daisy);
+
+    table.useCardAction(daisy, secondSerpent);
+
+    expect(table.state.pending).toMatchObject([
+      {
+        decider: { kind: 'investigator', investigatorId: daisy },
+        options: [{ target: basilisk }, { target: featheredSerpent }],
+      },
+    ]);
+    table.play(answer(table.state.pending[0]?.id ?? '', basilisk));
+    expect(table.state.cards[basilisk]?.tokens).toEqual({ damage: 1 });
+    expect(table.state.cards[featheredSerpent]?.tokens.damage).toBeUndefined();
+  });
+
   it('is not offered to Roland when only Daisy, beside him, has the scepter', () => {
     const table = serpentsAtTheMouth('Daisy');
 
