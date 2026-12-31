@@ -4,6 +4,7 @@ import type { EngineContext } from './cards';
 import type { ActionCommand, Command, SpendActions } from './commands';
 import type { InstanceId, InvestigatorId } from './ids';
 import { findInvestigator } from './investigators';
+import { matchesCard, type CardFilter } from './lookup';
 import { isLocationCost, modifiersOn, type LocationAction } from './modifiers';
 import type { GameState } from './state';
 import { currentUse, withinLimit, type AbilityUse } from './usage_limits';
@@ -79,6 +80,7 @@ export function actionCost(
   const taken = (state.meta.actionsTaken ?? []).filter(
     (each) => each.investigatorId === investigator,
   );
+  const here = findInvestigator(state, investigator)?.locationId;
   const ownCost = modifiersOn(ctx, state, { kind: 'investigator', investigatorId: investigator })
     .flatMap(({ modifier }) =>
       modifier.value === 'actionCost' && !isLocationCost(modifier) ? [modifier] : [],
@@ -86,6 +88,8 @@ export function actionCost(
     .filter(
       (modifier) =>
         modifier.actions.includes(action) &&
+        (modifier.between === undefined ||
+          movesBetween(ctx, state, [here, to], modifier.between)) &&
         withinLimit(
           state,
           taken.filter((each) => modifier.actions.includes(each.action)),
@@ -94,12 +98,24 @@ export function actionCost(
         ),
     )
     .reduce((cost, modifier) => cost + modifier.by, free ? 0 : 1);
-  const here = findInvestigator(state, investigator)?.locationId;
   return aimsOf(action, here, to).reduce(
     (cost, [locationId, aim]) =>
       locationId === undefined ? cost : cost + locationCost(ctx, state, locationId, aim),
     ownCost,
   );
+}
+
+/** Whether both ends of a move, where it leaves and where it enters, are locations `filter` matches. */
+function movesBetween(
+  ctx: EngineContext,
+  state: GameState,
+  ends: readonly (InstanceId | undefined)[],
+  filter: CardFilter,
+): boolean {
+  return ends.every((id) => {
+    const location = id === undefined ? undefined : state.cards[id];
+    return location !== undefined && matchesCard(ctx, state, location, filter);
+  });
 }
 
 /** The locations `action` is aimed at, each with what the investigator does there. */
