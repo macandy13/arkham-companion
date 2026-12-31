@@ -1,4 +1,4 @@
-import type { ScenarioDefinition } from '@arkham/engine';
+import type { ChaosToken, ScenarioDefinition } from '@arkham/engine';
 import { describe, expect, it } from 'vitest';
 import {
   heartOfTheEldersPartOne,
@@ -61,24 +61,18 @@ describe('the bags of The Forgotten Age’s standalone games', () => {
     ]);
   });
 
-  it('gives The City of Archives the campaign’s number tokens of Hard, with the same symbols', () => {
-    expect(theCityOfArchives.chaosBag.hard).toEqual([
-      '+1',
-      '0',
-      '0',
-      '-1',
-      '-2',
-      '-3',
-      '-3',
-      '-4',
-      '-6',
-      'skull',
-      'skull',
-      'elderThing',
-      'autoFail',
-      'elderSign',
-      'cultist',
-      'tablet',
-    ]);
-  });
+  it.each<{ name: string; scenario: ScenarioDefinition; symbols: ChaosToken[] }>([
+    { name: 'The Doom of Eztli', scenario: theDoomOfEztli, symbols: ['cultist'] },
+    { name: 'The City of Archives', scenario: theCityOfArchives, symbols: ['cultist', 'tablet'] },
+    { name: 'The Depths of Yoth', scenario: theDepthsOfYoth, symbols: ['cultist', 'tablet'] },
+  ])(
+    'gives $name the campaign’s number tokens of Hard and $symbols on Hard',
+    ({ scenario, symbols }) => {
+      expect(scenario.chaosBag.hard).toEqual([
+        ...['+1', '0', '0', '-1', '-2', '-3', '-3', '-4', '-6'],
+        ...['skull', 'skull', 'elderThing', 'autoFail', 'elderSign'],
+        ...symbols,
+      ]);
+    },
+  );
 });
