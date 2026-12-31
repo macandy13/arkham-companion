@@ -163,14 +163,6 @@ describe('TableTaskGroups', () => {
       text: 'Shuffle a weakness from your discard pile into your deck',
     },
     {
-      command: { type: 'ShuffleWeaknessIntoDeck', investigatorId: roland, justDrawn: true },
-      text: 'Shuffle the weakness you just drew into your deck',
-    },
-    {
-      command: { type: 'RedrawHand', investigatorId: roland },
-      text: 'Shuffle each card from your hand into your deck and draw as many cards',
-    },
-    {
       command: { type: 'ShuffleAssetIntoDeck', investigatorId: roland },
       text: 'Choose and shuffle a non-story asset you control into your deck',
     },

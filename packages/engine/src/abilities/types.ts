@@ -761,7 +761,6 @@ export type AbilityCommand =
           | 'DiscardFromDeck'
           | 'DigForWeakness'
           | 'ShuffleWeaknessIntoDeck'
-          | 'RedrawHand'
           | 'DiscardHandDownTo'
           | 'DiscardEachCardOfType'
           | 'DiscardAsset'

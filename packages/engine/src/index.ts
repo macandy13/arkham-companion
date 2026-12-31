@@ -479,8 +479,6 @@ export {
   anInvestigator,
   digForWeakness,
   shuffleWeaknessIntoDeck,
-  shuffleSelfIntoYourDeck,
-  redrawHand,
   whoeverResolvesIt,
   anyInvestigator,
   anEnemy,

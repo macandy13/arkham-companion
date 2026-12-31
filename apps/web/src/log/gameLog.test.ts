@@ -366,15 +366,6 @@ describe('gameLog', () => {
     },
     {
       step: (table: PlayTable) =>
-        table.play({ type: 'ShuffleWeaknessIntoDeck', investigatorId: roland, justDrawn: true }),
-      line: 'Roland Banks shuffles the weakness they drew into their deck',
-    },
-    {
-      step: (table: PlayTable) => table.play({ type: 'RedrawHand', investigatorId: roland }),
-      line: 'Roland Banks shuffles their hand into their deck and draws as many cards',
-    },
-    {
-      step: (table: PlayTable) =>
         table.play({ type: 'ReadCodexEntry', investigatorId: roland, entry: codexEntry(6) }),
       line: 'Roland Banks reads codex entry 6',
     },

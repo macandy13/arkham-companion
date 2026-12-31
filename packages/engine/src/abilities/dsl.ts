@@ -65,7 +65,6 @@ import {
   attachedTo,
   encounterDeck,
   encounterDiscard,
-  outOfGame,
   playAreaOf,
   scenarioDeck,
   setAside,
@@ -1364,27 +1363,6 @@ export function digForWeakness(
  */
 export function shuffleWeaknessIntoDeck(): AbilityEffect {
   return { type: 'ShuffleWeaknessIntoDeck', investigatorId: { ref: 'windowInvestigator' } };
-}
-
-/**
- * "Shuffle [this weakness] into your deck" as its revelation resolves (Out of Body Experience): the
- * players shuffle it in, and its card leaves the game, which holds no player decks. Drawn from there
- * later, it is a card of the player's deck.
- */
-export function shuffleSelfIntoYourDeck(): AbilityEffect[] {
-  return [
-    {
-      type: 'ShuffleWeaknessIntoDeck',
-      investigatorId: { ref: 'windowInvestigator' },
-      justDrawn: true,
-    },
-    move(self(), outOfGame),
-  ];
-}
-
-/** "Shuffle each card from your hand into your deck and draw an equal number of cards", left to the players (`RedrawHand`). */
-export function redrawHand(): AbilityEffect {
-  return { type: 'RedrawHand', investigatorId: { ref: 'windowInvestigator' } };
 }
 
 /**

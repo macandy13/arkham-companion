@@ -559,14 +559,7 @@ function playerCardLine(t: TFunction, names: Names, command: PlayerCardCommand):
     case 'DigForWeakness':
       return t('log.playerCards.digForWeakness', { investigator });
     case 'ShuffleWeaknessIntoDeck':
-      return t(
-        command.justDrawn === true
-          ? 'log.playerCards.shuffleDrawnWeakness'
-          : 'log.playerCards.shuffleWeakness',
-        { investigator },
-      );
-    case 'RedrawHand':
-      return t('log.playerCards.redrawHand', { investigator });
+      return t('log.playerCards.shuffleWeakness', { investigator });
     case 'DiscardAsset':
       return t('log.playerCards.discardAsset', { investigator });
     case 'PlayCard':

@@ -65,8 +65,6 @@ import {
   removeTopOfDeckFromGame,
   youMustEither,
   discardHandDownTo,
-  redrawHand,
-  shuffleSelfIntoYourDeck,
 } from '@arkham/engine';
 import { picturesOf, setBuilders, spawn } from '../card_builders';
 import { DEVOURER_BELOW_SETS, theDevourerBelowCardDefs } from '../the_devourer_below/cards';
@@ -339,9 +337,10 @@ const pnakotusLocation = (options: Omit<Parameters<typeof build.location>[0], 't
  * carries one), the first Interview Room's draw and the Towers' action, act 3's
  * draw action and objective, the Scholar's attack and Parley, Lost Humanity's count of the cards
  * left, which its drawer answers, Captive Mind's discard, which its drawer gets as a task and
- * counts by their own skill value, the two cards Yithian Presence's action discards from
- * the hand, which is its cost and handed over as a task, and Out of Body Experience's hand and
- * itself shuffled into the drawer's deck, tasks too.
+ * counts by their own skill value, and the two cards Yithian Presence's action discards from
+ * the hand, which is its cost and handed over as a task. Out of Body Experience waits set aside
+ * for the interlude after the scenario; its `byHand` page serves games set up before it did, whose
+ * encounter deck holds it.
  */
 const cityOfArchivesOwnCardDefs: readonly CardStats[] = [
   build.agenda({
@@ -693,7 +692,11 @@ const cityOfArchivesOwnCardDefs: readonly CardStats[] = [
     name: 'Out of Body Experience',
     traits: ['Madness', 'Paradox'],
     quantity: 4,
-    abilities: [whenRevealed(redrawHand(), ...shuffleSelfIntoYourDeck())],
+    byHand: true,
+    usualPlaces: { threatArea: false, location: false },
+    revelationTests: [],
+    revelationWounds: [],
+    revelationDoom: [],
   }),
 ];
 

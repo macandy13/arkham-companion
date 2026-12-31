@@ -225,8 +225,6 @@ export const appTexts = {
       healAsset: '{{investigator}} heals an asset',
       digForWeakness: '{{investigator}} discards from their deck until they draw a weakness',
       shuffleWeakness: '{{investigator}} shuffles a weakness into their deck',
-      shuffleDrawnWeakness: '{{investigator}} shuffles the weakness they drew into their deck',
-      redrawHand: '{{investigator}} shuffles their hand into their deck and draws as many cards',
       shuffleAsset: '{{investigator}} shuffles an asset into their deck',
       shuffleDamagedAssets:
         '{{investigator}} shuffles each asset that took the damage and survived into its owner’s deck',
@@ -705,8 +703,6 @@ export const appTexts = {
       digForWeakness:
         'Shuffle your discard pile into your deck, discard from the top until a weakness turns up, then draw it',
       shuffleWeakness: 'Shuffle a weakness from your discard pile into your deck',
-      shuffleDrawnWeakness: 'Shuffle the weakness you just drew into your deck',
-      redrawHand: 'Shuffle each card from your hand into your deck and draw as many cards',
       shuffleAsset: 'Choose and shuffle a non-story asset you control into your deck',
       shuffleAssetMovingTokens:
         'Shuffle a non-story asset you control into your deck and move its damage and horror to your investigator',

@@ -88,11 +88,11 @@ const yourClueHere = placeYourClues(1);
  * describes: the investigators set their unique [[Item]] assets and Alejandro Vela aside by hand,
  * then play in a Body of a Yithian (`investigatorBody`); the intro's choice to cooperate or resist
  * picks their starting Interview Room and what becomes of a Yithian Observer; the Halls of
- * Pnakotus join it, the five other locations and The Custodian wait set aside. Standalone, the
- * bag is The Forgotten Age's campaign setup bag, as no standalone setup is printed (FAQ,
- * "Standalone Scenario Setup"). The tokens' values are played from the reference card: the
- * cultist's and elder thing's clue on your location, and by hand the skull's count of the cards in
- * your hand and the tablet's discards.
+ * Pnakotus join it, the five other locations, The Custodian and the Out of Body Experience
+ * weaknesses wait set aside. Standalone, the bag is The Forgotten Age's campaign setup bag, as no
+ * standalone setup is printed (FAQ, "Standalone Scenario Setup"). The tokens' values are played
+ * from the reference card: the cultist's and elder thing's clue on your location, and by hand the
+ * skull's count of the cards in your hand and the tablet's discards.
  */
 export const theCityOfArchives: ScenarioDefinition = {
   id: scenarioId('the-city-of-archives'),
@@ -121,6 +121,17 @@ export const theCityOfArchives: ScenarioDefinition = {
     {
       kind: 'setAside',
       codes: [...(Object.keys(SET_ASIDE_LOCATION_CELLS) as CardCode[]), codes.theCustodian],
+    },
+    // The guide's setup leaves this out, by the designer's ruling an omission: these weaknesses
+    // have a player card back, and investigators gain them only after the scenario.
+    {
+      kind: 'setAside',
+      codes: [
+        codes.outOfBodyExperience,
+        codes.outOfBodyExperience,
+        codes.outOfBodyExperience,
+        codes.outOfBodyExperience,
+      ],
     },
     {
       kind: 'buildEncounterDeck',

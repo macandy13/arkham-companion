@@ -116,16 +116,7 @@ export function TableTaskGroups({
       case 'DigForWeakness':
         return { kind: 'search', text: t('skipped.deferred.digForWeakness') };
       case 'ShuffleWeaknessIntoDeck':
-        return {
-          kind: 'search',
-          text: t(
-            command.justDrawn === true
-              ? 'skipped.deferred.shuffleDrawnWeakness'
-              : 'skipped.deferred.shuffleWeakness',
-          ),
-        };
-      case 'RedrawHand':
-        return { kind: 'draw', text: t('skipped.deferred.redrawHand') };
+        return { kind: 'search', text: t('skipped.deferred.shuffleWeakness') };
       case 'DiscardAsset':
         return { kind: 'asset', text: t('skipped.deferred.discardAsset') };
       case 'ShuffleAssetIntoDeck':
