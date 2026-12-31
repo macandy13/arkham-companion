@@ -310,7 +310,7 @@
   --font-family: 'Alegreya', Georgia, 'Times New Roman', serif;
   --font-family-title: 'Lining Figures', 'IM Fell Double Pica', 'IM Fell English', Georgia, serif;
   --font-family-kicker: 'IM Fell English SC', Georgia, serif;
-  /* The agenda's newspaper clipping and the act's telegram (ClippingFace). */
+  /* The agenda's newspaper clipping and the act's telegram (`PaperFace`). */
   --font-family-newspaper: 'Limelight', Georgia, serif;
   --font-family-typewriter: 'Special Elite', 'Courier New', monospace;
   --font-family-display: 'IM Fell English SC', 'IM Fell English', Georgia, serif;

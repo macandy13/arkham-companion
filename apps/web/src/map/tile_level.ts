@@ -4,9 +4,9 @@ import { TILE } from './mapLayout';
 /**
  * How much a location tile on the map shows, by the size it is drawn at on the screen (ML.5): at
  * `near`, zoomed in far enough to read it (ML.6b), the middle level's face laid out like the
- * printed card within the tile, the foot plate risen and the card's text on a page over the
- * art's lower part (`NEAR_TILE`, `NearPage`); at `middle` the whole landscape face (name plate,
- * art, pills, discs, pieces with their faces, attached cards' strips with their names); at `far`, when the map is zoomed out or the screen is
+ * printed card within the tile, the caption at its foot risen and the card's text on a page over the
+ * art's lower part (`NEAR_TILE`, `NearPage`); at `middle` the whole landscape face (the photograph
+ * with its written name, pills, discs, pieces with their faces, attached cards' strips with their names); at `far`, when the map is zoomed out or the screen is
  * small, only what still reads at that size: a larger name, shroud, clues and doom, the pieces as
  * coloured dots and the attached cards as bare strips in their type's colour. The level is set on
  * the map's drawing (`data-level`), and the stylesheet draws each level from the same markup, so
@@ -16,7 +16,7 @@ export type TileLevel = 'far' | 'middle' | 'near';
 
 /**
  * The level of the tiles drawn inside it, for the parts the stylesheet can't redraw alone: the
- * name, which shrinks to fit its plate by its measured length (`NameBand`), and the near level's
+ * name, which shrinks to fit the photograph's foot by its measured length (`NameBand`), and the near level's
  * card layout with its text (`LocationTile`). The middle level outside a map drawing, as in the
  * phone's location mode, which shows the sheet under the art instead.
  */

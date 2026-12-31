@@ -185,7 +185,7 @@ export function TurnControls({
 }
 
 /**
- * The brass Start turn of one investigator, which starts their turn (`GameActions.startTurn`)
+ * The Start turn gem of one investigator, which starts their turn (`GameActions.startTurn`)
  * unless a step is queued: in their panel on a phone (`TurnControls`) and in the turn dock
  * (`TurnDock`), which names whose turn it starts (`label`) beside their portrait.
  */
