@@ -677,6 +677,7 @@ describe('moving the hunters', () => {
   });
 
   it('accepts a hunter that stays because the only step towards the nearest investigator is a location it cannot enter', () => {
+    const terror = instanceId('terror');
     const caveShy = blankEnemy('terror', {
       keywords: [{ name: 'hunter' }],
       cannotEnter: { trait: trait('Cave') },
@@ -691,7 +692,7 @@ describe('moving the hunters', () => {
         .withConnection(attic, hallway)
         .withConnection(hallway, study)
         .withInvestigator(alice, { locationId: study })
-        .withCard(ghoul, caveShy, { kind: 'atLocation', locationId: attic }),
+        .withCard(terror, caveShy, { kind: 'atLocation', locationId: attic }),
     );
     const before = table.board;
     table.nextPhase();
