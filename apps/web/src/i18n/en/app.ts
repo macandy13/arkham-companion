@@ -453,6 +453,8 @@ export const appTexts = {
     went: '{{card}}: {{place}}',
     foundLabel: 'Location found',
     foundPrompt: '{{name}} found {{card}}: put it into play on the map, then {{name}} moves there',
+    foundPromptOwnText:
+      '{{name}} found {{card}}: put it into play on the map, then its own text says whether {{name}} moves there',
     foundPromptStays:
       '{{name}} found {{card}}: put it into play on the map. {{name}} can’t move now and stays where they are',
     place: {
@@ -865,6 +867,7 @@ export const appTexts = {
     selfConnection: 'A location cannot connect to itself.',
     keyNotThere: 'That key is not there.',
     noKeysToTake: 'There is no key for {{investigator}} to take here, or clues are still left.',
+    keysOnlyByItsAbilities: 'The keys here are only taken with the location’s own ability.',
     noKeysToGive: '{{investigator}} has no keys to give.',
     notAtSameLocation: '{{investigator}} is not at the same location.',
     counterBelowZero: '{{name}} cannot go below zero.',

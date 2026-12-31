@@ -420,6 +420,23 @@ describe('An explored location whose explorer moves later', () => {
     expect(idsIn(after, exploration)).toEqual(['encounter_top']);
   });
 
+  it('ends the exploration though alice resigned before the River Canyon was placed', () => {
+    const { context, state } = aliceFindsTheSnake(finishExploration())
+      .withInvestigator(investigatorId('bob'), { locationId: camp })
+      .start();
+
+    const after = stateAfter(
+      context,
+      state,
+      aliceExplores,
+      { type: 'Resign', investigatorId: alice, immediately: true },
+      canyonPlaced,
+    );
+
+    expect(after.cards[snake]?.zone).toEqual(atLocation(canyon));
+    expect(idsIn(after, exploration)).toEqual(['encounter_top']);
+  });
+
   it('leaves alice at the camp while a cave-in lets nobody leave it', () => {
     const { context, state } = aliceFindsTheSnake(finishExploration())
       .withCard(

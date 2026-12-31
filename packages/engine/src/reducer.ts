@@ -538,18 +538,19 @@ function applyDeckShuffled(state: GameState, e: DeckShuffled): GameState {
 }
 
 /**
- * `state` without the lasting effects on the card `cardId` once it is out of play, its reminders
- * and its lasting modifiers (RR "Leaves Play"), whichever way it left: moved or defeated. Should it
- * come back, it readies in the upkeep phase again this round and its limited abilities start afresh,
+ * `state` without the lasting effects on the card `cardId` once it is out of play: its
+ * reminders, its lasting modifiers and the connections made for a while (RR "Leaves Play"),
+ * whichever way it left, moved or defeated. Should it come back, it readies in the upkeep phase again this round and its limited abilities start afresh,
  * as they are new instances (RR "Limits and Maximums").
  */
 function withoutLastingOnCardOutOfPlay(state: GameState, cardId: InstanceId): GameState {
   const reminded = withoutRemindersOnCardOutOfPlay(state, cardId);
   const card = reminded.cards[cardId];
   if (card === undefined || isInPlay(reminded, card)) return reminded;
-  const { exhaustedThroughUpkeep, cannotReadyThisRound, ...meta } = withoutModifiersOn(
-    reminded.meta,
-    { cardId },
+  const { exhaustedThroughUpkeep, cannotReadyThisRound, lastingConnections, ...meta } =
+    withoutModifiersOn(reminded.meta, { cardId });
+  const connections = (lastingConnections ?? []).filter(
+    ({ from, to }) => from !== cardId && to !== cardId,
   );
   const kept = without(exhaustedThroughUpkeep ?? [], cardId);
   const stillKept = without(cannotReadyThisRound ?? [], cardId);
@@ -557,6 +558,7 @@ function withoutLastingOnCardOutOfPlay(state: GameState, cardId: InstanceId): Ga
     ...updateCard(reminded, cardId, withFreshUses),
     meta: {
       ...meta,
+      ...(connections.length > 0 ? { lastingConnections: connections } : {}),
       ...(kept.length > 0 ? { exhaustedThroughUpkeep: kept } : {}),
       ...(stillKept.length > 0 ? { cannotReadyThisRound: stillKept } : {}),
     },

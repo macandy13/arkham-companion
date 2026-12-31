@@ -18,6 +18,12 @@ export const INNSMOUTH_STORY = {
   madeItSafelyToTheirVehicles: 'madeItSafelyToTheirVehicles',
   /** "Innsmouth was consumed by the rising tide." (In Too Deep, agenda 4b.) */
   innsmouthWasConsumedByTheRisingTide: 'innsmouthWasConsumedByTheRisingTide',
+  /** "The tide has grown stronger." (Devil Reef, agenda 2b), which A Light in the Fog reads. */
+  theTideHasGrownStronger: 'theTideHasGrownStronger',
+  /** "The Terror of Devil Reef is still alive." (Devil Reef, R1), which Horror in High Gear reads. */
+  theTerrorOfDevilReefIsStillAlive: 'theTerrorOfDevilReefIsStillAlive',
+  /** "The Terror of Devil Reef is dead." (Devil Reef, R1), which Hidden Truths reads. */
+  theTerrorOfDevilReefIsDead: 'theTerrorOfDevilReefIsDead',
 } as const;
 
 /**

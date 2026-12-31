@@ -923,8 +923,8 @@ export interface GameMeta {
    */
   lastingRestrictions?: LastingRestriction[];
   /**
-   * The connections effects make until the round ends, oldest first (`ConnectedUntil`); cleared
-   * when the round ends. None when absent.
+   * The connections effects make until the round ends, oldest first (`ConnectedUntil`); each
+   * goes as the round ends or either location leaves play. None when absent.
    */
   lastingConnections?: LastingConnection[];
   /**
