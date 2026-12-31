@@ -398,6 +398,11 @@ export interface CardStats {
    * ability that ends with `finishExploration`, or the exploration never ends.
    */
   explorerMovesLater?: true;
+  /**
+   * Only on locations: it has no unrevealed side (The Forgotten Age's exploration decks), so a spawn
+   * instruction that puts it into play does so revealed, with its clues (`randomSetAsideLocation`).
+   */
+  singleSided?: true;
   /** A unique card (✷ before its name): only one copy can be in play; counted by objectives such as "6 unique [[Cultist]] enemies". */
   unique?: true;
   /** Doom threshold of an agenda. */
