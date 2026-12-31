@@ -302,6 +302,15 @@
   inset-block-end: anchor(top, 0);
 }
 
+/* With the controls in their column at the side, the strip keeps to the table beside them. */
+#app
+  #board[data-controls='side']:not([data-view])
+  > header
+  dialog[data-shell][data-lowered][open]:not([data-dialog='pick']) {
+  position-anchor: --controls;
+  inset-inline-end: anchor(left, 0);
+}
+
 #app dialog[data-shell][data-lowered] > :is(figure[data-part='cards'], picture) {
   display: none;
 }

@@ -231,6 +231,46 @@ test('the Hallway’s details on Roland Banks’ turn, its upright card beside t
   await expect(details.getByRole('button', { name: 'Investigate · 1 action' })).toBeVisible();
 });
 
+test('the Hallway’s upright card without its picture, Obscuring Fog raising its shroud by 2', async ({
+  page,
+  pictureOf,
+  isMobile,
+}) => {
+  test.skip(
+    isMobile,
+    'A phone opens the location in its location mode, whose card is the map’s tile.',
+  );
+  // Without its picture the details show our drawing of the card.
+  await page.route('**/bundles/cards/**', (route) => route.abort());
+  await resumeImportedGame(page, 'Fog in the Hallway', fogOnHallwayExport('Fog in the Hallway'));
+
+  await page.getByRole('figure', { name: 'House' }).getByRole('group', { name: 'Hallway' }).click();
+
+  const card = page.getByRole('dialog', { name: 'Hallway' }).getByLabel('The card of Hallway');
+  pictureOf(card);
+  await expect(card.getByLabel('Shroud 3, printed 1')).toBeVisible();
+});
+
+test('the unrevealed Parlor’s upright card without its picture', async ({
+  page,
+  pictureOf,
+  isMobile,
+}) => {
+  test.skip(
+    isMobile,
+    'A phone opens the location in its location mode, whose card is the map’s tile.',
+  );
+  // Without its picture the details show our drawing of the card.
+  await page.route('**/bundles/cards/**', (route) => route.abort());
+  await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
+
+  await page.getByRole('figure', { name: 'House' }).getByRole('group', { name: 'Parlor' }).click();
+
+  const card = page.getByRole('dialog', { name: 'Parlor' }).getByLabel('The card of Parlor');
+  pictureOf(card);
+  await expect(card.getByText('Unrevealed')).toBeVisible();
+});
+
 test('the Attic revealed as Roland Banks enters it, its card beside the page with what it prints', async ({
   page,
 }) => {

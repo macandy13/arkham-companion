@@ -1017,11 +1017,11 @@
  * target as wide as the page with the pencil at its end, and under it the menu of every other
  * location with a tick on each connected one (base.css), lying over the page below.
  */
-#map [data-part='connections'] {
+#board [data-part='connections'] {
   position: relative;
 }
 
-#map [data-part='connections'] > button[data-icon][aria-expanded] {
+#board [data-part='connections'] > button[data-icon][aria-expanded] {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -1037,13 +1037,13 @@
   text-align: start;
 }
 
-#map [data-part='connections'] > button[data-icon][aria-expanded]::before {
+#board [data-part='connections'] > button[data-icon][aria-expanded]::before {
   order: 1;
   margin: 0;
   color: var(--color-text-muted);
 }
 
-#map [data-part='connections'] > button[aria-expanded] + ul {
+#board [data-part='connections'] > button[aria-expanded] + ul {
   inset-inline: 0 auto;
 }
 
