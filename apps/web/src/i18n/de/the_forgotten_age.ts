@@ -536,7 +536,7 @@ export const theForgottenAgeTexts = {
         horror:
           'Lege die Karte beiseite, nimm Horror in Höhe der aktuellen Tiefenstufe und erkunde weiter',
         damage:
-          'Lege die Karte beiseite, erleide Schaden in Höhe der aktuellen Tiefenstufe und erkunde weiter',
+          'Lege die Karte beiseite, nimm Schaden in Höhe der aktuellen Tiefenstufe und erkunde weiter',
       },
       resolution: {
         strangeLiquid: {

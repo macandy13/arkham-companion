@@ -926,6 +926,7 @@ describe('From Another Time', () => {
 
     expect([monk, priest].map((id) => table.state.cards[id]?.tokens.doom)).toEqual([1, 2]);
     expect(table.state.cards[nextCultist]?.zone).toEqual(encounterDeck);
+    expect(table.state.pending).toEqual([]);
   });
 
   it('has bob draw the Cultist from the encounter deck when he fails with none in play, no doom placed', () => {

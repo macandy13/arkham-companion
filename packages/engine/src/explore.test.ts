@@ -963,6 +963,58 @@ describe('A treachery whose revelation lets the exploration go on', () => {
     expect(table.state.cards[pitfall]?.zone).toEqual(setAside);
     expect(table.state.pending).toEqual([]);
   });
+
+  describe('from a path whose explorer finds 2 connecting locations', () => {
+    const path = instanceId('forked_path');
+    const temple = instanceId('temple');
+    const lagoon = instanceId('lagoon');
+    const connecting = (name: string) => blankLocation(name, { symbol: 'circle' });
+    /** From the top: the canyon, the pitfall, the temple and the lagoon, all three connecting. */
+    const aliceExploresPastThePitfall = () => {
+      const table = PlayTable.start(
+        newGame()
+          .withLocation(
+            path,
+            blankLocation('forked_path', {
+              symbol: 'square',
+              connectsTo: ['circle'],
+              findsTwoWhile: { kind: 'valueOf', value: tokensOn(self(), 'doom'), max: 0 },
+            }),
+            { revealed: true },
+          )
+          .withInvestigator(alice, { locationId: path })
+          .withScenarioDecks([explorationDeck])
+          .withTurnOf(alice)
+          .withCard(canyon, riverCanyon, exploration)
+          .withCard(pitfall, pitfallCard, exploration)
+          .withCard(temple, connecting('temple'), exploration)
+          .withCard(lagoon, connecting('lagoon'), exploration),
+      );
+      table.play(aliceExplores);
+      table.resolveRevelation(pitfall);
+      return table;
+    };
+
+    it('has alice find the temple as the second one, not the lagoon as a third', () => {
+      const table = aliceExploresPastThePitfall();
+
+      expect(table.state.cards[canyon]).toMatchObject({ zone: setAside, exploredBy: alice });
+      expect(table.state.cards[temple]).toMatchObject({ zone: setAside, exploredBy: alice });
+      expect(idsIn(table.state, exploration)).toEqual([lagoon]);
+    });
+
+    it('has alice choose the temple once both are in play, the canyon first', () => {
+      const table = aliceExploresPastThePitfall();
+
+      table.play(placeLocation(canyon, mapId('main'), { column: 4, row: 2 }));
+      expect(table.board.location(path).investigators).toEqual([alice]);
+      table.play(placeLocation(temple, mapId('main'), { column: 5, row: 2 }));
+      table.answerDecision(decisionId(`exploredWay:${path}`), temple);
+
+      expect(table.board.location(temple).investigators).toEqual([alice]);
+      expect(table.events.filter(({ type }) => type === 'ExplorationEnded')).toHaveLength(1);
+    });
+  });
 });
 
 describe('A treachery that asks whether it was drawn from the exploration deck', () => {

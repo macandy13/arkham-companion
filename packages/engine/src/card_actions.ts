@@ -562,7 +562,10 @@ export function explores(
  * "Continue exploring as if you had not drawn [it]" (Perils of Yoth): the same exploration goes on
  * (`Explore.begun`), so neither the abilities "when you explore" nor a cost of the
  * location come again. The locations passed over so far are already back in the shuffled deck, which
- * changes nothing: none of them connects, so each is passed over again.
+ * changes nothing: none of them connects, so each is passed over again. A location found before
+ * the treachery counts as one of the 2 an explorer seeks (`CardStats.findsTwoWhile`), and an explorer
+ * the treachery defeated finds nothing more. The location's abilities "after you explore while at"
+ * it would resolve once for each part; no scenario has such a location and such a treachery.
  */
 export function keepsExploring(deck: ScenarioDeck = explorationDeck): AbilityEffect {
   return {

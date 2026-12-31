@@ -335,13 +335,17 @@ describe('Return to The Depths of Yoth Perils of Yoth, found by Roland’s explo
   const perilsOfYoth = instanceId(`${codes.perilsOfYoth}#1`);
   const key = 'scenario.returnToTheDepthsOfYoth.perilsOfYoth';
 
-  /** Perils of Yoth is on top of the exploration deck; Roland explores and answers it. */
-  const rolandAnswers = (option: string) => {
+  /** Roland has `suffered` damage or horror, Perils of Yoth is on top of the exploration deck; he explores and answers it. */
+  const rolandAnswers = (
+    option: string,
+    suffered?: { token: 'damage' | 'horror'; delta: number },
+  ) => {
     const setup = campaignSetup();
     const table = PlayTable.from(ctx, setup);
     for (const line of setup.byHand ?? []) table.play(answer(`setupByHand:${line}`, 'done'));
     table.play({ type: 'ChangeScenarioCounter', name: CURRENT_DEPTH, by: 2 });
     table.play({ type: 'MoveCard', cardId: perilsOfYoth, to: exploration, index: 0 });
+    if (suffered) table.play({ type: 'AdjustInvestigator', investigatorId: roland, ...suffered });
     table.play(explore(roland, explorationDeck));
     table.resolveRevelation(perilsOfYoth);
     table.answerDecision(PERILS_OF_YOTH_DECISION, `${key}.${option}`);
@@ -369,5 +373,16 @@ describe('Return to The Depths of Yoth Perils of Yoth, found by Roland’s explo
     expect(table.state.cards[perilsOfYoth]?.zone).toEqual(setAside);
     expect(table.board.investigator(roland)).toMatchObject(wounds);
     expect(cardsDrawn(table)).toBe(2);
+  });
+
+  it.each([
+    { token: 'horror', delta: 2 },
+    { token: 'damage', delta: 6 },
+  ] as const)('ends the exploration when its 3 $token defeats him', ({ token, delta }) => {
+    const table = rolandAnswers(token, { token, delta });
+    table.takeWounds(roland);
+
+    expect(table.board.investigator(roland)).toMatchObject({ status: 'defeated' });
+    expect(cardsDrawn(table)).toBe(1);
   });
 });
