@@ -1541,6 +1541,7 @@ export const appTexts = {
         move: 'Can’t move',
         attackOfOpportunity: 'Makes no attacks of opportunity',
         beAttacked: 'Can’t be attacked',
+        beEvaded: 'Can’t be evaded',
         moreThan1DamagePerAttack: 'Takes at most 1 damage from each attack',
       },
     },

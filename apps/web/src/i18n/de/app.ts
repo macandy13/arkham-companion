@@ -1565,6 +1565,7 @@ export const appTexts = {
         move: 'Kann sich nicht bewegen',
         attackOfOpportunity: 'Macht keine Gelegenheitsangriffe',
         beAttacked: 'Kann nicht angegriffen werden',
+        beEvaded: 'Man kann ihm nicht entkommen',
         moreThan1DamagePerAttack: 'Erleidet höchstens 1 Schaden pro Angriff',
       },
     },

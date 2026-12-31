@@ -55,6 +55,7 @@ const CANNOT_SYMBOL = {
   damaged: 'damage',
   move: 'move',
   attackOfOpportunity: 'combat',
+  beEvaded: 'agility',
   // Crossed-out damage: more than 1 of it is what an attack can't deal.
   moreThan1DamagePerAttack: 'damage',
 } as const satisfies Record<HostRestriction['cannot'], string>;

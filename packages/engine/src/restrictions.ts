@@ -68,7 +68,7 @@ export const LOCATION_RESTRICTIONS = [
  * resource action is refused, while the upkeep's resource and a card effect give none. Dragged
  * Under's "You cannot enter vehicles" is `vehicles: enter` (`EnterVehicle`). The VIP Area's "you
  * cannot draw cards … during the upkeep phase" is `cards: draw` while in the upkeep phase: the
- * upkeep's draw skips them; the players' own draws stay theirs. A new
+ * upkeep's draw skips them; a player card's draw then is the players' to refuse. A new
  * "cannot" (healing horror) adds its verb, or its noun and verbs, here and a check in the handler that does it.
  */
 const RESTRICTED_VERBS = {
