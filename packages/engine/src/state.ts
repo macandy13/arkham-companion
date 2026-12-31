@@ -44,7 +44,7 @@ import {
 import type { Defeat, EncounterCardDrawn } from './events';
 import type { GameMap, GridCell, LastingConnection } from './map';
 import type { RngState } from './rng';
-import type { Zone, ZoneKey } from './zone';
+import type { ScenarioDeck, Zone, ZoneKey } from './zone';
 
 /**
  * One named counter on the scenario card (`GameState.counters`, `BoardView.scenarioCounters`):
@@ -165,6 +165,11 @@ export interface CardInstance {
    * chooses between the two once both are in play. Cleared with `exploredBy`.
    */
   exploredAlongside?: InstanceId;
+  /**
+   * The scenario deck (the exploration deck) a card being drawn came from, for a card that asks
+   * (`drawnFrom`). Set as it starts to resolve and cleared as it goes on (`moveCard`).
+   */
+  drawnFrom?: ScenarioDeck;
   /**
    * The flood token on a location in play (Rules Reference, "Flood Tokens"): partially or fully
    * flooded; absent while it is unflooded. Changed by `FloodLevelChanged`; a location leaving play

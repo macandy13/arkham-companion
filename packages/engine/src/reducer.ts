@@ -626,8 +626,12 @@ function moveCard(state: GameState, cardId: InstanceId, to: Zone, index?: number
   order = withZoneOrder(order, toKey, insertedAt(order[toKey] ?? [], cardId, index));
   // A gained surge belongs to one draw of the card, wherever its revelation puts it; drawing it again starts afresh.
   const drawn = to.kind === 'resolving' ? withoutKey(card, 'gainedSurge') : card;
+  const sourced: CardInstance =
+    to.kind === 'resolving' && card.zone.kind === 'scenarioDeck'
+      ? { ...drawn, drawnFrom: card.zone.deck }
+      : withoutKey(drawn, 'drawnFrom');
   // A location leaving play is in front of no one any more, wherever it comes back.
-  const placed = to.kind === 'location' ? drawn : withoutKey(drawn, 'inFrontOf');
+  const placed = to.kind === 'location' ? sourced : withoutKey(sourced, 'inFrontOf');
   // An explored location waits for the players to place it; once it moves, it has been.
   const kept = withoutKey(withoutKey(placed, 'exploredBy'), 'exploredAlongside');
   // A location leaving play loses its flood token with its other tokens.

@@ -1827,6 +1827,7 @@ export const appTexts = {
     chooseKeyTaker: 'Who caused {{card}} to leave play and takes its keys?',
     keysToLocation: 'Nobody: the keys stay at its location',
     keysStayOnIt: 'Nobody: the keys stay on it',
+    chooseMoreDoom: 'Which enemy gets 1 more doom from {{card}}?',
     chooseLocationToMove: 'Where do you move for {{card}}?',
     chooseLocationToAttach: 'Where does {{card}} attach?',
     chooseInvestigatorFor: 'Which investigator does {{card}} affect?',

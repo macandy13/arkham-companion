@@ -324,6 +324,8 @@ function timesMargin(command: Command, margin: number): Command | undefined {
       return typeof command.amount === 'number'
         ? { ...command, amount: command.amount * margin }
         : undefined;
+    case 'PlaceDoomEvenly':
+      return { ...command, amount: command.amount * margin };
     // "For each point, discard the top card of your deck" is one discard of N (RR "For Each"),
     // so the players get one task, not N.
     case 'DiscardFromDeck':

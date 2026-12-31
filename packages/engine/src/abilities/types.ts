@@ -30,7 +30,7 @@ import type {
   TokenKind,
   InvestigatorStatus,
 } from '../state';
-import type { Zone } from '../zone';
+import type { ScenarioDeck, Zone } from '../zone';
 import type { LogCondition } from '../campaign/campaign_log';
 import type { FloodedFilter } from '../flood';
 
@@ -882,6 +882,7 @@ export type AbilityCommand =
           | 'ChangeScenarioCounter'
           | 'DrawCard'
           | 'Explore'
+          | 'PlaceDoomEvenly'
           | 'DrawFromCosmos'
           | 'CoverLocation'
           | 'UncoverLocation'
@@ -1158,6 +1159,12 @@ export type AbilityCondition =
    * Dagon): once anyone holds it or it lies on a card, the effect has nothing to take.
    */
   | { kind: 'keySetAside'; key: Key }
+  /**
+   * The card with the ability was drawn from the scenario deck `deck` and is still resolving
+   * (`CardInstance.drawnFrom`): "you cannot choose this option if Unknowable Past was drawn from the
+   * exploration deck", with `not`.
+   */
+  | { kind: 'drawnFrom'; deck: ScenarioDeck }
   /**
    * The investigator the window names ("you") drives the card with the ability, a vehicle
    * (`driverOf`): "If you are this vehicle's driver" (Horror in High Gear's cars).

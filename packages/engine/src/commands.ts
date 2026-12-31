@@ -95,6 +95,7 @@ export type Command = AskedByCard &
     | SpendCluesAsGroup
     | TakeDamageAndHorror
     | TakeDividedWounds
+    | PlaceDoomEvenly
     | DefeatInvestigator
     | DiscoverClues
     | MoveTokens
@@ -1053,6 +1054,21 @@ export interface TakeDividedWounds extends AskedByCard {
   type: 'TakeDividedWounds';
   investigatorId: InvestigatorId;
   total: number;
+}
+
+/**
+ * "Place X doom on [[Cultist]] enemies in play, divided as evenly as possible" (From Another Time):
+ * `amount` doom from the pool on the enemies in play that `match`, each getting the same number and
+ * the rest 1 more. Who gets that 1 more the lead picks, one at a time (Rules Reference, "Choices"):
+ * `more` are the ones picked so far, each answer sending the command again with one added. Each
+ * enemy's doom is placed at once, so an ability "after doom is placed" on it is heard once. Nothing
+ * while no enemy matches.
+ */
+export interface PlaceDoomEvenly extends AskedByCard {
+  type: 'PlaceDoomEvenly';
+  amount: number;
+  match: CardFilter;
+  more?: readonly InstanceId[];
 }
 
 /**

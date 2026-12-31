@@ -9,6 +9,11 @@ import {
   thisLocation,
   placeDoomOn,
   placeDoomOnSelf,
+  placeDoomEvenly,
+  forEachPoint,
+  ifThereAre,
+  searchAndDraw,
+  shuffleEncounterDeck,
   shuffleAssetIntoDeck,
   tokensOn,
   trait,
@@ -81,8 +86,10 @@ export const RETURN_TO_THE_FORGOTTEN_AGE_CODES = {
   cloudForest: cardCode('53070'),
   brotherhoodAcolyte: cardCode('53071'),
   stolenMind: cardCode('53072'),
+  fromAnotherTime: cardCode('53073'),
   resentfulWilds: cardCode('53074'),
   bestLaidPlans: cardCode('53075'),
+  mergingTimelines: cardCode('53076'),
   tindalosAlpha: cardCode('53077'),
   vengefulSerpent: cardCode('53078'),
   serpentGuardian: cardCode('53079'),
@@ -95,6 +102,7 @@ export const RETURN_TO_THE_FORGOTTEN_AGE_DECISIONS = {
   waterfall: decisionId('theForgottenAge.waterfall'),
   trailOfTheDead: decisionId('theForgottenAge.trailOfTheDead'),
   bestLaidPlans: decisionId('theForgottenAge.bestLaidPlans'),
+  mergingTimelines: decisionId('theForgottenAge.mergingTimelines'),
   wrathOfYig: decisionId('theForgottenAge.wrathOfYig'),
 } as const;
 
@@ -185,6 +193,29 @@ const horrorWithoutBinoculars = youMustEither(
 
 const bestLaidPlansKey = 'scenario.theForgottenAge.bestLaidPlans';
 const wrathOfYigKey = 'scenario.theForgottenAge.wrathOfYig';
+const mergingTimelinesKey = 'scenario.theForgottenAge.mergingTimelines';
+
+/** From Another Time's "[[Cultist]] enemies in play". */
+const cultist = { trait: trait('Cultist') };
+
+/**
+ * Merging Timelines: "Discard the top 5 cards of your deck. For each card in your hand that matches
+ * one of the cards (by title), discard that card from your hand and lose 1 action. Shuffle each
+ * weakness discarded by this effect into your deck." The app holds no player cards, so the question
+ * names those steps and asks how many cards left the hand, for the actions.
+ */
+const discardMatchingCards = youMustEither(
+  RETURN_TO_THE_FORGOTTEN_AGE_DECISIONS.mergingTimelines,
+  `${mergingTimelinesKey}.prompt`,
+  [
+    { id: 'none', label: `${mergingTimelinesKey}.none`, effects: [] },
+    ...([1, 2, 3, 4, 5] as const).map((matching) => ({
+      id: `matching${matching}`,
+      label: `${mergingTimelinesKey}.matching${matching}`,
+      effects: [loseActions(matching)],
+    })),
+  ],
+);
 
 /** "While there are 3 or more vengeance points in the victory display" (Serpent Guardian). */
 const threeVengeancePoints: AbilityCondition = {
@@ -328,16 +359,12 @@ export const returnToTheForgottenAgeEncounterCardDefs: readonly CardStats[] = [
     ],
   }),
   build.treachery({
-    code: '53076',
+    code: codes.mergingTimelines,
     name: 'Merging Timelines',
     set: sets.temporalHunters,
     traits: ['Hex'],
     quantity: 3,
-    byHand: true,
-    usualPlaces: { threatArea: false, location: false },
-    revelationTests: [],
-    revelationWounds: [],
-    revelationDoom: [],
+    abilities: [whenRevealed(discardMatchingCards)],
   }),
   build.enemy({
     code: codes.tindalosAlpha,
@@ -464,15 +491,28 @@ export const returnToTheForgottenAgeEncounterCardDefs: readonly CardStats[] = [
     abilities: [atEndOfPhase('mythos', placeDoomOnSelf(1))],
   }),
   build.treachery({
-    code: '53073',
+    code: codes.fromAnotherTime,
     name: 'From Another Time',
     set: sets.cultOfPnakotus,
     traits: ['Scheme'],
     quantity: 2,
-    byHand: true,
-    usualPlaces: { threatArea: false, location: false },
-    revelationTests: [{ skill: 'intellect', difficulty: 4 }],
-    revelationWounds: [],
-    revelationDoom: [],
+    abilities: [
+      ifThereAre(
+        eachEnemy(cultist),
+        { min: 1 },
+        whenRevealed(
+          skillTest('intellect', 4, { onFail: [forEachPoint(placeDoomEvenly(1, cultist))] }),
+        ),
+      ),
+      ifThereAre(
+        eachEnemy(cultist),
+        { max: 0 },
+        whenRevealed(
+          skillTest('intellect', 4, {
+            onFail: [searchAndDraw({ ...cultist, typeCode: 'enemy' }), shuffleEncounterDeck()],
+          }),
+        ),
+      ),
+    ],
   }),
 ];

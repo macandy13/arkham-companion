@@ -24,6 +24,7 @@ import {
   explore,
   placeLocation,
   mapId,
+  type Zone,
 } from '@arkham/engine';
 import { cardIn, deferredCommands, idsIn, logCarrying } from '@arkham/engine/test/utils';
 import {
@@ -866,5 +867,122 @@ describe('the Venomous Hate, Temporal Hunters and Cult of Pnakotus enemies', () 
         'ShuffleAssetIntoDeck',
       );
     });
+  });
+});
+
+describe('From Another Time', () => {
+  const scheme = instanceId('scheme');
+  const monk = instanceId('monk');
+  const priest = instanceId('priest');
+  const nextCultist = instanceId('next_cultist');
+  const cultistCard = (name: string) =>
+    blankEnemy(name, { traits: [trait('Cultist')], keywords: [{ name: 'aloof' }] });
+  const cardOf = cardIn(rainforestCards, RETURN_TO_THE_FORGOTTEN_AGE_CODES.fromAnotherTime);
+  /** Alice and bob at the camp; under the Scheme a rat and a spare card, the next Cultist in `cultistIn`. */
+  const theSchemeOnTop = (cultistIn: Zone = encounterDeck) =>
+    newGame()
+      .withLocation(camp, blankLocation('Camp'), { revealed: true })
+      .withInvestigator(alice, { locationId: camp })
+      .withInvestigator(bob, { locationId: camp })
+      .withCard(scheme, cardOf, encounterDeck)
+      .withCard(instanceId('rat'), blankEnemy('rat'), encounterDeck)
+      .withCard(nextCultist, cultistCard('next_cultist'), cultistIn)
+      .withCard(instanceId('spare'), blankTreachery('spare'), encounterDeck);
+  const bobDrawsIt = (table: PlayTable) => {
+    table.drawEncounterCard(bob);
+    table.resolveRevelation(scheme);
+    expect(table.state.pending).toMatchObject([
+      { skillTest: { skill: 'intellect', difficulty: 4 } },
+    ]);
+  };
+
+  it('puts 2 and 1 doom on the two Cultists in play when bob fails by 3, the lead picking who gets 2', () => {
+    const table = PlayTable.start(
+      theSchemeOnTop()
+        .withCard(monk, cultistCard('monk'), atLocation(camp))
+        .withCard(priest, cultistCard('priest'), atLocation(camp)),
+    );
+
+    bobDrawsIt(table);
+    table.resolveTest({ failedBy: 3 });
+    expect(table.state.pending).toMatchObject([{ decider: { kind: 'lead' } }]);
+    table.answerOnly('priest');
+
+    expect([monk, priest].map((id) => table.state.cards[id]?.tokens.doom)).toEqual([1, 2]);
+    expect(table.state.cards[nextCultist]?.zone).toEqual(encounterDeck);
+  });
+
+  it('has bob draw the Cultist from the encounter deck when he fails with none in play, no doom placed', () => {
+    const table = PlayTable.start(theSchemeOnTop());
+
+    bobDrawsIt(table);
+    table.resolveTest('fail');
+
+    expect(table.state.cards[nextCultist]?.zone).toEqual(atLocation(camp));
+    expect(table.state.cards[nextCultist]?.tokens.doom).toBeUndefined();
+    expect(table.events).toContainEqual(
+      expect.objectContaining({ type: 'DeckShuffled', zone: encounterDeck }),
+    );
+  });
+
+  it('has bob draw the Cultist from the encounter discard pile when none is in the deck', () => {
+    const table = PlayTable.start(theSchemeOnTop(encounterDiscard));
+
+    bobDrawsIt(table);
+    table.resolveTest('fail');
+
+    expect(table.state.cards[nextCultist]?.zone).toEqual(atLocation(camp));
+  });
+
+  it.each([{ inPlay: 'a Cultist' }, { inPlay: 'no Cultist' }])(
+    'does nothing when bob passes with $inPlay in play',
+    ({ inPlay }) => {
+      const table = PlayTable.start(
+        inPlay === 'a Cultist'
+          ? theSchemeOnTop().withCard(monk, cultistCard('monk'), atLocation(camp))
+          : theSchemeOnTop(),
+      );
+
+      bobDrawsIt(table);
+      table.resolveTest('pass');
+
+      expect(table.state.cards[monk]?.tokens.doom).toBeUndefined();
+      expect(table.state.cards[nextCultist]?.zone).toEqual(encounterDeck);
+    },
+  );
+});
+
+describe('Merging Timelines', () => {
+  const timelines = instanceId('timelines');
+  const key = 'scenario.theForgottenAge.mergingTimelines';
+
+  it.each([
+    { answer: 'none', actionsLeft: 3 },
+    { answer: 'matching1', actionsLeft: 2 },
+    { answer: 'matching2', actionsLeft: 1 },
+    { answer: 'matching5', actionsLeft: 0 },
+  ])('leaves alice $actionsLeft of 3 actions for “$answer”', ({ answer, actionsLeft }) => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(camp, blankLocation('Camp'), { revealed: true })
+        .withInvestigator(alice, { locationId: camp })
+        .withCard(
+          timelines,
+          cardIn(rainforestCards, RETURN_TO_THE_FORGOTTEN_AGE_CODES.mergingTimelines),
+          encounterDeck,
+        )
+        .withCard(instanceId('spare'), blankTreachery('spare'), encounterDeck)
+        .withTurnOf(alice),
+    );
+
+    table.drawEncounterCard(alice);
+    table.resolveRevelation(timelines);
+    table.answerDecision(
+      RETURN_TO_THE_FORGOTTEN_AGE_DECISIONS.mergingTimelines,
+      `${key}.${answer}`,
+    );
+
+    expect(table.board.investigator(alice).actions).toBe(actionsLeft);
+    expect(table.state.cards[timelines]?.zone).toEqual(encounterDiscard);
   });
 });

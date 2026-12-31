@@ -51,6 +51,16 @@ export const theForgottenAgeTexts = {
         actions: 'Verliere 2 Aktionen',
         shuffle: 'Mische die oberste Karte des Begegnungsdecks in das Erkundungsdeck',
       },
+      mergingTimelines: {
+        prompt:
+          '{{card}}: Lege die obersten 5 Karten deines Decks ab. Lege dann jede Karte aus deiner Hand ab, die denselben Titel hat wie eine davon. Mische jede so abgelegte Schwäche in dein Deck. Wie viele Karten hast du aus deiner Hand abgelegt?',
+        none: 'Keine',
+        matching1: '1 Karte: Verliere 1 Aktion',
+        matching2: '2 Karten: Verliere 2 Aktionen',
+        matching3: '3 Karten: Verliere 3 Aktionen',
+        matching4: '4 Karten: Verliere 4 Aktionen',
+        matching5: '5 oder mehr: Verliere alle Aktionen',
+      },
       wrathOfYig: {
         prompt: '{{card}}: Du hast die Probe nicht bestanden',
         poisoned:
@@ -501,7 +511,33 @@ export const theForgottenAgeTexts = {
           'Die 1 Erfahrung, die jeder Ermittler für jeden abgeschlossenen Akt erhalten hat, kann keine Karten kaufen: Sie darf nur Gift entfernen oder Trauma heilen oder beim Nachschub zu Vorratspunkten werden, wo sie zuerst ausgegeben wird. Dort darf jeder Ermittler bis zu 10 Erfahrung in Vorratspunkte umwandeln, 1 Punkt für je 2 Erfahrung: Zählt diese Punkte im Laden von Hand dazu.',
       },
     },
+    returnToShatteredAeons: {
+      unknowablePast: {
+        prompt: '{{card}}: Du musst entweder',
+        reveal:
+          'Enthülle 4 Chaosmarker und nimm für jedes Symbol darunter außer dem Älteren Zeichen 1 Schaden und 1 Horror',
+        discard:
+          'Wähle 1 Karte aus deiner Hand, lege sie ab und mische diese Karte in das Erkundungsdeck',
+      },
+      unknowablePastSymbols: {
+        prompt:
+          '{{card}}: Enthülle 4 Chaosmarker aus dem Chaosbeutel, eurem eigenen oder dem der App (zieh diese Seite nach unten, um ihn zu erreichen). Wie viele Symbole Schädel, Kultist, Steintafel, Älteres Wesen und Automatischer Fehlschlag sind darunter?',
+        none: 'Keines: Nichts passiert',
+        symbols1: '1: Nimm 1 Schaden und 1 Horror',
+        symbols2: '2: Nimm 2 Schaden und 2 Horror',
+        symbols3: '3: Nimm 3 Schaden und 3 Horror',
+        symbols4: '4: Nimm 4 Schaden und 4 Horror',
+      },
+    },
     returnToTheDepthsOfYoth: {
+      perilsOfYoth: {
+        prompt: '{{card}}: Du musst entweder',
+        fail: 'Lege die Karte beiseite: Diese Erkundung schlägt fehl',
+        horror:
+          'Lege die Karte beiseite, nimm Horror in Höhe der aktuellen Tiefenstufe und erkunde weiter',
+        damage:
+          'Lege die Karte beiseite, erleide Schaden in Höhe der aktuellen Tiefenstufe und erkunde weiter',
+      },
       resolution: {
         strangeLiquid: {
           question: 'Erinnert ihr euch, dass ihr „eine seltsame Flüssigkeit gesammelt“ habt?',

@@ -94,6 +94,10 @@ export function conditionHolds(
     }
     case 'keySetAside':
       return keyPlace(state, condition.key)?.kind === 'setAside';
+    case 'drawnFrom':
+      return (
+        opened?.cardId !== undefined && state.cards[opened.cardId]?.drawnFrom === condition.deck
+      );
     case 'youDrive': {
       const you = windowRefs(ctx, state, opened).windowInvestigator;
       return (

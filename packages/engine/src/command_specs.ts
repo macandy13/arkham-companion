@@ -116,7 +116,7 @@ import {
   handleSealChaosToken,
 } from './handle_scenario';
 import { handleStartScenario } from './handle_start_scenario';
-import { handleMoveTokens } from './handle_tokens';
+import { handleMoveTokens, handlePlaceDoomEvenly } from './handle_tokens';
 import { handleMoveHunters } from './hunters';
 import { attacksStillDue, handleNextPhase } from './phases';
 import {
@@ -460,6 +460,7 @@ const COMMAND_SPECS: CommandSpecs = {
     handle: (_ctx, state, command) => handleReleaseChaosToken(state, command),
   },
   MoveTokens: { handle: handleMoveTokens, byHand: true },
+  PlaceDoomEvenly: { handle: handlePlaceDoomEvenly },
   Advance: {
     handle: handleAdvance,
     // The reverse side resolves before the next card becomes current.

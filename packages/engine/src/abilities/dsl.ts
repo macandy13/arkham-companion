@@ -1235,6 +1235,15 @@ export function discard(card: RelativeCard): AbilityEffect {
 }
 
 /**
+ * "Place X doom on [[Cultist]] enemies in play, divided as evenly as possible" (`PlaceDoomEvenly`):
+ * `forEachPoint(placeDoomEvenly(1, { trait: trait('Cultist') }))` where X is the amount you failed
+ * by (From Another Time).
+ */
+export function placeDoomEvenly(amount: number, match: CardFilter): AbilityEffect {
+  return { type: 'PlaceDoomEvenly', amount, match };
+}
+
+/**
  * "Take N damage": the investigator the window names takes `amount` damage,
  * or `who` does ("each investigator at its location takes 1 damage"). A `TakeDamageAndHorror`
  * with no horror; for an investigator's ID it is a plain command (`takeDamage(2, alice)`).

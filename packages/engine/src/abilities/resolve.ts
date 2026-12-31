@@ -163,15 +163,19 @@ function abilityStep(effect: AbilityEffect, opened: OpenedWindow): AbilityStep {
   return { kind: 'ability', effect, opened, origin: effectOrigin(effect) };
 }
 
+/** Whether no command type stands for `effect`: `resolveEffect` expands it into others as its turn comes. */
+function isExpandedOnly(
+  effect: AbilityEffect,
+): effect is Extract<AbilityEffect, { type: 'Repeat' | 'AmountPer' | 'OnChosen' }> {
+  return effect.type === 'Repeat' || effect.type === 'AmountPer' || effect.type === 'OnChosen';
+}
+
 /**
  * The command a rejection of `effect`'s step names (`QueuedStep.origin`): the effect's own, or
- * `ResolveEffect` for a `Repeat`, an `AmountPer` or an `OnChosen`, which no command type stands
- * for.
+ * `ResolveEffect` for one no command type stands for (`isExpandedOnly`).
  */
 export function effectOrigin(effect: AbilityEffect): Command['type'] {
-  return effect.type === 'Repeat' || effect.type === 'AmountPer' || effect.type === 'OnChosen'
-    ? 'ResolveEffect'
-    : effect.type;
+  return isExpandedOnly(effect) ? 'ResolveEffect' : effect.type;
 }
 
 /**
@@ -690,10 +694,13 @@ function withDeferredOutcomes(effect: AbilityEffect, opened: OpenedWindow): unkn
  * one on each of several or on a picked one, which the option's earlier effects may have changed
  * (The Depths of Yoth's act 1b draws the next start from the locations it just set aside). The
  * others name their card as the choice is raised, so that a card the option turns over is still
- * found by its front's code (the Angry Mob on Finding Agent Harper's back).
+ * found by its front's code (the Angry Mob on Finding Agent Harper's back). So does one no command
+ * type stands for, such as an amount for each point of a quantity (`amountForEach`).
  */
 function waitsItsTurn(effect: AbilityEffect): boolean {
-  return repeatedRef(effect) !== undefined || pickedRef(effect) !== undefined;
+  return (
+    isExpandedOnly(effect) || repeatedRef(effect) !== undefined || pickedRef(effect) !== undefined
+  );
 }
 
 /**

@@ -10,6 +10,8 @@ import {
   setAside,
   execute,
   explorationDeck,
+  explore,
+  PlayTable,
   investigatorId,
   nextToDeck,
   scenario,
@@ -45,6 +47,7 @@ import {
   returnToTheDepthsOfYothCards,
   returnToTheDepthsOfYothResolutions,
 } from '../index';
+import { PERILS_OF_YOTH_DECISION } from './cards';
 import { daisyWalker, rolandBanks, zealotInvestigatorCards } from '../investigators';
 
 const ctx: ScenarioContext = {
@@ -326,4 +329,45 @@ describe('Return to The Depths of Yoth resolutions', () => {
       );
     },
   );
+});
+
+describe('Return to The Depths of Yoth Perils of Yoth, found by Roland’s exploration at depth 3', () => {
+  const perilsOfYoth = instanceId(`${codes.perilsOfYoth}#1`);
+  const key = 'scenario.returnToTheDepthsOfYoth.perilsOfYoth';
+
+  /** Perils of Yoth is on top of the exploration deck; Roland explores and answers it. */
+  const rolandAnswers = (option: string) => {
+    const setup = campaignSetup();
+    const table = PlayTable.from(ctx, setup);
+    for (const line of setup.byHand ?? []) table.play(answer(`setupByHand:${line}`, 'done'));
+    table.play({ type: 'ChangeScenarioCounter', name: CURRENT_DEPTH, by: 2 });
+    table.play({ type: 'MoveCard', cardId: perilsOfYoth, to: exploration, index: 0 });
+    table.play(explore(roland, explorationDeck));
+    table.resolveRevelation(perilsOfYoth);
+    table.answerDecision(PERILS_OF_YOTH_DECISION, `${key}.${option}`);
+    return table;
+  };
+  const cardsDrawn = (table: PlayTable) =>
+    table.events.filter(({ type }) => type === 'EncounterCardDrawn' || type === 'LocationExplored')
+      .length;
+
+  it('is set aside and ends the exploration when he lets it fail', () => {
+    const table = rolandAnswers('fail');
+
+    expect(table.state.cards[perilsOfYoth]?.zone).toEqual(setAside);
+    expect(cardsDrawn(table)).toBe(1);
+    expect(table.board.investigator(roland)).toMatchObject({ damage: 0, horror: 0 });
+  });
+
+  it.each([
+    { option: 'horror', wounds: { damage: 0, horror: 3 } },
+    { option: 'damage', wounds: { damage: 3, horror: 0 } },
+  ])('is set aside, deals him 3 $option and draws his next card', ({ option, wounds }) => {
+    const table = rolandAnswers(option);
+    table.takeWounds(roland);
+
+    expect(table.state.cards[perilsOfYoth]?.zone).toEqual(setAside);
+    expect(table.board.investigator(roland)).toMatchObject(wounds);
+    expect(cardsDrawn(table)).toBe(2);
+  });
 });

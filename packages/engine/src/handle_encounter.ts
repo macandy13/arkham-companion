@@ -664,7 +664,11 @@ export function handleExplore(ctx: EngineContext, state: GameState, cmd: Explore
   requireNotRestrictedFor(ctx, state, explorer.id, 'explore', 'self');
   const zone = scenarioDeck(cmd.deck);
   const deck = cardsInZone(state, zone);
-  if (deck.length === 0) throw new CommandRejected({ code: 'nothingToDraw', zone });
+  if (deck.length === 0) {
+    // An exploration under way finds nothing then (`keepsExploring`); only starting one is refused.
+    if (cmd.begun) return [];
+    throw new CommandRejected({ code: 'nothingToDraw', zone });
+  }
   const owed = cmd.begun ? undefined : costWhileHere(ctx, state, explorer, cmd);
   if (owed !== undefined) {
     if ('question' in owed) return owed.question;
