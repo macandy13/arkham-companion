@@ -60,11 +60,10 @@ Each scenario's own checklist holds for its Return to version too ([The Untamed 
 **Return to The Depths of Yoth**
 
 - [ ] The setup's Harbinger line names the new Harbinger of Valusia (The Sleeper Returns).
-- [ ] The resolution asks about the strange liquid at the table: with sticky goop, the Key of Eztli goes into one investigator's supplies.
+- [ ] With sticky goop in somebody's supplies, the resolution asks whether you remember the strange liquid. Yes lets you pick who gets the Key of Eztli, and the campaign log lists it under their supplies. Without sticky goop it asks nothing.
 
 ## Left to the players
 
 - Turning act experience into supply points at the Resupply Point: the shop offers its usual points only, so add the bought points by hand (#2459).
-- The Key of Eztli (Return to The Depths of Yoth's resolution): add it to an investigator's supplies on the campaign log page (#2458).
 - Return to The City of Archives: Cyclopean Vaults' discard of each non-weakness card and its draw up to exactly 5 cards.
 - Everything each scenario's own checklist leaves to the players.

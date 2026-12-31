@@ -152,6 +152,7 @@ function endsCampaign(steps: readonly ResolutionStep[]): boolean {
       case 'awardXp':
       case 'addTrauma':
       case 'earnCard':
+      case 'gainSupply':
       case 'markKilled':
       case 'markInsane':
       case 'markDevoured':
