@@ -1,7 +1,7 @@
 # Playtest: Threads of Fate
 
 A checklist for playing _Threads of Fate_ (the third scenario of _The Forgotten Age_) at the table with the app, from Expedition's End to Resupply Point.
-The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario"): the app runs the map, the three act decks, the agendas, the enemies and the rounds; Conspiracy of Blood and some card texts are done by hand. Note what felt fiddly, so the automation picks the right cards first.
+The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario"): the app runs the map, the three act decks, the agendas, the enemies and the rounds; some card texts are done by hand. Note what felt fiddly, so the automation picks the right cards first.
 
 ## Before the game
 

@@ -1117,6 +1117,16 @@ export function attachToTheCurrentAgendaOrAct(): AbilityEffect {
   });
 }
 
+/** "Attach [it] to the current agenda" (Conspiracy of Blood); the lead picks when several are current. */
+export function attachToTheCurrentAgenda(): AbilityEffect {
+  return attachTo({
+    ref: 'pick',
+    among: eachInPlay({ typeCode: 'agenda' }),
+    attachable: true,
+    chooser: 'lead',
+  });
+}
+
 /**
  * "Choose a location … Place 1 doom on that location. Each investigator at the chosen location
  * takes 1 horror.": the card `pick` names, chosen once, then `effects` for it, each naming it as

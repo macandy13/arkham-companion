@@ -572,7 +572,8 @@ export function parleyAction(action: Omit<CardAction, 'designator'>): CardAction
  * Whether `investigator` may take `action`, an action ability of `card` (Rules Reference, "Abilities"):
  * a revealed location's at that location or, marked `fromAnyLocation`, at any, an enemy's at its location (engaged with them or not, unless it is an Evade),
  * a card's in a threat area at its owner's location, a card's attached to a location at that
- * location (Locked Door) or, marked `alsoFromConnecting`, at one connecting to it, and the current agenda's and act's anyone.
+ * location (Locked Door) or, marked `alsoFromConnecting`, at one connecting to it, and the current
+ * agenda's and act's anyone, like the action of a card attached to one (Conspiracy of Blood).
  * An unrevealed location has only its unrevealed side's text, so it offers none. A card an
  * investigator controls (`playArea`) offers its controller the actions marked `whileControlled`,
  * which it offers nowhere else.
@@ -617,6 +618,7 @@ function offersActionsTo(
     case 'attachedTo':
       return (
         here === zone.hostId ||
+        isCurrentCard(state, zone.hostId) ||
         (alsoFromConnecting === true &&
           here !== undefined &&
           neighbours(ctx, state, zone.hostId).includes(here))
@@ -624,11 +626,13 @@ function offersActionsTo(
     case 'playArea':
       return zone.investigatorId === investigator.id;
     default:
-      return (
-        currentCardIds(state, 'agenda').includes(card.id) ||
-        currentCardIds(state, 'act').includes(card.id)
-      );
+      return isCurrentCard(state, card.id);
   }
+}
+
+/** Whether `cardId` is a current agenda or act. */
+function isCurrentCard(state: GameState, cardId: InstanceId): boolean {
+  return (['agenda', 'act'] as const).some((deck) => currentCardIds(state, deck).includes(cardId));
 }
 
 /**

@@ -215,7 +215,7 @@ type ModifierChange =
        */
       whileAtLocationWithout?: TokenKind;
     }
-  | { value: AgendaValue; of: 'self' | 'currentAgenda'; by: ModifierAmount }
+  | { value: AgendaValue; of: 'self' | 'currentAgenda' | 'host'; by: ModifierAmount }
   | { value: SkillName; of: InvestigatorScope; by: ModifierAmount }
   | { value: InvestigatorLimit; of: InvestigatorScope; by: ModifierAmount }
   | { value: InvestigatorValue; of: InvestigatorScope; by: ModifierAmount }

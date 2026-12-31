@@ -66,6 +66,10 @@ Card rulings: [Objectives and special acts and agendas](cards/objectives.md).
   Test: [`packages/engine/src/doom.test.ts › a modified doom threshold › asks to advance the first agenda (3 + 1) at $doom doom: $asked`](../../packages/engine/src/doom.test.ts#L367)
   Test: [`packages/engine/src/doom.test.ts › a modified doom threshold › shows the first agenda’s threshold as 4`](../../packages/engine/src/doom.test.ts#L377)
   Test: [`packages/engine/src/doom.test.ts › a modified doom threshold › raises the second agenda’s threshold once it is current: 5 + 1`](../../packages/engine/src/doom.test.ts#L423)
+  - "Attached agenda gets -1 doom threshold" (Conspiracy of Blood) lowers the threshold of the agenda it is attached to only, by 1 for each copy.
+    Test: [`packages/engine/src/doom.test.ts › a modified doom threshold › lowers only the threshold of the agenda a card is attached to, of two in play: 3 - 1 and 5`](../../packages/engine/src/doom.test.ts#L424)
+    Test: [`packages/scenarios/src/threads_of_fate/treacheries.test.ts › Conspiracy of Blood › attaches to the agenda, which then needs 5 doom instead of 6`](../../packages/scenarios/src/threads_of_fate/treacheries.test.ts#L179)
+    Test: [`packages/scenarios/src/threads_of_fate/treacheries.test.ts › Conspiracy of Blood › is only 1 copy alice’s Parley discards: the agenda needs 4 doom with 2 copies, then 5`](../../packages/scenarios/src/threads_of_fate/treacheries.test.ts#L250)
   - A modified threshold never drops below 0.
     Test: [`packages/engine/src/doom.test.ts › a modified doom threshold › never goes below 0: the first agenda (3) with -5`](../../packages/engine/src/doom.test.ts#L395)
 - Only the current agenda and act are in play ([In Play and Out of Play](https://arkhamdb.com/rules#In_Play_and_Out_of_Play)), so a constant ability on an agenda's front holds only while it is current: The Ritual Begins' "Each enemy gets +1 fight and +1 evade" covers every enemy at a location or engaged, and none set aside or in a deck.

@@ -265,6 +265,22 @@ describe('UseCardAction', () => {
     expect(tokensOf(after, bob).horror).toBe(1);
   });
 
+  it('offers bob, wherever he is, the action of a treachery attached to the current agenda', () => {
+    const agenda = instanceId('agenda');
+    const table = PlayTable.start(
+      aliceInHallBobInCellar
+        .withAgenda(agenda, blankAgenda('agenda', fixed(3)))
+        .withCard(
+          instanceId('plot'),
+          blankTreachery('plot', { actions: [scareAction] }),
+          attachedTo(agenda),
+        )
+        .withTurnOf(bob),
+    );
+
+    expect(table.board.cardActions(bob)).toHaveLength(1);
+  });
+
   it.each([
     { cellar: 'connecting to the hall', connected: true, offered: 1 },
     { cellar: 'not connected to the hall', connected: false, offered: 0 },
