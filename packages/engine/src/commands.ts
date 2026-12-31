@@ -720,8 +720,8 @@ export interface SearchDeck {
  * The investigator plays a card from their hand: the basic play action when `asAction`, which
  * provokes attacks of opportunity even though the engine never sees the card. The game holds no
  * player cards, so the card is left to the players like `DrawCards`; its `cost`, when the players
- * name it, is spent from the investigator's resources in the same step, so paying and playing
- * stay one undo step.
+ * name it, is spent from the investigator's resources before those attacks, and the card is left to
+ * the players after them.
  */
 export interface PlayCard extends ActionCommand {
   type: 'PlayCard';
