@@ -37,6 +37,7 @@ import {
 } from '@arkham/engine/test/utils';
 import {
   FORGOTTEN_AGE_STORY,
+  MIDNIGHT_MASKS_CODES,
   RETURN_TO_THE_DOOM_OF_EZTLI_CODES,
   RETURN_TO_THREADS_OF_FATE_CODES,
   returnToThreadsOfFate,
@@ -453,8 +454,9 @@ describe('Return to Threads of Fate resolution', () => {
 
   describe('with the Harbinger still alive with 3 damage in the campaign log', () => {
     const harbinger = instanceId(`${harbingerOfValusia}#1`);
-    /** The game with the Harbinger set aside, ended once `change` happened to it. */
-    const endedAfter = (change: Command): GameState => {
+    const rivertown = instanceId(`${MIDNIGHT_MASKS_CODES.rivertown}#1`);
+    /** The game with the Harbinger set aside, ended once `changes` happened to it. */
+    const endedAfter = (...changes: Command[]): GameState => {
       const begun = started(
         'scenario.returnToThreadsOfFate.setup.findTheSource',
         seedWithHarbinger,
@@ -463,12 +465,15 @@ describe('Return to Threads of Fate resolution', () => {
           [story.harbingerDamage]: { kind: 'count', value: 3 },
         },
       );
-      const state = stateAfter(ctx, begun, change);
+      const state = stateAfter(ctx, begun, ...changes);
       return { ...state, meta: { ...state.meta, ended: true } };
     };
 
-    it('writes 5 as its damage when 2 more lie on it', () => {
-      const ended = endedAfter(placeTokens(harbinger, 'damage', 2));
+    it('writes 5 as its damage when it took 2 more in Rivertown', () => {
+      const ended = endedAfter(
+        { type: 'SpawnEnemy', enemyId: harbinger, at: rivertown, exhausted: true },
+        placeTokens(harbinger, 'damage', 2),
+      );
 
       expect(proposed(ended)).toContain(`${story.harbingerDamage}: 5`);
     });
