@@ -60,7 +60,7 @@ export function resolutionIds(resolutions: ScenarioResolutions): ResolutionId[] 
 
 /**
  * The campaign log changes for an ended game: the story records the players wrote during it
- * (`storyRecordedInGame`), the steps of the resolution it ended with (or of "no resolution"), then, in a campaign game, the chaos bag changes a card
+ * (`storyRecordedInGame`) and the supplies recorded (`supplyChangesInGame`), the steps of the resolution it ended with (or of "no resolution"), then, in a campaign game, the chaos bag changes a card
  * made for the rest of the campaign (`GameState.chaosBagChanges`), then 1 physical trauma for each
  * investigator defeated by damage, 1 mental trauma for each defeated by
  * horror, and the trauma a card effect named for its defeat (Rules

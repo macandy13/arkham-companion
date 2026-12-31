@@ -169,12 +169,18 @@ describe('Subterranean Swamp', () => {
     });
   });
 
-  it('refuses bob, who has a canteen too, its free action once alice has used it', () => {
+  it('refuses bob, who has a canteen too, its free action the round after alice used it', () => {
     const table = aliceAt(swamp, codes.subterraneanSwamp, {
       clues: 0,
       carrying: { alice: [canteen], bob: [canteen] },
     });
     table.useCardAction(alice, swamp);
+    table.endTurn(alice);
+    table.startTurn(bob);
+    table.endTurn(bob);
+    while (table.state.meta.round === 1 || table.state.meta.phase !== 'investigation')
+      table.nextPhase();
+    table.startTurn(bob);
 
     expect(rejectionOf(() => table.useCardAction(bob, swamp))).toMatchObject({
       code: 'cardActionLimitReached',

@@ -136,6 +136,7 @@ describe('RecordSupply', () => {
     const table = aliceTakesTheRope((game) => game);
 
     expect(table.state.campaign).toBeUndefined();
+    expect(table.events.map(({ type }) => type)).not.toContain('SupplyRecorded');
     expect(tokensOf(table.state, alice)).toMatchObject({ damage: 1 });
   });
 });
