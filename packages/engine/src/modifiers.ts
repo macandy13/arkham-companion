@@ -177,7 +177,7 @@ export type Modifier = ModifierChange & { while?: AbilityCondition };
 type ModifierChange =
   | {
       value: LocationValue;
-      of: Extract<CardScope, 'self' | 'host' | 'eachLocation'>;
+      of: Extract<CardScope, 'self' | 'host' | 'itsLocation' | 'eachLocation'>;
       by: ModifierAmount;
       /**
        * Only the locations of the scope this matches ("while Relic of Ages is attached to a
@@ -201,7 +201,7 @@ type ModifierChange =
     }
   | {
       value: EnemyValue;
-      of: Exclude<CardScope, 'eachTreachery' | 'eachLocation' | 'currentAgenda'>;
+      of: Exclude<CardScope, 'eachTreachery' | 'itsLocation' | 'eachLocation' | 'currentAgenda'>;
       by: ModifierAmount;
       /**
        * Only the enemies of the scope this matches ("each [[Serpent]] enemy gets +1 evade",

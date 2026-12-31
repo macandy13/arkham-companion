@@ -5,6 +5,7 @@ import {
   encounterDiscard,
   setAside,
   threatAreaOf,
+  trait,
   victoryDisplay,
   blankEnemy,
   blankLocation,
@@ -639,5 +640,231 @@ describe('Wrath of Yig', () => {
     table.takeWounds(alice);
 
     expect(table.board.investigator(alice).damage).toBe(2);
+  });
+});
+
+describe('the Venomous Hate, Temporal Hunters and Cult of Pnakotus enemies', () => {
+  const river = instanceId('river');
+  const spare = instanceId('spare');
+  const cardOf = (name: keyof typeof RETURN_TO_THE_FORGOTTEN_AGE_CODES) =>
+    cardIn(rainforestCards, RETURN_TO_THE_FORGOTTEN_AGE_CODES[name]);
+  const cultistCard = blankEnemy('cultist', { traits: [trait('Cultist')] });
+  const aloofCultistCard = blankEnemy('aloof_cultist', {
+    traits: [trait('Cultist')],
+    keywords: [{ name: 'aloof' }],
+  });
+
+  /** Alice, on her turn, and bob at the camp (shroud 2); the river (shroud 2) connects to it. */
+  const atTheCamp = () => aliceAtTheCamp().withInvestigator(bob, { locationId: camp });
+  /** The same without bob. */
+  const aliceAtTheCamp = () =>
+    newGame()
+      .withLocation(camp, blankLocation('Camp', { shroud: 2 }), { revealed: true })
+      .withLocation(river, blankLocation('River', { shroud: 2 }), { revealed: true })
+      .withConnection(camp, river)
+      .withInvestigator(alice, { locationId: camp })
+      .withTurnOf(alice);
+
+  describe('Vengeful Serpent', () => {
+    const drawn = instanceId('drawn');
+    const defeated = instanceId('defeated');
+    const alsoDefeated = instanceId('also_defeated');
+
+    it('has alice draw both copies from the victory display after she drew the third, but not a rat', () => {
+      const rat = instanceId('rat');
+      const table = PlayTable.start(
+        atTheCamp()
+          .withCard(drawn, cardOf('vengefulSerpent'), encounterDeck)
+          .withCard(spare, blankTreachery('spare'), encounterDeck)
+          .withCard(defeated, cardOf('vengefulSerpent'), victoryDisplay)
+          .withCard(alsoDefeated, cardOf('vengefulSerpent'), victoryDisplay)
+          .withCard(rat, blankEnemy('rat'), victoryDisplay),
+      );
+
+      table.drawEncounterCard(alice);
+
+      expect([drawn, defeated, alsoDefeated].map((id) => table.state.cards[id]?.zone)).toEqual([
+        engagedWith(alice),
+        engagedWith(alice),
+        engagedWith(alice),
+      ]);
+      expect(idsIn(table.state, victoryDisplay)).toEqual([rat]);
+      expect(idsIn(table.state, encounterDeck)).toEqual([spare]);
+    });
+
+    it('stays in the victory display when alice draws another card', () => {
+      const table = PlayTable.start(
+        atTheCamp()
+          .withCard(instanceId('rat'), blankEnemy('rat'), encounterDeck)
+          .withCard(spare, blankTreachery('spare'), encounterDeck)
+          .withCard(defeated, cardOf('vengefulSerpent'), victoryDisplay),
+      );
+
+      table.drawEncounterCard(alice);
+
+      expect(table.state.cards[defeated]?.zone).toEqual(victoryDisplay);
+    });
+  });
+
+  describe('Serpent Guardian', () => {
+    const guardian = instanceId('guardian');
+
+    it('spawns at the river with 1 clue when alice draws it at the camp without clues', () => {
+      const table = PlayTable.start(
+        newGame()
+          .withLocation(camp, blankLocation('Camp'), { revealed: true, clues: 0 })
+          .withLocation(river, blankLocation('River'), { revealed: true, clues: 1 })
+          .withConnection(camp, river)
+          .withInvestigator(alice, { locationId: camp })
+          .withCard(guardian, cardOf('serpentGuardian'), encounterDeck)
+          .withCard(spare, blankTreachery('spare'), encounterDeck)
+          .withTurnOf(alice),
+      );
+
+      table.drawEncounterCard(alice);
+
+      expect(table.state.cards[guardian]?.zone).toEqual(atLocation(river));
+    });
+
+    /** An enemy worth `vengeance` points in the victory display. */
+    const withVengeance = (vengeance: number) =>
+      aliceAtTheCamp().withCard(
+        instanceId('avenged'),
+        blankEnemy('avenged', { vengeance }),
+        victoryDisplay,
+      );
+
+    it('raises the shroud of its river from 2 to 4 while unengaged, and not the camp’s', () => {
+      const table = PlayTable.start(
+        atTheCamp().withCard(guardian, cardOf('serpentGuardian'), atLocation(river)),
+      );
+
+      expect(table.board.location(river)).toMatchObject({ shroud: 4 });
+      expect(table.board.location(camp)).toMatchObject({ shroud: 2 });
+    });
+
+    it('leaves the camp’s shroud at 2 while engaged with alice there', () => {
+      const table = PlayTable.start(
+        atTheCamp().withCard(guardian, cardOf('serpentGuardian'), engagedWith(alice)),
+      );
+
+      expect(table.board.location(camp)).toMatchObject({ shroud: 2 });
+    });
+
+    it.each([
+      { vengeance: 2, stopsAt: atLocation(river) },
+      { vengeance: 3, stopsAt: engagedWith(alice) },
+    ])(
+      'with $vengeance vengeance points in the victory display hunts alice from the river: $stopsAt.kind',
+      ({ vengeance, stopsAt }) => {
+        const table = PlayTable.start(
+          withVengeance(vengeance).withCard(guardian, cardOf('serpentGuardian'), atLocation(river)),
+        );
+
+        table.endTurn(alice);
+        table.nextPhase();
+
+        expect(table.state.cards[guardian]?.zone).toEqual(stopsAt);
+      },
+    );
+
+    it('engages alice at the camp at once when she defeats a viper worth the 3rd vengeance point', () => {
+      const viper = instanceId('viper');
+      const table = PlayTable.start(
+        withVengeance(2)
+          .withCard(
+            viper,
+            blankEnemy('viper', { vengeance: 1, health: fixed(1) }),
+            engagedWith(alice),
+          )
+          .withCard(guardian, cardOf('serpentGuardian'), atLocation(camp)),
+      );
+      expect(table.state.cards[guardian]?.zone).toEqual(atLocation(camp));
+
+      table.fight(alice, viper, { damage: 1 });
+
+      expect(table.state.cards[guardian]?.zone).toEqual(engagedWith(alice));
+    });
+  });
+
+  it('Brotherhood Acolyte, drawn by alice at the camp, spawns at the river with 2 Cultists and puts 1 doom on each of them, not on itself, the rat there or the Cultist at the camp', () => {
+    const [acolyte, near, engaged, rat, far] = [
+      instanceId('acolyte'),
+      instanceId('near'),
+      instanceId('engaged'),
+      instanceId('rat'),
+      instanceId('far'),
+    ];
+    const table = PlayTable.start(
+      aliceAtTheCamp()
+        .withInvestigator(bob, { locationId: river })
+        .withCard(acolyte, cardOf('brotherhoodAcolyte'), encounterDeck)
+        .withCard(spare, blankTreachery('spare'), encounterDeck)
+        .withCard(near, aloofCultistCard, atLocation(river))
+        .withCard(engaged, cultistCard, engagedWith(bob))
+        .withCard(rat, blankEnemy('rat', { keywords: [{ name: 'aloof' }] }), atLocation(river))
+        .withCard(far, aloofCultistCard, atLocation(camp)),
+    );
+
+    table.drawEncounterCard(alice);
+
+    expect(table.state.cards[acolyte]?.zone).toEqual(atLocation(river));
+    expect(
+      [near, engaged, acolyte, rat, far].map((id) => table.state.cards[id]?.tokens.doom ?? 0),
+    ).toEqual([1, 1, 0, 0, 0]);
+  });
+
+  describe('Stolen Mind', () => {
+    const mind = instanceId('mind');
+
+    it('gets 1 doom at the end of the mythos phase, and fight 2 with it instead of 1', () => {
+      const table = PlayTable.start(
+        aliceAtTheCamp().withCard(mind, cardOf('stolenMind'), atLocation(river)),
+      );
+      expect(table.board.enemyStats(mind)).toMatchObject({ fight: 1 });
+
+      table.endTurn(alice);
+      while (table.state.meta.phase !== 'mythos') table.nextPhase();
+      expect(table.state.cards[mind]?.tokens.doom).toBeUndefined();
+      table.nextPhase();
+
+      expect(table.state.cards[mind]?.tokens.doom).toBe(1);
+      expect(table.board.enemyStats(mind)).toMatchObject({ fight: 2 });
+    });
+  });
+
+  describe('Tindalos Alpha', () => {
+    const alpha = instanceId('alpha');
+
+    it('is discarded after it attacked alice, who is told to shuffle an asset into her deck, moving its damage and horror to her', () => {
+      const table = PlayTable.start(
+        atTheCamp().withCard(alpha, cardOf('tindalosAlpha'), engagedWith(alice)),
+      );
+
+      table.play({ type: 'EnemyAttacks', enemyId: alpha, investigatorId: alice });
+      table.answerOnly('attack');
+
+      expect(table.board.investigator(alice)).toMatchObject({ damage: 1, horror: 1 });
+      expect(deferredCommands(table.events)).toMatchObject([
+        { type: 'ShuffleAssetIntoDeck', investigatorId: alice, movingTokens: true },
+      ]);
+      expect(table.state.cards[alpha]?.zone).toEqual(encounterDiscard);
+    });
+
+    it('is discarded at the end of the enemy phase though it attacked nobody', () => {
+      const table = PlayTable.start(
+        aliceAtTheCamp().withCard(alpha, cardOf('tindalosAlpha'), atLocation(river)),
+      );
+
+      table.endTurn(alice);
+      table.nextPhase();
+      expect(table.state.cards[alpha]?.zone).toEqual(atLocation(river));
+      table.nextPhase();
+
+      expect(table.state.cards[alpha]?.zone).toEqual(encounterDiscard);
+      expect(deferredCommands(table.events).map(({ type }) => type)).not.toContain(
+        'ShuffleAssetIntoDeck',
+      );
+    });
   });
 });

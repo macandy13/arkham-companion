@@ -203,7 +203,8 @@ export type WindowEvent =
    * "After you draw a [[Hex]] card" (Chapultepec Hill): the draw is over, the card's revelation
    * resolved, the card placed, spawned or discarded, and its surge, the cards drawn together with
    * it and any "Then" of the draw resolved (Rules Reference, "After", "Effects" and "Then").
-   * Heard by the drawer's own cards (`yours`), naming the drawer and the card. No event marks that
+   * Heard by the drawn card itself (`self`, "After you draw Vengeful Serpent") and by the drawer's own
+   * cards (`yours`, as when no scope is named), naming the drawer and the card. No event marks that
    * moment: the queued step of the same name opens it (`afterDrawSteps`).
    */
   | { on: 'drawResolved' }
@@ -713,6 +714,8 @@ interface Selector<Among> {
  *   enemy heads for the one nearer to it. With `from: 'investigators'` it counts to the nearest
  *   active investigator (RR "Farthest from all investigators": the candidate whose shortest
  *   distance to any investigator is the highest is farthest from them all).
+ * - `enemies`: the enemies `of` matches at a location, engaged ones at their investigator's: "the
+ *   location with the most [[Cultist]] enemies".
  * - `stat`: an investigator's counter, remaining health or sanity, or skill with its lasting
  *   boosts (`InvestigatorMeasure`): "Highest [combat]", "Most clues".
  * - `distanceToOther`: the connections from an investigator's location to the nearest enemy `of`
@@ -733,6 +736,7 @@ interface Selector<Among> {
 export type PickMeasure =
   | { kind: 'tokens'; token: TokenKind }
   | { kind: 'enemyValue'; value: 'fight' | 'evade' }
+  | { kind: 'enemies'; of: EnemyFilter }
   | { kind: 'column' }
   | { kind: 'distance'; from?: 'self' | 'investigators' }
   | { kind: 'stat'; stat: InvestigatorMeasure }
@@ -758,11 +762,13 @@ export interface LocationFilter extends CardFilter {
  * (engaged ones are at their investigator's location), and only those engaged with `engagedWith`
  * (none when it names nobody). A single `at` location out of play skips the effect, as any
  * missing `onlyCopy` does; one of a list does not, so "each [[Ghoul]] enemy in the Hallway or
- * Parlor" still finds the ghouls in the one that is there.
+ * Parlor" still finds the ghouls in the one that is there. With `except`, not that one: "each other
+ * [[Cultist]] enemy at its location" is `{ at: thisLocation(), except: self() }`.
  */
 export interface EachEnemyFilter extends EnemyFilter {
   at?: RelativeCard | readonly RelativeCard[];
   engagedWith?: RelativeInvestigator;
+  except?: RelativeCard;
 }
 
 /**

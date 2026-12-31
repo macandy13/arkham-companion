@@ -10,6 +10,7 @@ import { cardsAtLocation, cardsOfType, currentCardIds, requireCard } from './loo
 import { preferredByPrey, preyAllows, preyPrompt } from './prey';
 import { replay } from './reducer';
 import { isEnemyRestricted } from './restrictions';
+import { vengeanceInDisplay } from './victory';
 import type { CardInstance, Decider, DecisionOption, GameState, Investigator } from './state';
 
 /** Active investigators standing at `locationId`, in seat order of `state.investigators`. */
@@ -127,6 +128,26 @@ export function engagementsOnceFactsChange(
 }
 
 /**
+ * The engagements once the vengeance points in the victory display changed and took aloof from an
+ * enemy ("While there are 3 or more vengeance points in the victory display, Serpent Guardian loses
+ * aloof", a `KeywordGrant` with `while`): left ready next to an investigator, it engages them (RR
+ * "Enemy Engagement"). `before` and `state` are the states before and after the change.
+ */
+export function engagementsOnceVengeanceChanges(
+  ctx: EngineContext,
+  before: GameState,
+  state: GameState,
+): Event[] {
+  if (vengeanceInDisplay(ctx, before) === vengeanceInDisplay(ctx, state)) return [];
+  const wasAloof = ({ id }: CardInstance) => {
+    const earlier = before.cards[id];
+    return earlier !== undefined && cardHasKeyword(ctx, before, earlier, 'aloof');
+  };
+  // `engageEvents` leaves out the ones that are still aloof.
+  return engageEach(ctx, state, enemiesUnengaged(ctx, state).filter(wasAloof));
+}
+
+/**
  * Rules Reference, "Enemy Engagement": every ready, unengaged enemy at a
  * location with an investigator engages one (`engageEvents`). For the enemies
  * that start the scenario at a location, so a setup `spawn` next to the
@@ -135,10 +156,12 @@ export function engagementsOnceFactsChange(
  * next to an investigator (`EngageReadyEnemies`).
  */
 export function readyEnemyEngagements(ctx: EngineContext, state: GameState): Event[] {
-  const enemies = cardsOfType(ctx, state, 'enemy').filter(
-    (card) => card.zone.kind === 'atLocation',
-  );
-  return engageEach(ctx, state, enemies);
+  return engageEach(ctx, state, enemiesUnengaged(ctx, state));
+}
+
+/** The enemies at a location and engaged with nobody, ready or not. */
+function enemiesUnengaged(ctx: EngineContext, state: GameState): CardInstance[] {
+  return cardsOfType(ctx, state, 'enemy').filter((card) => card.zone.kind === 'atLocation');
 }
 
 /**

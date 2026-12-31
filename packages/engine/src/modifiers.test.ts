@@ -236,6 +236,38 @@ describe('effectiveValue with a modifier of each location or enemy a card is att
   );
 });
 
+describe('effectiveValue with a modifier of the location an enemy is at', () => {
+  /** "Its location gets +2 shroud." */
+  const guardCard = blankEnemy('guard', {
+    modifiers: [{ value: 'shroud', of: 'itsLocation', by: 2 }],
+  });
+
+  it.each([
+    { where: 'at the hall', zone: atLocation(hall), hallShroud: 3, studyShroud: 3 },
+    {
+      where: 'engaged with alice in the study',
+      zone: engagedWith(alice),
+      hallShroud: 1,
+      studyShroud: 5,
+    },
+    { where: 'set aside', zone: setAside, hallShroud: 1, studyShroud: 3 },
+  ])(
+    'gives the hall (shroud 1) shroud $hallShroud and the study (3) $studyShroud with the guard $where',
+    ({ zone, hallShroud, studyShroud }) => {
+      const { context, state } = aliceInStudy
+        .withCard(instanceId('guard'), guardCard, zone)
+        .start();
+
+      expect(effectiveValue(context, state, requireCard(state.cards, hall), 'shroud')).toBe(
+        hallShroud,
+      );
+      expect(effectiveValue(context, state, requireCard(state.cards, study), 'shroud')).toBe(
+        studyShroud,
+      );
+    },
+  );
+});
+
 describe('effectiveValue with an enemy modifier only while at a location without clues', () => {
   /** An agenda giving each enemy +1 fight while it stands at a location with no clues on it. */
   const cluelessHuntCard = blankAgenda('clueless_hunt', null, {
