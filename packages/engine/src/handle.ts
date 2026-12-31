@@ -936,11 +936,13 @@ function resumeHeldAction(
  * card has one). The same holds for the investigator an effect picks (`anInvestigator`): "heal 1
  * horror from an investigator" offers only those with horror. A choice with no option left is
  * dropped. A choice inside a test's outcome is raised by the answer, not here,
- * so it keeps all its options.
+ * so it keeps all its options, and so does the choice of an investigator for a part
+ * (`RequestDecision.offersAll`).
  */
 function withResolvableOptions(resolution: Resolution, command: Command): Command[] {
   if (
     command.type !== 'RequestDecision' ||
+    command.offersAll ||
     (command.decision.kind !== 'chooseOption' && command.decision.kind !== 'chooseInvestigator')
   )
     return [command];

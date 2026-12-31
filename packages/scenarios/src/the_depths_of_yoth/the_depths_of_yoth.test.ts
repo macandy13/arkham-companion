@@ -439,11 +439,11 @@ describe('The Depths of Yoth agendas bringing an enemy back from the pursuit are
 });
 
 describe('The Depths of Yoth agenda 2, Horrific Descent, advancing', () => {
+  const withCanteen = { [FORGOTTEN_AGE_SUPPLIES.canteen]: 1 };
   const yig = instanceId(`${codes.yig}#1`);
 
-  /** The game at agenda 2, which then advances: its reverse side asks about the strange liquid. */
-  function agenda2Advances(...before: Command[]): PlayTable {
-    const log = logWith({ [story.yigsFury]: count(3) });
+  /** The campaign game with `log` at agenda 2, which then advances. */
+  function agenda2AdvancesWith(log: CampaignLog, ...before: Command[]): PlayTable {
     const table = PlayTable.from(ctx, campaignSetup(log));
     for (const key of byHandLines(log)) table.play(answer(`setupByHand:${key}`, 'done'));
     table.play(advanceAgenda);
@@ -452,23 +452,30 @@ describe('The Depths of Yoth agenda 2, Horrific Descent, advancing', () => {
     return table;
   }
 
+  /** Agenda 2 advances with Daisy carrying `supplies` and Roland, the lead, nothing. */
+  const agenda2Advances = (supplies: CampaignInvestigator['supplies'], ...before: Command[]) =>
+    agenda2AdvancesWith(
+      logWith({ [story.yigsFury]: count(3) }, { ...daisyMember, supplies }),
+      ...before,
+    );
+
   it('spawns Yig from the pursuit area at Bright Canyon first, then asks about the strange liquid', () => {
-    const table = agenda2Advances({ type: 'MoveCard', cardId: yig, to: pursuit });
+    const table = agenda2Advances(withCanteen, { type: 'MoveCard', cardId: yig, to: pursuit });
 
     expect(table.state.cards[yig]?.zone).toEqual(atLocation(brightCanyon));
     expect(table.state.pending).toMatchObject([{ id: STRANGE_LIQUID_DECISION }]);
   });
 
-  it('asks the lead whether an investigator with a canteen collects the strange liquid, with nothing in pursuit', () => {
-    const table = agenda2Advances();
+  it('asks Daisy, the only one with a canteen, whether she collects the strange liquid, with nothing in pursuit', () => {
+    const table = agenda2Advances(withCanteen);
 
     expect(table.state.pending).toMatchObject([
-      { id: STRANGE_LIQUID_DECISION, decider: { kind: 'lead' } },
+      { id: STRANGE_LIQUID_DECISION, decider: { investigatorId: daisy } },
     ]);
   });
 
-  it('remembers that they collected a strange liquid, as a reminder on the table until the scenario ends, when they collect it', () => {
-    const table = agenda2Advances();
+  it('remembers that they collected a strange liquid, as a reminder on the table until the scenario ends, when Daisy collects it', () => {
+    const table = agenda2Advances(withCanteen);
 
     table.answerDecision(STRANGE_LIQUID_DECISION, 'scenario.theDepthsOfYoth.strangeLiquid.collect');
 
@@ -483,8 +490,36 @@ describe('The Depths of Yoth agenda 2, Horrific Descent, advancing', () => {
     expect(currentName(table.state, 'agenda')).toBe('Endless Caverns');
   });
 
-  it('remembers nothing when nobody has a canteen or they leave the liquid alone', () => {
-    const table = agenda2Advances();
+  it('has Roland, the lead, pick which of the two with a canteen decides about the strange liquid', () => {
+    const log: CampaignLog = {
+      ...logWith({ [story.yigsFury]: count(3) }),
+      investigators: [
+        { ...rolandMember, supplies: withCanteen },
+        { ...daisyMember, supplies: withCanteen },
+      ],
+    };
+    const table = agenda2AdvancesWith(log);
+    expect(table.state.pending).toMatchObject([
+      { decider: { kind: 'lead' }, options: [{ target: roland }, { target: daisy }] },
+    ]);
+
+    table.play(answer(table.state.pending[0]?.id ?? '', daisy));
+
+    expect(table.state.pending).toMatchObject([
+      { id: STRANGE_LIQUID_DECISION, decider: { investigatorId: daisy } },
+    ]);
+  });
+
+  it('neither asks nor remembers anything when nobody has a canteen', () => {
+    const table = agenda2Advances({});
+
+    expect(table.state.pending).toEqual([]);
+    expect(table.state.meta.reminders).toBeUndefined();
+    expect(currentName(table.state, 'agenda')).toBe('Endless Caverns');
+  });
+
+  it('remembers nothing when Daisy leaves the liquid alone', () => {
+    const table = agenda2Advances(withCanteen);
 
     table.answerDecision(STRANGE_LIQUID_DECISION, 'scenario.theDepthsOfYoth.strangeLiquid.leave');
 
@@ -1384,11 +1419,19 @@ describe('The Depths of Yoth Lightless Shadow and Bathophobia, drawn by Roland a
 
 describe('The Depths of Yoth act 1’s objective and Steps of Yoth’s rope', () => {
   /**
-   * The campaign game at depth 3 with Roland at Steps of Yoth holding `clues` clues, at the end of
-   * round 1, where act 1 asks whether to advance.
+   * The campaign game at depth 3 with Roland at Steps of Yoth holding `clues` clues and Daisy at
+   * Bright Canyon, at the end of round 1, where act 1 asks whether to advance. By the campaign log
+   * only `carrier` has rope.
    */
-  function roundEndAtTheSteps(clues: number): PlayTable {
-    const log = logWith({ [story.yigsFury]: count(3) });
+  function roundEndAtTheSteps(clues: number, carrier: 'Roland' | 'Daisy' = 'Roland'): PlayTable {
+    const rope = { supplies: { [FORGOTTEN_AGE_SUPPLIES.rope]: 1 } };
+    const log: CampaignLog = {
+      ...logWith({ [story.yigsFury]: count(3) }),
+      investigators: [
+        { ...rolandMember, ...(carrier === 'Roland' ? rope : {}) },
+        { ...daisyMember, ...(carrier === 'Daisy' ? rope : {}) },
+      ],
+    };
     const table = PlayTable.from(ctx, campaignSetup(log));
     for (const key of byHandLines(log)) table.play(answer(`setupByHand:${key}`, 'done'));
     table.play({ type: 'PutLocationIntoPlay', locationId: stepsOfYoth, mapId: YOTH });
@@ -1426,6 +1469,15 @@ describe('The Depths of Yoth act 1’s objective and Steps of Yoth’s rope', ()
 
   it('goes only one level deeper without asking about rope with Roland’s 9 clues', () => {
     const table = roundEndAtTheSteps(9);
+
+    table.play(answer('journeyToTheNexus', 'advance'));
+
+    expect(table.state.pending).toEqual([]);
+    expect(counterValue(table.state, CURRENT_DEPTH)).toBe(4);
+  });
+
+  it('goes only one level deeper without asking about rope with Roland’s 10 clues when only Daisy, still at Bright Canyon, has rope', () => {
+    const table = roundEndAtTheSteps(10, 'Daisy');
 
     table.play(answer('journeyToTheNexus', 'advance'));
 

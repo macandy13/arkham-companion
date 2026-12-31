@@ -450,8 +450,20 @@ function onChosen(
   // The question names what happens to the chosen card by the first effect, as the card's text
   // does ("Place 1 doom on that location"); the rest follows from it.
   const asked = effect.commands[0] ?? effect;
+  const decision = pickDecision(
+    ctx,
+    state,
+    opened.cardId,
+    asked,
+    effect.pick,
+    you,
+    candidates,
+    commandsFor,
+  );
+  // An investigator is named for a part ("choose one investigator to be the lookout"), not as the
+  // target of the effects, so one they would do nothing to can be named as well.
   return [
-    pickDecision(ctx, state, opened.cardId, asked, effect.pick, you, candidates, commandsFor),
+    effect.pick.among.ref === 'eachInvestigator' ? { ...decision, offersAll: true } : decision,
   ];
 }
 

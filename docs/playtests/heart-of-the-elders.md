@@ -24,12 +24,12 @@ Both parts were imported by the recipe of `docs/tasks/README.md` ("Recipe per ne
 
 **Part 1 play**
 
-- [ ] The agendas offer Explore; agenda 1 advancing shuffles the encounter discard pile back and has the lead choose a lookout, who says whether they have binoculars: without them, cards are discarded until an enemy is, and it spawns at the lookout's location. Agenda 2 makes everyone resign.
+- [ ] The agendas offer Explore; agenda 1 advancing shuffles the encounter discard pile back and has the lead choose a lookout, whose supplies the app reads: without binoculars, cards are discarded until an enemy is, and it spawns at the lookout's location. Agenda 2 makes everyone resign.
 - [ ] The Mouth's second action is offered only to an investigator whose campaign log lists a compass. It shows the top 3 cards of the exploration deck and asks which goes on the bottom, then which of the other 2 goes on top.
 - [ ] Act 1 advancing puts The Winged Serpent into play at the Mouth; it makes no attacks of opportunity. A pillar token exhausts it, and it stays exhausted through that round's upkeep phase (the new one of Return to Heart of the Elders, Part 1 also heals, and does both with 5 damage on it).
 - [ ] Time-Wracked Woods' action puts a non-Elite card worth vengeance back into the encounter discard pile, once per game for the group.
 - [ ] Entering Stone Altar asks which chaos token you revealed; a symbol costs 1 action, or 1 horror when you have none left.
-- [ ] After an attack of opportunity Apex Strangleweed asks for a pocketknife; without one your turn ends, and your action still happens.
+- [ ] After an attack of opportunity Apex Strangleweed reads your supplies; without a pocketknife your turn ends, and your action still happens.
 - [ ] Act 2's action at the Mouth spends 1 clue per investigator for a pillar token; the sixth pillar token advances act 2 to Resolution 1.
 - [ ] Poisonous Spores attaches to the drawer's location; at the end of the round it deals 2 horror to each poisoned investigator there, gives each one there who isn't poisoned a set-aside Poisoned, and is discarded.
 
@@ -47,13 +47,13 @@ Both parts were imported by the recipe of `docs/tasks/README.md` ("Recipe per ne
 
 - [ ] Explore is offered only when your location has no clues.
 - [ ] Agenda 1 keeps the doom on locations and, with the log saying the Harbinger is still alive, spawns it with its logged damage at the location farthest from all investigators (the lead investigator's location with 8 or more marks under Yig's Fury); agenda 2 advancing defeats each investigator with 1 physical trauma.
-- [ ] At Vast Passages, Explore is offered with binoculars for 1 action and without them for 2.
+- [ ] At Vast Passages, Explore costs 1 action while someone there has binoculars and 2 while nobody does.
 - [ ] Act 1 advancing shuffles Descent to Yoth into the exploration deck.
-- [ ] Act 1 advancing asks the lead for a scout, then the scout about chalk; without it every location gets a clue and the scout's location, unless the Mouth, goes back into the exploration deck.
+- [ ] Act 1 advancing asks the lead for a scout and reads their supplies; without chalk every location gets a clue and the scout's location, unless the Mouth, goes back into the exploration deck.
 - [ ] Exploring Hall of Idolatry draws 1 encounter card with 5 or more marks under Yig's Fury, 2 with 10 or more.
 - [ ] Entering Crystal Pillars tests willpower (1), +1 for each vengeance point in the victory display; a failure deals 1 damage and 1 horror.
 - [ ] The Depths Beneath's action reads your supplies: with a map, the treacheries among the top 2 exploration cards are discarded; the deck is shuffled either way.
-- [ ] Dark Hollow entering play and a failed investigation of Perilous Gulch ask for a map and rope.
+- [ ] Dark Hollow entering play and a failed investigation of Perilous Gulch read the supplies: without a map anywhere the first gets 1 more clue per investigator, without rope there the second gets 1 doom.
 - [ ] No Turning Back attaches to your location or a connecting one; nobody moves in or out until its action, a pickaxe or combat (3), discards it, also from a connecting location.
 - [ ] Descent to Yoth entering play is by hand: each investigator chooses doom on it or 2 encounter cards before anything resolves.
 - [ ] With everyone at Descent to Yoth and no doom on it, act 2 offers a free action to advance and doesn't advance by itself.
