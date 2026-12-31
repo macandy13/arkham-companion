@@ -551,6 +551,11 @@ export {
   theHouseAlwaysWinsCards,
 } from './the_house_always_wins/cards';
 export { theHouseAlwaysWins } from './the_house_always_wins/scenario';
+export {
+  RETURN_TO_THE_HOUSE_ALWAYS_WINS_CODES,
+  returnToTheHouseAlwaysWinsCards,
+} from './return_to_the_house_always_wins/cards';
+export { returnToTheHouseAlwaysWins } from './return_to_the_house_always_wins/scenario';
 export { theHouseAlwaysWinsResolutions } from './the_house_always_wins/resolutions';
 export {
   EXHIBIT_DECK,

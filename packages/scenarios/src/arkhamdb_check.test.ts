@@ -129,6 +129,7 @@ import {
 import { turnBackTimeOwnCardDefs } from './turn_back_time/cards';
 import { returnToTheDunwichLegacyEncounterCardDefs } from './return_to_the_dunwich_legacy/encounter_sets';
 import { returnToExtracurricularActivityCardDefs } from './return_to_extracurricular_activity/cards';
+import { returnToTheHouseAlwaysWinsCardDefs } from './return_to_the_house_always_wins/cards';
 
 // The scenarios' card stats are entered by hand; this check holds them to ArkhamDB's data so a
 // typo can't hide. It needs the cards `pnpm carddata:fetch` caches (never committed), so it runs
@@ -652,6 +653,7 @@ describe.each<{ campaign: string; pack: CheckedPack; cards: readonly CardStats[]
     cards: [
       ...returnToTheDunwichLegacyEncounterCardDefs,
       ...returnToExtracurricularActivityCardDefs,
+      ...returnToTheHouseAlwaysWinsCardDefs,
     ],
   },
   {
