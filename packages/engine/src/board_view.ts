@@ -440,6 +440,11 @@ interface LocationViewBase {
   /** Those of `keys` that lie face down, placed "without looking at it" (`KeyView.faceDown`); left out while none. */
   faceDownKeys?: Key[];
   /**
+   * Its keys are taken only by its own abilities, never by the [free] one every cleared location
+   * gives (`CardStats.keysOnlyByItsAbilities`); left out otherwise.
+   */
+  keysOnlyByItsAbilities?: true;
+  /**
    * Its flood token (Rules Reference, "Flood Tokens"): partially or fully flooded; left out while
    * it is unflooded (`CardInstance.flood`).
    */
@@ -2313,6 +2318,7 @@ function locationView(ctx: EngineContext, state: GameState, location: CardInstan
     ...otherTokens(location, ['clue', 'doom']),
     ...listIfAny('keys', keysOnCard(state, location.id)),
     ...listIfAny('faceDownKeys', faceDownKeysOnCard(state, location.id)),
+    ...(stats.keysOnlyByItsAbilities && { keysOnlyByItsAbilities: true as const }),
     ...(location.flood === undefined ? {} : { flood: location.flood }),
     ...listIfAny(
       'barriers',

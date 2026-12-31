@@ -21,6 +21,7 @@ Devil Reef and Horror in High Gear (The Innsmouth Conspiracy), from their Campai
   Test: [`packages/engine/src/vehicles.test.ts › effects on the investigators in a vehicle or in none › puts Bob, the other investigator, in the Fishing Vessel by a card effect Alice set off`](../../packages/engine/src/vehicles.test.ts#L359)
   - The setup boards them the same way: "Put the Fishing Vessel story asset into play at Churning Waters. Each investigator begins play in the Fishing Vessel" (Devil Reef).
     Test: [`packages/engine/src/setup.test.ts › compileSetup › puts the Fishing Vessel into play at the dock with every investigator in it`](../../packages/engine/src/setup.test.ts#L394)
+    Test: [`packages/scenarios/src/devil_reef/devil_reef.test.ts › Devil Reef setup › puts Roland and Daisy in the Fishing Vessel at fully flooded Churning Waters`](../../packages/scenarios/src/devil_reef/devil_reef.test.ts#L178)
 - "Limit N investigators in this vehicle" (Horror in High Gear's cars) refuses one more.
   Test: [`packages/engine/src/vehicles.test.ts › vehicles an investigator cannot get into › refuses Bob a rowboat for 1 investigator while Alice sits in it`](../../packages/engine/src/vehicles.test.ts#L187)
 - "You cannot enter vehicles" (Dragged Under, Hunting Deep One) refuses every way in, a card effect's too.
@@ -46,6 +47,18 @@ Devil Reef and Horror in High Gear (The Innsmouth Conspiracy), from their Campai
   Test: [`packages/engine/src/vehicles.test.ts › a vehicle that keeps its investigators dry › deals Alice, in $vessel at the fully flooded Dock, $damage damage`](../../packages/engine/src/vehicles.test.ts#L392)
   Test: [`packages/engine/src/vehicles.test.ts › a vehicle that keeps its investigators dry › lets Bob, beside the vessel at the partially flooded Dock, take an action "if your location is $level flooded"`](../../packages/engine/src/vehicles.test.ts#L422)
   Test: [`packages/engine/src/vehicles.test.ts › a vehicle that keeps its investigators dry › refuses $floodedFor at the partially flooded Dock an action "if your location is $level flooded"`](../../packages/engine/src/vehicles.test.ts#L436)
+
+- Fishing Vessel: "[action]: Move Fishing Vessel to a connecting [[Ocean]] location", carrying everyone in it.
+  Test: [`packages/scenarios/src/devil_reef/devil_reef.test.ts › Devil Reef sailing the Fishing Vessel › carries Roland and Daisy in the Fishing Vessel from Churning Waters to the revealed Lonely Isle`](../../packages/scenarios/src/devil_reef/devil_reef.test.ts#L603)
+- Devil Reef's Churning Waters: "If you are in the Fishing Vessel: Resign. Each investigator in the Fishing Vessel resigns. Remove Fishing Vessel from the game." Everyone in the vessel resigns at once, also outside their turn; an investigator who left it stays in the game.
+  Test: [`packages/scenarios/src/devil_reef/devil_reef.test.ts › Devil Reef sailing home from Churning Waters › resigns Roland and Daisy in the Fishing Vessel, puts the purple key Roland holds on the act and removes the vessel from the game`](../../packages/scenarios/src/devil_reef/devil_reef.test.ts#L437)
+  Test: [`packages/scenarios/src/devil_reef/devil_reef.test.ts › Devil Reef sailing home from Churning Waters › leaves Daisy, out of the vessel, at Churning Waters with the white key as Roland sails home`](../../packages/scenarios/src/devil_reef/devil_reef.test.ts#L451)
+  Test: [`packages/scenarios/src/devil_reef/devil_reef.test.ts › Devil Reef sailing home from Churning Waters › refuses Roland the resign once he has left the vessel`](../../packages/scenarios/src/devil_reef/devil_reef.test.ts#L465)
+- Hunting Deep One ("After Hunting Deep One engages you: … leave your vehicle") and Dragged Under ("Put Dragged Under into your threat area. If you are in a vehicle, leave it") take the investigator out of the Fishing Vessel.
+  Test: [`packages/scenarios/src/devil_reef/devil_reef.test.ts › Devil Reef encounter cards › has the Hunting Deep One pull Roland out of the vessel as it engages him`](../../packages/scenarios/src/devil_reef/devil_reef.test.ts#L576)
+  Test: [`packages/scenarios/src/devil_reef/devil_reef.test.ts › Devil Reef encounter cards › puts Dragged Under in Roland’s threat area and pulls him out of the vessel`](../../packages/scenarios/src/devil_reef/devil_reef.test.ts#L586)
+- Shapes in the Water and Horrors from the Deep add difficulty for a flooded location, which the Fishing Vessel keeps dry.
+  Test: [`packages/scenarios/src/devil_reef/devil_reef.test.ts › Devil Reef encounter cards › tests Roland’s willpower against $difficulty for Shapes in the Water at fully flooded Churning Waters $where`](../../packages/scenarios/src/devil_reef/devil_reef.test.ts#L559)
 
 ## Drivers and running cars
 
