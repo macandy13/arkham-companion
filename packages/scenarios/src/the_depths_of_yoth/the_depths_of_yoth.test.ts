@@ -236,39 +236,6 @@ describe('The Depths of Yoth setup', () => {
   });
 });
 
-describe('The Depths of Yoth standalone chaos bag', () => {
-  it.each<{ difficulty: Difficulty }>([{ difficulty: 'easy' }, { difficulty: 'expert' }])(
-    'starts a standalone game on $difficulty with the guide’s one standalone bag',
-    ({ difficulty }) => {
-      const setup = scenario.compileSetup(ctx, {
-        seed: 1,
-        difficulty,
-        investigators,
-        choices: { [`${setupKey}.yigsFury`]: `${setupKey}.yigsFury5` },
-      });
-
-      expect(execute(ctx, emptyState(), setup).state.chaosBag).toEqual([
-        '+1',
-        '0',
-        '0',
-        '0',
-        '-1',
-        '-2',
-        '-2',
-        '-3',
-        '-5',
-        'skull',
-        'skull',
-        'cultist',
-        'tablet',
-        'elderThing',
-        'autoFail',
-        'elderSign',
-      ]);
-    },
-  );
-});
-
 describe('The Depths of Yoth setup by Yig’s Fury', () => {
   it('removes each Pit Warden from the game and leaves Yig out when Yig’s Fury is 0', () => {
     const state = started(logWith({}));

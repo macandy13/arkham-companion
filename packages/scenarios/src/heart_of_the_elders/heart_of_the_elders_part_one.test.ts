@@ -84,11 +84,14 @@ const secondBasilisk = instanceId(`${codes.basilisk}#2`);
 const timeWrackedWoods = instanceId(`${codes.timeWrackedWoods}#1`);
 const heartCard = (code: CardCode) => cardIn(heartOfTheEldersCards, code);
 
-/** The setup of Roland's and Daisy's game, Roland leading: standalone without `log`. */
+/** The choice of a standalone game that no path is known, so no pillar token waits. */
+const noPathKnown = { [setupKey('pathsKnown')]: setupKey('pathsKnown0') };
+
+/** The setup of Roland's and Daisy's game, Roland leading: standalone with no path known without `log`. */
 function setupOf(log?: CampaignLog, difficulty: Difficulty = 'standard') {
   return log
     ? scenario.compileSetup(ctx, { seed: 1, investigators, campaign: log })
-    : scenario.compileSetup(ctx, { seed: 1, difficulty, investigators });
+    : scenario.compileSetup(ctx, { seed: 1, difficulty, investigators, choices: noPathKnown });
 }
 
 /** The game once its setup has run, each by-hand setup line marked done. */
@@ -103,7 +106,7 @@ function started(log?: CampaignLog, difficulty: Difficulty = 'standard'): GameSt
 
 /** The standalone game on a table, its by-hand setup lines marked done. */
 function standaloneTable(difficulty: Difficulty = 'standard'): PlayTable {
-  const table = PlayTable.setUp(ctx, { seed: 1, difficulty, investigators });
+  const table = PlayTable.setUp(ctx, { seed: 1, difficulty, investigators, choices: noPathKnown });
   for (const line of ['consult', 'fromTheLog'])
     table.play(answer(`setupByHand:${setupKey(line)}`, 'done'));
   return table;
@@ -171,6 +174,41 @@ describe('Heart of the Elders, Part 1 setup', () => {
 
     expect(state.cards[mouth]?.tokens.resource).toBe(3);
   });
+
+  it('asks the players of a standalone game how many paths are known, from 0 to 5', () => {
+    const questions = scenario.setupChoicesOf(heartOfTheEldersPartOne.setup, {
+      facts: scenario.setupFacts(heartOfTheEldersPartOne, {
+        difficulty: 'standard',
+        playerCount: 2,
+      }),
+      choices: {},
+    });
+
+    expect(
+      questions.map(({ key, options }) => ({ key, options: options.map((o) => o.key) })),
+    ).toEqual([
+      {
+        key: setupKey('pathsKnown'),
+        options: [0, 1, 2, 3, 4, 5].map((paths) => setupKey(`pathsKnown${paths}`)),
+      },
+    ]);
+  });
+
+  it.each<{ paths: number }>([{ paths: 0 }, { paths: 5 }])(
+    'places $paths pillar tokens on the Mouth of K’n-yan in a standalone game with $paths paths chosen',
+    ({ paths }) => {
+      const setup = scenario.compileSetup(ctx, {
+        seed: 1,
+        difficulty: 'standard',
+        investigators,
+        choices: { [setupKey('pathsKnown')]: setupKey(`pathsKnown${paths}`) },
+      });
+
+      const { state } = execute(ctx, emptyState(), setup);
+
+      expect(state.cards[mouth]?.tokens.resource ?? 0).toBe(paths);
+    },
+  );
 
   it('sets aside The Winged Serpent and the four Poisoned weaknesses', () => {
     expect(namesIn(started(), { kind: 'setAside' })).toEqual([
@@ -540,7 +578,12 @@ describe('Heart of the Elders, Part 1 Poisonous Spores on the Mouth of K’n-yan
 
   /** The table after the first round ends with the spores on the Mouth. */
   function roundOver(): PlayTable {
-    const table = PlayTable.setUp(ctx, { seed: 1, difficulty: 'standard', investigators });
+    const table = PlayTable.setUp(ctx, {
+      seed: 1,
+      difficulty: 'standard',
+      investigators,
+      choices: noPathKnown,
+    });
     for (const key of setupOf().byHand ?? []) table.play(answer(`setupByHand:${key}`, 'done'));
     table.play({ type: 'MoveCard', cardId: spores, to: attachedTo(mouth) });
     table.play({ type: 'MoveCard', cardId: daisysPoisoned, to: threatAreaOf(daisy) });

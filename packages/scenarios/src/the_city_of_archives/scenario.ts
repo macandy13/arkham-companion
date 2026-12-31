@@ -10,7 +10,7 @@ import {
   record,
 } from '@arkham/engine';
 import { asRevealed, ifYouFail, referenceCard } from '../reference_card';
-import { theUntamedWilds } from '../the_untamed_wilds/scenario';
+import { STANDALONE_BAGS } from '../the_forgotten_age/standalone_bags';
 import { FORGOTTEN_AGE_STORY } from '../the_forgotten_age/story';
 import {
   CITY_OF_ARCHIVES_CODES,
@@ -89,14 +89,13 @@ const yourClueHere = placeYourClues(1);
  * then play in a Body of a Yithian (`investigatorBody`); the intro's choice to cooperate or resist
  * picks their starting Interview Room and what becomes of a Yithian Observer; the Halls of
  * Pnakotus join it, the five other locations, The Custodian and the Out of Body Experience
- * weaknesses wait set aside. Standalone, the bag is The Forgotten Age's campaign setup bag, as no
- * standalone setup is printed (FAQ, "Standalone Scenario Setup"). The tokens' values are played
+ * weaknesses wait set aside. Standalone, the bag is the guide's (`STANDALONE_BAGS`). The tokens' values are played
  * from the reference card: the cultist's and elder thing's clue on your location, and by hand the
  * skull's count of the cards in your hand and the tablet's discards.
  */
 export const theCityOfArchives: ScenarioDefinition = {
   id: scenarioId('the-city-of-archives'),
-  chaosBag: theUntamedWilds.chaosBag,
+  chaosBag: STANDALONE_BAGS.fromThreadsOfFate,
   referenceCode: codes.reference,
   reference: referenceCard('theCityOfArchives', {
     easyStandard: {

@@ -205,6 +205,14 @@ export const theForgottenAgeTexts = {
           'Each investigator who has a canteen begins this scenario with 1 clue from the token bank.',
         reachedActTwo:
           'You reached act 2 before: advance act 1 at once, so its other side, The Winged Serpent, is in play at the Mouth of K’n-yan.',
+        pathsKnown:
+          'How many paths are known to you? The more, the quicker and easier the scenario: 4 or 5 for a quick and simple game, 2 or 3 for an average one, 0 or 1 for the ultimate challenge.',
+        pathsKnown0: 'No path.',
+        pathsKnown1: '1 path: 1 pillar token on the Mouth of K’n-yan.',
+        pathsKnown2: '2 paths: 2 pillar tokens on the Mouth of K’n-yan.',
+        pathsKnown3: '3 paths: 3 pillar tokens on the Mouth of K’n-yan.',
+        pathsKnown4: '4 paths: 4 pillar tokens on the Mouth of K’n-yan.',
+        pathsKnown5: '5 paths: 5 pillar tokens on the Mouth of K’n-yan.',
       },
       resolution: {
         poisoned:

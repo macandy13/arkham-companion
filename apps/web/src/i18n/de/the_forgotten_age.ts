@@ -211,6 +211,14 @@ export const theForgottenAgeTexts = {
           'Jeder Ermittler mit einer Feldflasche beginnt dieses Szenario mit 1 Hinweis aus dem Vorrat.',
         reachedActTwo:
           'Ihr habt Akt 2 schon erreicht: Rückt Akt 1 sofort vor, sodass seine andere Seite, Die geflügelte Schlange, im Maul von K’n-yan im Spiel ist.',
+        pathsKnown:
+          'Wie viele Pfade sind euch bekannt? Je mehr, desto schneller und leichter ist das Szenario: 4 oder 5 für ein schnelles, einfaches Spiel, 2 oder 3 für ein durchschnittliches, 0 oder 1 für die größte Herausforderung.',
+        pathsKnown0: 'Kein Pfad.',
+        pathsKnown1: '1 Pfad: 1 Säulenmarker auf dem Maul von K’n-yan.',
+        pathsKnown2: '2 Pfade: 2 Säulenmarker auf dem Maul von K’n-yan.',
+        pathsKnown3: '3 Pfade: 3 Säulenmarker auf dem Maul von K’n-yan.',
+        pathsKnown4: '4 Pfade: 4 Säulenmarker auf dem Maul von K’n-yan.',
+        pathsKnown5: '5 Pfade: 5 Säulenmarker auf dem Maul von K’n-yan.',
       },
       resolution: {
         poisoned:

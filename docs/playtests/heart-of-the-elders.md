@@ -5,7 +5,7 @@ Both parts were imported by the recipe of `docs/tasks/README.md` ("Recipe per ne
 
 ## Before the game
 
-- Play on from _The Boundary Beyond_ and The Jungle Beckons in a campaign of _The Forgotten Age_ (or start a standalone game of either part, which plays with the campaign's chaos bag).
+- Play on from _The Boundary Beyond_ and The Jungle Beckons in a campaign of _The Forgotten Age_ (or start a standalone game of either part, which plays with the bag the guide prints and, in Part 1, asks how many paths are known).
 - Set up the physical table as the app shows it: the Mouth of K'n-yan (The Cavern's Maw for Part 1, The Depths Beneath for Part 2) with everyone there; the exploration deck; the set-aside cards.
 
 ## What to check, in game order

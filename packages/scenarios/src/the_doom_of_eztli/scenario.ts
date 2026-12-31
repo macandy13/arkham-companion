@@ -16,7 +16,7 @@ import {
 } from '@arkham/engine';
 import { ifYouFail, referenceCard } from '../reference_card';
 import { FORGOTTEN_AGE_CODES } from '../the_forgotten_age/encounter_sets';
-import { theUntamedWilds } from '../the_untamed_wilds/scenario';
+import { STANDALONE_BAGS } from '../the_forgotten_age/standalone_bags';
 import { DOOM_OF_EZTLI_CODES, DOOM_OF_EZTLI_SETS } from './cards';
 import { doomOfEztliResolutions } from './resolutions';
 
@@ -100,12 +100,12 @@ function doomHere(otherwise: number, withDoom: number): CountedToken {
  * which the investigators explore with the acts' action; the Harbinger of Valusia, the Chamber of
  * Time, the Relic of Ages and the four Poisoned weaknesses set aside. By hand: the introduction the
  * log chooses, Restless Nights' Low on Rations (3 fewer resources) and returning a Poisoned
- * weakness already in a deck to the box, and everything its cards' doc comments list. The bag is
- * the campaign's.
+ * weakness already in a deck to the box, and everything its cards' doc comments list. Standalone
+ * the bag is the guide's (`STANDALONE_BAGS`).
  */
 export const theDoomOfEztli: ScenarioDefinition = {
   id: scenarioId('the-doom-of-eztli'),
-  chaosBag: theUntamedWilds.chaosBag,
+  chaosBag: STANDALONE_BAGS.eztli,
   referenceCode: codes.reference,
   reference: referenceCard('theDoomOfEztli', {
     easyStandard: {

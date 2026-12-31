@@ -45,9 +45,20 @@ const exploration = scenarioDeck(explorationDeck);
 const encounterDeck = { kind: 'encounterDeck' } as const;
 const mouth = instanceId(`${original.mouthOfKnYan}#1`);
 
+/** The choice of a standalone game that no path is known, so no pillar token waits. */
+const noPathKnown = {
+  'scenario.heartOfTheEldersPartOne.setup.pathsKnown':
+    'scenario.heartOfTheEldersPartOne.setup.pathsKnown0',
+};
+
 /** Roland's and Daisy's standalone game with `seed`, each by-hand setup line marked done. */
 function started(seed = 1): GameState {
-  const setup = scenario.compileSetup(ctx, { seed, difficulty: 'standard', investigators });
+  const setup = scenario.compileSetup(ctx, {
+    seed,
+    difficulty: 'standard',
+    investigators,
+    choices: noPathKnown,
+  });
   return stateAfter(
     ctx,
     execute(ctx, emptyState(), setup).state,
@@ -198,7 +209,12 @@ describe('Return to Heart of the Elders, Part 1 The Winged Serpent, through a ro
     { after: '5 damage', command: dealDamageTo(theWingedSerpent, 5) },
     { after: 'a pillar token on the Mouth', command: placeTokens(mouth, 'resource', 1) },
   ])('stays exhausted through the upkeep phase of the round that saw $after', ({ command }) => {
-    const table = PlayTable.setUp(ctx, { seed: 1, difficulty: 'standard', investigators });
+    const table = PlayTable.setUp(ctx, {
+      seed: 1,
+      difficulty: 'standard',
+      investigators,
+      choices: noPathKnown,
+    });
     const byHand = table.state.pending.map(({ id }) => id);
     for (const id of byHand) table.play(answer(id, 'done'));
     table.play({ type: 'Advance', deck: 'act' });

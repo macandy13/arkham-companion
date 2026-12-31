@@ -21,8 +21,8 @@ import { DOOM_OF_EZTLI_CODES } from '../the_doom_of_eztli/cards';
 import { setAsideHarbinger } from '../the_forgotten_age/harbinger';
 import { referenceCard, revealAnother } from '../reference_card';
 import { FORGOTTEN_AGE_CODES } from '../the_forgotten_age/encounter_sets';
+import { STANDALONE_BAGS } from '../the_forgotten_age/standalone_bags';
 import { FORGOTTEN_AGE_STORY } from '../the_forgotten_age/story';
-import { threadsOfFate } from '../threads_of_fate/scenario';
 import { BOUNDARY_BEYOND_CODES, BOUNDARY_BEYOND_SETS } from './cards';
 import { boundaryBeyondResolutions } from './resolutions';
 
@@ -137,15 +137,15 @@ const clueOnNearestAncient = placeCluesOn(
  * Timeline Destabilization, A Tear in Time and Lost in Time; Padma Amrita, the Poisoned
  * weaknesses and the Harbinger of Valusia (with its logged damage while the log says it is still
  * alive, `setAsideHarbinger`) set aside. Act 3 and agenda 3 stay in their decks: act and agenda 2's reverse sides
- * remove the other deck, which brings both into play. Standalone, the bag is Threads of Fate's (our
- * reading: the pack prints no standalone setup), so the Pnakotic Brotherhood and the Guardians of
+ * remove the other deck, which brings both into play. Standalone, the bag holds 1 cultist and
+ * 1 tablet (`STANDALONE_BAGS`), so the Pnakotic Brotherhood and the Guardians of
  * Time join the deck. The tokens' effects beyond
  * their values are played from the reference card: another token for the cultist and the tablet,
  * and by hand the doom on a [[Cultist]] enemy and the [[Serpent]]'s attack.
  */
 export const theBoundaryBeyond: ScenarioDefinition = {
   id: scenarioId('the-boundary-beyond'),
-  chaosBag: threadsOfFate.chaosBag,
+  chaosBag: STANDALONE_BAGS.fromThreadsOfFate,
   referenceCode: codes.reference,
   reference: referenceCard('theBoundaryBeyond', {
     easyStandard: {
