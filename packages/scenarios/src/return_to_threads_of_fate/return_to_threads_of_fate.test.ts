@@ -16,6 +16,7 @@ import {
   placeTokens,
   removeTokens,
   scenario,
+  targetOption,
   victoryDisplay,
   type CampaignLog,
   type CardCode,
@@ -412,12 +413,16 @@ describe('Return to Threads of Fate: finding the root of the problem', () => {
     started('scenario.returnToThreadsOfFate.setup.findTheRoot', seedWithClintonFreeman);
   const advanceFourthDeck = { type: 'Advance', deck: 'act', number: 4 } as const;
 
-  it('puts The Hastings Estate onto the map below Velma’s Diner as Search for the Meaning advances', () => {
+  it('puts The Hastings Estate, unrevealed without clues, onto the map below Velma’s Diner as Search for the Meaning advances', () => {
     const estate = instanceId(`${codes.theHastingsEstate}#1`);
 
     const advanced = stateAfter(ctx, withClintonFreeman(), advanceFourthDeck);
 
-    expect(advanced.cards[estate]?.zone).toEqual({ kind: 'location', mapId: THREADS_OF_FATE_MAP });
+    expect(advanced.cards[estate]).toMatchObject({
+      zone: { kind: 'location', mapId: THREADS_OF_FATE_MAP },
+      faceUp: false,
+    });
+    expect(advanced.cards[estate]?.tokens.clue ?? 0).toBe(0);
     expect(advanced.board.maps[THREADS_OF_FATE_MAP]?.layout[estate]).toEqual({
       column: 16,
       row: 6,
@@ -482,10 +487,11 @@ describe('Return to Threads of Fate: Clinton Freeman and Discover the Truth', ()
   const clintonFreeman = instanceId('clinton_freeman');
   const vedaWhitsley = instanceId('veda_whitsley');
   const discoverTheTruth = instanceId('discover_the_truth');
+  const ghoul = instanceId('ghoul');
 
   /**
-   * Bob on his turn at Velma's Diner with Clinton Freeman, who holds `clues`; alice, who leads, is
-   * in Easttown. Discover the Truth is the current act of the fourth deck, and `otherActs` names
+   * Bob on his turn at Velma's Diner, engaged with a ghoul, with Clinton Freeman, who holds
+   * `clues`; alice, who leads, is in Easttown. Discover the Truth is the current act of the fourth deck, and `otherActs` names
    * the acts in the first.
    */
   const bobWithClintonFreeman = ({ clues, otherActs }: { clues: number; otherActs: string[] }) => {
@@ -495,6 +501,7 @@ describe('Return to Threads of Fate: Clinton Freeman and Discover the Truth', ()
       .withConnection(easttown, velmasDiner)
       .withInvestigator(alice, { locationId: easttown })
       .withInvestigator(bob, { locationId: velmasDiner })
+      .withCard(ghoul, blankEnemy('ghoul'), engagedWith(bob))
       .withAct(discoverTheTruth, cardIn(returnToThreadsOfFateCards, codes.discoverTheTruth), 4)
       .withCard(vedaWhitsley, cardIn(returnToThreadsOfFateCards, codes.vedaWhitsley), setAside)
       .withCard(
@@ -525,6 +532,16 @@ describe('Return to Threads of Fate: Clinton Freeman and Discover the Truth', ()
       expect(table.board.investigator(bob).actions).toBe(2);
     },
   );
+
+  it('provokes no attack of the ghoul engaged with bob, as the action is a Parley', () => {
+    const table = bobWithClintonFreeman({ clues: 0, otherActs: ['another_act'] });
+
+    table.useCardAction(bob, clintonFreeman);
+
+    expect(table.state.pending).toMatchObject([
+      { options: [{ id: 'willpower' }, { id: 'intellect' }] },
+    ]);
+  });
 
   it('gives bob 2 horror and Clinton Freeman no clue when he fails the Parley by 2', () => {
     const table = bobWithClintonFreeman({ clues: 0, otherActs: ['another_act'] });
@@ -560,10 +577,26 @@ describe('Return to Threads of Fate: Clinton Freeman and Discover the Truth', ()
     expect(table.state.cards[discoverTheTruth]?.zone).toEqual(fourthActDeck);
   });
 
-  it('gives Veda Whitsley to bob before Resolution 1 when Discover the Truth is the last act in play', () => {
+  it('ends the game with Resolution 1 once bob has Veda Whitsley when Discover the Truth is the last act in play', () => {
     const table = bobWithClintonFreeman({ clues: 1, otherActs: [] });
 
     table.play(placeTokens(clintonFreeman, 'clue', 1));
+
+    expect(table.state.cards[vedaWhitsley]?.zone).toEqual({
+      kind: 'playArea',
+      investigatorId: bob,
+    });
+    expect(table.state.meta).toMatchObject({ ended: true, resolution: 'R1' });
+  });
+
+  it('asks alice, the lead, standing with bob at Velma’s Diner, who gets Veda Whitsley before Resolution 1', () => {
+    const table = bobWithClintonFreeman({ clues: 1, otherActs: [] });
+    table.moveTo(alice, velmasDiner, { free: true });
+
+    table.play(placeTokens(clintonFreeman, 'clue', 1));
+    expect(table.state.meta.ended).toBeUndefined();
+    expect(table.state.pending).toMatchObject([{ decider: { kind: 'lead' } }]);
+    table.answerOnly(targetOption(bob));
 
     expect(table.state.cards[vedaWhitsley]?.zone).toEqual({
       kind: 'playArea',
@@ -587,15 +620,17 @@ describe('Return to Threads of Fate: finding the source', () => {
     );
   });
 
-  it('puts the Loading Docks onto the map below Velma’s Diner with 4 resources as Seeking Trouble advances', () => {
+  it('puts the Loading Docks, unrevealed without clues, onto the map below Velma’s Diner with 4 resources as Seeking Trouble advances', () => {
     const docks = instanceId(`${codes.loadingDocks}#1`);
 
     const advanced = stateAfter(ctx, withLoadingDocks(), advanceFourthDeck, advanceFourthDeck);
 
     expect(advanced.cards[docks]).toMatchObject({
       zone: { kind: 'location', mapId: THREADS_OF_FATE_MAP },
+      faceUp: false,
       tokens: { resource: 4 },
     });
+    expect(advanced.cards[docks]?.tokens.clue ?? 0).toBe(0);
     expect(advanced.board.maps[THREADS_OF_FATE_MAP]?.layout[docks]).toEqual({ column: 16, row: 6 });
   });
 });
@@ -611,10 +646,11 @@ describe('Return to Threads of Fate: Merle Garvin and Seeking Trouble', () => {
   const merleGarvin = instanceId('merle_garvin');
   const harbinger = instanceId('harbinger');
   const seekingTrouble = instanceId('seeking_trouble');
+  const ghoul = instanceId('ghoul');
 
   /**
-   * Bob on his turn at Miskatonic University with Merle Garvin, who holds `clues`; alice, who
-   * leads, is in Easttown. The university connects to Northside and Rivertown, Northside to
+   * Bob on his turn at Miskatonic University, engaged with a ghoul, with Merle Garvin, who holds
+   * `clues`; alice, who leads, is in Easttown. The university connects to Northside and Rivertown, Northside to
    * Downtown and Downtown to Easttown. `act2`, a version of Seeking Trouble, is the current act of
    * the fourth deck, with the Harbinger set aside.
    */
@@ -638,6 +674,7 @@ describe('Return to Threads of Fate: Merle Garvin and Seeking Trouble', () => {
         .withConnection(downtown, easttown)
         .withInvestigator(alice, { locationId: easttown })
         .withInvestigator(bob, { locationId: university })
+        .withCard(ghoul, blankEnemy('ghoul'), engagedWith(bob))
         .withAct(seekingTrouble, cardIn(returnToThreadsOfFateCards, act2), 4)
         .withAct(instanceId('act_3g'), blankAct('act_3g'), 4)
         .withCard(harbinger, cardIn(returnToThreadsOfFateCards, harbingerOfValusia), setAside)
@@ -666,6 +703,14 @@ describe('Return to Threads of Fate: Merle Garvin and Seeking Trouble', () => {
       tokens: { clue: 1 },
     });
     expect(table.board.investigator(bob).actions).toBe(2);
+  });
+
+  it('provokes no attack of the ghoul engaged with bob, as the action is a Parley', () => {
+    const table = bobWithMerleGarvin({ clues: 0 });
+
+    table.useCardAction(bob, merleGarvin);
+
+    expect(table.state.pending).toMatchObject([{ skillTest: { skill: 'agility' } }]);
   });
 
   it('moves Merle Garvin to Downtown, the only location 2 connections away, without a clue when bob fails', () => {
