@@ -211,7 +211,11 @@ const ORACLES: readonly Oracle[] = [
       for (const hunter of movingHunters(before)) {
         const to = locationOfEnemy(after, hunter.id);
         if (to === undefined) continue;
-        const expected = hunterSteps(before, hunter.at, stillActive(after));
+        // A step into a location closed to the hunter (The Terror of Devil Reef and Caves) is no
+        // step at all: it takes another equally short one or stays.
+        const expected = hunterSteps(before, hunter.at, stillActive(after)).filter(
+          (step) => !before.isClosedToEnemy(hunter.id, step),
+        );
         if (expected.length === 0 && to !== hunter.at)
           return `${hunter.name} moved from ${nameOf(before, hunter.at)} to ${nameOf(before, to)}, though it had to stay`;
         if (expected.length > 0 && to === hunter.at)

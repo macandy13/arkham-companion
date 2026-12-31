@@ -174,16 +174,18 @@ const OUT_FOR_BLOOD = (
 
 /**
  * The Innsmouth Conspiracy, as far as it is imported: The Pit of Despair, Interlude I, Puzzle
- * Pieces, The Vanishing of Elina Harper, Interlude II, The Syzygy, and In Too Deep. Its bag is the
- * campaign guide's, the same in every scenario. The log lists the memories the flashbacks recovered ("Memories Recovered"), which
- * later scenarios count and read by name, and notes the mission's outcome, each Suspect out for
- * blood, the Hideout underlined under "Possible Hideouts", and how In Too Deep ended.
+ * Pieces, The Vanishing of Elina Harper, Interlude II, The Syzygy, In Too Deep, Devil Reef and
+ * Interlude III, Beneath the Waves. Its bag is the campaign guide's, the same in every scenario.
+ * The log lists the memories the flashbacks recovered ("Memories Recovered"), which later
+ * scenarios count and read by name, and notes the mission's outcome, each Suspect out for blood,
+ * the Hideout underlined under "Possible Hideouts", how In Too Deep ended, the tide and The Terror
+ * of Devil Reef's fate, and which story assets were brought to the lighthouse.
  */
 export const theInnsmouthConspiracy: CampaignDefinition = {
   id: campaignDefinitionId('the-innsmouth-conspiracy'),
-  scenarios: [thePitOfDespair.id, theVanishingOfElinaHarper.id, inTooDeep.id],
+  scenarios: [thePitOfDespair.id, theVanishingOfElinaHarper.id, inTooDeep.id, devilReef.id],
   chaosBag: thePitOfDespair.chaosBag,
-  interludes: [PUZZLE_PIECES, THE_SYZYGY],
+  interludes: [PUZZLE_PIECES, THE_SYZYGY, BENEATH_THE_WAVES],
   log: {
     notes: [
       INNSMOUTH_STORY.theMissionFailed,
@@ -192,6 +194,12 @@ export const theInnsmouthConspiracy: CampaignDefinition = {
       ...HIDEOUTS.map(({ name }) => underlinedHideout(name)),
       INNSMOUTH_STORY.madeItSafelyToTheirVehicles,
       INNSMOUTH_STORY.innsmouthWasConsumedByTheRisingTide,
+      INNSMOUTH_STORY.theTideHasGrownStronger,
+      INNSMOUTH_STORY.theTerrorOfDevilReefIsStillAlive,
+      INNSMOUTH_STORY.theTerrorOfDevilReefIsDead,
+      INNSMOUTH_STORY.theIdolWasBroughtToTheLighthouse,
+      INNSMOUTH_STORY.theMantleWasBroughtToTheLighthouse,
+      INNSMOUTH_STORY.theHeaddressWasBroughtToTheLighthouse,
     ],
     sheets: [{ kind: 'nameList', record: INNSMOUTH_STORY.memoriesRecovered }],
   },

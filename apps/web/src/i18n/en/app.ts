@@ -615,6 +615,7 @@ export const appTexts = {
     potentialSacrifices: 'Potential sacrifices',
     sacrificed: 'Underneath the agenda deck',
     tidalTunnel: 'Tidal Tunnel deck',
+    unfathomableDepths: 'Unfathomable Depths deck',
     leads: 'Leads deck',
     beneathFindingAgentHarper: 'Beneath Finding Agent Harper',
   },

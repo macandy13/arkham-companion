@@ -74,11 +74,28 @@ export const theInnsmouthConspiracyTexts = {
         leave: 'No, leave it out',
       },
     },
+    devilReef: {
+      setup: {
+        removeElina:
+          'Search each investigator’s deck for Elina Harper and remove her from the game for this scenario.',
+        dawsonInHand:
+          'The mission was successful: search the collection for Thomas Dawson and add him to any investigator’s opening hand as an additional card.',
+        dawsonInDeck:
+          'Search the collection for Thomas Dawson and shuffle him into any investigator’s deck for this scenario.',
+      },
+      resolution: {
+        doNotSpend:
+          'Record the experience under Unspent Experience, but do not spend any of it yet: the campaign guide tells you when.',
+        keepTheKeys:
+          'Leave the purple, white and black keys where they are: the next interlude asks where each of them ended.',
+      },
+    },
   },
   scenarios: {
     thePitOfDespair: 'The Pit of Despair',
     theVanishingOfElinaHarper: 'The Vanishing of Elina Harper',
     inTooDeep: 'In Too Deep',
+    devilReef: 'Devil Reef',
   },
   campaigns: { theInnsmouthConspiracy: 'The Innsmouth Conspiracy' },
   // The campaign notes in our own words, not the campaign guide's.
@@ -113,7 +130,43 @@ export const theInnsmouthConspiracyTexts = {
       },
       madeItSafelyToTheirVehicles: { yes: 'The investigators made it safely to their vehicles.' },
       innsmouthWasConsumedByTheRisingTide: { yes: 'Innsmouth was consumed by the rising tide.' },
-      interludes: { 'puzzle-pieces': 'Puzzle Pieces', 'the-syzygy': 'The Syzygy' },
+      theTideHasGrownStronger: { yes: 'The tide has grown stronger.' },
+      theTerrorOfDevilReefIsStillAlive: { yes: 'The Terror of Devil Reef is still alive.' },
+      theTerrorOfDevilReefIsDead: { yes: 'The Terror of Devil Reef is dead.' },
+      theIdolWasBroughtToTheLighthouse: { yes: 'The idol was brought to the lighthouse.' },
+      theMantleWasBroughtToTheLighthouse: { yes: 'The mantle was brought to the lighthouse.' },
+      theHeaddressWasBroughtToTheLighthouse: {
+        yes: 'The headdress was brought to the lighthouse.',
+      },
+      interludes: {
+        'puzzle-pieces': 'Puzzle Pieces',
+        'the-syzygy': 'The Syzygy',
+        'beneath-the-waves': 'Beneath the Waves',
+      },
+      beneathTheWaves: {
+        purpleKey: {
+          question:
+            'Was the purple key on the current act or controlled by an investigator when Devil Reef ended?',
+          yes: 'Yes: 2 experience each, a cultist token, the idol was brought to the lighthouse',
+          no: 'No',
+        },
+        whiteKey: {
+          question:
+            'Was the white key on the current act or controlled by an investigator when Devil Reef ended?',
+          yes: 'Yes: 2 experience each, a tablet token, the mantle was brought to the lighthouse',
+          no: 'No',
+        },
+        blackKey: {
+          question:
+            'Was the black key on the current act or controlled by an investigator when Devil Reef ended?',
+          yes: 'Yes: 2 experience each, an elder thing token, the headdress was brought to the lighthouse',
+          no: 'No',
+        },
+        returnThomasDawson:
+          'Return Thomas Dawson to the collection. An investigator who earned Elina Harper may add her back to their deck.',
+        spendExperience:
+          'Each investigator may now spend the experience recorded under Unspent Experience.',
+      },
       theSyzygy: {
         elinaHarper: {
           question:
