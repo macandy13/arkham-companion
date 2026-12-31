@@ -935,6 +935,12 @@ export interface GameMeta {
    */
   exhaustedThroughUpkeep?: readonly InstanceId[];
   /**
+   * The cards nothing readies for the rest of this round, the upkeep phase included
+   * (`ExhaustChanged.throughRound`, The Terror of Devil Reef): a `ReadyCard` leaves them
+   * exhausted. Cleared as the round ends, and for a card that leaves play.
+   */
+  cannotReadyThisRound?: readonly InstanceId[];
+  /**
    * The cards drawn from an encounter deck (its top, or a card searched out of it) this round, oldest first
    * (`EncounterCardDrawn.fromEncounterDeck`), so "the first treachery you draw from the encounter
    * deck each round" (Strange Occurrences) knows whether one came before (`drawnThisRound`);

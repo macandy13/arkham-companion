@@ -543,6 +543,9 @@ export function isClosedToEnemy(
   location: CardInstance,
 ): boolean {
   if (isEnemyRestricted(ctx, state, enemy, 'move')) return true;
+  const keptOut = cardStats(ctx.cards, enemy.code).cannotEnter;
+  if (keptOut && !isBlank(ctx, state, enemy) && matchesCard(ctx, state, location, keptOut))
+    return true;
   const traits = traitsOf(ctx, state, enemy);
   return cardsInPlay(state).some((source) =>
     activeRestrictions(ctx, state, source).some(

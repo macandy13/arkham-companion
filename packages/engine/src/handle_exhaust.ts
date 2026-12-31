@@ -30,11 +30,12 @@ export function handleExhaustCard(
 /**
  * `ReadyCard`: readies the card; an enemy that is unengaged then engages an investigator at its
  * location (Rules Reference, "Engaged"). A ready card stays as it is, and so does an enemy a card
- * keeps from readying (`isEnemyRestricted`, Handcuffs).
+ * keeps from readying (`isEnemyRestricted`, Handcuffs) or its own text keeps exhausted for the round
+ * (`GameMeta.cannotReadyThisRound`, The Terror of Devil Reef).
  */
 export function handleReadyCard(ctx: EngineContext, state: GameState, cmd: ReadyCard): Event[] {
   const { card, enemy } = exhaustingCard(ctx, state, cmd.cardId);
-  if (!card.exhausted) return [];
+  if (!card.exhausted || state.meta.cannotReadyThisRound?.includes(card.id)) return [];
   if (!enemy) return [exhaustChange(card.id, false)];
   if (isEnemyRestricted(ctx, state, card, 'ready')) return [];
   const change = exhaustChange(card.id, false);
