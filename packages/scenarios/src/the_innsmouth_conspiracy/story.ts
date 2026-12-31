@@ -24,6 +24,12 @@ export const INNSMOUTH_STORY = {
   theTerrorOfDevilReefIsStillAlive: 'theTerrorOfDevilReefIsStillAlive',
   /** "The Terror of Devil Reef is dead." (Devil Reef, R1), which Hidden Truths reads. */
   theTerrorOfDevilReefIsDead: 'theTerrorOfDevilReefIsDead',
+  /** "The idol was brought to the lighthouse." (Beneath the Waves, the purple key). */
+  theIdolWasBroughtToTheLighthouse: 'theIdolWasBroughtToTheLighthouse',
+  /** "The mantle was brought to the lighthouse." (Beneath the Waves, the white key). */
+  theMantleWasBroughtToTheLighthouse: 'theMantleWasBroughtToTheLighthouse',
+  /** "The headdress was brought to the lighthouse." (Beneath the Waves, the black key). */
+  theHeaddressWasBroughtToTheLighthouse: 'theHeaddressWasBroughtToTheLighthouse',
 } as const;
 
 /**
