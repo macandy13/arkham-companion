@@ -504,6 +504,15 @@ export function afterYouExploreSuccessfully(...effects: AbilityEffect[]): Abilit
 }
 
 /**
+ * A forced ability "after you successfully explore at attached location", on a card at the location
+ * the exploration began at, which its explorer has left by then (`of: 'here'`):
+ * `afterASuccessfulExplorationFromItsLocation(move(self(), victoryDisplay))` (Resentful Wilds).
+ */
+export function afterASuccessfulExplorationFromItsLocation(...effects: AbilityEffect[]): Ability {
+  return { window: { on: 'explored', of: 'here' }, effects };
+}
+
+/**
  * A forced ability "when you explore while at" the location it is on, before the first card is
  * drawn, written `whenExploringFromHere(…)` (Broken Passage).
  */

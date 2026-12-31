@@ -244,6 +244,7 @@ export {
   cluesToDiscoverAt,
   noCluesHere,
   thisIsReady,
+  afterASuccessfulExplorationFromItsLocation,
   afterExploringFromHere,
   afterSuccessfulExploration,
   whenExploringFromHere,

@@ -280,6 +280,15 @@ function explorationEndedWindows(
       'inPlay',
       'yours',
     ),
+    // A card at the location the exploration began at hears it as done there ("after you
+    // successfully explore at attached location", Resentful Wilds). A location found on top of the
+    // explorer's own is that same place, still holding its attachments.
+    ...openFor(
+      ctx,
+      state,
+      { window: explored, subjectId: cardId, investigatorId, locationId: from ?? cardId },
+      'here',
+    ),
     ...(from === undefined ? [] : exploredFromWindows(ctx, state, from, investigatorId)),
   ];
 }
