@@ -376,6 +376,7 @@ describe('Return to Ancient Hall', () => {
 
 describe('Return to Entryway', () => {
   const alice = investigatorId('alice');
+  const bob = investigatorId('bob');
   const entryway = instanceId('entryway');
   const camp = instanceId('camp');
   const trap = instanceId('trap');
@@ -440,11 +441,12 @@ describe('Return to Entryway', () => {
     });
   });
 
-  it('refuses the check, and with it the shuffle, to alice without torches', () => {
+  it('refuses the check, and with it the shuffle, to alice when only bob has torches', () => {
     const table = PlayTable.start(
       aliceAtTheCamp()
+        .withInvestigator(bob, { locationId: camp })
         .withCard(ghoul, blankEnemy('ghoul'), scenarioDeck(explorationDeck))
-        .withCampaign(logCarrying({ alice: [] })),
+        .withCampaign(logCarrying({ alice: [], bob: [torches] })),
     );
 
     expect(rejectionOf(() => table.useCardAction(alice, entryway, checkForTorches)).code).toBe(
