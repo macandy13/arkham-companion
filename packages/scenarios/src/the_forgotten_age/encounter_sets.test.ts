@@ -1345,14 +1345,14 @@ describe('Circuitous Trail', () => {
   const camp = instanceId('camp');
   const { compass } = FORGOTTEN_AGE_SUPPLIES;
 
-  /** Alice on her turn, with 5 resources, and bob at Circuitous Trail, carol at the camp. */
+  /** Alice on her turn and bob at Circuitous Trail, carol at the camp; alice and carol have 5 resources each. */
   const atTheTrail = () =>
     newGame()
       .withLocation(trail, cardOf(FORGOTTEN_AGE_CODES.circuitousTrail), { revealed: true })
       .withLocation(camp, blankLocation('Camp'), { revealed: true })
       .withInvestigator(alice, { locationId: trail, tokens: { resource: 5 } })
       .withInvestigator(bob, { locationId: trail })
-      .withInvestigator(carol, { locationId: camp })
+      .withInvestigator(carol, { locationId: camp, tokens: { resource: 5 } })
       .withTurnOf(alice);
 
   it.each([
@@ -1373,6 +1373,19 @@ describe('Circuitous Trail', () => {
       expect(table.state.pending).toMatchObject([{ skillTest: { difficulty: 1 } }]);
     },
   );
+
+  it('takes nothing from carol, who has a compass herself, as she investigates it from the camp', () => {
+    const table = PlayTable.start(
+      atTheTrail()
+        .withCampaign(logCarrying({ alice: [], bob: [], carol: [compass] }))
+        .withTurnOf(carol),
+    );
+
+    table.play({ type: 'Investigate', investigatorId: carol, locationId: trail });
+
+    expect(table.board.investigator(carol).resources).toBe(5);
+    expect(table.state.pending).toMatchObject([{ skillTest: { difficulty: 1 } }]);
+  });
 
   it('asks alice about a compass in a standalone game that doesn’t know who has one', () => {
     const table = PlayTable.start(atTheTrail());

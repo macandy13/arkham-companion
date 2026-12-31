@@ -291,6 +291,7 @@ export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
         id: FORGOTTEN_AGE_DECISIONS.circuitousTrail,
         prompt: 'scenario.theForgottenAge.circuitousTrail.prompt',
         pay: 'scenario.theForgottenAge.circuitousTrail.none',
+        cannotPay: 'scenario.theForgottenAge.circuitousTrail.cannotPay',
         waive: 'scenario.theForgottenAge.circuitousTrail.compass',
       },
     },
