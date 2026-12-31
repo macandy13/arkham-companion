@@ -327,27 +327,10 @@
 }
 
 /*
- * A location's flood level (`FloodWater`): translucent water over the art, so the place still
- * shows through, with pale waves on its surface.
- */
-#map svg [data-flood] [data-part='water'] {
-  fill: var(--color-flood-water);
-  opacity: var(--flood-water-opacity);
-}
-
-#map svg [data-flood] [data-part='surface'] {
-  fill: none;
-  stroke: var(--color-flood-wave);
-  stroke-width: var(--flood-wave-width);
-  stroke-linecap: round;
-  opacity: var(--flood-wave-opacity);
-}
-
-/*
  * The unrevealed side's art lies in the fog the players have not yet looked through: greyed and
  * darkened, so a revealed location stands out on the map at a glance.
  */
-#map svg [data-side='unrevealed'] > svg {
+#map svg [data-side='unrevealed'] > svg:not([data-flood]) {
   filter: var(--unrevealed-art-filter);
 }
 
@@ -404,11 +387,12 @@
   stroke-width: var(--border-width);
 }
 
-#map svg circle {
+/* A dialog opened from the map colours its own (an enemy's moons, HealthMoons). */
+#map svg:not(dialog *) circle {
   fill: var(--color-accent);
 }
 
-#map svg circle + text {
+#map svg:not(dialog *) circle + text {
   fill: var(--color-accent-text);
 }
 

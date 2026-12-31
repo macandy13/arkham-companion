@@ -13,7 +13,7 @@
 
 /*
  * The four skills in one row as they stand on the investigator, each its value and its glyph in
- * muted ink; the one tested (and one a card adds) in full ink with a red pencil line round it.
+ * muted ink in pencil dashes, a choice not taken; the one tested (and one a card adds) in full ink with a red pencil line round it.
  */
 #board dialog[data-shell] section[data-part='skills'] {
   display: block;
@@ -34,8 +34,9 @@
   flex-direction: row-reverse;
   gap: var(--space-2);
   min-height: var(--touch-target);
-  padding-inline: var(--space-2);
-  border: none;
+  padding-inline: var(--space-3);
+  border: var(--pencil-line);
+  border-radius: var(--pen-round);
   background: none;
   color: var(--color-text-muted);
 }
@@ -56,6 +57,7 @@
 }
 
 #board dialog[data-shell] button[data-skill][aria-pressed='true'] {
+  border-color: transparent;
   background: none;
   color: var(--color-text);
 }
@@ -91,10 +93,20 @@
 }
 
 :is(#board dialog[data-shell], #interlude) section[data-part='stepper'] > button {
+  position: relative;
   border-color: transparent;
-  border-radius: var(--radius-round);
   background: none;
   font-size: var(--font-size-title);
+}
+
+/* The pen ring that marks − and + as buttons, smaller than the finger's target round it. */
+:is(#board dialog[data-shell], #interlude) section[data-part='stepper'] > button::after {
+  content: '';
+  position: absolute;
+  inset: var(--pen-ring-inset);
+  border: var(--pen-line);
+  border-radius: var(--pen-ring);
+  pointer-events: none;
 }
 
 :is(#board dialog[data-shell], #interlude) section[data-part='stepper'] > data {
@@ -190,8 +202,10 @@
   > [data-part='value']
   > [data-part='stepper']
   > data {
-  font-size: var(--font-size-field);
-  white-space: nowrap;
+  /* "nothing added" stands on two short lines, or it would run into the token beside it. */
+  max-width: min-content;
+  font-size: var(--font-size-body);
+  line-height: 1.1;
 }
 
 /* The difficulty: a number, or where the players set it, the number between its − and +. */
@@ -250,8 +264,8 @@
 }
 
 /*
- * The tokens drawn on one line with the + beside them and their sum under them; while the test
- * waits for one, the draw button where they go. More tokens shrink, so the line still fits.
+ * The tokens drawn on one line, "Reveal another" and their sum under them; while the test waits for
+ * one, the draw button where they go. More tokens shrink, so the line still fits.
  */
 #board dialog[data-shell] section[data-part='strip'] > figure {
   display: grid;
@@ -268,10 +282,7 @@
   white-space: nowrap;
 }
 
-/*
- * A lone token lies in the ring of roots, as the investigator's portrait does; the + that reveals
- * another stands at the ring's foot, out of the token's way.
- */
+/* A lone token lies in the ring of roots, as the investigator's portrait does. */
 #board
   dialog[data-shell]
   section[data-part='strip']
@@ -282,11 +293,6 @@
   width: calc(var(--test-token-size) * var(--test-ring-scale));
   height: calc(var(--test-token-size) * var(--test-ring-scale));
   background: var(--ornament-ring) center / contain no-repeat;
-}
-
-/* The + takes a column of its own beside the tokens, so a lone draw button stays centred. */
-#board dialog[data-shell] section[data-part='strip'] > figure:has(> ol > li:nth-child(2)) {
-  grid-template-columns: auto auto;
 }
 
 #board dialog[data-shell] section[data-part='strip'] > figure:has(> ol > li:nth-child(4)) {
@@ -358,16 +364,25 @@
   opacity: var(--drawn-token-set-aside-opacity);
 }
 
-/* The + that reveals one more token, beside several and under a lone one's ring. */
+/* What reveals one more token, in words under those drawn, in the pen outline of the footer's Undo. */
 #board dialog[data-shell] section[data-part='strip'] > figure > button[aria-controls] {
   justify-self: center;
-  width: var(--touch-target);
-  height: var(--touch-target);
-  padding: 0;
+  position: relative;
+  padding: 0 var(--space-3);
   border: none;
-  border-radius: var(--radius-round);
   background: none;
-  font-size: var(--font-size-title);
+  font-family: var(--font-family-title);
+  font-style: italic;
+  white-space: nowrap;
+}
+
+#board dialog[data-shell] section[data-part='strip'] > figure > button[aria-controls]::before {
+  content: '';
+  position: absolute;
+  inset: var(--pen-inset) 0;
+  border: var(--pen-line);
+  border-radius: var(--pen-round);
+  pointer-events: none;
 }
 
 /* What a card does to a drawn token (DrawnTokenList): one row of pills, or the tokens to pick. */
@@ -394,7 +409,8 @@
 
 /*
  * The outcome, stamped on the page in red, or in dark ink when it failed, with the total against
- * the difficulty and by how much noted before it.
+ * the difficulty and by how much noted before it. A decision's outcomes are the stamps themselves
+ * (`ul[data-outcomes]`, game.css), so its line only notes the numbers.
  */
 #board dialog[data-shell] section[data-part='strip'] > output {
   grid-column: 1 / -1;
@@ -430,6 +446,18 @@
   > output[data-outcome='fail']
   > span:first-child {
   color: var(--color-stamp-fail);
+}
+
+#board
+  dialog:has(ul[data-outcomes])
+  section[data-part='strip']
+  > output[data-outcome]
+  > span:first-child {
+  position: absolute;
+  width: var(--hidden-size);
+  height: var(--hidden-size);
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
 #board dialog[data-shell] section[data-part='strip'] > p {

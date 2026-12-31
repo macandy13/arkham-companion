@@ -38,8 +38,9 @@ const LANDSCAPE: ReadonlySet<CardType> = new Set<CardType>(['agenda', 'act', 'in
  * page of the guide with the title, its kicker and the dialog's own content (`children`). On a
  * tablet the card stands beside the page, a sideways card (agenda, act, investigator) over it;
  * without a card, the investigator who acts (`actor`) stands large over the page instead, and with
- * one they sit small in the kicker. In a game (`board`), the actor's counters stand under the title
- * (`ActorCounters`), so a cost a card asks for in the middle of the dialog is paid there. On a phone held upright the
+ * one they sit small in the kicker. With `board`, for a dialog that can't be lowered, the actor's
+ * counters stand under the title (`ActorCounters`), so a cost a card asks for in the middle of the
+ * dialog is paid there. On a phone held upright the
  * page is a sheet along the bottom with the card peeking out beside its title (card_dialog.css).
  * The card is a button that opens it whole (`CardZoom`), since on a phone only its top shows;
  * a dialog that shows its card whole already (`whole`: the details of a location, an agenda or an

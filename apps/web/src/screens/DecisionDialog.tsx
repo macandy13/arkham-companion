@@ -53,8 +53,8 @@ import { usePhone } from './usePhone';
  * question before its revelation the Hand over pill (`HandOverAction`), a drawn enemy's page before
  * it spawns (`DrawnEnemyPage`), the test of a skill test, and
  * one button per option, answered through `GameActions.answer` with the default
- * counts. A skill test's outcomes are no buttons but ruled radio lines (Passed, Failed), answered
- * with Done. A skill test one investigator takes also brings the test block of the skill test
+ * counts. A skill test's outcomes are no buttons but two rubber stamps to pick from (Passed, Failed; a
+ * radio each), answered with Done. A skill test one investigator takes also brings the test block of the skill test
  * dialog (`SkillTestBlock`): the players keep the test's skill, switch to another or add one (a
  * card can test a different one), set their modifier and let the app draw, and the calculation
  * (`BoardView.skillTest`) picks the outcome it works out, which then answers with its margin; the
@@ -104,7 +104,6 @@ export function DecisionDialog({
       whole={reverseSide && !phone}
       justDrawn={justDrawn}
       {...decisionHeading(t, board, decision)}
-      board={board}
       onCancel={(event) => event.preventDefault()}
       lowered={lowered || picking}
       onLower={lower}

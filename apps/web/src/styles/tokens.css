@@ -220,12 +220,6 @@
   --color-key-rim: #2a2218;
   --color-key-glyph: #f4efe2;
   --color-key-glyph-dark: #2a2218;
-  /* A location's flood level (The Innsmouth Conspiracy, `FloodWater`): water over the art, waves. */
-  --color-flood-water: #2f5f73;
-  --color-flood-wave: #e4eef0;
-  --flood-water-opacity: 0.5;
-  --flood-wave-opacity: 0.8;
-  --flood-wave-width: 1.4px;
   /*
    * The ornament lines (the scrolls on enemy and treachery frames: a dark outline, the pale body,
    * a fine highlight), the printed heart and brain with their pale coronary lines, and an enemy's
@@ -273,6 +267,7 @@
   --ornament-deck: url('./ornaments/deck_back.webp');
   --ornament-clipping: url('./ornaments/newspaper_clipping.webp');
   --ornament-telegram: url('./ornaments/telegram.webp');
+  --ornament-case-folder: url('./ornaments/case_folder.webp');
   /*
    * A gem as a border image: its rooted ends 130 of the picture's 417 pixels wide, drawn a little
    * past the button's box so the stone, not the roots, fills it.
@@ -441,13 +436,14 @@
    * hole is this share of the ring's picture, large where one investigator has the panel's room.
    */
   --portrait-size: 6.5rem;
-  --portrait-size-large: 10rem;
+  --portrait-size-large: 8rem;
+  --portrait-row-height-foot: 2rem;
   --portrait-size-side: 10.5rem;
   --portrait-size-side-two: 8.5rem;
   --portrait-size-phone: 4.75rem;
   --portrait-ring-inset: 0.13;
   --portrait-name-size: 1.5rem;
-  --portrait-name-size-large: 2rem;
+  --portrait-name-size-large: 1.75rem;
   --portrait-number-size: 1.5rem;
   --portrait-icon-size: 1.625rem;
   --portrait-row-height: 2.25rem;
@@ -457,9 +453,9 @@
   --portrait-glow: drop-shadow(0 0 1rem rgb(255 160 60 / 35%));
   --portrait-shadow: drop-shadow(0 0.5rem 0.6rem rgb(0 0 0 / 70%));
   /* A basic action: a glowing amber sign in a small ring of roots, its name under it. */
-  --action-ring-size: 4.75rem;
-  --action-icon-size: 1.875rem;
-  --action-caption-size: 1.125rem;
+  --action-ring-size: 4.25rem;
+  --action-icon-size: 1.75rem;
+  --action-caption-size: 0.8125rem;
   --action-ring-hole: radial-gradient(
     circle closest-side at center,
     rgb(120 60 14 / 75%),
@@ -469,9 +465,12 @@
   --color-action-icon: #ffc36a;
   /* The round portrait of whose turn it is, or who may start one, in the turn dock (TurnDock). */
   --turn-portrait-size: 2.5rem;
-  --gem-turn-width: 10rem;
-  --gem-turn-height: 3.75rem;
-  --gem-turn-font-size: 1.5rem;
+  /* Next in the status row while it is the step to take: the turn dock's gem in small. */
+  --gem-next-height: 3rem;
+  --gem-next-font-size: 1.375rem;
+  --gem-turn-width: 9rem;
+  --gem-turn-height: 3.375rem;
+  --gem-turn-font-size: 1.375rem;
   --layout-portrait-width: 9rem;
   --layout-sheet-width: 22rem;
   /*
@@ -513,9 +512,6 @@
   --card-dialog-peek: 7.375rem;
   --card-dialog-peek-portrait: 2.875rem;
   --card-dialog-peek-portrait-title-height: 3.5rem;
-  /* The lower control's chevron (MI.16b): the back chevron turned to point down, or up when lowered. */
-  --card-dialog-lower-turn: -90deg;
-  --card-dialog-raise-turn: 90deg;
   /* The phone's location mode's paper sheet grows to half the screen, then scrolls. */
   --location-sheet-max-height: 50dvh;
   /*
@@ -530,6 +526,7 @@
    * A card dialog lowered out of the board's way (CardDialog `lowerable`): only this much of its
    * page shows along the bottom, its handle, kicker and title.
    */
+  --card-dialog-lower-size: 1.625rem;
   --card-dialog-lowered-height: 7.5rem;
   /*
    * The cards waiting behind a card dialog's card (`DecisionView.waiting`): each one further out
@@ -609,6 +606,10 @@
   --stamp-frame: 3px;
   --stamp-outline: 1.5px;
   --stamp-radius: 7px;
+  --stamp-line-height: 1.35;
+  /* The outcome not picked: a blank of its stamp, and the room between the two. */
+  --color-stamp-blank: #6b5842;
+  --stamp-gap: 3rem;
   /* The scenario's name on its small card in a phone's header. */
   --header-scenario-font-size: calc(var(--font-size-caption) * 0.88);
   /* A decision's choice row (MD.2c), at least this tall, its key in a column this wide. */
@@ -800,32 +801,11 @@
   --layout-header-card-height: 8rem;
   /* With a second agenda or act deck in the header, its cards are this tall so the row still fits. */
   --layout-header-card-height-crowded: 5.5rem;
-  /*
-   * The agenda's clipping and the act's telegram (header_papers.css): taller than the cards beside
-   * them, whose room the labels take, but narrowing with the screen so the row stays one line.
-   */
-  --header-paper-height: clamp(7rem, 10.9vw, 9.5rem);
-  --header-telegram-height: calc(var(--header-paper-height) * 0.89);
-  --header-clipping-ratio: 2.05;
-  --header-telegram-ratio: 2.05;
-  --header-clipping-turn: -1.2deg;
-  --header-telegram-turn: 1.4deg;
-  --header-paper-padding: calc(var(--header-paper-height) * 0.09)
-    calc(var(--header-paper-height) * 0.13);
-  --header-photo-width: calc(var(--header-paper-height) * 0.54);
-  --header-tally-size-compact: 1.125rem;
-  --header-name-size-compact: 0.8125rem;
-  --header-paper-width-compact: 9rem;
-  --header-masthead-size: calc(var(--header-paper-height) * 0.09);
-  --header-name-size: calc(var(--header-paper-height) * 0.165);
-  --header-tally-size: calc(var(--header-paper-height) * 0.19);
-  --header-tally-text-size: calc(var(--header-paper-height) * 0.165);
-  --header-typed-size: calc(var(--header-paper-height) * 0.1);
   --paper-shadow: drop-shadow(0 3px 5px rgb(0 0 0 / 55%));
   --newspaper-photo-filter: grayscale(1) contrast(1.25) brightness(1.5) sepia(0.25);
   --color-newsprint: #2a1c12;
   --color-newsprint-faint: #7a4a3a;
-  --color-word-line: rgb(92 75 51 / 45%);
+  --color-pencil-line: rgb(92 75 51 / 55%);
   --color-ink-red: #8d1a1a;
   /* The token pool's tokens as small placeholders in the phone's compact header (GameHeader). */
   --compact-pool-token-size: 1rem;
@@ -846,6 +826,7 @@
   --header-count-size: 1rem;
   /* The header's corner the token pool takes, kept clear of the cards. */
   --header-pool-room: 10rem;
+  --header-gap: 1.5rem;
   --deck-edge: 0 2px 0 #2a1c0c, 0 4px 0 #1a1208, 0 10px 16px rgb(0 0 0 / 70%);
   --deck-count-shadow: 0 0 8px #000, 0 1px 2px #000;
   /*
@@ -1007,6 +988,7 @@
   --stat-number-shadow: 0 0 2px var(--color-face-setting), 0 0 1px var(--color-face-setting);
   /* An empty header pile's symbol: a small card outline this tall. */
   --layout-pile-symbol-height: 2rem;
+  --pile-empty-opacity: 0.45;
   /* Once it holds cards, a header pile fans its top cards this tall, with its count on a disc. */
   --layout-pile-height: 3.5rem;
   --pile-count-size: 1.5rem;
@@ -1051,7 +1033,18 @@
   --more-width: 2rem;
   --action-gem-height: 3.25rem;
   --action-gem-icon-size: 1.375rem;
-  --word-line-drop: calc(100% - 0.5rem);
+  /*
+   * What marks a control on the paper: an outline drawn with a pen, a little uneven, round words
+   * (`--pen-round`) or a single sign (`--pen-ring`), both drawn inside the finger's larger target; and one in
+   * pencil dashes round a choice that is not taken.
+   */
+  --pen-line: 1.25px solid currentcolor;
+  --pen-round: 1.5rem 1.1rem 1.4rem 1.2rem / 1.2rem 1.5rem 1.1rem 1.4rem;
+  --pen-ring: 52% 48% 55% 45% / 47% 54% 46% 53%;
+  --pen-inset: 0.3125rem;
+  --pen-padding: 0.75rem;
+  --pen-ring-inset: 0.4375rem;
+  --pencil-line: 1.5px dashed var(--color-pencil-line);
   /* An action already spent on the turn row: its arrow stays, faded. */
   --action-spent-opacity: 0.3;
   /* The icon before the name of an investigator's counter. */
@@ -1460,14 +1453,82 @@
 }
 
 /*
- * Two agenda or act decks side by side (Black Stars Rise) make the header's row two cards longer:
- * on a header as wide as a landscape tablet, with the token pool apart in its corner, the cards
- * shrink so the row still fits beside it. A narrower header wraps its row instead.
+ * On the board rather than the root, since its sizes are shares of the paper's height, which a
+ * crowded header lowers (below).
+ */
+#board {
+  /*
+   * The agenda's clipping and the act's telegram (header_papers.css): taller than the cards beside
+   * them, whose room the labels take, but narrowing with the screen so the row stays one line.
+   */
+  --header-paper-height: clamp(7rem, 10.9vw, 9.5rem);
+  --header-telegram-height: calc(var(--header-paper-height) * 0.89);
+  --header-clipping-ratio: 2.05;
+  --header-telegram-ratio: 2.05;
+  --header-clipping-turn: -1.2deg;
+  --header-telegram-turn: 1.4deg;
+  /*
+   * The scenario's case folder: its height, shape and turn, and as shares of its height the tab's
+   * place and the room its front leaves round the typing.
+   */
+  --header-folder-height: calc(var(--header-paper-height) * 0.98);
+  --header-folder-ratio: 1.08;
+  --header-folder-turn: -0.8deg;
+  --header-folder-tab: calc(var(--header-folder-height) * 0.035) auto auto
+    calc(var(--header-folder-height) * 0.1);
+  --header-folder-padding: calc(var(--header-folder-height) * 0.23)
+    calc(var(--header-folder-height) * 0.09) calc(var(--header-folder-height) * 0.08);
+  --header-folder-name-size: calc(var(--header-paper-height) * 0.145);
+  --header-paper-padding: calc(var(--header-paper-height) * 0.09)
+    calc(var(--header-paper-height) * 0.13);
+  --header-photo-width: calc(var(--header-paper-height) * 0.54);
+  --header-tally-size-compact: 1.125rem;
+  --header-name-size-compact: 0.8125rem;
+  --header-paper-width-compact: 9rem;
+  --header-masthead-size: calc(var(--header-paper-height) * 0.09);
+  --header-name-size: calc(var(--header-paper-height) * 0.165);
+  --header-tally-size: calc(var(--header-paper-height) * 0.19);
+  --header-tally-text-size: calc(var(--header-paper-height) * 0.165);
+  --header-typed-size: calc(var(--header-paper-height) * 0.1);
+  --header-advance-size: min(1rem, calc(var(--header-paper-height) * 0.13));
+}
+
+/*
+ * The header is one row on every tablet, however many decks the scenario has, so it never takes the
+ * map's height: its cards and papers shrink with the screen instead of wrapping. A second encounter
+ * deck, a scenario's own deck or the pursuit area leaves them less room, two agenda or act decks
+ * side by side (Black Stars Rise) the least. An upright tablet's row holds the token pool too, which
+ * a wider screen keeps apart in its corner. The widths are measured in play_header.spec.ts.
  */
 @media (min-width: 64rem) {
+  #board:has(> header :is([data-encounter-deck], [data-scenario-deck], [data-pile='pursuit'])) {
+    --header-gap: clamp(0.5rem, 3.6vw - 1.75rem, 1.5rem);
+    --layout-header-card-height: clamp(5.5rem, 9.4vw, 7.5rem);
+    --header-paper-height: clamp(5rem, 8.2vw, 9.5rem);
+  }
+
   #board:has(> header > [data-slot='agenda'] ~ [data-slot='agenda']),
   #board:has(> header > [data-slot='act'] ~ [data-slot='act']) {
+    --header-gap: clamp(0.5rem, 3.6vw - 1.75rem, 1.5rem);
     --layout-header-card-height: var(--layout-header-card-height-crowded);
+    --header-paper-height: clamp(4rem, 6.7vw, 9.5rem);
+  }
+}
+
+@media (min-width: 40rem) and (max-width: 63.99rem) {
+  #board {
+    --header-gap: 0.5rem;
+    --layout-header-card-height: 11.5vw;
+    --header-paper-height: 11.4vw;
+  }
+
+  #board:has(> header :is([data-encounter-deck], [data-scenario-deck], [data-pile='pursuit'])) {
+    --header-paper-height: 8.4vw;
+  }
+
+  #board:has(> header > [data-slot='agenda'] ~ [data-slot='agenda']),
+  #board:has(> header > [data-slot='act'] ~ [data-slot='act']) {
+    --header-paper-height: 6.4vw;
   }
 }
 

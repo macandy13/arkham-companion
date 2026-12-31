@@ -4,8 +4,7 @@
  * the phone's detail view (`header > section`), and of an investigator's card effects under their
  * whole card on the phone (`[data-investigator]`), and of a dialog's tab (`[role='tabpanel']`, the
  * encounter deck's): their `footer` of titled groups. Each button is a plain word in the title
- * face over a thin line, like a word to underline on the page, so the paper stays calm however many
- * there are. Only the actions that start a skill test against the card (fight, evade,
+ * face in a pen outline, like every control on the paper (base.css). Only the actions that start a skill test against the card (fight, evade,
  * investigate) are gems, under the words at the paper's foot, where a thumb reaches them. The
  * groups' titles are for assistive technology: the two looks already tell an action from an
  * adjustment by hand. The buttons that count off an action carry the game's action arrow.
@@ -48,7 +47,7 @@
   > section {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-1) var(--space-3);
+  gap: var(--space-1) var(--space-2);
   align-items: center;
   justify-content: center;
 }
@@ -114,18 +113,20 @@
   align-items: center;
   min-width: 0;
   min-height: var(--touch-target);
-  padding: 0 var(--space-1);
+  position: relative;
+  padding: 0 var(--pen-padding);
   border: none;
-  border-radius: 0;
-  background: linear-gradient(var(--color-word-line), var(--color-word-line)) center
-    var(--word-line-drop) / 100% var(--border-width) no-repeat;
+  background: none;
   font-family: var(--font-family-title);
   font-size: var(--font-size-word);
   font-style: italic;
   white-space: nowrap;
 }
 
-/* A word says what it does by itself; the icon its button is known by stays off the page. */
+/*
+ * The word's pen outline, lower than the finger's target round it. It takes the place of the icon
+ * the button is known by, since a word says what it does by itself.
+ */
 #board
   :is(
     :is(
@@ -139,7 +140,35 @@
       > footer:has(> section > h3),
     [data-bubble='tray'] > div
   )
-  button[data-icon]:not([data-icon='more'])::before {
+  > section
+  button:not([data-icon='more'])::before {
+  content: '';
+  position: absolute;
+  inset: var(--pen-inset) 0;
+  width: auto;
+  height: auto;
+  border: var(--pen-line);
+  border-radius: var(--pen-round);
+  background: none;
+  mask: none;
+  pointer-events: none;
+}
+
+#board
+  :is(
+    :is(
+        dialog,
+        dialog > article,
+        dialog > article > [role='tabpanel'],
+        [data-mode='location'] > [data-part='sheet'],
+        header > section,
+        [data-investigator]
+      )
+      > footer:has(> section > h3),
+    [data-bubble='tray'] > div
+  )
+  > section
+  button:is([data-icon='fight'], [data-icon='evade'], [data-icon='investigate'])::before {
   display: none;
 }
 
@@ -346,6 +375,7 @@
   > [data-split] {
   position: relative;
   display: flex;
+  gap: var(--space-1);
   align-items: center;
 }
 
@@ -367,10 +397,10 @@
   gap: var(--space-1);
   align-items: center;
   min-width: var(--more-width);
-  min-height: var(--touch-target);
+  min-height: calc(var(--touch-target) - 2 * var(--pen-inset));
   padding: 0;
-  border: none;
-  border-radius: var(--radius-round);
+  border: var(--pen-line);
+  border-radius: var(--pen-round);
   background: none;
   font-family: var(--font-family-title);
   font-size: var(--font-size-word);
@@ -392,6 +422,24 @@
   )
   button[data-icon='more']::before {
   mask-image: url('./icons/more.svg');
+}
+
+/* More in words beside its sign, where the row has the room. */
+#board
+  :is(
+    :is(
+        dialog,
+        dialog > article,
+        dialog > article > [role='tabpanel'],
+        [data-mode='location'] > [data-part='sheet'],
+        header > section,
+        [data-investigator]
+      )
+      > footer:has(> section > h3),
+    [data-bubble='tray'] > div
+  )
+  button[data-icon='more']:not(:empty) {
+  padding-inline: var(--pen-padding);
 }
 
 /* The tray of rarer words (MoreActions, MI.10) wraps on its bubble. */

@@ -100,9 +100,8 @@
   grid-area: header;
   background: var(--header-shade);
   display: flex;
-  flex-wrap: wrap;
   justify-content: center;
-  gap: var(--space-4);
+  gap: var(--header-gap);
   align-items: end;
   padding-block: var(--space-2);
 }
@@ -335,9 +334,10 @@
 
 #board > header [data-pile]:not(:has(> ul)) {
   height: var(--layout-pile-symbol-height);
-  border: var(--border-width) dashed var(--color-card-encounter);
+  border: var(--border-width) dashed var(--color-text-muted);
   border-radius: var(--radius);
-  background: var(--color-surface);
+  background: none;
+  opacity: var(--pile-empty-opacity);
 }
 
 #board > header [data-pile] > ul {
@@ -353,7 +353,7 @@
   inset: 0;
   margin: 0;
   padding: 0;
-  border: var(--card-border-width) solid var(--color-card-encounter);
+  border: var(--border-width) solid var(--color-count-rim);
   border-radius: var(--radius);
   background: var(--card-art-pattern), var(--color-surface);
   box-shadow: var(--header-token-shadow);
@@ -391,9 +391,10 @@
   height: var(--pile-count-size);
   display: grid;
   place-items: center;
+  border: var(--border-width) solid var(--color-count-rim);
   border-radius: var(--radius-round);
-  background: var(--color-card-encounter);
-  color: var(--header-token-text);
+  background: var(--color-token-count);
+  color: var(--color-count-rim);
   font-size: var(--font-size-note);
   font-weight: bold;
 }
@@ -402,18 +403,6 @@
   inset-inline-end: auto;
   inset-inline-start: calc(-1 * var(--space-1));
   background: var(--pile-vengeance-color);
-}
-
-#board > header [data-pile='setAside'] > data {
-  background: var(--color-card-scenario);
-}
-
-#board > header :is([data-pile='beneathAct'], [data-pile='nextToAct']) > data {
-  background: var(--color-card-act);
-}
-
-#board > header [data-pile='nextToAgenda'] > data {
-  background: var(--color-card-agenda);
 }
 
 /*
@@ -844,12 +833,23 @@
 }
 
 /*
+ * Next as the step to take is as large as the row allows, reaching over the row's edges rather than
+ * making it taller, so the map keeps its place when Next turns into the gem.
+ */
+#app #board > #status > button[data-primary] {
+  min-height: var(--gem-next-height);
+  margin-block: calc((var(--button-status) - var(--gem-next-height)) / 2);
+  padding-inline: calc(1.25 * var(--gem-padding));
+  font-size: var(--gem-next-font-size);
+}
+
+/*
  * While an investigator's turn is the step at hand, Next gives the gem to their Start turn or
- * End (MI.13): plain words of the same size and print (the rule above), so it doesn't jump when
- * it turns into the gem.
+ * End (MI.13): words in a pen outline, in the same print (the rule above).
  */
 #board > #status > button:not([data-icon], [data-primary]) {
-  border-color: transparent;
+  border: var(--pen-line);
+  border-radius: var(--pen-round);
   background: none;
   color: var(--color-accent-light);
 }
@@ -1031,34 +1031,130 @@
 }
 
 /*
- * A skill test's outcomes (Passed, Failed): picks that Done answers, so no buttons but ruled lines
- * like the choice rows' (base.css), each starting with its radio drawn in ink; the draw picks the
- * outcome it works out. The steppers and follow-ups stay on the outcome's own line.
+ * A skill test's outcomes: two rubber stamps side by side, of which the players pick one before Done.
+ * The one picked is inked and set down by hand like the stamp in the skill test of its own
+ * (test_calculation.css), the other only its faint outline; the draw picks the outcome it works
+ * out. Each stamp is a radio's label, so the radio itself stays for the keyboard and screen readers.
+ * The steppers and follow-ups stand under their stamp.
  */
 #board dialog[data-dialog='decision'] > article > form > ul[data-outcomes] {
-  gap: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--stamp-gap);
+  align-items: start;
+  justify-content: center;
 }
 
 #board dialog[data-dialog='decision'] > article > form > ul[data-outcomes] > li {
-  padding-inline: 0;
+  display: grid;
+  grid-template-columns: auto;
+  gap: var(--space-1);
+  justify-items: center;
+  min-height: 0;
+  padding: var(--space-2) 0;
   border: 0;
-  border-bottom: var(--border-width) solid var(--color-paper-rule);
-  border-radius: 0;
   background: none;
   box-shadow: none;
 }
 
+#board dialog[data-dialog='decision'] > article > form > ul[data-outcomes] > li > * {
+  grid-area: auto;
+}
+
 #board dialog[data-dialog='decision'] > article > form > ul[data-outcomes] > li > label {
-  display: flex;
-  grid-area: 1 / 1;
-  gap: var(--space-3);
-  align-items: center;
+  position: relative;
+  min-height: 0;
+  padding: 0 var(--space-2);
+  border: var(--stamp-frame) dashed currentcolor;
+  border-radius: var(--stamp-radius);
+  color: var(--color-stamp-blank);
+  font-family: var(--font-family-newspaper);
+  font-size: var(--stamp-size);
+  line-height: var(--stamp-line-height);
   cursor: pointer;
 }
 
+/* "from the game" closes the counts it is about, clear of the turned stamp. */
+#board dialog[data-dialog='decision'] > article > form > ul[data-outcomes] > li > p {
+  order: 1;
+}
+
+/* The mark (✓, ✗) is for the choice rows; a stamp says it in its word. */
+#board
+  dialog[data-dialog='decision']
+  > article
+  > form
+  > ul[data-outcomes]
+  > li
+  > label
+  > span[aria-hidden] {
+  display: none;
+}
+
+#board
+  dialog[data-dialog='decision']
+  > article
+  > form
+  > ul[data-outcomes]
+  > li
+  > label
+  > span:last-child {
+  width: auto;
+  font: inherit;
+}
+
+#board dialog[data-dialog='decision'] > article > form > ul[data-outcomes] > li > label > input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+#board
+  dialog[data-dialog='decision']
+  > article
+  > form
+  > ul[data-outcomes]
+  > li
+  > label:has(> input:checked) {
+  rotate: var(--stamp-turn);
+  border-style: solid;
+  outline: var(--stamp-outline) solid currentcolor;
+  outline-offset: var(--stamp-frame);
+  color: var(--color-stamp);
+  mix-blend-mode: multiply;
+}
+
+#board
+  dialog[data-dialog='decision']
+  > article
+  > form
+  > ul[data-outcomes]
+  > li:last-child
+  > label:has(> input:checked) {
+  rotate: calc(-0.5 * var(--stamp-turn));
+  color: var(--color-stamp-fail);
+}
+
+#board
+  dialog[data-dialog='decision']
+  > article
+  > form
+  > ul[data-outcomes]
+  > li
+  > label:has(> input:focus-visible) {
+  box-shadow: 0 0 0 calc(3 * var(--stamp-frame)) var(--color-accent);
+}
+
 /* "from the game" on the row's own line, right after what it does. */
-#board dialog[data-dialog='decision'] > article > form > ul > li > p {
+#board dialog[data-dialog='decision'] > article > form > ul:not([data-outcomes]) > li > p {
   grid-area: 1 / 2;
+}
+
+#board dialog[data-dialog='decision'] > article > form > ul > li > p {
   color: var(--color-clue);
   font-family: var(--font-family-label);
   font-size: var(--font-size-note);
@@ -1107,7 +1203,13 @@
 }
 
 /* Each count on its own line in the right column, its label before its stepper. */
-#board dialog[data-dialog='decision'] > article > form > ul > li > section[data-part='stepper'] {
+#board
+  dialog[data-dialog='decision']
+  > article
+  > form
+  > ul:not([data-outcomes])
+  > li
+  > section[data-part='stepper'] {
   grid-column: 3;
   justify-content: flex-end;
 }

@@ -201,7 +201,7 @@
 #board[data-controls='foot'] > #investigators:not(:has(> section ~ section)) {
   --portrait-size: var(--portrait-size-large);
   --portrait-name-size: var(--portrait-name-size-large);
-  --portrait-row-height: 2.5rem;
+  --portrait-row-height: var(--portrait-row-height-foot);
   --portrait-gap: 0.875rem;
 }
 

@@ -21,6 +21,13 @@
   justify-self: stretch;
 }
 
+/* A gem lies on the bare table, without the home screen's list card round it. */
+#app #board > #turn > ul > li {
+  padding: 0;
+  border: none;
+  background: none;
+}
+
 @media (orientation: portrait) {
   #board > #turn {
     justify-self: center;

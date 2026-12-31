@@ -239,8 +239,8 @@
  * the screen and raises it again. Lowered, the dialog is no modal (CardDialog), so the board takes
  * taps; only the page's control and title show, without its card. Where the page is no sheet it is
  * a round button in the page's upper right corner, where the × of other windows stands (a decision
- * has none), clear of the card at the page's left, its chevron pointing where the page goes
- * (MI.16b); on the phone's sheet it is the grab handle (below).
+ * has none), clear of the card at the page's left, its sign a sheet laid down at the table's edge
+ * or picked up from it again (MI.16b); on the phone's sheet it is the grab handle (below).
  */
 #app dialog[data-shell] > article > button[data-part='grab'] {
   position: absolute;
@@ -255,16 +255,15 @@
 #app dialog[data-shell] > article > button[data-part='grab']::before {
   content: '';
   display: block;
-  width: var(--icon-size);
-  height: var(--icon-size);
+  width: var(--card-dialog-lower-size);
+  height: var(--card-dialog-lower-size);
   margin: auto;
   background: currentcolor;
-  mask: url('./icons/back.svg') center / contain no-repeat;
-  rotate: var(--card-dialog-lower-turn);
+  mask: url('./icons/lay_down.svg') center / contain no-repeat;
 }
 
 #app dialog[data-shell][data-lowered] > article > button[data-part='grab']::before {
-  rotate: var(--card-dialog-raise-turn);
+  mask-image: url('./icons/pick_up.svg');
 }
 
 #app dialog[data-shell][data-lowered][open] {

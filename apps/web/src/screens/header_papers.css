@@ -3,7 +3,7 @@
  * the town's newspaper, its picture the clipping's photograph, the act a telegram. The card's name
  * is set in the paper's own type and the count written on it by hand, in red for doom and blue for
  * clues. The card pictures theme shows the whole picture instead, as does a card shown whole and
- * the details dialog, so the rules here leave out both.
+ * the details dialog, so the rules here leave out both. The scenario card is their case folder.
  */
 :root[data-card-theme='pictures']
   #board
@@ -240,6 +240,30 @@
   background: none;
   color: var(--color-stamp);
   font-family: var(--font-family-typewriter);
+  font-size: var(--header-advance-size);
+}
+
+/* The narrow telegrams of a crowded header have room for the count or for what it is for, not both. */
+:root:not([data-card-theme='pictures'])
+  #board:has(
+    > header
+      :is(
+        [data-encounter-deck],
+        [data-scenario-deck],
+        [data-pile='pursuit'],
+        [data-slot='act'] ~ [data-slot='act'],
+        [data-slot='agenda'] ~ [data-slot='agenda']
+      )
+  )
+  > header
+  [data-paper]:has(> footer > button)
+  > [data-token='clue']
+  > [data-part='written'] {
+  position: absolute;
+  width: var(--hidden-size);
+  height: var(--hidden-size);
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
 :root:not([data-card-theme='pictures']) #board > header [data-paper] > footer > button:disabled {
@@ -253,11 +277,96 @@
   inset-inline: auto var(--space-2);
 }
 
-/* The papers' heads already say which is the agenda and which the act. */
+/*
+ * The scenario card is the case folder the papers came out of: "Scenario" on its tab, its name typed
+ * on the front over the side its difficulty plays with. The rows are for the dialog a tap opens. The
+ * phone's detail view keeps the printed card, which has the room for them.
+ */
+#board [data-folder] > [data-part='tab'] {
+  display: none;
+}
+
 :root:not([data-card-theme='pictures'])
   #board:not([data-view='cards'])
   > header
-  > section:has(> [data-paper])
+  > section
+  > [data-folder] {
+  align-items: stretch;
+  justify-content: center;
+  gap: var(--space-1);
+  height: var(--header-folder-height);
+  padding: var(--header-folder-padding);
+  border: 0;
+  border-radius: 0;
+  background: var(--ornament-case-folder) center / 100% 100% no-repeat;
+  color: var(--color-newsprint);
+  overflow: visible;
+  aspect-ratio: var(--header-folder-ratio);
+  filter: var(--paper-shadow);
+  rotate: var(--header-folder-turn);
+}
+
+:root:not([data-card-theme='pictures'])
+  #board:not([data-view='cards'])
+  > header
+  > section
+  > [data-folder]
+  > :is(svg[data-face], img) {
+  display: none;
+}
+
+:root:not([data-card-theme='pictures'])
+  #board:not([data-view='cards'])
+  > header
+  > section
+  > [data-folder]
+  > [data-part='tab'] {
+  position: absolute;
+  inset: var(--header-folder-tab);
+  display: block;
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-family-typewriter);
+  font-size: var(--header-masthead-size);
+  line-height: 1;
+}
+
+:root:not([data-card-theme='pictures'])
+  #board:not([data-view='cards'])
+  > header
+  > section
+  > [data-folder]
+  > h1 {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-family-typewriter);
+  font-size: var(--header-folder-name-size);
+  font-style: normal;
+  line-height: 1.1;
+}
+
+:root:not([data-card-theme='pictures'])
+  #board:not([data-view='cards'])
+  > header
+  > section
+  > [data-folder]
+  > p {
+  position: static;
+  width: auto;
+  height: auto;
+  clip-path: none;
+  font-family: var(--font-family-typewriter);
+  font-size: var(--header-masthead-size);
+  font-weight: normal;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+/* The papers' heads already say which is the agenda and which the act, the folder's tab the scenario. */
+:root:not([data-card-theme='pictures'])
+  #board:not([data-view='cards'])
+  > header
+  > section:has(> :is([data-paper], [data-folder]))
   > p {
   position: absolute;
   width: var(--hidden-size);
@@ -312,5 +421,36 @@
     max-height: 2.1em;
     padding: 0;
     font-size: var(--header-name-size);
+  }
+
+  /* The folder's front has room for its name only. */
+  :root:not([data-card-theme='pictures'])
+    #board:not([data-view='cards'])
+    > header
+    > section
+    > [data-folder] {
+    height: var(--layout-header-card-height);
+    padding: var(--space-3) 0 0;
+    aspect-ratio: 5 / 7;
+    rotate: none;
+  }
+
+  :root:not([data-card-theme='pictures'])
+    #board:not([data-view='cards'])
+    > header
+    > section
+    > [data-folder]
+    > :is([data-part='tab'], p) {
+    display: none;
+  }
+
+  :root:not([data-card-theme='pictures'])
+    #board:not([data-view='cards'])
+    > header
+    > section
+    > [data-folder]
+    > h1 {
+    font-family: var(--font-family-title);
+    font-size: var(--header-scenario-font-size);
   }
 }

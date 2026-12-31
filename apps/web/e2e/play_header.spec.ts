@@ -1,5 +1,10 @@
 import { expect, test, type Page } from './fixtures/test';
-import { houseOpenedExport, resumeImportedGame } from './fixtures/saved_games';
+import {
+  houseOpenedExport,
+  resumeImportedGame,
+  twoDecksExport,
+  wagesOfSinStartedExport,
+} from './fixtures/saved_games';
 import { startQuickGame } from './fixtures/wizard';
 
 // Journey: run the game clock from the header and the status row – read the agenda's doom and the
@@ -240,4 +245,37 @@ test('remind of a lasting effect on the table from the status row', async ({ pag
     );
     await expect(page.getByRole('button', { name: 'Reminders, 1 reminder' })).toBeAttached();
   });
+});
+
+// Journey: a scenario with three encounter decks, or with two agendas and acts at once, fills the
+// header – on every tablet its cards shrink to one row, so the map keeps its height.
+test('keep a crowded header to one row on a tablet', async ({ page }) => {
+  const tablets = [
+    { width: 744, height: 1133 },
+    { width: 1024, height: 768 },
+    { width: 1180, height: 820 },
+  ];
+  const lowerEdges = () =>
+    page
+      .locator('#board > header > section:not([data-pool])')
+      .evaluateAll((places) =>
+        places.map((place) => Math.round(place.getBoundingClientRect().bottom)),
+      );
+
+  for (const { game, file } of [
+    { game: 'Three encounter decks', file: wagesOfSinStartedExport('Three encounter decks') },
+    { game: 'Two agendas and acts', file: twoDecksExport('Two agendas and acts') },
+  ])
+    await test.step(`${game}: the places stand on one line, none off the screen`, async () => {
+      await page.goto('/');
+      await resumeImportedGame(page, game, file);
+      for (const tablet of tablets) {
+        await page.setViewportSize(tablet);
+        await expect.poll(async () => new Set(await lowerEdges()).size).toBe(1);
+        const overflow = await page
+          .locator('#board > header')
+          .evaluate((header) => header.scrollWidth - header.clientWidth);
+        expect(overflow).toBe(0);
+      }
+    });
 });
