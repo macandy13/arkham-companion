@@ -396,8 +396,8 @@ export type LocationView = LocationViewBase &
          */
         victory?: number;
         /**
-         * Set once it has no clues left and prints victory or vengeance (`isCleared`): it goes to
-         * the victory display as the scenario ends, and `BoardView.victoryPoints` counts it
+         * Set once it has no clues left and is worth victory or vengeance points (`isCleared`): it
+         * goes to the victory display as the scenario ends, and `BoardView.victoryPoints` counts it
          * already, so the map marks its Victory as earned. Absent otherwise.
          */
         cleared?: true;
