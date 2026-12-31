@@ -535,7 +535,7 @@ function cardMovedLine(
 }
 
 /** The order the verbs of a restriction take in its log key, whatever order the card lists them. */
-const VERB_ORDER = ['play', 'commit', 'discover', 'spend', 'draw', 'parley'] as const;
+const VERB_ORDER = ['play', 'commit', 'discover', 'spend', 'draw', 'resource', 'parley'] as const;
 
 /**
  * "Alice cannot play or commit skills this round": the verbs name the key, the cards a list of
