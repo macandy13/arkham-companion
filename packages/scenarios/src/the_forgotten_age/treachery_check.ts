@@ -54,9 +54,9 @@ export function discardTopTreacheriesWith(
 /**
  * "Test [`skill`] (3) or check your supplies. If you succeed, or if you have [`supply`], discard
  * [this card].": what the actions of Creeping Darkness (torches) and No Turning Back (a pickaxe)
- * do. With the supply by the campaign log it is discarded at once, without it the investigator takes
- * the test; where the game can't tell (`mayHave`), that is an answer to `decision`. The question's
- * words are at `key`: `prompt`, one named like the supply, and `test`.
+ * do. With the supply by the campaign log, or where the game can't tell (`mayHave`), the investigator
+ * picks one of the two at `decision`, as "or" leaves it to them; without it they take the test,
+ * unasked. The question's words are at `key`: `prompt`, one named like the supply, and `test`.
  */
 export function discardSelfByTestOrSupply({
   skill,
@@ -79,7 +79,6 @@ export function discardSelfByTestOrSupply({
     {
       id: 'test',
       label: `${key}.test`,
-      when: mayLack(FORGOTTEN_AGE_SUPPLIES[supply], 'you'),
       effects: [skillTest(skill, 3, { onPass: [discardSelf()] })],
     },
   ]);

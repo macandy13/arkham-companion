@@ -233,14 +233,16 @@ describe('No Turning Back', () => {
     expect(table.state.cards[noTurningBack]?.zone).toEqual(encounterDiscard);
   });
 
-  it('is discarded without a question when the campaign log lists a pickaxe for alice', () => {
+  it('asks alice, whose campaign log lists a pickaxe, whether she uses it or takes the combat (3) test', () => {
     const table = aliceNextToIt((game) =>
       game.withCampaign(logCarrying({ alice: [FORGOTTEN_AGE_SUPPLIES.pickaxe] })),
     );
 
     table.useCardAction(alice, noTurningBack);
 
-    expect(table.state.cards[noTurningBack]?.zone).toEqual(encounterDiscard);
+    expect(table.state.pending).toMatchObject([
+      { id: NO_TURNING_BACK_DECISION, options: [{ id: 'pickaxe' }, { id: 'test' }] },
+    ]);
   });
 
   it('has alice take the test at once when the campaign log lists a pickaxe only for bob', () => {

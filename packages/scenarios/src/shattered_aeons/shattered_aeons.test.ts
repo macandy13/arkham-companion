@@ -57,6 +57,7 @@ import {
 import {
   FORGOTTEN_AGE_CODES,
   FORGOTTEN_AGE_STORY,
+  CREEPING_DARKNESS_DECISION,
   FORGOTTEN_AGE_SUPPLIES,
   MIDNIGHT_MASKS_CODES,
   MEND_DECISION,
@@ -1243,10 +1244,22 @@ describe('Shattered Aeons Shattered Ages and Creeping Darkness, drawn by Roland 
     return table;
   }
 
+  const torchesAnswer = 'scenario.shatteredAeons.creepingDarkness.torches';
+  const testAnswer = 'scenario.shatteredAeons.creepingDarkness.test';
+
+  it('lets Roland, who has torches, take the willpower (3) test for Creeping Darkness anyway', () => {
+    const table = rolandDispels('torches');
+
+    table.answerDecision(CREEPING_DARKNESS_DECISION, testAnswer);
+
+    expect(table.state.pending[0]?.skillTest).toMatchObject({ skill: 'willpower', difficulty: 3 });
+  });
+
   it('discards Creeping Darkness for two of Roland’s three actions when he has torches', () => {
     const table = rolandDispels('torches');
 
-    expect(table.state.pending).toEqual([]);
+    table.answerDecision(CREEPING_DARKNESS_DECISION, torchesAnswer);
+
     expect(table.state.cards[creepingDarkness]?.zone).toEqual(encounterDiscard);
     expect(table.board.investigator(roland).actions).toBe(1);
   });
@@ -1296,6 +1309,7 @@ describe('Shattered Aeons Shattered Ages and Creeping Darkness, drawn by Roland 
         // Exhausted, the massive Formless Spawn makes no attack of opportunity on the action.
         { type: 'ExhaustCard', cardId: formlessSpawn },
       );
+      table.answerDecision(CREEPING_DARKNESS_DECISION, torchesAnswer);
 
       expect(table.state.cards[formlessSpawn]?.zone).toEqual(zone);
     },

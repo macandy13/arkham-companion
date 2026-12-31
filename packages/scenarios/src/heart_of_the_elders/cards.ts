@@ -136,8 +136,8 @@ const mouth = onlyCopy(codes.mouthOfKnYan);
  * Agenda 1's reverse side: "Shuffle the encounter discard pile into the encounter deck. The lead
  * investigator chooses one investigator to be the group's lookout. That investigator checks his or
  * her supplies. … If the lookout does not have binoculars, discard cards from the top of the
- * encounter deck until an enemy is discarded. Spawn that enemy at the lookout's location." A
- * standalone game knows no supplies, so the lookout answers. The discard was just shuffled in, so
+ * encounter deck until an enemy is discarded. Spawn that enemy at the lookout's location." The
+ * lookout answers for now (#3283). The discard was just shuffled in, so
  * the topmost enemy there is the one discarded.
  */
 const chooseALookout: Ability = whenAdvanced(

@@ -16,7 +16,10 @@ import {
 } from '@arkham/engine';
 import { FORGOTTEN_AGE_SUPPLIES } from './supplies';
 
-/** "Your supplies" are the taker's; "an investigator" is anyone still playing `where` says. */
+/**
+ * Whose supplies count: `'you'` is the investigator taking the action or named by the window, `{ at }`
+ * anyone still in the game at that location, `{}` anyone still in the game.
+ */
 type Carrier = 'you' | Pick<Parameters<typeof eachInvestigator>[0] & object, 'at'>;
 
 function carried(supply: SupplyId, by: Carrier): AbilityCondition {

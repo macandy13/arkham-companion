@@ -595,15 +595,18 @@ describe('Into the Ruins and Magic and Science, acts 1 and 2', () => {
   const relicOfAges = instanceId('relic_of_ages');
   const intoTheRuins = instanceId('into_the_ruins');
 
-  /** Alice and bob in the Chamber of Time, which holds the Relic of Ages; alice is the lead. */
-  const inTheChamber = (played: (table: GameBuilder) => GameBuilder = (table) => table) =>
+  /** Alice, the lead, in the Chamber of Time, which holds the Relic of Ages; bob is at `bobAt`. */
+  const inTheChamber = (
+    played: (table: GameBuilder) => GameBuilder = (table) => table,
+    bobAt = chamberOfTime,
+  ) =>
     played(newGame())
       .withLocation(camp, blankLocation('camp'), { revealed: true })
       .withLocation(chamberOfTime, cardIn(doomOfEztliCards, DOOM_OF_EZTLI_CODES.chamberOfTime), {
         revealed: true,
       })
       .withInvestigator(alice, { locationId: chamberOfTime })
-      .withInvestigator(bob, { locationId: chamberOfTime })
+      .withInvestigator(bob, { locationId: bobAt })
       .withAct(intoTheRuins, cardIn(doomOfEztliCards, DOOM_OF_EZTLI_CODES.intoTheRuins))
       .withAct(
         instanceId('magic_and_science'),
@@ -639,13 +642,18 @@ describe('Into the Ruins and Magic and Science, acts 1 and 2', () => {
   );
 
   it.each([
-    { carrier: 'bob', bobs: [FORGOTTEN_AGE_SUPPLIES.chalk], zone: { kind: 'outOfGame' } },
+    {
+      carrier: 'bob, at the camp,',
+      bobs: [FORGOTTEN_AGE_SUPPLIES.chalk],
+      zone: { kind: 'outOfGame' },
+    },
     { carrier: 'nobody', bobs: [], zone: { kind: 'victoryDisplay' } },
   ])(
     'puts act 1 in $zone.kind without asking when $carrier has chalk by the campaign log',
     ({ bobs, zone }) => {
-      const { context, state } = inTheChamber((game) =>
-        game.withCampaign(logCarrying({ alice: [], bob: bobs })),
+      const { context, state } = inTheChamber(
+        (game) => game.withCampaign(logCarrying({ alice: [], bob: bobs })),
+        camp,
       );
 
       const advanced = stateAfter(context, state, { type: 'Advance', deck: 'act' });

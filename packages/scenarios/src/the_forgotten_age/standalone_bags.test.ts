@@ -16,7 +16,9 @@ import {
   theCityOfArchives,
   theDepthsOfYoth,
   theDoomOfEztli,
+  shatteredAeons,
   theUntamedWilds,
+  turnBackTime,
   threadsOfFate,
   untamedWildsCards,
 } from '../index';
@@ -121,5 +123,12 @@ describe('the supplies of The Forgotten Age’s standalone games', () => {
     { name: 'The Depths of Yoth', scenario: theDepthsOfYoth },
   ])('has none in $name', ({ scenario }) => {
     expect(scenario.standaloneWithoutSupplies).toBe(true);
+  });
+
+  it.each<{ name: string; scenario: ScenarioDefinition }>([
+    { name: 'Shattered Aeons', scenario: shatteredAeons },
+    { name: 'Turn Back Time', scenario: turnBackTime },
+  ])('leaves them to the players in $name, which has no box', ({ scenario }) => {
+    expect(scenario.standaloneWithoutSupplies).toBeUndefined();
   });
 });

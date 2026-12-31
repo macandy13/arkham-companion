@@ -333,7 +333,7 @@ const pnakotusLocation = (options: Omit<Parameters<typeof build.location>[0], 't
  *
  * By hand, from the cards' details: agenda 1's Item restriction, agenda 1b's search, The
  * Custodian's draw for the investigators with it, agenda 2b's
- * pendant (its holders correct agenda 3's hand size by 4 themselves, as the game doesn't know who
+ * pendant (its holders correct agenda 3's hand size by 4 themselves, as the game doesn't read who
  * carries one), the first Interview Room's draw and the Towers' action, act 3's
  * draw action and objective, the Scholar's attack and Parley, Lost Humanity's count of the cards
  * left, which its drawer answers, Captive Mind's discard, which its drawer gets as a task and
