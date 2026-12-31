@@ -32,6 +32,7 @@ import {
   type CampaignLog,
   type ChaosToken,
   type Difficulty,
+  type ReferenceSide,
   type Command,
   type InstanceId,
   type InvestigatorId,
@@ -798,6 +799,15 @@ describe('The Depths of Yoth chaos tokens in Roland’s willpower test at Bright
 
     expect(failed.pending).toEqual([]);
     expect(failed.investigators[0]?.tokens).not.toHaveProperty('horror');
+  });
+
+  it.each<{ side: ReferenceSide; token: 'cultist' | 'tablet' }>([
+    { side: 'easyStandard', token: 'cultist' },
+    { side: 'easyStandard', token: 'tablet' },
+    { side: 'hardExpert', token: 'cultist' },
+    { side: 'hardExpert', token: 'tablet' },
+  ])('has the $token always reveal another token on $side', ({ side, token }) => {
+    expect(theDepthsOfYoth.reference[side][token]?.revealsAnother).toEqual({});
   });
 
   it.each<{ difficulty: Difficulty }>([{ difficulty: 'standard' }, { difficulty: 'hard' }])(
