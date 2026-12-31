@@ -481,6 +481,22 @@ describe('Resentful Wilds', () => {
     },
   );
 
+  it('goes to the victory display when the camp and the cave have a copy each', () => {
+    const table = PlayTable.start(
+      atTheCamp()
+        .withCard(otherCopy, wildsCard, attachedTo(camp))
+        .withCard(instanceId('third_copy'), wildsCard, attachedTo(cave))
+        .withCard(wilds, wildsCard, encounterDeck)
+        .withCard(instanceId('spare'), blankTreachery('spare'), encounterDeck),
+    );
+
+    table.drawEncounterCard(alice);
+    table.resolveRevelation(wilds);
+    table.takeWounds(alice);
+
+    expect(table.state.cards[wilds]?.zone).toEqual(victoryDisplay);
+  });
+
   it('goes to the victory display with its 1 vengeance point once alice explored successfully from the camp it is attached to', () => {
     const table = PlayTable.start(
       atTheCampOverTheRiver().withCard(wilds, wildsCard, attachedTo(camp)),

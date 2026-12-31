@@ -238,8 +238,7 @@ const canBePoisoned: AbilityCondition = {
  * symbols read from the card pictures: each new [[Jungle]] location has the symbol and connections
  * of the Rainforest location it pairs with in the exploration deck (Riverside Temple with Path of
  * Thorns, Waterfall with Rope Bridge, Trail of the Dead with Serpent's Haven, Cloud Forest with
- * Circuitous Trail). Merging Timelines and
- * From Another Time are marked `byHand` (`docs/tasks/README.md`, the recipe's first pass).
+ * Circuitous Trail). Merging Timelines' steps with the drawer's own deck and hand are theirs to do.
  */
 export const returnToTheForgottenAgeEncounterCardDefs: readonly CardStats[] = [
   build.location({
