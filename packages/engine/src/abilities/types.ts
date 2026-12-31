@@ -1275,9 +1275,15 @@ export interface Ability {
   /**
    * "[reaction] After you discover 1 or more clues at this location: Gain 1 resource." The players
    * choose to trigger it (`reaction`): as its window opens, the investigator it names is asked to
-   * use it or pass. Absent, the ability is forced.
+   * use it or pass. Without this and `objective`, the ability is forced.
    */
   reaction?: true;
+  /**
+   * "Objective - At the end of the round, investigators may …": an objective the players may use
+   * (`objective`). Its question waits for the forced abilities of the same window, as a reaction's
+   * does.
+   */
+  objective?: true;
   /**
    * "(Limit once per round.)", "Forced – The first time … each round": how often the ability may
    * fire, checked as its window opens (`abilityWithinLimit`). A use up to the limit is neither

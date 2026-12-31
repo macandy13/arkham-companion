@@ -1058,9 +1058,16 @@ type QueuedStepKind =
   | { kind: 'drawResolved'; drawn: EncounterCardDrawn; origin?: CommandType }
   /**
    * One effect of a card ability, resolved into its command when its turn
-   * comes (`resolveEffect`), so it sees what the effects before it did.
+   * comes (`resolveEffect`), so it sees what the effects before it did. `afterForced` marks a
+   * reaction's or an objective's, which waits for the forced abilities on its timing point.
    */
-  | { kind: 'ability'; effect: AbilityEffect; opened: OpenedWindow; origin?: CommandType }
+  | {
+      kind: 'ability';
+      effect: AbilityEffect;
+      opened: OpenedWindow;
+      afterForced?: true;
+      origin?: CommandType;
+    }
   /**
    * A new lead investigator once the lead has left the scenario
    * (`newLeadInvestigatorEvents`): a step after the departure's own events rather than

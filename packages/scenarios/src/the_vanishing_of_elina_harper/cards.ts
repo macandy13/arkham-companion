@@ -21,6 +21,7 @@ import {
   gainResources,
   ifValue,
   leadDecides,
+  objective,
   mapId,
   move,
   not,
@@ -613,11 +614,13 @@ const theAccusation = whenAdvanced(
  * Act 1's objective, "You may advance at the end of any round": the lead decides at each round's
  * end.
  */
-const advanceWhenReady = atEndOfRound(
-  leadDecides(decisionId('theVanishingOfElinaHarper.accuse'), `${texts}.accuse.prompt`, [
-    { id: 'accuse', label: `${texts}.accuse.now`, effects: [advanceAct()] },
-    { id: 'wait', label: `${texts}.accuse.wait`, effects: [] },
-  ]),
+const advanceWhenReady = objective(
+  atEndOfRound(
+    leadDecides(decisionId('theVanishingOfElinaHarper.accuse'), `${texts}.accuse.prompt`, [
+      { id: 'accuse', label: `${texts}.accuse.now`, effects: [advanceAct()] },
+      { id: 'wait', label: `${texts}.accuse.wait`, effects: [] },
+    ]),
+  ),
 );
 
 /** "The kidnapper is in the victory display." */

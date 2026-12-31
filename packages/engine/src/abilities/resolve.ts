@@ -79,12 +79,15 @@ export function abilitySteps(
       ({ ability }) =>
         ability.condition === undefined || conditionHolds(ctx, state, ability.condition, opened),
     )
-    .flatMap(({ ability, index }) =>
-      ability.reaction
+    .flatMap(({ ability, index }) => {
+      const steps = ability.reaction
         ? reactionOffer(ctx, state, card, ability, index, opened)
-        : forcedSteps(ctx, state, card, ability, index, opened),
-    )
-    .map(({ effect, opened: each }) => abilityStep(effect, each));
+        : forcedSteps(ctx, state, card, ability, index, opened);
+      return steps.map(({ effect, opened: each }) => ({
+        ...abilityStep(effect, each),
+        ...(ability.reaction || ability.objective ? { afterForced: true as const } : {}),
+      }));
+    });
 }
 
 /**
@@ -208,7 +211,7 @@ function reactionOffer(
     decision: {
       id: decisionId(`${REACTION_ID_PREFIX}${card.id}:${index}`),
       kind: 'chooseOption',
-      prompt: REACTION_PROMPT,
+      prompt: 'decision.reaction',
       subject: { ref: 'self' },
       decider: { kind: 'investigator', investigatorId: { ref: 'windowInvestigator' } },
       options: [
@@ -222,19 +225,6 @@ function reactionOffer(
 
 /** What the id of every reaction's question (`reactionOffer`) starts with. */
 const REACTION_ID_PREFIX = 'reaction:';
-
-/** The prompt of every reaction's question (`reactionOffer`), which also tells it from others. */
-const REACTION_PROMPT = 'decision.reaction';
-
-/** Whether `step` is a reaction's question (`reactionOffer`), which waits for the forced steps. */
-export function isReactionOffer(step: { kind: string; effect?: AbilityEffect }): boolean {
-  const { effect } = step;
-  return (
-    step.kind === 'ability' &&
-    effect?.type === 'RequestDecision' &&
-    effect.decision.prompt === REACTION_PROMPT
-  );
-}
 
 /**
  * Whether `step` is a reaction's question whose limit was used up while it waited: one defeat asks
