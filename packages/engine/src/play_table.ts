@@ -390,6 +390,29 @@ export class PlayTable {
     });
   }
 
+  /**
+   * The investigator gets into the vehicle `vehicle` names at their location, by the Vehicles
+   * rule's once-a-round [fast] ability (`EnterVehicle`).
+   */
+  enterVehicle(investigator: InvestigatorRef, vehicle: CardRef): void {
+    const matcher = cardMatcher(vehicle);
+    const { id } = this.onlyOne(
+      matchingCards(this.ctx, Object.values(this.current.cards), matcher),
+      `card ${describeMatcher(matcher)}`,
+    );
+    this.play({
+      type: 'EnterVehicle',
+      investigatorId: this.seat(investigator),
+      vehicleId: id,
+      ability: true,
+    });
+  }
+
+  /** The investigator gets out of their vehicle by the Vehicles rule's [fast] ability (`LeaveVehicle`). */
+  leaveVehicle(investigator: InvestigatorRef): void {
+    this.play({ type: 'LeaveVehicle', investigatorId: this.seat(investigator), ability: true });
+  }
+
   /** `spend`'s pairs of payer and clues as a command's `spend`, none without it. */
   private payers(spend: ReadonlyArray<readonly [InvestigatorRef, number]> | undefined): {
     spend?: ClueSpend[];

@@ -91,7 +91,11 @@ function applyInvestigatorLeft(
   investigatorId: Investigator['id'],
   left: Pick<Investigator, 'status' | 'defeat'>,
 ): GameState {
-  const applied = applyInvestigator(state, { investigatorId }, (inv) => ({ ...inv, ...left }));
+  // Out of the game, they are in no vehicle any more (`passengersOf`).
+  const applied = applyInvestigator(state, { investigatorId }, (inv) => ({
+    ...withoutKey(inv, 'vehicle'),
+    ...left,
+  }));
   // Their engaged enemies leave them, so the enemy phase attacks still asked of them go too.
   const after = {
     ...applied,
@@ -215,7 +219,22 @@ export function apply(state: GameState, event: Event): GameState {
       // The codes, the move beneath and the clues before it already changed the state.
       return state;
     case 'InvestigatorMoved':
-      return applyInvestigator(state, event, (inv) => ({ ...inv, locationId: event.to }));
+      return applyInvestigator(state, event, (inv) => ({
+        ...withoutKey(inv, 'vehicle'),
+        locationId: event.to,
+        ...(event.inVehicle !== undefined && { vehicle: event.inVehicle }),
+      }));
+    case 'VehicleEntered':
+      return applyInvestigator(state, event, (inv) => ({
+        ...inv,
+        vehicle: event.vehicleId,
+        ...(event.ability && { vehicleAbilityRound: state.meta.round }),
+      }));
+    case 'VehicleLeft':
+      return applyInvestigator(state, event, (inv) => ({
+        ...withoutKey(inv, 'vehicle'),
+        ...(event.ability && { vehicleAbilityRound: state.meta.round }),
+      }));
     case 'InvestigatorDefeated':
       return applyInvestigatorLeft(state, event.investigatorId, {
         status: 'defeated',

@@ -366,6 +366,8 @@ export {
   placeBarrier,
   moveBarrier,
   moveIgnoringBarriers,
+  enterVehicle,
+  leaveYourVehicle,
   rememberedOf,
   actDecksInPlay,
   discardEachCardOfType,

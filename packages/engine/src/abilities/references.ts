@@ -432,6 +432,7 @@ export function eachId(
               isThreatenedBy(ctx, state, inv, each.threatenedBy)) &&
             (!each.maySpendClues || maySpendClues(ctx, state, inv.id)) &&
             (each.withEnemy === undefined || isWithEnemy(ctx, state, inv, each.withEnemy)) &&
+            (each.inVehicle === undefined || (inv.vehicle !== undefined) === each.inVehicle) &&
             (!each.others || inv.id !== refs.windowInvestigator) &&
             (!each.resolving || !refs.namesInvestigator || inv.id === refs.windowInvestigator) &&
             (measuring === undefined ||
