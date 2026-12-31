@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
   atLocation,
+  attachedTo,
+  encounterDiscard,
+  setAside,
+  threatAreaOf,
+  victoryDisplay,
   blankEnemy,
   blankLocation,
   blankTreachery,
@@ -20,6 +25,10 @@ import {
   mapId,
 } from '@arkham/engine';
 import { cardIn, deferredCommands, idsIn, logCarrying } from '@arkham/engine/test/utils';
+import {
+  FORGOTTEN_AGE_CODES,
+  forgottenAgeEncounterCardDefs,
+} from '../the_forgotten_age/encounter_sets';
 import { FORGOTTEN_AGE_SUPPLIES } from '../the_forgotten_age/supplies';
 import {
   RETURN_TO_THE_FORGOTTEN_AGE_CODES,
@@ -416,4 +425,219 @@ describe('Trail of the Dead', () => {
       expect(table.board.investigator(alice).horror).toBe(horror);
     },
   );
+});
+
+describe('Resentful Wilds', () => {
+  const wilds = instanceId('wilds');
+  const otherCopy = instanceId('other_copy');
+  const cave = instanceId('cave');
+  const river = instanceId('river');
+  const wildsCard = cardIn(rainforestCards, RETURN_TO_THE_FORGOTTEN_AGE_CODES.resentfulWilds);
+
+  /** Alice on her turn and bob at the camp, which connects to the cave; the exploration deck is empty. */
+  const atTheCamp = () =>
+    newGame()
+      .withLocation(camp, blankLocation('Camp', { connectsTo: ['tilde'] }), { revealed: true })
+      .withLocation(cave, blankLocation('Cave'), { revealed: true })
+      .withConnection(camp, cave)
+      .withInvestigator(alice, { locationId: camp })
+      .withInvestigator(bob, { locationId: camp })
+      .withScenarioDecks([explorationDeck])
+      .withTurnOf(alice);
+  /** The same with the river, which connects to the camp, as the exploration deck. */
+  const atTheCampOverTheRiver = () =>
+    atTheCamp().withCard(
+      river,
+      blankLocation('River', { symbol: 'tilde' }),
+      scenarioDeck(explorationDeck),
+    );
+  /** Alice explores from the camp and finds the river. */
+  const aliceFindsTheRiver = (table: PlayTable) => {
+    table.play(explore(alice, explorationDeck));
+    table.play(placeLocation(river, mapId('main'), { column: 4, row: 2 }));
+  };
+
+  it.each([
+    { copies: 'no other copy in play', other: encounterDiscard, attachedAt: camp },
+    { copies: 'a copy at her camp', other: attachedTo(camp), attachedAt: cave },
+  ])(
+    'deals alice 1 horror and attaches to the $attachedAt with $copies',
+    ({ other, attachedAt }) => {
+      const table = PlayTable.start(
+        atTheCamp()
+          .withCard(otherCopy, wildsCard, other)
+          .withCard(wilds, wildsCard, encounterDeck)
+          .withCard(instanceId('spare'), blankTreachery('spare'), encounterDeck),
+      );
+
+      table.drawEncounterCard(alice);
+      table.resolveRevelation(wilds);
+      table.takeWounds(alice);
+
+      expect(table.board.investigator(alice).horror).toBe(1);
+      expect(table.state.cards[wilds]?.zone).toEqual(attachedTo(attachedAt));
+    },
+  );
+
+  it('goes to the victory display with its 1 vengeance point once alice explored successfully from the camp it is attached to', () => {
+    const table = PlayTable.start(
+      atTheCampOverTheRiver().withCard(wilds, wildsCard, attachedTo(camp)),
+    );
+
+    aliceFindsTheRiver(table);
+
+    expect(table.state.cards[wilds]?.zone).toEqual(victoryDisplay);
+    expect(table.board.vengeancePoints).toBe(1);
+  });
+
+  it('stays at the cave when alice explored successfully from the camp', () => {
+    const table = PlayTable.start(
+      atTheCampOverTheRiver().withCard(wilds, wildsCard, attachedTo(cave)),
+    );
+
+    aliceFindsTheRiver(table);
+
+    expect(table.state.cards[wilds]?.zone).toEqual(attachedTo(cave));
+  });
+
+  it('stays at the camp when alice’s exploration there drew a treachery', () => {
+    const table = PlayTable.start(
+      atTheCamp()
+        .withCard(instanceId('fern'), blankTreachery('fern'), scenarioDeck(explorationDeck))
+        .withCard(wilds, wildsCard, attachedTo(camp)),
+    );
+
+    table.play(explore(alice, explorationDeck));
+
+    expect(idsIn(table.state, scenarioDeck(explorationDeck))).toEqual([]);
+    expect(table.state.cards[wilds]?.zone).toEqual(attachedTo(camp));
+  });
+});
+
+describe('Best-Laid Plans', () => {
+  const plans = instanceId('plans');
+  const fern = instanceId('fern');
+  const key = 'scenario.theForgottenAge.bestLaidPlans';
+
+  /** Alice on her turn at the camp with the Plans on the encounter deck, then the fern. */
+  const aliceDraws = ({ actionsUsed }: { actionsUsed: number }) => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(camp, blankLocation('Camp'), { revealed: true })
+        .withInvestigator(alice, { locationId: camp })
+        .withScenarioDecks([explorationDeck])
+        .withCard(
+          plans,
+          cardIn(rainforestCards, RETURN_TO_THE_FORGOTTEN_AGE_CODES.bestLaidPlans),
+          encounterDeck,
+        )
+        .withCard(fern, blankTreachery('fern'), encounterDeck)
+        .withCard(instanceId('spare'), blankTreachery('spare'), encounterDeck)
+        .withTurnOf(alice),
+    );
+    if (actionsUsed > 0)
+      table.play({ type: 'AdjustActions', investigatorId: alice, delta: -actionsUsed });
+    table.drawEncounterCard(alice);
+    table.resolveRevelation(plans);
+    return table;
+  };
+
+  it.each([
+    { answer: 'actions', actionsLeft: 1, explorationCards: [] },
+    { answer: 'shuffle', actionsLeft: 3, explorationCards: [fern] },
+  ])(
+    'leaves alice $actionsLeft of 3 actions and $explorationCards in the exploration deck for “$answer”',
+    ({ answer, actionsLeft, explorationCards }) => {
+      const table = aliceDraws({ actionsUsed: 0 });
+
+      table.answerDecision(RETURN_TO_THE_FORGOTTEN_AGE_DECISIONS.bestLaidPlans, `${key}.${answer}`);
+
+      expect(table.board.investigator(alice).actions).toBe(actionsLeft);
+      expect(idsIn(table.state, scenarioDeck(explorationDeck))).toEqual(explorationCards);
+    },
+  );
+
+  it('takes the 1 action alice has left when she picks to lose 2', () => {
+    const table = aliceDraws({ actionsUsed: 2 });
+
+    table.answerDecision(RETURN_TO_THE_FORGOTTEN_AGE_DECISIONS.bestLaidPlans, `${key}.actions`);
+
+    expect(table.board.investigator(alice).actions).toBe(0);
+  });
+
+  it('shuffles the fern in without asking when alice has no action left to lose', () => {
+    const table = aliceDraws({ actionsUsed: 3 });
+
+    expect(table.state.pending).toEqual([]);
+    expect(idsIn(table.state, scenarioDeck(explorationDeck))).toEqual([fern]);
+  });
+});
+
+describe('Wrath of Yig', () => {
+  const wrath = instanceId('wrath');
+  const poison = instanceId('poison');
+  const forgottenAgeCards = cardDbFrom(forgottenAgeEncounterCardDefs);
+  const poisonedCard = cardIn(forgottenAgeCards, FORGOTTEN_AGE_CODES.poisoned);
+
+  /** Alice, with 8 health, at the camp with the Wrath on the encounter deck. */
+  const aliceAtTheCamp = () =>
+    newGame()
+      .withLocation(camp, blankLocation('Camp'), { revealed: true })
+      .withInvestigator(alice, { locationId: camp, health: 8 })
+      .withCard(
+        wrath,
+        cardIn(rainforestCards, RETURN_TO_THE_FORGOTTEN_AGE_CODES.wrathOfYig),
+        encounterDeck,
+      )
+      .withCard(instanceId('spare'), blankTreachery('spare'), encounterDeck);
+  const aliceDrawsTheWrath = (table: PlayTable) => {
+    table.drawEncounterCard(alice);
+    table.resolveRevelation(wrath);
+  };
+
+  it('tests alice’s willpower against 3 with a Pit Viper’s 1 vengeance point in the victory display', () => {
+    const table = PlayTable.start(
+      aliceAtTheCamp().withCard(
+        instanceId('pit_viper'),
+        cardIn(forgottenAgeCards, FORGOTTEN_AGE_CODES.pitViper),
+        victoryDisplay,
+      ),
+    );
+
+    aliceDrawsTheWrath(table);
+
+    expect(table.state.pending).toMatchObject([
+      { skillTest: { skill: 'willpower', difficulty: 3 } },
+    ]);
+  });
+
+  it('puts the set-aside Poisoned into alice’s threat area, without damage, when she fails', () => {
+    const table = PlayTable.start(aliceAtTheCamp().withCard(poison, poisonedCard, setAside));
+
+    aliceDrawsTheWrath(table);
+    table.resolveTest('fail');
+
+    expect(table.state.cards[poison]?.zone).toEqual(threatAreaOf(alice));
+    expect(table.state.pending).toEqual([]);
+    expect(table.board.investigator(alice).damage).toBe(0);
+  });
+
+  it.each([
+    {
+      why: 'she is poisoned already, another Poisoned being set aside',
+      setup: () =>
+        aliceAtTheCamp()
+          .withCard(instanceId('her_poison'), poisonedCard, threatAreaOf(alice))
+          .withCard(poison, poisonedCard, setAside),
+    },
+    { why: 'no Poisoned is set aside', setup: aliceAtTheCamp },
+  ])('deals alice 2 damage when she fails and $why', ({ setup }) => {
+    const table = PlayTable.start(setup());
+
+    aliceDrawsTheWrath(table);
+    table.resolveTest('fail');
+    table.takeWounds(alice);
+
+    expect(table.board.investigator(alice).damage).toBe(2);
+  });
 });

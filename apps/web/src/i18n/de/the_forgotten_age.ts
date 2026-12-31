@@ -46,6 +46,17 @@ export const theForgottenAgeTexts = {
         canteen: 'Du hast eine Feldflasche: Heile 3 Schaden von einem Ermittler hier',
         none: 'Du hast keine Feldflasche: Heile 1 Schaden von einem Ermittler hier',
       },
+      bestLaidPlans: {
+        prompt: '{{card}}: Du musst entweder',
+        actions: 'Verliere 2 Aktionen',
+        shuffle: 'Mische die oberste Karte des Begegnungsdecks in das Erkundungsdeck',
+      },
+      wrathOfYig: {
+        prompt: '{{card}}: Du hast die Probe nicht bestanden',
+        poisoned:
+          'Bringe eine beiseitegelegte Vergiftet-Schwäche in deiner Bedrohungszone ins Spiel',
+        damage: 'Erleide 2 Schaden',
+      },
       riversideTemple: {
         prompt: '{{card}}: Prüfe deine Vorräte',
         chalk: 'Ein Ermittler hier hat Kreide: Nichts passiert',

@@ -41,6 +41,16 @@ export const theForgottenAgeTexts = {
         canteen: 'You have a canteen: heal 3 damage from an investigator here',
         none: 'You have no canteen: heal 1 damage from an investigator here',
       },
+      bestLaidPlans: {
+        prompt: '{{card}}: you must either',
+        actions: 'Lose 2 actions',
+        shuffle: 'Shuffle the top card of the encounter deck into the exploration deck',
+      },
+      wrathOfYig: {
+        prompt: '{{card}}: you failed the test',
+        poisoned: 'Put a set-aside Poisoned weakness into play in your threat area',
+        damage: 'Take 2 damage',
+      },
       riversideTemple: {
         prompt: '{{card}}: check your supplies',
         chalk: 'An investigator here has chalk: nothing happens',

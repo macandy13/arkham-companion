@@ -1,4 +1,22 @@
 import {
+  afterASuccessfulExplorationFromItsLocation,
+  attachTo,
+  eachInZone,
+  loseActions,
+  move,
+  nearestLocation,
+  not,
+  plusDifficultyPer,
+  setAside,
+  skillTest,
+  statOf,
+  takeDamage,
+  thereAre,
+  vengeancePoints,
+  victoryDisplay,
+  whenRevealed,
+  you,
+  type AbilityCondition,
   afterDiscoveringClues,
   afterTest,
   cardCode,
@@ -17,7 +35,12 @@ import {
   takeHorror,
 } from '@arkham/engine';
 import { setBuilders, spawn } from '../card_builders';
-import { FORGOTTEN_AGE_CODES, FORGOTTEN_AGE_SETS } from '../the_forgotten_age/encounter_sets';
+import {
+  FORGOTTEN_AGE_CODES,
+  FORGOTTEN_AGE_SETS,
+  becomePoisoned,
+  youArePoisoned,
+} from '../the_forgotten_age/encounter_sets';
 import { mayHave, mayLack, notCarried } from '../the_forgotten_age/supply_checks';
 import { FORGOTTEN_AGE_SUPPLIES } from '../the_forgotten_age/supplies';
 import { MIDNIGHT_MASKS_SETS } from '../the_midnight_masks/cards';
@@ -42,6 +65,9 @@ export const RETURN_TO_THE_FORGOTTEN_AGE_CODES = {
   waterfall: cardCode('53068'),
   trailOfTheDead: cardCode('53069'),
   cloudForest: cardCode('53070'),
+  resentfulWilds: cardCode('53074'),
+  bestLaidPlans: cardCode('53075'),
+  wrathOfYig: cardCode('53080'),
 } as const;
 
 /** Ids of the choices the shared Return to cards ask. */
@@ -49,6 +75,8 @@ export const RETURN_TO_THE_FORGOTTEN_AGE_DECISIONS = {
   riversideTemple: decisionId('theForgottenAge.riversideTemple'),
   waterfall: decisionId('theForgottenAge.waterfall'),
   trailOfTheDead: decisionId('theForgottenAge.trailOfTheDead'),
+  bestLaidPlans: decisionId('theForgottenAge.bestLaidPlans'),
+  wrathOfYig: decisionId('theForgottenAge.wrathOfYig'),
 } as const;
 
 /**
@@ -136,12 +164,24 @@ const horrorWithoutBinoculars = youMustEither(
   ],
 );
 
+const bestLaidPlansKey = 'scenario.theForgottenAge.bestLaidPlans';
+const wrathOfYigKey = 'scenario.theForgottenAge.wrathOfYig';
+
+/** A Poisoned can enter the drawer's threat area: one is set aside and they are not poisoned yet. */
+const canBePoisoned: AbilityCondition = {
+  kind: 'allOf',
+  conditions: [
+    not(youArePoisoned),
+    thereAre(eachInZone(setAside, { code: FORGOTTEN_AGE_CODES.poisoned }), { min: 1 }),
+  ],
+};
+
 /**
  * The shared Return to sets' cards as printed, entered by hand from ArkhamDB, the connection
  * symbols read from the card pictures: each new [[Jungle]] location has the symbol and connections
  * of the Rainforest location it pairs with in the exploration deck (Riverside Temple with Path of
  * Thorns, Waterfall with Rope Bridge, Trail of the Dead with Serpent's Haven, Cloud Forest with
- * Circuitous Trail). The treacheries are marked `byHand` (`docs/tasks/README.md`, the
+ * Circuitous Trail). The Temporal Hunters' and the Cult of Pnakotus' treacheries are marked `byHand` (`docs/tasks/README.md`, the
  * recipe's first pass), and so are the enemies' forced abilities: Tindalos Alpha shuffling an asset
  * away and being discarded, Vengeful Serpent drawing its copies from the victory display, Serpent
  * Guardian's +2 shroud and its hunter once Yig's Fury has 3 vengeance points in the display,
@@ -222,30 +262,48 @@ export const returnToTheForgottenAgeEncounterCardDefs: readonly CardStats[] = [
     ],
   }),
   build.treachery({
-    code: '53074',
+    code: codes.resentfulWilds,
     name: 'Resentful Wilds',
     set: sets.doomedExpedition,
     traits: ['Hazard'],
     quantity: 2,
     vengeance: 1,
-    byHand: true,
-    usualPlaces: { threatArea: false, location: true },
-    revelationTests: [],
-    revelationWounds: [{ damage: 0, horror: 1 }],
-    revelationDoom: [],
+    // "without a copy of Resentful Wilds attached" is the limit of one per location.
+    limit: 'onePerLocation',
+    abilities: [
+      whenRevealed(takeHorror(1), attachTo(nearestLocation())),
+      afterASuccessfulExplorationFromItsLocation(move(self(), victoryDisplay)),
+    ],
   }),
   build.treachery({
-    code: '53075',
+    code: codes.bestLaidPlans,
     name: 'Best-Laid Plans',
     set: sets.doomedExpedition,
     traits: ['Blunder'],
     quantity: 3,
     keywords: [{ name: 'peril' }],
-    byHand: true,
-    usualPlaces: { threatArea: false, location: false },
-    revelationTests: [],
-    revelationWounds: [],
-    revelationDoom: [],
+    abilities: [
+      whenRevealed(
+        youMustEither(
+          RETURN_TO_THE_FORGOTTEN_AGE_DECISIONS.bestLaidPlans,
+          `${bestLaidPlansKey}.prompt`,
+          [
+            {
+              id: 'actions',
+              label: `${bestLaidPlansKey}.actions`,
+              // With no action left it would change nothing, so the drawer must shuffle.
+              when: { kind: 'valueOf', value: statOf(you(), 'remainingActions'), min: 1 },
+              effects: [loseActions(2)],
+            },
+            {
+              id: 'shuffle',
+              label: `${bestLaidPlansKey}.shuffle`,
+              effects: shuffleEncounterTopInto(explorationDeck, 1),
+            },
+          ],
+        ),
+      ),
+    ],
   }),
   build.treachery({
     code: '53076',
@@ -300,16 +358,39 @@ export const returnToTheForgottenAgeEncounterCardDefs: readonly CardStats[] = [
     keywords: [spawn('Nearest location with at least 1 clue'), { name: 'aloof' }],
   }),
   build.treachery({
-    code: '53080',
+    code: codes.wrathOfYig,
     name: 'Wrath of Yig',
     set: sets.venomousHate,
     traits: ['Power'],
     quantity: 1,
-    byHand: true,
-    usualPlaces: { threatArea: false, location: false },
-    revelationTests: [{ skill: 'willpower', difficulty: 2 }],
-    revelationWounds: [{ damage: 2, horror: 0 }],
-    revelationDoom: [],
+    abilities: [
+      whenRevealed(
+        skillTest('willpower', 2, {
+          difficultyChanges: [plusDifficultyPer(vengeancePoints())],
+          onFail: [
+            // Exactly one of the two can happen, so nobody is asked.
+            youMustEither(
+              RETURN_TO_THE_FORGOTTEN_AGE_DECISIONS.wrathOfYig,
+              `${wrathOfYigKey}.prompt`,
+              [
+                {
+                  id: 'poisoned',
+                  label: `${wrathOfYigKey}.poisoned`,
+                  when: canBePoisoned,
+                  effects: becomePoisoned(),
+                },
+                {
+                  id: 'damage',
+                  label: `${wrathOfYigKey}.damage`,
+                  when: not(canBePoisoned),
+                  effects: [takeDamage(2)],
+                },
+              ],
+            ),
+          ],
+        }),
+      ),
+    ],
   }),
   build.enemy({
     code: '53071',

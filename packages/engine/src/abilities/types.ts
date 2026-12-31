@@ -231,7 +231,9 @@ export type WindowEvent =
    * play and its explorer, whom the window names, has moved to it. Every card in play hears it, as
    * the Return to The Forgotten Age scenario cards next to the agenda deck do, and with `of:
    * 'yours'` the explorer's own cards (their threat area, then their location): Voice of the
-   * Jungle's "if you did not successfully explore this turn".
+   * Jungle's "if you did not successfully explore this turn". With `of: 'here'` the cards at the
+   * location the exploration began at: Resentful Wilds' "after you successfully explore at attached
+   * location".
    */
   | { on: 'explored' }
   /**
