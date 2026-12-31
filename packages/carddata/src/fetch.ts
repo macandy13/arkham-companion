@@ -42,6 +42,7 @@ export const DEFAULT_PACKS = [
   'rtdwl',
   'tic',
   'itd',
+  'def',
 ];
 
 /** The ArkhamDB address of one pack's cards, encounter cards included, in `lang`. */
