@@ -4128,6 +4128,42 @@ describe('a choice whose options are offered only while their condition holds', 
       { id: decisionId('rebirth'), options: [{ id: 'damage' }, { id: 'horror' }] },
     ]);
   });
+  it('resolves the effects of the one option left in turn: the second relic is picked from what the first left set aside', () => {
+    const idol = instanceId('idol');
+    const mask = instanceId('mask');
+    const pickARelic = { ref: 'pick', among: eachInZone(setAside), chooser: 'you' } as const;
+    /** One option, which always holds: "Move a set-aside relic to the victory display. Repeat this." */
+    const relicCard = blankTreachery('relics', {
+      abilities: [
+        whenRevealed(
+          youMustEither(decisionId('relics'), 'Take the relics?', [
+            {
+              id: 'take',
+              label: 'Take them',
+              when: atLeast(statOf(you(), 'horror'), statOf(you(), 'damage')),
+              effects: [move(pickARelic, victoryDisplay), move(pickARelic, victoryDisplay)],
+            },
+          ]),
+        ),
+      ],
+    });
+    const { context, state: started } = newGame()
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withInvestigator(alice, { locationId: hall })
+      .withCard(instanceId('relics'), relicCard, { kind: 'encounterDeck' })
+      .withCard(idol, blankTreachery('idol'), setAside)
+      .withCard(mask, blankTreachery('mask'), setAside)
+      .start();
+
+    const asked = stateAfter(context, started, aliceDraws, resolveRevelation('relics'));
+    expect(asked.pending).toMatchObject([{ options: [{ target: idol }, { target: mask }] }]);
+
+    const state = stateAfter(context, asked, answer('pick:relics', 'idol'));
+    expect(state.pending).toEqual([]);
+    expect(state.cards[idol]?.zone).toEqual(victoryDisplay);
+    expect(state.cards[mask]?.zone).toEqual(victoryDisplay);
+  });
+
   it('does nothing when no option holds', () => {
     /** One option, for an investigator with at least as many clues as resources. */
     const clueCard = blankTreachery('clue_check', {

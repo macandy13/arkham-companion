@@ -344,19 +344,23 @@ export function resolveEffect(
   if (effect.type === 'Advance' && effect.by !== undefined)
     return advanceBy(ctx, state, effect, opened);
   const offered = withOfferedOptions(ctx, state, effect, opened);
-  if (Array.isArray(offered))
+  if (Array.isArray(offered)) {
+    // Several effects wait for each other, as the ones of an answered option do: the second pick
+    // of "place 1 on the bottom, order the other 2" reads the deck the first one left.
+    if (offered.length > 1) return deferred(offered, opened);
     return offered.flatMap((inner) => resolveEffect(ctx, state, inner, opened));
+  }
   const refs = windowRefs(ctx, state, opened);
-  const deferred = withDeferredOutcomes(
+  const ready = withDeferredOutcomes(
     withDifficultyChanges(ctx, state, onDrawersDeck(ctx, state, offered, refs), opened),
     opened,
   );
-  const each = repeatedRef(deferred);
+  const each = repeatedRef(ready);
   const ids = each === undefined ? [undefined] : eachId(ctx, state, each, refs);
   const commandsFor = (picked?: InstanceId | InvestigatorId): Command[] =>
     ids.flatMap((id, repetition) => {
       const setAsideCopy = (code: CardCode) => setAsideCopyOf(state, code, repetition);
-      const resolved = resolveRefs(deferred, { ...refs, each: id, picked, setAsideCopy });
+      const resolved = resolveRefs(ready, { ...refs, each: id, picked, setAsideCopy });
       // The walk keeps every field but the references, which become the IDs the command type
       // expects, so the result is a command. A difficulty the decider enters (`AskedCount`) sits
       // only in a choice's option, which holds `AnswerableCommand`s: the answer fills it in.
@@ -369,7 +373,7 @@ export function resolveEffect(
             }),
           ];
     });
-  const picked = pickedRef(deferred);
+  const picked = pickedRef(ready);
   if (picked === undefined) return commandsFor();
   const you = refs.windowInvestigator;
   // The lead picks for a window that names nobody, such as an act's reverse side.

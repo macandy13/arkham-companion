@@ -91,7 +91,7 @@ const setupKey = 'scenario.theDepthsOfYoth.setup';
 const advanceAct: Command = { type: 'Advance', deck: 'act' };
 const advanceAgenda: Command = { type: 'Advance', deck: 'agenda' };
 const stepsOfYoth = instanceId(`${codes.stepsOfYoth}#1`);
-const crumblingPrecipice = instanceId(`${codes.crumblingPrecipice}#1`);
+const hallOfHeresy = instanceId(`${codes.hallOfHeresy}#1`);
 /** Steps of Yoth put into play from the exploration deck and each of `who` moved there. */
 function toTheSteps(who: readonly InvestigatorId[]): Command[] {
   return [
@@ -372,7 +372,7 @@ describe('The Depths of Yoth agendas bringing an enemy back from the pursuit are
     expect(state.cards[yig]?.zone).toEqual(atLocation(brightCanyon));
   });
 
-  it('spawns Yig at Crumbling Precipice, where level 2 began, not at Steps of Yoth, found again', () => {
+  it('spawns Yig at Hall of Heresy, where level 2 began, not at Steps of Yoth, found again', () => {
     const state = stateAfter(
       ctx,
       started(logWith({ [story.yigsFury]: count(3) })),
@@ -384,7 +384,7 @@ describe('The Depths of Yoth agendas bringing an enemy back from the pursuit are
     );
 
     expect(state.pending).toEqual([]);
-    expect(state.cards[yig]?.zone).toEqual(atLocation(crumblingPrecipice));
+    expect(state.cards[yig]?.zone).toEqual(atLocation(hallOfHeresy));
   });
 
   it('asks the lead investigator where Yig spawns once Bright Canyon was moved off its place by hand', () => {
@@ -839,17 +839,36 @@ describe('The Depths of Yoth act 1b resetting the level, Roland at Steps of Yoth
     expect(state.cards[brightCanyon]).toMatchObject({ zone: setAside, faceUp: false, tokens: {} });
   });
 
-  it('puts Crumbling Precipice, drawn at random, into play revealed in the middle of the map, Roland there', () => {
+  it('puts Hall of Heresy, drawn at random, into play revealed in the middle of the map, Roland there', () => {
     const state = stateAfter(ctx, levelOne(), advanceAct);
 
-    expect(namesIn(state, { kind: 'location', mapId: YOTH })).toEqual(['Crumbling Precipice']);
-    expect(state.cards[crumblingPrecipice]?.faceUp).toBe(true);
-    expect(state.board.maps[YOTH]?.layout[crumblingPrecipice]).toEqual({ column: 6, row: 6 });
-    expect(investigatorOf(state, roland).locationId).toBe(crumblingPrecipice);
+    expect(namesIn(state, { kind: 'location', mapId: YOTH })).toEqual(['Hall of Heresy']);
+    expect(state.cards[hallOfHeresy]?.faceUp).toBe(true);
+    expect(state.board.maps[YOTH]?.layout[hallOfHeresy]).toEqual({ column: 6, row: 6 });
+    expect(investigatorOf(state, roland).locationId).toBe(hallOfHeresy);
   });
 
-  it('brings Bright Canyon back revealed with its 4 clues again, without the doom, when the second reset draws it as the start', () => {
-    const state = stateAfter(ctx, levelOne(), advanceAct, ...toTheSteps([roland]), advanceAct);
+  it('draws from the level just left too: Bright Canyon, the one Cave not in the victory display, comes back revealed with its 4 clues and no doom', () => {
+    const otherCaves = [
+      codes.abandonedSite,
+      codes.bridgeOverNKai,
+      codes.brokenPassage,
+      codes.cavernsOfYoth,
+      codes.cityOfTheSerpents,
+      codes.crumblingPrecipice,
+      codes.forkedPath,
+      codes.hallOfHeresy,
+    ];
+    const state = stateAfter(
+      ctx,
+      levelOne(),
+      ...otherCaves.map((code) => ({
+        type: 'MoveCard' as const,
+        cardId: instanceId(`${code}#1`),
+        to: { kind: 'victoryDisplay' as const },
+      })),
+      advanceAct,
+    );
 
     expect(namesIn(state, { kind: 'location', mapId: YOTH })).toEqual(['Bright Canyon']);
     expect(state.cards[brightCanyon]).toMatchObject({ faceUp: true, tokens: { clue: 4 } });
@@ -873,8 +892,8 @@ describe('The Depths of Yoth act 1b resetting the level, Roland at Steps of Yoth
     expect(namesIn(state, exploration)).toEqual([
       'Abandoned Site',
       'Broken Passage',
+      'Crumbling Precipice',
       'Forked Path',
-      'Hall of Heresy',
       'Steps of Yoth',
     ]);
     expect(namesIn(state, setAside).filter((name) => caves.includes(name))).toEqual([
