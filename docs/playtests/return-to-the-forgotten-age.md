@@ -24,7 +24,9 @@ Each scenario's own checklist holds for its Return to version too ([The Untamed 
 
 **Return to The Doom of Eztli**
 
-- [ ] Ancient Hall enters play with 1 doom per investigator; its action turns 1 of its doom into a clue. The compass flips one more by hand (also in Return to Turn Back Time).
+- [ ] Ancient Hall enters play with 1 doom per investigator; its action turns 1 of its doom into a clue. With a compass in the campaign log, its free action turns one more, once per round for the group (also in Return to Turn Back Time).
+- [ ] Mosaic Chamber offers its action to an investigator with a canteen while a location holds doom; you pick the location that loses 1.
+- [ ] The Throne Room counts its Vengeance 1 while it holds doom. Without clues and doom it offers the mysterious scepter once, and a reminder says to write it down.
 
 **Return to Threads of Fate**
 
@@ -55,6 +57,6 @@ Each scenario's own checklist holds for its Return to version too ([The Untamed 
 ## Left to the players
 
 - Turning act experience into supply points at the Resupply Point: the shop offers its usual points only, so add the bought points by hand (#2459).
-- Sticky goop (found in Return to Heart of the Elders, Part 2) and the Key of Eztli: keep them beside the campaign log, which can't take supplies by hand yet (#2440, #2458).
+- The mysterious scepter (Return to The Doom of Eztli), sticky goop (Return to Heart of the Elders, Part 2) and the Key of Eztli: keep them beside the campaign log, whose supplies don't list them yet (#2458).
 - Return to The City of Archives: Cyclopean Vaults' discard of each non-weakness card and its draw up to exactly 5 cards.
 - Everything each scenario's own checklist leaves to the players.

@@ -149,9 +149,10 @@ export interface AttackDiscard {
  *   or engaged with an investigator there;
  * - `investigatorHere`: "While an investigator is in Hall of Heresy" (The Depths of Yoth);
  * - `noClues`: "While City of the Serpents has no clues on it" (The Depths of Yoth), revealed only,
- *   since an unrevealed location has yet to get its clues.
+ *   since an unrevealed location has yet to get its clues;
+ * - `doomHere`: "While Throne Room has doom on it" (Return to The Doom of Eztli).
  */
-export type VengeanceInDisplayWhile = 'enemyHere' | 'investigatorHere' | 'noClues';
+export type VengeanceInDisplayWhile = 'enemyHere' | 'investigatorHere' | 'noClues' | 'doomHere';
 
 /**
  * A card's rule for the chaos tokens of a test (`CardStats.tokenRule`). A location's rule applies

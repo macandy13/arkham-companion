@@ -124,6 +124,30 @@ describe('vengeance of a location that counts as in the victory display while an
   });
 });
 
+describe('vengeance of a location that counts as in the victory display while it has doom (Throne Room)', () => {
+  const throneRoom = instanceId('throne_room');
+
+  it.each([
+    { doom: 1, vengeance: 1 },
+    { doom: 0, vengeance: 0 },
+  ])(
+    'counts $vengeance vengeance during play and at the end with $doom doom and 1 clue on the throne room',
+    ({ doom, vengeance }) => {
+      const { context, state } = newGame()
+        .withLocation(
+          throneRoom,
+          blankLocation('throne_room', { vengeance: 1, vengeanceInDisplayWhile: 'doomHere' }),
+          { revealed: true, clues: 1, doom },
+        )
+        .withInvestigator(alice, { locationId: throneRoom })
+        .start();
+
+      expect(vengeanceInDisplay(context, state)).toBe(vengeance);
+      expect(vengeancePoints(context, state)).toBe(vengeance);
+    },
+  );
+});
+
 describe('vengeance of a location that counts as in the victory display while an investigator is there or while it has no clues', () => {
   const hall = instanceId('hall');
   const city = instanceId('city');

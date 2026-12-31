@@ -268,6 +268,10 @@ export const theForgottenAgeTexts = {
           'Jeder Ermittler, der am Ende oder beim Ausscheiden eine Vergiftet-Schwäche in seiner Bedrohungszone hatte, nimmt sie in sein Deck (Limit 1 pro Deck). Sie zählt nicht zur Deckgröße.',
       },
     },
+    returnToTheDoomOfEztli: {
+      mysteriousScepter:
+        'Ihr habt das „Mysteriöse Zepter“: Notiert es im Kampagnenlogbuch bei den Vorräten des Ermittlers, der es genommen hat.',
+    },
     returnToHeartOfTheEldersPartTwo: {
       ruinsOfKnYan: {
         prompt: '{{card}}: Prüfe deine Vorräte',
