@@ -166,8 +166,7 @@ function trainCar(options: Omit<LocationOptions, 'set' | 'traits'>): CardStats {
 /**
  * Every car's unrevealed side: "You cannot enter Train Car unless all of the clues on the location
  * to its left have been discovered." The leftmost car has no location to its left, so nothing
- * holds it shut. An unrevealed car to the left has yet to get its clues, so none of them has been
- * discovered and the lock holds.
+ * holds it shut. It holds while a clue is left on the car to the left.
  */
 const lockedUntilTheCarToTheLeftIsClear: CardRestriction = {
   cannot: 'moveInto',

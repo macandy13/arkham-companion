@@ -82,7 +82,7 @@ describe('a location nobody may move into while it is unrevealed (the Parlor)', 
     ).toEqual({ code: 'restricted', cannot: 'moveInto', locationId: parlor, cardId: parlor });
   });
 
-  it('places alice, who has no location yet, in it while unrevealed, as being placed is no move', () => {
+  it('places alice, who has no location yet, in it while unrevealed, as refusing her would leave her at no location', () => {
     const { context, state } = newGame()
       .withLocation(parlor, parlorCard, { revealed: false })
       .withInvestigator(alice)
