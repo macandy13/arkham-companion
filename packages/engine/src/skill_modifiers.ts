@@ -4,9 +4,9 @@ import { hasActiveAbilities } from './doom';
 import type { InstanceId, InvestigatorId } from './ids';
 import { findInvestigator, requireInvestigator } from './investigators';
 import { skillChanges, testedSkillChanges } from './modifiers';
-import { countedTokenValue } from './abilities/conditions';
+import { conditionHolds, countedTokenValue } from './abilities/conditions';
 import { CommandRejected } from './rejection';
-import { isSymbolToken, pickReferenceSide } from './scenario';
+import { isSymbolToken, pickReferenceSide, type SymbolTokenEffect } from './scenario';
 import type {
   CardChange,
   ChaosToken,
@@ -185,8 +185,7 @@ export function tokenModifier(
   token: ChaosToken,
 ): number | undefined {
   const fixed = FIXED_TOKEN_VALUES[token];
-  if (fixed !== undefined || !isSymbolToken(token)) return fixed;
-  return ctx.scenario?.reference[pickReferenceSide(state.meta.difficulty)][token]?.modifier;
+  return fixed ?? symbolTokenEffect(ctx, state, token)?.modifier;
 }
 
 /**
@@ -268,7 +267,7 @@ export function skillTestSuggestion(
     ...tokenChanges.flatMap(({ change }) => change ?? []),
   ];
   for (const change of changes) assertWhole(change.change);
-  const autoFail = failsAutomatically(test, tokens);
+  const autoFail = failsAutomatically(ctx, state, test, tokens);
   const skill = targetTrace(
     'skill',
     investigator.skills[test.skill],
@@ -280,7 +279,7 @@ export function skillTestSuggestion(
     'difficulty',
     printed,
     changes,
-    succeedsAutomatically(test, tokens) ? 'autoSuccess' : undefined,
+    succeedsAutomatically(ctx, state, test, tokens) ? 'autoSuccess' : undefined,
   );
   const passes = !autoFail && skill.total >= difficulty.total;
   return {
@@ -298,18 +297,47 @@ export function skillTestSuggestion(
 
 /**
  * Whether the revealed `tokens` fail the test whatever the values: the auto-fail token, a
- * second frost token revealed in the same test (Rules Reference, "Frost Tokens"), or one the
- * test fails on (`SkillTest.failsOn`).
+ * second frost token revealed in the same test (Rules Reference, "Frost Tokens"), one the
+ * test fails on (`SkillTest.failsOn`), or one the reference card fails it on now (`failsTheTest`).
  */
 function failsAutomatically(
-  test: Pick<SkillTestContext, 'failsOn'>,
+  ctx: EngineContext,
+  state: GameState,
+  test: SkillTestContext,
   tokens: readonly ChaosToken[],
 ): boolean {
   return (
     tokens.includes('autoFail') ||
     hasSecondFrost(tokens) ||
-    tokens.some((token) => test.failsOn?.includes(token))
+    tokens.some((token) => test.failsOn?.includes(token) || failsTheTest(ctx, state, test, token))
   );
+}
+
+/**
+ * Whether the reference card has `token` fail the test instead of changing the skill
+ * (`SymbolTokenEffect.failsWhile`): its condition holds with the tester as "you" and their
+ * location as "your location".
+ */
+function failsTheTest(
+  ctx: EngineContext,
+  state: GameState,
+  { investigatorId, locationId }: SkillTestContext,
+  token: ChaosToken,
+): boolean {
+  const condition = symbolTokenEffect(ctx, state, token)?.failsWhile;
+  const view = { investigatorId, ...(locationId === undefined ? {} : { locationId }) };
+  return condition !== undefined && conditionHolds(ctx, state, condition, view);
+}
+
+/** What the reference card side for the game's difficulty says of `token`; nothing for a token it doesn't define. */
+function symbolTokenEffect(
+  ctx: EngineContext,
+  state: GameState,
+  token: ChaosToken,
+): SymbolTokenEffect | undefined {
+  return isSymbolToken(token)
+    ? ctx.scenario?.reference[pickReferenceSide(state.meta.difficulty)][token]
+    : undefined;
 }
 
 /**
@@ -318,11 +346,14 @@ function failsAutomatically(
  * on Father Mateo).
  */
 export function succeedsAutomatically(
-  test: Pick<SkillTestContext, 'succeedsOn' | 'failsOn'>,
+  ctx: EngineContext,
+  state: GameState,
+  test: SkillTestContext,
   tokens: readonly ChaosToken[],
 ): boolean {
   return (
-    !failsAutomatically(test, tokens) && tokens.some((token) => test.succeedsOn?.includes(token))
+    !failsAutomatically(ctx, state, test, tokens) &&
+    tokens.some((token) => test.succeedsOn?.includes(token))
   );
 }
 
@@ -415,8 +446,8 @@ function playerChanges(modifier: number): Change[] {
 
 /**
  * The skill change of one revealed token, or `undefined` when the engine
- * cannot tell it (the elder sign, a symbol without a number) and for
- * auto-fail, which is not a modifier.
+ * cannot tell it (the elder sign, a symbol without a number), for
+ * auto-fail, which is not a modifier, and for a symbol that fails the test instead (`failsTheTest`).
  */
 function tokenChange(
   ctx: EngineContext,
@@ -427,8 +458,8 @@ function tokenChange(
   const fixed = FIXED_TOKEN_VALUES[token];
   if (fixed !== undefined)
     return { target: 'skill', source: { kind: 'chaosToken', token }, change: fixed };
-  if (!isSymbolToken(token)) return undefined;
-  const effect = ctx.scenario?.reference[pickReferenceSide(state.meta.difficulty)][token];
+  if (!isSymbolToken(token) || failsTheTest(ctx, state, test, token)) return undefined;
+  const effect = symbolTokenEffect(ctx, state, token);
   const amount =
     effect?.modifier ??
     (effect?.counted && countedTokenValue(ctx, state, test, effect.counted)) ??

@@ -660,6 +660,35 @@ describe('The Depths of Yoth chaos tokens in Roland’s willpower test at Bright
     expect(tokenChange(atDepthThree(difficulty), token)).toBe(change);
   });
 
+  it.each<{ difficulty: Difficulty; vengeance: number; wardens: number[]; fails: boolean }>([
+    { difficulty: 'standard', vengeance: 2, wardens: [1, 2], fails: false },
+    { difficulty: 'standard', vengeance: 3, wardens: [1, 2, 3], fails: true },
+    { difficulty: 'hard', vengeance: 2, wardens: [1, 2], fails: false },
+    { difficulty: 'hard', vengeance: 3, wardens: [1, 2, 3], fails: true },
+  ])(
+    'fails the test automatically on the elder thing: $fails, on $difficulty with $vengeance Pit Wardens (vengeance 1 each) in the victory display',
+    ({ difficulty, wardens, fails }) => {
+      const state = stateAfter(
+        ctx,
+        atDepthThree(difficulty),
+        ...wardens.map((copy): Command => ({
+          type: 'MoveCard',
+          cardId: instanceId(`${codes.pitWarden}#${copy}`),
+          to: { kind: 'victoryDisplay' },
+        })),
+      );
+
+      const { trace } = skillTestSuggestion(
+        ctx,
+        state,
+        { investigatorId: roland, skill: 'willpower', difficulty: 3, locationId: brightCanyon },
+        { tokens: ['elderThing'] },
+      );
+
+      expect(trace.some(({ source }) => source.kind === 'autoFail')).toBe(fails);
+    },
+  );
+
   it('gives Roland 1 horror for a failed test with the skull on Hard', () => {
     const failed = failedWith(atDepthThree('hard'), ['skull']);
 

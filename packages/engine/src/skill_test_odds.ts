@@ -56,7 +56,7 @@ export function skillTestOdds(
   const outcome = (tokens: readonly ChaosToken[]): SkillTestOdds => {
     const board = boardFor(tokens);
     const suggestion = skillTestSuggestion(ctx, board, test, { ...input, tokens });
-    if (suggestion.unknownTokens.length > 0 && !succeedsAutomatically(test, tokens))
+    if (suggestion.unknownTokens.length > 0 && !succeedsAutomatically(ctx, board, test, tokens))
       return { pass: 0, fail: 0, unknown: 1 };
     return suggestion.outcome === 'pass'
       ? { pass: 1, fail: 0, unknown: 0 }

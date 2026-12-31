@@ -18,7 +18,11 @@ import {
   logSays,
 } from '@arkham/engine';
 import { ifYouFail, referenceCard } from '../reference_card';
-import { FORGOTTEN_AGE_CODES } from '../the_forgotten_age/encounter_sets';
+import {
+  becomePoisoned,
+  FORGOTTEN_AGE_CODES,
+  youArePoisoned,
+} from '../the_forgotten_age/encounter_sets';
 import { FORGOTTEN_AGE_STORY } from '../the_forgotten_age/story';
 import { FORGOTTEN_AGE_SUPPLIES } from '../the_forgotten_age/supplies';
 import { theUntamedWilds } from '../the_untamed_wilds/scenario';
@@ -110,10 +114,8 @@ function caveHere(otherwise: number, inCave: number): CountedToken {
  * campaign is to skip the scenario (an interlude with `skipsTo`, wired up with the campaign's
  * scenario list), so the setup never reads it. By hand: the story asset the players consult, which
  * only they hold; returning a Poisoned weakness already in a deck to the box and The Jungle
- * Beckons' Low on Rations (3 fewer resources); a canteen's starting clue; no mulligan when out of
- * gas; and the tablet's poisoned clauses (automatic failure, and on Hard and Expert a set-aside
- * Poisoned weakness for a failing investigator who isn't poisoned yet), as in The Untamed Wilds
- * (#2086). The bag is the campaign's.
+ * Beckons' Low on Rations (3 fewer resources); a canteen's starting clue; and no mulligan when
+ * out of gas. The bag is the campaign's.
  */
 export const heartOfTheEldersPartOne: ScenarioDefinition = {
   id: scenarioId('heart-of-the-elders-part-1'),
@@ -123,13 +125,17 @@ export const heartOfTheEldersPartOne: ScenarioDefinition = {
     easyStandard: {
       skull: caveHere(-1, -3),
       cultist: { value: -2, effects: [ifYouFail(placeDoomOn(yourLocation(), 1))] },
-      tablet: -2,
+      tablet: { value: -2, failsWhile: youArePoisoned },
       elderThing: { value: -3, effects: [ifYouFail(takeHorror(1))] },
     },
     hardExpert: {
       skull: caveHere(-2, -4),
       cultist: { value: -3, effects: [ifYouFail(placeDoomOn(yourLocation(), 1))] },
-      tablet: -3,
+      tablet: {
+        value: -3,
+        failsWhile: youArePoisoned,
+        effects: [ifYouFail(...becomePoisoned())],
+      },
       elderThing: { value: -4, effects: [ifYouFail(takeHorror(1))] },
     },
   }),

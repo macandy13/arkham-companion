@@ -9,8 +9,12 @@ import {
   type AddMapStep,
   type ScenarioDefinition,
 } from '@arkham/engine';
-import { referenceCard } from '../reference_card';
-import { FORGOTTEN_AGE_CODES } from '../the_forgotten_age/encounter_sets';
+import { ifYouFail, referenceCard } from '../reference_card';
+import {
+  becomePoisoned,
+  FORGOTTEN_AGE_CODES,
+  youArePoisoned,
+} from '../the_forgotten_age/encounter_sets';
 import { UNTAMED_WILDS_CODES, UNTAMED_WILDS_SETS } from './cards';
 import { untamedWildsResolutions } from './resolutions';
 
@@ -40,9 +44,8 @@ const cardsInExplorationDeck = eachInZone(exploration);
  * the Expedition Camp, where everyone begins; the exploration deck of the five single-sided
  * [[Jungle]] locations and one copy each of five treacheries, which the investigators explore
  * with the agendas' action; the three [[Ruins]], the Agents of Yig, the four Poisoned weaknesses,
- * Alejandro Vela, Ichtaca and the second act 3a set aside. The reference card's elder thing ("If
- * you are poisoned, this test automatically fails instead") is played by hand (follow-up #2086),
- * as is everything its cards' doc comments list. The bag is the campaign's (the ArkhamCards
+ * Alejandro Vela, Ichtaca and the second act 3a set aside. By hand is what its cards' doc comments
+ * list. The bag is the campaign's (the ArkhamCards
  * guide, `pnpm carddata:campaign tfa`).
  */
 export const theUntamedWilds: ScenarioDefinition = {
@@ -60,13 +63,17 @@ export const theUntamedWilds: ScenarioDefinition = {
       skull: { kind: 'minusX', x: { kind: 'vengeance' } },
       cultist: { kind: 'minusX', x: { kind: 'count', of: locationsInPlay }, max: 5 },
       tablet: { kind: 'minusX', x: { kind: 'count', of: cardsInExplorationDeck }, max: 5 },
-      elderThing: -2,
+      elderThing: { value: -2, failsWhile: youArePoisoned },
     },
     hardExpert: {
       skull: { kind: 'minusX', x: { kind: 'vengeance' }, plus: 1 },
       cultist: { kind: 'minusX', x: { kind: 'count', of: locationsInPlay } },
       tablet: { kind: 'minusX', x: { kind: 'count', of: cardsInExplorationDeck }, min: 3 },
-      elderThing: -3,
+      elderThing: {
+        value: -3,
+        failsWhile: youArePoisoned,
+        effects: [ifYouFail(...becomePoisoned())],
+      },
     },
   }),
   agendaDeck: [codes.expeditionIntoTheWild, codes.intruders],
