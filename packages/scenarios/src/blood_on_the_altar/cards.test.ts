@@ -76,3 +76,23 @@ describe('Strange Signs', () => {
     },
   );
 });
+
+describe("Osborn's General Store", () => {
+  it('keeps alice, there, from gaining resources', () => {
+    const alice = investigatorId('alice');
+    const store = instanceId('store');
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(
+          store,
+          cardIn(bloodOnTheAltarCards, BLOOD_ON_THE_ALTAR_CODES.osbornsGeneralStore),
+          {
+            revealed: true,
+          },
+        )
+        .withInvestigator(alice, { locationId: store }),
+    );
+
+    expect(table.board.investigator(alice).forbidden).toEqual({ resources: ['gain'] });
+  });
+});

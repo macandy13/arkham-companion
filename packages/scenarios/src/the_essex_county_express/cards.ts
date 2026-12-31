@@ -199,9 +199,9 @@ function lastClueStartsTheEngine(engineCar: CardCode) {
  * The scenario's own cards as printed, entered by hand from ArkhamDB; the cars print no connection
  * symbols. Rules are printed values, keywords, the cars' connections along the row, agendas 1 to 4
  * removing the leftmost one or two cars (defeating whoever is there) and discarding the
- * investigators' clues, agenda 5 defeating each investigator with 1 mental trauma, act 1
- * advancing as an investigator enters the Engine Car and act 2 as its last clue is discovered. By
- * hand, from the cards' details:
+ * investigators' clues, agenda 5 defeating each investigator with 1 mental trauma, act 1 advancing
+ * as an investigator enters the Engine Car, act 2 as its last clue is discovered and Grappling
+ * Horror keeping the investigator engaged with it from moving. By hand, from the cards' details:
  * - the Train Cars' and Engine Car's "You cannot enter … unless all of the clues on the location to
  *   its left have been discovered" on their unrevealed sides;
  * - act 1's reverse side: the investigator who entered the Engine Car tests [agility] (3),
@@ -211,9 +211,9 @@ function lastClueStartsTheEngine(engineCar: CardCode) {
  * - the cars' forced abilities and actions (the Passenger Cars' discards, the Sleeping Car's
  *   luggage, the Dining Car's and an Engine Car's Grappling Horror, a leftmost Dining Car's at
  *   setup included, the Parlor Car's clue for 3 resources), Helpless Passenger, Claws of Steam's
- *   damage going to the drawer's assets first (the players assign it when asked), Emergent Monstrosity's spawn to the right (the players name the car right of the drawer) and
- *   its entering play exhausted, and Grappling Horror keeping the investigator engaged with it
- *   from moving.
+ * damage going to the drawer's assets first (the players assign it when asked), Emergent
+ * Monstrosity's spawn to the right (the players name the car right of the drawer) and
+ *   its entering play exhausted.
  */
 const theEssexCountyExpressOwnCardDefs: readonly CardStats[] = [
   build.agenda({
@@ -391,6 +391,7 @@ const theEssexCountyExpressOwnCardDefs: readonly CardStats[] = [
     damage: 1,
     horror: 1,
     keywords: [{ name: 'hunter' }],
+    restrictions: [{ cannot: ['move'], what: 'self', of: 'threatArea' }],
   }),
   build.enemy({
     code: codes.emergentMonstrosity,
