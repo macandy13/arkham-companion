@@ -115,6 +115,18 @@ describe('Extracurricular Activity setup', () => {
       setAside: codes.facultyOfficesHourIsLate,
       left: codes.facultyOfficesNightIsYoung,
     },
+    {
+      game: 'a campaign that played Return to The House Always Wins first',
+      start: () =>
+        startedInCampaign([
+          {
+            scenarioId: scenarioId('return-to-the-house-always-wins'),
+            outcome: { kind: 'resolution', id: resolutionId('R1') },
+          },
+        ]),
+      setAside: codes.facultyOfficesHourIsLate,
+      left: codes.facultyOfficesNightIsYoung,
+    },
   ])(
     'sets aside Faculty Offices $setAside in $game, leaving $left out of the game',
     ({ start, setAside, left }) => {

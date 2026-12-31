@@ -173,7 +173,12 @@ export type LogCondition =
    * has completed nothing.
    */
   | { readonly kind: 'played'; readonly scenario: ScenarioId }
-  | { readonly kind: 'allOf'; readonly conditions: readonly LogCondition[] };
+  | { readonly kind: 'allOf'; readonly conditions: readonly LogCondition[] }
+  /**
+   * One of `conditions` holds: "if you have completed The House Always Wins" in a campaign that
+   * plays either it or its Return to version.
+   */
+  | { readonly kind: 'anyOf'; readonly conditions: readonly LogCondition[] };
 
 /**
  * What a `LogCondition` is answered from: the log's story (empty for a standalone game), the
@@ -535,6 +540,11 @@ export function logConditionHolds(facts: LogFacts, condition: LogCondition): boo
       const answers = condition.conditions.map((part) => logConditionHolds(facts, part));
       return answers.includes(undefined) ? undefined : answers.every((answer) => answer === true);
     }
+    case 'anyOf': {
+      const answers = condition.conditions.map((part) => logConditionHolds(facts, part));
+      if (answers.includes(true)) return true;
+      return answers.includes(undefined) ? undefined : false;
+    }
     default:
       return assertNever(condition);
   }
@@ -553,6 +563,7 @@ export function mismatchedStory(
     case 'story':
       return storyHolds(facts.story, condition.story) === undefined ? condition.story : undefined;
     case 'allOf':
+    case 'anyOf':
       return condition.conditions
         .map((part) => mismatchedStory(facts, part))
         .find((story) => story !== undefined);
