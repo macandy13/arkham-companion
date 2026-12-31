@@ -42,6 +42,9 @@ import {
   onlyCopy,
   placeDoomOn,
   resignAction,
+  self,
+  statOf,
+  you,
   resolutionId,
   revealLocation,
   scenarioDeckName,
@@ -206,11 +209,12 @@ const doomOnTheHuntingHorror = ifCondition(
 /**
  * The scenario's own cards as printed, entered by hand from ArkhamDB, the connection symbols read
  * from the card pictures. Rules are printed values, keywords, the Museum Entrance's Resign and its
- * ban on gaining resources, the Museum Halls' barrier while unrevealed, agenda 1's and 2's doom on
- * Hunting Horror in play, agenda 3 defeating each investigator still in play with 1 physical
- * trauma, act 1's clues revealing the Museum Halls, the acts 2 advancing as an investigator enters
- * the Restricted Hall, act 3 advancing as its last clue is discovered and its reverse side's choice
- * of resolution. By hand, from the cards' details:
+ * ban on gaining resources, the first Administration Office's and the Restricted Hall's bans on
+ * investigating, the Museum Halls' barrier while unrevealed, agenda 1's and 2's doom on Hunting
+ * Horror in play, agenda 3 defeating each investigator still in play with 1 physical trauma, act
+ * 1's clues revealing the Museum Halls, the acts 2 advancing as an investigator enters the
+ * Restricted Hall, act 3 advancing as its last clue is discovered and its reverse side's choice of
+ * resolution. By hand, from the cards' details:
  * - the void: Hunting Horror leaving play waits set aside ("place it in the void"), and every
  *   search for it (the cultist token, agenda 1's and 2's reverse sides when it is not in play, the
  *   acts 2's reverse sides); the agendas' Shadow-spawned on it;
@@ -221,7 +225,8 @@ const doomOnTheHuntingHorror = ifCondition(
  * - the Museum Halls' clue spend that puts the top card of the Exhibit deck into play;
  * - act 3's objective when the Restricted Hall's clues leave it another way than by an
  *   investigator discovering them;
- * - the locations' texts, Hunting Horror's forced abilities, Shadow-spawned, Harold's and Adam's
+ * - the locations' other texts, the second Administration Office's "while you have 4 or fewer
+ *   cards in your hand" among them (the game holds no hands), Hunting Horror's forced abilities, Shadow-spawned, Harold's and Adam's
  *   texts.
  * The scenario's other treacheries run; Slithering Behind You searches the void, which is the
  * set-aside zone here.
@@ -341,6 +346,13 @@ const theMiskatonicMuseumOwnCardDefs: readonly CardStats[] = [
     cluesPerInvestigator: 1,
     symbol: 'triangle',
     connectsTo: ['square'],
+    restrictions: [
+      {
+        cannot: 'investigate',
+        of: 'self',
+        while: { kind: 'valueOf', value: statOf(you(), 'resource'), max: 4 },
+      },
+    ],
   }),
   build.location({
     code: codes.administrationOfficeCardsInHand,
@@ -397,6 +409,13 @@ const theMiskatonicMuseumOwnCardDefs: readonly CardStats[] = [
     victory: 1,
     symbol: 'double_slash',
     connectsTo: ['square'],
+    restrictions: [
+      {
+        cannot: 'investigate',
+        of: 'self',
+        while: thereAre(eachInPlay({ code: codes.huntingHorror, at: self() }), { min: 1 }),
+      },
+    ],
     // Act 3's objective, "If there are no clues remaining in the Exhibit Hall (Restricted Hall),
     // advance", as an investigator discovers its last clue.
     abilities: [

@@ -173,9 +173,9 @@ const thrallTraits = ['Creature', 'Monster', 'Abomination'];
  * toward its drawer, attacking them if it engages them, Light of Aforgomon's direct wounds, Terror
  * from Beyond's discards by card type, Arcane Barrier's test to move into or out of its location,
  * Twist of Fate's damage or horror for the token its drawer names, O'Bannion's Thug's ban on
- * gaining resources while engaged and Unhallowed Country's ban on playing Ally assets, discarded
- * after a willpower (3) test at the end of its holder's turn (the Ally assets' blank text boxes are
- * the players'). The other treacheries are marked `byHand`, and the enemies' other forced and
+ * gaining resources while engaged and Unhallowed Country, discarded after a willpower (3) test at
+ * the end of its holder's turn (its ban on playing Ally assets is stored but kept by the players, as
+ * are the Ally assets' blank text boxes). The other treacheries are marked `byHand`, and the enemies' other forced and
  * constant texts (the Wizard's attack on a drawn Hex or Pact, the Avian Thrall's -3 fight against
  * Ranged, Firearm and Spell assets and the Conglomeration's discarded Melee card) are played from
  * the cards' details (`docs/tasks/README.md`, the recipe's first pass).

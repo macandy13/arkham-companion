@@ -25,6 +25,8 @@ import {
   explore,
   explorationDeck,
   fixed,
+  statOf,
+  you,
   gainResources,
   disengageEnemy,
   PlayTable,
@@ -78,6 +80,21 @@ describe('a location nobody may move into while it is unrevealed (the Parlor)', 
         ...command,
       }),
     ).toEqual({ code: 'restricted', cannot: 'moveInto', locationId: parlor, cardId: parlor });
+  });
+
+  it('places alice, who has no location yet, in it while unrevealed, as refusing her would leave her at no location', () => {
+    const { context, state } = newGame()
+      .withLocation(parlor, parlorCard, { revealed: false })
+      .withInvestigator(alice)
+      .start();
+
+    const placed = stateAfter(context, state, {
+      type: 'MoveInvestigator',
+      investigatorId: alice,
+      to: parlor,
+    });
+
+    expect(investigatorOf(placed, alice).locationId).toBe(parlor);
   });
 
   it('lets alice in once it is revealed', () => {
@@ -135,6 +152,47 @@ describe('a treachery whose attached location cannot be investigated (Locked Doo
     expect(
       PlayTable.start(aliceInHallWithLockedDoor(setAside)).board.location(hall).forbidden,
     ).toBeUndefined();
+  });
+});
+
+describe('a location that cannot be investigated while something holds (the Administration Office)', () => {
+  const office = instanceId('office');
+  /** "You cannot investigate the office while you have 4 or fewer resources." */
+  const officeCard = blankLocation('office', {
+    restrictions: [
+      {
+        cannot: 'investigate',
+        of: 'self',
+        while: { kind: 'valueOf', value: statOf(you(), 'resource'), max: 4 },
+      },
+    ],
+  });
+
+  /** Alice in the office, which holds 2 clues, with `resources` resources, on her turn. */
+  const aliceInTheOfficeWith = (resources: number) =>
+    PlayTable.start(
+      newGame()
+        .withLocation(office, officeCard, { revealed: true, clues: 2 })
+        .withInvestigator(alice, { locationId: office, tokens: { resource: resources } })
+        .withTurnOf(alice),
+    );
+
+  it('rejects alice investigating it with 4 resources', () => {
+    const table = aliceInTheOfficeWith(4);
+
+    expect(rejectionOf(() => table.investigate(alice))).toEqual({
+      code: 'restricted',
+      cannot: 'investigate',
+      locationId: office,
+    });
+  });
+
+  it('lets alice investigate it with 5 resources and discover a clue', () => {
+    const table = aliceInTheOfficeWith(5);
+
+    table.investigate(alice);
+
+    expect(table.board.investigator(alice).clues).toBe(1);
   });
 });
 
