@@ -1703,9 +1703,7 @@ describe('trigger bus', () => {
           amount: discovered,
         });
 
-        expect(
-          Object.values(after.cards).filter(({ zone }) => zone.kind === 'outOfGame'),
-        ).toHaveLength(removed);
+        expect(cardsInZone(after, outOfGame)).toHaveLength(removed);
       },
     );
   });
