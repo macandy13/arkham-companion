@@ -43,6 +43,14 @@ export function mayLack(supply: SupplyId, by: Carrier): AbilityCondition {
   return { kind: 'anyOf', conditions: [suppliesUnknown(), not(carried(supply, by))] };
 }
 
+/**
+ * "If [`by`] has no [`supply`]" by the campaign log alone, for a constant ability, which can't ask:
+ * false in a standalone game that doesn't know the supplies, where the players apply it by hand.
+ */
+export function notCarried(supply: SupplyId, by: Carrier): AbilityCondition {
+  return { kind: 'allOf', conditions: [not(suppliesUnknown()), not(carried(supply, by))] };
+}
+
 /** "Place 1 [of the top 3 cards] on the bottom": the taker, who looks at them, picks it. */
 const placeOneOnTheBottom = move(
   { ref: 'pick', among: eachInZone(scenarioDeck(explorationDeck), { top: 3 }), chooser: 'you' },

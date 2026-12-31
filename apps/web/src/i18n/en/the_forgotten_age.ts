@@ -41,6 +41,11 @@ export const theForgottenAgeTexts = {
         canteen: 'You have a canteen: heal 3 damage from an investigator here',
         none: 'You have no canteen: heal 1 damage from an investigator here',
       },
+      waterfall: {
+        prompt: '{{card}}: use a rope to investigate here?',
+        rope: 'An investigator here has rope: reduce the shroud by 3 for this investigation',
+        none: 'Investigate without a rope',
+      },
       arrowsFromTheTrees: {
         prompt: '{{card}}: how many Ally assets do you control?',
         allies0: 'None: take 1 damage',

@@ -1,12 +1,18 @@
 import {
+  afterTest,
   cardCode,
+  decisionId,
+  discardAtRandom,
   encounterSetCode,
   fixed,
+  self,
   type CardStats,
   type EncounterSetCode,
 } from '@arkham/engine';
 import { setBuilders, spawn } from '../card_builders';
 import { FORGOTTEN_AGE_CODES, FORGOTTEN_AGE_SETS } from '../the_forgotten_age/encounter_sets';
+import { mayHave, notCarried } from '../the_forgotten_age/supply_checks';
+import { FORGOTTEN_AGE_SUPPLIES } from '../the_forgotten_age/supplies';
 import { MIDNIGHT_MASKS_SETS } from '../the_midnight_masks/cards';
 
 /**
@@ -29,6 +35,11 @@ export const RETURN_TO_THE_FORGOTTEN_AGE_CODES = {
   waterfall: cardCode('53068'),
   trailOfTheDead: cardCode('53069'),
   cloudForest: cardCode('53070'),
+} as const;
+
+/** Ids of the choices the shared Return to cards ask. */
+export const RETURN_TO_THE_FORGOTTEN_AGE_DECISIONS = {
+  waterfall: decisionId('theForgottenAge.waterfall'),
 } as const;
 
 /**
@@ -69,12 +80,13 @@ const jungle = ['Jungle'];
  * symbols read from the card pictures: each new [[Jungle]] location has the symbol and connections
  * of the Rainforest location it pairs with in the exploration deck (Riverside Temple with Path of
  * Thorns, Waterfall with Rope Bridge, Trail of the Dead with Serpent's Haven, Cloud Forest with
- * Circuitous Trail). Their "check your supplies" abilities are played from the cards' details, the
- * treacheries are marked `byHand` (`docs/tasks/README.md`, the recipe's first pass), and so are the
- * enemies' forced abilities: Tindalos Alpha shuffling an asset away and being discarded, Vengeful
- * Serpent drawing its copies from the victory display, Serpent Guardian's +2 shroud and its hunter
- * once Yig's Fury has 3 vengeance points in the display, Brotherhood Acolyte's doom on the other
- * Cultists, Stolen Mind's doom each mythos phase and its +1 fight per doom.
+ * Circuitous Trail). Riverside Temple's and Trail of the Dead's "check your supplies" abilities are
+ * played from the cards' details, the treacheries are marked `byHand` (`docs/tasks/README.md`, the
+ * recipe's first pass), and so are the enemies' forced abilities: Tindalos Alpha shuffling an asset
+ * away and being discarded, Vengeful Serpent drawing its copies from the victory display, Serpent
+ * Guardian's +2 shroud and its hunter once Yig's Fury has 3 vengeance points in the display,
+ * Brotherhood Acolyte's doom on the other Cultists, Stolen Mind's doom each mythos phase and its +1
+ * fight per doom.
  */
 export const returnToTheForgottenAgeEncounterCardDefs: readonly CardStats[] = [
   build.location({
@@ -96,6 +108,22 @@ export const returnToTheForgottenAgeEncounterCardDefs: readonly CardStats[] = [
     cluesPerInvestigator: 1,
     symbol: 'moon',
     connectsTo: ['circle', 'diamond', 'heart', 't'],
+    modifiers: [
+      {
+        value: 'shroud',
+        of: 'self',
+        whileInvestigating: true,
+        by: -3,
+        while: mayHave(FORGOTTEN_AGE_SUPPLIES.rope, { at: self() }),
+        optional: {
+          id: RETURN_TO_THE_FORGOTTEN_AGE_DECISIONS.waterfall,
+          prompt: 'scenario.theForgottenAge.waterfall.prompt',
+          use: 'scenario.theForgottenAge.waterfall.rope',
+          decline: 'scenario.theForgottenAge.waterfall.none',
+        },
+      },
+    ],
+    abilities: [afterTest('investigate', 'fail', discardAtRandom(1))],
   }),
   build.location({
     code: codes.trailOfTheDead,
@@ -118,6 +146,13 @@ export const returnToTheForgottenAgeEncounterCardDefs: readonly CardStats[] = [
     victory: 1,
     symbol: 'heart',
     connectsTo: ['hourglass', 'diamond', 'moon', 't'],
+    restrictions: [
+      {
+        cannot: 'dealtDamage',
+        of: 'enemiesHere',
+        while: notCarried(FORGOTTEN_AGE_SUPPLIES.torches, { at: self() }),
+      },
+    ],
   }),
   build.treachery({
     code: '53074',

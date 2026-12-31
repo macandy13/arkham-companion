@@ -2723,6 +2723,12 @@ export interface Investigate extends ActionCommand {
    * writes it (`investigateInstead`), each command resolving after the answer (`ResolveEffect`).
    */
   instead?: readonly Command[];
+  /**
+   * Whether the investigator uses a reaction that changes the shroud for this investigation
+   * (`Modifier`'s `optional`: Waterfall's rope). Absent, the command asks them first when there is
+   * one to use; the answer is this command again with the choice made.
+   */
+  usesOptional?: boolean;
 }
 
 /**

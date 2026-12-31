@@ -46,6 +46,11 @@ export const theForgottenAgeTexts = {
         canteen: 'Du hast eine Feldflasche: Heile 3 Schaden von einem Ermittler hier',
         none: 'Du hast keine Feldflasche: Heile 1 Schaden von einem Ermittler hier',
       },
+      waterfall: {
+        prompt: '{{card}}: Mit einem Seil ermitteln?',
+        rope: 'Ein Ermittler hier hat ein Seil: Schleier für diese Ermittlung um 3 reduzieren',
+        none: 'Ohne Seil ermitteln',
+      },
       arrowsFromTheTrees: {
         prompt: '{{card}}: Wie viele Verbündeten-Vorteilskarten kontrollierst du?',
         allies0: 'Keine: Erleide 1 Schaden',

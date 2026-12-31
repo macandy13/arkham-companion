@@ -1312,21 +1312,27 @@ describe('River Canyon', () => {
     });
   });
 
-  it('works once per game for alice and once for bob', () => {
+  it('works once per game for alice, not again in round 2, and once for bob', () => {
     const table = PlayTable.start(
       atTheCanyon({ alice: 0, bob: 4 }).withCampaign(
         logCarrying({ alice: [], bob: [], carol: [] }),
       ),
     );
     table.useCardAction(alice, canyon);
+    table.endTurn(alice);
+    table.startTurn(bob);
+    table.useCardAction(bob, canyon);
+    expect(table.board.perInvestigator('damage')).toEqual({ alice: 0, bob: 2, carol: 4 });
+
+    table.endTurn(bob);
+    table.startTurn(carol);
+    table.endTurn(carol);
+    while (table.state.meta.round === 1 || table.state.meta.phase !== 'investigation')
+      table.nextPhase();
+    table.startTurn(alice);
 
     expect(rejectionOf(() => table.useCardAction(alice, canyon))).toMatchObject({
       code: 'cardActionLimitReached',
     });
-    table.endTurn(alice);
-    table.startTurn(bob);
-    table.useCardAction(bob, canyon);
-
-    expect(table.board.perInvestigator('damage')).toEqual({ alice: 0, bob: 2, carol: 4 });
   });
 });

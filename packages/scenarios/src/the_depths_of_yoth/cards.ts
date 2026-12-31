@@ -474,7 +474,8 @@ const oneLevelDeeper = whenAdvanced(
  * - Abandoned Site's shroud and the Eater's evade, the current depth level;
  * - Caverns of Yoth's clues as it enters play, as many as the current depth level;
  * - Bridge over N'kai's shroud, +1 for each vengeance point in the victory display;
- * - Bright Canyon's 1 damage to a poisoned investigator who enters it;
+ * - Bright Canyon's 1 damage to a poisoned investigator who enters it and its action with
+ *   binoculars;
  * - Lightless Shadow's and Bathophobia's tests, harder by the current depth level;
  * - agendas 1 to 6's reverse sides spawning the enemy in pursuit with the highest evade
  *   (`spawnFromPursuit`), agenda 4's first moving a set-aside Harbinger of Valusia into pursuit

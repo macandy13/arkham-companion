@@ -53,6 +53,7 @@ const CANNOT_SYMBOL = {
   ready: 'ready',
   placeDoom: 'doom',
   damaged: 'damage',
+  dealtDamage: 'damage',
   move: 'move',
   attackOfOpportunity: 'combat',
   beEvaded: 'agility',
