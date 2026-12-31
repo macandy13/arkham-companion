@@ -10,6 +10,7 @@ import {
   counterValue,
   currentCard,
   gainClues,
+  newGame,
   PlayTable,
   removeTokens,
   placeTokens,
@@ -43,7 +44,9 @@ import {
 } from '@arkham/engine';
 import {
   answer,
+  cardIn,
   codesIn,
+  logCarrying,
   daisyMember,
   makeCampaignLog,
   resolutionSummary,
@@ -1468,10 +1471,25 @@ describe('The Depths of Yoth Bright Canyon’s binoculars', () => {
     });
   });
 
-  it('refuses Daisy, who has binoculars too, the action once Roland took it on this depth level', () => {
-    const table = atTheCanyon(['Roland', 'Daisy']);
+  it('refuses Daisy, who has binoculars too, the action in the next round once Roland took it on this depth level', () => {
+    // A game of only Bright Canyon, whose round 2 begins without encounter cards to resolve.
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(brightCanyon, cardIn(ctx.cards, codes.brightCanyon), {
+          revealed: true,
+          clues: 4,
+        })
+        .withInvestigator(roland, { locationId: brightCanyon })
+        .withInvestigator(daisy, { locationId: brightCanyon })
+        .withCampaign(logCarrying({ roland: [binoculars], daisy: [binoculars] }))
+        .withTurnOf(roland),
+    );
     table.useCardAction(roland, brightCanyon);
     table.endTurn(roland);
+    table.startTurn(daisy);
+    table.endTurn(daisy);
+    while (table.state.meta.round === 1 || table.state.meta.phase !== 'investigation')
+      table.nextPhase();
     table.startTurn(daisy);
 
     expect(rejectionOf(() => table.useCardAction(daisy, brightCanyon))).toMatchObject({
@@ -1482,14 +1500,7 @@ describe('The Depths of Yoth Bright Canyon’s binoculars', () => {
   it('works again for Roland once Bright Canyon was set aside for the next level and is back in play', () => {
     const table = atTheCanyon(['Roland']);
     table.useCardAction(roland, brightCanyon);
-    table.play({ type: 'PutLocationIntoPlay', locationId: stepsOfYoth, mapId: YOTH });
-    for (const investigator of [roland, daisy])
-      table.play({
-        type: 'MoveInvestigator',
-        investigatorId: investigator,
-        to: stepsOfYoth,
-        ignoreConnections: true,
-      });
+    for (const command of toTheSteps([roland, daisy])) table.play(command);
     table.play({ type: 'MoveCard', cardId: brightCanyon, to: setAside });
     table.play({ type: 'PutLocationIntoPlay', locationId: brightCanyon, mapId: YOTH });
     table.play({ type: 'RevealLocation', locationId: brightCanyon });
