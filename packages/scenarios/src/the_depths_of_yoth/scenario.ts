@@ -18,6 +18,7 @@ import {
 } from '@arkham/engine';
 import { ifYouFail, referenceCard, revealAnother } from '../reference_card';
 import { FORGOTTEN_AGE_CODES, FORGOTTEN_AGE_SETS } from '../the_forgotten_age/encounter_sets';
+import { STANDALONE_BAGS } from '../the_forgotten_age/standalone_bags';
 import { FORGOTTEN_AGE_STORY } from '../the_forgotten_age/story';
 import { FORGOTTEN_AGE_SUPPLIES } from '../the_forgotten_age/supplies';
 import { THREADS_OF_FATE_CODES } from '../threads_of_fate/cards';
@@ -236,18 +237,12 @@ const atLeastThreeVengeance: AbilityCondition = {
  * (`harbingerInTheDepths`); the current depth level at 1. By hand: the relic and Ichtaca leaving
  * the decks, returning a
  * Poisoned weakness already in a deck, and no mulligan when the way is shut. Standalone the bag
- * is the guide's standalone bag for every difficulty, and the players choose Yig's Fury
- * (`standaloneYigsFury`). The reference card's skull reads the depth; the cultist's healing is
+ * is the guide's (`STANDALONE_BAGS`), and the players choose Yig's Fury (`standaloneYigsFury`). The reference card's skull reads the depth; the cultist's healing is
  * played by hand.
  */
 export const theDepthsOfYoth: ScenarioDefinition = {
   id: scenarioId('the-depths-of-yoth'),
-  chaosBag: {
-    easy: standaloneBag(),
-    standard: standaloneBag(),
-    hard: standaloneBag(),
-    expert: standaloneBag(),
-  },
+  chaosBag: STANDALONE_BAGS.fromThreadsOfFate,
   referenceCode: codes.reference,
   reference: referenceCard('theDepthsOfYoth', {
     easyStandard: {
@@ -344,25 +339,3 @@ export const theDepthsOfYoth: ScenarioDefinition = {
   ],
   resolutions: depthsOfYothResolutions,
 };
-
-/** The guide's standalone bag, one for every difficulty: "+1, 0, 0, 0, -1, -2, -2, -3, -5, …". */
-function standaloneBag() {
-  return [
-    '+1',
-    '0',
-    '0',
-    '0',
-    '-1',
-    '-2',
-    '-2',
-    '-3',
-    '-5',
-    'skull',
-    'skull',
-    'cultist',
-    'tablet',
-    'elderThing',
-    'autoFail',
-    'elderSign',
-  ] as const;
-}
