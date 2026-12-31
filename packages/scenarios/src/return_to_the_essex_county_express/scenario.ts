@@ -1,7 +1,11 @@
 import { scenarioId, type ScenarioDefinition, type SetupStep } from '@arkham/engine';
 import { returnToSetup } from '../return_to';
 import { RETURN_TO_THE_DUNWICH_LEGACY_SET_SWAPS } from '../return_to_the_dunwich_legacy/encounter_sets';
-import { ESSEX_COUNTY_EXPRESS_CODES, TRAIN_CARS } from '../the_essex_county_express/cards';
+import {
+  ENGINE_CARS,
+  ESSEX_COUNTY_EXPRESS_CODES,
+  TRAIN_CARS,
+} from '../the_essex_county_express/cards';
 import { theEssexCountyExpress } from '../the_essex_county_express/scenario';
 import {
   RETURN_TO_ENGINE_CARS,
@@ -22,7 +26,7 @@ function returnToStep(step: SetupStep): SetupStep[] {
         {
           ...step,
           locations: step.locations.map((location) =>
-            location.code === RETURN_TO_ENGINE_CARS[0]
+            location.code === ENGINE_CARS[0]
               ? { ...location, versions: RETURN_TO_ENGINE_CARS.slice(1) }
               : location,
           ),

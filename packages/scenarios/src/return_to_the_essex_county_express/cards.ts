@@ -61,7 +61,8 @@ const build = setBuilders(set);
  * investigated, and revealing the new Engine Car puts the set-aside Engineer into play there. Act
  * 1 advances as an investigator enters any of the four Engine Cars. By hand: The Conductor's
  * forced abilities (attached to the agenda when defeated and drawn again after it advances; moved
- * one car to the right when its car leaves play, where the engine discards it), the Freight Car's
+ * one car to the right when its car leaves play: the agendas discard it with its car, so the
+ * players put it back one car to the right), the Freight Car's
  * end-of-round agility tests, the Baggage Car's action and the Engineer's Parley and control.
  */
 export const returnToTheEssexCountyExpressCardDefs: readonly CardStats[] = [

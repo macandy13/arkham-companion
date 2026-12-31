@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
   blankLocation,
-  byName,
   cardDbWith,
   encounterDeck,
   instanceId,
@@ -21,6 +20,7 @@ import {
 } from '@arkham/engine/test/utils';
 import {
   ESSEX_COUNTY_EXPRESS_CODES,
+  ESSEX_COUNTY_EXPRESS_RESOLUTIONS,
   RETURN_TO_THE_ESSEX_COUNTY_EXPRESS_CODES,
   returnToTheEssexCountyExpress,
   returnToTheEssexCountyExpressCards,
@@ -100,14 +100,47 @@ describe('Return to The Essex County Express setup', () => {
 describe('Where There’s Smoke, agenda 0', () => {
   it('spawns The Conductor in the leftmost car as it advances', () => {
     const table = started(1);
-    const leftmost = table.board.locationOf(tank);
+    const leftmost = table.board.locationOf(tank)!;
 
     table.play({ type: 'Advance', deck: 'agenda' });
 
     expect(table.state.cards[table.state.agenda.current!]?.code).toBe(codes.aTearInRealityV2);
-    expect(table.board.enemy(byName('The Conductor')).at).toBe(
-      table.board.location(leftmost!).name,
-    );
+    expect(table.state.cards[onlyCopyOf(table.state, codes.theConductor)]?.zone).toEqual({
+      kind: 'atLocation',
+      locationId: leftmost,
+    });
+  });
+
+  it('turns over into The Conductor, a unique Hunter and Massive Monster Elite with fight 3, evade 3 and health 4 that deals 2 damage and 1 horror', () => {
+    expect(cardIn(ctx.cards, codes.theConductor)).toMatchObject({
+      unique: true,
+      fight: 3,
+      evade: 3,
+      health: { fixed: 4, perInvestigator: 0 },
+      damage: 2,
+      horror: 1,
+      keywords: [{ name: 'hunter' }, { name: 'massive' }],
+    });
+  });
+});
+
+describe('A Tear in Reality (v. II), agenda 1', () => {
+  it('removes the leftmost car from the game and discards the clues the tank holds as it advances', () => {
+    const table = started(1);
+    const leftmost = table.board.locationOf(tank)!;
+    table.play({ type: 'Advance', deck: 'agenda' });
+    table.play({
+      type: 'MoveTokens',
+      token: 'clue',
+      amount: 2,
+      from: 'pool',
+      to: { investigator: tank },
+    });
+
+    table.play({ type: 'Advance', deck: 'agenda' });
+
+    expect(table.state.cards[leftmost]?.zone.kind).not.toBe('location');
+    expect(table.state.investigators[0]?.tokens.clue ?? 0).toBe(0);
   });
 });
 
@@ -174,5 +207,28 @@ describe('Run!, act 1', () => {
     });
 
     expect(table.state.cards[table.state.act.current!]?.code).toBe(core.getTheEngineRunning);
+  });
+});
+
+describe('Get the Engine Running!, act 2', () => {
+  it('ends with Resolution 1 once the tank discovers the last clue in the new Engine Car', () => {
+    const table = started(seedWithTheNewEngineCar);
+    const engineCar = onlyCopyOf(table.state, codes.engineCar);
+    table.play({
+      type: 'MoveInvestigator',
+      investigatorId: tank,
+      to: engineCar,
+      ignoreConnections: true,
+    });
+    const clues = table.state.cards[engineCar]!.tokens.clue!;
+
+    table.play({
+      type: 'DiscoverClues',
+      investigatorId: tank,
+      locationId: engineCar,
+      amount: clues,
+    });
+
+    expect(table.state.meta.resolution).toBe(ESSEX_COUNTY_EXPRESS_RESOLUTIONS.forwardMotion);
   });
 });
