@@ -5,7 +5,7 @@ import { isInPlay } from './doom';
 import type { ModifierAdded } from './events';
 import type { InstanceId, InvestigatorId } from './ids';
 import { isActiveInvestigator } from './investigators';
-import type { CardValue } from './modifiers';
+import type { CardValue, PointsValue } from './modifiers';
 import { CommandRejected } from './rejection';
 import type { CardChange, GameMeta, GameState, SkillName } from './state';
 
@@ -19,10 +19,12 @@ export type ModifierDuration = 'test' | 'turn' | 'round' | 'game';
 /**
  * What a lasting modifier changes: a value of one card in play ("it gets -2 fight") or a skill of
  * one investigator ("you get +2 [willpower] for this test"). The same values a card's constant
- * `Modifier` changes, about one card or investigator instead of a scope.
+ * `Modifier` changes, about one card or investigator instead of a scope, and a card's victory and
+ * vengeance points (`PointsValue`).
  */
 export type ModifiedTarget =
-  { cardId: InstanceId; value: CardValue } | { investigatorId: InvestigatorId; value: SkillName };
+  | { cardId: InstanceId; value: CardValue | PointsValue }
+  | { investigatorId: InvestigatorId; value: SkillName };
 
 /** A value changed by `by`, negative for "-2", until `until` ends. */
 export type LastingChange = ModifiedTarget & { by: number; until: ModifierDuration };

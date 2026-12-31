@@ -555,6 +555,75 @@ describe('Mosaic Chamber', () => {
   });
 });
 
+describe('Return to Grand Chamber', () => {
+  const alice = investigatorId('alice');
+  const bob = investigatorId('bob');
+  const grandChamber = instanceId('grand_chamber');
+  const { map } = FORGOTTEN_AGE_SUPPLIES;
+
+  /** Alice on her turn in the Grand Chamber with bob; it holds `clues`. */
+  const aliceInTheGrandChamber = (carrying: Parameters<typeof logCarrying>[0], clues = 0) =>
+    PlayTable.start(
+      newGame()
+        .withLocation(
+          grandChamber,
+          cardIn(returnToTheDoomOfEztliCards, RETURN_TO_THE_DOOM_OF_EZTLI_CODES.grandChamber),
+          { revealed: true, clues },
+        )
+        .withInvestigator(alice, { locationId: grandChamber })
+        .withInvestigator(bob, { locationId: grandChamber })
+        .withCampaign(logCarrying(carrying))
+        .withTurnOf(alice),
+    );
+
+  it('is worth 1 victory point instead of its vengeance after alice’s action, who has a map, and refuses bob the same action the round after', () => {
+    const table = aliceInTheGrandChamber({ alice: [map], bob: [map] });
+    expect(table.board).toMatchObject({ victoryPoints: 0, vengeancePoints: 1 });
+
+    table.useCardAction(alice, grandChamber);
+
+    expect(table.board).toMatchObject({ victoryPoints: 1, vengeancePoints: 0 });
+    expect(table.board.investigator(alice).actions).toBe(2);
+    bobsTurnInRoundTwo(table);
+    expect(table.board).toMatchObject({ victoryPoints: 1, vengeancePoints: 0 });
+    expect(rejectionOf(() => table.useCardAction(bob, grandChamber)).code).toBe(
+      'cardActionLimitReached',
+    );
+  });
+
+  it('offers alice its action in a standalone game that doesn’t know who has a map', () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(
+          grandChamber,
+          cardIn(returnToTheDoomOfEztliCards, RETURN_TO_THE_DOOM_OF_EZTLI_CODES.grandChamber),
+          { revealed: true, clues: 0 },
+        )
+        .withInvestigator(alice, { locationId: grandChamber })
+        .withTurnOf(alice),
+    );
+
+    table.useCardAction(alice, grandChamber);
+
+    expect(table.board.victoryPoints).toBe(1);
+  });
+
+  it.each([
+    { reason: 'when only bob has a map', carrying: { alice: [], bob: [map] }, clues: 0 },
+    {
+      reason: 'with a clue there, though she has a map',
+      carrying: { alice: [map], bob: [] },
+      clues: 1,
+    },
+  ])('refuses alice its action $reason', ({ carrying, clues }) => {
+    const table = aliceInTheGrandChamber(carrying, clues);
+
+    expect(rejectionOf(() => table.useCardAction(alice, grandChamber)).code).toBe(
+      'cardActionConditionUnmet',
+    );
+  });
+});
+
 describe('Throne Room', () => {
   const alice = investigatorId('alice');
   const bob = investigatorId('bob');
