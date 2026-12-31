@@ -1845,6 +1845,7 @@ export function eachInvestigator(
     | 'atLocationWith'
     | 'withEnemy'
     | 'others'
+    | 'inVehicle'
   > = {},
 ): Extract<RelativeInvestigator, { ref: 'eachInvestigator' }> {
   return { ref: 'eachInvestigator', ...filter };
@@ -1924,6 +1925,28 @@ export function moveTo(
     to: location,
     ignoreConnections: true,
   };
+}
+
+/**
+ * "Each investigator begins play in the Fishing Vessel": `who` (the investigator the window names
+ * by default) gets into `vehicle` at their location as a card effect (`EnterVehicle`), not by the
+ * once-a-round ability of the Vehicles rule.
+ */
+export function enterVehicle(
+  vehicle: RelativeCard,
+  who: RelativeInvestigator = { ref: 'windowInvestigator' },
+): AbilityEffect {
+  return { type: 'EnterVehicle', investigatorId: who, vehicleId: vehicle };
+}
+
+/**
+ * "If you are in a vehicle, leave it" (Dragged Under, Hunting Deep One): `who` (the investigator the
+ * window names by default) gets out of their vehicle, and nothing happens to one in none.
+ */
+export function leaveYourVehicle(
+  who: RelativeInvestigator = { ref: 'windowInvestigator' },
+): AbilityEffect {
+  return { type: 'LeaveVehicle', investigatorId: who };
 }
 
 /**

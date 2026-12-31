@@ -16,7 +16,9 @@ import type { InstanceId } from './ids';
 import { activeInvestigator } from './investigators';
 import { cardsInZone, currentCardIds, requireCard } from './lookup';
 import { cardMoved, clearTokensEvents, discardEncounterCard, limitReached } from './placement';
-import { apply } from './reducer';
+import { apply, replay } from './reducer';
+import { investigatorMoveEvents } from './investigator_moves';
+import { passengerMoves, passengersLeave } from './vehicles';
 import { shuffle } from './rng';
 import { engagementsOnceGrantsChange } from './engagement';
 import { discardPileOf } from './player_cards';
@@ -67,7 +69,10 @@ export function handleMoveCard(
   if (cmd.shuffled && cmd.source !== undefined && intoEmptyEncounterDeck) return [];
   const moved = cardMoved(state, card, to, cmd.index);
   const placed: Event[] = cmd.shuffled ? [moved, shuffledWith(state, to, card.id)] : [moved];
-  if (!leavesPlay(state, card, to)) return placed;
+  const offItsLocation = card.zone.kind === 'atLocation' && to.kind !== 'atLocation';
+  const stranded = offItsLocation ? passengersLeave(state, card) : [];
+  if (!leavesPlay(state, card, to))
+    return [...stranded, ...placed, ...carriedAlong(ctx, state, card, to, placed)];
   // Cards enter play ready (RR "Ready"), so an evaded enemy set aside comes back able to engage.
   const readied: Event[] = card.exhausted
     ? [{ type: 'ExhaustChanged', cardId: card.id, exhausted: false }]
@@ -87,8 +92,38 @@ export function handleMoveCard(
         card,
         TOKEN_KINDS.filter((token) => !cmd.keeps?.includes(token)),
       );
-  const left = [...attachments, ...cleared, ...readied, ...unrevealed(card, to), ...placed];
+  const left = [
+    ...stranded,
+    ...attachments,
+    ...cleared,
+    ...readied,
+    ...unrevealed(card, to),
+    ...placed,
+  ];
   return [...left, ...engagementsOnceGrantsChange(ctx, state, left)];
+}
+
+/**
+ * The moves of the investigators in `card`, a vehicle moving from one location to another
+ * (`passengerMoves`), each made on the state the ones before it left.
+ */
+function carriedAlong(
+  ctx: EngineContext,
+  state: GameState,
+  card: CardInstance,
+  to: Zone,
+  placed: readonly Event[],
+): Event[] {
+  if (to.kind !== 'atLocation' || card.zone.kind !== 'atLocation') return [];
+  if (to.locationId === card.zone.locationId) return [];
+  const carried: Event[] = [];
+  let after = replay(placed, state);
+  for (const move of passengerMoves(state, card, to.locationId)) {
+    const events = investigatorMoveEvents(ctx, after, move);
+    carried.push(...events);
+    after = replay(events, after);
+  }
+  return carried;
 }
 
 /**

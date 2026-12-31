@@ -102,6 +102,8 @@ const CARD_EVENTS = [
 /** The events about what an investigator did or an enemy did to them, told by `investigatorOrEnemyLine`. */
 const INVESTIGATOR_OR_ENEMY_EVENTS = [
   'InvestigatorMoved',
+  'VehicleEntered',
+  'VehicleLeft',
   'InvestigatorDefeated',
   'InvestigatorResigned',
   'LeadInvestigatorChanged',
@@ -391,6 +393,12 @@ function investigatorOrEnemyLine(
       return t(event.from === undefined ? 'log.placedAt' : 'log.moved', {
         investigator: names.investigator(event.investigatorId),
         location: names.card(event.to),
+      });
+    case 'VehicleEntered':
+    case 'VehicleLeft':
+      return t(event.type === 'VehicleEntered' ? 'log.vehicleEntered' : 'log.vehicleLeft', {
+        investigator: names.investigator(event.investigatorId),
+        vehicle: names.card(event.vehicleId),
       });
     case 'InvestigatorDefeated':
       return t('log.defeated', { investigator: names.investigator(event.investigatorId) });

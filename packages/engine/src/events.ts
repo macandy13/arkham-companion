@@ -59,6 +59,8 @@ export type Event =
   | CardMoved
   | TokensChanged
   | FloodLevelChanged
+  | VehicleEntered
+  | VehicleLeft
   | BarriersChanged
   | ChaosBagChanged
   | ChaosTokenSealed
@@ -462,6 +464,8 @@ export interface InvestigatorMoved {
   to: InstanceId;
   /** The move an Explore made onto the location it found (`MoveInvestigator.explored`). */
   explored?: true;
+  /** The vehicle that carried them along, which they are still in (`MoveInvestigator.inVehicle`). */
+  inVehicle?: InstanceId;
 }
 
 /**
@@ -987,6 +991,29 @@ export interface FloodLevelChanged {
   locationId: InstanceId;
   from: FloodLevel;
   to: FloodLevel;
+}
+
+/**
+ * The investigator got into the vehicle `vehicleId` (`Investigator.vehicle`). Produced by
+ * `EnterVehicle`; `ability` marks the once-a-round [fast] ability (`Investigator.vehicleAbilityRound`).
+ */
+export interface VehicleEntered {
+  type: 'VehicleEntered';
+  investigatorId: InvestigatorId;
+  vehicleId: InstanceId;
+  ability?: true;
+}
+
+/**
+ * The investigator got out of the vehicle `vehicleId` onto its location. Produced by `LeaveVehicle`
+ * (`ability` as for `VehicleEntered`), by `EnterVehicle` into another vehicle, and by a move that
+ * takes the vehicle out of play (`MoveCard`).
+ */
+export interface VehicleLeft {
+  type: 'VehicleLeft';
+  investigatorId: InvestigatorId;
+  vehicleId: InstanceId;
+  ability?: true;
 }
 
 /** A card was exhausted or readied. Produced by `ExhaustCard` and `ReadyCard`. */
