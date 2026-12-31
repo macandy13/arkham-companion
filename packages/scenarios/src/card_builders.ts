@@ -431,6 +431,8 @@ export interface TreacheryOptions {
   tokenReplacements?: CardStats['tokenReplacements'];
   /** "Treat all damage as direct damage and all horror as direct horror" (Light of Aforgomon, `CardStats.makesWoundsDirect`). */
   makesWoundsDirect?: true;
+  /** "If there are no clues on attached location: Discard [it]" (Nobody's Home, `CardStats.discardedIf`). */
+  discardedIf?: CardStats['discardedIf'];
   /** "As an additional cost to move into or out of attached location, test …" (Arcane Barrier, `CardStats.moveCostTest`). */
   moveCostTest?: CardStats['moveCostTest'];
   /**
@@ -481,6 +483,7 @@ function treachery({
   blanksLocation,
   tokenReplacements,
   makesWoundsDirect,
+  discardedIf,
   moveCostTest,
   byHand,
   usualPlaces,
@@ -510,6 +513,7 @@ function treachery({
     ...(blanksLocation ? { blanksLocation } : {}),
     ...(tokenReplacements ? { tokenReplacements } : {}),
     ...(makesWoundsDirect ? { makesWoundsDirect } : {}),
+    ...(discardedIf ? { discardedIf } : {}),
     ...(moveCostTest ? { moveCostTest } : {}),
     ...(byHand ? { byHand } : {}),
     ...(usualPlaces ? { usualPlaces } : {}),

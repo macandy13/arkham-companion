@@ -1325,6 +1325,19 @@ export function amountForEach(quantity: Quantity, ...effects: MultipliedEffect[]
 }
 
 /**
+ * "Take 1 damage and 1 horror. For each act deck the investigators have completed, … +1 damage and
+ * +1 horror" (The Secret Must Be Kept): each effect's amount once, and once more for each point of
+ * `quantity`, all dealt at once (`AbilityAmountPer.plus`), written
+ * `amountOnceAndForEach(howMany(…), takeDamageAndHorror({ damage: 1, horror: 1 }))`.
+ */
+export function amountOnceAndForEach(
+  quantity: Quantity,
+  ...effects: MultipliedEffect[]
+): AbilityEffect {
+  return { type: 'AmountPer', per: { kind: 'sum', of: quantity }, plus: 1, effects };
+}
+
+/**
  * "Take 1 direct damage": damage or horror that can't be assigned to assets, so it goes on the
  * investigator without asking them (`TakeDamageAndHorror.direct`), written
  * `direct(takeDamage(1))` (Fire!, Cosmic Evils).
@@ -1959,7 +1972,7 @@ export function whoeverResolvesIt(): PickedInvestigator {
  * "The investigator nearest to the Town Hall": the investigators with the fewest connections to
  * the location of the card `card` names (`distanceTo`); the lead investigator picks between
  * equally near ones (Rules Reference, "Choices"), and among all of them when that card is out of
- * play (Threads of Fate's act 3 backs handing over Ichtaca).
+ * play (Maria DeSilva, gone without a defeat, as Threads of Fate's act 3 hands over Ichtaca).
  */
 export function investigatorNearestTo(card: RelativeCard): PickedInvestigator {
   return {
@@ -3094,6 +3107,14 @@ export function yourLocationIsFlooded(
  */
 export function actDecksInPlay(): Quantity {
   return { kind: 'actDecks' };
+}
+
+/**
+ * How many cards `of` names, as a quantity: "+1 difficulty for each act deck the investigators have
+ * completed" is `plusDifficultyPer(howMany(eachInZone(outOfGame, { typeCode: 'act', stage: 3 })))`.
+ */
+export function howMany(of: Extract<Quantity, { kind: 'cards' }>['of']): Quantity {
+  return { kind: 'cards', of };
 }
 
 /**

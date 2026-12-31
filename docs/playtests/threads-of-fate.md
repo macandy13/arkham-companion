@@ -1,7 +1,7 @@
 # Playtest: Threads of Fate
 
 A checklist for playing _Threads of Fate_ (the third scenario of _The Forgotten Age_) at the table with the app, from Expedition's End to Resupply Point.
-The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario"): the app runs the map, the three act decks, the agendas, the enemies and the rounds; every treachery and most card texts are done by hand. Note what felt fiddly, so the automation picks the right cards first.
+The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario"): the app runs the map, the three act decks, the agendas, the enemies and the rounds; Conspiracy of Blood and some card texts are done by hand. Note what felt fiddly, so the automation picks the right cards first.
 
 ## Before the game
 
@@ -51,6 +51,8 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 
 **Treacheries**
 
+- [ ] The Secret Must Be Kept tests willpower (3), +1 for each act deck completed, and a fail deals 1 damage and 1 horror, +1 of each for each act deck completed.
+- [ ] Nobody's Home attaches to the drawer's location; investigating there costs 2 actions. It goes to the discard pile once the last clue there is gone. Drawn at a location without clues, it is discarded at once and surges.
 - [ ] Shadowed: with no Cultist enemy in play the drawer takes 1 horror and draws again; otherwise the nearest Cultist (the lead picks among equally near ones) gets 1 doom and the drawer tests willpower against its fight counting that doom, taking 2 horror on a fail. A Brotherhood Cultist shows +1 fight and evade for each doom on it.
 
 **The end**

@@ -1,6 +1,15 @@
 import {
   alsoIf,
   actDecksInPlay,
+  amountOnceAndForEach,
+  attachToLocation,
+  gainSurge,
+  host,
+  howMany,
+  plusDifficultyPer,
+  takeDamageAndHorror,
+  tokensOn,
+  whenRevealed,
   investigatorNearestTo,
   itsLocation,
   playAreaOf,
@@ -118,6 +127,8 @@ export const THREADS_OF_FATE_SETS = {
  */
 export const THREADS_OF_FATE_CODES = {
   reference: cardCode('04113'),
+  theSecretMustBeKept: cardCode('04144'),
+  nobodysHome: cardCode('04145'),
   threeFates: cardCode('04114'),
   behindTheCurtain: cardCode('04115'),
   hiddenEntanglements: cardCode('04116'),
@@ -608,6 +619,12 @@ const cluesOnTownHall = placeCluesOn(onlyCopy(codes.townHall), perInvestigator(1
 function attaches(asset: CardCode, location: CardCode) {
   return whenAdvanced(move(setAsideCopy(asset), attachedTo(onlyCopy(location))));
 }
+/**
+ * "For each act deck the investigators have completed": its act 3 left the game as it advanced (the
+ * version setup didn't choose is no card of the game, `actDeckCompleted`).
+ */
+const completedActDecks = howMany(eachInZone(outOfGame, { typeCode: 'act', stage: 3 }));
+
 const build = setBuilders(sets.threadsOfFate);
 const brotherhoodCultist = 'Brotherhood Cultist';
 const huntingNightgaunt = 'Hunting Nightgaunt';
@@ -1111,27 +1128,33 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
     keywords: [{ name: 'retaliate' }],
   }),
   build.treachery({
-    code: '04144',
+    code: codes.theSecretMustBeKept,
     name: 'The Secret Must Be Kept',
     traits: ['Scheme'],
     quantity: 3,
     keywords: [{ name: 'peril' }],
-    byHand: true,
-    usualPlaces: { threatArea: false, location: false },
-    revelationTests: [{ skill: 'willpower', difficulty: 3 }],
-    revelationWounds: [{ damage: 1, horror: 1 }],
-    revelationDoom: [],
+    abilities: [
+      whenRevealed(
+        skillTest('willpower', 3, {
+          difficultyChanges: [plusDifficultyPer(completedActDecks)],
+          onFail: [
+            amountOnceAndForEach(completedActDecks, takeDamageAndHorror({ damage: 1, horror: 1 })),
+          ],
+        }),
+      ),
+    ],
   }),
   build.treachery({
-    code: '04145',
+    code: codes.nobodysHome,
     name: "Nobody's Home",
     traits: ['Mystery'],
     quantity: 2,
-    byHand: true,
-    usualPlaces: { threatArea: false, location: true },
-    revelationTests: [],
-    revelationWounds: [],
-    revelationDoom: [],
+    abilities: [
+      whenRevealed(attachToLocation()),
+      ifValue(tokensOn(yourLocation(), 'clue'), { max: 0 }, whenRevealed(gainSurge())),
+    ],
+    modifiers: [{ value: 'actionCost', of: 'host', actions: ['investigate'], by: 1 }],
+    discardedIf: { kind: 'valueOf', value: tokensOn(host(), 'clue'), max: 0 },
   }),
   build.treachery({
     code: '04146',

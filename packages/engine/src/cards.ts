@@ -451,6 +451,13 @@ export interface CardStats {
   advance?: ActAdvanceRule;
   /** Keywords this card gives other cards while it is in play (Hiding Spot); see `cardHasKeyword`. */
   keywordGrants?: readonly KeywordGrant[];
+  /**
+   * "Forced – If [condition]: Discard [this card]", which holds constantly and not after one event
+   * ("If there are no clues on attached location: Discard Nobody's Home"): while the card is in
+   * play, face up and not blank, it is discarded as soon as this holds (`selfDiscardEvents`), read
+   * as a modifier's `while` is.
+   */
+  discardedIf?: AbilityCondition;
   /** "Limit 1 per location / investigator" (`CopyLimit`), entered with the card data. */
   limit?: CopyLimit;
   /**

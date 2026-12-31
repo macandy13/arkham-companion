@@ -331,7 +331,7 @@ export function resolveEffect(
       opened,
     );
   if (effect.type === 'AmountPer') {
-    const times = tokenX(ctx, state, effect.per, opened);
+    const times = tokenX(ctx, state, effect.per, opened) + (effect.plus ?? 0);
     if (times === 0) return [];
     return effect.effects.flatMap((each) =>
       resolveEffect(ctx, state, multiplied(each, times), opened),
