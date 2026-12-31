@@ -797,11 +797,11 @@ function resolveAtOnce(
     );
     if (resolution.state.pending.length > before.pending.length) {
       const rest = commands.slice(index + 1).map(followUpStep);
-      const emitted = [...events, ...emitWithDefeatChecks(resolution, [])];
+      const emitted = [...events, ...emitWithDefeatChecks(resolution, [], before)];
       return [...triggeredSteps(resolution.ctx, before, emitted), ...continuations, ...rest];
     }
   }
-  const emitted = [...events, ...emitWithDefeatChecks(resolution, [])];
+  const emitted = [...events, ...emitWithDefeatChecks(resolution, [], before)];
   return [...triggeredSteps(resolution.ctx, before, emitted), ...continuations];
 }
 
@@ -821,10 +821,14 @@ function emitWithEffects(resolution: Resolution, events: readonly Event[]): Step
  * (`releasedFromCardsOutOfPlay`), then the keys of the cards that have left play (`keysLeftPlayEvents`):
  * an enemy's to the investigator the group names as its cause, or to its location, another card's
  * to its location, then the enemies that lose aloof as vengeance reaches the victory display and
- * engage (`engagementsOnceVengeanceChanges`); returns all of them, for their triggers.
+ * engage (`engagementsOnceVengeanceChanges`); returns all of them, for their triggers. A batch that
+ * emitted its events already (`resolveAtOnce`) passes the state `before` them.
  */
-function emitWithDefeatChecks(resolution: Resolution, events: readonly Event[]): Event[] {
-  const before = resolution.state;
+function emitWithDefeatChecks(
+  resolution: Resolution,
+  events: readonly Event[],
+  before = resolution.state,
+): Event[] {
   emit(resolution, events);
   const defeats = limitDefeatEvents(resolution.ctx, resolution.state);
   emit(resolution, defeats);
