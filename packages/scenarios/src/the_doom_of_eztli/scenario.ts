@@ -95,8 +95,8 @@ function doomHere(otherwise: number, withDoom: number): CountedToken {
  * locations and one copy each of Ill Omen, Deep Dark, Final Mistake, Entombed and Crypt Chill,
  * which the investigators explore with the acts' action; the Harbinger of Valusia, the Chamber of
  * Time, the Relic of Ages and the four Poisoned weaknesses set aside. By hand: the introduction the
- * log chooses, Restless Nights' Low on Rations (3 fewer resources) and returning a Poisoned
- * weakness already in a deck to the box, and everything its cards' doc comments list. Standalone
+ * log chooses, Restless Nights' Low on Rations (3 fewer resources) and moving a set-aside
+ * Poisoned into the threat area of whoever has one in their deck, and everything its cards' doc comments list. Standalone
  * the bag is the guide's (`STANDALONE_BAGS`).
  */
 export const theDoomOfEztli: ScenarioDefinition = {

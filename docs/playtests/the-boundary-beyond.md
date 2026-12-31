@@ -16,7 +16,7 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 
 **Setup**
 
-- [ ] The by-hand setup lines follow the log: 2 fewer cards when Ichtaca is in the dark, the relic swapped or removed, 2 more resources after rescuing Alejandro, no mulligan when out of gas.
+- [ ] The by-hand setup lines follow the log: 2 fewer cards when Ichtaca is in the dark, the relic swapped or removed, 2 more resources after rescuing Alejandro, no mulligan when out of gas. One more has whoever has a Poisoned in their deck move a set-aside copy into their threat area.
 - [ ] The encounter deck holds The Boundary Beyond, Temporal Flux and Poisons, plus the Pnakotic Brotherhood and the Dark Cult with 2 or more cultist tokens in the bag, else Yig's Venom and the Guardians of Time with 2 or more tablet tokens, else the Pnakotic Brotherhood and the Guardians of Time.
 - [ ] Moving an investigator to Coyoacán right after setup is the by-hand choice of where to begin.
 - [ ] The exploration deck holds the twelve Ancient locations, Window to Another Time, Timeline Destabilization, A Tear in Time and Lost in Time.

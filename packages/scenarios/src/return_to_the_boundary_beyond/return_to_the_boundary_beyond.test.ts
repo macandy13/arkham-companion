@@ -59,11 +59,17 @@ const investigators = [
 ];
 const exploration = scenarioDeck(explorationDeck);
 const zocaloOrCoyoacan = 'setupByHand:scenario.theBoundaryBeyond.setup.zocaloOrCoyoacan';
+const startsPoisoned = 'setupByHand:scenario.theBoundaryBeyond.setup.poisoned';
 
 /** Roland's and Daisy's standalone game with `seed`, which picks the locations' versions. */
 function started(seed: number): GameState {
   const setup = scenario.compileSetup(ctx, { seed, difficulty: 'standard', investigators });
-  return stateAfter(ctx, execute(ctx, emptyState(), setup).state, answer(zocaloOrCoyoacan, 'done'));
+  return stateAfter(
+    ctx,
+    execute(ctx, emptyState(), setup).state,
+    answer(zocaloOrCoyoacan, 'done'),
+    answer(startsPoisoned, 'done'),
+  );
 }
 
 /** The encounter deck's card names for a campaign whose bag is `chaosBag`. */
@@ -195,6 +201,7 @@ describe('Return to The Boundary Beyond Explore abilities', () => {
   function rolandsTurnAt(seed: number, location: InstanceId, top: InstanceId): PlayTable {
     const table = PlayTable.setUp(ctx, { seed, difficulty: 'standard', investigators });
     table.play(answer(zocaloOrCoyoacan, 'done'));
+    table.play(answer(startsPoisoned, 'done'));
     table.play({ type: 'MoveCard', cardId: top, to: exploration, index: 0 });
     if (table.state.investigators[0]?.locationId !== location) {
       table.play({
@@ -408,6 +415,7 @@ describe('Return to The Boundary Beyond, the Harbinger of Valusia', () => {
       ctx,
       execute(ctx, emptyState(), setup).state,
       answer(zocaloOrCoyoacan, 'done'),
+      answer(startsPoisoned, 'done'),
     );
   }
   /** The Harbinger's log lines the end of `game` proposes, once `adjustment` changed it. */

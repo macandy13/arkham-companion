@@ -13,7 +13,7 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 
 - [ ] The Entryway is in play with everyone there; agenda 1 is Something Stirs…, act 1 Into the Ruins Once Again.
 - [ ] The exploration deck holds the five Ancient locations and one Ill Omen, Deep Dark, Final Mistake, Entombed and Crypt Chill.
-- [ ] By-hand lines: cross off every log entry after the first three, take Relic of Ages (Repossess the Past) out of its owner's deck and remove the other relic from the game, keep a Poisoned weakness already in a deck.
+- [ ] By-hand lines: cross off every log entry after the first three, take Relic of Ages (Repossess the Past) out of its owner's deck and remove the other relic from the game, move a set-aside Poisoned into the threat area of whoever has one in their deck.
 - [ ] An elder thing token joins the bag for the rest of the campaign.
 
 **Play**

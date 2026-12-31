@@ -147,7 +147,7 @@ export const theForgottenAgeTexts = {
       },
       setup: {
         fromTheLog:
-          'Lest die erste Einleitung, wenn ihr auf weitere Vorräte warten musstet, sonst die zweite. Ein Ermittler mit knappen Rationen beginnt mit 3 Ressourcen weniger. Eine Vergiftet-Schwäche, die schon im Deck eines Ermittlers ist, bleibt dort: Nehmt diese Kopie aus den beiseitegelegten. Nach einer Wiederholung (Auflösung 4) legt für jedes Mal, das sie erreicht wurde, 1 Verderben auf den Eingang.',
+          'Lest die erste Einleitung, wenn ihr auf weitere Vorräte warten musstet, sonst die zweite. Ein Ermittler mit knappen Rationen beginnt mit 3 Ressourcen weniger. Jeder Ermittler mit einer Vergiftet-Schwäche in seinem Deck ist von Anfang an vergiftet: Legt eine beiseitegelegte Vergiftet-Schwäche in seine Bedrohungszone. Nach einer Wiederholung (Auflösung 4) legt für jedes Mal, das sie erreicht wurde, 1 Verderben auf den Eingang.',
       },
       resolution: {
         poisoned:
@@ -197,6 +197,8 @@ export const theForgottenAgeTexts = {
           'Euch ist das Benzin ausgegangen: Beim Ziehen der Starthände dürfen die Ermittler keinen Mulligan nehmen.',
         zocaloOrCoyoacan:
           'Jeder Ermittler beginnt nach eigener Wahl im Zócalo oder in Coyoacán: Zieht euren nach Coyoacán, wenn ihr dort beginnen wollt.',
+        poisoned:
+          'Jeder Ermittler mit einer Vergiftet-Schwäche in seinem Deck ist von Anfang an vergiftet: Legt eine beiseitegelegte Vergiftet-Schwäche in seine Bedrohungszone.',
       },
       coyoacan: {
         prompt: '{{card}}: Du musst entweder',
@@ -256,7 +258,7 @@ export const theForgottenAgeTexts = {
         consult:
           'Lest die Einleitung. Spielt ihr dieses Szenario erneut, befragt dieselbe Person wie zuvor. Wen befragt ihr? Ichtaca (wenn ein Ermittler sie im Deck hat), Alejandro Vela (wenn ein Ermittler ihn im Deck hat) oder das Tagebuch der Expedition (wenn ein Ermittler es im Deck hat) oder niemanden: Der Ermittler mit dieser Karte beginnt das Szenario mit dieser Karte im Spiel.',
         fromTheLog:
-          'Eine Vergiftet-Schwäche, die schon im Deck eines Ermittlers ist, bleibt dort: Nehmt diese Kopie aus den beiseitegelegten. Ein Ermittler mit knappen Rationen beginnt mit 3 Ressourcen weniger.',
+          'Jeder Ermittler mit einer Vergiftet-Schwäche in seinem Deck ist von Anfang an vergiftet: Legt eine beiseitegelegte Vergiftet-Schwäche in seine Bedrohungszone. Ein Ermittler mit knappen Rationen beginnt mit 3 Ressourcen weniger.',
         noMulligan:
           'Euch ist auf dem Rückweg in den Dschungel das Benzin ausgegangen: Beim Ziehen der Starthände dürfen die Ermittler keinen Mulligan nehmen.',
         canteenClue:
@@ -311,7 +313,7 @@ export const theForgottenAgeTexts = {
       },
       setup: {
         fromTheLog:
-          'Eine Vergiftet-Schwäche, die schon im Deck eines Ermittlers ist, bleibt dort: Nehmt diese Kopie aus den beiseitegelegten.',
+          'Jeder Ermittler mit einer Vergiftet-Schwäche in seinem Deck ist von Anfang an vergiftet: Legt eine beiseitegelegte Vergiftet-Schwäche in seine Bedrohungszone.',
       },
       resolution: {
         harbinger:
@@ -412,7 +414,7 @@ export const theForgottenAgeTexts = {
         removeRelic:
           'Ichtaca hat das Relikt genommen: Entfernt das Relikt der Zeitalter (Es kommt der Zukunft zuvor) für den Rest der Kampagne aus dem Deck, in dem es ist.',
         poisoned:
-          'Eine Vergiftet-Schwäche, die schon im Deck eines Ermittlers ist, bleibt dort: Nehmt diese Kopie aus den beiseitegelegten heraus.',
+          'Jeder Ermittler mit einer Vergiftet-Schwäche in seinem Deck ist von Anfang an vergiftet: Legt eine beiseitegelegte Vergiftet-Schwäche in seine Bedrohungszone.',
         noMulligan:
           'Der Weg ist versperrt: Beim Ziehen der Starthände darf niemand einen Mulligan nehmen.',
       },
@@ -513,7 +515,7 @@ export const theForgottenAgeTexts = {
         relics:
           'Nehmt das Relikt der Zeitalter (Lasse die Vergangenheit wiederaufleben) aus dem Deck seines Besitzers: Die App hat es beiseitegelegt. Entfernt das Relikt der Zeitalter (… ein Gerät irgendeiner Art) aus dem Spiel.',
         poisoned:
-          'Eine Vergiftet-Schwäche, die schon im Deck eines Ermittlers ist, bleibt dort: Nehmt diese Kopie aus den beiseitegelegten heraus.',
+          'Jeder Ermittler mit einer Vergiftet-Schwäche in seinem Deck ist von Anfang an vergiftet: Legt eine beiseitegelegte Vergiftet-Schwäche in seine Bedrohungszone.',
       },
     },
     returnToThreadsOfFate: {

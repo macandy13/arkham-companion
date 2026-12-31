@@ -17,7 +17,7 @@ Both parts were imported by the recipe of `docs/tasks/README.md` ("Recipe per ne
 
 **Part 1 setup**
 
-- [ ] The by-hand lines: whom to consult (that story asset starts in play), the Poisoned weaknesses already in decks, Low on Rations, a canteen's clue, no mulligan when out of gas.
+- [ ] The by-hand lines: whom to consult (that story asset starts in play), a set-aside Poisoned for whoever has one in their deck, Low on Rations, a canteen's clue, no mulligan when out of gas.
 - [ ] The Mouth of K'n-yan holds one resource (pillar token) per path known.
 - [ ] Having mapped out the way forward puts one Ruins location into play below the Mouth; otherwise one is shuffled into the exploration deck.
 - [ ] After a replay that reached act 2, the line asks to advance act 1 at once.

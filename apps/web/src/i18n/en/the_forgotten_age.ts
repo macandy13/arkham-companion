@@ -141,7 +141,7 @@ export const theForgottenAgeTexts = {
       },
       setup: {
         fromTheLog:
-          "Read the first introduction if you had to wait for more supplies, otherwise the second. An investigator Low on Rations begins with 3 fewer resources. A Poisoned weakness already in an investigator's deck stays there: take that copy out of the set-aside ones. After a replay (Resolution 4), place 1 doom on the Entryway for each time it was reached.",
+          'Read the first introduction if you had to wait for more supplies, otherwise the second. An investigator Low on Rations begins with 3 fewer resources. Each investigator with a Poisoned weakness in their deck is poisoned from the start: move a set-aside Poisoned into their threat area. After a replay (Resolution 4), place 1 doom on the Entryway for each time it was reached.',
       },
       resolution: {
         poisoned:
@@ -191,6 +191,8 @@ export const theForgottenAgeTexts = {
           'You ran out of gas: when drawing opening hands, investigators cannot take a mulligan.',
         zocaloOrCoyoacan:
           'Each investigator begins in either the Zócalo or Coyoacán, their choice: move yours to Coyoacán if you want to start there.',
+        poisoned:
+          'Each investigator with a Poisoned weakness in their deck is poisoned from the start: move a set-aside Poisoned into their threat area.',
       },
       coyoacan: {
         prompt: '{{card}}: you must either',
@@ -249,7 +251,7 @@ export const theForgottenAgeTexts = {
         consult:
           'Read the introduction. If you are replaying this scenario, consult the same one as before. Who do you consult? Ichtaca (if an investigator has her in their deck), Alejandro Vela (if an investigator has him in their deck) or the Expedition Journal (if an investigator has it in their deck), or nobody: the investigator with that card begins the scenario with that card in play.',
         fromTheLog:
-          "A Poisoned weakness already in an investigator's deck stays there: take that copy out of the set-aside ones. An investigator Low on Rations begins with 3 fewer resources.",
+          'Each investigator with a Poisoned weakness in their deck is poisoned from the start: move a set-aside Poisoned into their threat area. An investigator Low on Rations begins with 3 fewer resources.',
         noMulligan:
           'You ran out of gas on the way back to the jungle: when drawing opening hands, investigators cannot take a mulligan.',
         canteenClue:
@@ -304,7 +306,7 @@ export const theForgottenAgeTexts = {
       },
       setup: {
         fromTheLog:
-          "A Poisoned weakness already in an investigator's deck stays there: take that copy out of the set-aside ones.",
+          'Each investigator with a Poisoned weakness in their deck is poisoned from the start: move a set-aside Poisoned into their threat area.',
       },
       resolution: {
         harbinger:
@@ -403,7 +405,7 @@ export const theForgottenAgeTexts = {
         removeRelic:
           'Ichtaca took the relic: remove Relic of Ages (Forestalling the Future) from the deck it is in for the rest of the campaign.',
         poisoned:
-          "A Poisoned weakness already in an investigator's deck stays there: take that copy out of the set-aside ones.",
+          'Each investigator with a Poisoned weakness in their deck is poisoned from the start: move a set-aside Poisoned into their threat area.',
         noMulligan:
           'The way is shut: when drawing opening hands, investigators cannot take a mulligan.',
       },
@@ -500,7 +502,7 @@ export const theForgottenAgeTexts = {
         relics:
           'Take Relic of Ages (Repossess the Past) out of its owner’s deck: the app has set it aside. Remove Relic of Ages (…A Device, of Some Sort) from the game.',
         poisoned:
-          "A Poisoned weakness already in an investigator's deck stays there: take that copy out of the set-aside ones.",
+          'Each investigator with a Poisoned weakness in their deck is poisoned from the start: move a set-aside Poisoned into their threat area.',
       },
     },
     returnToThreadsOfFate: {
