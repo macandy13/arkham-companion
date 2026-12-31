@@ -45,15 +45,16 @@ function afterThePit(memories: readonly InnsmouthMemory[]): CampaignLog {
 }
 
 describe('The Innsmouth Conspiracy campaign definition', () => {
-  it('plays The Pit of Despair, The Vanishing of Elina Harper, then In Too Deep', () => {
+  it('plays The Pit of Despair, The Vanishing of Elina Harper, In Too Deep, then Devil Reef', () => {
     expect(theInnsmouthConspiracy.scenarios).toEqual([
       scenarioId('the-pit-of-despair'),
       scenarioId('the-vanishing-of-elina-harper'),
       scenarioId('in-too-deep'),
+      scenarioId('devil-reef'),
     ]);
   });
 
-  it('notes the mission’s outcome, each Suspect out for blood, the underlined Hideout and how In Too Deep ended', () => {
+  it('notes the mission’s outcome, each Suspect out for blood, the underlined Hideout, how In Too Deep and Devil Reef ended and what was brought to the lighthouse', () => {
     expect(theInnsmouthConspiracy.log.notes).toEqual([
       'theMissionFailed',
       'theMissionWasSuccessful',
@@ -71,6 +72,12 @@ describe('The Innsmouth Conspiracy campaign definition', () => {
       'newChurchGreenIsUnderlined',
       'madeItSafelyToTheirVehicles',
       'innsmouthWasConsumedByTheRisingTide',
+      'theTideHasGrownStronger',
+      'theTerrorOfDevilReefIsStillAlive',
+      'theTerrorOfDevilReefIsDead',
+      'theIdolWasBroughtToTheLighthouse',
+      'theMantleWasBroughtToTheLighthouse',
+      'theHeaddressWasBroughtToTheLighthouse',
     ]);
   });
 
@@ -212,6 +219,23 @@ describe('Interlude III, Beneath the Waves', () => {
   const yesTheKeyWasThere = 0;
   const noItWasNot = 1;
   const log = makeCampaignLog({ investigators: [rolandMember, daisyMember] });
+
+  it('is due after Devil Reef', () => {
+    const afterDevilReef = makeCampaignLog({
+      investigators: [rolandMember, daisyMember],
+      scenarioIds: theInnsmouthConspiracy.scenarios,
+      playedInterludes: [PUZZLE_PIECES.id, THE_SYZYGY.id],
+      playedScenarios: theInnsmouthConspiracy.scenarios.map((scenarioId) => ({
+        scenarioId,
+        outcome: { kind: 'noResolution' as const },
+      })),
+      position: theInnsmouthConspiracy.scenarios.length,
+    });
+
+    expect(campaign.findDueInterlude(theInnsmouthConspiracy, afterDevilReef)).toBe(
+      BENEATH_THE_WAVES,
+    );
+  });
 
   it('asks first whether the purple key was on the act or held when Devil Reef ended', () => {
     expect(campaign.proposeInterlude(log, BENEATH_THE_WAVES, [])).toMatchObject({
