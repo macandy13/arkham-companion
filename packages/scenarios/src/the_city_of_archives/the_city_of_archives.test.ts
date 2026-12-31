@@ -508,6 +508,20 @@ describe('The City of Archives’ Scholar from Yith, engaged with Roland on his 
     expect(table.board.investigator(roland).horror).toBe(1);
   });
 
+  it('hands Roland the discard before its horror is placed', () => {
+    const table = rolandAndTheScholar();
+    table.useCardAction(roland, scholar);
+
+    table.resolveTest('fail');
+    table.answerOnly('attack');
+
+    const steps = table.events.flatMap((event) => {
+      if (event.type === 'CommandDeferred') return [event.command.type];
+      return event.type === 'TokensChanged' && event.token === 'horror' ? ['horror'] : [];
+    });
+    expect(steps).toEqual(['DiscardFromHand', 'horror']);
+  });
+
   it('has Roland test intellect (3) to Parley with it, for an action and no attack of opportunity', () => {
     const table = rolandAndTheScholar();
 
@@ -548,8 +562,10 @@ describe('The City of Archives’ Scholar from Yith, engaged with Roland on his 
     expect(table.state.cards[scholar]?.zone).toEqual(engagedWith(roland));
   });
 
-  it('offers Roland no Parley while it is engaged with Daisy beside him', () => {
+  it('offers Roland no Parley while it is engaged with Daisy beside him, though a second Scholar is engaged with Roland', () => {
     const table = rolandAndTheScholar();
+    const secondScholar = instanceId(`${codes.scholarFromYith}#2`);
+    table.play({ type: 'MoveCard', cardId: secondScholar, to: engagedWith(roland) });
 
     table.play({ type: 'MoveCard', cardId: scholar, to: engagedWith(daisy) });
 
@@ -1651,6 +1667,15 @@ describe('The City of Archives’ Yithian Presence, drawn by Roland on his turn 
     });
 
     expect(table.board.investigator(roland).forbidden).toBeUndefined();
+  });
+
+  it('offers Roland no Parley with a Scholar from Yith engaged with him', () => {
+    const table = rolandWithYithianPresence();
+    const scholar = instanceId(`${codes.scholarFromYith}#1`);
+
+    table.play({ type: 'MoveCard', cardId: scholar, to: engagedWith(roland) });
+
+    expect(table.board.cardAction(roland, scholar, 0)).toBeUndefined();
   });
 
   it('is discarded for an action of Roland’s, who is told to choose and discard 2 cards from his hand', () => {

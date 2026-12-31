@@ -271,7 +271,8 @@ export function whenPhaseBegins(phase: EndingPhase, ...effects: AbilityEffect[])
 /**
  * "If you control [this card]: …" on a card's reaction: `ability` for the investigator who
  * controls it, and for nobody while no investigator does, written
- * `forItsController(reaction(whenPhaseBegins('investigation', …)))` (The Custodian).
+ * `forItsController(reaction(whenPhaseBegins('investigation', …)))` (The Custodian). A reaction
+ * asked of several investigators at once would need theirs in its question's id (`reaction:<card>`).
  */
 export function forItsController(ability: Ability): Ability {
   return forEachInvestigator(ability, { controlling: self() });
