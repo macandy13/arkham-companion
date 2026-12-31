@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   resolutionId,
   blankAct,
+  attachedTo,
   blankAgenda,
   blankEnemy,
   blankLocation,
@@ -418,6 +419,26 @@ describe('a modified doom threshold', () => {
         agendaThreshold(context, state, requireCard(state.cards, id)),
       ),
     ).toEqual([4, 6]);
+  });
+
+  it('lowers only the threshold of the agenda a card is attached to, of two in play: 3 - 1 and 5', () => {
+    const otherAgenda = instanceId('other_agenda');
+    const { context, state } = aliceAlone
+      .withAgenda(otherAgenda, blankAgenda('other_agenda', fixed(5)), 2)
+      .withCard(
+        instanceId('plot'),
+        blankTreachery('plot', {
+          modifiers: [{ value: 'doomThreshold', of: 'host', by: -1 }],
+        }),
+        attachedTo(agenda1),
+      )
+      .start();
+
+    expect(
+      [agenda1, otherAgenda].map((id) =>
+        agendaThreshold(context, state, requireCard(state.cards, id)),
+      ),
+    ).toEqual([2, 5]);
   });
 
   it('raises the second agenda’s threshold once it is current: 5 + 1', () => {

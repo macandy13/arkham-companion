@@ -457,6 +457,7 @@ export {
   aLocation,
   aLocationOfTheDriversChoice,
   youDriveIt,
+  attachToTheCurrentAgenda,
   attachToTheCurrentAgendaOrAct,
   onChosen,
   eachInZone,

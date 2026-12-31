@@ -2,7 +2,10 @@ import {
   alsoIf,
   actDecksInPlay,
   amountOnceAndForEach,
+  anEnemy,
   attachToLocation,
+  attachToTheCurrentAgenda,
+  discardSelf,
   gainSurge,
   host,
   howMany,
@@ -129,6 +132,7 @@ export const THREADS_OF_FATE_CODES = {
   reference: cardCode('04113'),
   theSecretMustBeKept: cardCode('04144'),
   nobodysHome: cardCode('04145'),
+  conspiracyOfBlood: cardCode('04146'),
   threeFates: cardCode('04114'),
   behindTheCurtain: cardCode('04115'),
   hiddenEntanglements: cardCode('04116'),
@@ -619,6 +623,9 @@ const cluesOnTownHall = placeCluesOn(onlyCopy(codes.townHall), perInvestigator(1
 function attaches(asset: CardCode, location: CardCode) {
   return whenAdvanced(move(setAsideCopy(asset), attachedTo(onlyCopy(location))));
 }
+/** A [[Cultist]] enemy at the location of the investigator who parleys (Conspiracy of Blood). */
+const cultistHere = { at: yourLocation(), trait: trait('Cultist') };
+
 /**
  * "For each act deck the investigators have completed": its act 3 left the game as it advanced (the
  * version setup didn't choose is no card of the game, `actDeckCompleted`).
@@ -1157,15 +1164,28 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
     discardedIf: { kind: 'valueOf', value: tokensOn(host(), 'clue'), max: 0 },
   }),
   build.treachery({
-    code: '04146',
+    code: codes.conspiracyOfBlood,
     name: 'Conspiracy of Blood',
     traits: ['Hex'],
     quantity: 2,
-    byHand: true,
-    usualPlaces: { threatArea: false, location: false },
-    revelationTests: [],
-    revelationWounds: [],
-    revelationDoom: [],
+    abilities: [whenRevealed(attachToTheCurrentAgenda())],
+    modifiers: [{ value: 'doomThreshold', of: 'host', by: -1 }],
+    // The Parley each Cultist enemy gains is this card's own action beside one: either way a pass
+    // discards 1 copy, and with 2 copies in play the enemies have the Parley twice.
+    actions: [
+      parleyAction({
+        condition: thereAre(eachEnemy(cultistHere), { min: 1 }),
+        effects: [
+          onChosen(
+            anEnemy(cultistHere),
+            skillTest('willpower', 4, {
+              onPass: [discardSelf()],
+              onFail: [placeDoomOn(thatCard(), 1)],
+            }),
+          ),
+        ],
+      }),
+    ],
   }),
   {
     ...storyAsset(codes.ichtaca, 'Ichtaca', ['Ally', 'Eztli', 'Wayfarer']),

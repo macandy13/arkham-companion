@@ -1,16 +1,22 @@
 import { describe, expect, it } from 'vitest';
 import {
+  atLocation,
   attachedTo,
+  blankAgenda,
+  blankEnemy,
   blankLocation,
   blankTreachery,
   encounterDeck,
   encounterDiscard,
+  engagedWith,
+  fixed,
   instanceId,
   investigatorId,
   newGame,
   outOfGame,
   PlayTable,
   setAside,
+  trait,
 } from '@arkham/engine';
 import { cardIn } from '@arkham/engine/test/utils';
 import { THREADS_OF_FATE_CODES, threadsOfFateCards } from './cards';
@@ -151,5 +157,112 @@ describe('Nobody’s Home', () => {
     table.play({ type: 'DiscoverClues', investigatorId: bob, locationId: square, amount: 1 });
 
     expect(table.state.cards[nobodysHome]?.zone).toEqual(encounterDiscard);
+  });
+});
+
+describe('Conspiracy of Blood', () => {
+  const agenda = instanceId('agenda');
+  const alley = instanceId('alley');
+  const conspiracy = instanceId('conspiracy');
+  const cultist = instanceId('cultist');
+  const priest = instanceId('priest');
+  const conspiracyCard = cardIn(threadsOfFateCards, codes.conspiracyOfBlood);
+  const cultistCard = blankEnemy('cultist', { traits: [trait('Cultist')] });
+
+  /** Alice on her turn at the Square, bob in the alley; an agenda that advances at 6 doom. */
+  const aliceAtTheSquare = () =>
+    newGame()
+      .withAgenda(agenda, blankAgenda('agenda', fixed(6)))
+      .withLocation(square, blankLocation('Square'), { revealed: true })
+      .withLocation(alley, blankLocation('Alley'), { revealed: true })
+      .withInvestigator(alice, { locationId: square })
+      .withInvestigator(bob, { locationId: alley })
+      .withTurnOf(alice);
+  const attachedToTheAgenda = () =>
+    aliceAtTheSquare().withCard(conspiracy, conspiracyCard, attachedTo(agenda));
+
+  it('attaches to the agenda, which then needs 5 doom instead of 6', () => {
+    const table = PlayTable.start(
+      aliceAtTheSquare().withCard(conspiracy, conspiracyCard, encounterDeck),
+    );
+    expect(table.board.agenda?.threshold).toBe(6);
+
+    table.drawEncounterCard(alice);
+    table.resolveRevelation(conspiracy);
+
+    expect(table.state.cards[conspiracy]?.zone).toEqual(attachedTo(agenda));
+    expect(table.board.agenda?.threshold).toBe(5);
+  });
+
+  it('is discarded once alice passes the Parley of the Cultist at her location, the rat engaged with her not attacking', () => {
+    const table = PlayTable.start(
+      attachedToTheAgenda()
+        .withCard(cultist, cultistCard, atLocation(square))
+        .withCard(instanceId('rat'), blankEnemy('rat'), engagedWith(alice)),
+    );
+
+    table.useCardAction(alice, conspiracy);
+    expect(table.state.pending).toMatchObject([
+      { skillTest: { skill: 'willpower', difficulty: 4 } },
+    ]);
+    table.resolveTest('pass');
+
+    expect(table.state.cards[conspiracy]?.zone).toEqual(encounterDiscard);
+    expect(table.board.agenda?.threshold).toBe(6);
+    expect(table.board.investigator(alice).actions).toBe(2);
+  });
+
+  it('puts 1 doom on the Cultist alice chose when she fails, and stays', () => {
+    const table = PlayTable.start(
+      attachedToTheAgenda()
+        .withCard(cultist, cultistCard, atLocation(square))
+        .withCard(priest, blankEnemy('priest', { traits: [trait('Cultist')] }), atLocation(square)),
+    );
+
+    table.useCardAction(alice, conspiracy);
+    table.answerOnly('priest', { for: alice });
+    table.resolveTest('fail');
+
+    expect(table.state.cards[priest]?.tokens.doom).toBe(1);
+    expect(table.state.cards[cultist]?.tokens.doom).toBeUndefined();
+    expect(table.state.cards[conspiracy]?.zone).toEqual(attachedTo(agenda));
+  });
+
+  it.each([
+    {
+      beside: 'a ghoul, the Cultist being with bob',
+      enemy: blankEnemy('ghoul'),
+      zone: atLocation(square),
+      offered: 0,
+    },
+    { beside: 'an unengaged Cultist', enemy: cultistCard, zone: atLocation(square), offered: 1 },
+    {
+      beside: 'a Cultist engaged with her',
+      enemy: cultistCard,
+      zone: engagedWith(alice),
+      offered: 1,
+    },
+  ])('offers alice $offered Parleys beside $beside', ({ enemy, zone, offered }) => {
+    const table = PlayTable.start(
+      attachedToTheAgenda()
+        .withCard(cultist, cultistCard, atLocation(alley))
+        .withCard(instanceId('beside_alice'), enemy, zone),
+    );
+
+    expect(table.board.cardActions(alice)).toHaveLength(offered);
+  });
+
+  it('is only 1 copy alice’s Parley discards: the agenda needs 4 doom with 2 copies, then 5', () => {
+    const table = PlayTable.start(
+      attachedToTheAgenda()
+        .withCard(instanceId('other_copy'), conspiracyCard, attachedTo(agenda))
+        .withCard(cultist, cultistCard, atLocation(square)),
+    );
+    expect(table.board.agenda?.threshold).toBe(4);
+
+    table.useCardAction(alice, conspiracy);
+    table.resolveTest('pass');
+
+    expect(table.board.agenda?.threshold).toBe(5);
   });
 });
