@@ -728,8 +728,12 @@ describe('The Depths of Yoth chaos tokens in Roland’s willpower test at Bright
     return suggestion.trace.find((step) => step.source.kind === 'chaosToken')?.change ?? 0;
   }
 
-  /** `state` after Roland fails a willpower test against Bright Canyon, the app drawing `revealed`. */
-  function failedWith(state: GameState, revealed: readonly ChaosToken[]): GameState {
+  /** `state` after Roland's willpower test against Bright Canyon ends in `outcome`, the app drawing `revealed`. */
+  function testedWith(
+    state: GameState,
+    outcome: 'pass' | 'fail',
+    revealed: readonly ChaosToken[],
+  ): GameState {
     const asked = stateAfter(ctx, state, {
       type: 'TestSkill',
       investigatorId: roland,
@@ -738,8 +742,10 @@ describe('The Depths of Yoth chaos tokens in Roland’s willpower test at Bright
       onPass: [],
       onFail: [],
     });
-    return stateAfter(ctx, asked, { ...answer(`test:${brightCanyon}`, 'fail'), revealed });
+    return stateAfter(ctx, asked, { ...answer(`test:${brightCanyon}`, outcome), revealed });
   }
+  const failedWith = (state: GameState, revealed: readonly ChaosToken[]) =>
+    testedWith(state, 'fail', revealed);
 
   it.each<{ difficulty: Difficulty; token: ChaosToken; change: number }>([
     { difficulty: 'standard', token: 'skull', change: -3 },
@@ -835,6 +841,20 @@ describe('The Depths of Yoth chaos tokens in Roland’s willpower test at Bright
       });
     },
   );
+
+  it('heals no Serpent beside Roland for a passed test with the cultist and a 0', () => {
+    const warden = instanceId(`${codes.pitWarden}#1`);
+    const state = stateAfter(
+      ctx,
+      atDepthThree('standard'),
+      { type: 'MoveCard', cardId: warden, to: atLocation(brightCanyon) },
+      placeTokens(warden, 'damage', 3),
+    );
+
+    const passed = testedWith(state, 'pass', ['cultist', '0']);
+
+    expect(passed.cards[warden]?.tokens.damage).toBe(3);
+  });
 
   it('places 1 clue from the pool on Bright Canyon, which held 4, for a failed test with the tablet and a 0', () => {
     const failed = failedWith(atDepthThree('standard'), ['tablet', '0']);
