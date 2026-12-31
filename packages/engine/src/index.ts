@@ -390,6 +390,7 @@ export {
   searchAndDrawCopies,
   reaction,
   limited,
+  objective,
   modify,
   setForTheGame,
   shuffleEncounterDeck,

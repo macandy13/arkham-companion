@@ -49,6 +49,7 @@ import {
   forEachCard,
   flipBackOver,
   leadDecides,
+  objective,
   move,
   not,
   onChosen,
@@ -279,23 +280,25 @@ const afterThirdDoomSpawning = spawningWhereThisLevelBegan((at) =>
  * clues as act 1b adds to the depth; 1b's reset of the level takes them afterwards
  * (`resetTheLevel`).
  */
-const journeyOnward = atEndOfRound(
-  leadDecides(
-    decisionId('journeyToTheNexus'),
-    'scenario.theDepthsOfYoth.journeyToTheNexus.prompt',
-    [
-      {
-        id: 'advance',
-        label: 'scenario.theDepthsOfYoth.journeyToTheNexus.advance',
-        when: {
-          kind: 'valueOf',
-          value: { kind: 'groupClues', location: codes.stepsOfYoth },
-          min: perInvestigator(3),
+const journeyOnward = objective(
+  atEndOfRound(
+    leadDecides(
+      decisionId('journeyToTheNexus'),
+      'scenario.theDepthsOfYoth.journeyToTheNexus.prompt',
+      [
+        {
+          id: 'advance',
+          label: 'scenario.theDepthsOfYoth.journeyToTheNexus.advance',
+          when: {
+            kind: 'valueOf',
+            value: { kind: 'groupClues', location: codes.stepsOfYoth },
+            min: perInvestigator(3),
+          },
+          effects: [advanceAct()],
         },
-        effects: [advanceAct()],
-      },
-      { id: 'stay', label: 'scenario.theDepthsOfYoth.journeyToTheNexus.stay', effects: [] },
-    ],
+        { id: 'stay', label: 'scenario.theDepthsOfYoth.journeyToTheNexus.stay', effects: [] },
+      ],
+    ),
   ),
 );
 

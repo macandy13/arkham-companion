@@ -1,10 +1,4 @@
-import {
-  abilitySteps,
-  drawResolvedWindows,
-  isReactionOffer,
-  windowsOpenedBy,
-  type AbilityStep,
-} from './abilities';
+import { abilitySteps, drawResolvedWindows, windowsOpenedBy, type AbilityStep } from './abilities';
 import type { EngineContext } from './cards';
 import type { Command } from './commands';
 import type { EncounterCardDrawn, Event } from './events';
@@ -40,9 +34,10 @@ type PendingTrigger = (state: GameState) => readonly TriggeredStep[];
  * command's complete outcome. Order: by event. The lead leaving queues a
  * `newLeadInvestigator` step like a forced effect of the departure, so a
  * forced effect of an earlier event of the same command still sees no lead.
- * Reactions come last (`isReactionOffer`): Rules Reference, "Forced abilities on a timing point
- * resolve before reactions to it"; the engine holds them back behind the forced effects of the
- * command's whole outcome, as its events share one timing point for the players.
+ * Reactions and the objectives players may use come last (`waitsForForced`): Rules Reference,
+ * "Forced abilities on a timing point resolve before reactions to it"; the engine holds them back
+ * behind the forced effects of the command's whole outcome, as its events share one timing point
+ * for the players.
  * Once the scenario has ended nothing triggers any more: the rest of a chain still resolves (Sluice
  * Control's "(→R3)" then defeats each enemy), but an objective such as "if Elokoss is defeated,
  * (→R1)" cannot end it a second time.
@@ -70,12 +65,14 @@ export function triggeredSteps(
   return forcedFirst(pending.flatMap((trigger) => trigger(state)));
 }
 
-/** Forced abilities on a timing point resolve before the reactions to it are asked. */
+/** Whether `step` is a reaction's or an objective's question (`Ability.objective`). */
+function waitsForForced(step: TriggeredStep): boolean {
+  return step.kind === 'ability' && step.afterForced === true;
+}
+
+/** Forced abilities on a timing point resolve before the reactions and objectives on it are asked. */
 function forcedFirst(steps: readonly TriggeredStep[]): TriggeredStep[] {
-  return [
-    ...steps.filter((step) => !isReactionOffer(step)),
-    ...steps.filter((step) => isReactionOffer(step)),
-  ];
+  return [...steps.filter((step) => !waitsForForced(step)), ...steps.filter(waitsForForced)];
 }
 
 /**

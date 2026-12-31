@@ -109,6 +109,16 @@ export function reaction(ability: Ability, limit?: UsageLimit): Ability {
 }
 
 /**
+ * "Objective - At the end of the round, investigators may …": `ability` as an objective the
+ * players use or pass (`Ability.objective`), so its question waits for the forced abilities of its
+ * window. What the objective needs belongs in its option's `when`, which is read as it is asked; a
+ * condition of the ability is read before those forced abilities resolve.
+ */
+export function objective(ability: Ability): Ability {
+  return { ...ability, objective: true };
+}
+
+/**
  * `ability` with a limit on how often it fires (`Ability.limit`): "Forced – The first time an
  * investigator enters this location each round: …" is
  * `limited(afterEntering(takeHorror(1)), { per: 'round', group: true })`. No limit leaves it as it is.
@@ -1956,8 +1966,9 @@ function spendCluesAsGroup(amount: ScaledValue, at?: CardCode | CardFilter): Abi
 
 /**
  * "When the round ends, investigators in the Hallway may, as a group, spend the requisite number
- * of clues to advance" (The Barrier): in the window `on` names, once those at `at` hold
- * `clues`, the lead decides for the group (`decision`) whether they spend them and advance the act.
+ * of clues to advance" (The Barrier): in the window `on` names, if those at `at` hold `clues` once
+ * its forced abilities have resolved (`objective`), the lead decides for the group (`decision`)
+ * whether they spend them and advance the act.
  * Holding more than that, they choose who pays how many (`splitsClues`).
  * `at` is a location or a filter ("investigators at any non-[[Campsite]] locations", Exploring the
  * Rainforest); without it ("Where There's Smoke…") every investigator's clues count. `on` tells
@@ -1973,21 +1984,22 @@ export function advanceBySpendingCluesAtRoundEnd(
     typeof at === 'object'
       ? { kind: 'groupClues', locationWith: at }
       : { kind: 'groupClues', ...(at === undefined ? {} : { location: at }) };
-  return {
+  return objective({
     window: { on },
-    condition: { kind: 'valueOf', value: held, min: clues },
     effects: [
       leadDecides(decision, 'decision.spendCluesAtRoundEnd', [
         {
           id: 'spend',
           label: 'decision.spendClues',
+          // Not the ability's condition, which is read before the forced abilities resolve.
+          when: { kind: 'valueOf', value: held, min: clues },
           splitsClues: true,
           effects: [spendCluesAsGroup(clues, at), advanceAct()],
         },
         { id: 'keep', label: 'decision.keepClues', effects: [] },
       ]),
     ],
-  };
+  });
 }
 
 /**

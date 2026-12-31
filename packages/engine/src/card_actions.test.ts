@@ -46,6 +46,8 @@ import {
   decisionId,
   drawCards,
   gainClues,
+  loseClues,
+  type AbilityEffect,
   fixed,
   skillTestDecision,
   victoryDisplay,
@@ -1620,6 +1622,69 @@ describe('advancing the act by spending clues at the end of the round', () => {
 
     expect(table.state.act.current).toBe(instanceId('second_act'));
     expect(table.board.agenda?.doom).toBe(1);
+  });
+
+  /**
+   * The first act lets alice, alone in the hall with `clues` clues, spend 1 clue in the window
+   * `on`, in which the hall, which hears it after the act, has the forced ability `hallsForced`.
+   */
+  const roundEndsInHallWith = (
+    clues: number,
+    on: 'whenRoundEnds' | 'roundEnds',
+    hallsForced: AbilityEffect,
+  ) => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(
+          hall,
+          blankLocation('hall', { abilities: [{ window: { on }, effects: [hallsForced] }] }),
+          {
+            revealed: true,
+          },
+        )
+        .withAct(
+          firstAct,
+          blankAct('first_act', {
+            advance: {
+              kind: 'spendCluesAtRoundEnd',
+              decision: spendAtRoundEnd,
+              ...(on === 'whenRoundEnds' ? { on } : {}),
+              clues: fixed(1),
+              location: cardCode('hall'),
+            },
+          }),
+        )
+        .withAct(instanceId('second_act'), blankAct('second_act'))
+        .withInvestigator(alice, { locationId: hall, tokens: { clue: clues } })
+        .withTurnOf(alice),
+    );
+    table.endTurn(alice);
+    table.nextPhase();
+    table.nextPhase();
+    return table;
+  };
+
+  it.each<{ moment: string; on: 'whenRoundEnds' | 'roundEnds' }>([
+    { moment: '“when the round ends”', on: 'whenRoundEnds' },
+    { moment: '“at the end of the round”', on: 'roundEnds' },
+  ])('asks $moment after the hall’s forced ability has put 1 doom on the hall', ({ on }) => {
+    const table = roundEndsInHallWith(1, on, placeDoomOnSelf(1));
+
+    expect(table.state.pending.map(({ id }) => id)).toEqual([spendAtRoundEnd]);
+    expect(table.board.location(hall).doom).toBe(1);
+  });
+
+  it('does not ask once the hall’s forced ability has taken alice’s only clue', () => {
+    const table = roundEndsInHallWith(1, 'roundEnds', loseClues(1, eachInvestigator()));
+
+    expect(table.state.pending).toEqual([]);
+    expect(table.board.perInvestigator('clues')).toEqual({ alice: 0 });
+  });
+
+  it('asks once the hall’s forced ability has given alice her first clue', () => {
+    const table = roundEndsInHallWith(0, 'roundEnds', gainClues(1, eachInvestigator()));
+
+    expect(table.state.pending.map(({ id }) => id)).toEqual([spendAtRoundEnd]);
   });
 
   it('leaves the act and both clues as they are when the lead keeps them', () => {

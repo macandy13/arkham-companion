@@ -1279,6 +1279,12 @@ export interface Ability {
    */
   reaction?: true;
   /**
+   * "Objective - At the end of the round, investigators may …": an objective the players may use
+   * (`objective`). Its question waits for the forced abilities of the same window, as a reaction's
+   * does.
+   */
+  objective?: true;
+  /**
    * "(Limit once per round.)", "Forced – The first time … each round": how often the ability may
    * fire, checked as its window opens (`abilityWithinLimit`). A use up to the limit is neither
    * offered nor fired; a fired one is recorded by `UseAbility`. A limit without `group` counts the
