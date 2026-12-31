@@ -112,6 +112,8 @@ const twistOfFateKey = decisionTextKey(DUNWICH_DECISIONS.twistOfFate);
  * test), so the app asks the drawer which kind it was, as for Stone Altar.
  */
 const revealTwistOfFate = youMustEither(DUNWICH_DECISIONS.twistOfFate, `${twistOfFateKey}.prompt`, [
+  // A bless, curse or frost token revealed outside a skill test has no value and is none of the
+  // printed symbols (RR "Bless and Curse Tokens", "Frost Tokens"), so it does nothing here.
   { id: 'elderSignOrPositive', label: `${twistOfFateKey}.elderSignOrPositive`, effects: [] },
   { id: 'otherNumber', label: `${twistOfFateKey}.otherNumber`, effects: [takeDamage(1)] },
   { id: 'symbol', label: `${twistOfFateKey}.symbol`, effects: [takeHorror(2)] },
@@ -304,13 +306,6 @@ export const dunwichEncounterCardDefs: readonly CardStats[] = [
     traits: ['Omen'],
     quantity: 3,
     abilities: [whenRevealed(revealTwistOfFate)],
-    usualPlaces: { threatArea: false, location: false },
-    revelationTests: [],
-    revelationWounds: [
-      { damage: 1, horror: 0 },
-      { damage: 0, horror: 2 },
-    ],
-    revelationDoom: [],
   }),
   build.enemy({
     code: codes.avianThrall,
