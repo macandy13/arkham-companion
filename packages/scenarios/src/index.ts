@@ -551,6 +551,11 @@ export {
   theHouseAlwaysWinsCards,
 } from './the_house_always_wins/cards';
 export { theHouseAlwaysWins } from './the_house_always_wins/scenario';
+export {
+  RETURN_TO_THE_HOUSE_ALWAYS_WINS_CODES,
+  returnToTheHouseAlwaysWinsCards,
+} from './return_to_the_house_always_wins/cards';
+export { returnToTheHouseAlwaysWins } from './return_to_the_house_always_wins/scenario';
 export { theHouseAlwaysWinsResolutions } from './the_house_always_wins/resolutions';
 export {
   EXHIBIT_DECK,
@@ -679,6 +684,19 @@ export {
 } from './in_too_deep/cards';
 export { inTooDeepResolutions } from './in_too_deep/resolutions';
 export { IN_TOO_DEEP_STREETS, STARTING_BARRIERS, inTooDeep } from './in_too_deep/scenario';
+export {
+  DEVIL_REEF_CODES,
+  DEVIL_REEF_MEMORIES,
+  DEVIL_REEF_RESOLUTIONS,
+  DEVIL_REEF_SET,
+  DRAGGED_UNDER_DECISION,
+  devilReefCardDefs,
+  devilReefCards,
+  devilReefOwnCardDefs,
+  unfathomableDepthsDeck,
+} from './devil_reef/cards';
+export { devilReefResolutions } from './devil_reef/resolutions';
+export { CHURNING_WATERS_CELL, ISLAND_CELLS, THE_REEF, devilReef } from './devil_reef/scenario';
 export {
   CHAMBER_CELL,
   FIRST_TUNNEL_CELLS,

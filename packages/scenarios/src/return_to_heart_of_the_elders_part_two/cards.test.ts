@@ -1,14 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import {
+  blankEnemy,
   blankLocation,
+  blankTreachery,
+  encounterDiscard,
+  explorationDeck,
   instanceId,
   investigatorId,
   newGame,
   PlayTable,
+  scenarioDeck,
   type CardCode,
   type InstanceId,
 } from '@arkham/engine';
 import { cardIn, logCarrying, rejectionOf } from '@arkham/engine/test/utils';
+import { HEART_OF_THE_ELDERS_PART_TWO_CODES } from '../heart_of_the_elders/part_two_cards';
 import { FORGOTTEN_AGE_SUPPLIES } from '../the_forgotten_age/supplies';
 import {
   RETURN_TO_HEART_OF_THE_ELDERS_PART_TWO_CODES as codes,
@@ -279,6 +285,45 @@ describe('Treacherous Descent', () => {
 
     expect(rejectionOf(() => table.useCardAction(bob, descent))).toMatchObject({
       code: 'cardActionLimitReached',
+    });
+  });
+});
+
+describe('Return to Heart of the Elders, Part 2’s Mouth of K’n-yan', () => {
+  const mouth = instanceId('mouth');
+  const trap = instanceId('trap');
+  const ghoul = instanceId('ghoul');
+  const thirdTrap = instanceId('third_trap');
+
+  it('discards the trap and the ghoul on top of the exploration deck for alice at the camp, who has a map, then shuffles it', () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(
+          mouth,
+          cardIn(
+            returnToHeartOfTheEldersPartTwoCards,
+            HEART_OF_THE_ELDERS_PART_TWO_CODES.theDepthsBeneath,
+          ),
+          { revealed: true },
+        )
+        .withLocation(camp, blankLocation('camp'), { revealed: true })
+        .withInvestigator(alice, { locationId: camp })
+        .withScenarioDecks([explorationDeck])
+        .withCard(trap, blankTreachery('trap'), scenarioDeck(explorationDeck))
+        .withCard(ghoul, blankEnemy('ghoul'), scenarioDeck(explorationDeck))
+        .withCard(thirdTrap, blankTreachery('third_trap'), scenarioDeck(explorationDeck))
+        .withCampaign(logCarrying({ alice: [FORGOTTEN_AGE_SUPPLIES.map] }))
+        .withTurnOf(alice),
+    );
+
+    table.useCardAction(alice, mouth);
+
+    expect(table.state.cards[trap]?.zone).toEqual(encounterDiscard);
+    expect(table.state.cards[ghoul]?.zone).toEqual(encounterDiscard);
+    expect(table.state.cards[thirdTrap]?.zone).toEqual(scenarioDeck(explorationDeck));
+    expect(table.events.at(-1)).toMatchObject({
+      type: 'DeckShuffled',
+      zone: scenarioDeck(explorationDeck),
     });
   });
 });

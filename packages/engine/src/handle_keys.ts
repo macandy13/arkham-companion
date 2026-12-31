@@ -1,5 +1,5 @@
 import type { GiveKeys, MoveKey, RandomKey, TakeKeys } from './commands';
-import type { EngineContext } from './cards';
+import { cardStats, type EngineContext } from './cards';
 import { isInPlay } from './doom';
 import { isEnemyCardOnTable } from './enemies';
 import type { Event, KeyMoved, PickedAtRandom } from './events';
@@ -44,13 +44,15 @@ function isRandomKey(key: MoveKey['key']): key is RandomKey {
 }
 
 /** `TakeKeys`: see the command. */
-export function handleTakeKeys(state: GameState, cmd: TakeKeys): KeyMoved[] {
+export function handleTakeKeys(ctx: EngineContext, state: GameState, cmd: TakeKeys): KeyMoved[] {
   const investigator = activeInvestigator(state, cmd.investigatorId);
   const location =
     investigator.locationId === undefined ? undefined : state.cards[investigator.locationId];
   const keys = location === undefined ? [] : keysOnCard(state, location.id);
   if (location === undefined || keys.length === 0 || (location.tokens.clue ?? 0) > 0)
     throw new CommandRejected({ code: 'noKeysToTake', investigatorId: investigator.id });
+  if (cardStats(ctx.cards, location.code).keysOnlyByItsAbilities)
+    throw new CommandRejected({ code: 'keysOnlyByItsAbilities', locationId: location.id });
   return keys.map((key) =>
     keyMoved(state, key, { kind: 'investigator', investigatorId: investigator.id }),
   );

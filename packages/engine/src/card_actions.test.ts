@@ -284,6 +284,28 @@ describe('UseCardAction', () => {
   );
 
   it.each([
+    { side: 'revealed', revealed: true, offered: 1 },
+    { side: 'unrevealed', revealed: false, offered: 0 },
+  ])(
+    'offers bob in the cellar $offered actions of the $side hall, whose action can be used at any location',
+    ({ revealed, offered }) => {
+      const table = PlayTable.start(
+        newGame()
+          .withLocation(
+            hall,
+            blankLocation('hall', { actions: [{ ...scareAction, fromAnyLocation: true }] }),
+            { revealed },
+          )
+          .withLocation(cellar, blankLocation('cellar'))
+          .withInvestigator(bob, { locationId: cellar })
+          .withTurnOf(bob),
+      );
+
+      expect(table.board.cardActions(bob)).toHaveLength(offered);
+    },
+  );
+
+  it.each([
     {
       name: 'a location bob is not at',
       setup: () =>

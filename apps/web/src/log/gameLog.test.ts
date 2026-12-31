@@ -603,6 +603,20 @@ describe('gameLog', () => {
       line: 'Study gets -2 shroud for the rest of the game (Dark Ritual)',
     },
     {
+      what: "the Study's victory points for the rest of the game",
+      target: { cardId: study, value: 'victory' as const },
+      by: 1,
+      until: 'game' as const,
+      line: 'Study gets +1 victory for the rest of the game (Dark Ritual)',
+    },
+    {
+      what: "the Study's vengeance points for the rest of the game",
+      target: { cardId: study, value: 'vengeance' as const },
+      by: -1,
+      until: 'game' as const,
+      line: 'Study gets -1 vengeance for the rest of the game (Dark Ritual)',
+    },
+    {
       what: "Roland's willpower for this test",
       target: { investigatorId: roland, value: 'willpower' as const },
       by: 2,

@@ -273,6 +273,11 @@ export const theForgottenAgeTexts = {
         'Ihr habt das „Mysteriöse Zepter“: Notiert es im Kampagnenlogbuch bei den Vorräten des Ermittlers, der es genommen hat.',
     },
     returnToHeartOfTheEldersPartTwo: {
+      depthsBeneath: {
+        prompt: '{{card}}: Prüfe deine Vorräte',
+        map: 'Du hast eine Karte: Wirf jede Verrats- und Gegnerkarte unter den obersten 2 Karten des Erkundungsdecks ab und mische es dann',
+        none: 'Du hast keine Karte',
+      },
       ruinsOfKnYan: {
         prompt: '{{card}}: Prüfe deine Vorräte',
         compass: 'Du hast einen Kompass: Entdecke hier 2 Hinweise',

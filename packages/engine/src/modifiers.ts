@@ -50,6 +50,13 @@ export type AgendaValue = 'doomThreshold';
 export type CardValue = LocationValue | EnemyValue | AgendaValue;
 
 /**
+ * The points a card is worth in the victory display, which only an effect that lasts changes
+ * (Grand Chamber "loses Vengeance 1 and gains Victory 1"): no card's constant ability does, and
+ * those may count the vengeance points themselves. `cardPoints` reads them.
+ */
+export type PointsValue = 'victory' | 'vengeance';
+
+/**
  * The printed limits of an investigator a modifier may change: Dreams of R'lyeh's "You get -1
  * sanity" is `{ value: 'sanity', of: 'threatArea', by: -1 }`. Defeat counts damage and horror
  * against the changed ones (`withModifiedLimits`).

@@ -3066,6 +3066,31 @@ describe('MapBoard', () => {
         ).toHaveProperty('disabled', true);
       });
 
+      it('offers alder no way to take the black key on the cleared temple, whose keys only its own ability claims', () => {
+        const temple = instanceId('temple');
+        const table = PlayTable.start(
+          newGame()
+            .withMap(mapId('main'), { name: 'Reef' })
+            .withLocation(
+              temple,
+              { ...blankLocation('temple'), keysOnlyByItsAbilities: true },
+              { revealed: true, clues: 0, at: { column: 0, row: 0 } },
+            )
+            .withInvestigator(alder, { locationId: temple })
+            .withSetAsideKeys(['black'])
+            .withTurnOf(alder),
+        );
+        table.play(moveKey('black', { kind: 'card', cardId: temple }));
+        render(
+          <PlayingOn table={table}>
+            <MapBoard board={table.board} />
+          </PlayingOn>,
+        );
+        tapOnce(tile('temple'));
+
+        expect(screen.queryByRole('button', { name: 'Take the keys here, no action' })).toBeNull();
+      });
+
       it('lets alder give the skull key to bea for an action', async () => {
         const table = aldersTurnWithKeys(['skull']);
         table.play(moveKey('skull', { kind: 'investigator', investigatorId: alder }));

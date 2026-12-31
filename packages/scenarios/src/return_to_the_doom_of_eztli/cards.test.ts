@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
+  blankEnemy,
   blankLocation,
+  blankTreachery,
+  campaign,
   effectiveValue,
+  encounterDiscard,
   engagedWith,
   explore,
   explorationDeck,
@@ -16,8 +20,16 @@ import {
   victoryDisplay,
   type InvestigatorId,
 } from '@arkham/engine';
-import { cardIn, logCarrying, rejectionOf, stateAfter } from '@arkham/engine/test/utils';
-import { DOOM_OF_EZTLI_CODES } from '../the_doom_of_eztli/cards';
+import {
+  cardIn,
+  logCarrying,
+  rejectionOf,
+  resolutionSummary,
+  stateAfter,
+} from '@arkham/engine/test/utils';
+import { DOOM_OF_EZTLI_CODES, DOOM_OF_EZTLI_RESOLUTIONS } from '../the_doom_of_eztli/cards';
+import { doomOfEztliResolutions } from '../the_doom_of_eztli/resolutions';
+import { FORGOTTEN_AGE_STORY } from '../the_forgotten_age/story';
 import { FORGOTTEN_AGE_SUPPLIES } from '../the_forgotten_age/supplies';
 import { RETURN_TO_THE_DOOM_OF_EZTLI_CODES, returnToTheDoomOfEztliCards } from './cards';
 
@@ -371,6 +383,97 @@ describe('Return to Ancient Hall', () => {
   });
 });
 
+describe('Return to Entryway', () => {
+  const alice = investigatorId('alice');
+  const bob = investigatorId('bob');
+  const entryway = instanceId('entryway');
+  const camp = instanceId('camp');
+  const trap = instanceId('trap');
+  const ghoul = instanceId('ghoul');
+  const sidePassage = instanceId('side_passage');
+  const deepPassage = instanceId('deep_passage');
+  const { torches } = FORGOTTEN_AGE_SUPPLIES;
+  const checkForTorches = 1;
+
+  /** Alice on her turn at the camp, the Entryway revealed elsewhere. */
+  const aliceAtTheCamp = () =>
+    newGame()
+      .withLocation(
+        entryway,
+        cardIn(returnToTheDoomOfEztliCards, RETURN_TO_THE_DOOM_OF_EZTLI_CODES.entryway),
+        { revealed: true },
+      )
+      .withLocation(camp, blankLocation('camp'), { revealed: true })
+      .withInvestigator(alice, { locationId: camp })
+      .withScenarioDecks([explorationDeck])
+      .withTurnOf(alice);
+
+  it('has alice at the camp, who has torches, pick between the trap and the ghoul on top, discards the ghoul and shuffles the exploration deck for an action', () => {
+    const table = PlayTable.start(
+      aliceAtTheCamp()
+        .withCard(trap, blankTreachery('trap'), scenarioDeck(explorationDeck))
+        .withCard(ghoul, blankEnemy('ghoul'), scenarioDeck(explorationDeck))
+        .withCampaign(logCarrying({ alice: [torches] })),
+    );
+
+    table.useCardAction(alice, entryway, checkForTorches);
+    expect(table.state.pending).toMatchObject([
+      { decider: { investigatorId: alice }, options: [{ target: trap }, { target: ghoul }] },
+    ]);
+    table.answerOnly('ghoul');
+
+    expect(table.state.cards[ghoul]?.zone).toEqual(encounterDiscard);
+    expect(table.state.cards[trap]?.zone).toEqual(scenarioDeck(explorationDeck));
+    expect(table.events.at(-1)).toMatchObject({
+      type: 'DeckShuffled',
+      zone: scenarioDeck(explorationDeck),
+    });
+    expect(table.board.investigator(alice).actions).toBe(2);
+  });
+
+  it('discards nothing but shuffles the exploration deck when alice, who has torches, finds two locations on top', () => {
+    const table = PlayTable.start(
+      aliceAtTheCamp()
+        .withCard(sidePassage, blankLocation('side_passage'), scenarioDeck(explorationDeck))
+        .withCard(deepPassage, blankLocation('deep_passage'), scenarioDeck(explorationDeck))
+        .withCard(ghoul, blankEnemy('ghoul'), scenarioDeck(explorationDeck))
+        .withCampaign(logCarrying({ alice: [torches] })),
+    );
+
+    table.useCardAction(alice, entryway, checkForTorches);
+
+    expect(table.state.pending).toEqual([]);
+    expect(table.state.cards[ghoul]?.zone).toEqual(scenarioDeck(explorationDeck));
+    expect(table.events.at(-1)).toMatchObject({
+      type: 'DeckShuffled',
+      zone: scenarioDeck(explorationDeck),
+    });
+  });
+
+  it('refuses the check, and with it the shuffle, to alice when only bob has torches', () => {
+    const table = PlayTable.start(
+      aliceAtTheCamp()
+        .withInvestigator(bob, { locationId: camp })
+        .withCard(ghoul, blankEnemy('ghoul'), scenarioDeck(explorationDeck))
+        .withCampaign(logCarrying({ alice: [], bob: [torches] })),
+    );
+
+    expect(rejectionOf(() => table.useCardAction(alice, entryway, checkForTorches)).code).toBe(
+      'cardActionConditionUnmet',
+    );
+  });
+
+  it('offers alice the check in a standalone game that doesn’t know who has torches', () => {
+    const table = PlayTable.start(
+      aliceAtTheCamp().withCard(ghoul, blankEnemy('ghoul'), scenarioDeck(explorationDeck)),
+    );
+
+    table.useCardAction(alice, entryway, checkForTorches);
+
+    expect(table.state.cards[ghoul]?.zone).toEqual(encounterDiscard);
+  });
+});
+
 /** Ends alice's turn and the rest of round 1, bob's turn in it too, and starts bob's turn in round 2. */
 function bobsTurnInRoundTwo(table: PlayTable): void {
   const alice = investigatorId('alice');
@@ -477,6 +580,113 @@ describe('Mosaic Chamber', () => {
     expect(table.state.cards[crypt]?.tokens.doom).toBe(1);
     expect(rejectionOf(() => table.useCardAction(bob, mosaicChamber)).code).toBe(
       'cardActionLimitReached',
+    );
+  });
+});
+
+describe('Return to Grand Chamber', () => {
+  const alice = investigatorId('alice');
+  const bob = investigatorId('bob');
+  const grandChamber = instanceId('grand_chamber');
+  const { map } = FORGOTTEN_AGE_SUPPLIES;
+
+  /** Alice on her turn in the Grand Chamber with bob; it holds `clues`. */
+  const aliceInTheGrandChamber = ({
+    carrying,
+    clues,
+  }: {
+    carrying: Parameters<typeof logCarrying>[0];
+    clues: number;
+  }) =>
+    PlayTable.start(
+      newGame()
+        .withLocation(
+          grandChamber,
+          cardIn(returnToTheDoomOfEztliCards, RETURN_TO_THE_DOOM_OF_EZTLI_CODES.grandChamber),
+          { revealed: true, clues },
+        )
+        .withInvestigator(alice, { locationId: grandChamber })
+        .withInvestigator(bob, { locationId: grandChamber })
+        .withCampaign(logCarrying(carrying))
+        .withTurnOf(alice),
+    );
+
+  it('is worth 1 victory point instead of its vengeance after alice’s action, who has a map, and refuses bob the same action the round after', () => {
+    const table = aliceInTheGrandChamber({ carrying: { alice: [map], bob: [map] }, clues: 0 });
+    expect(table.board).toMatchObject({ victoryPoints: 0, vengeancePoints: 1 });
+
+    table.useCardAction(alice, grandChamber);
+
+    expect(table.board).toMatchObject({ victoryPoints: 1, vengeancePoints: 0 });
+    expect(table.board.investigator(alice).actions).toBe(2);
+    bobsTurnInRoundTwo(table);
+    expect(table.board).toMatchObject({ victoryPoints: 1, vengeancePoints: 0 });
+    expect(rejectionOf(() => table.useCardAction(bob, grandChamber)).code).toBe(
+      'cardActionLimitReached',
+    );
+  });
+
+  it.each([
+    {
+      gives: 'both investigators 1 experience and no vengeance',
+      when: 'after alice took its action',
+      takesIt: true,
+      brings: ['AwardXp 1', 'AwardXp 1'],
+    },
+    {
+      gives: '1 vengeance and no experience',
+      when: 'when nobody took its action',
+      takesIt: false,
+      brings: [`${FORGOTTEN_AGE_STORY.yigsFury}: 1`],
+    },
+  ])('gives $gives in resolution 1 $when', ({ takesIt, brings }) => {
+    const table = aliceInTheGrandChamber({ carrying: { alice: [map], bob: [] }, clues: 0 });
+    if (takesIt) table.useCardAction(alice, grandChamber);
+    for (const investigatorId of [bob, alice])
+      table.play({ type: 'Resign', investigatorId, immediately: true });
+
+    const changes = campaign.proposeResolution(table.ctx, table.state, doomOfEztliResolutions, {
+      kind: 'resolution',
+      id: DOOM_OF_EZTLI_RESOLUTIONS.relicRecovered,
+    });
+
+    expect(table.state.meta.ended).toBe(true);
+    expect(
+      resolutionSummary(changes).filter(
+        (line) => line.startsWith('AwardXp') || line.startsWith(FORGOTTEN_AGE_STORY.yigsFury),
+      ),
+    ).toEqual(brings);
+  });
+
+  it('offers alice its action in a standalone game that doesn’t know who has a map', () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(
+          grandChamber,
+          cardIn(returnToTheDoomOfEztliCards, RETURN_TO_THE_DOOM_OF_EZTLI_CODES.grandChamber),
+          { revealed: true, clues: 0 },
+        )
+        .withInvestigator(alice, { locationId: grandChamber })
+        .withTurnOf(alice),
+    );
+
+    table.useCardAction(alice, grandChamber);
+
+    expect(table.board.victoryPoints).toBe(1);
+  });
+
+  it.each([
+    { reason: 'when only bob has a map', carrying: { alice: [], bob: [map] }, clues: 0 },
+    {
+      reason: 'with a clue there, though she has a map',
+      carrying: { alice: [map], bob: [] },
+      clues: 1,
+    },
+  ])('refuses alice its action $reason', ({ carrying, clues }) => {
+    const table = aliceInTheGrandChamber({ carrying, clues });
+
+    expect(rejectionOf(() => table.useCardAction(alice, grandChamber)).code).toBe(
+      'cardActionConditionUnmet',
     );
   });
 });

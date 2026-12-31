@@ -1,10 +1,12 @@
 import { assertNever, sum } from '@arkham/util';
 
 import { locationsInPlay } from './board';
-import { cardStats, goesToVictoryDisplay, type EngineContext } from './cards';
+import { cardStats, type EngineContext } from './cards';
 import { enemiesAt } from './enemies';
 import { investigatorsAt } from './engagement';
+import { lastingChanges } from './lasting_modifiers';
 import { cardsInZone, requireCard } from './lookup';
+import type { PointsValue } from './modifiers';
 import type { CardInstance, GameState } from './state';
 import { victoryDisplay } from './zone';
 
@@ -16,9 +18,34 @@ import { victoryDisplay } from './zone';
  * the ended game stays as it was played. Resolutions turn it into experience.
  */
 export function victoryPoints(ctx: EngineContext, state: GameState): number {
-  return sum(
-    endingVictoryDisplay(ctx, state).map((card) => ctx.cards.get(card.code)?.victory ?? 0),
-  );
+  return totalPoints(ctx, state, endingVictoryDisplay(ctx, state), 'victory');
+}
+
+/**
+ * The victory or vengeance points `card` is worth now: the printed ones and what effects that last
+ * change (Grand Chamber "loses Vengeance 1 and gains Victory 1"). Undefined for a card that prints
+ * none or lost what it had, so it doesn't go to the victory display for them.
+ */
+export function cardPoints(
+  ctx: EngineContext,
+  state: GameState,
+  card: CardInstance,
+  value: PointsValue,
+): number | undefined {
+  const printed = ctx.cards.get(card.code)?.[value];
+  const changes = lastingChanges(state, { cardId: card.id, value });
+  if (changes.length === 0) return printed;
+  const points = sum([printed ?? 0, ...changes.map(({ by }) => by)]);
+  return points > 0 ? points : undefined;
+}
+
+function totalPoints(
+  ctx: EngineContext,
+  state: GameState,
+  cards: readonly CardInstance[],
+  value: PointsValue,
+): number {
+  return sum(cards.map((card) => cardPoints(ctx, state, card, value) ?? 0));
 }
 
 /**
@@ -30,7 +57,7 @@ export function victoryPoints(ctx: EngineContext, state: GameState): number {
 export function vengeancePoints(ctx: EngineContext, state: GameState): number {
   const ending = endingVictoryDisplay(ctx, state);
   const held = vengeanceHolders(ctx, state).filter((card) => !ending.includes(card));
-  return sum([...ending, ...held].map((card) => ctx.cards.get(card.code)?.vengeance ?? 0));
+  return totalPoints(ctx, state, [...ending, ...held], 'vengeance');
 }
 
 /**
@@ -41,11 +68,7 @@ export function vengeancePoints(ctx: EngineContext, state: GameState): number {
  */
 export function vengeanceInDisplay(ctx: EngineContext, state: GameState): number {
   const inDisplay = cardsInZone(state, victoryDisplay).map((id) => requireCard(state.cards, id));
-  return sum(
-    [...inDisplay, ...vengeanceHolders(ctx, state)].map(
-      (card) => ctx.cards.get(card.code)?.vengeance ?? 0,
-    ),
-  );
+  return totalPoints(ctx, state, [...inDisplay, ...vengeanceHolders(ctx, state)], 'vengeance');
 }
 
 /**
@@ -88,7 +111,7 @@ function endingVictoryDisplay(ctx: EngineContext, state: GameState): CardInstanc
  * display's own cards (`EncounterPilesView.clearedLocations`).
  */
 export function clearedLocations(ctx: EngineContext, state: GameState): CardInstance[] {
-  return locationsInPlay(ctx, state).filter((card) => isCleared(ctx, card));
+  return locationsInPlay(ctx, state).filter((card) => isCleared(ctx, state, card));
 }
 
 /**
@@ -97,10 +120,11 @@ export function clearedLocations(ctx: EngineContext, state: GameState): CardInst
  * does a card that removes one "or places it in the victory display if it has Victory X and no
  * clues on it" (`RemoveLocation` `victory`).
  */
-export function isCleared(ctx: EngineContext, card: CardInstance): boolean {
+export function isCleared(ctx: EngineContext, state: GameState, card: CardInstance): boolean {
   return (
     card.faceUp &&
     (card.tokens.clue ?? 0) === 0 &&
-    goesToVictoryDisplay(cardStats(ctx.cards, card.code))
+    (cardPoints(ctx, state, card, 'victory') !== undefined ||
+      cardPoints(ctx, state, card, 'vengeance') !== undefined)
   );
 }

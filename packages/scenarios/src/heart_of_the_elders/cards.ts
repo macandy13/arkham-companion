@@ -122,6 +122,13 @@ export const HEART_OF_THE_ELDERS_RESOLUTIONS = {
 /** Id of the question the Mouth of K'n-yan's action asks its taker: a compass or not. */
 const MOUTH_OF_KN_YAN_DECISION = decisionId('heartOfTheEldersPartOne.mouthOfKnYan');
 
+/** The Mouth of K'n-yan's "[action]: Check your supplies. If you have a compass, …" (`lookAtTheTopThreeWith`). */
+export const checkForACompass = lookAtTheTopThreeWith(
+  'compass',
+  MOUTH_OF_KN_YAN_DECISION,
+  'scenario.heartOfTheEldersPartOne.mouthOfKnYan',
+);
+
 /** Id of the question agenda 1's reverse side asks the lookout: binoculars or not. */
 const LOOKOUT_DECISION = decisionId('heartOfTheEldersPartOne.lookout');
 
@@ -331,14 +338,7 @@ export const heartOfTheEldersOwnCardDefs: readonly CardStats[] = [
     cluesPerInvestigator: 0,
     symbol: 'double_slash',
     connectsTo: ['tilde', 't', 'hourglass'],
-    actions: [
-      resignAction(),
-      lookAtTheTopThreeWith(
-        'compass',
-        MOUTH_OF_KN_YAN_DECISION,
-        'scenario.heartOfTheEldersPartOne.mouthOfKnYan',
-      ),
-    ],
+    actions: [resignAction(), checkForACompass],
     abilities: [sixPillars],
   }),
   build.treachery({

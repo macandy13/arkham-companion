@@ -5,7 +5,10 @@ import {
   engagedWith,
   instanceId,
   investigatorId,
+  modify,
   newGame,
+  PlayTable,
+  self,
   victoryPoints,
   type InstanceId,
 } from './index';
@@ -57,6 +60,52 @@ describe('victoryPoints', () => {
       .start();
 
     expect(victoryPoints(context, state)).toBe(0);
+  });
+});
+
+describe('victory and vengeance points an effect changes for the game (Grand Chamber)', () => {
+  const vault = instanceId('vault');
+
+  /** Alice in the cleared vault, worth Vengeance 1, whose action takes that vengeance and gives `victory`. */
+  const aliceUsesTheVault = (victory: number) => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(
+          vault,
+          blankLocation('vault', {
+            vengeance: 1,
+            actions: [
+              {
+                effects: [
+                  modify(self(), 'vengeance', -1, 'game'),
+                  modify(self(), 'victory', victory, 'game'),
+                ],
+              },
+            ],
+          }),
+          { revealed: true, clues: 0 },
+        )
+        .withInvestigator(alice, { locationId: vault })
+        .withTurnOf(alice),
+    );
+    table.useCardAction(alice, vault);
+    return table.board;
+  };
+
+  it('lists the cleared vault with Victory 2 and no vengeance once it lost its Vengeance 1 and gained Victory 2', () => {
+    const board = aliceUsesTheVault(2);
+
+    expect(board).toMatchObject({ victoryPoints: 2, vengeancePoints: 0 });
+    expect(board.location(vault)).toMatchObject({ victory: 2, cleared: true });
+    expect(board.encounter.clearedLocations).toMatchObject([{ id: vault, victory: 2 }]);
+    expect(board.encounter.clearedLocations[0]).not.toHaveProperty('vengeance');
+  });
+
+  it('no longer sends the cleared vault to the victory display once it only lost its Vengeance 1', () => {
+    const board = aliceUsesTheVault(0);
+
+    expect(board.vengeancePoints).toBe(0);
+    expect(board.encounter.clearedLocations).toEqual([]);
   });
 });
 

@@ -3,10 +3,12 @@ import {
   afterTestEnds,
   cardCode,
   cardDbWith,
+  discard,
   eachInPlay,
   encounterSetCode,
   explorationDeck,
   flipDoomToClues,
+  modify,
   noCluesHere,
   not,
   perInvestigator,
@@ -18,6 +20,7 @@ import {
   self,
   setAsideKeeping,
   shuffleEncounterTopInto,
+  shuffleScenarioDeck,
   thereAre,
   tokensOn,
   whenEntersPlay,
@@ -31,6 +34,7 @@ import { scenarioCard, setBuilders } from '../card_builders';
 import { returnToTheForgottenAgeEncounterCardDefs } from '../return_to_the_forgotten_age/encounter_sets';
 import { FORGOTTEN_AGE_SUPPLIES } from '../the_forgotten_age/supplies';
 import { mayHave } from '../the_forgotten_age/supply_checks';
+import { eachTreacheryAndEnemyOnTop } from '../the_forgotten_age/treachery_check';
 import { chamberOfTimeEntersPlay, doomOfEztliCards, templeActs } from '../the_doom_of_eztli/cards';
 
 /** ArkhamDB encounter set code of Return to The Doom of Eztli's own set. */
@@ -67,6 +71,22 @@ const badlyDamaged: AbilityCondition = {
 
 const key = 'scenario.returnToTheDoomOfEztli';
 
+/**
+ * The Entryway's "[action] Check your supplies. If you have torches: Look at the top 2 cards of the
+ * exploration deck. Discard 1 treachery or enemy looked at by this effect. Shuffle the exploration
+ * deck. This ability can be used at any location." The colon puts all of it, the shuffle too, under
+ * having torches, so nobody without them is offered it (unlike the original Entryway's, whose
+ * shuffle stands apart). With two such cards on top, the taker picks.
+ */
+const checkForTorches: CardAction = {
+  fromAnyLocation: true,
+  condition: mayHave(FORGOTTEN_AGE_SUPPLIES.torches, 'you'),
+  effects: [
+    discard({ ref: 'pick', among: eachTreacheryAndEnemyOnTop, chooser: 'you' }),
+    shuffleScenarioDeck(explorationDeck),
+  ],
+};
+
 /** "Remove 1 doom from any location in play": the locations with doom, one of which the taker picks. */
 const locationsWithDoom = eachInPlay({
   typeCode: 'location',
@@ -91,6 +111,20 @@ const offerWater: CardAction = {
 };
 
 /**
+ * Grand Chamber's "[action] Check your supplies. If you have a map and there are no clues on Grand
+ * Chamber: For the remainder of the scenario (and its resolution), Grand Chamber loses Vengeance 1
+ * and gains Victory 1. (Group limit once per game.)"
+ */
+const followTheMap: CardAction = {
+  limit: { per: 'game', group: true },
+  condition: {
+    kind: 'allOf',
+    conditions: [mayHave(FORGOTTEN_AGE_SUPPLIES.map, 'you'), noCluesHere()],
+  },
+  effects: [modify(self(), 'vengeance', -1, 'game'), modify(self(), 'victory', 1, 'game')],
+};
+
+/**
  * Throne Room's "[action] If there are no clues or doom on Throne Room: Record 'mysterious scepter'
  * in your supplies. (Group limit once per game.)" A game changes no supplies, so a reminder
  * on the table has the players write it in the campaign log.
@@ -108,8 +142,7 @@ const takeTheScepter: CardAction = {
  * in the app. The scenario card asks to be attached to the scenario reference card as a reminder; the
  * setup keeps it next to the agenda deck instead, as the board has no place on the reference card,
  * for its rule "Forced - After a successful exploration ends: Shuffle the top card of the
- * encounter deck into the exploration deck." By hand, from the cards' details: the Entryway's
- * torches, Sealed Passage's Key of Eztli, Tomb of the Ancients' rope, Grand Chamber's map, Snake
+ * encounter deck into the exploration deck." By hand, from the cards' details: Sealed Passage's Key of Eztli, Tomb of the Ancients' rope, Snake
  * Pit's Pit Vipers and writing the Throne Room's mysterious scepter in the campaign log.
  */
 const returnToTheDoomOfEztliOwnCardDefs: readonly CardStats[] = [
@@ -151,7 +184,7 @@ const returnToTheDoomOfEztliOwnCardDefs: readonly CardStats[] = [
     cluesPerInvestigator: 1,
     symbol: 'circle',
     connectsTo: ['square', 'diamond', 'star'],
-    actions: [resignAction()],
+    actions: [resignAction(), checkForTorches],
   }),
   build.location({
     code: codes.sealedPassage,
@@ -246,6 +279,7 @@ const returnToTheDoomOfEztliOwnCardDefs: readonly CardStats[] = [
     vengeance: 1,
     symbol: 'star',
     connectsTo: ['circle', 'diamond', 'plus'],
+    actions: [followTheMap],
   }),
   build.location({
     code: codes.chamberOfTime,
