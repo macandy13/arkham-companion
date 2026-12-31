@@ -264,8 +264,12 @@ describe('Secret Passage', () => {
     expect(cluesAndDoomOn(table.state, secretPassage).doom).toBe(0);
   });
 
-  it('asks alice for wounds or doom, not for a rope, when nobody has one by the campaign log', () => {
-    const table = aliceEntered((game) => game.withCampaign(logCarrying({ alice: [], bob: [] })));
+  it('asks alice for wounds or doom, not for a rope, when only carol, back in the hall, has one by the campaign log', () => {
+    const table = aliceEntered((game) =>
+      game
+        .withInvestigator(investigatorId('carol'), { locationId: hall })
+        .withCampaign(logCarrying({ alice: [], bob: [], carol: [rope] })),
+    );
 
     expect(table.state.pending).toMatchObject([
       { id: SECRET_PASSAGE_DECISION, options: [{ id: 'wounds' }, { id: 'doom' }] },
@@ -404,13 +408,14 @@ describe('Underground Ruins', () => {
 
 describe('Entryway', () => {
   const alice = investigatorId('alice');
+  const bob = investigatorId('bob');
   const entryway = instanceId('entryway');
   const topTrap = instanceId('top_trap');
   const sidePassage = instanceId('side_passage');
   const thirdTrap = instanceId('third_trap');
 
   /**
-   * Alice at the Entryway takes its torches action. The exploration deck holds, from the top, a
+   * Alice, at the Entryway with bob, takes its torches action. The exploration deck holds, from the top, a
    * treachery, a location and another treachery. The game is the one `played` makes of the table, a
    * standalone one that doesn't know her supplies unless given.
    */
@@ -424,6 +429,7 @@ describe('Entryway', () => {
             revealed: true,
           })
           .withInvestigator(alice, { locationId: entryway })
+          .withInvestigator(bob, { locationId: entryway })
           .withScenarioDecks([explorationDeck])
           .withCard(topTrap, blankTreachery('top_trap'), scenarioDeck(explorationDeck))
           .withCard(sidePassage, blankLocation('side_passage'), scenarioDeck(explorationDeck))
@@ -462,19 +468,24 @@ describe('Entryway', () => {
     expect(table.board.investigator(alice).actions).toBe(2);
   });
 
+  const { torches } = FORGOTTEN_AGE_SUPPLIES;
   it.each([
     {
       does: 'discards the treachery',
-      supplies: [FORGOTTEN_AGE_SUPPLIES.torches],
+      carrier: 'alice',
+      carrying: { alice: [torches], bob: [] },
       topTrapIn: encounterDiscard,
     },
-    { does: 'discards nothing', supplies: [], topTrapIn: scenarioDeck(explorationDeck) },
+    {
+      does: 'discards nothing',
+      carrier: 'only bob',
+      carrying: { alice: [], bob: [torches] },
+      topTrapIn: scenarioDeck(explorationDeck),
+    },
   ])(
-    '$does without asking when the campaign log lists $supplies for alice, and shuffles the exploration deck',
-    ({ supplies, topTrapIn }) => {
-      const table = aliceChecksForTorches((game) =>
-        game.withCampaign(logCarrying({ alice: supplies })),
-      );
+    '$does without asking when $carrier has torches by the campaign log, and shuffles the exploration deck',
+    ({ carrying, topTrapIn }) => {
+      const table = aliceChecksForTorches((game) => game.withCampaign(logCarrying(carrying)));
 
       expect(table.state.pending).toEqual([]);
       expect(table.state.cards[topTrap]?.zone).toEqual(topTrapIn);
