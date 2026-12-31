@@ -118,7 +118,7 @@ In a window the players use free abilities and play fast cards, and a reaction i
      Test: [`packages/engine/src/phases.test.ts › enemy phase › defeats an investigator once from damage and horror dealt together`](../../packages/engine/src/phases.test.ts#L486)
    - The enemy exhausts after its attack and any triggered abilities resolve.
      Test: [`packages/engine/src/phases.test.ts › enemy phase › deals the printed damage and horror of an attack, exhausts the enemy and ends the step`](../../packages/engine/src/phases.test.ts#L427)
-     Test: [`packages/engine/src/triggers.test.ts › trigger bus › abilities after an enemy attack › exhausts the ghast in the enemy phase only after its ability has resolved`](../../packages/engine/src/triggers.test.ts#L1908)
+     Test: [`packages/engine/src/triggers.test.ts › trigger bus › abilities after an enemy attack › exhausts the ghast in the enemy phase only after its ability has resolved`](../../packages/engine/src/triggers.test.ts#L1930)
    - A cancelled attack (Dodge) has no further consequences, but the enemy still exhausts ([Dodge FAQ](https://arkhamdb.com/card/01023)).
      Test: [`packages/engine/src/phases.test.ts › enemy phase › deals nothing for a cancelled attack, but the ghoul still exhausts`](../../packages/engine/src/phases.test.ts#L472)
    - The app asks about all of the step's attacks at once and leaves their order, across investigators too, to the players at the table.
@@ -169,5 +169,5 @@ In a window the players use free abilities and play fast cards, and a reaction i
    Test: [`packages/engine/src/triggers.test.ts › trigger bus › “when the round ends” on the storm and “at the end of the round” on the clock › discards the storm before the clock, which was in play first, looks for one`](../../packages/engine/src/triggers.test.ts#L668)
    Test: [`packages/engine/src/phases.test.ts › upkeep phase › ends the round (4.6) by discarding the cards that last until the end of the round`](../../packages/engine/src/phases.test.ts#L1272)
    Test: [`packages/engine/src/card_actions.test.ts › advancing the act by spending clues at the end of the round › asks as the round ends with alice and bob in the hall, and both pay a clue to advance`](../../packages/engine/src/card_actions.test.ts#L1695)
-   Test: [`packages/engine/src/triggers.test.ts › a reaction the investigator may use or pass › resolves a forced ability on the same discovery before it asks about the reaction`](../../packages/engine/src/triggers.test.ts#L4992)
+   Test: [`packages/engine/src/triggers.test.ts › a reaction the investigator may use or pass › resolves a forced ability on the same discovery before it asks about the reaction`](../../packages/engine/src/triggers.test.ts#L5014)
    Test: [`packages/engine/src/card_actions.test.ts › advancing the act by spending clues at the end of the round › asks $moment after the mist’s forced ability has put 1 doom on the mist`](../../packages/engine/src/card_actions.test.ts#L1794)

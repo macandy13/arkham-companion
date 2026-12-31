@@ -1708,6 +1708,28 @@ describe('trigger bus', () => {
       },
     );
 
+    it('places no doom on the hilltop for the least of no quantities', () => {
+      const hilltop = instanceId('hilltop');
+      /** "After you discover clues here", 1 doom per point of the least of nothing. */
+      const hilltopCard = blankLocation('hilltop', {
+        clues: fixed(3),
+        abilities: [afterDiscoveringClues(timesTheLeastOf([], placeDoomOnSelf(1)))],
+      });
+      const { context, state } = newGame()
+        .withLocation(hilltop, hilltopCard, { revealed: true })
+        .withInvestigator(alice, { locationId: hilltop })
+        .start();
+
+      const after = stateAfter(context, state, {
+        type: 'DiscoverClues',
+        investigatorId: alice,
+        locationId: hilltop,
+        amount: 1,
+      });
+
+      expect(after.cards[hilltop]?.tokens).toEqual({ clue: 2 });
+    });
+
     it.each<{ discovered: number; count: string; quantity: Quantity; removed: number }>([
       { discovered: 1, count: 'the clues discovered', quantity: cluesJustDiscovered(), removed: 1 },
       { discovered: 2, count: 'the clues discovered', quantity: cluesJustDiscovered(), removed: 2 },
