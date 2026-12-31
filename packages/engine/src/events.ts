@@ -1098,7 +1098,7 @@ export interface ExhaustChanged {
 /**
  * The game is now in `phase` of `round` with `steps` outstanding (`GameMeta`).
  * Produced by `NextPhase` when the previous phase, `ended`, has no steps
- * left; it opens `phaseEnds` for `ended`.
+ * left; it opens `phaseEnds` for `ended`, then `phaseBegins` for `phase`.
  */
 export interface PhaseChanged {
   type: 'PhaseChanged';
