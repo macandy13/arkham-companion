@@ -26,6 +26,11 @@ Each scenario's own checklist holds for its Return to version too ([The Untamed 
 
 - [ ] The Expedition Camp's map (Return to The Untamed Wilds) and the Mouth of K'n-yan's compass and map (both parts of Return to Heart of the Elders) are offered wherever you are, if the campaign log gives you the supply (Part 2's map is offered to everyone). That map discards enemies as well.
 
+**Return to the Rainforest's new locations** (Return to The Untamed Wilds, Return to Heart of the Elders, Part 1)
+
+- [ ] Waterfall is investigated at shroud 1 instead of 4 while someone there has rope in the campaign log. A failed investigation there reminds you to discard 1 card at random.
+- [ ] Cloud Forest: while nobody there has torches in the campaign log, your attacks and effects deal its enemies no damage.
+
 **Return to The Doom of Eztli**
 
 - [ ] The Entryway's check is offered wherever you are if you have torches in the campaign log: 1 treachery or enemy of the top 2 exploration cards is discarded, and you pick when both are one (also in Return to Turn Back Time).

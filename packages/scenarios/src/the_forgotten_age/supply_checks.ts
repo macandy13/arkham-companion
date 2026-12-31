@@ -22,7 +22,11 @@ import { FORGOTTEN_AGE_SUPPLIES } from './supplies';
  */
 type Carrier = 'you' | Pick<Parameters<typeof eachInvestigator>[0] & object, 'at'>;
 
-function carried(supply: SupplyId, by: Carrier): AbilityCondition {
+/**
+ * "If [`by`] has [`supply`]" by the campaign log alone, for a constant ability, which can't ask:
+ * false in a standalone game that doesn't know the supplies, where the players apply it by hand.
+ */
+export function carried(supply: SupplyId, by: Carrier): AbilityCondition {
   return by === 'you'
     ? youCarry(supply)
     : thereAre(eachInvestigator({ ...by, carrying: supply }), { min: 1 });
@@ -41,6 +45,11 @@ export function mayHave(supply: SupplyId, by: Carrier): AbilityCondition {
 /** "If you do not have [`supply`]": the other answer to `mayHave`. */
 export function mayLack(supply: SupplyId, by: Carrier): AbilityCondition {
   return { kind: 'anyOf', conditions: [suppliesUnknown(), not(carried(supply, by))] };
+}
+
+/** "If [`by`] has no [`supply`]" for a constant ability, the opposite of `carried` where the game knows the supplies. */
+export function notCarried(supply: SupplyId, by: Carrier): AbilityCondition {
+  return { kind: 'allOf', conditions: [not(suppliesUnknown()), not(carried(supply, by))] };
 }
 
 /** "Place 1 [of the top 3 cards] on the bottom": the taker, who looks at them, picks it. */
