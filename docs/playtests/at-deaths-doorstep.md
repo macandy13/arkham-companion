@@ -25,7 +25,7 @@ It is imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario
 - [ ] The other rooms' actions are done by hand from their details:
   - Victorian Halls: discard until a Silver Twilight enemy, spawn it there, then gain 2 clues.
   - Balcony: discard 3 intellect icons to Parley for 2 clues.
-- [ ] At the end of the round, with an investigator in the Master Bedroom, the nearest Silver Twilight enemy gets 1 doom (the lead picks between equally near ones).
+- [ ] When the round ends, with an investigator in the Master Bedroom, the nearest Silver Twilight enemy gets 1 doom (the lead picks between equally near ones).
 - [ ] The Entry Hall's Resign action is in the app.
 - [ ] Lodge Neophyte and Keeper of Secrets spawn at an empty location you pick, and they are aloof. A Lodge Neophyte enters play with 1 doom, and its Parley (willpower 2) removes all of it. The Keeper of Secrets gets 1 doom as each mythos phase ends, and its Parley (intellect 3) removes all of it.
 - [ ] Agenda 1 is done by hand:

@@ -1,15 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import {
+  atEndOfRound,
   atEndOfTurn,
   atLocation,
   threatAreaOf,
   blankEnemy,
   blankLocation,
   blankTreachery,
+  decisionId,
   effectiveValue,
   encounterDeck,
   instanceId,
   investigatorId,
+  leadDecides,
   modify,
   newGame,
   PlayTable,
@@ -17,6 +20,7 @@ import {
   skillValues,
   thatCard,
   whenRevealed,
+  whenRoundEnds,
   you,
   type Command,
   type GameState,
@@ -210,6 +214,31 @@ describe('how long a lasting modifier lasts', () => {
 
     expect(ghoulFight(table)).toBe(3);
   });
+
+  it.each([
+    { asks: 'when the round ends', omen: whenRoundEnds, fight: 1 },
+    { asks: 'at the end of the round', omen: atEndOfRound, fight: 3 },
+  ])(
+    'has the ghoul at fight $fight, -2 until the end of the round, as an omen asks $asks',
+    ({ omen, fight }) => {
+      const omenDecision = decisionId('omen');
+      const omenCard = blankTreachery('omen', {
+        abilities: [
+          omen(leadDecides(omenDecision, 'omen', [{ id: 'heed', label: 'heed', effects: [] }])),
+        ],
+      });
+      const table = PlayTable.start(
+        aliceWithGhoul.withCard(instanceId('omen'), omenCard, atLocation(hall)).withTurnOf(alice),
+      );
+      table.play(ghoulGets(-2, 'round'));
+      table.endTurn(alice);
+      table.nextPhase();
+      table.nextPhase();
+
+      expect(table.state.pending.map(({ id }) => id)).toEqual([omenDecision]);
+      expect(ghoulFight(table)).toBe(fight);
+    },
+  );
 
   it('keeps a modifier for the rest of the game when the round ends', () => {
     const table = ghoulWeakenedUntil('game');
