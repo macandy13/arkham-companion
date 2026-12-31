@@ -198,7 +198,7 @@ describe('proposeResolution', () => {
     ]);
   });
 
-  it('proposes the rope alice recorded during the game before the resolution’s steps, which already find it in her supplies', () => {
+  it('proposes the rope alice and the map bob recorded during the game before the resolution’s steps, which already find the rope in her supplies', () => {
     const rope = supplyId('rope');
     const resolutions: ScenarioResolutions = {
       byId: {
