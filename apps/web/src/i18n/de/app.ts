@@ -227,6 +227,8 @@ export const appTexts = {
       healAsset: '{{investigator}} heilt eine Vorteilskarte',
       digForWeakness: '{{investigator}} legt Karten vom Deck ab, bis eine Schwäche gezogen wird',
       shuffleWeakness: '{{investigator}} mischt eine Schwäche in das Deck',
+      shuffleDrawnWeakness: '{{investigator}} mischt die gezogene Schwäche in das Deck',
+      redrawHand: '{{investigator}} mischt die Handkarten in das Deck und zieht ebenso viele',
       shuffleAsset: '{{investigator}} mischt eine Vorteilskarte in sein Deck',
       shuffleDamagedAssets:
         '{{investigator}} mischt jede Vorteilskarte, die den Schaden genommen und überstanden hat, in das Deck ihres Besitzers',
@@ -706,6 +708,8 @@ export const appTexts = {
       digForWeakness:
         'Mische deinen Ablagestapel in dein Deck, lege oberste Karten ab, bis eine Schwäche kommt, und ziehe sie',
       shuffleWeakness: 'Mische eine Schwäche aus deinem Ablagestapel in dein Deck',
+      shuffleDrawnWeakness: 'Mische die gerade gezogene Schwäche in dein Deck',
+      redrawHand: 'Mische alle Handkarten in dein Deck und ziehe ebenso viele Karten',
       shuffleAsset:
         'Wähle eine Nicht-Story-Vorteilskarte, die du kontrollierst, und mische sie in dein Deck',
       shuffleAssetMovingTokens:

@@ -79,6 +79,7 @@ export type Command = AskedByCard &
     | DiscardFromDeck
     | DigForWeakness
     | ShuffleWeaknessIntoDeck
+    | RedrawHand
     | DiscardHandDownTo
     | DiscardEachCardOfType
     | DiscardAsset
@@ -836,10 +837,22 @@ export interface DigForWeakness {
 
 /**
  * "Shuffle a weakness from your discard pile into your deck" (Templo Mayor's cost), left to the
- * players like `DiscardFromDeck`, who also check that their discard pile holds one.
+ * players like `DiscardFromDeck`, who also check that their discard pile holds one. With
+ * `justDrawn` it is the weakness whose revelation resolves instead ("Shuffle Out of Body
+ * Experience into your deck"); its card, which the game holds, leaves the game along with it.
  */
 export interface ShuffleWeaknessIntoDeck {
   type: 'ShuffleWeaknessIntoDeck';
+  investigatorId: InvestigatorId;
+  justDrawn?: true;
+}
+
+/**
+ * "Shuffle each card from your hand into your deck and draw an equal number of cards" (Out of Body
+ * Experience), left to the players like `DrawCards`, who know how many cards that is.
+ */
+export interface RedrawHand {
+  type: 'RedrawHand';
   investigatorId: InvestigatorId;
 }
 
@@ -920,6 +933,7 @@ export type PlayerCardCommand = AskedByCard &
     | DiscardFromDeck
     | DigForWeakness
     | ShuffleWeaknessIntoDeck
+    | RedrawHand
     | DiscardHandDownTo
     | DiscardEachCardOfType
     | DiscardAsset
@@ -945,6 +959,7 @@ export function takenAsAction(command: PlayerCardCommand): boolean {
     case 'DiscardFromDeck':
     case 'DigForWeakness':
     case 'ShuffleWeaknessIntoDeck':
+    case 'RedrawHand':
     case 'DiscardHandDownTo':
     case 'DiscardEachCardOfType':
     case 'DiscardAsset':

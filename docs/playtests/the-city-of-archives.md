@@ -1,7 +1,7 @@
 # Playtest: The City of Archives
 
 A checklist for playing _The City of Archives_ (the sixth scenario of _The Forgotten Age_) at the table with the app, and the interlude _Those Held Captive_ after it.
-The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario"): the app runs Pnakotus, the act and agenda decks, the Yithian Observers' aloof and hunter, the hand size changes, the Great Library's clues, the Ichor-Filled Chamber's test, the rounds, the five tasks, The Custodian's Parley, act 2's objective, Cruel Interrogations, Lost Humanity, Captive Mind and Yithian Presence; Out of Body Experience and the steps the checklist names are done by hand. Note what felt fiddly, so the automation picks the right cards first.
+The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario"): the app runs Pnakotus, the act and agenda decks, the Yithian Observers' aloof and hunter, the hand size changes, the Great Library's clues, the Ichor-Filled Chamber's test, the rounds, the five tasks, The Custodian's Parley, act 2's objective, Cruel Interrogations, Lost Humanity, Captive Mind, Yithian Presence and Out of Body Experience; the steps the checklist names are done by hand. Note what felt fiddly, so the automation picks the right cards first.
 
 ## Before the game
 
@@ -30,6 +30,7 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 - [ ] Lost Humanity asks its willpower (5) test and hands you the removal of the top cards of your deck, one per point failed by. After a pass or a fail it asks whether fewer than 10 cards are left in your hand, deck and discard pile; with fewer you are defeated (note the insanity in the campaign log yourself).
 - [ ] Yithian Presence goes to your threat area; with a Yithian enemy at your location, Investigate is off for that location and no card action that costs an action is offered to you, its own included. Its action hands you the discard of 2 cards and discards it.
 - [ ] Captive Mind asks its willpower (0) test and hands you the discard: all but X cards after a pass, X being your skill value for the test, and your whole hand after an automatic failure.
+- [ ] Out of Body Experience hands you two tasks: shuffle your hand into your deck and draw as many cards, then shuffle the treachery itself into your deck. It is then gone from the encounter cards.
 - [ ] Act 2 advances by itself once three are true: the tasks among the reminders, and The Custodian in someone's play area.
 - [ ] Under act 3 the Yithian Observers hunt; act 3's objective is by hand, and advancing it ends the game with Resolution 1.
 - [ ] Agenda 3 advancing defeats everyone, so the game ends without a resolution.

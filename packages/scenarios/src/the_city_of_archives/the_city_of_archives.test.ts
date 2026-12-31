@@ -1290,6 +1290,43 @@ describe('The City of Archives’ Captive Mind, drawn by Roland in the Interview
   });
 });
 
+describe('The City of Archives’ Out of Body Experience, on top of the encounter deck', () => {
+  const outOfBodyExperience = instanceId(`${codes.outOfBodyExperience}#1`);
+  const onTop = {
+    type: 'MoveCard',
+    cardId: outOfBodyExperience,
+    to: { kind: 'encounterDeck' },
+    index: 0,
+  } as const;
+
+  it('has Roland, who draws it, redraw his hand and then shuffle it into his deck, its card leaving the game', () => {
+    const table = startedTable('resist');
+    table.play(onTop);
+
+    table.drawEncounterCard(roland);
+    table.resolveRevelation(outOfBodyExperience);
+
+    expect(deferredCommands(table.events)).toMatchObject([
+      { type: 'RedrawHand', investigatorId: roland },
+      { type: 'ShuffleWeaknessIntoDeck', investigatorId: roland, justDrawn: true },
+    ]);
+    expect(table.state.cards[outOfBodyExperience]?.zone).toEqual({ kind: 'outOfGame' });
+  });
+
+  it('goes to the encounter discard pile when discarded from the deck undrawn', () => {
+    const table = startedTable('resist');
+    table.play(onTop);
+
+    table.play({
+      type: 'DiscardEncounterCardsUntil',
+      match: { name: 'Out of Body Experience' },
+      count: 1,
+    });
+
+    expect(table.state.cards[outOfBodyExperience]?.zone).toEqual({ kind: 'encounterDiscard' });
+  });
+});
+
 describe('The City of Archives’ Yithian Presence, drawn by Roland on his turn in the Interview Room (Restraining Chamber)', () => {
   const yithianPresence = instanceId(`${codes.yithianPresence}#1`);
 

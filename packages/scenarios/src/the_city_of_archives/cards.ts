@@ -65,6 +65,8 @@ import {
   removeTopOfDeckFromGame,
   youMustEither,
   discardHandDownTo,
+  redrawHand,
+  shuffleSelfIntoYourDeck,
 } from '@arkham/engine';
 import { picturesOf, setBuilders, spawn } from '../card_builders';
 import { DEVOURER_BELOW_SETS, theDevourerBelowCardDefs } from '../the_devourer_below/cards';
@@ -110,6 +112,7 @@ export const CITY_OF_ARCHIVES_CODES = {
   cruelInterrogations: cardCode('04261'),
   lostHumanity: cardCode('04262'),
   yithianPresence: cardCode('04260'),
+  outOfBodyExperience: cardCode('04264'),
   captiveMind: cardCode('04263'),
   scholarFromYith: cardCode('04259'),
   yithianObserver: cardCode('01177'),
@@ -337,8 +340,8 @@ const pnakotusLocation = (options: Omit<Parameters<typeof build.location>[0], 't
  * draw action and objective, the Scholar's attack and Parley, Lost Humanity's count of the cards
  * left, which its drawer answers, Captive Mind's discard, which its drawer gets as a task and
  * counts by their own skill value, the two cards Yithian Presence's action discards from
- * the hand, which is its cost and handed over as a task, and Out of Body Experience, which is
- * marked `byHand`.
+ * the hand, which is its cost and handed over as a task, and Out of Body Experience's hand and
+ * itself shuffled into the drawer's deck, tasks too.
  */
 const cityOfArchivesOwnCardDefs: readonly CardStats[] = [
   build.agenda({
@@ -686,15 +689,11 @@ const cityOfArchivesOwnCardDefs: readonly CardStats[] = [
     ],
   }),
   build.treachery({
-    code: '04264',
+    code: codes.outOfBodyExperience,
     name: 'Out of Body Experience',
     traits: ['Madness', 'Paradox'],
     quantity: 4,
-    byHand: true,
-    usualPlaces: { threatArea: false, location: false },
-    revelationTests: [],
-    revelationWounds: [],
-    revelationDoom: [],
+    abilities: [whenRevealed(redrawHand(), ...shuffleSelfIntoYourDeck())],
   }),
 ];
 

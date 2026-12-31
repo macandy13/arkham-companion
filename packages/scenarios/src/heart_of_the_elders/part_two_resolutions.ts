@@ -10,8 +10,9 @@ const byHandKeyPrefix = 'scenario.heartOfTheEldersPartTwo.resolution';
  * What every ending of Part 2 reads: whether the Harbinger of Valusia is still alive and its
  * damage, the vengeance in the victory
  * display raising Yig's Fury (the jungle watches' cards included, as they are there now), the
- * victory points as experience, and each Poisoned weakness added to its investigator's deck (by
- * hand: the app keeps no decks).
+ * victory points as experience, and each investigator who had a Poisoned weakness in their threat
+ * area at the end, or as they left the game, adding it to their deck (by hand: the app keeps no
+ * decks).
  */
 const endOfScenario: readonly ResolutionStep[] = [
   harbingersFate(`${byHandKeyPrefix}.harbinger`),

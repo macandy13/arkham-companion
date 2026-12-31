@@ -38,8 +38,9 @@ const ichtacaWasFought: readonly ResolutionStep[] = [
 
 /**
  * What every resolution ends with: the vengeance in the victory display raises Yig's Fury,
- * everyone earns its victory points, and each investigator with a Poisoned weakness in play adds
- * it to their deck (by hand: the app keeps no decks).
+ * everyone earns its victory points, and each investigator who had a Poisoned weakness in their
+ * threat area at the end, or as they left the game, adds it to their deck (by hand: the app keeps
+ * no decks).
  */
 const endOfScenario: readonly ResolutionStep[] = [
   { kind: 'addVengeance', key: story.yigsFury },

@@ -104,7 +104,7 @@ export const theForgottenAgeTexts = {
       },
       resolution: {
         poisoned:
-          'Jeder Ermittler mit einer Vergiftet-Schwäche in seiner Bedrohungszone nimmt sie in sein Deck. Sie zählt nicht zur Deckgröße.',
+          'Jeder Ermittler, der am Ende oder beim Ausscheiden eine Vergiftet-Schwäche in seiner Bedrohungszone hatte, nimmt sie in sein Deck (Limit 1 pro Deck). Sie zählt nicht zur Deckgröße.',
         goBackOrDestroy:
           'Entscheidet gemeinsam. Zurück hinein (Auflösung 4): Spielt „Das Verderben von Eztli“ ab seinem Aufbau neu; übernehmt nichts von dem oben fürs Kampagnenlogbuch Vorgeschlagenen, auch nicht die Striche unter Yigs Zorn, nur das Trauma dieses Spiels, und erhaltet keine Erfahrung; wer getötet oder wahnsinnig wurde, wählt einen neuen Ermittler; jeder Ermittler mit einer Vergiftet-Schwäche in seiner Bedrohungszone nimmt sie in sein Deck. Oder zerstört den Tempel (Auflösung 5): Notiert, dass ihr das Relikt der Zeitalter geborgen habt (ein Ermittler nimmt es in sein Deck, wo es nicht zur Deckgröße zählt); ist der Vorbote von Valusia noch im Spiel oder beiseitegelegt, notiert, dass er noch lebt, mit seinem Schaden; macht für jeden Rachepunkt in der Siegpunktezone einen Strich unter Yigs Zorn und zehn weitere; jeder Ermittler erhält die Siegpunkte in der Siegpunktezone als Erfahrung; jeder Ermittler mit einer Vergiftet-Schwäche in seiner Bedrohungszone nimmt sie in sein Deck.',
       },
@@ -165,7 +165,7 @@ export const theForgottenAgeTexts = {
         harbinger:
           'Steht im Kampagnenlogbuch, dass der Vorbote noch lebt: Streicht das durch, wenn der Vorbote von Valusia in der Siegpunktezone ist; ist er noch im Spiel oder beiseitegelegt, ersetzt den Schaden in Klammern durch den Schaden, der jetzt auf ihm liegt.',
         poisoned:
-          'Jeder Ermittler mit einer Vergiftet-Schwäche in seiner Bedrohungszone nimmt sie in sein Deck. Sie zählt nicht zur Deckgröße.',
+          'Jeder Ermittler, der am Ende oder beim Ausscheiden eine Vergiftet-Schwäche in seiner Bedrohungszone hatte, nimmt sie in sein Deck (Limit 1 pro Deck). Sie zählt nicht zur Deckgröße.',
       },
     },
     heartOfTheEldersPartOne: {
@@ -214,7 +214,7 @@ export const theForgottenAgeTexts = {
       },
       resolution: {
         poisoned:
-          'Jeder Ermittler mit einer Vergiftet-Schwäche in seiner Bedrohungszone nimmt sie in sein Deck. Sie zählt nicht zur Deckgröße.',
+          'Jeder Ermittler, der am Ende oder beim Ausscheiden eine Vergiftet-Schwäche in seiner Bedrohungszone hatte, nimmt sie in sein Deck (Limit 1 pro Deck). Sie zählt nicht zur Deckgröße.',
         noDeckChanges:
           'Zwischen Teil 1 und Teil 2 dürfen die Ermittler keine Erfahrung ausgeben und ihre Decks nicht ändern, außer Karten der Stufe 0 zu nehmen, um eine gültige Deckgröße zu behalten.',
       },
@@ -257,7 +257,7 @@ export const theForgottenAgeTexts = {
         harbinger:
           'Steht im Kampagnenlogbuch, dass der Vorbote noch lebt: Streicht das durch, wenn der Vorbote von Valusia in der Siegpunktezone ist; ist er noch im Spiel oder beiseitegelegt, ersetzt den Schaden in Klammern durch den Schaden, der jetzt auf ihm liegt.',
         poisoned:
-          'Jeder Ermittler mit einer Vergiftet-Schwäche in seiner Bedrohungszone nimmt sie in sein Deck. Sie zählt nicht zur Deckgröße.',
+          'Jeder Ermittler, der am Ende oder beim Ausscheiden eine Vergiftet-Schwäche in seiner Bedrohungszone hatte, nimmt sie in sein Deck (Limit 1 pro Deck). Sie zählt nicht zur Deckgröße.',
       },
     },
     returnToHeartOfTheEldersPartTwo: {
@@ -363,7 +363,7 @@ export const theForgottenAgeTexts = {
         harbinger:
           'Ist der Vorbote von Valusia im Spiel, beiseitegelegt oder im Verfolgungsbereich, notiert im Kampagnenlogbuch, dass der Vorbote noch lebt, mit dem Schaden auf ihm in Klammern. Ist er in der Siegpunktezone, streicht diesen Eintrag.',
         poisoned:
-          'Jeder Ermittler mit einer Vergiftet-Schwäche in seiner Bedrohungszone nimmt sie in sein Deck. Sie zählt nicht zur Deckgröße.',
+          'Jeder Ermittler, der am Ende oder beim Ausscheiden eine Vergiftet-Schwäche in seiner Bedrohungszone hatte, nimmt sie in sein Deck (Limit 1 pro Deck). Sie zählt nicht zur Deckgröße.',
         injury:
           'Jeder Ermittler nimmt eine zufällige Basis-Schwäche mit dem Merkmal Verletzung aus der Sammlung in sein Deck.',
       },
