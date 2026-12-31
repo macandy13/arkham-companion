@@ -186,13 +186,19 @@ describe('SkipToStage', () => {
     expect(after.cards[pastAndPresent]?.zone).toEqual(outOfGame);
   });
 
-  it('changes nothing in act 2 when it asks for act 2', () => {
+  it('changes nothing in act 2, which keeps its clue, when it asks for act 2', () => {
     const { context, state } = threeActs.start();
-    const actTwo = stateAfter(context, state, { type: 'Advance', deck: 'act' });
+    const actTwo = stateAfter(
+      context,
+      state,
+      { type: 'Advance', deck: 'act' },
+      placeTokens(pastAndPresent, 'clue', 1),
+    );
 
     const after = stateAfter(context, actTwo, { type: 'SkipToStage', deck: 'act', stage: 2 });
 
     expect(after.act.current).toBe(pastAndPresent);
-    expect(after.cards[pastAndPresent]?.zone).toEqual(actTwo.cards[pastAndPresent]?.zone);
+    expect(after.cards[pastAndPresent]).toEqual(actTwo.cards[pastAndPresent]);
+    expect(after.cards[pastAndPresent]?.tokens.clue).toBe(1);
   });
 });
