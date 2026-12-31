@@ -106,6 +106,7 @@ function doomHere(otherwise: number, withDoom: number): CountedToken {
 export const theDoomOfEztli: ScenarioDefinition = {
   id: scenarioId('the-doom-of-eztli'),
   chaosBag: STANDALONE_BAGS.eztli,
+  standaloneWithoutSupplies: true,
   referenceCode: codes.reference,
   reference: referenceCard('theDoomOfEztli', {
     easyStandard: {

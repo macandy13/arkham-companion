@@ -11,6 +11,7 @@ import {
   type InstanceId,
   type InvestigatorId,
   targetOption,
+  type SupplyId,
 } from '../ids';
 import { distance, neighbours } from '../board';
 import { limitReached } from '../placement';
@@ -40,6 +41,7 @@ import {
 import { type CardInstance, type Decision, type GameState, type Investigator } from '../state';
 import { beneath, threatAreaOf, type Zone } from '../zone';
 import { locationAtCell, locationBeside, locationsBeyond } from '../map';
+import { suppliesOf } from '../campaign/campaign_log';
 import { barriersBetween, refusesBarriers } from '../barriers';
 import {
   type AbilityEffect,
@@ -430,6 +432,7 @@ export function eachId(
             (controllerId === undefined || inv.id === controllerId) &&
             (each.threatenedBy === undefined ||
               isThreatenedBy(ctx, state, inv, each.threatenedBy)) &&
+            (each.carrying === undefined || carriesSupply(state, inv, each.carrying)) &&
             (!each.maySpendClues || maySpendClues(ctx, state, inv.id)) &&
             (each.withEnemy === undefined || isWithEnemy(ctx, state, inv, each.withEnemy)) &&
             (each.inVehicle === undefined || (inv.vehicle !== undefined) === each.inVehicle) &&
@@ -597,6 +600,16 @@ function isWithEnemy(
       matchesCard(ctx, state, enemy, filter),
     )
   );
+}
+
+/** Whether `investigator` carries `supply` by the game's campaign log; never in a standalone game. */
+function carriesSupply(
+  { campaign }: GameState,
+  investigator: Investigator,
+  supply: SupplyId,
+): boolean {
+  const member = campaign?.investigators.find(({ code }) => code === investigator.code);
+  return member !== undefined && suppliesOf(member, supply) > 0;
 }
 
 /** Whether a card `filter` matches is in `investigator`'s threat area. */

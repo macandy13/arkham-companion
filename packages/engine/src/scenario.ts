@@ -127,6 +127,12 @@ export interface ScenarioDefinition {
    * connection rule connects them while it is in play (Before the Black Throne's agendas).
    */
   connectsAdjacent?: true;
+  /**
+   * The guide's Standalone Mode box says "You have no supplies" (The Forgotten Age): a standalone
+   * game knows that nobody carries any (`GameMeta.withoutSupplies`). Absent where the guide has no
+   * such box, so the players choose what they carry (FAQ 1.34) and the cards ask them.
+   */
+  standaloneWithoutSupplies?: true;
   setup: readonly SetupStep[];
   /**
    * What each resolution writes to the campaign log, which

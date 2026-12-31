@@ -119,7 +119,7 @@ export const HEART_OF_THE_ELDERS_RESOLUTIONS = {
 } as const;
 
 /** Id of the question the Mouth of K'n-yan's action asks its taker: a compass or not. */
-export const MOUTH_OF_KN_YAN_DECISION = decisionId('heartOfTheEldersPartOne.mouthOfKnYan');
+const MOUTH_OF_KN_YAN_DECISION = decisionId('heartOfTheEldersPartOne.mouthOfKnYan');
 
 /** Id of the question agenda 1's reverse side asks the lookout: binoculars or not. */
 export const LOOKOUT_DECISION = decisionId('heartOfTheEldersPartOne.lookout');

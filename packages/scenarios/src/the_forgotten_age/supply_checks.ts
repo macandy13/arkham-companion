@@ -1,14 +1,44 @@
 import {
+  eachInvestigator,
   eachInZone,
   explorationDeck,
   move,
   not,
   scenarioDeck,
+  suppliesUnknown,
   thereAre,
+  youCarry,
   youMustEither,
+  type AbilityCondition,
   type CardAction,
   type DecisionId,
+  type SupplyId,
 } from '@arkham/engine';
+import { FORGOTTEN_AGE_SUPPLIES } from './supplies';
+
+/** "Your supplies" are the taker's; "an investigator" is anyone still playing `where` says. */
+type Carrier = 'you' | Pick<Parameters<typeof eachInvestigator>[0] & object, 'at'>;
+
+function carried(supply: SupplyId, by: Carrier): AbilityCondition {
+  return by === 'you'
+    ? youCarry(supply)
+    : thereAre(eachInvestigator({ ...by, carrying: supply }), { min: 1 });
+}
+
+/**
+ * "If you have [`supply`]", for a choice option's `when` or an action's condition: `by` carries it
+ * by the campaign log, or the game can't tell (`suppliesUnknown`), so that the option of having it
+ * is offered. Beside an option with `mayLack` of the same check, the game asks only when it can't
+ * tell; else the one that is left applies by itself.
+ */
+export function mayHave(supply: SupplyId, by: Carrier): AbilityCondition {
+  return { kind: 'anyOf', conditions: [suppliesUnknown(), carried(supply, by)] };
+}
+
+/** "If you do not have [`supply`]": the other answer to `mayHave`. */
+export function mayLack(supply: SupplyId, by: Carrier): AbilityCondition {
+  return { kind: 'anyOf', conditions: [suppliesUnknown(), not(carried(supply, by))] };
+}
 
 /** "Place 1 [of the top 3 cards] on the bottom": the taker, who looks at them, picks it. */
 const placeOneOnTheBottom = move(
@@ -29,32 +59,39 @@ const threeCardsToLookAt = thereAre(eachInZone(scenarioDeck(explorationDeck)), {
 /**
  * "[action]: Check your supplies. If you have a [`supply`], look at the top 3 cards of the
  * exploration deck. Place 1 on the bottom and the other 2 on top, in any order.": the Expedition
- * Camp's map and the Mouth of K'n-yan's compass. A standalone game knows no supplies, so having it
- * is an answer to `decision`, as the torches are at the Entryway. The question's words are at
- * `key`: `prompt`, one named like the supply, and `none`. With 2 cards left, the one not put on
- * the bottom is on top already.
+ * Camp's map and the Mouth of K'n-yan's compass. An investigator without it isn't offered the
+ * action, which would change nothing; where the game can't tell (`mayHave`), it is an answer to
+ * `decision`. The question's words are at `key`: `prompt`, one named like the supply, and `none`.
+ * With 2 cards left, the one not put on the bottom is on top already.
  */
 export function lookAtTheTopThreeWith(
   supply: 'map' | 'compass',
   decision: DecisionId,
   key: string,
 ): CardAction {
+  const having = mayHave(FORGOTTEN_AGE_SUPPLIES[supply], 'you');
   return {
+    condition: having,
     effects: [
       youMustEither(decision, `${key}.prompt`, [
         {
           id: supply,
           label: `${key}.${supply}`,
-          when: threeCardsToLookAt,
+          when: { kind: 'allOf', conditions: [having, threeCardsToLookAt] },
           effects: [placeOneOnTheBottom, orderTheOtherTwo],
         },
         {
           id: `${supply}ForTheLastTwo`,
           label: `${key}.${supply}`,
-          when: not(threeCardsToLookAt),
+          when: { kind: 'allOf', conditions: [having, not(threeCardsToLookAt)] },
           effects: [placeOneOnTheBottom],
         },
-        { id: 'none', label: `${key}.none`, effects: [] },
+        {
+          id: 'none',
+          label: `${key}.none`,
+          when: mayLack(FORGOTTEN_AGE_SUPPLIES[supply], 'you'),
+          effects: [],
+        },
       ]),
     ],
   };

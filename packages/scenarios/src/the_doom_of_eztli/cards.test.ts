@@ -21,6 +21,7 @@ import {
   type GameState,
   type InstanceId,
   type EngineContext,
+  type GameBuilder,
 } from '@arkham/engine';
 import {
   answer,
@@ -29,6 +30,7 @@ import {
   pendingIds,
   stateAfter,
   tokensOf,
+  logCarrying,
 } from '@arkham/engine/test/utils';
 import {
   ANCIENT_HALL_DECISION,
@@ -39,6 +41,7 @@ import {
   DOOM_OF_EZTLI_CODES,
   doomOfEztliCards,
 } from './cards';
+import { FORGOTTEN_AGE_SUPPLIES } from '../the_forgotten_age/supplies';
 
 describe('Burial Pit', () => {
   const alice = investigatorId('alice');
@@ -195,17 +198,29 @@ describe('Secret Passage', () => {
   const alice = investigatorId('alice');
   const hall = instanceId('hall');
   const secretPassage = instanceId('secret_passage');
-  /** Alice in a hall next to the revealed Secret Passage moves in on her turn. */
-  const aliceEntered = () => {
+  const bob = investigatorId('bob');
+  const { rope } = FORGOTTEN_AGE_SUPPLIES;
+  /**
+   * Alice in a hall next to the revealed Secret Passage, where bob is, moves in on her turn, in the
+   * game `played` makes of the table: a standalone one that doesn't know their supplies unless given.
+   */
+  const aliceEntered = (played: (table: GameBuilder) => GameBuilder = (table) => table) => {
     const table = PlayTable.start(
-      newGame()
-        .withLocation(hall, blankLocation('hall'), { revealed: true })
-        .withLocation(secretPassage, cardIn(doomOfEztliCards, DOOM_OF_EZTLI_CODES.secretPassage), {
-          revealed: true,
-        })
-        .withConnection(hall, secretPassage)
-        .withInvestigator(alice, { locationId: hall })
-        .withTurnOf(alice),
+      played(
+        newGame()
+          .withLocation(hall, blankLocation('hall'), { revealed: true })
+          .withLocation(
+            secretPassage,
+            cardIn(doomOfEztliCards, DOOM_OF_EZTLI_CODES.secretPassage),
+            {
+              revealed: true,
+            },
+          )
+          .withConnection(hall, secretPassage)
+          .withInvestigator(alice, { locationId: hall })
+          .withInvestigator(bob, { locationId: secretPassage })
+          .withTurnOf(alice),
+      ),
     );
     table.moveTo(alice, secretPassage);
     return table;
@@ -237,6 +252,24 @@ describe('Secret Passage', () => {
 
     expect(cluesAndDoomOn(table.state, secretPassage).doom).toBe(doom);
     expect(tokensOf(table.state, alice)).toMatchObject({ damage: 0, horror: 0 });
+  });
+
+  it.each([
+    { carrier: 'alice', carrying: { alice: [rope], bob: [] } },
+    { carrier: 'bob, who is there,', carrying: { alice: [], bob: [rope] } },
+  ])('does nothing to alice when $carrier has a rope by the campaign log', ({ carrying }) => {
+    const table = aliceEntered((game) => game.withCampaign(logCarrying(carrying)));
+
+    expect(table.state.pending).toEqual([]);
+    expect(cluesAndDoomOn(table.state, secretPassage).doom).toBe(0);
+  });
+
+  it('asks alice for wounds or doom, not for a rope, when nobody has one by the campaign log', () => {
+    const table = aliceEntered((game) => game.withCampaign(logCarrying({ alice: [], bob: [] })));
+
+    expect(table.state.pending).toMatchObject([
+      { id: SECRET_PASSAGE_DECISION, options: [{ id: 'wounds' }, { id: 'doom' }] },
+    ]);
   });
 });
 
@@ -378,20 +411,25 @@ describe('Entryway', () => {
 
   /**
    * Alice at the Entryway takes its torches action. The exploration deck holds, from the top, a
-   * treachery, a location and another treachery.
+   * treachery, a location and another treachery. The game is the one `played` makes of the table, a
+   * standalone one that doesn't know her supplies unless given.
    */
-  const aliceChecksForTorches = () => {
+  const aliceChecksForTorches = (
+    played: (table: GameBuilder) => GameBuilder = (table) => table,
+  ) => {
     const table = PlayTable.start(
-      newGame()
-        .withLocation(entryway, cardIn(doomOfEztliCards, DOOM_OF_EZTLI_CODES.entryway), {
-          revealed: true,
-        })
-        .withInvestigator(alice, { locationId: entryway })
-        .withScenarioDecks([explorationDeck])
-        .withCard(topTrap, blankTreachery('top_trap'), scenarioDeck(explorationDeck))
-        .withCard(sidePassage, blankLocation('side_passage'), scenarioDeck(explorationDeck))
-        .withCard(thirdTrap, blankTreachery('third_trap'), scenarioDeck(explorationDeck))
-        .withTurnOf(alice),
+      played(
+        newGame()
+          .withLocation(entryway, cardIn(doomOfEztliCards, DOOM_OF_EZTLI_CODES.entryway), {
+            revealed: true,
+          })
+          .withInvestigator(alice, { locationId: entryway })
+          .withScenarioDecks([explorationDeck])
+          .withCard(topTrap, blankTreachery('top_trap'), scenarioDeck(explorationDeck))
+          .withCard(sidePassage, blankLocation('side_passage'), scenarioDeck(explorationDeck))
+          .withCard(thirdTrap, blankTreachery('third_trap'), scenarioDeck(explorationDeck))
+          .withTurnOf(alice),
+      ),
     );
     table.useCardAction(alice, entryway, 1);
     return table;
@@ -423,6 +461,29 @@ describe('Entryway', () => {
     });
     expect(table.board.investigator(alice).actions).toBe(2);
   });
+
+  it.each([
+    {
+      does: 'discards the treachery',
+      supplies: [FORGOTTEN_AGE_SUPPLIES.torches],
+      topTrapIn: encounterDiscard,
+    },
+    { does: 'discards nothing', supplies: [], topTrapIn: scenarioDeck(explorationDeck) },
+  ])(
+    '$does without asking when the campaign log lists $supplies for alice, and shuffles the exploration deck',
+    ({ supplies, topTrapIn }) => {
+      const table = aliceChecksForTorches((game) =>
+        game.withCampaign(logCarrying({ alice: supplies })),
+      );
+
+      expect(table.state.pending).toEqual([]);
+      expect(table.state.cards[topTrap]?.zone).toEqual(topTrapIn);
+      expect(table.events.at(-1)).toMatchObject({
+        type: 'DeckShuffled',
+        zone: scenarioDeck(explorationDeck),
+      });
+    },
+  );
 });
 
 describe('Escape the Ruins, act 3, its line of locations', () => {
@@ -524,8 +585,8 @@ describe('Into the Ruins and Magic and Science, acts 1 and 2', () => {
   const intoTheRuins = instanceId('into_the_ruins');
 
   /** Alice and bob in the Chamber of Time, which holds the Relic of Ages; alice is the lead. */
-  const inTheChamber = () =>
-    newGame()
+  const inTheChamber = (played: (table: GameBuilder) => GameBuilder = (table) => table) =>
+    played(newGame())
       .withLocation(camp, blankLocation('camp'), { revealed: true })
       .withLocation(chamberOfTime, cardIn(doomOfEztliCards, DOOM_OF_EZTLI_CODES.chamberOfTime), {
         revealed: true,
@@ -562,6 +623,23 @@ describe('Into the Ruins and Magic and Science, acts 1 and 2', () => {
         answer(INTO_THE_RUINS_DECISION, answered),
       );
 
+      expect(advanced.cards[intoTheRuins]?.zone).toEqual(zone);
+    },
+  );
+
+  it.each([
+    { carrier: 'bob', bobs: [FORGOTTEN_AGE_SUPPLIES.chalk], zone: { kind: 'outOfGame' } },
+    { carrier: 'nobody', bobs: [], zone: { kind: 'victoryDisplay' } },
+  ])(
+    'puts act 1 in $zone.kind without asking when $carrier has chalk by the campaign log',
+    ({ bobs, zone }) => {
+      const { context, state } = inTheChamber((game) =>
+        game.withCampaign(logCarrying({ alice: [], bob: bobs })),
+      );
+
+      const advanced = stateAfter(context, state, { type: 'Advance', deck: 'act' });
+
+      expect(advanced.pending).toEqual([]);
       expect(advanced.cards[intoTheRuins]?.zone).toEqual(zone);
     },
   );

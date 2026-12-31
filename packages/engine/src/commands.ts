@@ -263,6 +263,8 @@ export interface StartScenario {
   counters?: readonly ScenarioCounter[];
   /** Whether players play it at the app's table (`SetupOptions.atTable`). */
   atTable?: true;
+  /** A standalone game without supplies (`ScenarioDefinition.standaloneWithoutSupplies`). */
+  withoutSupplies?: true;
 }
 
 /** Manual correction by the players ("assistant, not referee"). */

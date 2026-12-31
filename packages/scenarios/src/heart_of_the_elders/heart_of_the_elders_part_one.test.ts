@@ -58,7 +58,7 @@ import {
   doomOfEztliCards,
 } from '../index';
 import { daisyWalker, rolandBanks, zealotInvestigatorCards } from '../investigators';
-import { LOOKOUT_DECISION, MOUTH_OF_KN_YAN_DECISION } from './cards';
+import { LOOKOUT_DECISION } from './cards';
 
 const ctx: ScenarioContext = {
   cards: cardDbWith(heartOfTheEldersCards, zealotInvestigatorCards),
@@ -358,7 +358,7 @@ describe('Heart of the Elders, Part 1 acts', () => {
 });
 
 describe('Heart of the Elders, Part 1 Mouth of K’n-yan', () => {
-  /** Roland's turn in the investigation phase of the standalone game. */
+  /** Roland's turn in the investigation phase of the standalone game, whose guide gives no supplies. */
   function onRolandsTurn(): PlayTable {
     const table = standaloneTable();
     table.nextPhase();
@@ -379,7 +379,19 @@ describe('Heart of the Elders, Part 1 Mouth of K’n-yan', () => {
     const riverCanyon = instanceId(`${FORGOTTEN_AGE_CODES.riverCanyon}#1`);
     const pathOfThorns = instanceId(`${FORGOTTEN_AGE_CODES.pathOfThorns}#1`);
     const serpentsHaven = instanceId(`${FORGOTTEN_AGE_CODES.serpentsHaven}#1`);
-    const table = onRolandsTurn();
+    const table = PlayTable.from(
+      ctx,
+      setupOf({
+        ...logWith({}),
+        investigators: [
+          { ...rolandMember, supplies: { [FORGOTTEN_AGE_SUPPLIES.compass]: 1 } },
+          daisyMember,
+        ],
+      }),
+    );
+    for (const { id } of table.state.pending) table.play(answer(id, 'done'));
+    table.nextPhase();
+    table.startTurn(roland);
     for (const cardId of idsIn(table.state, exploration).map(instanceId))
       table.play({ type: 'MoveCard', cardId, to: { kind: 'setAside' } });
     for (const cardId of [ropeBridge, riverCanyon, pathOfThorns, serpentsHaven])
@@ -387,10 +399,6 @@ describe('Heart of the Elders, Part 1 Mouth of K’n-yan', () => {
     const pick = decisionId(`pick:${mouth}`);
 
     table.useCardAction(roland, mouth, 1);
-    table.answerDecision(
-      MOUTH_OF_KN_YAN_DECISION,
-      'scenario.heartOfTheEldersPartOne.mouthOfKnYan.compass',
-    );
     expect(table.state.pending).toMatchObject([
       {
         prompt: 'decision.chooseCardForDeckBottom',
@@ -410,18 +418,12 @@ describe('Heart of the Elders, Part 1 Mouth of K’n-yan', () => {
     ]);
   });
 
-  it('leaves the exploration deck as it is for Roland without a compass, who spent the action', () => {
+  it('refuses the compass action to Roland in a standalone game, where he has no supplies', () => {
     const table = onRolandsTurn();
-    const deckBefore = idsIn(table.state, exploration);
 
-    table.useCardAction(roland, mouth, 1);
-    table.answerDecision(
-      MOUTH_OF_KN_YAN_DECISION,
-      'scenario.heartOfTheEldersPartOne.mouthOfKnYan.none',
-    );
-
-    expect(idsIn(table.state, exploration)).toEqual(deckBefore);
-    expect(table.board.investigator(roland).actions).toBe(2);
+    expect(rejectionOf(() => table.useCardAction(roland, mouth, 1))).toMatchObject({
+      code: 'cardActionConditionUnmet',
+    });
   });
 });
 

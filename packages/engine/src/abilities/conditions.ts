@@ -103,6 +103,8 @@ export function conditionHolds(
     }
     case 'campaignMode':
       return state.campaign !== undefined;
+    case 'suppliesUnknown':
+      return state.campaign === undefined && state.meta.withoutSupplies !== true;
     case 'allOf':
       return condition.conditions.every((each) => conditionHolds(ctx, state, each, opened));
     case 'anyOf':

@@ -150,6 +150,8 @@ export interface ScenarioStarted {
   campaign?: CampaignLog;
   /** Sets `GameMeta.atTable`. */
   atTable?: true;
+  /** Sets `GameMeta.withoutSupplies`. */
+  withoutSupplies?: true;
 }
 
 /** A zone (usually the encounter deck) was shuffled using the state's RNG. */

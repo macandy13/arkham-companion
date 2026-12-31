@@ -379,6 +379,8 @@ export {
   changeCounter,
   ifThereAre,
   thereAre,
+  youCarry,
+  suppliesUnknown,
   ifNoCandidate,
   alsoIf,
   afterNthTokenPlaced,

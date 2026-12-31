@@ -146,6 +146,7 @@ const clueOnNearestAncient = placeCluesOn(
 export const theBoundaryBeyond: ScenarioDefinition = {
   id: scenarioId('the-boundary-beyond'),
   chaosBag: STANDALONE_BAGS.fromThreadsOfFate,
+  standaloneWithoutSupplies: true,
   referenceCode: codes.reference,
   reference: referenceCard('theBoundaryBeyond', {
     easyStandard: {

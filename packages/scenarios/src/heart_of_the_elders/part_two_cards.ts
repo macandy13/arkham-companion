@@ -131,7 +131,7 @@ const exploreWithoutCluesHere: readonly CardAction[] = [
 ];
 
 /** Id of the question The Depths Beneath's action asks its taker: a map or not. */
-export const DEPTHS_BENEATH_DECISION = decisionId('heartOfTheEldersPartTwo.depthsBeneath');
+const DEPTHS_BENEATH_DECISION = decisionId('heartOfTheEldersPartTwo.depthsBeneath');
 
 /** Id of the question Dark Hollow asks as it enters play: whether anyone has a map. */
 export const DARK_HOLLOW_DECISION = decisionId('heartOfTheEldersPartTwo.darkHollow');

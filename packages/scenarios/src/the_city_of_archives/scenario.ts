@@ -96,6 +96,7 @@ const yourClueHere = placeYourClues(1);
 export const theCityOfArchives: ScenarioDefinition = {
   id: scenarioId('the-city-of-archives'),
   chaosBag: STANDALONE_BAGS.fromThreadsOfFate,
+  standaloneWithoutSupplies: true,
   referenceCode: codes.reference,
   reference: referenceCard('theCityOfArchives', {
     easyStandard: {

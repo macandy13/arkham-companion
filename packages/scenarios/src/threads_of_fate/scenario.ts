@@ -322,6 +322,7 @@ const mostDoomOnACultist: CountedToken = {
 export const threadsOfFate: ScenarioDefinition = {
   id: scenarioId('threads-of-fate'),
   chaosBag: STANDALONE_BAGS.fromThreadsOfFate,
+  standaloneWithoutSupplies: true,
   referenceCode: codes.reference,
   reference: referenceCard('threadsOfFate', {
     easyStandard: { skull: mostDoomOnACultist, cultist: -2, tablet: -2, elderThing: -2 },

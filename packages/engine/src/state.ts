@@ -879,6 +879,12 @@ export interface GameMeta {
    */
   atTable?: true;
   /**
+   * Nobody carries a supply in this standalone game (`ScenarioDefinition.standaloneWithoutSupplies`),
+   * set by `ScenarioStarted`. A standalone game without it doesn't know what the investigators
+   * carry (`suppliesUnknown`); a campaign's game reads its log instead.
+   */
+  withoutSupplies?: true;
+  /**
    * Set by `ScenarioEnded`, with or without a resolution. Kept apart from
    * `resolution` because a scenario in which every investigator was
    * eliminated ends with no resolution, and `handle` must still refuse play

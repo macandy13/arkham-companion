@@ -37,6 +37,7 @@ import {
   type MapId,
   type ResolutionId,
   optionId,
+  type SupplyId,
 } from '../ids';
 import type { GridCell, MapSide } from '../map';
 import type { Key } from '../keys';
@@ -1827,7 +1828,8 @@ export function loseClues(
  * elsewhere; with `connectedTo`, each one at a location connecting to that one; with `holding`, each one with that many tokens: `takeHorror(2, eachInvestigator({
  * holding: { token: 'clue', min: 2 } }))` (Masked Horrors); with `maySpendClues`, only those who may pay a
  * group clue spend; with `threatenedBy`, each one with such a card in their threat area: `takeDamage(1,
- * eachInvestigator({ threatenedBy: { code: codes.poisoned } }))` (Creeping Poison); with `withEnemy`,
+ * eachInvestigator({ threatenedBy: { code: codes.poisoned } }))` (Creeping Poison); with
+ * `carrying`, each one with that supply in the campaign log; with `withEnemy`,
  * each one at the same location as such an enemy (Ruin and Destruction).
  */
 export function eachInvestigator(
@@ -1841,6 +1843,7 @@ export function eachInvestigator(
     | 'measuring'
     | 'controlling'
     | 'threatenedBy'
+    | 'carrying'
     | 'maySpendClues'
     | 'atLocationWith'
     | 'withEnemy'
@@ -3026,6 +3029,24 @@ export function ifThereAre(of: RepeatedRef, range: StatRange, ability: Ability):
  */
 export function playingInCampaignMode(): AbilityCondition {
   return { kind: 'campaignMode' };
+}
+
+/**
+ * "Check your supplies. If you have a [`supply`]": the investigator the window names carries it by
+ * the game's campaign log, for a choice option's `when` or an action's condition. Never holds in a
+ * standalone game, so a card whose guide leaves the supplies to the players asks them while
+ * `suppliesUnknown`.
+ */
+export function youCarry(supply: SupplyId): AbilityCondition {
+  return thereAre({ ref: 'eachInvestigator', resolving: true, carrying: supply }, { min: 1 });
+}
+
+/**
+ * The game can't tell who carries what: a standalone game of a scenario whose guide has no
+ * Standalone Mode box, where the players choose their supplies (FAQ 1.34).
+ */
+export function suppliesUnknown(): AbilityCondition {
+  return { kind: 'suppliesUnknown' };
 }
 
 /**
