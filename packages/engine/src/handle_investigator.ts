@@ -548,7 +548,10 @@ function cardDiscovery(
   const investigator = activeInvestigator(state, cmd.investigatorId);
   requirePositiveAmount(cmd.amount);
   const location = requireCard(state.cards, cmd.locationId);
-  const amount = Math.min(cmd.amount, discoverableClues(ctx, state, location, investigator.id));
+  const amount = Math.min(
+    cmd.amount,
+    discoverableClues(ctx, state, location, investigator.id, cmd.investigation === true),
+  );
   return amount === 0 ? [] : discoverCluesEvents(investigator.id, location.id, amount);
 }
 

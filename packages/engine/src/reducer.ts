@@ -41,7 +41,8 @@ import type {
   PickedAtRandom,
   ScenarioCounterChanged,
 } from './events';
-import type { CardCode, InstanceId } from './ids';
+import type { CardCode, InstanceId, InvestigatorId } from './ids';
+import { activeInvestigators } from './investigators';
 import { seedRng } from './rng';
 import { withTokenDelta } from './tokens';
 import {
@@ -231,17 +232,32 @@ export function apply(state: GameState, event: Event): GameState {
         ...(event.ability && { vehicleAbilityRound: state.meta.round }),
       }));
     case 'VehicleLeft':
-      return applyInvestigator(state, event, (inv) => ({
+      return applyInvestigator(handingOverTheWheel(state, event.investigatorId), event, (inv) => ({
         ...withoutKey(inv, 'vehicle'),
         ...(event.ability && { vehicleAbilityRound: state.meta.round }),
       }));
+    case 'DriverChosen':
+      return withCard(state, event.vehicleId, (card) => ({
+        ...card,
+        driver: event.investigatorId,
+      }));
     case 'InvestigatorDefeated':
-      return applyInvestigatorLeft(state, event.investigatorId, {
-        status: 'defeated',
-        defeat: defeatOf(event),
-      });
+      return applyInvestigatorLeft(
+        handingOverTheWheel(state, event.investigatorId),
+        event.investigatorId,
+        {
+          status: 'defeated',
+          defeat: defeatOf(event),
+        },
+      );
     case 'InvestigatorResigned':
-      return applyInvestigatorLeft(state, event.investigatorId, { status: 'resigned' });
+      return applyInvestigatorLeft(
+        handingOverTheWheel(state, event.investigatorId),
+        event.investigatorId,
+        {
+          status: 'resigned',
+        },
+      );
     case 'LeadInvestigatorChanged':
       return { ...state, meta: { ...state.meta, leadInvestigator: event.investigatorId } };
     case 'DecisionRequested':
@@ -777,4 +793,31 @@ function startingDecks(order: GameState['order'], kind: 'agendaDeck' | 'actDeck'
     ...(current === undefined ? {} : { current }),
     ...(Object.keys(more).length === 0 ? {} : { more }),
   };
+}
+
+/**
+ * A driver who leaves their car or the game hands it to the one left in it: "If the driver leaves
+ * the vehicle or is eliminated, choose another investigator in that vehicle to become the new
+ * driver". With the cars' limit of 2 that is the only choice, and recording it keeps them at the
+ * wheel when the old driver gets back in (`driverOf`).
+ */
+function handingOverTheWheel(state: GameState, investigatorId: InvestigatorId): GameState {
+  const vehicleId = state.investigators.find(({ id }) => id === investigatorId)?.vehicle;
+  const vehicle = vehicleId === undefined ? undefined : state.cards[vehicleId];
+  if (vehicle?.driver !== investigatorId) return state;
+  const next = activeInvestigators(state).find(
+    (inv) => inv.vehicle === vehicle.id && inv.id !== investigatorId,
+  );
+  const handed = next ? { ...vehicle, driver: next.id } : withoutKey(vehicle, 'driver');
+  return { ...state, cards: { ...state.cards, [vehicle.id]: handed } };
+}
+
+/** `state` with the card `id` changed by `change`; unchanged for a card it doesn't hold. */
+function withCard(
+  state: GameState,
+  id: InstanceId,
+  change: (card: CardInstance) => CardInstance,
+): GameState {
+  const card = state.cards[id];
+  return card ? { ...state, cards: { ...state.cards, [id]: change(card) } } : state;
 }

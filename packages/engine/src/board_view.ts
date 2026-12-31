@@ -8,6 +8,7 @@ import {
   type Key,
   type KeyPlace,
 } from './keys';
+import { driverOf } from './vehicles';
 import type { FloodLevel } from './flood';
 import { acrossBarriers, barriersBetween, barriersOfLocation } from './barriers';
 import { handWrittenRecords, type HandWrittenRecord } from './campaign/campaign_log';
@@ -346,6 +347,8 @@ export interface EnemyView {
 export interface VehicleView {
   card: CardFaceView;
   passengers: readonly InvestigatorId[];
+  /** The one of `passengers` who drives a car (`driverOf`); absent while it is empty and for a boat. */
+  driver?: InvestigatorId;
 }
 
 /**
@@ -1822,7 +1825,14 @@ export class BoardView {
       const passengers = this.state.investigators
         .filter((inv) => inv.status === 'active' && inv.vehicle === id)
         .map((inv) => inv.id);
-      return [{ card: cardFaceOf(this.ctx, this.state, card), passengers }];
+      const driver = driverOf(this.ctx, this.state, id);
+      return [
+        {
+          card: cardFaceOf(this.ctx, this.state, card),
+          passengers,
+          ...(driver === undefined ? {} : { driver }),
+        },
+      ];
     });
   }
 
@@ -1984,6 +1994,14 @@ export class BoardView {
  */
 export function cannotGainResources({ forbidden }: InvestigatorView): boolean {
   return forbidden?.resources?.includes('gain') === true;
+}
+
+/**
+ * Whether a card in play forbids the investigator to draw cards now (`InvestigatorView.forbidden`,
+ * the VIP Area in the upkeep phase), so the upkeep page tells them to draw none.
+ */
+export function cannotDrawCards({ forbidden }: InvestigatorView): boolean {
+  return forbidden?.cards?.includes('draw') === true;
 }
 
 /** The `BoardView` of `state`. */

@@ -468,12 +468,7 @@ describe('Return to Threads of Fate resolution', () => {
     };
 
     it('writes 5 as its damage when 2 more lie on it', () => {
-      const ended = endedAfter({
-        type: 'PlaceTokens',
-        cardId: harbinger,
-        token: 'damage',
-        amount: 2,
-      });
+      const ended = endedAfter(placeTokens(harbinger, 'damage', 2));
 
       expect(proposed(ended)).toContain(`${story.harbingerDamage}: 5`);
     });

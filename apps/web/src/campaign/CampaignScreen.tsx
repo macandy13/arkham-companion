@@ -50,6 +50,7 @@ import { Spinner } from '../brand/AppMark';
  * (`InterludeDialog`), or a link continues the scenario in play, or a button sets the next one up
  * (`NextScenarioDialog`), and
  * after a resolution or an interlude was written a toast offers to take it back (`ResolutionUndo`).
+ * Opened from the play screen's menu, its way back returns to the game (`AppBarContent.returns`).
  */
 export function CampaignScreen({
   store,
@@ -73,6 +74,7 @@ export function CampaignScreen({
     title: name ?? t('appBar.campaignLog'),
     subtitle: name && t('appBar.campaignLog'),
     up: '/',
+    returns: true,
   });
 
   useEffect(() => {

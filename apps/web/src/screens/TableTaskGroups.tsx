@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import {
+  cannotDrawCards,
   cannotGainResources,
   weaknessTraits,
   PRINTED_HAND_SIZE,
@@ -189,7 +190,9 @@ export function TableTaskGroups({
     investigator: InvestigatorView | undefined,
   ): TableTask[] => [
     { kind: 'ready', text: t('tableTasks.ready') },
-    { kind: 'draw', text: t('skipped.deferred.draw', { count: draw }) },
+    investigator !== undefined && cannotDrawCards(investigator)
+      ? ({ kind: 'draw', text: t('tableTasks.noDraw'), done: true } as const)
+      : { kind: 'draw', text: t('skipped.deferred.draw', { count: draw }) },
     ...(resources
       ? [
           investigator !== undefined && cannotGainResources(investigator)

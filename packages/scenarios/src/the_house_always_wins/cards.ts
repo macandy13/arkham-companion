@@ -159,10 +159,11 @@ const backHallDoorway = {
  * The scenario's own cards as printed, entered by hand from ArkhamDB, the connection symbols read
  * from the card pictures. Rules are printed values, keywords, agenda 1's Aloof for each Criminal
  * enemy, the two Resigns, the Darkened Hall putting the back rooms into play, act 1 spent as soon
- * as its clues are held and putting the Darkened Hall into play (and at agenda 1
- * spawning the first Criminal enemy discarded from the encounter deck there), act 2's clues spent
- * in the VIP Area and its reverse side putting Dr. Morgan or Peter Clover into play, and agenda 3
- * ending the game with Resolution 4. By hand, from the cards' details:
+ * as its clues are held and putting the Darkened Hall into play (and at agenda 1 spawning the first
+ * Criminal enemy discarded from the encounter deck there), act 2's clues spent in the VIP Area and
+ * its reverse side putting Dr. Morgan or Peter Clover into play, agenda 3 ending the game with
+ * Resolution 4, and the VIP Area's ban on drawing cards and gaining resources in the upkeep phase
+ * there (the upkeep skips both for an investigator there). By hand, from the cards' details:
  * - agenda 1's advance when an investigator damages a Criminal enemy; its
  *   reverse side's shuffle and, once Extracurricular Activity was played, its advance "directly to
  *   agenda 2b" (the players advance agenda 2 from its details);
@@ -172,7 +173,7 @@ const backHallDoorway = {
  *   removed from the game;
  * - agenda 3's discard of Criminal enemies with an Abomination enemy;
  * - act 1's cheat ("remember that you have cheated"), the Lounge's, the Bar's and the Cardroom's
- *   act 1 actions ("had a drink"), the Art Gallery's resource loss and the VIP Area's upkeep;
+ *   act 1 actions ("had a drink") and the Art Gallery's resource loss;
  * - act 2's reverse side, once Extracurricular Activity was played: the Abomination enemy
  *   searched for and spawned in the bar;
  * - act 3's Parley on Dr. Morgan or Peter Clover and their control; its objective, as the game
@@ -316,6 +317,21 @@ const theHouseAlwaysWinsOwnCardDefs: readonly CardStats[] = [
     cluesPerInvestigator: 1,
     victory: 1,
     symbol: 'plus',
+    // "While you are in the VIP Area, you cannot draw cards or gain resources during the upkeep phase."
+    restrictions: [
+      {
+        cannot: ['draw'],
+        what: 'cards',
+        of: 'investigatorsHere',
+        while: { kind: 'phase', phase: 'upkeep' },
+      },
+      {
+        cannot: ['gain'],
+        what: 'resources',
+        of: 'investigatorsHere',
+        while: { kind: 'phase', phase: 'upkeep' },
+      },
+    ],
   }),
   build.location({
     ...backHallDoorway,
