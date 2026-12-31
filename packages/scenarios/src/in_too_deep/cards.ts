@@ -76,6 +76,7 @@ import {
   type ChaosToken,
   type KeywordGrant,
   type Modifier,
+  yourLocationIsFlooded,
 } from '@arkham/engine';
 import { picturesOf, setBuilders } from '../card_builders';
 import { DEVOURER_BELOW_SETS, theDevourerBelowCardDefs } from '../the_devourer_below/cards';
@@ -241,9 +242,7 @@ const suspectsLoseAloof: readonly KeywordGrant[] = [
  */
 const fullyFloodedAtTurnEnd = (...effects: AbilityEffect[]): Ability => ({
   window: { on: 'turnEnds', of: 'inPlay' },
-  condition: thereAre(eachInPlay({ typeCode: 'location', at: yourLocation(), flooded: 'full' }), {
-    min: 1,
-  }),
+  condition: yourLocationIsFlooded('full'),
   effects,
 });
 
