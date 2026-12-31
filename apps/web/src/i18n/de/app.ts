@@ -276,6 +276,8 @@ export const appTexts = {
       damage: 'Angriffsschaden',
       horror: 'Angriffshorror',
       doomThreshold: 'Verderbensschwelle',
+      victory: 'Sieg',
+      vengeance: 'Rache',
       willpower: 'Willenskraft',
       intellect: 'Intellekt',
       combat: 'Kampfkraft',
