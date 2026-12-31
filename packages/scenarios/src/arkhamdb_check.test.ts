@@ -134,6 +134,7 @@ import { returnToTheHouseAlwaysWinsCardDefs } from './return_to_the_house_always
 import { returnToTheMiskatonicMuseumCardDefs } from './return_to_the_miskatonic_museum/cards';
 import { returnToBloodOnTheAltarCardDefs } from './return_to_blood_on_the_altar/cards';
 import { returnToUndimensionedAndUnseenCardDefs } from './return_to_undimensioned_and_unseen/cards';
+import { returnToWhereDoomAwaitsCardDefs } from './return_to_where_doom_awaits/cards';
 import {
   RETURN_TO_THE_ESSEX_COUNTY_EXPRESS_CODES,
   returnToTheEssexCountyExpressCardDefs,
@@ -672,6 +673,7 @@ describe.each<{ campaign: string; pack: CheckedPack; cards: readonly CardStats[]
       ...returnToTheEssexCountyExpressCardDefs,
       ...returnToBloodOnTheAltarCardDefs,
       ...returnToUndimensionedAndUnseenCardDefs,
+      ...returnToWhereDoomAwaitsCardDefs,
     ],
   },
   {

@@ -601,6 +601,11 @@ export {
   returnToUndimensionedAndUnseenCards,
 } from './return_to_undimensioned_and_unseen/cards';
 export { returnToUndimensionedAndUnseen } from './return_to_undimensioned_and_unseen/scenario';
+export {
+  RETURN_TO_WHERE_DOOM_AWAITS_CODES,
+  returnToWhereDoomAwaitsCards,
+} from './return_to_where_doom_awaits/cards';
+export { returnToWhereDoomAwaits } from './return_to_where_doom_awaits/scenario';
 export { theEssexCountyExpressResolutions } from './the_essex_county_express/resolutions';
 export {
   BLOOD_ON_THE_ALTAR_CODES,
