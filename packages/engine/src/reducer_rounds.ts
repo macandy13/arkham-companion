@@ -2,6 +2,7 @@ import { withoutModifiersEndingAt } from './lasting_modifiers';
 import { takenNow } from './action_costs';
 import { attackDecisionId, attackPrompt } from './forced_attacks';
 import { withoutKey } from '@arkham/util';
+import { withoutConnectionsEndingAt } from './map';
 import { withoutRemindersEndingAt } from './reminders';
 import type { StepsQueued, ActionsSpent, PhaseChanged, TurnEnded, TurnStarted } from './events';
 import { type GameState, type Investigator, type PhaseStep, type QueuedStep } from './state';
@@ -44,8 +45,8 @@ export function applyRoundEnded(state: GameState): GameState {
               withoutKey(
                 withoutKey(
                   withoutKey(
-                    withoutKey(withoutKey(state.meta, 'actionsTaken'), 'lastingRestrictions'),
-                    'lastingConnections',
+                    withoutKey(withoutConnectionsEndingAt(state.meta, 'round'), 'actionsTaken'),
+                    'lastingRestrictions',
                   ),
                   'exhaustedThroughUpkeep',
                 ),

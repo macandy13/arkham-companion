@@ -1668,7 +1668,8 @@ export function setForTheGame(card: RelativeCard, value: CardValue, setTo: numbe
 
 /**
  * "Until the end of the round, [this] is considered to be connected to that location, and vice
- * versa" (`ConnectUntil`): `connectUntil(self(), thatCard(), 'round')` (Tomb of the Ancients).
+ * versa" (`ConnectUntil`): `connectUntil(self(), thatCard(), 'round')` (Tomb of the Ancients), or
+ * with 'act' "for the remainder of this act" (Sealed Passage).
  */
 export function connectUntil(
   from: RelativeCard,
@@ -2704,6 +2705,14 @@ export function replaceStageDeck(deck: StageDeck, card: RelativeCard): AbilityEf
 }
 
 /**
+ * "If it is act 1a, skip directly to act 2a" (`SkipToStage`), written `skipToStage('act', 2)`: no
+ * reverse side resolves, and nothing happens from act 2 on.
+ */
+export function skipToStage(deck: StageDeck, stage: number): AbilityEffect {
+  return { type: 'SkipToStage', deck, stage };
+}
+
+/**
  * "Reset the act deck to act 3a" (`ResetDeck`): `card`, the current card or one that left the game,
  * is current again with the later ones behind it, written
  * `resetStageDeck('act', onlyCopy(codes.theYithianRelic))`.
@@ -3478,16 +3487,27 @@ export function swapFor(
  * printed ones follow from the symbols). Spread it into the ability:
  * `whenAdvanced(...putLocationIntoPlay(ritualSite, woods, { at }))`. A location the effect finds
  * rather than names is passed as a reference: "draw a random set-aside location, put it into
- * play" is `onChosen(randomCard(…), ...putLocationIntoPlay(thatCard(), yoth, { at }))`.
+ * play" is `onChosen(randomCard(…), ...putLocationIntoPlay(thatCard(), yoth, { at }))`. A
+ * single-sided location, which has no unrevealed side, enters revealed `withClues`.
  */
 export function putLocationIntoPlay(
   card: CardCode | RelativeCard,
   mapId: MapId,
-  { at, connectedTo = [] }: { at?: GridCell; connectedTo?: readonly CardCode[] } = {},
+  {
+    at,
+    connectedTo = [],
+    withClues,
+  }: { at?: GridCell; connectedTo?: readonly CardCode[]; withClues?: true } = {},
 ): AbilityEffect[] {
   const location = typeof card === 'string' ? onlyCopy(card) : card;
   return [
-    { type: 'PutLocationIntoPlay', locationId: location, mapId, ...(at && { at }) },
+    {
+      type: 'PutLocationIntoPlay',
+      locationId: location,
+      mapId,
+      ...(at && { at }),
+      ...(withClues && { withClues }),
+    },
     ...connectedTo.map((other): AbilityEffect => ({
       type: 'AddConnection',
       mapId,

@@ -193,7 +193,10 @@ export const appTexts = {
     barriers_one: 'Jetzt liegt 1 Barriere zwischen {{one}} und {{other}}',
     barriers_other: 'Jetzt liegen {{count}} Barrieren zwischen {{one}} und {{other}}',
     barriersCleared: 'Zwischen {{one}} und {{other}} liegt keine Barriere mehr',
-    connectedUntil: { round: '{{one}} und {{other}} sind bis zum Ende der Runde verbunden' },
+    connectedUntil: {
+      round: '{{one}} und {{other}} sind bis zum Ende der Runde verbunden',
+      act: '{{one}} und {{other}} sind für den Rest dieser Szene verbunden',
+    },
     reminderAdded: 'Erinnerung an {{holder}}: {{text}}',
     reminderOnTable: 'Erinnerung: {{text}}',
     reminderRemoved: 'Erinnerung entfernt: {{text}}',
@@ -288,6 +291,9 @@ export const appTexts = {
     restricted: {
       actions: {
         draw: '{{investigator}} kann in dieser Runde keine Ziehen-Aktionen durchführen',
+        resource: '{{investigator}} kann in dieser Runde keine Ressourcen-Aktionen durchführen',
+        draw_resource:
+          '{{investigator}} kann in dieser Runde keine Ziehen- oder Ressourcen-Aktionen durchführen',
         parley: '{{investigator}} kann in dieser Runde nicht verhandeln',
       },
       cards: {
@@ -794,6 +800,7 @@ export const appTexts = {
       play: '{{investigator}} kann keine Karten spielen.',
       commit: '{{investigator}} kann keine Karten einsetzen.',
       draw: '{{investigator}} kann keine Ziehen-Aktionen durchführen.',
+      resource: '{{investigator}} kann keine Ressourcen-Aktionen durchführen.',
       parley: '{{investigator}} kann nicht verhandeln.',
       move: '{{investigator}} kann sich nicht bewegen.',
       explore: '{{investigator}} kann nicht erkunden.',

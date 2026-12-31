@@ -3,6 +3,7 @@ import type {
   AskedByCard,
   BecomeActAndAgenda,
   ReplaceStageDeck,
+  SkipToStage,
   DeckRef,
   ChangeChaosBag,
   EndScenario,
@@ -257,6 +258,27 @@ export function handleReplaceStageDeck(
       ? []
       : [{ type: 'CardFlipped' as const, cardId: replacement.id, faceUp: true }]),
     currentCardChanged(cmd, replacement.id),
+  ];
+}
+
+/** `SkipToStage`: the cards before the first one of `stage` leave the game, and it becomes current. */
+export function handleSkipToStage(
+  ctx: EngineContext,
+  state: GameState,
+  cmd: SkipToStage,
+): (CardMoved | TokensChanged | CurrentCardChanged)[] {
+  const current = requireCurrentCard(state, cmd.deck);
+  const deck = cardsInZone(state, deckZone(cmd));
+  const target = deck.find(
+    (id) => cardStats(ctx.cards, requireCard(state.cards, id).code).stage?.number === cmd.stage,
+  );
+  if (target === undefined || deck.indexOf(target) <= deck.indexOf(current.id)) return [];
+  return [
+    ...clearTokensEvents(current),
+    ...deck
+      .slice(0, deck.indexOf(target))
+      .map((id) => moveCardEvent(requireCard(state.cards, id), { kind: 'outOfGame' })),
+    currentCardChanged(cmd, target),
   ];
 }
 

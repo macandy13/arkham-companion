@@ -83,7 +83,9 @@ export function TurnControls({
   const isOff = (action: (typeof BASIC_ACTIONS)[number]) =>
     (action === 'investigate' && cannotInvestigate) ||
     (action === 'playCard' && investigator.forbidden?.cards?.includes('play') === true) ||
-    (action === 'takeResource' && cannotGainResources(investigator)) ||
+    (action === 'takeResource' &&
+      (cannotGainResources(investigator) ||
+        investigator.forbidden?.actions?.includes('resource') === true)) ||
     (action === 'drawCard' && investigator.forbidden?.actions?.includes('draw') === true);
   return (
     <div role="group" aria-label={t('investigators.turn')}>

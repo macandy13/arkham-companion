@@ -145,3 +145,60 @@ describe('ReplaceStageDeck', () => {
     ).toMatchObject({ code: 'notAnAdvanceTarget' });
   });
 });
+
+describe('SkipToStage', () => {
+  const zocalo = instanceId('zocalo');
+  /** The act deck Crossing the Threshold (1, current), Past and Present (2), The Return Trip (3). */
+  const threeActs = newGame()
+    .withLocation(zocalo, blankLocation('zocalo'), { revealed: true })
+    .withAct(
+      crossing,
+      blankAct('crossing_the_threshold', {
+        stage: { number: 1 },
+        abilities: [whenAdvanced(placeDoomOn(onlyCopy(cardCode('zocalo')), 1))],
+      }),
+    )
+    .withAct(pastAndPresent, pastAndPresentCard)
+    .withAct(returnTrip, returnTripCard);
+
+  it('goes from act 1 to act 2 without act 1’s reverse side, act 3 still behind it', () => {
+    const { context, state } = threeActs.start();
+
+    const after = stateAfter(context, state, placeTokens(crossing, 'clue', 2), {
+      type: 'SkipToStage',
+      deck: 'act',
+      stage: 2,
+    });
+
+    expect(after.act.current).toBe(pastAndPresent);
+    expect(after.cards[crossing]?.zone).toEqual(outOfGame);
+    expect(after.cards[crossing]?.tokens.clue ?? 0).toBe(0);
+    expect(after.cards[zocalo]?.tokens.doom ?? 0).toBe(0);
+    expect(after.cards[returnTrip]?.zone).toEqual(state.cards[returnTrip]?.zone);
+  });
+
+  it('skips act 2 on the way from act 1 to act 3', () => {
+    const { context, state } = threeActs.start();
+
+    const after = stateAfter(context, state, { type: 'SkipToStage', deck: 'act', stage: 3 });
+
+    expect(after.act.current).toBe(returnTrip);
+    expect(after.cards[pastAndPresent]?.zone).toEqual(outOfGame);
+  });
+
+  it('changes nothing in act 2, which keeps its clue, when it asks for act 2', () => {
+    const { context, state } = threeActs.start();
+    const actTwo = stateAfter(
+      context,
+      state,
+      { type: 'Advance', deck: 'act' },
+      placeTokens(pastAndPresent, 'clue', 1),
+    );
+
+    const after = stateAfter(context, actTwo, { type: 'SkipToStage', deck: 'act', stage: 2 });
+
+    expect(after.act.current).toBe(pastAndPresent);
+    expect(after.cards[pastAndPresent]).toEqual(actTwo.cards[pastAndPresent]);
+    expect(after.cards[pastAndPresent]?.tokens.clue).toBe(1);
+  });
+});

@@ -100,5 +100,10 @@ export default defineConfig(({ mode }) => ({
     // token faces: only one set of the two shows, and inlined the stylesheet would carry both.
     assetsInlineLimit: (file) =>
       file.includes('/src/symbols/') || file.includes('/src/tokens/') ? false : undefined,
+    // The service worker caches no file above 2 MiB, and the build fails on one: the scenarios,
+    // with the engine they are written in, grow with every campaign and get a file of their own.
+    rolldownOptions: {
+      output: { codeSplitting: { groups: [{ name: 'game', test: /\/packages\/scenarios\// }] } },
+    },
   },
 }));

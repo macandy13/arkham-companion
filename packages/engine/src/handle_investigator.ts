@@ -232,6 +232,8 @@ export function handleSwapPlaces(ctx: EngineContext, state: GameState, cmd: Swap
 /**
  * `GainResources`: adds the resources, rejecting an amount that is not a positive integer and an
  * investigator a card forbids to gain any (`isRestrictedFor`, Xochimilco), so no action is lost.
+ * The resource action, a free one too, is also rejected for an investigator a card forbids to take
+ * it (the new Village Commons' "cannot take … resource actions").
  */
 export function handleGainResources(
   ctx: EngineContext,
@@ -240,6 +242,8 @@ export function handleGainResources(
 ): TokensChanged[] {
   const investigator = activeInvestigator(state, cmd.investigatorId);
   requireNotRestrictedFor(ctx, state, investigator.id, 'gain', 'resources');
+  if (cmd.asAction !== undefined)
+    requireNotRestrictedFor(ctx, state, investigator.id, 'resource', 'actions');
   requirePositiveAmount(cmd.amount);
   return [investigatorTokensChanged(investigator.id, 'resource', cmd.amount)];
 }

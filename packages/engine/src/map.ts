@@ -1,5 +1,5 @@
 import type { InstanceId, MapId } from './ids';
-import type { GameState } from './state';
+import type { GameMeta, GameState } from './state';
 import { zoneKey } from './zone';
 
 /**
@@ -222,10 +222,21 @@ export function locationsInMapOrder(state: GameState): readonly InstanceId[] {
 /**
  * A two-way connection an effect makes for a while (`ConnectUntil`), kept in
  * `GameMeta.lastingConnections` until `until` ends or either location leaves play, and read by
- * `openConnections`. Apart from `GameMap.connections`, which stay until an effect removes them.
+ * `openConnections`: 'round' for "until the end of the round", 'act' for "for the remainder of this
+ * act", which ends as another card becomes the current act. Apart from `GameMap.connections`, which stay until an effect removes them.
  */
 export interface LastingConnection {
   from: InstanceId;
   to: InstanceId;
-  until: 'round';
+  until: 'round' | 'act';
+}
+
+/** `meta` without the connections made until the `end` of the round or of the current act. */
+export function withoutConnectionsEndingAt(
+  meta: GameMeta,
+  end: LastingConnection['until'],
+): GameMeta {
+  const { lastingConnections, ...rest } = meta;
+  const kept = (lastingConnections ?? []).filter(({ until }) => until !== end);
+  return kept.length > 0 ? { ...rest, lastingConnections: kept } : rest;
 }

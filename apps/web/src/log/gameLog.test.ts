@@ -435,6 +435,26 @@ describe('gameLog', () => {
         table.play({
           type: 'RestrictInvestigator',
           investigatorId: roland,
+          restriction: { cannot: ['resource'], what: 'actions' },
+          until: 'round',
+        }),
+      line: 'Roland Banks cannot take resource actions this round',
+    },
+    {
+      step: (table: PlayTable) =>
+        table.play({
+          type: 'RestrictInvestigator',
+          investigatorId: roland,
+          restriction: { cannot: ['resource', 'draw'], what: 'actions' },
+          until: 'round',
+        }),
+      line: 'Roland Banks cannot take draw or resource actions this round',
+    },
+    {
+      step: (table: PlayTable) =>
+        table.play({
+          type: 'RestrictInvestigator',
+          investigatorId: roland,
           restriction: { cannot: ['parley'], what: 'actions' },
           until: 'round',
         }),
@@ -725,15 +745,19 @@ describe('gameLog', () => {
     ]);
   });
 
-  it('tells that an effect connected the Study and the Hallway for the round', () => {
-    const table = PlayTable.start(rolandsTurn);
+  it.each([
+    { until: 'round', line: 'Study and Hallway are connected until the end of the round' },
+    { until: 'act', line: 'Study and Hallway are connected for the remainder of this act' },
+  ] as const)(
+    'tells that an effect connected the Study and the Hallway for the $until',
+    ({ until, line }) => {
+      const table = PlayTable.start(rolandsTurn);
 
-    table.play({ type: 'ConnectUntil', from: study, to: hallway, until: 'round' });
+      table.play({ type: 'ConnectUntil', from: study, to: hallway, until });
 
-    expect(lastStepOf(t, table)).toEqual([
-      'Study and Hallway are connected until the end of the round',
-    ]);
-  });
+      expect(lastStepOf(t, table)).toEqual([line]);
+    },
+  );
 
   it.each<{ placed: number; delta: number; line: string }>([
     { placed: 0, delta: 2, line: 'Now 2 barriers stand between Study and Hallway' },

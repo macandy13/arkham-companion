@@ -3,7 +3,6 @@ import {
   tokensOn,
   explorationDeck,
   GRID_CELLS_PER_CARD,
-  mapId,
   placeDoomOn,
   scenarioDeck,
   scenarioId,
@@ -17,14 +16,11 @@ import {
 import { ifYouFail, referenceCard } from '../reference_card';
 import { FORGOTTEN_AGE_CODES } from '../the_forgotten_age/encounter_sets';
 import { STANDALONE_BAGS } from '../the_forgotten_age/standalone_bags';
-import { DOOM_OF_EZTLI_CODES, DOOM_OF_EZTLI_SETS } from './cards';
+import { DOOM_OF_EZTLI_CODES, DOOM_OF_EZTLI_SETS, TEMPLE_RUINS } from './cards';
 import { doomOfEztliResolutions } from './resolutions';
 
 const codes = { ...DOOM_OF_EZTLI_CODES, ...FORGOTTEN_AGE_CODES };
 const sets = DOOM_OF_EZTLI_SETS;
-
-/** The temple ruins the investigators explore, entered through the Entryway. */
-export const TEMPLE_RUINS = mapId('temple-ruins');
 
 /**
  * The Entryway alone, in the top row's middle: the explored chambers spread beside and below it,

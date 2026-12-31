@@ -193,7 +193,10 @@ export const appTexts = {
     barriers_one: 'Now 1 barrier stands between {{one}} and {{other}}',
     barriers_other: 'Now {{count}} barriers stand between {{one}} and {{other}}',
     barriersCleared: 'No barrier stands between {{one}} and {{other}} any more',
-    connectedUntil: { round: '{{one}} and {{other}} are connected until the end of the round' },
+    connectedUntil: {
+      round: '{{one}} and {{other}} are connected until the end of the round',
+      act: '{{one}} and {{other}} are connected for the remainder of this act',
+    },
     reminderAdded: 'Reminder on {{holder}}: {{text}}',
     reminderOnTable: 'Reminder: {{text}}',
     reminderRemoved: 'Reminder removed: {{text}}',
@@ -285,6 +288,8 @@ export const appTexts = {
     restricted: {
       actions: {
         draw: '{{investigator}} cannot take draw actions this round',
+        resource: '{{investigator}} cannot take resource actions this round',
+        draw_resource: '{{investigator}} cannot take draw or resource actions this round',
         parley: '{{investigator}} cannot parley this round',
       },
       cards: {
@@ -786,6 +791,7 @@ export const appTexts = {
       play: '{{investigator}} cannot play cards.',
       commit: '{{investigator}} cannot commit cards.',
       draw: '{{investigator}} cannot take draw actions.',
+      resource: '{{investigator}} cannot take resource actions.',
       parley: '{{investigator}} cannot parley.',
       move: '{{investigator}} cannot move.',
       explore: '{{investigator}} cannot explore.',
