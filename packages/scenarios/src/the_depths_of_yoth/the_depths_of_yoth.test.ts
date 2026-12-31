@@ -32,6 +32,7 @@ import {
   type CampaignLog,
   type ChaosToken,
   type Difficulty,
+  type ReferenceSide,
   type Command,
   type InstanceId,
   type InvestigatorId,
@@ -728,8 +729,12 @@ describe('The Depths of Yoth chaos tokens in Roland’s willpower test at Bright
     return suggestion.trace.find((step) => step.source.kind === 'chaosToken')?.change ?? 0;
   }
 
-  /** `state` after Roland fails a willpower test against Bright Canyon, the app drawing `revealed`. */
-  function failedWith(state: GameState, revealed: readonly ChaosToken[]): GameState {
+  /** `state` after Roland's willpower test against Bright Canyon ends in `outcome`, the app drawing `revealed`. */
+  function testedWith(
+    state: GameState,
+    outcome: 'pass' | 'fail',
+    revealed: readonly ChaosToken[],
+  ): GameState {
     const asked = stateAfter(ctx, state, {
       type: 'TestSkill',
       investigatorId: roland,
@@ -738,8 +743,10 @@ describe('The Depths of Yoth chaos tokens in Roland’s willpower test at Bright
       onPass: [],
       onFail: [],
     });
-    return stateAfter(ctx, asked, { ...answer(`test:${brightCanyon}`, 'fail'), revealed });
+    return stateAfter(ctx, asked, { ...answer(`test:${brightCanyon}`, outcome), revealed });
   }
+  const failedWith = (state: GameState, revealed: readonly ChaosToken[]) =>
+    testedWith(state, 'fail', revealed);
 
   it.each<{ difficulty: Difficulty; token: ChaosToken; change: number }>([
     { difficulty: 'standard', token: 'skull', change: -3 },
@@ -792,6 +799,71 @@ describe('The Depths of Yoth chaos tokens in Roland’s willpower test at Bright
 
     expect(failed.pending).toEqual([]);
     expect(failed.investigators[0]?.tokens).not.toHaveProperty('horror');
+  });
+
+  it.each<{ side: ReferenceSide; token: 'cultist' | 'tablet' }>([
+    { side: 'easyStandard', token: 'cultist' },
+    { side: 'easyStandard', token: 'tablet' },
+    { side: 'hardExpert', token: 'cultist' },
+    { side: 'hardExpert', token: 'tablet' },
+  ])('has the $token always reveal another token on $side', ({ side, token }) => {
+    expect(theDepthsOfYoth.reference[side][token]?.revealsAnother).toEqual({});
+  });
+
+  it.each<{ difficulty: Difficulty }>([{ difficulty: 'standard' }, { difficulty: 'hard' }])(
+    'heals 2 of the 3 damage on each Serpent at Bright Canyon or a connecting location for a failed test with the cultist and a 0 on $difficulty',
+    ({ difficulty }) => {
+      const wardenBesideRoland = instanceId(`${codes.pitWarden}#1`);
+      const wardenAtForkedPath = instanceId(`${codes.pitWarden}#2`);
+      const wardenAtAbandonedSite = instanceId(`${codes.pitWarden}#3`);
+      /** At Bright Canyon, but no Serpent. */
+      const eater = instanceId(`${codes.eaterOfTheDepths}#1`);
+      const forkedPath = instanceId(`${codes.forkedPath}#1`);
+      const abandonedSite = instanceId(`${codes.abandonedSite}#1`);
+      const wounded = (enemyId: InstanceId, at: InstanceId): Command[] => [
+        { type: 'MoveCard', cardId: enemyId, to: atLocation(at) },
+        placeTokens(enemyId, 'damage', 3),
+      ];
+      const state = stateAfter(
+        ctx,
+        atDepthThree(difficulty),
+        { type: 'PutLocationIntoPlay', locationId: forkedPath, mapId: YOTH },
+        { type: 'PutLocationIntoPlay', locationId: abandonedSite, mapId: YOTH },
+        ...wounded(wardenBesideRoland, brightCanyon),
+        ...wounded(eater, brightCanyon),
+        ...wounded(wardenAtForkedPath, forkedPath),
+        ...wounded(wardenAtAbandonedSite, abandonedSite),
+      );
+
+      const failed = failedWith(state, ['cultist', '0']);
+
+      const damageOn = (enemyId: InstanceId) => failed.cards[enemyId]?.tokens.damage;
+      expect({
+        besideRoland: damageOn(wardenBesideRoland),
+        atForkedPathConnecting: damageOn(wardenAtForkedPath),
+        atAbandonedSiteNotConnecting: damageOn(wardenAtAbandonedSite),
+        eaterNoSerpent: damageOn(eater),
+      }).toEqual({
+        besideRoland: 1,
+        atForkedPathConnecting: 1,
+        atAbandonedSiteNotConnecting: 3,
+        eaterNoSerpent: 3,
+      });
+    },
+  );
+
+  it('heals no Serpent beside Roland for a passed test with the cultist and a 0', () => {
+    const warden = instanceId(`${codes.pitWarden}#1`);
+    const state = stateAfter(
+      ctx,
+      atDepthThree('standard'),
+      { type: 'MoveCard', cardId: warden, to: atLocation(brightCanyon) },
+      placeTokens(warden, 'damage', 3),
+    );
+
+    const passed = testedWith(state, 'pass', ['cultist', '0']);
+
+    expect(passed.cards[warden]?.tokens.damage).toBe(3);
   });
 
   it('places 1 clue from the pool on Bright Canyon, which held 4, for a failed test with the tablet and a 0', () => {
