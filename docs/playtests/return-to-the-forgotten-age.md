@@ -55,6 +55,10 @@ Each scenario's own checklist holds for its Return to version too ([The Untamed 
 - [ ] With the log saying the Harbinger is still alive, the end replaces its damage with the damage on the new Harbinger now, or crosses the sentence out once it is in the victory display (also in Return to The Boundary Beyond and Return to Heart of the Elders Part 2, which set it aside with its logged damage and bring it out on agenda 1's reverse side).
 - [ ] The resolution reminds you that the act experience can't buy cards and goes to the Resupply Point first, where up to 10 experience buy supply points.
 
+**Return to Heart of the Elders, Part 1**
+
+- [ ] A Feathered Serpent shows alert and hunter while the Mouth of K'n-yan holds 3 or more pillar tokens. With the mysterious scepter in the campaign log, an investigator engaged with it is offered Evade on its card: no test, and another enemy at its location takes its damage.
+
 **Return to Heart of the Elders, Part 2**
 
 - [ ] Ruins of K'n-yan's and Treacherous Descent's actions and Subterranean Swamp's free one are offered only to whoever has a compass, a pickaxe and a canteen in the campaign log; the pickaxe lowers the shroud for the rest of the game.

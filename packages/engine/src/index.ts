@@ -387,6 +387,7 @@ export {
   drawnThisPhase,
   drawnThisRound,
   enemyValueOf,
+  evadeAutomatically,
   changeCounter,
   ifThereAre,
   thereAre,

@@ -25,7 +25,8 @@ import {
   type TokenAmount,
 } from './cards';
 import type { ClueSpend, ExploreTarget, UseCardAction } from './commands';
-import { locationOf } from './enemies';
+import { cardActionCost } from './action_costs';
+import { isEvadableBy, locationOf } from './enemies';
 import type { CardActionUsed, CommandDeferred, ExhaustChanged, TokensChanged } from './events';
 import { exhaustChange } from './exhaustion';
 import { decisionId, type CardCode, type InstanceId, type InvestigatorId } from './ids';
@@ -42,7 +43,12 @@ import {
   objectiveLocations,
 } from './abilities/objectives';
 import { CommandRejected } from './rejection';
-import { isRestricted, isRestrictedFor, requireNotRestrictedFor } from './restrictions';
+import {
+  isEnemyRestricted,
+  isRestricted,
+  isRestrictedFor,
+  requireNotRestrictedFor,
+} from './restrictions';
 import type { CardInstance, GameState, Investigator, TokenKind } from './state';
 import { withinLimit, type UsageLimit } from './usage_limits';
 import { requireTurnOf } from './turns';
@@ -56,11 +62,13 @@ import { cosmosDeck, explorationDeck, type ScenarioDeck } from './zone';
  */
 export interface CardAction {
   /**
-   * The action's designator, for the two the rules single out: Resign and Parley never provoke
+   * The action's designator, for those the rules single out: Resign, Parley and Evade never provoke
    * attacks of opportunity (Rules Reference, "Attacks of Opportunity"); every other card action
-   * does. Absent for a plain action.
+   * does. "[action]: Evade." on an enemy (the Feathered Serpent) is an evade action against it, so
+   * only somebody who could evade it is offered it, and it costs what an evade costs
+   * (`cardActionCost`). Absent for a plain action.
    */
-  readonly designator?: 'resign' | 'parley';
+  readonly designator?: 'resign' | 'parley' | 'evade';
   /**
    * A "[free]" ability, taken without spending an action in any player window (Rules Reference,
    * "[free]"): `UseCardAction` takes it outside the taker's turn too and not as an
@@ -562,7 +570,7 @@ export function parleyAction(action: Omit<CardAction, 'designator'>): CardAction
 
 /**
  * Whether `investigator` may take `action`, an action ability of `card` (Rules Reference, "Abilities"):
- * a revealed location's at that location or, marked `fromAnyLocation`, at any, an enemy's at its location (engaged with them or not),
+ * a revealed location's at that location or, marked `fromAnyLocation`, at any, an enemy's at its location (engaged with them or not, unless it is an Evade),
  * a card's in a threat area at its owner's location, a card's attached to a location at that
  * location (Locked Door) or, marked `alsoFromConnecting`, at one connecting to it, and the current agenda's and act's anyone.
  * An unrevealed location has only its unrevealed side's text, so it offers none. A card an
@@ -574,14 +582,21 @@ function offersActionsTo(
   state: GameState,
   card: CardInstance,
   {
+    designator,
     whileControlled,
     alsoFromConnecting,
     fromAnyLocation,
-  }: Pick<CardAction, 'whileControlled' | 'alsoFromConnecting' | 'fromAnyLocation'>,
+  }: Pick<CardAction, 'designator' | 'whileControlled' | 'alsoFromConnecting' | 'fromAnyLocation'>,
   investigator: Investigator,
 ): boolean {
   const { zone } = card;
   const here = investigator.locationId;
+  if (
+    designator === 'evade' &&
+    (!isEvadableBy(ctx, state, card, investigator) ||
+      isEnemyRestricted(ctx, state, card, 'beEvaded'))
+  )
+    return false;
   if (isBlank(ctx, state, card) || (whileControlled ?? false) !== (zone.kind === 'playArea'))
     return false;
   switch (zone.kind) {
@@ -677,17 +692,9 @@ export function cardActionsOfferedTo(
     if (actions.length === 0) return [];
     const advance = advanceActionOf(ctx, card);
     return actions.flatMap((printed, action) => {
-      const {
-        designator,
-        free,
-        actions: actionCost,
-        label,
-        limit,
-        cost,
-        condition,
-        effects,
-      } = printed;
+      const { designator, free, label, limit, cost, condition, effects } = printed;
       const explores = exploredDeckOf(effects);
+      const actionCost = cardActionCost(ctx, state, investigator.id, printed);
       return offersActionsTo(ctx, state, card, printed, investigator) &&
         !isDesignatorRestricted(ctx, state, investigator.id, designator, card) &&
         !isTriggerRestricted(ctx, state, investigator.id, free, card) &&
@@ -701,7 +708,7 @@ export function cardActionsOfferedTo(
               action,
               ...(designator === undefined ? {} : { designator }),
               ...(free === undefined ? {} : { free }),
-              ...(actionCost === undefined ? {} : { actions: actionCost }),
+              ...(free || actionCost === 1 ? {} : { actions: actionCost }),
               ...(cost?.spend === 'groupClues'
                 ? { groupClues: groupClueAmount(state, cost.amount) }
                 : {}),
