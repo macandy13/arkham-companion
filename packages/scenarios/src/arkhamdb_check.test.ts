@@ -132,6 +132,10 @@ import { returnToTheDunwichLegacyEncounterCardDefs } from './return_to_the_dunwi
 import { returnToExtracurricularActivityCardDefs } from './return_to_extracurricular_activity/cards';
 import { returnToTheHouseAlwaysWinsCardDefs } from './return_to_the_house_always_wins/cards';
 import { returnToTheMiskatonicMuseumCardDefs } from './return_to_the_miskatonic_museum/cards';
+import {
+  RETURN_TO_THE_ESSEX_COUNTY_EXPRESS_CODES,
+  returnToTheEssexCountyExpressCardDefs,
+} from './return_to_the_essex_county_express/cards';
 
 // The scenarios' card stats are entered by hand; this check holds them to ArkhamDB's data so a
 // typo can't hide. It needs the cards `pnpm carddata:fetch` caches (never committed), so it runs
@@ -413,6 +417,7 @@ const reverseSides: readonly string[] = [
     RETURN_TO_THREADS_OF_FATE_CODES.loadingDocks,
     RETURN_TO_HEART_OF_THE_ELDERS_PART_ONE_CODES.theWingedSerpent,
     RETURN_TO_THE_WAGES_OF_SIN_CODES.hangmansBrookSpectral,
+    RETURN_TO_THE_ESSEX_COUNTY_EXPRESS_CODES.theConductor,
     ...NEW_HERETIC_SIDES.map(([, story]) => story),
   ],
 ];
@@ -662,6 +667,7 @@ describe.each<{ campaign: string; pack: CheckedPack; cards: readonly CardStats[]
       ...returnToExtracurricularActivityCardDefs,
       ...returnToTheHouseAlwaysWinsCardDefs,
       ...returnToTheMiskatonicMuseumCardDefs,
+      ...returnToTheEssexCountyExpressCardDefs,
     ],
   },
   {
