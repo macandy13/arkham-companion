@@ -54,6 +54,7 @@ import {
   takeHorror,
   type Difficulty,
   type Zone,
+  eachInvestigator,
 } from '../index';
 
 const alice = investigatorId('alice');
@@ -193,6 +194,53 @@ describe('proposeResolution', () => {
       {
         kind: 'command',
         command: { type: 'RecordStory', key: 'pastTheGate', value: { kind: 'flag', value: true } },
+      },
+    ]);
+  });
+
+  it('proposes the rope alice recorded during the game before the resolution’s steps, which already find it in her supplies', () => {
+    const rope = supplyId('rope');
+    const resolutions: ScenarioResolutions = {
+      byId: {
+        [r1]: [
+          {
+            kind: 'when',
+            condition: thereAre(eachInvestigator({ carrying: rope }), { min: 1 }),
+            then: [{ kind: 'record', key: 'climbedOut', value: { kind: 'flag', value: true } }],
+          },
+        ],
+      },
+      none: [],
+    };
+    const log = makeCampaignLog({
+      investigators: [campaignMember('alice', 'Alice', 8, 6), campaignMember('bob', 'Bob', 8, 6)],
+    });
+    const { context, state } = table.withCampaign(log).start();
+
+    const proposal = campaign.proposeResolution(
+      context,
+      stateAfter(
+        context,
+        state,
+        { type: 'RecordSupply', investigatorId: alice, supply: rope },
+        { type: 'RecordSupply', investigatorId: bob, supply: supplyId('map') },
+        endWith(r1),
+      ),
+      resolutions,
+    );
+
+    expect(proposal).toEqual([
+      {
+        kind: 'command',
+        command: { type: 'GainSupplies', code: aliceCode, supply: rope, count: 1 },
+      },
+      {
+        kind: 'command',
+        command: { type: 'GainSupplies', code: bobCode, supply: supplyId('map'), count: 1 },
+      },
+      {
+        kind: 'command',
+        command: { type: 'RecordStory', key: 'climbedOut', value: { kind: 'flag', value: true } },
       },
     ]);
   });
@@ -1029,7 +1077,7 @@ describe('proposeResolution for a resolution that replays the scenario', () => {
     investigators: [campaignMember('alice', 'Alice', 8, 6), campaignMember('bob', 'Bob', 8, 6)],
   });
 
-  it('proposes the replay after the resolution’s own record, leaving out the Doubt the players raised and the elder thing the game added', () => {
+  it('proposes the replay after the resolution’s own record, leaving out the Doubt the players raised, the rope alice recorded and the elder thing the game added', () => {
     const { context, state } = table.withCampaign(log).start();
 
     const proposal = campaign.proposeResolution(
@@ -1038,6 +1086,7 @@ describe('proposeResolution for a resolution that replays the scenario', () => {
         context,
         state,
         { type: 'RecordCampaignStory', key: doubt, value: { kind: 'count', value: 2 } },
+        { type: 'RecordSupply', investigatorId: alice, supply: supplyId('rope') },
         { type: 'ChangeChaosBag', token: 'elderThing', change: 'add', lasts: 'campaign' },
         endWith(resolutionId('R2')),
       ),

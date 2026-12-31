@@ -1016,6 +1016,22 @@ describe('StepPages', () => {
       );
     });
 
+    it("says on River Canyon's page that its own text decides about Alder's move", () => {
+      const table = alderExplored();
+      const { encounter } = table.board;
+      const board = boardWhere(table.board, {
+        encounter: {
+          ...encounter,
+          explored: encounter.explored.map((found) => ({ ...found, explorerMovesLater: true })),
+        },
+      });
+      render(pagesFor(table, { board }));
+
+      expect(screen.getByRole('dialog', { name: 'River Canyon' }).textContent).toContain(
+        'Alder found River Canyon: put it into play on the map, then its own text says whether Alder moves there',
+      );
+    });
+
     it("shows River Canyon's page only once the step's own page is read", () => {
       const alderToDraw: SkippedEffect[] = [
         { kind: 'upkeep', investigatorId: alder, investigator: 'Alder', draw: 1 },

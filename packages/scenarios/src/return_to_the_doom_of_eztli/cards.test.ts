@@ -39,7 +39,10 @@ import {
   forgottenAgeEncounterCardDefs,
 } from '../the_forgotten_age/encounter_sets';
 import { FORGOTTEN_AGE_STORY } from '../the_forgotten_age/story';
-import { FORGOTTEN_AGE_SUPPLIES } from '../the_forgotten_age/supplies';
+import {
+  FORGOTTEN_AGE_SUPPLIES,
+  RETURN_TO_THE_FORGOTTEN_AGE_SUPPLIES,
+} from '../the_forgotten_age/supplies';
 import { RETURN_TO_THE_DOOM_OF_EZTLI_CODES, returnToTheDoomOfEztliCards } from './cards';
 
 /** The location `investigator` is at. */
@@ -920,8 +923,9 @@ describe('Throne Room', () => {
   const alice = investigatorId('alice');
   const bob = investigatorId('bob');
   const throneRoom = instanceId('throne_room');
+  const { mysteriousScepter } = RETURN_TO_THE_FORGOTTEN_AGE_SUPPLIES;
 
-  /** Alice on her turn in the Throne Room with bob, which holds `clues` and `doom`. */
+  /** A campaign game: alice on her turn in the Throne Room with bob, which holds `clues` and `doom`. */
   const aliceAtTheThrone = ({ clues, doom }: { clues: number; doom: number }) =>
     PlayTable.start(
       newGame()
@@ -932,6 +936,7 @@ describe('Throne Room', () => {
         )
         .withInvestigator(alice, { locationId: throneRoom })
         .withInvestigator(bob, { locationId: throneRoom })
+        .withCampaign(logCarrying({ alice: [], bob: [] }))
         .withTurnOf(alice),
     );
 
@@ -939,13 +944,14 @@ describe('Throne Room', () => {
     expect(aliceAtTheThrone({ clues: 1, doom: 1 }).board.vengeancePoints).toBe(1);
   });
 
-  it('reminds the table of the mysterious scepter for alice’s action, and refuses bob the same action the round after', () => {
+  it('records the mysterious scepter in alice’s supplies for her action, and refuses bob the same action the round after', () => {
     const table = aliceAtTheThrone({ clues: 0, doom: 0 });
 
     table.useCardAction(alice, throneRoom);
 
-    expect(table.state.meta.reminders).toMatchObject([
-      { text: 'scenario.returnToTheDoomOfEztli.mysteriousScepter', ends: 'scenario' },
+    expect(table.state.campaign?.investigators).toMatchObject([
+      { name: 'alice', supplies: { [mysteriousScepter]: 1 } },
+      { name: 'bob', supplies: {} },
     ]);
     expect(table.board.investigator(alice).actions).toBe(2);
     bobsTurnInRoundTwo(table);

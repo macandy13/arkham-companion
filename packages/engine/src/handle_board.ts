@@ -260,7 +260,11 @@ export function handlePutLocationIntoPlay(
   const inPlay = replay(placed, state);
   const revealed = card.faceUp ? [] : revealEvents(ctx, inPlay, card.id);
   const found = [...placed, ...revealed];
-  if (cardStats(ctx.cards, card.code).explorerMovesLater) return found;
+  // With its explorer out of the game nobody is left to end the exploration from the card's ability.
+  const waitsForItsAbility =
+    cardStats(ctx.cards, card.code).explorerMovesLater &&
+    isActiveInvestigator(state, card.exploredBy);
+  if (waitsForItsAbility) return found;
   const finished = handleFinishExploration(ctx, replay(revealed, inPlay), {
     type: 'FinishExploration',
     locationId: card.id,

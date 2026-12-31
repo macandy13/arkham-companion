@@ -33,7 +33,7 @@ Each scenario's own checklist holds for its Return to version too ([The Untamed 
 - [ ] Mosaic Chamber offers its action to an investigator with a canteen while a location holds doom; you pick the location that loses 1.
 - [ ] Tomb of the Ancients offers its action while somebody there has rope, once per round: you pick a revealed location up to 3 connections away and move there; the map shows the two connected until the round ends.
 - [ ] Grand Chamber offers its action to an investigator with a map while it has no clues; from then on it counts Victory 1 instead of Vengeance 1.
-- [ ] The Throne Room counts its Vengeance 1 while it holds doom. Without clues and doom it offers the mysterious scepter once, and a reminder says to write it down.
+- [ ] The Throne Room counts its Vengeance 1 while it holds doom. Without clues and doom it offers the mysterious scepter once, which goes into the investigator's supplies in the campaign log with the resolution.
 - [ ] Exploring Snake Pit puts 1 Pit Viper per investigator (at most 3) there before the explorer moves; with binoculars at their location the app asks whether they move, else they go and the vipers engage them.
 
 **Return to Threads of Fate**
@@ -65,6 +65,6 @@ Each scenario's own checklist holds for its Return to version too ([The Untamed 
 ## Left to the players
 
 - Turning act experience into supply points at the Resupply Point: the shop offers its usual points only, so add the bought points by hand (#2459).
-- The mysterious scepter (Return to The Doom of Eztli), sticky goop (Return to Heart of the Elders, Part 2) and the Key of Eztli: keep them beside the campaign log, whose supplies don't list them yet (#2458).
+- The Key of Eztli (Return to The Depths of Yoth's resolution): add it to an investigator's supplies on the campaign log page (#2458).
 - Return to The City of Archives: Cyclopean Vaults' discard of each non-weakness card and its draw up to exactly 5 cards.
 - Everything each scenario's own checklist leaves to the players.

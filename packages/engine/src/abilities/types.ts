@@ -800,6 +800,7 @@ export type AbilityCommand =
           | 'ReadCodexEntry'
           | 'ReadFlashback'
           | 'RecordCampaignStory'
+          | 'RecordSupply'
           | 'TakeRandomBasicWeakness'
           | 'TakeDamageAndHorror'
           | 'CheckDoomThreshold'

@@ -888,12 +888,14 @@ export interface EncounterCardView {
 /**
  * A location an Explore found that waits set aside (`EncounterPilesView.explored`): the card and
  * the investigator whose Explore found it, who moves to it once the players place it,
- * unless a card keeps them where they are (`explorerStays`, No Turning Back).
+ * unless a card keeps them where they are (`explorerStays`, No Turning Back); the location's own
+ * text comes before that move (`CardStats.explorerMovesLater`, Snake Pit) with `explorerMovesLater`.
  */
 export interface ExploredLocationView {
   card: EncounterCardView;
   explorer: InvestigatorId;
   explorerStays?: true;
+  explorerMovesLater?: true;
 }
 
 /**
@@ -1435,6 +1437,9 @@ export class BoardView {
             card: encounterCardView(this.ctx, this.state, card),
             explorer: exploredBy,
             ...(stays && { explorerStays: true as const }),
+            ...(cardStats(this.ctx.cards, card.code).explorerMovesLater && {
+              explorerMovesLater: true as const,
+            }),
           },
         ];
       }),

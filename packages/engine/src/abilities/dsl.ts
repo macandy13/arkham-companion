@@ -3082,6 +3082,11 @@ export function playingInCampaignMode(): AbilityCondition {
   return { kind: 'campaignMode' };
 }
 
+/** "Record 'sticky goop' in your supplies" (`RecordSupply`), nothing in a standalone game. */
+export function recordInYourSupplies(supply: SupplyId): AbilityEffect {
+  return { type: 'RecordSupply', investigatorId: you(), supply };
+}
+
 /**
  * "Check your supplies. If you have a [`supply`]": the investigator the window names carries it by
  * the game's campaign log, for a choice option's `when` or an action's condition. Never holds in a

@@ -177,6 +177,7 @@ export const appTexts = {
     counterRemoved: 'Counter {{name}} removed',
     counterChanged: '{{name}}: {{from}} → {{to}}',
     storyRecorded: 'Campaign log: {{text}}',
+    supplyRecorded: '{{investigator}} records {{supply}} in their supplies',
     storyStruck: 'Campaign log: {{text}} struck out',
     storyCount: 'Campaign log: {{text}} {{count}}',
     note: 'Note: {{text}}',
@@ -452,6 +453,8 @@ export const appTexts = {
     went: '{{card}}: {{place}}',
     foundLabel: 'Location found',
     foundPrompt: '{{name}} found {{card}}: put it into play on the map, then {{name}} moves there',
+    foundPromptOwnText:
+      '{{name}} found {{card}}: put it into play on the map, then its own text says whether {{name}} moves there',
     foundPromptStays:
       '{{name}} found {{card}}: put it into play on the map. {{name}} can’t move now and stays where they are',
     place: {
@@ -643,6 +646,9 @@ export const appTexts = {
     gasoline: 'Gasoline',
     pocketknife: 'Pocketknife',
     pickaxe: 'Pickaxe',
+    mysteriousScepter: 'Mysterious scepter',
+    stickyGoop: 'Sticky goop',
+    keyOfEztli: 'Key of Eztli',
   },
   reliance: {
     title: 'What the app tells you',

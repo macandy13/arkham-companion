@@ -65,6 +65,7 @@ const SCENARIO_EVENTS = [
   'IncursionResolved',
   'ScenarioCounterChanged',
   'CampaignStoryRecorded',
+  'SupplyRecorded',
   'NoteWritten',
   'RevelationResolved',
   'PhaseChanged',
@@ -230,6 +231,11 @@ function scenarioLine(
       return t('log.counterChanged', { name: event.name, from: event.from, to: event.to });
     case 'CampaignStoryRecorded':
       return storyLine(t, event.key, event.value);
+    case 'SupplyRecorded':
+      return t('log.supplyRecorded', {
+        investigator: names.investigator(event.investigatorId),
+        supply: t(`supplies.${event.supply}`),
+      });
     case 'NoteWritten':
       return t('log.note', { text: event.text });
     case 'RevelationResolved':

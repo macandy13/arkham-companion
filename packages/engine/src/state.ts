@@ -39,6 +39,7 @@ import {
   type ResolutionId,
   type CounterName,
   type OptionId,
+  type SupplyId,
 } from './ids';
 import type { Defeat, EncounterCardDrawn } from './events';
 import type { GameMap, GridCell, LastingConnection } from './map';
@@ -1144,6 +1145,12 @@ export interface StageDeckState {
   more?: Partial<Record<DeckNumber, InstanceId>>;
 }
 
+/** A supply a team member gained during the game (`GameState.supplyChangesInGame`). */
+export interface SupplyChange {
+  code: InvestigatorCode;
+  supply: SupplyId;
+}
+
 /**
  * Complete state of one scenario in play. Only ever produced by the reducer
  * (`apply`/`replay`) from events; never mutated directly.
@@ -1195,6 +1202,12 @@ export interface GameState {
    * into the campaign log (`proposeResolution`). None when absent.
    */
   storyRecordedInGame?: readonly string[];
+  /**
+   * The supplies recorded during this game (`SupplyRecorded`), in order; `campaign` holds them
+   * already. The resolution writes them into the campaign log (`proposeResolution`). None when
+   * absent.
+   */
+  supplyChangesInGame?: readonly SupplyChange[];
   pending: Decision[];
 }
 

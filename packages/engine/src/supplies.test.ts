@@ -9,6 +9,7 @@ import {
   newGame,
   not,
   PlayTable,
+  recordInYourSupplies,
   suppliesUnknown,
   supplyId,
   takeDamage,
@@ -87,6 +88,56 @@ describe('a well whose action checks for a rope: 1 damage with one, 1 horror wit
     table.takeWounds(alice, { horror: 1 });
 
     expect(tokensOf(table.state, alice)).toMatchObject({ horror: 1 });
+  });
+});
+
+describe('RecordSupply', () => {
+  const shed = instanceId('shed');
+  /**
+   * Alice, with nothing in her supplies, takes the shed's "record 'rope' in your supplies and take
+   * 1 damage", with bob there too.
+   */
+  const aliceTakesTheRope = (played: (table: GameBuilder) => GameBuilder) => {
+    const table = PlayTable.start(
+      played(
+        newGame()
+          .withLocation(
+            shed,
+            blankLocation('shed', {
+              actions: [{ effects: [recordInYourSupplies(rope), takeDamage(1, you())] }],
+            }),
+            { revealed: true },
+          )
+          .withInvestigator(alice, { locationId: shed })
+          .withInvestigator(bob, { locationId: shed })
+          .withTurnOf(alice),
+      ),
+    );
+    table.useCardAction(alice, shed);
+    table.takeWounds(alice, { damage: 1 });
+    return table;
+  };
+
+  it('gives alice, not bob, 1 more rope in the game’s copy of the log each time', () => {
+    const table = aliceTakesTheRope((game) =>
+      game.withCampaign(logCarrying({ alice: [], bob: [] })),
+    );
+    expect(table.state.campaign?.investigators).toMatchObject([
+      { name: 'alice', supplies: { [rope]: 1 } },
+      { name: 'bob', supplies: {} },
+    ]);
+
+    table.useCardAction(alice, shed);
+
+    expect(table.state.campaign?.investigators[0]?.supplies).toEqual({ [rope]: 2 });
+  });
+
+  it('records nothing in a standalone game, whose other effects still resolve', () => {
+    const table = aliceTakesTheRope((game) => game);
+
+    expect(table.state.campaign).toBeUndefined();
+    expect(table.events.map(({ type }) => type)).not.toContain('SupplyRecorded');
+    expect(tokensOf(table.state, alice)).toMatchObject({ damage: 1 });
   });
 });
 

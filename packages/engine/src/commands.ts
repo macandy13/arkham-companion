@@ -23,6 +23,7 @@ import type {
   ResolutionId,
   ScenarioId,
   OptionId,
+  SupplyId,
 } from './ids';
 import type { GridCell, LastingConnection, MapPlacement, MapSide, MapSpec } from './map';
 import type { ReminderEnd, ReminderHolder } from './reminders';
@@ -134,6 +135,7 @@ export type Command = AskedByCard &
     | ResolveAtRandom
     | ChangeScenarioCounter
     | RecordCampaignStory
+    | RecordSupply
     | WriteNote
     | RemoveScenarioCounter
     | UseAbility
@@ -1891,6 +1893,19 @@ export interface RecordCampaignStory {
    * earlier memories stay). Written `addToStoryList(key, names)`.
    */
   adds?: true;
+}
+
+/**
+ * "Record 'mysterious scepter' in your supplies" (Return to The Doom of Eztli's Throne Room):
+ * `investigatorId` carries one more `supply` in the game's copy of the campaign log
+ * (`GameState.campaign`), so the cards' supply checks read it from now on, and the resolution writes
+ * it into the campaign log (`GameState.supplyChangesInGame`, `proposeResolution`). Nothing for an
+ * investigator no log lists, as in a standalone game. Produces `SupplyRecorded`.
+ */
+export interface RecordSupply {
+  type: 'RecordSupply';
+  investigatorId: InvestigatorId;
+  supply: SupplyId;
 }
 
 /**

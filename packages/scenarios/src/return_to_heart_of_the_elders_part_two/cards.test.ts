@@ -15,7 +15,10 @@ import {
 } from '@arkham/engine';
 import { cardIn, logCarrying, rejectionOf } from '@arkham/engine/test/utils';
 import { HEART_OF_THE_ELDERS_PART_TWO_CODES } from '../heart_of_the_elders/part_two_cards';
-import { FORGOTTEN_AGE_SUPPLIES } from '../the_forgotten_age/supplies';
+import {
+  FORGOTTEN_AGE_SUPPLIES,
+  RETURN_TO_THE_FORGOTTEN_AGE_SUPPLIES,
+} from '../the_forgotten_age/supplies';
 import {
   RETURN_TO_HEART_OF_THE_ELDERS_PART_TWO_CODES as codes,
   returnToHeartOfTheEldersPartTwoCards,
@@ -137,8 +140,9 @@ describe("Ruins of K'n-yan", () => {
 describe('Subterranean Swamp', () => {
   const swamp = instanceId('swamp');
   const { canteen, pocketknife } = FORGOTTEN_AGE_SUPPLIES;
+  const { stickyGoop } = RETURN_TO_THE_FORGOTTEN_AGE_SUPPLIES;
 
-  it('has 1 doom after alice, who has a canteen, used its free action, and reminds the table of the sticky goop', () => {
+  it('has 1 doom after alice, who has a canteen, used its free action, and the sticky goop is in her supplies', () => {
     const table = aliceAt(swamp, codes.subterraneanSwamp, {
       clues: 0,
       carrying: { alice: [canteen], bob: [] },
@@ -147,11 +151,9 @@ describe('Subterranean Swamp', () => {
     table.useCardAction(alice, swamp);
 
     expect(table.state.cards[swamp]?.tokens.doom).toBe(1);
-    expect(table.state.meta.reminders).toMatchObject([
-      {
-        text: 'scenario.returnToHeartOfTheEldersPartTwo.swampCanteen.remembered',
-        ends: 'scenario',
-      },
+    expect(table.state.campaign?.investigators).toMatchObject([
+      { name: 'alice', supplies: { [canteen]: 1, [stickyGoop]: 1 } },
+      { name: 'bob', supplies: {} },
     ]);
     expect(table.board.investigator(alice).actions).toBe(3);
   });
@@ -167,12 +169,18 @@ describe('Subterranean Swamp', () => {
     });
   });
 
-  it('refuses bob, who has a canteen too, its free action once alice has used it', () => {
+  it('refuses bob, who has a canteen too, its free action the round after alice used it', () => {
     const table = aliceAt(swamp, codes.subterraneanSwamp, {
       clues: 0,
       carrying: { alice: [canteen], bob: [canteen] },
     });
     table.useCardAction(alice, swamp);
+    table.endTurn(alice);
+    table.startTurn(bob);
+    table.endTurn(bob);
+    while (table.state.meta.round === 1 || table.state.meta.phase !== 'investigation')
+      table.nextPhase();
+    table.startTurn(bob);
 
     expect(rejectionOf(() => table.useCardAction(bob, swamp))).toMatchObject({
       code: 'cardActionLimitReached',
