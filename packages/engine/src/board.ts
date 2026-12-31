@@ -68,8 +68,9 @@ function printedConnections(ctx: EngineContext, state: GameState): Edge[] {
 /**
  * Every connection that holds now: the printed ones no effect cut (`uncutPrintedConnections`),
  * then the open ones the maps declare for what no card prints (`GameMap.connections`: card text
- * such as the Main Path's "is connected to each other Woods location", or an effect), less those
- * the printed ones already make; neither while a card has the players ignore all connections
+ * such as the Main Path's "is connected to each other Woods location", or an effect) and those an
+ * effect makes for a while (`GameMeta.lastingConnections`), less those the printed ones already
+ * make; neither while a card has the players ignore all connections
  * (`ConnectionRule.replacesPrinted`), which leaves those cards make (`ConnectionRule.link`).
  */
 export function openConnections(ctx: EngineContext, state: GameState): Edge[] {
@@ -80,8 +81,14 @@ export function openConnections(ctx: EngineContext, state: GameState): Edge[] {
     : allConnections(state)
         .map(({ edge }) => edge)
         .filter((edge) => isConnectionOpen(state, edge));
+  const forAWhile = ignored
+    ? []
+    : (state.meta.lastingConnections ?? [])
+        .map(({ from, to }): Edge => ({ from, to, oneWay: false }))
+        .filter((edge) => isConnectionOpen(state, edge));
   const made = [
     ...declared,
+    ...forAWhile,
     ...inFrontConnections(ctx, state),
     ...adjacentConnections(ctx, state),
     ...rowConnections(ctx, state),

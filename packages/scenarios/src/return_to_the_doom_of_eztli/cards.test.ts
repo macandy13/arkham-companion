@@ -575,6 +575,117 @@ describe('Mosaic Chamber', () => {
   });
 });
 
+describe('Tomb of the Ancients', () => {
+  const alice = investigatorId('alice');
+  const bob = investigatorId('bob');
+  const tomb = instanceId('tomb');
+  const stairs = instanceId('stairs');
+  const well = instanceId('well');
+  const bridge = instanceId('bridge');
+  const cave = instanceId('cave');
+  const { rope } = FORGOTTEN_AGE_SUPPLIES;
+
+  /**
+   * Alice on her turn and bob in the tomb, from which a path leads to the stairs, the unrevealed
+   * well, the bridge 3 connections away and the cave 4 away.
+   */
+  const aliceInTheTomb = (carrying: Parameters<typeof logCarrying>[0]) =>
+    PlayTable.start(
+      newGame()
+        .withLocation(
+          tomb,
+          cardIn(returnToTheDoomOfEztliCards, RETURN_TO_THE_DOOM_OF_EZTLI_CODES.tombOfTheAncients),
+          { revealed: true },
+        )
+        .withLocation(stairs, blankLocation('stairs'), { revealed: true })
+        .withLocation(well, blankLocation('well'))
+        .withLocation(bridge, blankLocation('bridge'), { revealed: true })
+        .withLocation(cave, blankLocation('cave'), { revealed: true })
+        .withConnection(tomb, stairs)
+        .withConnection(stairs, well)
+        .withConnection(well, bridge)
+        .withConnection(bridge, cave)
+        .withInvestigator(alice, { locationId: tomb })
+        .withInvestigator(bob, { locationId: tomb })
+        .withCampaign(logCarrying(carrying))
+        .withTurnOf(alice),
+    );
+
+  const whereIs = (table: PlayTable, investigator: InvestigatorId) =>
+    table.state.investigators.find(({ id }) => id === investigator)?.locationId;
+
+  it('moves alice to the stairs or the bridge with bob’s rope, and connects the bridge and the tomb both ways until the round ends', () => {
+    const table = aliceInTheTomb({ alice: [], bob: [rope] });
+
+    table.useCardAction(alice, tomb);
+    expect(table.state.pending).toMatchObject([
+      { decider: { investigatorId: alice }, options: [{ target: stairs }, { target: bridge }] },
+    ]);
+    table.answerOnly('bridge');
+
+    expect(whereIs(table, alice)).toBe(bridge);
+    expect(table.board.investigator(alice).actions).toBe(2);
+    table.moveTo(alice, tomb);
+    table.moveTo(alice, bridge);
+    expect(whereIs(table, alice)).toBe(bridge);
+    bobsTurnInRoundTwo(table);
+    expect(rejectionOf(() => table.moveTo(bob, bridge)).code).toBe('notConnected');
+  });
+
+  it('refuses bob the action in the round alice took it, and lets him take it in the next', () => {
+    const table = aliceInTheTomb({ alice: [], bob: [rope] });
+    table.useCardAction(alice, tomb);
+    table.answerOnly('stairs');
+
+    table.endTurn(alice);
+    table.startTurn(bob);
+    const refused = rejectionOf(() => table.useCardAction(bob, tomb));
+    table.endTurn(bob);
+    while (table.state.meta.round === 1 || table.state.meta.phase !== 'investigation')
+      table.nextPhase();
+    table.startTurn(bob);
+    table.useCardAction(bob, tomb);
+    table.answerOnly('bridge');
+
+    expect(refused.code).toBe('cardActionLimitReached');
+    expect(whereIs(table, bob)).toBe(bridge);
+  });
+
+  it('offers alice the action in a standalone game that doesn’t know who has rope', () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(
+          tomb,
+          cardIn(returnToTheDoomOfEztliCards, RETURN_TO_THE_DOOM_OF_EZTLI_CODES.tombOfTheAncients),
+          { revealed: true },
+        )
+        .withLocation(stairs, blankLocation('stairs'), { revealed: true })
+        .withConnection(tomb, stairs)
+        .withInvestigator(alice, { locationId: tomb })
+        .withTurnOf(alice),
+    );
+
+    table.useCardAction(alice, tomb);
+
+    expect(whereIs(table, alice)).toBe(stairs);
+  });
+
+  it('refuses alice the action when only bob, who has left for the stairs, has rope', () => {
+    const table = aliceInTheTomb({ alice: [], bob: [rope] });
+    table.endTurn(alice);
+    table.startTurn(bob);
+    table.moveTo(bob, stairs);
+    table.endTurn(bob);
+    while (table.state.meta.round === 1 || table.state.meta.phase !== 'investigation')
+      table.nextPhase();
+    table.startTurn(alice);
+
+    expect(rejectionOf(() => table.useCardAction(alice, tomb)).code).toBe(
+      'cardActionConditionUnmet',
+    );
+  });
+});
+
 describe('Return to Grand Chamber', () => {
   const alice = investigatorId('alice');
   const bob = investigatorId('bob');

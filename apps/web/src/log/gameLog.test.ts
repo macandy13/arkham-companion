@@ -705,6 +705,16 @@ describe('gameLog', () => {
     expect(lastStepOf(t, table)).toEqual([line]);
   });
 
+  it('tells that an effect connected the Study and the Hallway for the round', () => {
+    const table = PlayTable.start(rolandsTurn);
+
+    table.play({ type: 'ConnectUntil', from: study, to: hallway, until: 'round' });
+
+    expect(lastStepOf(t, table)).toEqual([
+      'Study and Hallway are connected until the end of the round',
+    ]);
+  });
+
   it.each<{ placed: number; delta: number; line: string }>([
     { placed: 0, delta: 2, line: 'Now 2 barriers stand between Study and Hallway' },
     { placed: 2, delta: -1, line: 'Now 1 barrier stands between Study and Hallway' },

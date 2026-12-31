@@ -24,7 +24,7 @@ import type {
   ScenarioId,
   OptionId,
 } from './ids';
-import type { GridCell, MapPlacement, MapSide, MapSpec } from './map';
+import type { GridCell, LastingConnection, MapPlacement, MapSide, MapSpec } from './map';
 import type { ReminderEnd, ReminderHolder } from './reminders';
 import type { ReminderTrigger } from './reminders_due';
 import type { InvestigatorRestriction, PlayerCardType } from './restrictions';
@@ -66,6 +66,7 @@ export type Command = AskedByCard &
     | RemoveLocation
     | AddConnection
     | RemoveConnection
+    | ConnectUntil
     | RevealLocation
     | FlipCard
     | SwapCard
@@ -482,6 +483,15 @@ export interface AddConnection {
   to: InstanceId;
   /** One-way edges only allow movement from `from` to `to`. Default false. */
   oneWay?: boolean;
+}
+
+/**
+ * "Until the end of the round, [this] is considered to be connected to that location, and vice
+ * versa" (Tomb of the Ancients): a two-way connection that goes by itself (`LastingConnection`).
+ * Nothing unless both are different locations in play. Produces `ConnectedUntil`.
+ */
+export interface ConnectUntil extends LastingConnection {
+  type: 'ConnectUntil';
 }
 
 /**

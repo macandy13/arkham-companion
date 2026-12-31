@@ -29,6 +29,7 @@ import {
   trait,
   type CardStats,
   type Command,
+  PlayTable,
   type InstanceId,
   type Rejection,
   type Zone,
@@ -184,6 +185,45 @@ describe('AddConnection', () => {
   });
 });
 
+describe('ConnectUntil', () => {
+  const connectStudyAndHall: Command = {
+    type: 'ConnectUntil',
+    from: study,
+    to: hall,
+    until: 'round',
+  };
+
+  it('connects the study and the hall both ways until the round ends', () => {
+    const alice = investigatorId('alice');
+    const played = PlayTable.start(
+      newGame()
+        .withLocation(study, studyCard, { revealed: true })
+        .withLocation(hall, hallCard, { revealed: true })
+        .withInvestigator(alice, { locationId: study })
+        .withTurnOf(alice),
+    );
+
+    played.play(connectStudyAndHall);
+
+    expect(neighbours(played.ctx, played.state, study)).toEqual([hall]);
+    expect(neighbours(played.ctx, played.state, hall)).toEqual([study]);
+    played.endTurn(alice);
+    while (!played.events.some(({ type }) => type === 'RoundEnded')) played.nextPhase();
+    expect(neighbours(played.ctx, played.state, study)).toEqual([]);
+  });
+
+  it.each([
+    { to: study, name: 'itself' },
+    { to: attic, name: 'the attic, which is set aside' },
+  ])('does nothing between the study and $name', ({ to }) => {
+    const played = PlayTable.start(table);
+
+    played.play({ ...connectStudyAndHall, to });
+
+    expect(played.state.meta.lastingConnections).toBeUndefined();
+  });
+});
+
 describe('RemoveConnection', () => {
   it('removes an undirected edge given in the opposite direction', () => {
     const { context, state } = table.withConnection(study, hall).start();
@@ -336,6 +376,21 @@ describe('a card that has the players ignore all connections (connections replac
     const { context, state } = ignoring(act);
 
     expect([...neighbours(context, state, hall)].sort()).toEqual(connected);
+  });
+
+  it('ignores a connection an effect made for the round as well', () => {
+    const { context, state } = ignoring(
+      blankAct('lost_ways', { connections: { replacesPrinted: true } }),
+    );
+
+    const after = stateAfter(context, state, {
+      type: 'ConnectUntil',
+      from: study,
+      to: cellar,
+      until: 'round',
+    });
+
+    expect(neighbours(context, after, study)).toEqual([]);
   });
 });
 

@@ -196,6 +196,14 @@ export function apply(state: GameState, event: Event): GameState {
       }));
     case 'ConnectionChanged':
       return applyConnectionChanged(state, event);
+    case 'ConnectedUntil':
+      return {
+        ...state,
+        meta: {
+          ...state.meta,
+          lastingConnections: [...(state.meta.lastingConnections ?? []), event.connection],
+        },
+      };
     case 'MapAdded':
       return applyMapAdded(state, event);
     case 'LayoutCellSet':

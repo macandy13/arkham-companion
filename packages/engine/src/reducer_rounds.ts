@@ -43,7 +43,10 @@ export function applyRoundEnded(state: GameState): GameState {
             withoutKey(
               withoutKey(
                 withoutKey(
-                  withoutKey(withoutKey(state.meta, 'actionsTaken'), 'lastingRestrictions'),
+                  withoutKey(
+                    withoutKey(withoutKey(state.meta, 'actionsTaken'), 'lastingRestrictions'),
+                    'lastingConnections',
+                  ),
                   'exhaustedThroughUpkeep',
                 ),
                 'cannotReadyThisRound',

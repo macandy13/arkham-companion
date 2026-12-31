@@ -16,7 +16,7 @@ import type {
   ResolutionId,
   ScenarioId,
 } from './ids';
-import type { Edge, GameMap, GridCell } from './map';
+import type { Edge, GameMap, GridCell, LastingConnection } from './map';
 import type { Rejection } from './rejection';
 import type { Reminder } from './reminders';
 import type { InvestigatorRestriction } from './restrictions';
@@ -73,6 +73,7 @@ export type Event =
   | CardFlipped
   | CardCodeChanged
   | ConnectionChanged
+  | ConnectedUntil
   | MapAdded
   | LayoutCellSet
   | EmptySpacePlaced
@@ -440,6 +441,12 @@ export interface LocationCovered {
   locationId: InstanceId;
   coveredId: InstanceId;
   explorer?: InvestigatorId;
+}
+
+/** An effect connected two locations for a while (`GameMeta.lastingConnections`). Produced by `ConnectUntil`. */
+export interface ConnectedUntil {
+  type: 'ConnectedUntil';
+  connection: LastingConnection;
 }
 
 /**

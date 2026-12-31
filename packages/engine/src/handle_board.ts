@@ -12,11 +12,13 @@ import {
   validateGridCell,
   validateLayout,
   validateLocationCard,
+  isLocationInPlay,
 } from './board';
 import { cardStats, type EngineContext } from './cards';
 import { isNonNegativeInteger } from '@arkham/util';
 import type {
   AddConnection,
+  ConnectUntil,
   AddMap,
   MoveLocationOnMap,
   PlaceEmptySpace,
@@ -36,6 +38,7 @@ import type {
   Event,
   CardFlipped,
   CardMoved,
+  ConnectedUntil,
   ConnectionChanged,
   DecisionRequested,
   EmptySpaceRemoved,
@@ -79,6 +82,15 @@ export function handleAddConnection(
   if (allConnections(state).some(({ edge: existing }) => sameEdge(existing, edge)))
     throw new CommandRejected({ code: 'duplicateConnection', from: edge.from, to: edge.to });
   return [{ type: 'ConnectionChanged', change: 'added', mapId: cmd.mapId, edge }];
+}
+
+/** `ConnectUntil`: the connection for a while between two different locations in play, else nothing. */
+export function handleConnectUntil(
+  state: GameState,
+  { from, to, until }: ConnectUntil,
+): ConnectedUntil[] {
+  if (from === to || !isLocationInPlay(state, from) || !isLocationInPlay(state, to)) return [];
+  return [{ type: 'ConnectedUntil', connection: { from, to, until } }];
 }
 
 /**

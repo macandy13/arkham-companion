@@ -39,7 +39,7 @@ import {
   optionId,
   type SupplyId,
 } from '../ids';
-import type { GridCell, MapSide } from '../map';
+import type { GridCell, LastingConnection, MapSide } from '../map';
 import type { Key } from '../keys';
 import type { UsageLimit } from '../usage_limits';
 import type { ModifierDuration } from '../lasting_modifiers';
@@ -1664,6 +1664,18 @@ export function modify(
  */
 export function setForTheGame(card: RelativeCard, value: CardValue, setTo: number): AbilityEffect {
   return { type: 'Modify', cardId: card, value, setTo, until: 'game' };
+}
+
+/**
+ * "Until the end of the round, [this] is considered to be connected to that location, and vice
+ * versa" (`ConnectUntil`): `connectUntil(self(), thatCard(), 'round')` (Tomb of the Ancients).
+ */
+export function connectUntil(
+  from: RelativeCard,
+  to: RelativeCard,
+  until: LastingConnection['until'],
+): AbilityEffect {
+  return { type: 'ConnectUntil', from, to, until };
 }
 
 /**
