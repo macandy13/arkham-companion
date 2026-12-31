@@ -37,6 +37,8 @@ import {
   blackThroneCards,
   DEPTHS_OF_YOTH_CODES,
   depthsOfYothCards,
+  devilReef,
+  devilReefCards,
   DEVOURER_BELOW_CODES,
   FORGOTTEN_AGE_CODES,
   GATHERING_CODES,
@@ -1172,6 +1174,25 @@ export function pathOfThornsFoundExport(title: string): Buffer {
   });
   table.play(explore(rolandId, explorationDeck));
   return exportOf(title, table, 'path_of_thorns_found');
+}
+
+/**
+ * An export file of a solo game of Devil Reef titled `title`, set up with seed 3, its by-hand
+ * player-card steps (Elina Harper, Thomas Dawson) marked done and round 1's investigation phase
+ * begun: Roland Banks sits in the Fishing Vessel at fully flooded Churning Waters above the five
+ * unrevealed islands, as the scenario starts.
+ */
+export function inTheFishingVesselExport(title: string): Buffer {
+  const setupKey = 'scenario.devilReef.setup';
+  const table = PlayTable.setUp(
+    { cards: cardDbWith(devilReefCards, [investigatorCardStats(roland)]), scenario: devilReef },
+    { investigators: [{ id: rolandId, code: roland.code }], seed: 3 },
+  );
+  for (const step of ['removeElina', 'dawsonInDeck']) {
+    table.answerDecision(decisionId(`setupByHand:${setupKey}.${step}`), 'setup by hand done');
+  }
+  table.nextPhase();
+  return exportOf(title, table, 'in_the_fishing_vessel');
 }
 
 /**
