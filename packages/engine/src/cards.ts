@@ -713,7 +713,8 @@ function withInstructions(def: CardStats): CardStats {
  *   A location printed as several cards, of which one is in the game, lists them all (New
  *   Horizons' Storage, a Day and a Night card): those at the one in play are asked.
  *   `locationWith` asks those at any location it matches instead ("investigators at any
- *   non-[[Campsite]] locations", Exploring the Rainforest).
+ *   non-[[Campsite]] locations", Exploring the Rainforest). `on` is the window it asks in:
+ *   "At the end of the round" unless the card says "When the round ends" (`whenRoundEnds`).
  * - `cluesOnSelf`: an objective that advances it once `clues` are on it (Disrupting the Ritual).
  */
 export type ActAdvanceRule =
@@ -728,6 +729,7 @@ export type ActAdvanceRule =
       kind: 'spendCluesAtRoundEnd';
       clues: ScaledValue;
       decision: DecisionId;
+      on?: 'whenRoundEnds';
     } & ObjectivePlace)
   | { kind: 'cluesOnSelf'; clues: ScaledValue };
 

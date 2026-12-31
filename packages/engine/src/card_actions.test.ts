@@ -60,6 +60,8 @@ import {
   type InvestigatorId,
   type ActAdvance,
   type UseCardAction,
+  atEndOfRound,
+  placeDoomOnSelf,
 } from './index';
 import {
   answer,
@@ -1578,6 +1580,46 @@ describe('advancing the act by spending clues at the end of the round', () => {
       [alice, 0],
       [bob, 0],
     ]);
+  });
+
+  it('asks “when the round ends” before a clock gets its 1 doom at the end of the round, which it gets once the act has advanced', () => {
+    const clock = instanceId('clock');
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(hall, blankLocation('hall'), { revealed: true })
+        // An agenda hears the round end ahead of the act.
+        .withAgenda(
+          clock,
+          blankAgenda('clock', null, { abilities: [atEndOfRound(placeDoomOnSelf(1))] }),
+        )
+        .withAct(
+          firstAct,
+          blankAct('first_act', {
+            advance: {
+              kind: 'spendCluesAtRoundEnd',
+              decision: spendAtRoundEnd,
+              on: 'whenRoundEnds',
+              clues: fixed(1),
+              location: cardCode('hall'),
+            },
+          }),
+        )
+        .withAct(instanceId('second_act'), blankAct('second_act'))
+        .withInvestigator(alice, { locationId: hall, tokens: { clue: 1 } })
+        .withTurnOf(alice),
+    );
+    table.endTurn(alice);
+    table.nextPhase();
+    table.nextPhase();
+
+    expect(table.state.pending.map(({ id }) => id)).toEqual([spendAtRoundEnd]);
+    expect(table.board.agenda?.doom).toBe(0);
+
+    table.play(answer(spendAtRoundEnd, 'spend'));
+    table.nextPhase();
+
+    expect(table.state.act.current).toBe(instanceId('second_act'));
+    expect(table.board.agenda?.doom).toBe(1);
   });
 
   it('leaves the act and both clues as they are when the lead keeps them', () => {

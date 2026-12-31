@@ -218,6 +218,12 @@ export type WindowEvent =
    * Site, advance").
    */
   | { on: 'entered' }
+  /**
+   * "When the round ends", for every card in play; names no investigator. Upkeep step 4.6 opens it
+   * before the round is over and `roundEnds` opens, as "at" abilities "trigger in between any
+   * "when..." abilities and any "after..." abilities" (Rules Reference, "At").
+   */
+  | { on: 'whenRoundEnds' }
   /** "At the end of the round", upkeep step 4.6, for every card in play; names no investigator. */
   | { on: 'roundEnds' }
   /**
@@ -368,6 +374,7 @@ export function defaultScope(on: WindowEvent['on']): ListenerScope {
       return 'yours';
     case 'phaseEnds':
     case 'enemiesAttack':
+    case 'whenRoundEnds':
     case 'roundEnds':
     case 'explored':
     case 'spawnBlocked':

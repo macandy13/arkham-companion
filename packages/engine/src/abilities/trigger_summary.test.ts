@@ -3,6 +3,7 @@ import {
   afterEntering,
   afterTest,
   atEndOfRound,
+  whenRoundEnds,
   discardSelf,
   gainResources,
   placeDoomOnSelf,
@@ -38,6 +39,15 @@ describe('triggerSummary', () => {
         reaction: false,
         when: { on: 'roundEnds' },
         then: [{ kind: 'tokensOnSelf', token: 'doom', count: 1 }],
+      },
+    },
+    {
+      card: 'a flood gone when the round ends',
+      ability: whenRoundEnds(discardSelf()),
+      summary: {
+        reaction: false,
+        when: { on: 'roundEnds' },
+        then: [{ kind: 'discardSelf' }],
       },
     },
     {

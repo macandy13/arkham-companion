@@ -1,6 +1,5 @@
 import {
   atEndOfPhase,
-  atEndOfRound,
   cardCode,
   cardDbFrom,
   decisionId,
@@ -30,6 +29,7 @@ import {
   type LocationSymbol,
   whenAdvanced,
   whenEntersPlay,
+  whenRoundEnds,
 } from '@arkham/engine';
 import { setBuilders, spawn } from '../card_builders';
 import {
@@ -138,7 +138,7 @@ const room = (
  * rooms keep the Spectral rooms' symbols, so a swap leaves the map's connections as they were.
  * Rules are the printed values, keywords, the Entry Hall's resign action, Over the Threshold's
  * back, which ends the game, the Trophy Room's and Billiards Room's actions, the Master Bedroom's
- * doom at the end of the round and the Lodge Neophyte's and Keeper of Secrets' doom and Parleys.
+ * doom when the round ends and the Lodge Neophyte's and Keeper of Secrets' doom and Parleys.
  * The other rooms' actions, the agendas' and acts' other forced abilities and backs and Josef
  * Meiger's Parley are played from the cards' details, and Mysteries of the Lodge is done by hand.
  */
@@ -200,7 +200,7 @@ export const deathsDoorstepOwnCardDefs: readonly CardStats[] = [
       ifThereAre(
         eachInvestigator({ at: self() }),
         { min: 1 },
-        atEndOfRound(
+        whenRoundEnds(
           placeDoomOn(
             {
               ref: 'pick',

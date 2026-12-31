@@ -470,6 +470,14 @@ export function whenEnemiesAttack(...effects: AbilityEffect[]): Ability {
   return { window: { on: 'enemiesAttack' }, effects };
 }
 
+/**
+ * A forced ability "when the round ends" (Flash Flood), which resolves before every
+ * `atEndOfRound`: `whenRoundEnds(discardSelf())`.
+ */
+export function whenRoundEnds(...effects: AbilityEffect[]): Ability {
+  return { window: { on: 'whenRoundEnds' }, effects };
+}
+
 /** A forced ability "at the end of the round", written `atEndOfRound(discardSelf())`. */
 export function atEndOfRound(...effects: AbilityEffect[]): Ability {
   return { window: { on: 'roundEnds' }, effects };
@@ -1948,15 +1956,17 @@ function spendCluesAsGroup(amount: ScaledValue, at?: CardCode | CardFilter): Abi
 
 /**
  * "When the round ends, investigators in the Hallway may, as a group, spend the requisite number
- * of clues to advance" (The Barrier): at the end of each round, once those at `at` hold
+ * of clues to advance" (The Barrier): in the window `on` names, once those at `at` hold
  * `clues`, the lead decides for the group (`decision`) whether they spend them and advance the act.
  * Holding more than that, they choose who pays how many (`splitsClues`).
  * `at` is a location or a filter ("investigators at any non-[[Campsite]] locations", Exploring the
- * Rainforest); without it ("Where There's Smoke…") every investigator's clues count.
+ * Rainforest); without it ("Where There's Smoke…") every investigator's clues count. `on` tells
+ * "when the round ends" from "at the end of the round", which comes after it.
  */
 export function advanceBySpendingCluesAtRoundEnd(
   decision: DecisionId,
   clues: ScaledValue,
+  on: 'whenRoundEnds' | 'roundEnds',
   at?: CardCode | CardFilter,
 ): Ability {
   const held: Quantity =
@@ -1964,7 +1974,7 @@ export function advanceBySpendingCluesAtRoundEnd(
       ? { kind: 'groupClues', locationWith: at }
       : { kind: 'groupClues', ...(at === undefined ? {} : { location: at }) };
   return {
-    window: { on: 'roundEnds' },
+    window: { on },
     condition: { kind: 'valueOf', value: held, min: clues },
     effects: [
       leadDecides(decision, 'decision.spendCluesAtRoundEnd', [

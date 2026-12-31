@@ -326,7 +326,7 @@ export type PhaseStepId =
    * gains 1 resource.
    */
   | 'drawAndGain'
-  /** 4.6 Upkeep: the upkeep phase and the round end (`RoundEnded`, `roundEnds`). */
+  /** 4.6 Upkeep: the upkeep phase and the round end (`whenRoundEnds`, then `RoundEnded`, `roundEnds`). */
   | 'endRound';
 
 /** One enemy attack that step 3.3 still has to resolve (`DealEnemyAttack` of kind `enemyPhase`). */
@@ -374,7 +374,11 @@ export type PhaseStep =
    * players give the resources by hand while it asks.
    */
   | { id: 'drawAndGain'; drawn?: true; asked?: true }
-  | { id: 'endRound' };
+  /**
+   * `begun` opens the `whenRoundEnds` window: what cards do "when the round ends" is over before
+   * the round is (`RoundEnded`), whose "at the end of the round" comes after it.
+   */
+  | { id: 'endRound'; stage?: 'begun' };
 
 /**
  * The investigator turn in progress (Rules Reference 2.2: "next

@@ -12,7 +12,6 @@ import {
   whenEntersPlay,
   healEnemy,
   afterAttacking,
-  atEndOfRound,
   atEndOfTurn,
   attachedTo,
   cardCode,
@@ -82,6 +81,7 @@ import {
   whenTurnBegins,
   youCannotThisRound,
   youMustEither,
+  whenRoundEnds,
 } from '@arkham/engine';
 import { decisionTextKey, picturesOf, setBuilders } from '../card_builders';
 import {
@@ -363,7 +363,7 @@ export const queenOfAshCardDefs: readonly CardStats[] = [
       },
     ],
     abilities: [
-      atEndOfRound(
+      whenRoundEnds(
         // The card names no unengaged enemies, so an engaged Cultist disengages and moves too.
         moveEnemyTowards(
           eachEnemy({ trait: trait('Cultist') }),
@@ -612,7 +612,7 @@ export const queenOfAshCardDefs: readonly CardStats[] = [
     victory: 1,
     keywords: [{ name: 'hunter' }, { name: 'retaliate' }],
     abilities: [
-      atEndOfRound(
+      whenRoundEnds(
         placeDoomOn(
           {
             ref: 'pick',

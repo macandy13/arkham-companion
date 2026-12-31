@@ -1085,12 +1085,12 @@ describe('The Gathering end to end: Roland, Daisy and Wendy, seed 24', () => {
     ]);
     table.answer(byName(ghoulMinion), 'Roland Banks');
 
-    // As the round ends, They're Getting Out! places 1 doom for each Ghoul enemy
-    // in the Hallway or Parlor: the two ghouls. Roland and Daisy, both in the
-    // Hallway, hold 9 clues, the 3 per investigator act 2 asks for (Wendy still
-    // counts), so the act asks whether they spend them.
+    // When the round ends, before They're Getting Out! places its doom at the end
+    // of the round, Roland and Daisy, both in the Hallway, hold 9 clues, the 3 per
+    // investigator act 2 asks for (Wendy still counts), so the act asks whether
+    // they spend them.
     expect(table.nextPhase()).toEqual({ round: 9, phase: 'upkeep', step: 'endRound' });
-    expect(table.board.agenda).toMatchObject({ name: "They're Getting Out!", doom: 2 });
+    expect(table.board.agenda).toMatchObject({ name: "They're Getting Out!", doom: 0 });
     expect(table.board.act?.advance).toEqual({
       kind: 'spendCluesAtRoundEnd',
       held: 9,
@@ -1124,6 +1124,11 @@ describe('The Gathering end to end: Roland, Daisy and Wendy, seed 24', () => {
       { name: ghoulMinion, at: 'Hallway', health: 2, engagedWith: roland },
       { name: ravenousGhoul, at: 'Hallway', health: 3, engagedWith: daisy },
     ]);
+
+    // The round ends: They're Getting Out! places 1 doom for each Ghoul enemy in
+    // the Hallway or Parlor, the new Ghoul Priest and the two ghouls.
+    expect(table.nextPhase()).toEqual({ round: 9, phase: 'upkeep' });
+    expect(table.board.agenda).toMatchObject({ name: "They're Getting Out!", doom: 3 });
 
     // Round 10 – mythos: Roland draws Dissonant Voices, Daisy Rotting Remains
     // (willpower 3 against 3: she passes).
@@ -1195,15 +1200,15 @@ describe('The Gathering end to end: Roland, Daisy and Wendy, seed 24', () => {
 
     // The round has ended: the Priest in the Parlor and the Ravenous Ghoul in the Hallway add 2
     // doom, and Dissonant Voices has left Roland's threat area.
-    expect(table.board.agenda).toMatchObject({ doom: 5 });
+    expect(table.board.agenda).toMatchObject({ doom: 6 });
     expect(table.board.namesIn({ kind: 'threatArea', investigatorId: roland })).toEqual([]);
 
-    // Round 11 – mythos: 1.2 places the agenda's sixth doom, 4 short of its threshold. Roland draws
+    // Round 11 – mythos: 1.2 places the agenda's seventh doom, 3 short of its threshold. Roland draws
     // Rotting Remains (willpower 3 against 3) and passes; Daisy draws Frozen in Fear.
     expect(table.nextPhase()).toEqual({ round: 11, phase: 'mythos', step: 'drawEncounterCard' });
     expect(table.board.agenda).toMatchObject({
       name: "They're Getting Out!",
-      doom: 6,
+      doom: 7,
       threshold: 10,
     });
     table.resolveRevelation(byName('Rotting Remains'));
@@ -1217,7 +1222,8 @@ describe('The Gathering end to end: Roland, Daisy and Wendy, seed 24', () => {
     // Round 11 – investigation: Roland shoots the Priest twice, each with a Vicious Blow and
     // Lita at his side (4 damage each: her +1 against a Monster, played by hand like her other
     // abilities), and evades it, so it cannot attack him: its attack (2 horror) would drive him
-    // insane at 4 of 5. Daisy evades the Ravenous Ghoul, whose next attack would defeat her, and
+    // insane at 4 of 5. Daisy defeats the Ravenous Ghoul, whose next attack would defeat her: a
+    // plain hit, which costs her 2 actions while she is frozen, then her Knife's 2 damage. She
     // shakes off Frozen in Fear at the end of her turn.
     expect(table.nextPhase()).toEqual({ round: 11, phase: 'investigation' });
     table.startTurn(roland);
@@ -1226,24 +1232,22 @@ describe('The Gathering end to end: Roland, Daisy and Wendy, seed 24', () => {
     table.evade(roland, byName('Ghoul Priest'));
     table.endTurn(roland);
     table.startTurn(daisy);
-    table.evade(daisy, byName(ravenousGhoul));
+    table.fight(daisy, byName(ravenousGhoul));
+    table.fight(daisy, byName(ravenousGhoul), { damage: 2 });
     table.endTurn(daisy);
     table.answer(byName('Frozen in Fear'), 'pass');
 
     expect(table.board.namesIn({ kind: 'threatArea', investigatorId: daisy })).toEqual([]);
     expect(table.board.enemies).toEqual([
       { name: 'Ghoul Priest', at: 'Parlor', health: 15, damage: 9, exhausted: true },
-      { name: ravenousGhoul, at: 'Hallway', health: 3, exhausted: true },
     ]);
 
-    // Round 11 – enemy and upkeep phases: nothing attacks. At the end of the enemy phase They're
-    // Getting Out! moves the evaded Ravenous Ghoul into the Parlor; both ghouls ready and engage
-    // Roland there, and as the round ends they add the agenda's seventh and eighth doom.
+    // Round 11 – enemy and upkeep phases: nothing attacks. The Priest readies and engages Roland in
+    // the Parlor, and as the round ends it adds the agenda's eighth doom.
     expect(table.nextPhase()).toEqual({ round: 11, phase: 'enemy' });
     expect(table.nextPhase()).toEqual({ round: 11, phase: 'upkeep' });
     expect(table.board.enemies).toEqual([
       { name: 'Ghoul Priest', at: 'Parlor', health: 15, damage: 9, engagedWith: roland },
-      { name: ravenousGhoul, at: 'Parlor', health: 3, engagedWith: roland },
     ]);
     expect(table.board.agenda).toMatchObject({ doom: 8 });
 

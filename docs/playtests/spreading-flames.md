@@ -20,7 +20,7 @@ The scripted golden game is [`end_to_end.test_support.ts`](../../packages/scenar
 
 **Act 1, Where There's Smoke...**
 
-- [ ] When the round ends with 2 clues per investigator among the investigators, the lead is asked whether to spend them.
+- [ ] At the end of a round with 2 clues per investigator among the investigators, the lead is asked whether to spend them.
 - [ ] Its reverse side discards each enemy, puts the Dormitories and Miskatonic Quad into play, spawns the Servant of Flame in the Dormitories, attaches a Fire! to Your Friend's Room and puts the other set-aside Fire! cards into the encounter discard pile.
 
 **Act 2, Escape the Dorms**
@@ -30,7 +30,7 @@ The scripted golden game is [`end_to_end.test_support.ts`](../../packages/scenar
 
 **Act 3, Searching for Dr. Armitage**
 
-- [ ] When the round ends with 3 clues per investigator held by those at Orne Library, the lead is asked whether to spend them.
+- [ ] At the end of a round with 3 clues per investigator held by those at Orne Library, the lead is asked whether to spend them.
 - [ ] Orne Library offers its draw once per game for two actions; drawing the 3 cards is by hand.
 - [ ] Its reverse side asks the lead which investigator takes control of Dr. Henry Armitage, then spawns the Servant of Flame at Miskatonic Quad (it engages an investigator there) and places 3 clues per investigator on the Quad; then the lead draws one Fire! per investigator from the encounter deck or discard pile, one after the other, and the encounter deck is shuffled.
 

@@ -7,7 +7,6 @@ import {
   afterEvadingSuccessfully,
   afterSucceedingHere,
   atEndOfPhase,
-  atEndOfRound,
   beneath,
   attachToLocation,
   cardCode,
@@ -71,6 +70,7 @@ import {
   whenVictoryDisplayHolds,
   you,
   yourLocation,
+  whenRoundEnds,
 } from '@arkham/engine';
 import { decisionTextKey, prey, setBuilders } from '../card_builders';
 
@@ -583,7 +583,7 @@ export const smokeAndMirrorsCardDefs: readonly CardStats[] = [
     traits: ['Hazard'],
     quantity: 2,
     modifiers: [{ value: 'shroud', of: 'host', by: 4 }],
-    abilities: [whenRevealed(attachToLocation()), atEndOfRound(discardSelf())],
+    abilities: [whenRevealed(attachToLocation()), whenRoundEnds(discardSelf())],
   }),
   build.treachery({
     code: '12160',

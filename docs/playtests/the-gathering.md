@@ -35,7 +35,7 @@ The scripted golden game is [`end_to_end.test.ts`](../../packages/scenarios/src/
 
 **Act 2, The Barrier**
 
-- [ ] It offers no spend during a turn. When the round ends with 3 clues per investigator held by those in the Hallway, the lead is asked whether to spend them.
+- [ ] It offers no spend during a turn. When the round ends with 3 clues per investigator held by those in the Hallway, the lead is asked whether to spend them. The question comes before They're Getting Out! places its doom. The next tap on Next places it, counting the new Ghoul Priest.
 - [ ] Spending them reveals the Parlor, puts Lita Chantler there and spawns the Ghoul Priest in the Hallway.
 - [ ] The Ghoul Priest hunts the investigator with the highest combat (asks on a tie) and retaliates.
 - [ ] Parleying with Lita (intellect 4) gives the investigator control of her.
