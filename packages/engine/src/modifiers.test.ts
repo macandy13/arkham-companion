@@ -36,6 +36,7 @@ import {
   tokensOn,
   trait,
   you,
+  PRINTED_HAND_SIZE,
 } from './index';
 import { dealDamageTo } from './abilities/dsl';
 import { requireInvestigator } from './investigators';
@@ -921,6 +922,43 @@ describe('a hand size modifier', () => {
 
     expect(boardView(context, corrected).investigator(alice).handSize).toBe(handSize);
   });
+
+  it.each([
+    { counted: 'the +2 alone while the study has her ignore reductions', doom: 1, handSize: 10 },
+    { counted: 'both once it doesn’t', doom: 0, handSize: 8 },
+  ])(
+    'shows alice’s hand size as $handSize with a -2 treachery and a +2 assistant: $counted',
+    ({ doom, handSize }) => {
+      const { context, state } = newGame()
+        .withLocation(
+          study,
+          blankLocation('study', {
+            handSizeNotReducedIf: { kind: 'valueOf', value: tokensOn(self(), 'doom'), min: 1 },
+          }),
+          { revealed: true, doom },
+        )
+        .withInvestigator(alice, { locationId: study })
+        .withCard(
+          instanceId('treachery'),
+          blankTreachery('treachery', {
+            modifiers: [{ value: 'handSize', of: 'threatArea', by: -2 }],
+          }),
+          threatAreaOf(alice),
+        )
+        .withCard(
+          instanceId('assistant'),
+          blankAsset('lab_assistant', {
+            modifiers: [{ value: 'handSize', of: 'controller', by: 2 }],
+          }),
+          playAreaOf(alice),
+        )
+        .start();
+
+      expect(boardView(context, state).investigator(alice).handSize ?? PRINTED_HAND_SIZE).toBe(
+        handSize,
+      );
+    },
+  );
 
   it('forgets alice’s own hand size change once it is back at 0', () => {
     const { context, state } = newGame()
