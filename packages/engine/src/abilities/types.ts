@@ -561,7 +561,11 @@ export type EachInPlayRef = {
    * names none or has no place on a map.
    */
   beyond?: { of: RelativeCard; side: MapSide };
-  /** Only locations card effects may place barriers next to, not Desolate Coastline (`CardStats.refusesBarriers`). */
+  /**
+   * Only locations card effects may place barriers next to, not Desolate Coastline
+   * (`CardStats.refusesBarriers`); none at all when the `barriersToward` location refuses them,
+   * as a barrier between the two would touch it.
+   */
   takesBarriers?: true;
 } & CardFilter;
 

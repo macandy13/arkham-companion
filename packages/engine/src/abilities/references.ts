@@ -502,6 +502,14 @@ export function eachId(
               from: resolveRefs(each.barriersToward.location, refs) as InstanceId | undefined,
             };
       if (barriersToward !== undefined && barriersToward.from === undefined) return [];
+      // A path whose near end refuses barriers takes none either (Inundated at Desolate Coastline).
+      if (
+        each.takesBarriers !== undefined &&
+        barriersToward?.from !== undefined &&
+        refusesBarriers(ctx, state, barriersToward.from)
+      ) {
+        return [];
+      }
       const besideOf =
         each.beside === undefined
           ? undefined

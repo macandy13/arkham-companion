@@ -40,6 +40,7 @@ export const DEFAULT_PACKS = [
   'wda',
   'litas',
   'tic',
+  'itd',
 ];
 
 /** The ArkhamDB address of one pack's cards, encounter cards included, in `lang`. */

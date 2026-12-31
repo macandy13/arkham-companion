@@ -220,6 +220,7 @@ export function applyStep(draft: SetupDraft, step: PlacingStep, env: SetupEnv): 
       // Face-down keys are shuffled as at the table, so the order they are set aside in, which
       // the scenario page lists them by, says nothing of which colour is which.
       const keys = step.faceDown ? shuffledKeys(step.keys, env.pick) : step.keys;
+      const { on } = step;
       return {
         ...draft,
         keys: [...draft.keys, ...keys],
@@ -230,7 +231,7 @@ export function applyStep(draft: SetupDraft, step: PlacingStep, env: SetupEnv): 
           ...(step.oneOn !== undefined && keys.length > 0
             ? [{ key: keys[0]!, on: step.oneOn }]
             : []),
-          ...(step.on !== undefined ? keys.map((key) => ({ key, on: step.on! })) : []),
+          ...(on !== undefined ? keys.map((key) => ({ key, on })) : []),
         ],
       };
     }

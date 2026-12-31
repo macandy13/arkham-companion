@@ -30,6 +30,7 @@ export const INNSMOUTH_SETS = {
   agentsOfDagon: encounterSetCode('agents_of_dagon'),
   fogOverInnsmouth: encounterSetCode('fog_over_innsmouth'),
   theLocals: encounterSetCode('the_locals'),
+  syzygy: encounterSetCode('syzygy'),
 } as const;
 
 /** ArkhamDB card codes of the shared sets' cards that scenarios refer to by name. */
@@ -53,6 +54,8 @@ export const INNSMOUTH_CODES = {
   innsmouthTroublemaker: cardCode('07105'),
   innsmouthLook: cardCode('07106'),
   furtiveLocals: cardCode('07107'),
+  tidalAlignment: cardCode('07100'),
+  syzygy: cardCode('07101'),
 } as const;
 
 /**
@@ -72,6 +75,7 @@ const caverns = setBuilders(INNSMOUTH_SETS.floodedCaverns);
 const dagon = setBuilders(INNSMOUTH_SETS.agentsOfDagon);
 const fog = setBuilders(INNSMOUTH_SETS.fogOverInnsmouth);
 const locals = setBuilders(INNSMOUTH_SETS.theLocals);
+const syzygy = setBuilders(INNSMOUTH_SETS.syzygy);
 
 /** "Tidal Pool gets +1 shroud while it is partially flooded and +2 shroud while it is fully flooded." */
 const tidalPoolShroud: readonly Modifier[] = [
@@ -101,7 +105,7 @@ const tidalPoolShroud: readonly Modifier[] = [
  * By hand: Deep One Bull's forced abilities, Deep One Assault, the Rising Tide treacheries,
  * Underwater Cavern's move to a flooded Cave, the Priest's and Initiates' doom, the Winged One's X
  * evade and damage, Fog over Innsmouth, Innsmouth Troublemaker's parley, Innsmouth Look and Furtive
- * Locals.
+ * Locals, and the Syzygy treacheries (Tidal Alignment and Syzygy).
  */
 export const innsmouthEncounterCardDefs: readonly CardStats[] = [
   {
@@ -337,5 +341,29 @@ export const innsmouthEncounterCardDefs: readonly CardStats[] = [
     revelationTests: [{ skill: 'intellect', difficulty: 3 }],
     revelationWounds: [{ damage: 1, horror: 0 }],
     revelationDoom: [],
+  }),
+  syzygy.treachery({
+    code: codes.tidalAlignment,
+    name: 'Tidal Alignment',
+    traits: ['Omen'],
+    quantity: 2,
+    keywords: [{ name: 'peril' }],
+    byHand: true,
+    usualPlaces: { threatArea: false, location: false },
+    revelationTests: [],
+    revelationWounds: [],
+    revelationDoom: [],
+  }),
+  syzygy.treachery({
+    code: codes.syzygy,
+    name: 'Syzygy',
+    traits: ['Omen'],
+    quantity: 2,
+    keywords: [{ name: 'peril' }],
+    byHand: true,
+    usualPlaces: { threatArea: false, location: false },
+    revelationTests: [],
+    revelationWounds: [{ damage: 0, horror: 2 }],
+    revelationDoom: [{ doom: 1, on: 'agenda' }],
   }),
 ];
