@@ -9,7 +9,10 @@ import {
   anyInvestigator,
   discardEncounterCardsUntil,
   eachInZone,
+  eachEnemy,
+  encounterDeck,
   encounterDiscard,
+  limited,
   forEachCard,
   onChosen,
   refillEncounterDeck,
@@ -150,6 +153,23 @@ const heartSet = { set: sets.heartOfTheElders } as const;
 const mouth = onlyCopy(codes.mouthOfKnYan);
 
 /**
+ * The Basilisks' "Forced - After a pillar token is placed on the Mouth of K'n-yan: Shuffle one copy
+ * of Basilisk into the encounter deck. (Max once per round.)": one of those in play, as a card's
+ * ability reaches a card out of play only when it says so; the lead picks between two.
+ */
+const aBasiliskHides: Ability = limited(
+  afterTokensPlacedOn(
+    codes.mouthOfKnYan,
+    'resource',
+    onChosen(
+      { ref: 'pick', among: eachEnemy({ code: codes.basilisk }), chooser: 'lead' },
+      move(thatCard(), encounterDeck, 'shuffled'),
+    ),
+  ),
+  { per: 'round', max: true },
+);
+
+/**
  * Agenda 1's reverse side: "Shuffle the encounter discard pile into the encounter deck. The lead
  * investigator chooses one investigator to be the group's lookout. That investigator checks his or
  * her supplies. … If the lookout does not have binoculars, discard cards from the top of the
@@ -286,7 +306,7 @@ const revealAtTheAltar = youMustEither(STONE_ALTAR_DECISION, `${stoneAltarKey}.p
  * - The Winged Serpent's "cannot make attacks of opportunity" and its exhaustion after a pillar
  *   token, and Apex Strangleweed's check for a pocketknife.
  *
- * By hand, from the cards' details: the Basilisks' forced ability after a pillar token.
+ * A pillar token also shuffles one Basilisk in play back into the encounter deck (`aBasiliskHides`).
  */
 export const heartOfTheEldersOwnCardDefs: readonly CardStats[] = [
   build.agenda({
@@ -432,6 +452,7 @@ export const heartOfTheEldersOwnCardDefs: readonly CardStats[] = [
     horror: 0,
     vengeance: 2,
     keywords: [prey("Nearest to the Mouth of K'n-yan"), { name: 'hunter' }],
+    abilities: [aBasiliskHides],
   }),
   build.treachery({
     code: codes.ants,

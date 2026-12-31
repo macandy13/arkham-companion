@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  atLocation,
   blankLocation,
   blankTreachery,
   byName,
@@ -11,8 +12,10 @@ import {
   instanceId,
   investigatorId,
   newGame,
+  placeTokens,
   PlayTable,
   scenarioDeck,
+  victoryDisplay,
   type Zone,
 } from '@arkham/engine';
 import {
@@ -115,6 +118,87 @@ describe('Pitfall', () => {
     table.resolveRevelation(pitfall);
 
     expect(table.state.pending).toMatchObject(agility3);
+  });
+});
+
+describe('Basilisk', () => {
+  const alice = investigatorId('alice');
+  const bob = investigatorId('bob');
+  const mouth = instanceId('mouth');
+  const jungle = instanceId('jungle');
+  const firstBasilisk = instanceId('first_basilisk');
+  const secondBasilisk = instanceId('second_basilisk');
+  const basiliskCard = cardIn(heartOfTheEldersCards, HEART_OF_THE_ELDERS_CODES.basilisk);
+
+  /** Alice, the lead, and bob in the jungle, no way from there to the Mouth, where the first Basilisk is. */
+  const basiliskAtTheMouth = newGame()
+    .withLocation(mouth, cardIn(heartOfTheEldersCards, HEART_OF_THE_ELDERS_CODES.mouthOfKnYan), {
+      revealed: true,
+    })
+    .withLocation(jungle, blankLocation('jungle'), { revealed: true })
+    .withInvestigator(alice, { locationId: jungle })
+    .withInvestigator(bob, { locationId: jungle })
+    .withCard(firstBasilisk, basiliskCard, atLocation(mouth))
+    .withCard(instanceId('spare'), blankTreachery('spare'), encounterDeck)
+    .withCard(instanceId('other_spare'), blankTreachery('other_spare'), encounterDeck)
+    .withCard(instanceId('last_spare'), blankTreachery('last_spare'), encounterDeck);
+  const aPillarToken = placeTokens(mouth, 'resource', 1);
+
+  it.each<{ where: string; zone: Zone }>([
+    { where: 'the discard pile', zone: encounterDiscard },
+    { where: 'the victory display', zone: victoryDisplay },
+  ])(
+    'is shuffled into the encounter deck as a pillar token is placed, not the one in $where',
+    ({ zone }) => {
+      const table = PlayTable.start(
+        basiliskAtTheMouth.withCard(secondBasilisk, basiliskCard, zone),
+      );
+
+      table.play(aPillarToken);
+
+      expect(table.state.cards[firstBasilisk]?.zone).toEqual(encounterDeck);
+      expect(table.state.cards[secondBasilisk]?.zone).toEqual(zone);
+      expect(table.events).toContainEqual(
+        expect.objectContaining({ type: 'DeckShuffled', zone: encounterDeck }),
+      );
+    },
+  );
+
+  it('stays in play when a pillar token is placed on the jungle', () => {
+    const table = PlayTable.start(basiliskAtTheMouth);
+
+    table.play(placeTokens(jungle, 'resource', 1));
+
+    expect(table.state.cards[firstBasilisk]?.zone).toEqual(atLocation(mouth));
+  });
+
+  it('has the lead pick between two, one engaged with bob, once per round for both together', () => {
+    const table = PlayTable.start(
+      basiliskAtTheMouth.withCard(secondBasilisk, basiliskCard, engagedWith(bob)),
+    );
+
+    table.play(aPillarToken);
+    expect(table.state.pending).toMatchObject([{ decider: { kind: 'lead' } }]);
+    table.answerOnly('Basilisk (jungle)');
+    table.play(aPillarToken);
+
+    expect(table.state.cards[secondBasilisk]?.zone).toEqual(encounterDeck);
+    expect(table.state.cards[firstBasilisk]?.zone).toEqual(atLocation(mouth));
+    expect(table.state.pending).toEqual([]);
+  });
+
+  it('is shuffled in by a pillar token again in the next round', () => {
+    const table = PlayTable.start(
+      basiliskAtTheMouth.withCard(secondBasilisk, basiliskCard, atLocation(mouth)),
+    );
+    const { round } = table.state.meta;
+
+    table.play(aPillarToken);
+    table.answerOnly("Basilisk (Mouth of K'n-yan) 1");
+    while (table.state.meta.round === round) table.nextPhase();
+    table.play(aPillarToken);
+
+    expect(table.state.cards[secondBasilisk]?.zone).toEqual(encounterDeck);
   });
 });
 

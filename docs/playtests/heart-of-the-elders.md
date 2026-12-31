@@ -27,6 +27,7 @@ Both parts were imported by the recipe of `docs/tasks/README.md` ("Recipe per ne
 - [ ] The agendas offer Explore; agenda 1 advancing shuffles the encounter discard pile back and has the lead choose a lookout, whose supplies the app reads: without binoculars, cards are discarded until an enemy is, and it spawns at the lookout's location. Agenda 2 makes everyone resign.
 - [ ] The Mouth's second action is offered only to an investigator whose campaign log lists a compass. It shows the top 3 cards of the exploration deck and asks which goes on the bottom, then which of the other 2 goes on top.
 - [ ] Act 1 advancing puts The Winged Serpent into play at the Mouth; it makes no attacks of opportunity. A pillar token exhausts it, and it stays exhausted through that round's upkeep phase (the new one of Return to Heart of the Elders, Part 1 also heals, and does both with 5 damage on it).
+- [ ] A pillar token also shuffles one Basilisk in play into the encounter deck, once per round; with two in play the lead picks.
 - [ ] Time-Wracked Woods' action puts a non-Elite card worth vengeance back into the encounter discard pile, once per game for the group.
 - [ ] Entering Stone Altar asks which chaos token you revealed; a symbol costs 1 action, or 1 horror when you have none left.
 - [ ] After an attack of opportunity Apex Strangleweed reads your supplies; without a pocketknife your turn ends, and your action still happens.
