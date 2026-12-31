@@ -145,6 +145,7 @@ import { CommandRejected } from './rejection';
 import {
   forbiddenFor,
   hostRestrictions,
+  isClosedToEnemy,
   isKeptInPlace,
   isRestricted,
   lastingRestrictionsOf,
@@ -1249,6 +1250,21 @@ export class BoardView {
    */
   canEnter(location: InstanceId): boolean {
     return canPayEnterCost(this.ctx, this.state, requireCard(this.state.cards, location));
+  }
+
+  /**
+   * Whether a card keeps the enemy with id `enemy` from moving into `location` (`isClosedToEnemy`:
+   * its own "cannot enter", The Terror of Devil Reef and Cave locations; Barricade; an enemy that
+   * cannot move). A hunter takes another equally short step or stays, so the play tester's hunter
+   * check reads it to tell a blocked hunter from one that failed to move.
+   */
+  isClosedToEnemy(enemy: InstanceId, location: InstanceId): boolean {
+    return isClosedToEnemy(
+      this.ctx,
+      this.state,
+      requireCard(this.state.cards, enemy),
+      requireCard(this.state.cards, location),
+    );
   }
 
   /**

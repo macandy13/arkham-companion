@@ -20,7 +20,7 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 - [ ] Getting in and out is a free ability, once per round each; nobody in it can move on their own.
 - [ ] Its action sails it to a connecting Ocean location, carrying everyone in it.
 - [ ] Moving between Ocean locations outside the vessel costs 2 more actions.
-- [ ] In the vessel, your location counts as unflooded (Shapes in the Water, Horrors from the Deep, the tablet).
+- [ ] In the vessel, your location counts as unflooded (Shapes in the Water, Horrors from the Deep).
 
 **Islands, tunnels and depths**
 
