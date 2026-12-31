@@ -45,8 +45,14 @@ export const DUNWICH_PROLOGUE: InterludeDefinition = dunwichPrologue(
   theHouseAlwaysWins.id,
 );
 
-/** The prologue with `firstA` (Extracurricular Activity) or `firstB` (The House Always Wins) to choose. */
-function dunwichPrologue(firstA: ScenarioId, firstB: ScenarioId): InterludeDefinition {
+/**
+ * The prologue offering `riceScenario` (Extracurricular Activity, to look for Professor Rice) or
+ * `morganScenario` (The House Always Wins, to look for Dr. Morgan) first.
+ */
+function dunwichPrologue(
+  riceScenario: ScenarioId,
+  morganScenario: ScenarioId,
+): InterludeDefinition {
   return {
     id: interludeId('dunwich-prologue'),
     steps: [
@@ -56,11 +62,11 @@ function dunwichPrologue(firstA: ScenarioId, firstB: ScenarioId): InterludeDefin
         options: [
           {
             labelKey: `${textKey}.prologue.rice`,
-            steps: [{ kind: 'playNext', scenario: firstA }],
+            steps: [{ kind: 'playNext', scenario: riceScenario }],
           },
           {
             labelKey: `${textKey}.prologue.morgan`,
-            steps: [{ kind: 'playNext', scenario: firstB }],
+            steps: [{ kind: 'playNext', scenario: morganScenario }],
           },
         ],
       },
@@ -68,12 +74,6 @@ function dunwichPrologue(firstA: ScenarioId, firstB: ScenarioId): InterludeDefin
   };
 }
 
-/**
- * Interlude I, Armitage's Fate, read once both opening scenarios are played, after whichever came
- * second. Investigators who were "unconscious for several hours" (an R4 of either) find Armitage
- * kidnapped and each earn 2 bonus experience from Wilbur Whateley's journal; otherwise they find
- * him at home, and any one of them may add him to their deck.
- */
 /** "Once the players have completed" a scenario, in its original or its Return to version. */
 function playedEither(original: ScenarioId, returnTo: ScenarioId): LogCondition {
   return {
@@ -85,6 +85,12 @@ function playedEither(original: ScenarioId, returnTo: ScenarioId): LogCondition 
   };
 }
 
+/**
+ * Interlude I, Armitage's Fate, read once both opening scenarios are played, after whichever came
+ * second. Investigators who were "unconscious for several hours" (an R4 of either) find Armitage
+ * kidnapped and each earn 2 bonus experience from Wilbur Whateley's journal; otherwise they find
+ * him at home, and any one of them may add him to their deck.
+ */
 export const ARMITAGES_FATE: InterludeDefinition = {
   id: interludeId('armitages-fate'),
   afterScenario: [extracurricularActivity.id, theHouseAlwaysWins.id],

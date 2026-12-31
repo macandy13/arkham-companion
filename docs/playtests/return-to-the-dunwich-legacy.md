@@ -2,7 +2,7 @@
 
 A checklist for playing the _Return to The Dunwich Legacy_ campaign at the table with the app, from the prologue to the epilogue.
 The app runs the scenario side; the players play their own cards and tell the app what they did.
-Each scenario's own checklist holds for its Return to version too ([Extracurricular Activity](extracurricular-activity.md), [The House Always Wins](the-house-always-wins.md), [The Miskatonic Museum](the-miskatonic-museum.md), [The Essex County Express](the-essex-county-express.md), [Blood on the Altar](blood-on-the-altar.md), [Lost in Time and Space](lost-in-time-and-space.md)), except where the new cards below replace it.
+Each scenario's own checklist holds for its Return to version too ([Extracurricular Activity](extracurricular-activity.md), [The House Always Wins](the-house-always-wins.md), [The Miskatonic Museum](the-miskatonic-museum.md), [The Essex County Express](the-essex-county-express.md), [Blood on the Altar](blood-on-the-altar.md), [Undimensioned and Unseen](undimensioned-and-unseen.md), [Where Doom Awaits](where-doom-awaits.md), [Lost in Time and Space](lost-in-time-and-space.md)), except where the new cards below replace it.
 
 ## Before the game
 
