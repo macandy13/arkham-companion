@@ -2,7 +2,7 @@ import { isClosedToEnemy, isRestricted } from '../restrictions';
 import { matchesFlooded } from '../flood';
 import { assertNever } from '@arkham/util';
 import { comparableName, resolveAmount, type EngineContext } from '../cards';
-import type { Command, ResolveAtRandom, ResolveEffect } from '../commands';
+import type { Command, RequestDecision, ResolveAtRandom, ResolveEffect } from '../commands';
 import { cardsInPlay } from '../doom';
 import { cardOptionLabels } from '../decisions';
 import {
@@ -233,7 +233,7 @@ export function pickDecision(
   investigatorId: InvestigatorId | undefined,
   candidates: readonly (InstanceId | InvestigatorId)[],
   commandsFor: (pickedId: InstanceId | InvestigatorId) => Command[],
-): Command {
+): RequestDecision {
   const investigators = picked.among.ref === 'eachInvestigator';
   const labels = investigators
     ? candidates.map((id) => requireInvestigator(state, id as InvestigatorId).name)

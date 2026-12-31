@@ -80,6 +80,7 @@ import {
   whenAdvanced,
   whenEntersPlay,
   whenRevealed,
+  youMustEither,
   yourLocation,
   you,
   type AbilityCondition,
@@ -92,6 +93,8 @@ import {
   FORGOTTEN_AGE_CODES,
   forgottenAgeEncounterCardDefs,
 } from '../the_forgotten_age/encounter_sets';
+import { mayHave } from '../the_forgotten_age/supply_checks';
+import { FORGOTTEN_AGE_SUPPLIES } from '../the_forgotten_age/supplies';
 import { DOOM_OF_EZTLI_CODES, doomOfEztliCardDefs } from '../the_doom_of_eztli/cards';
 
 /** ArkhamDB encounter set code of The Depths of Yoth, The Forgotten Age's seventh scenario. */
@@ -236,21 +239,24 @@ export const STRANGE_LIQUID_DECISION = decisionId('theDepthsOfYoth.strangeLiquid
 /**
  * Agenda 2b's "Check your supplies. If an investigator has a canteen, that investigator must
  * decide: This could be useful. Remember that you have 'collected a strange liquid.' / I'm not
- * going anywhere near that. You suffer no ill effects." The game reads no supplies in play, so
- * the lead answers for the table, as for the rope: collecting it puts the fact on the table as a
- * reminder (`rememberThat`), which Return to's resolutions ask about.
+ * going anywhere near that. You suffer no ill effects." With several canteens the group picks who
+ * decides, so nobody who wants the liquid is passed over. Collecting it puts the fact on the table
+ * as a reminder (`rememberThat`), which Return to's resolutions ask about.
  */
-const theStrangeLiquid = leadDecides(
-  STRANGE_LIQUID_DECISION,
-  'scenario.theDepthsOfYoth.strangeLiquid.prompt',
-  [
+const theStrangeLiquid = onChosen(
+  {
+    ref: 'pick',
+    among: eachInvestigator({ carrying: FORGOTTEN_AGE_SUPPLIES.canteen }),
+    chooser: 'lead',
+  },
+  youMustEither(STRANGE_LIQUID_DECISION, 'scenario.theDepthsOfYoth.strangeLiquid.prompt', [
     {
       id: 'collect',
       label: 'scenario.theDepthsOfYoth.strangeLiquid.collect',
       effects: [rememberThat('scenario.theDepthsOfYoth.strangeLiquid.remembered')],
     },
     { id: 'leave', label: 'scenario.theDepthsOfYoth.strangeLiquid.leave', effects: [] },
-  ],
+  ]),
 );
 
 /**
@@ -306,9 +312,9 @@ const journeyOnward = objective(
  * Steps of Yoth's reaction, "When adding to the current depth level, if investigators at Steps of
  * Yoth possess 5 [per_investigator] clues as a group, an investigator at Steps of Yoth crosses rope
  * off from his or her supplies: Add 1 additional resource to the current depth level. (Max once
- * per game.)", offered to the lead while the clues are there. Being "when" adding, it comes before
- * act 1b reads the depth. Who carries rope, crossing it off and the once per game the players keep
- * (the game reads no supplies in play).
+ * per game.)", offered to the lead while the clues are there and the campaign log lists rope for
+ * someone there. Being "when" adding, it comes before act 1b reads the depth. Crossing it off and the
+ * once per game the players keep.
  */
 const ropeAtTheSteps = leadDecides(
   decisionId('ropeAtTheSteps'),
@@ -318,9 +324,15 @@ const ropeAtTheSteps = leadDecides(
       id: 'crossOffRope',
       label: 'scenario.theDepthsOfYoth.ropeAtTheSteps.crossOffRope',
       when: {
-        kind: 'valueOf',
-        value: { kind: 'groupClues', location: codes.stepsOfYoth },
-        min: perInvestigator(5),
+        kind: 'allOf',
+        conditions: [
+          {
+            kind: 'valueOf',
+            value: { kind: 'groupClues', location: codes.stepsOfYoth },
+            min: perInvestigator(5),
+          },
+          mayHave(FORGOTTEN_AGE_SUPPLIES.rope, { at: onlyCopy(codes.stepsOfYoth) }),
+        ],
       },
       effects: [changeCounter(CURRENT_DEPTH, 1)],
     },

@@ -273,6 +273,8 @@ export const theForgottenAgeTexts = {
         canteen:
           'You have a canteen: place 1 doom here, and write “sticky goop” under your supplies in the campaign log',
         none: 'You have no canteen',
+        remembered:
+          'Whoever filled their canteen has “sticky goop”: write it under their supplies in the campaign log.',
       },
       swampPocketknife: {
         prompt: '{{card}}: check your supplies',
@@ -347,10 +349,9 @@ export const theForgottenAgeTexts = {
         noRope: 'No rope.',
       },
       strangeLiquid: {
-        prompt:
-          'Check your supplies. If an investigator has a canteen, that investigator decides about the strange liquid:',
+        prompt: 'You have a canteen. What do you do about the strange liquid?',
         collect: 'This could be useful: remember that you have “collected a strange liquid”.',
-        leave: 'Nobody has a canteen, or they are not going anywhere near that: no ill effects.',
+        leave: 'I’m not going anywhere near that: no ill effects.',
         remembered: 'Remember that you have “collected a strange liquid”.',
       },
       oneLevelDeeper: {

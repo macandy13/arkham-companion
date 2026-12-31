@@ -2180,6 +2180,11 @@ export interface RequestDecision {
   decision: Decision;
   /** While this very question is open already, it covers this ask too and nothing happens (`askedOnce`). */
   unlessOpen?: true;
+  /**
+   * Every option stays, also one that would change nothing: the group names its lookout before the
+   * card says what becomes of them (`onChosen` with an investigator).
+   */
+  offersAll?: true;
 }
 
 /**
