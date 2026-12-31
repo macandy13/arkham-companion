@@ -14,6 +14,7 @@ import {
   newGame,
   PlayTable,
   placeTokens,
+  removeTokens,
   scenario,
   victoryDisplay,
   type CampaignLog,
@@ -63,6 +64,8 @@ const daisy = investigatorId('daisy');
 const seedWithHarbinger = 1;
 /** The seed whose setup picks the act 2 that brings Clinton Freeman when finding the root of the problem. */
 const seedWithClintonFreeman = 6;
+/** The seed whose setup picks the act 2 that brings the Loading Docks when finding the source. */
+const seedWithLoadingDocks = 6;
 const setAside = { kind: 'setAside' } as const;
 const fourthActDeck = { kind: 'actDeck', number: 4 } as const;
 /** The players' answers to the setup's question for the "g/h" deck. */
@@ -523,6 +526,233 @@ describe('Return to Threads of Fate: Clinton Freeman and Discover the Truth', ()
       investigatorId: bob,
     });
     expect(table.state.meta).toMatchObject({ ended: true, resolution: 'R1' });
+  });
+});
+
+describe('Return to Threads of Fate: finding the source', () => {
+  /** The game whose fourth deck is Search for the Source, Seeking Trouble (Loading Docks) and Discover the Truth. */
+  const withLoadingDocks = () =>
+    started('scenario.returnToThreadsOfFate.setup.findTheSource', seedWithLoadingDocks);
+  const advanceFourthDeck = { type: 'Advance', deck: 'act', number: 4 } as const;
+
+  it('puts Merle Garvin into play at Miskatonic University as Search for the Source advances', () => {
+    const advanced = stateAfter(ctx, withLoadingDocks(), advanceFourthDeck);
+
+    expect(advanced.cards[instanceId(`${codes.merleGarvin}#1`)]?.zone).toEqual(
+      atLocation(instanceId(`${MIDNIGHT_MASKS_CODES.miskatonicUniversity}#1`)),
+    );
+  });
+
+  it('puts the Loading Docks onto the map below Velma’s Diner with 4 resources as Seeking Trouble advances', () => {
+    const docks = instanceId(`${codes.loadingDocks}#1`);
+
+    const advanced = stateAfter(ctx, withLoadingDocks(), advanceFourthDeck, advanceFourthDeck);
+
+    expect(advanced.cards[docks]).toMatchObject({
+      zone: { kind: 'location', mapId: THREADS_OF_FATE_MAP },
+      tokens: { resource: 4 },
+    });
+    expect(advanced.board.maps[THREADS_OF_FATE_MAP]?.layout[docks]).toEqual({ column: 16, row: 6 });
+  });
+});
+
+describe('Return to Threads of Fate: Merle Garvin and Seeking Trouble', () => {
+  const alice = investigatorId('alice');
+  const bob = investigatorId('bob');
+  const university = instanceId('miskatonic_university');
+  const northside = instanceId('northside');
+  const rivertown = instanceId('rivertown');
+  const downtown = instanceId('downtown');
+  const easttown = instanceId('easttown');
+  const merleGarvin = instanceId('merle_garvin');
+  const harbinger = instanceId('harbinger');
+  const seekingTrouble = instanceId('seeking_trouble');
+
+  /**
+   * Bob on his turn at Miskatonic University with Merle Garvin, who holds `clues`; alice, who
+   * leads, is in Easttown. The university connects to Northside and Rivertown, Northside to
+   * Downtown and Downtown to Easttown. `act2`, a version of Seeking Trouble, is the current act of
+   * the fourth deck, with the Harbinger set aside.
+   */
+  const bobWithMerleGarvin = ({
+    clues,
+    act2 = codes.seekingTroubleHarbinger,
+  }: {
+    clues: number;
+    act2?: CardCode;
+  }) =>
+    PlayTable.start(
+      newGame()
+        .withLocation(university, blankLocation('Miskatonic University'), { revealed: true })
+        .withLocation(northside, blankLocation('Northside'), { revealed: true })
+        .withLocation(rivertown, blankLocation('Rivertown'), { revealed: true })
+        .withLocation(downtown, blankLocation('Downtown'), { revealed: true })
+        .withLocation(easttown, blankLocation('Easttown'), { revealed: true })
+        .withConnection(university, northside)
+        .withConnection(university, rivertown)
+        .withConnection(northside, downtown)
+        .withConnection(downtown, easttown)
+        .withInvestigator(alice, { locationId: easttown })
+        .withInvestigator(bob, { locationId: university })
+        .withAct(seekingTrouble, cardIn(returnToThreadsOfFateCards, act2), 4)
+        .withAct(instanceId('act_3g'), blankAct('act_3g'), 4)
+        .withCard(harbinger, cardIn(returnToThreadsOfFateCards, harbingerOfValusia), setAside)
+        .withCard(
+          merleGarvin,
+          cardIn(returnToThreadsOfFateCards, codes.merleGarvin),
+          atLocation(university),
+          { tokens: { clue: clues } },
+        )
+        .withTurnOf(bob),
+    );
+
+  it('places 1 clue on Merle Garvin when bob passes agility (2) and moves him to one of the locations 1 connection away, Northside or Rivertown, as bob picks', () => {
+    const table = bobWithMerleGarvin({ clues: 0 });
+
+    table.useCardAction(bob, merleGarvin);
+    expect(table.state.pending).toMatchObject([{ skillTest: { skill: 'agility', difficulty: 2 } }]);
+    table.resolveTest('pass');
+    expect(table.state.pending).toMatchObject([
+      { decider: { investigatorId: bob }, options: [{ id: northside }, { id: rivertown }] },
+    ]);
+    table.answerOnly('Rivertown');
+
+    expect(table.state.cards[merleGarvin]).toMatchObject({
+      zone: atLocation(rivertown),
+      tokens: { clue: 1 },
+    });
+    expect(table.board.investigator(bob).actions).toBe(2);
+  });
+
+  it('moves Merle Garvin to Downtown, the only location 2 connections away, without a clue when bob fails', () => {
+    const table = bobWithMerleGarvin({ clues: 0 });
+
+    table.useCardAction(bob, merleGarvin);
+    table.resolveTest('fail');
+
+    expect(table.state.cards[merleGarvin]?.zone).toEqual(atLocation(downtown));
+    expect(table.state.cards[merleGarvin]?.tokens.clue ?? 0).toBe(0);
+  });
+
+  it.each([
+    { version: 'Harbinger', act2: codes.seekingTroubleHarbinger },
+    { version: 'Loading Docks', act2: codes.seekingTroubleDocks },
+  ])(
+    'advances Seeking Trouble ($version) with the second clue for alice and bob on Merle Garvin and removes both',
+    ({ act2 }) => {
+      const table = bobWithMerleGarvin({ clues: 1, act2 });
+
+      table.play(placeTokens(merleGarvin, 'clue', 1));
+
+      expect(table.state.cards[seekingTrouble]?.zone).toEqual({ kind: 'outOfGame' });
+      expect(table.state.cards[merleGarvin]?.tokens.clue ?? 0).toBe(0);
+    },
+  );
+
+  it('spawns the Harbinger with bob at the university, as the second clue advances the act before Merle Garvin moves away', () => {
+    const table = bobWithMerleGarvin({ clues: 1 });
+
+    table.useCardAction(bob, merleGarvin);
+    table.resolveTest('pass');
+    table.answerOnly('Rivertown');
+
+    expect(table.state.cards[harbinger]?.zone).toEqual(atLocation(university));
+    expect(table.state.cards[merleGarvin]?.zone).toEqual(atLocation(rivertown));
+  });
+});
+
+describe('Return to Threads of Fate: the Loading Docks and Discover the Truth', () => {
+  const alice = investigatorId('alice');
+  const bob = investigatorId('bob');
+  const rivertown = instanceId('rivertown');
+  const loadingDocks = instanceId('loading_docks');
+  const vedaWhitsley = instanceId('veda_whitsley');
+  const discoverTheTruth = instanceId('discover_the_truth');
+
+  /**
+   * Bob on his turn at the Loading Docks, which hold `clues` and `resources`; alice, who leads, is
+   * in Rivertown. Discover the Truth is the current act of the fourth deck, beside another act.
+   */
+  const bobAtTheDocks = ({ clues, resources }: { clues: number; resources: number }) => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(rivertown, blankLocation('Rivertown'), { revealed: true })
+        .withLocation(loadingDocks, cardIn(returnToThreadsOfFateCards, codes.loadingDocks), {
+          revealed: true,
+          clues,
+        })
+        .withConnection(rivertown, loadingDocks)
+        .withInvestigator(alice, { locationId: rivertown })
+        .withInvestigator(bob, { locationId: loadingDocks })
+        .withAct(instanceId('another_act'), blankAct('another_act'))
+        .withAct(discoverTheTruth, cardIn(returnToThreadsOfFateCards, codes.discoverTheTruth), 4)
+        .withCard(vedaWhitsley, cardIn(returnToThreadsOfFateCards, codes.vedaWhitsley), setAside)
+        .withTurnOf(bob),
+    );
+    table.play(placeTokens(loadingDocks, 'resource', resources));
+    return table;
+  };
+
+  it('advances as bob discovers the last clue on the Loading Docks and gives him, the nearest, Veda Whitsley', () => {
+    const table = bobAtTheDocks({ clues: 1, resources: 1 });
+
+    table.investigate(bob);
+
+    expect(table.state.cards[discoverTheTruth]?.zone).toEqual({ kind: 'outOfGame' });
+    expect(table.state.cards[vedaWhitsley]?.zone).toEqual({
+      kind: 'playArea',
+      investigatorId: bob,
+    });
+    expect(table.state.meta.ended).toBeUndefined();
+  });
+
+  it('stays while 1 clue is left on the Loading Docks', () => {
+    const table = bobAtTheDocks({ clues: 2, resources: 1 });
+
+    table.investigate(bob);
+
+    expect(table.state.cards[loadingDocks]?.tokens.clue).toBe(1);
+    expect(table.state.cards[discoverTheTruth]?.zone).toEqual(fourthActDeck);
+  });
+
+  it('stays while the Loading Docks are in play unrevealed, with their clues still to come', () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(rivertown, blankLocation('Rivertown'), { revealed: true, clues: 1 })
+        .withLocation(loadingDocks, cardIn(returnToThreadsOfFateCards, codes.loadingDocks))
+        .withInvestigator(bob, { locationId: rivertown })
+        .withAct(discoverTheTruth, cardIn(returnToThreadsOfFateCards, codes.discoverTheTruth), 4)
+        .withTurnOf(bob),
+    );
+
+    table.investigate(bob);
+
+    expect(table.board.investigator(bob).clues).toBe(1);
+    expect(table.state.cards[discoverTheTruth]?.zone).toEqual(fourthActDeck);
+  });
+
+  it('lets bob discover no clue on the Loading Docks once their last resource is gone', () => {
+    const table = bobAtTheDocks({ clues: 1, resources: 1 });
+    table.play(removeTokens(loadingDocks, 'resource', 1));
+
+    table.investigate(bob);
+
+    expect(table.state.cards[loadingDocks]?.tokens.clue).toBe(1);
+    expect(table.board.investigator(bob).clues).toBe(0);
+  });
+
+  it('removes 1 of the 4 resources on the Loading Docks as the round ends', () => {
+    const table = bobAtTheDocks({ clues: 1, resources: 4 });
+
+    table.endTurn(bob);
+    table.startTurn(alice);
+    table.endTurn(alice);
+    table.nextPhase();
+    expect(table.state.cards[loadingDocks]?.tokens.resource).toBe(4);
+    table.nextPhase();
+    table.nextPhase();
+
+    expect(table.state.cards[loadingDocks]?.tokens.resource).toBe(3);
   });
 });
 
