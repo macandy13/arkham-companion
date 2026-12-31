@@ -81,6 +81,14 @@ export function ifYouFail(...effects: TokenEffect['effects']): TokenEffect {
 }
 
 /**
+ * "If you do not succeed by at least `margin`, …": `effects` resolve when the test the token was
+ * revealed for fails, or passes by less than `margin`.
+ */
+export function unlessYouPassBy(margin: number, ...effects: TokenEffect['effects']): TokenEffect {
+  return { timing: 'failed', unlessPassedBy: margin, effects };
+}
+
+/**
  * "If you fail, after this skill test, …": `effects` resolve once the failed test has ended, after
  * its results and the abilities that wait for its end.
  */

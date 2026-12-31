@@ -565,11 +565,16 @@ describe('the scenario reference card', () => {
     },
   );
 
-  it('marks the tablet that deals 1 damage per point failed as reading the margin, the skull not', () => {
+  it('marks the tablet that deals 1 damage per point failed as reading a fail’s margin, the cultist that hurts unless alice passes by 1 as reading a pass’s, the skull neither', () => {
     const { context: marginContext, state: marginState } = newGame()
       .withReferenceCard({
         easyStandard: {
           skull: { modifier: -1, effectKey: 'skull' },
+          cultist: {
+            modifier: -2,
+            effectKey: 'cultist',
+            effects: [{ timing: 'failed', unlessPassedBy: 1, effects: [takeDamage(1)] }],
+          },
           tablet: {
             modifier: -2,
             effectKey: 'tablet',
@@ -583,9 +588,10 @@ describe('the scenario reference card', () => {
 
     const rows = boardView(marginContext, marginState).reference?.rows;
 
-    expect(rows?.map(({ token, failMarginMatters }) => [token, failMarginMatters])).toEqual([
+    expect(rows?.map(({ token, marginMatters }) => [token, marginMatters])).toEqual([
       ['skull', undefined],
-      ['tablet', true],
+      ['cultist', ['pass']],
+      ['tablet', ['fail']],
     ]);
   });
 

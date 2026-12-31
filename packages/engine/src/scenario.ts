@@ -240,10 +240,13 @@ export interface RevealsAnother {
  * location as "your location", when the token is revealed, only if the test fails, or only if it
  * fails and then after the test ends ("If you fail, after this skill test, search …") (`timing`),
  * and only while `condition` holds as the test is answered ("if there is a [[Ghoul]] enemy at
- * your location").
+ * your location"). With `unlessPassedBy`, a `failed` or `afterFailedTest` effect also resolves for
+ * a pass by less than that ("If you do not succeed by at least 1", Shattered Aeons' cultist: a
+ * pass by 0), so the answer of a pass then needs its margin (`ReferenceRowView.marginMatters`).
  */
 export interface TokenEffect {
   readonly timing: 'revealed' | 'failed' | 'afterFailedTest';
+  readonly unlessPassedBy?: number;
   readonly condition?: AbilityCondition;
   readonly effects: readonly AbilityEffect[];
 }

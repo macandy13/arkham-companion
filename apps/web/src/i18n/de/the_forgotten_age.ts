@@ -458,6 +458,8 @@ export const theForgottenAgeTexts = {
           'Die Kohlebecken bleiben dunkel: Jeder Ermittler zieht 2 Karten weniger für seine Starthand.',
         vengeance:
           'Legt für je 10 Striche unter Yigs Zorn die oberste Karte des Decks des Ermittlungsleiters verdeckt in die Siegpunktezone. Jede dieser Karten hat Rache 1.',
+        poisoned:
+          'Jeder Ermittler mit einer Vergiftet-Schwäche in seinem Deck ist von Anfang an vergiftet: Legt eine beiseitegelegte Vergiftet-Schwäche in seine Bedrohungszone.',
       },
       creepingDarkness: {
         prompt: '{{card}}: Probe oder prüfe deine Vorräte',

@@ -74,7 +74,7 @@ describe('Return to Shattered Aeons setup', () => {
     ]);
   });
 
-  it('sets aside Buenos Aires and Ultima Thule with the six original Shattered locations', () => {
+  it('sets aside Buenos Aires and Ultima Thule with the six original Shattered locations and the Poisoned weaknesses', () => {
     expect(namesIn(ctx.cards, started(), { kind: 'setAside' }).sort()).toEqual([
       'A Pocket in Time',
       'Alejandro Vela',
@@ -86,6 +86,10 @@ describe('Return to Shattered Aeons setup', () => {
       'Paradise Lost',
       'Plateau of Leng',
       'Pnakotus',
+      'Poisoned',
+      'Poisoned',
+      'Poisoned',
+      'Poisoned',
       'Relic of Ages',
       'Ruins of New York',
       'Timelock',
