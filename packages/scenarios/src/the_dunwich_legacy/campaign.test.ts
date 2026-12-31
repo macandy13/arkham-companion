@@ -3,15 +3,23 @@ import {
   campaignId,
   scenarioId,
   type CampaignLog,
+  type CampaignDefinition,
   type CardCode,
   type ChaosToken,
   type Difficulty,
+  type InterludeDefinition,
   type RecordStory,
 } from '@arkham/engine';
 import { campaignContext, daisy, roland } from '@arkham/engine/test/utils';
 import { describe, expect, it } from 'vitest';
 import { BLOOD_ON_THE_ALTAR_CODES } from '../blood_on_the_altar/cards';
-import { ARMITAGES_FATE, DUNWICH_PROLOGUE, THE_SURVIVORS, theDunwichLegacy } from './campaign';
+import {
+  ARMITAGES_FATE,
+  DUNWICH_PROLOGUE,
+  THE_SURVIVORS,
+  returnToTheDunwichLegacy,
+  theDunwichLegacy,
+} from './campaign';
 import { DUNWICH_STORY } from './story';
 import { DUNWICH_STORY_CARD_CODES } from './story_cards';
 
@@ -24,12 +32,12 @@ const undimensionedAndUnseen = scenarioId('undimensioned-and-unseen');
 const whereDoomAwaits = scenarioId('where-doom-awaits');
 const lostInTimeAndSpace = scenarioId('lost-in-time-and-space');
 
-/** A new Dunwich campaign of roland and daisy, before the prologue. */
-function newCampaign(): CampaignLog {
+/** A new Dunwich campaign of roland and daisy, before the prologue, of `definition`. */
+function newCampaign(definition: CampaignDefinition = theDunwichLegacy): CampaignLog {
   return campaign.executeCommand(
     campaignContext,
     campaign.createEmptyLog(),
-    campaign.compileStart(theDunwichLegacy, {
+    campaign.compileStart(definition, {
       campaignId: campaignId('dunwich_legacy'),
       difficulty: 'standard',
       investigators: [roland.code, daisy.code],
@@ -40,14 +48,21 @@ function newCampaign(): CampaignLog {
 /** The prologue's options, in the order it asks them. */
 const LOOK_FOR = { 'Professor Rice': 0, 'Dr. Morgan': 1 } as const;
 
-/** `log` with its prologue written, the players having chosen to look for `first` first. */
-function afterPrologue(log: CampaignLog, first: keyof typeof LOOK_FOR): CampaignLog {
-  const proposal = campaign.proposeInterlude(log, DUNWICH_PROLOGUE, [LOOK_FOR[first]]);
+/**
+ * `log` with its prologue written (`prologue`, the original campaign's by default), the players
+ * having chosen to look for `first` first.
+ */
+function afterPrologue(
+  log: CampaignLog,
+  first: keyof typeof LOOK_FOR,
+  prologue: InterludeDefinition = DUNWICH_PROLOGUE,
+): CampaignLog {
+  const proposal = campaign.proposeInterlude(log, prologue, [LOOK_FOR[first]]);
   const confirmed =
     proposal.kind === 'changes'
       ? proposal.changes.flatMap((change) => (change.kind === 'command' ? [change.command] : []))
       : [];
-  return campaign.applyInterlude(campaignContext, log, DUNWICH_PROLOGUE, confirmed).log;
+  return campaign.applyInterlude(campaignContext, log, prologue, confirmed).log;
 }
 
 /** `log` with its next scenario played, its game having left the investigators as `ending` says. */
@@ -313,5 +328,56 @@ describe("The Dunwich Legacy's Interlude II, The Survivors", () => {
     );
 
     expect(proposed(log)).toEqual([story.warrenRiceSurvived]);
+  });
+});
+
+describe('Return to The Dunwich Legacy', () => {
+  /** The Return to campaign's own prologue, which offers its versions of the two openers. */
+  const returnToPrologue = (): InterludeDefinition => {
+    const prologue = campaign.findDueInterlude(
+      returnToTheDunwichLegacy,
+      newCampaign(returnToTheDunwichLegacy),
+    );
+    if (!prologue) throw new Error('no prologue due');
+    return prologue;
+  };
+
+  it('plays each scenario’s Return to version, Return to The House Always Wins first once the players look for Dr. Morgan first', () => {
+    const log = afterPrologue(
+      newCampaign(returnToTheDunwichLegacy),
+      'Dr. Morgan',
+      returnToPrologue(),
+    );
+
+    expect(log.scenarioIds).toEqual([
+      scenarioId('return-to-the-house-always-wins'),
+      scenarioId('return-to-extracurricular-activity'),
+      scenarioId('return-to-the-miskatonic-museum'),
+      scenarioId('return-to-the-essex-county-express'),
+      scenarioId('return-to-blood-on-the-altar'),
+      scenarioId('return-to-undimensioned-and-unseen'),
+      scenarioId('return-to-where-doom-awaits'),
+      scenarioId('return-to-lost-in-time-and-space'),
+    ]);
+  });
+
+  it('reads Armitage’s Fate once both Return to openers are played', () => {
+    let log = afterPrologue(
+      newCampaign(returnToTheDunwichLegacy),
+      'Professor Rice',
+      returnToPrologue(),
+    );
+    log = played(log, { unconsciousForSeveralHours: false });
+    log = played(log, { unconsciousForSeveralHours: false });
+
+    expect(campaign.findDueInterlude(returnToTheDunwichLegacy, log)?.id).toBe(ARMITAGES_FATE.id);
+  });
+
+  it('reads The Survivors after Return to Blood on the Altar', () => {
+    const survivors = returnToTheDunwichLegacy.interludes?.find(
+      ({ id }) => id === THE_SURVIVORS.id,
+    );
+
+    expect(survivors?.afterScenario).toBe(scenarioId('return-to-blood-on-the-altar'));
   });
 });

@@ -172,6 +172,35 @@ export const theDunwichLegacyTexts = {
           'In das Begegnungsdeck mischen: Wer dort ist, bewegt sich auf Eine andere Dimension',
       },
     },
+    returnToBloodOnTheAltar: {
+      setup: {
+        hiredGun:
+          'Die O’Bannion-Gang hat mit den Ermittlern ein Hühnchen zu rupfen: Lasst einen beiseitegelegten Angeheuerten Revolverhelden an einem Ort erscheinen, der nicht mit dem Dorfanger verbunden ist (eure Wahl). Der andere ist schon in das Begegnungsdeck gemischt.',
+      },
+    },
+    returnToWhereDoomAwaits: {
+      setup: {
+        naomi:
+          'Naomi steht hinter den Ermittlern: Der leitende Ermittler darf einen Ermittler wählen, der die beiseitegelegte Unterstützungskarte Naomi O’Bannion seinem Deck hinzufügt (sie zählt nicht zur Deckgröße). Nehmt sie dann aus den beiseitegelegten Karten.',
+      },
+    },
+    returnToLostInTimeAndSpace: {
+      toweringLuminosity: {
+        prompt: 'Turmhohes Leuchten: 1 Verderben darauf platzieren oder 2 Schaden nehmen?',
+        doom: '1 Verderben darauf platzieren',
+        damage: '2 Schaden nehmen',
+        afterFailing:
+          'Du hast beim Turmhohen Leuchten eine Probe nicht bestanden: 1 Hinweis darauf umdrehen oder es ablegen?',
+        flip: '1 Hinweis darauf auf die Verderbensseite drehen',
+        discard: 'Ablegen: Wer dort ist, verlässt es mit ihm',
+      },
+      unstableVortex: {
+        prompt:
+          'Dein Zug endet im Instabilen Wirbel: die oberste Begegnungskarte ziehen oder ihn fortmischen?',
+        draw: 'Die oberste Begegnungskarte ziehen',
+        shuffle: 'In das Begegnungsdeck mischen: Wer dort ist, verlässt ihn mit ihm',
+      },
+    },
   },
   scenarios: {
     extracurricularActivity: 'Aktivitäten außerhalb des Lehrplans',
@@ -182,8 +211,19 @@ export const theDunwichLegacyTexts = {
     undimensionedAndUnseen: 'Gestaltlos und unsichtbar',
     whereDoomAwaits: 'Wo das Verderben wartet',
     lostInTimeAndSpace: 'Verloren in Zeit und Raum',
+    returnToExtracurricularActivity: 'Rückkehr zu: Aktivitäten außerhalb des Lehrplans',
+    returnToTheHouseAlwaysWins: 'Rückkehr zu: Das Haus gewinnt immer',
+    returnToTheMiskatonicMuseum: 'Rückkehr zu: Das Miskatonic-Museum',
+    returnToTheEssexCountyExpress: 'Rückkehr zu: Der Essex-County-Express',
+    returnToBloodOnTheAltar: 'Rückkehr zu: Blut auf dem Altar',
+    returnToUndimensionedAndUnseen: 'Rückkehr zu: Gestaltlos und unsichtbar',
+    returnToWhereDoomAwaits: 'Rückkehr zu: Wo das Verderben wartet',
+    returnToLostInTimeAndSpace: 'Rückkehr zu: Verloren in Zeit und Raum',
   },
-  campaigns: { theDunwichLegacy: 'Das Vermächtnis von Dunwich' },
+  campaigns: {
+    theDunwichLegacy: 'Das Vermächtnis von Dunwich',
+    returnToTheDunwichLegacy: 'Rückkehr zu: Das Vermächtnis von Dunwich',
+  },
   // The campaign notes in our own words, not the campaign guide's.
   story: {
     theDunwichLegacy: {

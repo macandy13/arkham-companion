@@ -2,6 +2,7 @@ import {
   campaignDefinitionId,
   interludeId,
   type CampaignDefinition,
+  type ScenarioId,
   type CardCode,
   type InterludeDefinition,
   type InterludeStep,
@@ -18,6 +19,14 @@ import { theEssexCountyExpress } from '../the_essex_county_express/scenario';
 import { undimensionedAndUnseen } from '../undimensioned_and_unseen/scenario';
 import { whereDoomAwaits } from '../where_doom_awaits/scenario';
 import { lostInTimeAndSpace } from '../lost_in_time_and_space/scenario';
+import { returnToCampaign } from '../return_to';
+import { RETURN_TO_DUNWICH_IDS } from '../return_to_the_dunwich_legacy/ids';
+import { returnToBloodOnTheAltar } from '../return_to_blood_on_the_altar/scenario';
+import { returnToLostInTimeAndSpace } from '../return_to_lost_in_time_and_space/scenario';
+import { returnToTheEssexCountyExpress } from '../return_to_the_essex_county_express/scenario';
+import { returnToTheMiskatonicMuseum } from '../return_to_the_miskatonic_museum/scenario';
+import { returnToUndimensionedAndUnseen } from '../return_to_undimensioned_and_unseen/scenario';
+import { returnToWhereDoomAwaits } from '../return_to_where_doom_awaits/scenario';
 import { DUNWICH_STORY } from './story';
 import { DUNWICH_STORY_CARD_CODES } from './story_cards';
 
@@ -29,26 +38,35 @@ const textKey = 'story.theDunwichLegacy';
 /**
  * The prologue: the players choose which of the two missing professors to look for first, that
  * scenario is played first and the other one follows ("Proceed to either Scenario I-A or I-B").
+ * The Return to campaign plays its own versions of the two (`dunwichPrologue`).
  */
-export const DUNWICH_PROLOGUE: InterludeDefinition = {
-  id: interludeId('dunwich-prologue'),
-  steps: [
-    {
-      kind: 'decide',
-      questionKey: `${textKey}.prologue.question`,
-      options: [
-        {
-          labelKey: `${textKey}.prologue.rice`,
-          steps: [{ kind: 'playNext', scenario: extracurricularActivity.id }],
-        },
-        {
-          labelKey: `${textKey}.prologue.morgan`,
-          steps: [{ kind: 'playNext', scenario: theHouseAlwaysWins.id }],
-        },
-      ],
-    },
-  ],
-};
+export const DUNWICH_PROLOGUE: InterludeDefinition = dunwichPrologue(
+  extracurricularActivity.id,
+  theHouseAlwaysWins.id,
+);
+
+/** The prologue with `firstA` (Extracurricular Activity) or `firstB` (The House Always Wins) to choose. */
+function dunwichPrologue(firstA: ScenarioId, firstB: ScenarioId): InterludeDefinition {
+  return {
+    id: interludeId('dunwich-prologue'),
+    steps: [
+      {
+        kind: 'decide',
+        questionKey: `${textKey}.prologue.question`,
+        options: [
+          {
+            labelKey: `${textKey}.prologue.rice`,
+            steps: [{ kind: 'playNext', scenario: firstA }],
+          },
+          {
+            labelKey: `${textKey}.prologue.morgan`,
+            steps: [{ kind: 'playNext', scenario: firstB }],
+          },
+        ],
+      },
+    ],
+  };
+}
 
 /**
  * Interlude I, Armitage's Fate, read once both opening scenarios are played, after whichever came
@@ -56,14 +74,26 @@ export const DUNWICH_PROLOGUE: InterludeDefinition = {
  * kidnapped and each earn 2 bonus experience from Wilbur Whateley's journal; otherwise they find
  * him at home, and any one of them may add him to their deck.
  */
+/** "Once the players have completed" a scenario, in its original or its Return to version. */
+function playedEither(original: ScenarioId, returnTo: ScenarioId): LogCondition {
+  return {
+    kind: 'anyOf',
+    conditions: [
+      { kind: 'played', scenario: original },
+      { kind: 'played', scenario: returnTo },
+    ],
+  };
+}
+
 export const ARMITAGES_FATE: InterludeDefinition = {
   id: interludeId('armitages-fate'),
   afterScenario: [extracurricularActivity.id, theHouseAlwaysWins.id],
+  // Either version of each opener counts, so Return to The Dunwich Legacy reads it too.
   when: {
     kind: 'allOf',
     conditions: [
-      { kind: 'played', scenario: extracurricularActivity.id },
-      { kind: 'played', scenario: theHouseAlwaysWins.id },
+      playedEither(extracurricularActivity.id, RETURN_TO_DUNWICH_IDS.extracurricularActivity),
+      playedEither(theHouseAlwaysWins.id, RETURN_TO_DUNWICH_IDS.theHouseAlwaysWins),
     ],
   },
   steps: [
@@ -254,3 +284,34 @@ export const theDunwichLegacy: CampaignDefinition = {
     ],
   },
 };
+
+/**
+ * Return to The Dunwich Legacy: the campaign with each scenario's Return to version, its prologue
+ * offering the Return to openers, and its interludes, log and chaos bag unchanged (the Return to
+ * box's campaign guide reads the original interludes, Armitage's Fate after both openers and The
+ * Survivors after Return to Blood on the Altar).
+ */
+export const returnToTheDunwichLegacy: CampaignDefinition = returnToCampaign(
+  {
+    ...theDunwichLegacy,
+    interludes: [
+      dunwichPrologue(
+        RETURN_TO_DUNWICH_IDS.extracurricularActivity,
+        RETURN_TO_DUNWICH_IDS.theHouseAlwaysWins,
+      ),
+      ARMITAGES_FATE,
+      THE_SURVIVORS,
+    ],
+  },
+  campaignDefinitionId('return-to-the-dunwich-legacy'),
+  new Map([
+    [extracurricularActivity.id, RETURN_TO_DUNWICH_IDS.extracurricularActivity],
+    [theHouseAlwaysWins.id, RETURN_TO_DUNWICH_IDS.theHouseAlwaysWins],
+    [theMiskatonicMuseum.id, returnToTheMiskatonicMuseum.id],
+    [theEssexCountyExpress.id, returnToTheEssexCountyExpress.id],
+    [bloodOnTheAltar.id, returnToBloodOnTheAltar.id],
+    [undimensionedAndUnseen.id, returnToUndimensionedAndUnseen.id],
+    [whereDoomAwaits.id, returnToWhereDoomAwaits.id],
+    [lostInTimeAndSpace.id, returnToLostInTimeAndSpace.id],
+  ]),
+);
