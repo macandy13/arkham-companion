@@ -14,6 +14,7 @@ import {
   newGame,
   PlayTable,
   scenario,
+  type CampaignLog,
   type CardCode,
   type GameState,
   type InstanceId,
@@ -62,11 +63,12 @@ type ExpeditionChoice =
 /**
  * Roland's and Daisy's game of Return to Threads of Fate, Roland leading, with the relic given to
  * Alejandro, stopping Ichtaca, searching for Alejandro alone and answering the "g/h" deck's
- * question with `expedition`, the setup's by-hand step done.
+ * question with `expedition`, the setup's by-hand step done; the campaign log also holds `records`.
  */
 function started(
   expedition: ExpeditionChoice = 'scenario.returnToThreadsOfFate.setup.findTheSource',
   seed = 1,
+  records: CampaignLog['story'] = {},
 ): GameState {
   const setup = scenario.compileSetup(ctx, {
     seed,
@@ -76,7 +78,7 @@ function started(
     ],
     campaign: makeCampaignLog({
       investigators: [rolandMember, daisyMember],
-      story: { [story.gaveRelicToAlejandro]: { kind: 'flag', value: true } },
+      story: { [story.gaveRelicToAlejandro]: { kind: 'flag', value: true }, ...records },
       scenarioIds: [returnToThreadsOfFate.id],
     }),
     choices: {
@@ -155,6 +157,24 @@ describe('Return to Threads of Fate setup', () => {
 
       expect(codesIn(state, fourthActDeck)).toContain(act2);
       for (const code of waiting) expect(codesIn(state, setAside)).toContain(code);
+    },
+  );
+
+  it.each<{ expedition: ExpeditionChoice }>([
+    { expedition: 'scenario.returnToThreadsOfFate.setup.findTheSource' },
+    { expedition: 'scenario.returnToThreadsOfFate.setup.findTheRoot' },
+  ])(
+    'sets aside the Harbinger with the 3 damage the campaign log notes, for $expedition',
+    ({ expedition }) => {
+      const state = started(expedition, 1, {
+        [story.harbingerIsStillAlive]: { kind: 'flag', value: true },
+        [story.harbingerDamage]: { kind: 'count', value: 3 },
+      });
+
+      expect(state.cards[instanceId(`${harbingerOfValusia}#1`)]).toMatchObject({
+        zone: setAside,
+        tokens: { damage: 3 },
+      });
     },
   );
 
