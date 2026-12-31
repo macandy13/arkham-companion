@@ -15,6 +15,7 @@ import type {
   LocationSymbol,
   LocationView,
   MapEnemyView,
+  VehicleView,
   PrintedActionView,
   WordedReminder,
 } from '@arkham/engine';
@@ -58,6 +59,7 @@ import { shrinkAround, useShrinkToFit } from './useShrinkToFit';
 import { EnemyToken } from './EnemyToken';
 import { LocationCardText } from './LocationCardText';
 import { type TurnOrder, Pawn } from './Pawn';
+import { VehicleToken } from './VehicleToken';
 import { TileLevelContext } from './tile_level';
 import { reminderWords } from '../screens/reminder_words';
 
@@ -91,7 +93,8 @@ export type TilePiece =
  * card placed on it (horror from Curtain Call: `otherTokens`, MH.1a) on either side of the
  * medallion, then its keys as the chaos tokens they are (`LocationView.keys`, MC8.12b); over the face its actions, forced effects and reminders as pills under the name
  * plate (`LocationPills`, ML.3); a strip per attached card tucked under its foot (`AttachedStrips`,
- * ML.4); then a pawn per investigator there down the left edge, each with the enemies
+ * ML.4); then each vehicle there as a plate down the left edge carrying the pawns of those in it
+ * (`VehicleToken`, MC7.10b), and a pawn per other investigator there, each with the enemies
  * engaged with them beside it, and a round token per other enemy at it down the right edge, clear
  * of the shroud and clue discs (`piecesOnTile`).
  * `enemies` and `investigators` are the open game's pieces at this location, and `turnOrder`
@@ -109,6 +112,8 @@ export function LocationTile({
   location,
   enemies,
   investigators,
+  vehicles = [],
+  onOpenVehicle,
   turnOrder,
   attached,
   remindersOn,
@@ -141,6 +146,10 @@ export function LocationTile({
   page?: CardFaceView;
   enemies: readonly MapEnemyView[];
   investigators: readonly InvestigatorView[];
+  /** The vehicles at the location (`BoardView.vehiclesAt`), each a plate carrying its passengers' pawns. */
+  vehicles?: readonly VehicleView[];
+  /** Opens a vehicle's details, where the investigators get in and out; without it the plate is no button. */
+  onOpenVehicle?: (vehicle: VehicleView) => void;
   turnOrder: TurnOrder;
   dragOf: (piece: TilePiece) => DragHandlers | undefined;
   onOpen?: () => void;
@@ -153,7 +162,7 @@ export function LocationTile({
 }) {
   const { t } = useTranslation();
   const picture = useCardPicture(location.image);
-  const pieces = piecesOnTile(investigators, enemies);
+  const pieces = piecesOnTile(investigators, enemies, vehicles);
   const footTokens: { kind: GameTokenKind; count: number }[] = [
     ...(location.doom ? [{ kind: 'doom' as const, count: location.doom }] : []),
     ...heldTokens(location.otherTokens).map(([kind, count]) => ({ kind, count })),
@@ -270,8 +279,21 @@ export function LocationTile({
       {location.symbol && <ConnectionSymbol symbol={location.symbol} />}
       {onOpen && <DetailsButton location={location} onOpen={onOpen} />}
       <LocationPills location={location} reminders={remindersOn({ card: location.id })} />
+      {pieces.map(
+        (piece) =>
+          'vehicle' in piece && (
+            <VehicleToken
+              key={piece.vehicle.card.id}
+              vehicle={piece.vehicle}
+              investigators={investigators}
+              centre={piece.centre}
+              hullEnd={piece.hullEnd}
+              onOpen={onOpenVehicle && (() => onOpenVehicle(piece.vehicle))}
+            />
+          ),
+      )}
       {pieces.map((piece) =>
-        'investigator' in piece ? (
+        'vehicle' in piece ? null : 'investigator' in piece ? (
           <Pawn
             key={piece.investigator.id}
             investigator={piece.investigator}

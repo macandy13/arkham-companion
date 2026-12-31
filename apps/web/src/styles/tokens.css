@@ -914,6 +914,8 @@
   --layer-detail-controls: 3;
   /* The panel of an investigator who has left the game (defeated or resigned) steps back. */
   --eliminated-opacity: 0.55;
+  /* A vehicle's plate under its passengers' pawns lets the location's art show through. */
+  --vehicle-plate-opacity: 0.75;
   /* The rim of a round piece or token: the enemy ring, the shroud's bone edge. */
   --piece-ring-width: 3px;
   /* The ring and glyph lines of a location's connection symbol, finer than a piece's ring. */

@@ -52,6 +52,7 @@ import type { ClueSpend } from '../state/gameActions';
 import { TILE_LEVEL_WIDTH, TileLevelContext, useTileLevel } from './tile_level';
 import { usePieceDrag } from './usePieceDrag';
 import { piecePlaces, useGlides, type PiecePlace } from './glides';
+import { VehicleDetails } from './VehicleDetails';
 import { investigatorAt } from '../investigators/dropTarget';
 import { overTokenPool } from '../screens/headerDropTarget';
 import { dropFromCard, tokenTargetAt } from '../tokens/tokenDrop';
@@ -345,6 +346,7 @@ function MapDrawing({
   const places = piecePlaces(map, cells, board);
   const moverCentre = mover && pawnCentre(places, mover.id);
   const [detailsFor, setDetailsFor] = useState<InstanceId>();
+  const [vehicleOpen, setVehicleOpen] = useState<{ location: InstanceId; vehicle: InstanceId }>();
   const [anyway, setAnyway] = useState<{
     investigator: InvestigatorId;
     to: InstanceId;
@@ -589,6 +591,10 @@ function MapDrawing({
                     page={board.cardFace(location.id)}
                     enemies={map.enemies[location.id] ?? []}
                     investigators={board.investigatorsAt(location.id)}
+                    vehicles={board.vehiclesAt(location.id)}
+                    onOpenVehicle={(vehicle) =>
+                      setVehicleOpen({ location: location.id, vehicle: vehicle.card.id })
+                    }
                     turnOrder={board}
                     pickable={onPick !== undefined && (pickable?.includes(location.id) ?? true)}
                     onOpen={() => {
@@ -678,6 +684,9 @@ function MapDrawing({
           location={detailsLocation}
           onClose={() => setDetailsFor(undefined)}
         />
+      )}
+      {vehicleOpen && (
+        <VehicleDetails board={board} {...vehicleOpen} onClose={() => setVehicleOpen(undefined)} />
       )}
       {bubbleLocation && bubble && (
         <LocationBubble
