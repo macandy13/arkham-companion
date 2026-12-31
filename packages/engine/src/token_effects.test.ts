@@ -235,28 +235,34 @@ describe('symbol token effects in a skill test', () => {
   });
 });
 
-describe('a symbol token effect unless the test is passed by 2', () => {
-  /** A reference card whose elder thing makes the tester take 1 horror unless they pass by at least 2. */
-  const unlessByTwo: ScenarioReference = {
+describe('a symbol token effect unless the test is passed by enough', () => {
+  /** A reference card whose elder thing makes the tester take 1 horror unless they pass by at least `margin`. */
+  const unlessPassedBy = (margin: number): ScenarioReference => ({
     easyStandard: {
       elderThing: {
         modifier: -3,
         effectKey: 'elderThing',
-        effects: [{ timing: 'failed', unlessPassedBy: 2, effects: [takeHorror(1)] }],
+        effects: [{ timing: 'failed', unlessPassedBy: margin, effects: [takeHorror(1)] }],
       },
     },
     hardExpert: {},
-  };
+  });
 
-  it.each<{ answer: string; outcome: SkillTestOutcome; margin?: number; horror: number }>([
-    { answer: 'a fail by 3', outcome: 'fail', margin: 3, horror: 1 },
-    { answer: 'a pass by 1', outcome: 'pass', margin: 1, horror: 1 },
-    { answer: 'a pass without a margin, counted as by 0', outcome: 'pass', horror: 1 },
-    { answer: 'a pass by 2', outcome: 'pass', margin: 2, horror: 0 },
+  it.each<{
+    needs: number;
+    answer: string;
+    outcome: SkillTestOutcome;
+    margin?: number;
+    horror: number;
+  }>([
+    { needs: 2, answer: 'a fail by 3', outcome: 'fail', margin: 3, horror: 1 },
+    { needs: 2, answer: 'a pass by 1', outcome: 'pass', margin: 1, horror: 1 },
+    { needs: 2, answer: 'a pass by 2', outcome: 'pass', margin: 2, horror: 0 },
+    { needs: 1, answer: 'a pass without a margin, counted as by 0', outcome: 'pass', horror: 1 },
   ])(
-    'makes alice take $horror horror for the elder thing on $answer',
-    ({ outcome, margin, horror }) => {
-      const after = afterAnsweredTest(aliceTested.withReferenceCard(unlessByTwo), {
+    'makes alice take $horror horror for an elder thing that needs a pass by $needs on $answer',
+    ({ needs, outcome, margin, horror }) => {
+      const after = afterAnsweredTest(aliceTested.withReferenceCard(unlessPassedBy(needs)), {
         investigator: alice,
         card: dread,
         outcome,
