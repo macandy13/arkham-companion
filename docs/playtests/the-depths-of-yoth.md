@@ -28,6 +28,7 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 - [ ] As agenda 2 advances the app asks an investigator with a canteen whether they collect the strange liquid, and nobody when there is no canteen; collecting it puts "Remember that you have collected a strange liquid" among the reminders for the rest of the game.
 - [ ] As agenda 3 advances the lead picks the scout. With rope in their supplies nothing more happens; without it the app asks them to test combat or agility (5), and a fail puts 1 physical trauma on the campaign log with the resolution.
 - [ ] The third doom on agenda 5 brings an enemy back from pursuit the same way, and so does each doom placed on agenda 6 and on agenda 7.
+- [ ] On agenda 7 the mythos phase starts with 1 extra encounter card for each doom in play, handed out one at a time in player order, before everyone's regular card.
 - [ ] In a campaign, reaching depth 5 ends the game with Resolution 2.
 - [ ] Abandoned Site's shroud and Eater of the Depths' evade follow the depth.
 - [ ] Caverns of Yoth enters play with its clues plus one per depth level.

@@ -29,6 +29,7 @@ import {
   fixed,
   instanceId,
   investigatorId,
+  killInvestigator,
   newGame,
   playAreaOf,
   putAssetIntoPlay,
@@ -43,7 +44,15 @@ import {
   takeDamage,
   takeHorror,
 } from './index';
-import { answer, idsIn, rejectionFrom, runFrom, stateAfter, tokensOf } from '../test/utils';
+import {
+  answer,
+  idsIn,
+  investigatorOf,
+  rejectionFrom,
+  runFrom,
+  stateAfter,
+  tokensOf,
+} from '../test/utils';
 import { heldTokens } from './tokens';
 
 const alice = investigatorId('alice');
@@ -253,6 +262,96 @@ describe('mythos phase', () => {
     const mythos = stateAfter(context, upkeep, next);
 
     expect(mythos.cards[azathoth]!.tokens.doom).toBe(1);
+  });
+
+  describe('with an agenda that adds a draw for each doom in play (VENGEANCE)', () => {
+    const vengeance = instanceId('vengeance');
+    const vengeanceCard = blankAgenda('vengeance_agenda', null, {
+      additionalDrawPerDoom: true,
+    });
+    const aliceAndBobAtVengeance = newGame()
+      .withLocation(hall, blankLocation('hall'))
+      .withLocation(cellar, blankLocation('cellar'))
+      .withAgenda(vengeance, vengeanceCard)
+      .withInvestigator(alice, { locationId: hall })
+      .withInvestigator(bob, { locationId: cellar });
+
+    it('hands out 3 draws for the mythos doom and the 2 in the cellar, one at a time in player order, before the regular ones', () => {
+      const { context, state } = aliceAndBobAtVengeance
+        .withCard(instanceId('altar'), blankAsset('altar'), atLocation(cellar), {
+          tokens: { doom: 2 },
+        })
+        .withCard(instanceId('first_treachery'), plainTreachery, encounterDeck)
+        .withCard(instanceId('second_treachery'), plainTreachery, encounterDeck)
+        .withCard(instanceId('third_treachery'), plainTreachery, encounterDeck)
+        .withCard(instanceId('fourth_treachery'), plainTreachery, encounterDeck)
+        .withCard(instanceId('fifth_treachery'), plainTreachery, encounterDeck)
+        .start();
+      const upkeep = upkeepOf(context, state);
+
+      expect(drawsOf(context, upkeep, next)).toEqual([
+        'alice draws first_treachery',
+        'bob draws second_treachery',
+        'alice draws third_treachery',
+        'alice draws fourth_treachery',
+        'bob draws fifth_treachery',
+      ]);
+    });
+
+    it('counts the doom on bob, and no doom that a drawn card places', () => {
+      const doomBringer = blankTreachery('doom_bringer', {
+        abilities: [whenRevealed(placeDoomOnAgenda(1))],
+      });
+      const { context, state } = aliceAndBobAtVengeance
+        .withCard(instanceId('doom_bringer'), doomBringer, encounterDeck)
+        .withCard(instanceId('second_treachery'), plainTreachery, encounterDeck)
+        .withCard(instanceId('third_treachery'), plainTreachery, encounterDeck)
+        .withCard(instanceId('fourth_treachery'), plainTreachery, encounterDeck)
+        .withCard(instanceId('fifth_treachery'), plainTreachery, encounterDeck)
+        .start();
+      const doomBrought = stateAfter(
+        context,
+        upkeepOf(context, state),
+        { type: 'AdjustInvestigator', investigatorId: bob, token: 'doom', delta: 1 },
+        next,
+        answer('revelation:doom_bringer', 'resolve'),
+      );
+
+      expect(doomBrought.cards[vengeance]?.tokens.doom).toBe(2);
+      expect(drawsOf(context, doomBrought, next)).toEqual([
+        'bob draws second_treachery',
+        'alice draws third_treachery',
+        'bob draws fourth_treachery',
+      ]);
+    });
+
+    it('leaves the later draws of bob undone once the card he drew has defeated him', () => {
+      const nightmare = blankTreachery('nightmare', {
+        abilities: [whenRevealed(killInvestigator())],
+      });
+      const { context, state } = aliceAndBobAtVengeance
+        .withCard(instanceId('altar'), blankAsset('altar'), atLocation(hall), {
+          tokens: { doom: 3 },
+        })
+        .withCard(instanceId('first_treachery'), plainTreachery, encounterDeck)
+        .withCard(instanceId('nightmare'), nightmare, encounterDeck)
+        .withCard(instanceId('third_treachery'), plainTreachery, encounterDeck)
+        .withCard(instanceId('fourth_treachery'), plainTreachery, encounterDeck)
+        .withCard(instanceId('fifth_treachery'), plainTreachery, encounterDeck)
+        .start();
+      const bobKilled = stateAfter(
+        context,
+        upkeepOf(context, state),
+        next,
+        answer('revelation:nightmare', 'resolve'),
+      );
+
+      expect(investigatorOf(bobKilled, bob).status).toBe('defeated');
+      expect(drawsOf(context, bobKilled, next)).toEqual([
+        'alice draws third_treachery',
+        'alice draws fourth_treachery',
+      ]);
+    });
   });
 
   it('starts the draws with the lead investigator, then follows the seats', () => {

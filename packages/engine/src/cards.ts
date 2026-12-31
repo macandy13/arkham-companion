@@ -416,6 +416,14 @@ export interface CardStats {
    */
   goesOnWithoutAgenda?: { doomOn: CardCode };
   /**
+   * "At the end of the 'check doom threshold' step of the mythos phase: The investigators must draw
+   * 1 additional encounter card for each doom in play, in player order" (The Depths of Yoth's
+   * VENGEANCE), while the card is in play. A property instead of an ability, as the draws are steps
+   * of the phase (`doomDraws` in `phases.ts`), each resolved whole before the next like the regular
+   * ones after them.
+   */
+  additionalDrawPerDoom?: true;
+  /**
    * Its forced abilities on tokens that would be placed on it or on the investigator whose threat
    * area it is in (`TokenReplacement`). None when absent.
    */

@@ -1746,6 +1746,34 @@ describe('The Depths of Yoth act 1’s objective and Steps of Yoth’s rope', ()
 });
 
 describe('The Depths of Yoth agenda 7, Vengeance', () => {
+  it('has Roland and Daisy draw 1 more card each in the mythos phase, for its doom and 1 doom at Bright Canyon', () => {
+    const log = logWith({ [story.yigsFury]: count(21) });
+    const table = PlayTable.from(ctx, campaignSetup(log));
+    for (const key of byHandLines(log)) table.play(answer(`setupByHand:${key}`, 'done'));
+    table.nextPhase();
+    for (const investigator of [roland, daisy]) {
+      table.startTurn(investigator);
+      table.endTurn(investigator);
+    }
+
+    while (table.state.meta.phase !== 'upkeep') table.nextPhase();
+    table.play(advanceAgenda);
+    table.play(placeTokens(brightCanyon, 'doom', 1));
+
+    table.nextPhase();
+
+    expect(table.state.meta.phase).toBe('mythos');
+    expect(table.events).toContainEqual({
+      type: 'PhaseStepsChanged',
+      steps: [
+        { id: 'drawEncounterCard', investigatorId: roland },
+        { id: 'drawEncounterCard', investigatorId: daisy },
+        { id: 'drawEncounterCard', investigatorId: roland },
+        { id: 'drawEncounterCard', investigatorId: daisy },
+      ],
+    });
+  });
+
   it('ends the game with Resolution 1 as it advances', () => {
     const state = stateAfter(
       ctx,
