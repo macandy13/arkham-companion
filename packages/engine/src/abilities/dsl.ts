@@ -1,5 +1,5 @@
 import type { ScaledValue, TokenAmount, Trait } from '../cards';
-import type { FloodChange } from '../flood';
+import type { FloodChange, FloodedFilter } from '../flood';
 import type {
   Advance,
   ChangeChaosBag,
@@ -37,6 +37,7 @@ import {
   type MapId,
   type ResolutionId,
   optionId,
+  type SupplyId,
 } from '../ids';
 import type { GridCell, MapSide } from '../map';
 import type { Key } from '../keys';
@@ -1838,7 +1839,8 @@ export function loseClues(
  * elsewhere; with `connectedTo`, each one at a location connecting to that one; with `holding`, each one with that many tokens: `takeHorror(2, eachInvestigator({
  * holding: { token: 'clue', min: 2 } }))` (Masked Horrors); with `maySpendClues`, only those who may pay a
  * group clue spend; with `threatenedBy`, each one with such a card in their threat area: `takeDamage(1,
- * eachInvestigator({ threatenedBy: { code: codes.poisoned } }))` (Creeping Poison); with `withEnemy`,
+ * eachInvestigator({ threatenedBy: { code: codes.poisoned } }))` (Creeping Poison); with
+ * `carrying`, each one with that supply in the campaign log; with `withEnemy`,
  * each one at the same location as such an enemy (Ruin and Destruction).
  */
 export function eachInvestigator(
@@ -1852,6 +1854,7 @@ export function eachInvestigator(
     | 'measuring'
     | 'controlling'
     | 'threatenedBy'
+    | 'carrying'
     | 'maySpendClues'
     | 'atLocationWith'
     | 'withEnemy'
@@ -2962,6 +2965,34 @@ export function barriersAround(around: RelativeCard): Quantity {
 }
 
 /**
+ * How flooded the location of `who` is as it counts for them (`Quantity` `floodLevel`): 0
+ * unflooded, 1 partially, 2 fully flooded, and 0 while they sit in a vehicle that keeps them dry
+ * (`floodLevelFor`). Devil Reef's Shapes in the Water, "This test gets +1 difficulty if your
+ * location is flooded (+2 difficulty instead if it is fully flooded)", is
+ * `plusDifficultyPer(yourFloodLevel())`; `yourLocationIsFlooded` reads it as a condition.
+ */
+export function yourFloodLevel(who: RelativeInvestigator = you()): Quantity {
+  return { kind: 'floodLevel', who };
+}
+
+/**
+ * "If your location is flooded" (`'any'`), "partially flooded" or "fully flooded", as it counts for
+ * `who` (`yourFloodLevel`): not while they sit in the Fishing Vessel.
+ */
+export function yourLocationIsFlooded(
+  level: FloodedFilter,
+  who: RelativeInvestigator = you(),
+): AbilityCondition {
+  const range = {
+    any: { min: 1 },
+    partial: { min: 1, max: 1 },
+    full: { min: 2 },
+    unflooded: { max: 0 },
+  }[level];
+  return { kind: 'valueOf', value: yourFloodLevel(who), ...range };
+}
+
+/**
  * The act decks still in play, for `ifValue`: "if there are only 2 act decks in play, place 1 doom
  * on agenda 2a as it is revealed" (Threads of Fate's Three Fates) is
  * `ifValue(actDecksInPlay(), { min: 2, max: 2 }, whenAdvanced(placeDoomOnAgenda(1)))`.
@@ -3037,6 +3068,24 @@ export function ifThereAre(of: RepeatedRef, range: StatRange, ability: Ability):
  */
 export function playingInCampaignMode(): AbilityCondition {
   return { kind: 'campaignMode' };
+}
+
+/**
+ * "Check your supplies. If you have a [`supply`]": the investigator the window names carries it by
+ * the game's campaign log, for a choice option's `when` or an action's condition. Never holds in a
+ * standalone game, so a card whose guide leaves the supplies to the players asks them while
+ * `suppliesUnknown`.
+ */
+export function youCarry(supply: SupplyId): AbilityCondition {
+  return thereAre({ ref: 'eachInvestigator', resolving: true, carrying: supply }, { min: 1 });
+}
+
+/**
+ * The game can't tell who carries what: a standalone game of a scenario whose guide has no
+ * Standalone Mode box, where the players choose their supplies (FAQ 1.34).
+ */
+export function suppliesUnknown(): AbilityCondition {
+  return { kind: 'suppliesUnknown' };
 }
 
 /**
@@ -3522,6 +3571,14 @@ export function spawnEnemyAt(
   location: InstanceId | RelativeCard,
 ): SpawnEnemy & AbilityEffect {
   return { type: 'SpawnEnemy', enemyId: enemy, at: location } as SpawnEnemy & AbilityEffect;
+}
+
+/**
+ * "Spawn it there. It enters play exhausted" (Innsmouth Square's Innsmouth Shoggoth):
+ * `spawnEnemyAt` for an enemy that engages nobody as it arrives, being exhausted already.
+ */
+export function spawnEnemyExhaustedAt(enemy: RelativeCard, location: RelativeCard): AbilityEffect {
+  return { type: 'SpawnEnemy', enemyId: enemy, at: location, exhausted: true };
 }
 
 /**

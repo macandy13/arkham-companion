@@ -9,7 +9,7 @@ import type {
   TakeDividedWounds,
   TestSkill,
 } from '../commands';
-import type { CardCode, CounterName, InstanceId, InvestigatorId, MapId } from '../ids';
+import type { CardCode, CounterName, InstanceId, InvestigatorId, MapId, SupplyId } from '../ids';
 import type { GridCell, MapSide } from '../map';
 import type { Key } from '../keys';
 import type { UsageLimit } from '../usage_limits';
@@ -604,6 +604,11 @@ export type EachInvestigatorRef = {
   /** Only those no card forbids to spend clues (`clueSpenders`), who pay a group clue spend. */
   maySpendClues?: true;
   /**
+   * Only those who carry this supply in the game's campaign log ("if an investigator at this
+   * location has rope", The Forgotten Age); nobody in a standalone game (`suppliesUnknown`).
+   */
+  carrying?: SupplyId;
+  /**
    * Only those at the same location as an enemy the filter matches, engaged with them or not:
    * "each investigator at the same location as a Brood of Yog-Sothoth" (Ruin and Destruction).
    */
@@ -1080,6 +1085,11 @@ export type AbilityCondition =
    */
   | { kind: 'campaignMode' }
   /**
+   * The game can't tell what the investigators carry: a standalone game whose guide leaves their
+   * supplies to them (`GameMeta.withoutSupplies` unset), so a card that checks them asks.
+   */
+  | { kind: 'suppliesUnknown' }
+  /**
    * The test that opened the window (`succeeded`, or `tested` with a pass) succeeded by at least
    * `min` ("by 2 or more", Margaret Liu) and at most `max` ("do not succeed by at least 2", Grand
    * Chamber). It counts only with a margin the players confirm, which the test then asks for
@@ -1242,7 +1252,8 @@ export type Quantity =
   | { kind: 'keys'; who: RelativeInvestigator; key?: Key; together?: true }
   | { kind: 'chaosTokens'; token: ChaosToken }
   | { kind: 'carried'; token: TokenKind }
-  | { kind: 'barriers'; around: RelativeCard };
+  | { kind: 'barriers'; around: RelativeCard }
+  | { kind: 'floodLevel'; who: RelativeInvestigator };
 
 /**
  * What the table adds to a card's skill test difficulty (`TestSkill.difficultyChanges`):

@@ -4,6 +4,7 @@ import type { CardStats, EngineContext } from './cards';
 import type { SpawnEnemy } from './commands';
 import { chooseInvestigator, chooseLocation, engageEvents, isEmptyLocation } from './engagement';
 import type { Event } from './events';
+import { exhaustChange } from './exhaustion';
 import { enemyOf, isEnemyOnTable } from './enemies';
 import { activeInvestigator, activeInvestigators, findInvestigator } from './investigators';
 import { type InstanceId, type InvestigatorId, optionId } from './ids';
@@ -31,13 +32,14 @@ export function spawnZone(locationId: InstanceId): Zone {
 }
 
 /**
- * Where an enemy is spawned: the explicit location, the investigator it spawns engaged with, and
- * the investigator who drew it.
+ * How an enemy is spawned: the explicit location, the investigator it spawns engaged with, the
+ * investigator who drew it, and whether it enters play exhausted.
  */
 export interface SpawnTarget {
   at?: InstanceId;
   engagedWith?: InvestigatorId;
   investigatorId?: InvestigatorId;
+  exhausted?: true;
 }
 
 /** `SpawnEnemy`: see `spawnEvents`. */
@@ -72,6 +74,7 @@ export function spawnEvents(
   // The answer to a spawn choice still spawns it for the drawer, whose ability may name them.
   const spawner =
     target.investigatorId === undefined ? {} : { investigatorId: target.investigatorId };
+  const exhausted = target.exhausted ? { exhausted: true as const } : {};
   if (plan.kind === 'chooseInvestigator')
     return chooseInvestigator(
       state,
@@ -79,7 +82,13 @@ export function spawnEvents(
       `spawn:${enemyId}`,
       preyPrompt(ctx, state, enemy, 'decision.chooseEngagement'),
       plan.candidates,
-      (chosen) => ({ type: 'SpawnEnemy', enemyId, engagedWith: chosen.id, ...spawner }),
+      (chosen) => ({
+        type: 'SpawnEnemy',
+        enemyId,
+        engagedWith: chosen.id,
+        ...spawner,
+        ...exhausted,
+      }),
     );
   if (plan.kind === 'choose')
     return chooseLocation(
@@ -89,7 +98,7 @@ export function spawnEvents(
       `spawn:${enemyId}`,
       'decision.chooseSpawnLocation',
       plan.candidates,
-      (chosen) => ({ type: 'SpawnEnemy', enemyId, at: chosen, ...spawner }),
+      (chosen) => ({ type: 'SpawnEnemy', enemyId, at: chosen, ...spawner, ...exhausted }),
       // Rules Reference, "Spawn": the investigator encountering the card chooses, not the lead.
       target.investigatorId === undefined
         ? { kind: 'lead' }
@@ -112,10 +121,13 @@ export function spawnEvents(
     // Index 0 is the top, and the discard's top is what "topmost" effects look for.
     return [...blocked, ...surged, cardMoved(state, enemy, discardPileOf(ctx, enemy), 0)];
   }
-  const placed = { ...cardMoved(state, enemy, spawnZone(plan.locationId)), ...byOf(target) };
+  const placed: Event[] = [
+    { ...cardMoved(state, enemy, spawnZone(plan.locationId)), ...byOf(target) },
+    ...(target.exhausted ? [exhaustChange(enemyId, true)] : []),
+  ];
   return [
-    placed,
-    ...engageEvents(ctx, replay([placed], state), enemyId, plan.engageId, plan.whateverPrey),
+    ...placed,
+    ...engageEvents(ctx, replay(placed, state), enemyId, plan.engageId, plan.whateverPrey),
   ];
 }
 

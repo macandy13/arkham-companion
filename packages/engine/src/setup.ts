@@ -192,6 +192,7 @@ export function compileSetup(ctx: ScenarioContext, options: SetupOptions): Start
     chaosBag: [...(log ? log.chaosBag : def.chaosBag[difficulty]), ...draft.chaosTokens],
     ...(log ? { campaign: log } : {}),
     ...(options.atTable && { atTable: true }),
+    ...(!log && def.standaloneWithoutSupplies && { withoutSupplies: true }),
     ...(draft.campaignChaosTokens.length > 0 && { campaignChaosTokens: draft.campaignChaosTokens }),
     ...(draft.campaignChaosTokensRemoved.length > 0 && {
       campaignChaosTokensRemoved: draft.campaignChaosTokensRemoved,

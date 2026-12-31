@@ -50,6 +50,7 @@ const jungleWatchesCards = heartOfTheEldersCardDefs
 export const heartOfTheEldersPartTwo: ScenarioDefinition = {
   id: scenarioId('heart-of-the-elders-part-2'),
   chaosBag: heartOfTheEldersPartOne.chaosBag,
+  standaloneWithoutSupplies: true,
   referenceCode: codes.reference,
   reference: heartOfTheEldersPartOne.reference,
   agendaDeck: [codes.theLonelyCaverns, codes.eyesInTheDark],

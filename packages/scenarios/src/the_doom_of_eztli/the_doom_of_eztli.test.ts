@@ -44,7 +44,7 @@ import {
   TEMPLE_RUINS,
   theDoomOfEztli,
 } from '../index';
-import { INTO_THE_RUINS_DECISION, RELIC_HOLDER_DECISION } from './cards';
+import { RELIC_HOLDER_DECISION } from './cards';
 
 const ctx: ScenarioContext = {
   cards: cardDbWith(doomOfEztliCards, standardInvestigatorCards),
@@ -342,12 +342,11 @@ describe('The end of The Doom of Eztli', () => {
       campaign: makeCampaignLog({ story: { [story.yigsFury]: { kind: 'count', value: fury } } }),
     };
     if (act)
-      state = stateAfter(
-        ctx,
-        state,
-        { type: 'Advance', deck: 'act', to: instanceId(`${act}#1`) },
-        answer(INTO_THE_RUINS_DECISION, 'chalk'),
-      );
+      state = stateAfter(ctx, state, {
+        type: 'Advance',
+        deck: 'act',
+        to: instanceId(`${act}#1`),
+      });
     if (relicWithTheTank)
       state = stateAfter(ctx, state, {
         type: 'MoveCard',

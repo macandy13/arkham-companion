@@ -308,6 +308,36 @@ describe('SpawnEnemy', () => {
     expect(events.map((e) => e.type)).toEqual(['CardMoved']);
   });
 
+  it('spawns an exhausted enemy next to alice without engaging her', () => {
+    const { context, state } = aliceInHall.withCard(ghoul, ghoulCard, setAside).start();
+
+    const after = stateAfter(context, state, {
+      type: 'SpawnEnemy',
+      enemyId: ghoul,
+      at: hall,
+      exhausted: true,
+    });
+
+    expect(zoneOf(after, ghoul)).toEqual(atLocation(hall));
+    expect(after.cards[ghoul]?.exhausted).toBe(true);
+  });
+
+  it('spawns an exhausted enemy exhausted at the location the players choose', () => {
+    const { context, state } = aliceInHall
+      .withCard(ghoul, unreadableSpawnGhoulCard, setAside)
+      .start();
+
+    const after = stateAfter(
+      context,
+      state,
+      { type: 'SpawnEnemy', enemyId: ghoul, exhausted: true },
+      answer(`spawn:${ghoul}`, hall),
+    );
+
+    expect(zoneOf(after, ghoul)).toEqual(atLocation(hall));
+    expect(after.cards[ghoul]?.exhausted).toBe(true);
+  });
+
   it('never engages an exhausted enemy', () => {
     const { context, state } = aliceInHall.withCard(ghoul, ghoulCard, atLocation(attic)).start();
     const exhausted = stateAfter(context, state, { type: 'ExhaustCard', cardId: ghoul });
@@ -1563,6 +1593,22 @@ describe('SpawnEnemy with "Spawn - Engaged with prey" and prey "Most clues"', ()
     ]);
     expect(zoneOf(asked, hunter)).toEqual(setAside);
     expect(zoneOf(after, hunter)).toEqual(engagedWith(bob));
+  });
+
+  it('spawns an exhausted hunter exhausted and unengaged at the chosen investigator’s location on a tie', () => {
+    const { context, state } = aliceInHallBobInAttic({ alice: 2, bob: 2 })
+      .withCard(hunter, preySpawnHunterCard, setAside)
+      .start();
+
+    const after = stateAfter(
+      context,
+      state,
+      { type: 'SpawnEnemy', enemyId: hunter, exhausted: true },
+      answer('spawn:hunter', bob),
+    );
+
+    expect(zoneOf(after, hunter)).toEqual(atLocation(attic));
+    expect(after.cards[hunter]?.exhausted).toBe(true);
   });
 });
 

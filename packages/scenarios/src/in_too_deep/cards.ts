@@ -25,7 +25,6 @@ import {
   encounterDeck,
   encounterSetCode,
   endScenario,
-  exhaustCard,
   forEachCard,
   gainSurge,
   ifThereAre,
@@ -53,6 +52,7 @@ import {
   skillTest,
   skillTestOfEither,
   spawnEnemyAt,
+  spawnEnemyExhaustedAt,
   takeDamage,
   takeHorror,
   thatCard,
@@ -76,6 +76,7 @@ import {
   type ChaosToken,
   type KeywordGrant,
   type Modifier,
+  yourLocationIsFlooded,
 } from '@arkham/engine';
 import { picturesOf, setBuilders } from '../card_builders';
 import { DEVOURER_BELOW_SETS, theDevourerBelowCardDefs } from '../the_devourer_below/cards';
@@ -241,9 +242,7 @@ const suspectsLoseAloof: readonly KeywordGrant[] = [
  */
 const fullyFloodedAtTurnEnd = (...effects: AbilityEffect[]): Ability => ({
   window: { on: 'turnEnds', of: 'inPlay' },
-  condition: thereAre(eachInPlay({ typeCode: 'location', at: yourLocation(), flooded: 'full' }), {
-    min: 1,
-  }),
+  condition: yourLocationIsFlooded('full'),
   effects,
 });
 
@@ -501,12 +500,7 @@ export const inTooDeepOwnCardDefs: readonly CardStats[] = [
     shroud: 4,
     clues: 1,
     victory: 1,
-    abilities: [
-      whenRevealed(
-        spawnEnemyAt(setAsideCopy(codes.innsmouthShoggoth), self()),
-        exhaustCard(eachInPlay({ code: codes.innsmouthShoggoth })),
-      ),
-    ],
+    abilities: [whenRevealed(spawnEnemyExhaustedAt(setAsideCopy(codes.innsmouthShoggoth), self()))],
     actions: [
       { designator: 'parley', effects: [moveBarrier()] },
       flashbackAction(

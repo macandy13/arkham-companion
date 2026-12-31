@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  atLocation,
   blankAct,
   blankEnemy,
   blankLocation,
@@ -12,9 +13,14 @@ import {
   investigatorId,
   newGame,
   PlayTable,
+  placeTokens,
   scenario,
+  victoryDisplay,
+  type CampaignLog,
   type CardCode,
+  type Command,
   type GameState,
+  type InstanceId,
   type ScenarioContext,
 } from '@arkham/engine';
 import {
@@ -31,6 +37,7 @@ import {
 } from '@arkham/engine/test/utils';
 import {
   FORGOTTEN_AGE_STORY,
+  MIDNIGHT_MASKS_CODES,
   RETURN_TO_THE_DOOM_OF_EZTLI_CODES,
   RETURN_TO_THREADS_OF_FATE_CODES,
   returnToThreadsOfFate,
@@ -50,6 +57,8 @@ const story = FORGOTTEN_AGE_STORY;
 const harbingerOfValusia = RETURN_TO_THE_DOOM_OF_EZTLI_CODES.harbingerOfValusia;
 const roland = investigatorId('roland');
 const daisy = investigatorId('daisy');
+/** The seed whose setup picks the act 2 that spawns the Harbinger for either expedition, and sets the Harbinger aside. */
+const seedWithHarbinger = 1;
 const setAside = { kind: 'setAside' } as const;
 const fourthActDeck = { kind: 'actDeck', number: 4 } as const;
 /** The players' answers to the setup's question for the "g/h" deck. */
@@ -60,11 +69,12 @@ type ExpeditionChoice =
 /**
  * Roland's and Daisy's game of Return to Threads of Fate, Roland leading, with the relic given to
  * Alejandro, stopping Ichtaca, searching for Alejandro alone and answering the "g/h" deck's
- * question with `expedition`, the setup's by-hand step done.
+ * question with `expedition`, the setup's by-hand step done; the campaign log also holds `records`.
  */
 function started(
   expedition: ExpeditionChoice = 'scenario.returnToThreadsOfFate.setup.findTheSource',
   seed = 1,
+  records: CampaignLog['story'] = {},
 ): GameState {
   const setup = scenario.compileSetup(ctx, {
     seed,
@@ -74,7 +84,7 @@ function started(
     ],
     campaign: makeCampaignLog({
       investigators: [rolandMember, daisyMember],
-      story: { [story.gaveRelicToAlejandro]: { kind: 'flag', value: true } },
+      story: { [story.gaveRelicToAlejandro]: { kind: 'flag', value: true }, ...records },
       scenarioIds: [returnToThreadsOfFate.id],
     }),
     choices: {
@@ -156,6 +166,24 @@ describe('Return to Threads of Fate setup', () => {
     },
   );
 
+  it.each<{ expedition: ExpeditionChoice }>([
+    { expedition: 'scenario.returnToThreadsOfFate.setup.findTheSource' },
+    { expedition: 'scenario.returnToThreadsOfFate.setup.findTheRoot' },
+  ])(
+    'sets aside the Harbinger with the 3 damage the campaign log notes, for $expedition',
+    ({ expedition }) => {
+      const state = started(expedition, seedWithHarbinger, {
+        [story.harbingerIsStillAlive]: { kind: 'flag', value: true },
+        [story.harbingerDamage]: { kind: 'count', value: 3 },
+      });
+
+      expect(state.cards[instanceId(`${harbingerOfValusia}#1`)]).toMatchObject({
+        zone: setAside,
+        tokens: { damage: 3 },
+      });
+    },
+  );
+
   it('sets aside Veda Whitsley with the Town Hall', () => {
     const state = started();
 
@@ -201,6 +229,75 @@ describe('Return to Threads of Fate act 3s', () => {
   });
 });
 
+describe('Return to Threads of Fate act 2, whose reverse side is Sent from Another Time', () => {
+  const alice = investigatorId('alice');
+  const rivertown = instanceId('rivertown');
+  const estate = instanceId('the_hastings_estate');
+  const merleGarvin = instanceId('merle_garvin');
+  const harbinger = instanceId('harbinger');
+
+  /**
+   * The Harbinger, set aside with 3 damage, once the act `act2` of the fourth deck has advanced
+   * with `fury` marks under Yig's Fury: alice alone is at `aliceAt`, Merle Garvin in Rivertown.
+   */
+  const harbingerAfter = (act2: CardCode, aliceAt: InstanceId, fury: number) => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(rivertown, blankLocation('Rivertown'), { revealed: true })
+        .withLocation(estate, cardIn(returnToThreadsOfFateCards, codes.theHastingsEstate))
+        .withInvestigator(alice, { locationId: aliceAt })
+        .withCampaign(
+          makeCampaignLog({ story: { [story.yigsFury]: { kind: 'count', value: fury } } }),
+        )
+        .withAct(instanceId('act_2g'), cardIn(returnToThreadsOfFateCards, act2), 4)
+        .withAct(
+          instanceId('act_3g'),
+          cardIn(returnToThreadsOfFateCards, codes.impossiblePursuit),
+          4,
+        )
+        .withCard(
+          merleGarvin,
+          cardIn(returnToThreadsOfFateCards, codes.merleGarvin),
+          atLocation(rivertown),
+        )
+        .withCard(harbinger, cardIn(returnToThreadsOfFateCards, harbingerOfValusia), setAside, {
+          tokens: { damage: 3 },
+        }),
+    );
+    table.play({ type: 'Advance', deck: 'act', number: 4 });
+    return table.state.cards[harbinger];
+  };
+
+  it.each([
+    {
+      act: 'The Overgrown Estate',
+      act2: codes.theOvergrownEstateHarbinger,
+      place: 'The Hastings Estate',
+      at: estate,
+    },
+    {
+      act: 'Seeking Trouble',
+      act2: codes.seekingTroubleHarbinger,
+      place: 'Merle Garvin’s location',
+      at: rivertown,
+    },
+  ])(
+    '$act spawns the Harbinger with its 3 damage at $place, engaged with alice there with 6 marks, exhausted and unengaged with 5',
+    ({ act2, at }) => {
+      expect(harbingerAfter(act2, at, 6)).toMatchObject({
+        zone: engagedWith(alice),
+        exhausted: false,
+        tokens: { damage: 3 },
+      });
+      expect(harbingerAfter(act2, at, 5)).toMatchObject({
+        zone: atLocation(at),
+        exhausted: true,
+        tokens: { damage: 3 },
+      });
+    },
+  );
+});
+
 describe('Return to Threads of Fate act 3g, Impossible Pursuit', () => {
   const alice = investigatorId('alice');
   const bob = investigatorId('bob');
@@ -212,9 +309,9 @@ describe('Return to Threads of Fate act 3g, Impossible Pursuit', () => {
   const act3g = instanceId('act_3g');
 
   /**
-   * Bob on his turn in Northside, engaged with a ghoul and the Harbinger, which holds `tokens` (health 20 for
-   * two, vanishing at its fourth resource); alice, who leads, is in Rivertown. Act 3g is the
-   * current act of the fourth deck, another act that of the first.
+   * Bob on his turn in Northside, engaged with a ghoul and the Harbinger, which holds `tokens`
+   * (health 20 for two, vanishing at its fourth resource); alice, who leads, is in Rivertown. Act 3g
+   * is the current act of the fourth deck, another act that of the first.
    */
   const bobFacingTheHarbinger = (tokens: { damage: number; resource: number }) =>
     PlayTable.start(
@@ -355,14 +452,46 @@ describe('Return to Threads of Fate resolution', () => {
     expect(summary).not.toContain('choice of EarnCard');
   });
 
+  describe('with the Harbinger still alive with 3 damage in the campaign log', () => {
+    const harbinger = instanceId(`${harbingerOfValusia}#1`);
+    const rivertown = instanceId(`${MIDNIGHT_MASKS_CODES.rivertown}#1`);
+    /** The game with the Harbinger set aside, ended once `changes` happened to it. */
+    const endedAfter = (...changes: Command[]): GameState => {
+      const begun = started(
+        'scenario.returnToThreadsOfFate.setup.findTheSource',
+        seedWithHarbinger,
+        {
+          [story.harbingerIsStillAlive]: { kind: 'flag', value: true },
+          [story.harbingerDamage]: { kind: 'count', value: 3 },
+        },
+      );
+      const state = stateAfter(ctx, begun, ...changes);
+      return { ...state, meta: { ...state.meta, ended: true } };
+    };
+
+    it('writes 5 as its damage when it took 2 more in Rivertown', () => {
+      const ended = endedAfter(
+        { type: 'SpawnEnemy', enemyId: harbinger, at: rivertown, exhausted: true },
+        placeTokens(harbinger, 'damage', 2),
+      );
+
+      expect(proposed(ended)).toContain(`${story.harbingerDamage}: 5`);
+    });
+
+    it('crosses it out once it is in the victory display', () => {
+      const ended = endedAfter({ type: 'MoveCard', cardId: harbinger, to: victoryDisplay });
+
+      expect(proposed(ended)).toContain(`${story.harbingerIsStillAlive}: false`);
+    });
+  });
+
   it('adds the Harbinger of Valusia’s Vengeance 5 to Yig’s Fury once it is in the victory display', () => {
-    // Seed 1 picks the Seeking Trouble that spawns the Harbinger, which setup set aside.
-    const begun = started('scenario.returnToThreadsOfFate.setup.findTheSource', 1);
+    const begun = started('scenario.returnToThreadsOfFate.setup.findTheSource', seedWithHarbinger);
     const harbinger = Object.values(begun.cards).find((card) => card.code === harbingerOfValusia);
     const defeated = stateAfter(ctx, begun, {
       type: 'MoveCard',
       cardId: harbinger!.id,
-      to: { kind: 'victoryDisplay' },
+      to: victoryDisplay,
     });
 
     expect(proposed({ ...defeated, meta: { ...defeated.meta, ended: true } })).toContain(

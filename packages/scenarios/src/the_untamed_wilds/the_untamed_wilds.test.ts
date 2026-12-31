@@ -36,6 +36,8 @@ import {
   standardInvestigatorCards,
   pendingIds,
   deferredCommands,
+  campaignMember,
+  makeCampaignLog,
   rejectionOf,
 } from '@arkham/engine/test/utils';
 import {
@@ -48,6 +50,7 @@ import {
   UNTAMED_WILDS_RESOLUTIONS,
   untamedWildsCards,
   untamedWildsResolutions,
+  FORGOTTEN_AGE_SUPPLIES,
 } from '../index';
 import { EXPEDITION_CAMP_DECISION } from './cards';
 import { FORGOTTEN_AGE_DECISIONS } from '../the_forgotten_age/encounter_sets';
@@ -979,6 +982,43 @@ describe('The Expedition Camp’s map check, taken by the tank on their turn', (
         options: [{ label: 'scenario.theUntamedWilds.expeditionCamp.none' }],
       },
     ]);
+  });
+
+  /** The tank's turn in a campaign whose log gives a map to `carrier` alone. */
+  function tanksTurnWithTheMapOf(carrier: 'tank' | 'seeker'): PlayTable {
+    const map = { [FORGOTTEN_AGE_SUPPLIES.map]: 1 };
+    const table = PlayTable.setUp(ctx, {
+      seed: 1,
+      investigators: tankAndSeeker,
+      campaign: makeCampaignLog({
+        investigators: [
+          { ...campaignMember(tank, 'Tank', 9, 5), supplies: carrier === 'tank' ? map : {} },
+          { ...campaignMember(seeker, 'Seeker', 5, 9), supplies: carrier === 'seeker' ? map : {} },
+        ],
+        scenarioIds: [theUntamedWilds.id],
+      }),
+    });
+    table.nextPhase();
+    table.startTurn(tank);
+    return table;
+  }
+
+  it('shows the tank, whose campaign log lists a map, the top 3 cards without asking about it', () => {
+    const table = tanksTurnWithTheMapOf('tank');
+
+    table.useCardAction(tank, expeditionCamp, 1);
+
+    expect(table.state.pending).toMatchObject([
+      { id: pick, prompt: 'decision.chooseCardForDeckBottom' },
+    ]);
+  });
+
+  it('refuses the check to the tank when the campaign log lists a map only for the seeker', () => {
+    const table = tanksTurnWithTheMapOf('seeker');
+
+    expect(rejectionOf(() => table.useCardAction(tank, expeditionCamp, 1))).toMatchObject({
+      code: 'cardActionConditionUnmet',
+    });
   });
 
   it('leaves the deck as it is for the tank without a map, who spent the action', () => {
