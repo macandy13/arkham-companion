@@ -1638,6 +1638,18 @@ export function searchDeck(
 }
 
 /**
+ * "Search the top 9 cards of your deck for up to 2 [[Item]] assets and draw them. Shuffle your
+ * deck" (City of the Great Race's reverse side): `searchTopForAssets(9, { upTo: 2, traits })`.
+ */
+export function searchTopForAssets(
+  top: number,
+  { upTo, traits }: { upTo: number; traits: readonly Trait[] },
+  who: RelativeInvestigator = { ref: 'windowInvestigator' },
+): AbilityEffect {
+  return { type: 'SearchDeck', investigatorId: who, traits, top, upToAssets: upTo };
+}
+
+/**
  * "Search the collection for a random basic [[Madness]] weakness and add it to your hand": the
  * investigator the window names takes one (`TakeRandomBasicWeakness`), left to the players.
  */

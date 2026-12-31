@@ -753,8 +753,9 @@ export interface DrawCards extends ActionCommand {
 
 /**
  * "Search (the top `top` cards of) your deck for a card with one of `traits`, add it to your hand
- * and shuffle your deck", or "… and play it (paying its cost)" with `play` (Easttown). Left to
- * the players like `DrawCards`.
+ * and shuffle your deck", or "… and play it (paying its cost)" with `play` (Easttown), or "for up
+ * to 2 [[Item]] assets and draws them" with `upToAssets` (City of the Great Race). Left to the
+ * players like `DrawCards`.
  */
 export interface SearchDeck {
   type: 'SearchDeck';
@@ -762,6 +763,8 @@ export interface SearchDeck {
   traits: readonly Trait[];
   top?: number;
   play?: true;
+  /** The most assets with one of `traits` to find and draw, instead of one card; only with `top`. */
+  upToAssets?: number;
 }
 
 /**

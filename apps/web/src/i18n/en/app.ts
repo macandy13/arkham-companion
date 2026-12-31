@@ -737,6 +737,8 @@ export const appTexts = {
         'Search your deck for a card with the trait {{traits}}, add it to your hand and shuffle your deck',
       searchTop:
         'Search the top {{top}} cards of your deck for a card with the trait {{traits}}, add it to your hand and shuffle your deck',
+      searchTopForAssets:
+        'Search the top {{top}} cards of your deck for up to {{upTo}} assets with the trait {{traits}}, draw them and shuffle your deck',
       searchAndPlay:
         'Search your deck for a card with the trait {{traits}}, play it (paying its cost) and shuffle your deck',
       healAssetDamage:

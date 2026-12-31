@@ -742,6 +742,8 @@ export const appTexts = {
         'Durchsuche dein Deck nach einer Karte mit dem Merkmal {{traits}}, nimm sie auf die Hand und mische dein Deck',
       searchTop:
         'Durchsuche die obersten {{top}} Karten deines Decks nach einer Karte mit dem Merkmal {{traits}}, nimm sie auf die Hand und mische dein Deck',
+      searchTopForAssets:
+        'Durchsuche die obersten {{top}} Karten deines Decks nach bis zu {{upTo}} Vorteilskarten mit dem Merkmal {{traits}}, ziehe sie und mische dein Deck',
       searchAndPlay:
         'Durchsuche dein Deck nach einer Karte mit dem Merkmal {{traits}}, spiele sie (und bezahle ihre Kosten) und mische dein Deck',
       healAssetDamage:

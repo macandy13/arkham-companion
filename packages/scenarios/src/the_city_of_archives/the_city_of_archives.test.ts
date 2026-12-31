@@ -15,6 +15,7 @@ import {
   scenario,
   PlayTable,
   PRINTED_HAND_SIZE,
+  trait,
   type CampaignLog,
   type Command,
   type GameState,
@@ -670,6 +671,25 @@ describe('The City of Archives hand size, Roland and Daisy in the Restraining Ch
   });
 });
 
+describe('The City of Archives agenda 1, City of the Great Race', () => {
+  const advanceAgenda: Command = { type: 'Advance', deck: 'agenda' };
+
+  it('hands Roland and Daisy the search of their top 9 cards for up to 2 Item assets as it advances, and neither as agenda 2 does', () => {
+    const table = startedTable('resist');
+
+    table.play(advanceAgenda);
+    const searches = deferredCommands(table.events);
+    table.play(advanceAgenda);
+
+    const itemSearch = { type: 'SearchDeck', traits: [trait('Item')], top: 9, upToAssets: 2 };
+    expect(searches).toMatchObject([
+      { ...itemSearch, investigatorId: roland },
+      { ...itemSearch, investigatorId: daisy },
+    ]);
+    expect(deferredCommands(table.events)).toHaveLength(2);
+  });
+});
+
 describe('The City of Archives pendant, carried by Roland alone', () => {
   const advanceAgenda: Command = { type: 'Advance', deck: 'agenda' };
   const rolandWithPendant: CampaignLog = {
@@ -682,12 +702,14 @@ describe('The City of Archives pendant, carried by Roland alone', () => {
 
   it('hands Roland 2 cards to draw as agenda 2 advances', () => {
     const table = startedTable('resist', 1, rolandWithPendant);
+    const drawsHandedOut = () =>
+      deferredCommands(table.events).filter(({ type }) => type === 'DrawCards');
     table.play(advanceAgenda);
-    expect(deferredCommands(table.events)).toEqual([]);
+    expect(drawsHandedOut()).toEqual([]);
 
     table.play(advanceAgenda);
 
-    expect(deferredCommands(table.events)).toMatchObject([
+    expect(drawsHandedOut()).toMatchObject([
       { type: 'DrawCards', investigatorId: roland, amount: 2 },
     ]);
   });

@@ -114,6 +114,16 @@ describe('TableTaskGroups', () => {
       text: 'Search the top 6 cards of your deck for a card with the trait Tome or Spell, add it to your hand and shuffle your deck',
     },
     {
+      command: {
+        type: 'SearchDeck',
+        investigatorId: roland,
+        traits: [trait('Item')],
+        top: 9,
+        upToAssets: 2,
+      },
+      text: 'Search the top 9 cards of your deck for up to 2 assets with the trait Item, draw them and shuffle your deck',
+    },
+    {
       command: { type: 'SearchDeck', investigatorId: roland, traits: [trait('Ally')], play: true },
       text: 'Search your deck for a card with the trait Ally, play it (paying its cost) and shuffle your deck',
     },
