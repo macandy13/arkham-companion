@@ -125,6 +125,7 @@ interface GameSpec {
   readonly seed: number;
   readonly shuffleEncounterDeck: boolean;
   readonly atTable: boolean;
+  readonly withoutSupplies: boolean;
   readonly chaosBag: readonly ChaosToken[];
   /** The text keys of the setup instructions the players carry out by hand (`StartScenario.byHand`). */
   readonly byHand: readonly string[];
@@ -176,6 +177,7 @@ const EMPTY_SPEC: GameSpec = {
   seed: 1,
   shuffleEncounterDeck: false,
   atTable: false,
+  withoutSupplies: false,
   chaosBag: [],
   byHand: [],
   keys: [],
@@ -303,6 +305,11 @@ export class GameBuilder {
    */
   atTable(): GameBuilder {
     return this.with({ atTable: true });
+  }
+
+  /** The standalone game of a scenario whose guide says "You have no supplies" (`GameMeta.withoutSupplies`). */
+  withoutSupplies(): GameBuilder {
+    return this.with({ withoutSupplies: true });
   }
 
   /** The table with an investigator (`blankInvestigator` stats unless `options` sets them). */
@@ -457,6 +464,7 @@ export class GameBuilder {
       ...(this.spec.faceDownKeys.length > 0 ? { faceDownKeys: [...this.spec.faceDownKeys] } : {}),
       ...(this.spec.barriers.length > 0 ? { barriers: [...this.spec.barriers] } : {}),
       ...(this.spec.atTable && { atTable: true as const }),
+      ...(this.spec.withoutSupplies && { withoutSupplies: true as const }),
     };
   }
 

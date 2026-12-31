@@ -243,6 +243,7 @@ const atLeastThreeVengeance: AbilityCondition = {
 export const theDepthsOfYoth: ScenarioDefinition = {
   id: scenarioId('the-depths-of-yoth'),
   chaosBag: STANDALONE_BAGS.fromThreadsOfFate,
+  standaloneWithoutSupplies: true,
   referenceCode: codes.reference,
   reference: referenceCard('theDepthsOfYoth', {
     easyStandard: {

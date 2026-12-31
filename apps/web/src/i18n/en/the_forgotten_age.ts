@@ -249,7 +249,7 @@ export const theForgottenAgeTexts = {
       noTurningBack: {
         prompt: '{{card}}: test or check your supplies',
         pickaxe: 'You have a pickaxe: discard No Turning Back',
-        test: 'No pickaxe: test combat (3) and discard it if you succeed',
+        test: 'Test combat (3) and discard it if you succeed',
       },
       setup: {
         fromTheLog:
@@ -378,7 +378,7 @@ export const theForgottenAgeTexts = {
       creepingDarkness: {
         prompt: '{{card}}: test or check your supplies',
         torches: 'You have torches: discard Creeping Darkness',
-        test: 'No torches: test willpower (3) and discard it if you succeed',
+        test: 'Test willpower (3) and discard it if you succeed',
       },
       relicLost: {
         prompt:

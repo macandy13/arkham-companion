@@ -64,6 +64,8 @@ import {
   FORGOTTEN_AGE_SETS,
   forgottenAgeEncounterCardDefs,
 } from '../the_forgotten_age/encounter_sets';
+import { FORGOTTEN_AGE_SUPPLIES } from '../the_forgotten_age/supplies';
+import { mayHave, mayLack } from '../the_forgotten_age/supply_checks';
 import { discardTopTreacheriesWith } from '../the_forgotten_age/treachery_check';
 
 /**
@@ -185,15 +187,25 @@ const intoTheRuinsKey = 'scenario.theDoomOfEztli.intoTheRuins';
 
 /**
  * Act 1's reverse side: "Check your supplies. If any investigator has chalk, remove this act from
- * the game. Otherwise, place this act in the victory display. It gains Vengeance 1." The app
- * doesn't know who carries what into the ruins and the act names nobody, so the lead investigator
- * answers for the group; the act's printed Vengeance 1 counts only in the victory
+ * the game. Otherwise, place this act in the victory display. It gains Vengeance 1." The campaign
+ * log says who carries chalk; where the game can't tell (`mayHave`), the lead investigator answers
+ * for the group, as the act names nobody. The act's printed Vengeance 1 counts only in the victory
  * display.
  */
 const checkForChalk: Ability = whenAdvanced(
   leadDecides(INTO_THE_RUINS_DECISION, `${intoTheRuinsKey}.prompt`, [
-    { id: 'chalk', label: `${intoTheRuinsKey}.chalk`, effects: [move(self(), outOfGame)] },
-    { id: 'none', label: `${intoTheRuinsKey}.none`, effects: [move(self(), victoryDisplay)] },
+    {
+      id: 'chalk',
+      label: `${intoTheRuinsKey}.chalk`,
+      when: mayHave(FORGOTTEN_AGE_SUPPLIES.chalk, {}),
+      effects: [move(self(), outOfGame)],
+    },
+    {
+      id: 'none',
+      label: `${intoTheRuinsKey}.none`,
+      when: mayLack(FORGOTTEN_AGE_SUPPLIES.chalk, {}),
+      effects: [move(self(), victoryDisplay)],
+    },
   ]),
 );
 
@@ -482,17 +494,29 @@ const doomOfEztliOwnCardDefs: readonly CardStats[] = [
     symbol: 'double_slash',
     connectsTo: ['diamond', 'triangle', 'hourglass'],
     // "Check your supplies. If you or an investigator at Secret Passage has a rope, ignore this
-    // effect": the app doesn't know who carries what into the ruins, so the rope is an answer.
+    // effect": with a rope by the campaign log nothing is asked; the rope is an answer only where
+    // the game can't tell.
     abilities: [
       afterEntering(
         youMustEither(SECRET_PASSAGE_DECISION, `${secretPassageKey}.prompt`, [
           {
             id: 'wounds',
             label: `${secretPassageKey}.wounds`,
+            when: mayLack(FORGOTTEN_AGE_SUPPLIES.rope, { at: self() }),
             effects: [takeDamageAndHorror({ damage: 1, horror: 1 })],
           },
-          { id: 'doom', label: `${secretPassageKey}.doom`, effects: [placeDoomOnSelf(1)] },
-          { id: 'rope', label: `${secretPassageKey}.rope`, effects: [] },
+          {
+            id: 'doom',
+            label: `${secretPassageKey}.doom`,
+            when: mayLack(FORGOTTEN_AGE_SUPPLIES.rope, { at: self() }),
+            effects: [placeDoomOnSelf(1)],
+          },
+          {
+            id: 'rope',
+            label: `${secretPassageKey}.rope`,
+            when: mayHave(FORGOTTEN_AGE_SUPPLIES.rope, { at: self() }),
+            effects: [],
+          },
         ]),
       ),
     ],

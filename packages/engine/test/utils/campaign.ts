@@ -15,6 +15,7 @@ import {
   type InvestigatorCard,
   type ProposedChange,
   type StartCampaign,
+  type SupplyId,
 } from '../../src/index';
 
 /** A team member as the log holds them at campaign start: no trauma, no XP, no earned cards, alive. */
@@ -181,5 +182,18 @@ export function resolutionSummary(
       default:
         return [command.type];
     }
+  });
+}
+
+/**
+ * The campaign log of the blank investigators `carrying` names (`newGame().withInvestigator`), each
+ * with one of every supply listed for them: `logCarrying({ alice: [rope], bob: [] })`.
+ */
+export function logCarrying(carrying: Readonly<Record<string, readonly SupplyId[]>>): CampaignLog {
+  return makeCampaignLog({
+    investigators: Object.entries(carrying).map(([name, supplies]) => ({
+      ...campaignMember(name, name, 8, 6),
+      supplies: Object.fromEntries(supplies.map((supply) => [supply, 1])),
+    })),
   });
 }

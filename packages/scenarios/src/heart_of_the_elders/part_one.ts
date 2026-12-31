@@ -147,6 +147,7 @@ function caveHere(otherwise: number, inCave: number): CountedToken {
 export const heartOfTheEldersPartOne: ScenarioDefinition = {
   id: scenarioId('heart-of-the-elders-part-1'),
   chaosBag: STANDALONE_BAGS.fromThreadsOfFate,
+  standaloneWithoutSupplies: true,
   referenceCode: codes.reference,
   reference: referenceCard('heartOfTheEldersPartOne', {
     easyStandard: {

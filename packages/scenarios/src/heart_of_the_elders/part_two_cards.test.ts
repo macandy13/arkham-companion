@@ -17,17 +17,19 @@ import {
   newGame,
   PlayTable,
   scenarioDeck,
+  type SupplyId,
+  type GameBuilder,
 } from '@arkham/engine';
-import { answer, cardIn, rejectionOf } from '@arkham/engine/test/utils';
+import { answer, cardIn, logCarrying, rejectionOf } from '@arkham/engine/test/utils';
 import {
   DARK_HOLLOW_DECISION,
-  DEPTHS_BENEATH_DECISION,
   HEART_OF_THE_ELDERS_PART_TWO_CODES,
   NO_TURNING_BACK_DECISION,
   heartOfTheEldersPartTwoCards,
   PERILOUS_GULCH_DECISION,
   SCOUT_DECISION,
 } from './part_two_cards';
+import { FORGOTTEN_AGE_SUPPLIES } from '../the_forgotten_age/supplies';
 
 const alice = investigatorId('alice');
 const bob = investigatorId('bob');
@@ -40,10 +42,10 @@ describe('Mouth of K’n-yan, The Depths Beneath', () => {
   const thirdTrap = instanceId('third_trap');
 
   /**
-   * Alice at the Mouth takes its map action. The exploration deck holds, from the top, a treachery,
-   * a location and another treachery.
+   * Alice, who carries `supplies` by the campaign log, takes the Mouth's map action. The exploration
+   * deck holds, from the top, a treachery, a location and another treachery.
    */
-  const aliceChecksForAMap = () => {
+  const aliceChecksForAMap = (supplies: readonly SupplyId[]) => {
     const table = PlayTable.start(
       newGame()
         .withLocation(mouth, cardIn(heartOfTheEldersPartTwoCards, codes.theDepthsBeneath), {
@@ -54,6 +56,7 @@ describe('Mouth of K’n-yan, The Depths Beneath', () => {
         .withCard(topTrap, blankTreachery('top_trap'), scenarioDeck(explorationDeck))
         .withCard(sidePassage, blankLocation('side_passage'), scenarioDeck(explorationDeck))
         .withCard(thirdTrap, blankTreachery('third_trap'), scenarioDeck(explorationDeck))
+        .withCampaign(logCarrying({ alice: supplies }))
         .withTurnOf(alice),
     );
     table.useCardAction(alice, mouth);
@@ -61,12 +64,7 @@ describe('Mouth of K’n-yan, The Depths Beneath', () => {
   };
 
   it('discards only the treachery among the top 2 cards when alice has a map, then shuffles the exploration deck', () => {
-    const table = aliceChecksForAMap();
-
-    table.answerDecision(
-      DEPTHS_BENEATH_DECISION,
-      'scenario.heartOfTheEldersPartTwo.depthsBeneath.map',
-    );
+    const table = aliceChecksForAMap([FORGOTTEN_AGE_SUPPLIES.map]);
 
     expect(table.state.cards[topTrap]?.zone).toEqual(encounterDiscard);
     expect(table.state.cards[sidePassage]?.zone).toEqual(scenarioDeck(explorationDeck));
@@ -78,12 +76,7 @@ describe('Mouth of K’n-yan, The Depths Beneath', () => {
   });
 
   it('discards nothing but still shuffles the exploration deck and costs alice the action when she has no map', () => {
-    const table = aliceChecksForAMap();
-
-    table.answerDecision(
-      DEPTHS_BENEATH_DECISION,
-      'scenario.heartOfTheEldersPartTwo.depthsBeneath.none',
-    );
+    const table = aliceChecksForAMap([]);
 
     expect(table.state.cards[topTrap]?.zone).toEqual(scenarioDeck(explorationDeck));
     expect(table.events.at(-1)).toMatchObject({
@@ -184,10 +177,13 @@ describe('No Turning Back', () => {
   const tunnel = instanceId('tunnel');
   const noTurningBack = instanceId('no_turning_back');
 
-  /** Alice in the tunnel, No Turning Back attached to the cave it connects to. */
-  const aliceNextToIt = () =>
+  /**
+   * Alice in the tunnel, No Turning Back attached to the cave it connects to, in the game `played`
+   * makes of the table: a standalone one that doesn't know her supplies unless given.
+   */
+  const aliceNextToIt = (played: (table: GameBuilder) => GameBuilder = (table) => table) =>
     PlayTable.start(
-      newGame()
+      played(newGame())
         .withLocation(cave, blankLocation('cave'), { revealed: true })
         .withLocation(tunnel, blankLocation('tunnel'), { revealed: true })
         .withConnection(cave, tunnel)
@@ -235,6 +231,28 @@ describe('No Turning Back', () => {
     );
 
     expect(table.state.cards[noTurningBack]?.zone).toEqual(encounterDiscard);
+  });
+
+  it('asks alice, whose campaign log lists a pickaxe, whether she uses it or takes the combat (3) test', () => {
+    const table = aliceNextToIt((game) =>
+      game.withCampaign(logCarrying({ alice: [FORGOTTEN_AGE_SUPPLIES.pickaxe] })),
+    );
+
+    table.useCardAction(alice, noTurningBack);
+
+    expect(table.state.pending).toMatchObject([
+      { id: NO_TURNING_BACK_DECISION, options: [{ id: 'pickaxe' }, { id: 'test' }] },
+    ]);
+  });
+
+  it('has alice take the test at once when the campaign log lists a pickaxe only for bob', () => {
+    const table = aliceNextToIt((game) =>
+      game.withCampaign(logCarrying({ alice: [], bob: [FORGOTTEN_AGE_SUPPLIES.pickaxe] })),
+    );
+
+    table.useCardAction(alice, noTurningBack);
+
+    expect(table.state.pending[0]?.skillTest).toMatchObject({ skill: 'combat', difficulty: 3 });
   });
 
   it.each([

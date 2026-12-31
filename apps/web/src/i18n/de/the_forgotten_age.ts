@@ -255,7 +255,7 @@ export const theForgottenAgeTexts = {
       noTurningBack: {
         prompt: '{{card}}: Probe oder prüfe deine Vorräte',
         pickaxe: 'Du hast eine Spitzhacke: Wirf Kein Zurück ab',
-        test: 'Keine Spitzhacke: Lege eine Kampfprobe (3) ab und wirf die Karte bei Erfolg ab',
+        test: 'Lege eine Kampfprobe (3) ab und wirf die Karte bei Erfolg ab',
       },
       setup: {
         fromTheLog:
@@ -386,7 +386,7 @@ export const theForgottenAgeTexts = {
       creepingDarkness: {
         prompt: '{{card}}: Probe oder prüfe deine Vorräte',
         torches: 'Du hast Fackeln: Wirf Schleichende Dunkelheit ab',
-        test: 'Keine Fackeln: Lege eine Willenskraftprobe (3) ab und wirf sie bei Erfolg ab',
+        test: 'Lege eine Willenskraftprobe (3) ab und wirf sie bei Erfolg ab',
       },
       relicLost: {
         prompt:

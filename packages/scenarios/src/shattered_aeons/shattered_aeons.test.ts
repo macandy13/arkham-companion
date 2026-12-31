@@ -55,9 +55,10 @@ import {
   deferredCommands,
 } from '@arkham/engine/test/utils';
 import {
-  CREEPING_DARKNESS_DECISION,
   FORGOTTEN_AGE_CODES,
   FORGOTTEN_AGE_STORY,
+  CREEPING_DARKNESS_DECISION,
+  FORGOTTEN_AGE_SUPPLIES,
   MIDNIGHT_MASKS_CODES,
   MEND_DECISION,
   NKAI,
@@ -1155,10 +1156,12 @@ describe('Shattered Aeons Shattered Ages and Creeping Darkness, drawn by Roland 
   const shatteredAges = instanceId(`${codes.shatteredAges}#1`);
   const creepingDarkness = instanceId(`${codes.creepingDarkness}#1`);
   const formlessSpawn = instanceId(`${codes.formlessSpawn}#1`);
-  const log = logWith({});
 
-  /** Roland's draw of `card`, put on top of the encounter deck, its revelation resolving. */
-  function rolandDraws(card: InstanceId): PlayTable {
+  /**
+   * Roland's draw of `card`, put on top of the encounter deck, its revelation resolving; nobody
+   * carries any supplies unless `log` says so.
+   */
+  function rolandDraws(card: InstanceId, log = logWith({})): PlayTable {
     const setup = scenario.compileSetup(ctx, { seed: 1, investigators, campaign: log });
     const table = PlayTable.from(ctx, setup);
     for (const key of byHandLines(log)) table.play(answer(`setupByHand:${key}`, 'done'));
@@ -1224,11 +1227,16 @@ describe('Shattered Aeons Shattered Ages and Creeping Darkness, drawn by Roland 
     });
   });
 
-  const torchesAnswer = 'scenario.shatteredAeons.creepingDarkness.torches';
-  const testAnswer = 'scenario.shatteredAeons.creepingDarkness.test';
-  /** Roland, in his turn, spends two actions on the Creeping Darkness he drew, after `before`. */
-  function rolandDispels(...before: Command[]): PlayTable {
-    const table = rolandDraws(creepingDarkness);
+  /**
+   * Roland, in his turn, spends two actions on the Creeping Darkness he drew, after `before`, with
+   * torches or without by the campaign log.
+   */
+  function rolandDispels(torches: 'torches' | 'no torches', ...before: Command[]): PlayTable {
+    const supplies = torches === 'torches' ? { [FORGOTTEN_AGE_SUPPLIES.torches]: 1 } : {};
+    const table = rolandDraws(creepingDarkness, {
+      ...logWith({}),
+      investigators: [{ ...rolandMember, supplies }, daisyMember],
+    });
     for (const command of before) table.play(command);
     table.nextPhase();
     table.startTurn(roland);
@@ -1236,8 +1244,19 @@ describe('Shattered Aeons Shattered Ages and Creeping Darkness, drawn by Roland 
     return table;
   }
 
+  const torchesAnswer = 'scenario.shatteredAeons.creepingDarkness.torches';
+  const testAnswer = 'scenario.shatteredAeons.creepingDarkness.test';
+
+  it('lets Roland, who has torches, take the willpower (3) test for Creeping Darkness anyway', () => {
+    const table = rolandDispels('torches');
+
+    table.answerDecision(CREEPING_DARKNESS_DECISION, testAnswer);
+
+    expect(table.state.pending[0]?.skillTest).toMatchObject({ skill: 'willpower', difficulty: 3 });
+  });
+
   it('discards Creeping Darkness for two of Roland’s three actions when he has torches', () => {
-    const table = rolandDispels();
+    const table = rolandDispels('torches');
 
     table.answerDecision(CREEPING_DARKNESS_DECISION, torchesAnswer);
 
@@ -1252,9 +1271,8 @@ describe('Shattered Aeons Shattered Ages and Creeping Darkness, drawn by Roland 
   ])(
     'has Creeping Darkness $name after Roland, without torches, ends its willpower (3) test in a $result',
     ({ result, zone }) => {
-      const table = rolandDispels();
+      const table = rolandDispels('no torches');
 
-      table.answerDecision(CREEPING_DARKNESS_DECISION, testAnswer);
       table.resolveTest(result);
 
       expect(table.state.cards[creepingDarkness]?.zone).toEqual(zone);
@@ -1285,12 +1303,12 @@ describe('Shattered Aeons Shattered Ages and Creeping Darkness, drawn by Roland 
     'discarding Creeping Darkness with $damage damage on the Formless Spawn, health 12 then 10, $name',
     ({ damage, zone }) => {
       const table = rolandDispels(
+        'torches',
         { type: 'SpawnEnemy', enemyId: formlessSpawn, at: nexus },
         dealDamageTo(formlessSpawn, damage),
         // Exhausted, the massive Formless Spawn makes no attack of opportunity on the action.
         { type: 'ExhaustCard', cardId: formlessSpawn },
       );
-
       table.answerDecision(CREEPING_DARKNESS_DECISION, torchesAnswer);
 
       expect(table.state.cards[formlessSpawn]?.zone).toEqual(zone);
