@@ -742,7 +742,7 @@
   - An investigator with a map of their own who explores from Forked Path draws until they have found 2 connecting locations; both enter play, then they choose which one to move to ([Forked Path](https://arkhamdb.com/card/04291)).
     Test: [`packages/scenarios/src/the_depths_of_yoth/the_depths_of_yoth.test.ts › The Depths of Yoth Forked Path’s map › has Roland find $count of the 2 connecting locations as he explores from there, Daisy beside him, when only $carrier has a map`](../../packages/scenarios/src/the_depths_of_yoth/the_depths_of_yoth.test.ts#L1903)
     Test: [`packages/engine/src/explore.test.ts › A location whose explorer finds 2 connecting locations › has alice stay until both are in play, the $placedFirst first, then move to the $goesTo she chooses`](../../packages/engine/src/explore.test.ts#L805)
-    - A treachery or an emptied deck still ends the exploration; a location found before it is put into play and moved to (our reading of "if able", no ruling found).
+    - A treachery or an emptied deck still ends the exploration; a location found before it is put into play and moved to, a successful exploration (our reading of "if able", no ruling found).
       Test: [`packages/engine/src/explore.test.ts › A location whose explorer finds 2 connecting locations › ends with the canyon found once a fern is drawn, which resolves`](../../packages/engine/src/explore.test.ts#L826)
       Test: [`packages/engine/src/explore.test.ts › A location whose explorer finds 2 connecting locations › ends with the canyon found once the deck runs out`](../../packages/engine/src/explore.test.ts#L845)
     - An explorer who can't leave stays; both locations enter play all the same.

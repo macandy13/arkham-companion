@@ -272,6 +272,7 @@ export function handlePutLocationIntoPlay(
     cardStats(ctx.cards, card.code).explorerMovesLater &&
     isActiveInvestigator(state, card.exploredBy);
   if (waitsForItsAbility) return found;
+  // Should the players take the other one off by hand before it is placed, the move is theirs too.
   const other = card.exploredAlongside && requireCard(inPlay.cards, card.exploredAlongside);
   if (other?.exploredBy !== undefined) return found;
   if (other !== undefined && isInPlay(inPlay, other)) {
