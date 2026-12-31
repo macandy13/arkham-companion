@@ -560,7 +560,7 @@ export function explores(
 
 /**
  * "Continue exploring as if you had not drawn [it]" (Perils of Yoth): the same exploration goes on
- * (`Explore.begun`, `costSettled`), so neither the abilities "when you explore" nor a cost of the
+ * (`Explore.begun`), so neither the abilities "when you explore" nor a cost of the
  * location come again. The locations passed over so far are already back in the shuffled deck, which
  * changes nothing: none of them connects, so each is passed over again.
  */
@@ -570,7 +570,6 @@ export function keepsExploring(deck: ScenarioDeck = explorationDeck): AbilityEff
     investigatorId: { ref: 'windowInvestigator' },
     deck,
     begun: true,
-    costSettled: true,
   };
 }
 
