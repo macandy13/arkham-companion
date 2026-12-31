@@ -55,7 +55,7 @@ import { setBuilders } from '../card_builders';
 import { forgottenAgeEncounterCardDefs } from '../the_forgotten_age/encounter_sets';
 import {
   discardSelfByTestOrSupply,
-  discardTopTreacheriesWith,
+  discardFromTheTopTwoWith,
 } from '../the_forgotten_age/treachery_check';
 import { mayHave, mayLack } from '../the_forgotten_age/supply_checks';
 import { FORGOTTEN_AGE_SUPPLIES } from '../the_forgotten_age/supplies';
@@ -140,7 +140,7 @@ const exploreWithoutCluesHere: readonly CardAction[] = [
 ];
 
 /** Id of the question The Depths Beneath's action asks its taker: a map or not. */
-const DEPTHS_BENEATH_DECISION = decisionId('heartOfTheEldersPartTwo.depthsBeneath');
+export const DEPTHS_BENEATH_DECISION = decisionId('heartOfTheEldersPartTwo.depthsBeneath');
 
 /** Id of the question Dark Hollow asks as it enters play: whether anyone has a map. */
 const DARK_HOLLOW_DECISION = decisionId('heartOfTheEldersPartTwo.darkHollow');
@@ -381,7 +381,7 @@ export const heartOfTheEldersPartTwoOwnCardDefs: readonly CardStats[] = [
     symbol: 'double_slash',
     connectsTo: ['circle', 'triangle', 'diamond'],
     actions: [
-      discardTopTreacheriesWith('map', DEPTHS_BENEATH_DECISION, `${partTwoKey}.depthsBeneath`),
+      discardFromTheTopTwoWith('map', DEPTHS_BENEATH_DECISION, `${partTwoKey}.depthsBeneath`),
     ],
   }),
   build.location({

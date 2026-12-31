@@ -119,6 +119,13 @@ const ACT_TWO_FACTS = {
 /** Id of the question the Expedition Camp's action asks its taker: a map or not. */
 export const EXPEDITION_CAMP_DECISION = decisionId('theUntamedWilds.expeditionCamp');
 
+/** The Expedition Camp's "[action]: Check your supplies. If you have a map, …" (`lookAtTheTopThreeWith`). */
+export const checkForAMap = lookAtTheTopThreeWith(
+  'map',
+  EXPEDITION_CAMP_DECISION,
+  'scenario.theUntamedWilds.expeditionCamp',
+);
+
 /** "Advance to Act 3a – …": the current act advances and `act` becomes the current one. */
 function advanceActTo(act: CardCode): AbilityEffect {
   return { type: 'Advance', deck: 'act', to: onlyCopy(act) };
@@ -284,14 +291,7 @@ const untamedWildsOwnCardDefs: readonly CardStats[] = [
     cluesPerInvestigator: 0,
     symbol: 'circle',
     connectsTo: ['square', 'diamond', 'moon'],
-    actions: [
-      resignAction(),
-      lookAtTheTopThreeWith(
-        'map',
-        EXPEDITION_CAMP_DECISION,
-        'scenario.theUntamedWilds.expeditionCamp',
-      ),
-    ],
+    actions: [resignAction(), checkForAMap],
   }),
   {
     code: codes.alejandroVela,

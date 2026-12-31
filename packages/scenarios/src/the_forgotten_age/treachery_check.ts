@@ -11,22 +11,40 @@ import {
   youMustEither,
   type CardAction,
   type DecisionId,
+  type RelativeCard,
 } from '@arkham/engine';
 import { FORGOTTEN_AGE_SUPPLIES } from './supplies';
 import { mayHave, mayLack } from './supply_checks';
 
+/** "Each treachery looked at by this effect", among the top 2 cards of the exploration deck. */
+const eachTreacheryOnTop = eachInZone(scenarioDeck(explorationDeck), {
+  top: 2,
+  typeCode: 'treachery',
+});
+
+/**
+ * The treacheries and enemies among the top 2 cards of the exploration deck, which the Return to
+ * versions of these checks can discard: encounter cards join that deck during the game there.
+ */
+export const eachTreacheryAndEnemyOnTop = eachInZone(scenarioDeck(explorationDeck), {
+  top: 2,
+  typeCode: ['treachery', 'enemy'],
+});
+
 /**
  * "[action]: Check your supplies. If you have [`supply`], look at the top 2 cards of the
  * exploration deck. Discard each treachery looked at by this effect. Shuffle the exploration
- * deck.": the Entryway's torches and the map at the Mouth of K'n-yan. The campaign log says who
+ * deck.": the Entryway's torches and the map at the Mouth of K'n-yan; `discarded` when a Return to
+ * version discards something else. The campaign log says who
  * carries it; where the game can't tell (`mayHave`), it is an answer to `decision`. The action is
  * offered, spent and the deck shuffled either way, as the shuffle is a sentence of its own. The question's words
  * are at `key`: `prompt`, one named like the supply, and `none`.
  */
-export function discardTopTreacheriesWith(
+export function discardFromTheTopTwoWith(
   supply: 'torches' | 'map',
   decision: DecisionId,
   key: string,
+  discarded: RelativeCard = eachTreacheryOnTop,
 ): CardAction {
   return {
     effects: [
@@ -35,9 +53,7 @@ export function discardTopTreacheriesWith(
           id: supply,
           label: `${key}.${supply}`,
           when: mayHave(FORGOTTEN_AGE_SUPPLIES[supply], 'you'),
-          effects: [
-            discard(eachInZone(scenarioDeck(explorationDeck), { top: 2, typeCode: 'treachery' })),
-          ],
+          effects: [discard(discarded)],
         },
         {
           id: 'none',

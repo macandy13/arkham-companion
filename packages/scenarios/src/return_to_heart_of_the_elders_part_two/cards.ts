@@ -14,6 +14,7 @@ import {
   afterSuccessfulExploration,
   cardCode,
   cardDbWith,
+  cardStats,
   encounterSetCode,
   explorationDeck,
   shuffleEncounterTopInto,
@@ -23,12 +24,20 @@ import {
   type CardStats,
 } from '@arkham/engine';
 import { scenarioCard, setBuilders } from '../card_builders';
-import { heartOfTheEldersPartTwoCards } from '../heart_of_the_elders/part_two_cards';
+import {
+  DEPTHS_BENEATH_DECISION,
+  HEART_OF_THE_ELDERS_PART_TWO_CODES,
+  heartOfTheEldersPartTwoCards,
+} from '../heart_of_the_elders/part_two_cards';
 import {
   RETURN_TO_THE_DOOM_OF_EZTLI_CODES,
   returnToTheDoomOfEztliCardDefs,
 } from '../return_to_the_doom_of_eztli/cards';
 import { mayHave, mayLack } from '../the_forgotten_age/supply_checks';
+import {
+  discardFromTheTopTwoWith,
+  eachTreacheryAndEnemyOnTop,
+} from '../the_forgotten_age/treachery_check';
 import { FORGOTTEN_AGE_SUPPLIES } from '../the_forgotten_age/supplies';
 import { returnToTheForgottenAgeEncounterCardDefs } from '../return_to_the_forgotten_age/encounter_sets';
 
@@ -211,8 +220,8 @@ const clearWithAPickaxe: CardAction = {
  * card as a reminder; the setup keeps it next to the agenda deck instead, as the board has no
  * place on the reference card, for its rule "Forced - After a successful exploration ends: Shuffle
  * the top card of the encounter deck into the exploration deck." The new locations' "check your
- * supplies" abilities read the campaign log. By hand, from the card's details: the scenario card's
- * other rule (the Mouth's "check your supplies" from any location, discarding enemies as well).
+ * supplies" abilities read the campaign log. The scenario card's other rule is on the Mouth
+ * (`mouthCheckedFromAnywhere`).
  */
 export const returnToHeartOfTheEldersPartTwoCardDefs: readonly CardStats[] = [
   scenarioCard({
@@ -273,8 +282,29 @@ export const returnToHeartOfTheEldersPartTwoCardDefs: readonly CardStats[] = [
 ];
 
 /**
+ * The Mouth of K'n-yan, The Depths Beneath side, under the scenario card's "The 'check your
+ * supplies' ability on the Mouth of K'n-yan can be used from any location, and it discards enemies
+ * as well as treacheries."
+ */
+const mouthCheckedFromAnywhere: CardStats = {
+  ...cardStats(heartOfTheEldersPartTwoCards, HEART_OF_THE_ELDERS_PART_TWO_CODES.theDepthsBeneath),
+  actions: [
+    {
+      ...discardFromTheTopTwoWith(
+        'map',
+        DEPTHS_BENEATH_DECISION,
+        `${key}.depthsBeneath`,
+        eachTreacheryAndEnemyOnTop,
+      ),
+      fromAnyLocation: true,
+    },
+  ],
+};
+
+/**
  * Card data for Return to Heart of the Elders, Part 2: Part 2's cards, the shared Return to sets,
- * the set's own cards and Return to The Doom of Eztli's Harbinger of Valusia, which it sets aside.
+ * the set's own cards, the Mouth as the scenario card changes it and Return to The Doom of Eztli's
+ * Harbinger of Valusia, which it sets aside.
  * Put it in the `EngineContext` to play it.
  */
 export const returnToHeartOfTheEldersPartTwoCards: CardDb = cardDbWith(
@@ -282,6 +312,7 @@ export const returnToHeartOfTheEldersPartTwoCards: CardDb = cardDbWith(
   [
     ...returnToTheForgottenAgeEncounterCardDefs,
     ...returnToHeartOfTheEldersPartTwoCardDefs,
+    mouthCheckedFromAnywhere,
     ...returnToTheDoomOfEztliCardDefs.filter(
       (card) => card.code === RETURN_TO_THE_DOOM_OF_EZTLI_CODES.harbingerOfValusia,
     ),

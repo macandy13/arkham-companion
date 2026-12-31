@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  blankLocation,
   cardDbWith,
   cardStats,
   emptyState,
@@ -7,10 +8,13 @@ import {
   execute,
   explore,
   explorationDeck,
+  instanceId,
   investigatorCode,
   investigatorId,
+  newGame,
   nextToDeck,
   placeLocation,
+  PlayTable,
   scenario,
   scenarioDeck,
   setAside,
@@ -20,8 +24,15 @@ import {
   type ScenarioContext,
   type Zone,
 } from '@arkham/engine';
-import { stateAfter, standardInvestigatorCards } from '@arkham/engine/test/utils';
+import {
+  cardIn,
+  logCarrying,
+  stateAfter,
+  standardInvestigatorCards,
+} from '@arkham/engine/test/utils';
 import { RAINFOREST, returnToTheUntamedWilds, returnToTheUntamedWildsCards } from '../index';
+import { FORGOTTEN_AGE_SUPPLIES } from '../the_forgotten_age/supplies';
+import { UNTAMED_WILDS_CODES } from '../the_untamed_wilds/cards';
 
 const ctx: ScenarioContext = {
   cards: cardDbWith(returnToTheUntamedWildsCards, standardInvestigatorCards),
@@ -140,5 +151,43 @@ describe('Return to The Untamed Wilds after a successful exploration', () => {
     expect(namesIn(after, exploration)).toHaveLength(5);
     expect(namesIn(after, exploration)).toContain(encounterBefore[0]);
     expect(namesIn(after, encounterDeck)).toEqual(encounterBefore.slice(1));
+  });
+});
+
+describe('Return to The Untamed Wilds’ Expedition Camp', () => {
+  const alice = investigatorId('alice');
+  const expeditionCamp = instanceId('expeditionCamp');
+  const crossroads = instanceId('crossroads');
+  const first = instanceId('first');
+  const second = instanceId('second');
+  const third = instanceId('third');
+
+  it('has alice at the crossroads, who has a map, put 1 of the top 3 cards of the exploration deck on the bottom', () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(
+          expeditionCamp,
+          cardIn(returnToTheUntamedWildsCards, UNTAMED_WILDS_CODES.expeditionCamp),
+          { revealed: true },
+        )
+        .withLocation(crossroads, blankLocation('crossroads'), { revealed: true })
+        .withInvestigator(alice, { locationId: crossroads })
+        .withScenarioDecks([explorationDeck])
+        .withCard(first, blankLocation('first'), scenarioDeck(explorationDeck))
+        .withCard(second, blankLocation('second'), scenarioDeck(explorationDeck))
+        .withCard(third, blankLocation('third'), scenarioDeck(explorationDeck))
+        .withCampaign(logCarrying({ alice: [FORGOTTEN_AGE_SUPPLIES.map] }))
+        .withTurnOf(alice),
+    );
+
+    table.useCardAction(alice, expeditionCamp, 1);
+    table.answerOnly('first');
+    table.answerOnly('second');
+
+    expect(table.state.order[zoneKey(scenarioDeck(explorationDeck))]).toEqual([
+      second,
+      third,
+      first,
+    ]);
   });
 });
