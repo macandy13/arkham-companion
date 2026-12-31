@@ -168,6 +168,11 @@ const ancientRuins = ['Ancient', 'Ruins'];
 export const becomePoisoned = (): AbilityEffect[] =>
   fromSetAside([codes.poisoned], threatAreaOf(you()));
 
+/** "If you are poisoned": a Poisoned weakness is in your threat area. */
+export const youArePoisoned = thereAre(eachInZone(threatAreaOf(you()), { code: codes.poisoned }), {
+  min: 1,
+});
+
 /**
  * "Forced - After [this enemy] deals you damage from its attack: If you are not poisoned, put a
  * set-aside Poisoned weakness into play in your threat area" (Pit Viper, Serpent of Tenochtitlán).

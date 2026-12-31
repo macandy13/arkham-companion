@@ -12,6 +12,7 @@ import {
   decisionId,
   eachEnemy,
   eachInPlay,
+  eachInZone,
   encounterDeck,
   engagedWith,
   fixed,
@@ -25,6 +26,7 @@ import {
   threatAreaOf,
   revealsAnotherToken,
   skillTestDecision,
+  skillTestOdds,
   skillTestSuggestion,
   statOf,
   suggestSkillTest,
@@ -39,6 +41,7 @@ import {
   type CountedToken,
   type Difficulty,
   type InstanceId,
+  type InvestigatorId,
   type ScenarioReference,
   type SkillName,
   type SkillTestContext,
@@ -1094,6 +1097,82 @@ describe('skillTestSuggestion: a test that a revealed cultist fails automaticall
     expect(suggestion?.trace.filter((step) => step.target === 'skill').at(-1)).toMatchObject({
       source: { kind: 'autoFail' },
     });
+  });
+});
+
+describe('skillTestSuggestion: a skull that fails the test instead while a venom is in the tester’s threat area', () => {
+  const venom = instanceId('venom');
+  /** "[skull]: -2. If you are poisoned, this test automatically fails instead." */
+  const reference: ScenarioReference = {
+    easyStandard: {
+      skull: {
+        modifier: -2,
+        failsWhile: thereAre(eachInZone(threatAreaOf(you()), { name: 'Venom' }), { min: 1 }),
+        effectKey: 'test.skull',
+      },
+    },
+    hardExpert: {},
+  };
+  /** Alice, intellect 4, and bob, intellect 4, in the study, the venom in bob's threat area. */
+  const { context, state } = aliceInStudy
+    .withInvestigator(bob, {
+      locationId: study,
+      skills: { willpower: 2, intellect: 4, combat: 3, agility: 1 },
+    })
+    .withCard(venom, blankTreachery('venom', { name: 'Venom' }), threatAreaOf(bob))
+    .withReferenceCard(reference)
+    .start();
+  const testOf = (tester: InvestigatorId): SkillTestContext => ({
+    investigatorId: tester,
+    skill: 'intellect',
+    difficulty: 0,
+    locationId: study,
+  });
+
+  it('fails bob’s test against 0, the -2 not counting', () => {
+    const suggestion = skillTestSuggestion(context, state, testOf(bob), { tokens: ['skull'] });
+
+    expect(suggestion).toMatchObject({ skill: 0, outcome: 'fail', unknownTokens: [] });
+    expect(suggestion.trace.filter(({ target }) => target === 'skill')).toEqual([
+      { target: 'skill', source: { kind: 'baseSkill' }, change: 4, total: 4 },
+      { target: 'skill', source: { kind: 'autoFail' }, change: -4, total: 0 },
+    ]);
+  });
+
+  it('gives alice, whose threat area is empty, the -2', () => {
+    expect(skillTestSuggestion(context, state, testOf(alice), { tokens: ['skull'] })).toMatchObject(
+      { skill: 2, outcome: 'pass' },
+    );
+  });
+
+  it('leaves bob’s test alone when another token is revealed', () => {
+    expect(skillTestSuggestion(context, state, testOf(bob), { tokens: ['-1'] })).toMatchObject({
+      skill: 3,
+      outcome: 'pass',
+    });
+  });
+
+  it('counts the skull as a fail in the odds of bob, and as a pass in alice’s', () => {
+    const bag: ChaosToken[] = ['0', 'skull'];
+
+    expect(skillTestOdds(context, state, testOf(bob), bag)).toEqual({
+      pass: 1 / 2,
+      fail: 1 / 2,
+      unknown: 0,
+    });
+    expect(skillTestOdds(context, state, testOf(alice), bag)).toEqual({
+      pass: 1,
+      fail: 0,
+      unknown: 0,
+    });
+  });
+
+  it('fails bob’s test when he also reveals a cultist it succeeds on, the failure taking precedence', () => {
+    const succeedsOnCultist: SkillTestContext = { ...testOf(bob), succeedsOn: ['cultist'] };
+
+    expect(
+      skillTestSuggestion(context, state, succeedsOnCultist, { tokens: ['cultist', 'skull'] }),
+    ).toMatchObject({ outcome: 'fail' });
   });
 });
 

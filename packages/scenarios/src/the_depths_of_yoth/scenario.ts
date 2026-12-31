@@ -5,7 +5,9 @@ import {
   scenarioDeck,
   scenarioId,
   takeHorror,
+  vengeancePoints,
   yourLocation,
+  type AbilityCondition,
   type CardCode,
   type ScenarioDefinition,
   type SetupCondition,
@@ -215,6 +217,13 @@ const otherLocations = [
   codes.brightCanyon,
 ] as const;
 
+/** "If there are 3 or more vengeance points in the victory display", on the reference card. */
+const atLeastThreeVengeance: AbilityCondition = {
+  kind: 'valueOf',
+  value: vengeancePoints(),
+  min: 3,
+};
+
 /**
  * The Depths of Yoth, The Forgotten Age's seventh scenario, set up as the campaign guide
  * describes: Ichtaca's choice from the introduction (`ichtacasChoice`); one of the nine locations
@@ -228,8 +237,8 @@ const otherLocations = [
  * the decks, returning a
  * Poisoned weakness already in a deck, and no mulligan when the way is shut. Standalone the bag
  * is the guide's standalone bag for every difficulty, and the players choose Yig's Fury
- * (`standaloneYigsFury`). The reference card's skull reads the depth; the cultist's healing and the elder
- * thing's automatic failure with 3 or more vengeance are played by hand.
+ * (`standaloneYigsFury`). The reference card's skull reads the depth; the cultist's healing is
+ * played by hand.
  */
 export const theDepthsOfYoth: ScenarioDefinition = {
   id: scenarioId('the-depths-of-yoth'),
@@ -249,7 +258,7 @@ export const theDepthsOfYoth: ScenarioDefinition = {
         revealsAnother: revealAnother(),
         effects: [ifYouFail(placeCluesOn(yourLocation(), 1))],
       },
-      elderThing: -2,
+      elderThing: { value: -2, failsWhile: atLeastThreeVengeance },
     },
     hardExpert: {
       skull: {
@@ -262,7 +271,7 @@ export const theDepthsOfYoth: ScenarioDefinition = {
         revealsAnother: revealAnother(),
         effects: [ifYouFail(placeCluesOn(yourLocation(), 1))],
       },
-      elderThing: -4,
+      elderThing: { value: -4, failsWhile: atLeastThreeVengeance },
     },
   }),
   agendaDeck: [

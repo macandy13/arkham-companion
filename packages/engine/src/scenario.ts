@@ -215,6 +215,12 @@ export interface SymbolTokenEffect {
    * 0, so the test's result rests on the tokens it brings out.
    */
   readonly revealsAnother?: RevealsAnother;
+  /**
+   * "If you are poisoned, this test automatically fails instead": while it holds, with the tester
+   * as "you", revealing the token fails the test and its value doesn't count
+   * (`failsTheTest` in `skill_modifiers.ts`). Its `effects` still resolve for the failed test.
+   */
+  readonly failsWhile?: AbilityCondition;
 }
 
 /** When a symbol token makes the tester reveal another (`SymbolTokenEffect.revealsAnother`). */

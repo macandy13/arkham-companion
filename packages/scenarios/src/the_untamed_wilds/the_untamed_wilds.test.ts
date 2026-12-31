@@ -201,6 +201,64 @@ describe('The Untamed Wilds chaos tokens at the start, the camp the one location
   });
 });
 
+describe('The Untamed Wilds elder thing as the tank investigates the Expedition Camp', () => {
+  const firstPoisoned = instanceId(`${FORGOTTEN_AGE_CODES.poisoned}#1`);
+  const secondPoisoned = instanceId(`${FORGOTTEN_AGE_CODES.poisoned}#2`);
+
+  /** The tank's investigation of the camp under way on `difficulty`, `firstPoisoned` with `poisoned`. */
+  function investigating(difficulty: Difficulty, poisoned?: InvestigatorId): PlayTable {
+    const table = PlayTable.setUp(ctx, { seed: 1, difficulty, investigators: tankAndSeeker });
+    if (poisoned)
+      table.play({ type: 'MoveCard', cardId: firstPoisoned, to: threatAreaOf(poisoned) });
+    table.nextPhase();
+    table.startTurn(tank);
+    table.investigate(tank, { result: 'open' });
+    return table;
+  }
+
+  it.each<{ difficulty: Difficulty; poisoned: InvestigatorId | undefined; fails: boolean }>([
+    { difficulty: 'standard', poisoned: tank, fails: true },
+    { difficulty: 'standard', poisoned: seeker, fails: false },
+    { difficulty: 'standard', poisoned: undefined, fails: false },
+    { difficulty: 'hard', poisoned: tank, fails: true },
+    { difficulty: 'hard', poisoned: undefined, fails: false },
+  ])(
+    'fails the test automatically: $fails, on $difficulty with $poisoned poisoned',
+    ({ difficulty, poisoned, fails }) => {
+      const { trace } = skillTestSuggestion(
+        ctx,
+        investigating(difficulty, poisoned).state,
+        { investigatorId: tank, skill: 'intellect', difficulty: 2, locationId: expeditionCamp },
+        { tokens: ['elderThing'] },
+      );
+
+      expect(trace.some(({ source }) => source.kind === 'autoFail')).toBe(fails);
+    },
+  );
+
+  it.each<{ difficulty: Difficulty; outcome: 'pass' | 'fail'; poisoned: InstanceId[] }>([
+    { difficulty: 'hard', outcome: 'fail', poisoned: [firstPoisoned] },
+    { difficulty: 'hard', outcome: 'pass', poisoned: [] },
+    { difficulty: 'standard', outcome: 'fail', poisoned: [] },
+  ])(
+    'leaves the healthy tank with $poisoned after a $outcome on $difficulty',
+    ({ difficulty, outcome, poisoned }) => {
+      const table = investigating(difficulty);
+      table.resolveTest(outcome, { revealed: ['elderThing'] });
+
+      expect(table.state.order[zoneKey(threatAreaOf(tank))] ?? []).toEqual(poisoned);
+    },
+  );
+
+  it('gives the poisoned tank no second Poisoned for a fail on hard', () => {
+    const table = investigating('hard', tank);
+    table.resolveTest('fail', { revealed: ['elderThing'] });
+
+    expect(table.state.order[zoneKey(threatAreaOf(tank))]).toEqual([firstPoisoned]);
+    expect(table.state.cards[secondPoisoned]?.zone).toEqual({ kind: 'setAside' });
+  });
+});
+
 describe('The Untamed Wilds agenda 1, Expedition into the Wild, as it advances', () => {
   const tanksPoisoned = instanceId(`${FORGOTTEN_AGE_CODES.poisoned}#1`);
   const setAsidePoisoned = instanceId(`${FORGOTTEN_AGE_CODES.poisoned}#2`);

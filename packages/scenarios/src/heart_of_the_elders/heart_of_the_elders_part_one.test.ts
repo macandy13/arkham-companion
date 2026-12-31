@@ -26,6 +26,8 @@ import {
   type CardCode,
   type Difficulty,
   type GameState,
+  type InstanceId,
+  type InvestigatorId,
   type ScenarioContext,
   type Zone,
 } from '@arkham/engine';
@@ -100,8 +102,8 @@ function started(log?: CampaignLog, difficulty: Difficulty = 'standard'): GameSt
 }
 
 /** The standalone game on a table, its by-hand setup lines marked done. */
-function standaloneTable(): PlayTable {
-  const table = PlayTable.setUp(ctx, { seed: 1, difficulty: 'standard', investigators });
+function standaloneTable(difficulty: Difficulty = 'standard'): PlayTable {
+  const table = PlayTable.setUp(ctx, { seed: 1, difficulty, investigators });
   for (const line of ['consult', 'fromTheLog'])
     table.play(answer(`setupByHand:${setupKey(line)}`, 'done'));
   return table;
@@ -609,6 +611,52 @@ describe('Heart of the Elders, Part 1 symbol tokens in Roland’s intellect test
 
     expect(suggestion.trace.find((step) => step.source.kind === 'chaosToken')?.change).toBe(change);
   });
+});
+
+describe('Heart of the Elders, Part 1 tablet as Roland investigates the Mouth of K’n-yan', () => {
+  const setAsidePoisoned = instanceId(`${FORGOTTEN_AGE_CODES.poisoned}#1`);
+
+  it.each<{ difficulty: Difficulty; poisoned: InvestigatorId; fails: boolean }>([
+    { difficulty: 'standard', poisoned: roland, fails: true },
+    { difficulty: 'standard', poisoned: daisy, fails: false },
+    { difficulty: 'hard', poisoned: roland, fails: true },
+    { difficulty: 'hard', poisoned: daisy, fails: false },
+  ])(
+    'fails Roland’s test automatically: $fails, on $difficulty with $poisoned poisoned',
+    ({ difficulty, poisoned, fails }) => {
+      const state = stateAfter(ctx, started(undefined, difficulty), {
+        type: 'MoveCard',
+        cardId: setAsidePoisoned,
+        to: threatAreaOf(poisoned),
+      });
+
+      const { trace } = skillTestSuggestion(
+        ctx,
+        state,
+        { investigatorId: roland, skill: 'intellect', difficulty: 2, locationId: mouth },
+        { tokens: ['tablet'] },
+      );
+
+      expect(trace.some(({ source }) => source.kind === 'autoFail')).toBe(fails);
+    },
+  );
+
+  it.each<{ difficulty: Difficulty; outcome: 'pass' | 'fail'; poisoned: InstanceId[] }>([
+    { difficulty: 'hard', outcome: 'fail', poisoned: [setAsidePoisoned] },
+    { difficulty: 'hard', outcome: 'pass', poisoned: [] },
+    { difficulty: 'standard', outcome: 'fail', poisoned: [] },
+  ])(
+    'leaves the healthy Roland with $poisoned after a $outcome on $difficulty',
+    ({ difficulty, outcome, poisoned }) => {
+      const table = standaloneTable(difficulty);
+      table.nextPhase();
+      table.startTurn(roland);
+      table.investigate(roland, { result: 'open' });
+      table.resolveTest(outcome, { revealed: ['tablet'] });
+
+      expect(idsIn(table.state, threatAreaOf(roland))).toEqual(poisoned);
+    },
+  );
 });
 
 describe('Heart of the Elders, Part 1 cultist and elder thing as Roland investigates the Mouth of K’n-yan', () => {

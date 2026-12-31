@@ -21,8 +21,10 @@ type PrintedValue = number | CountedToken | null;
 
 /**
  * What one side of a reference card prints for a symbol token, as `referenceCard` takes it: its
- * value alone, or with what the token does beyond it (`TokenEffect`, "If you fail, take 1 horror")
- * and whether it makes the tester reveal another token (`revealAnother`).
+ * value alone, or with what the token does beyond it (`TokenEffect`, "If you fail, take 1 horror"),
+ * whether it makes the tester reveal another token (`revealAnother`), and when it fails the
+ * test instead of changing the skill (`failsWhile`, "If you are poisoned, this test automatically
+ * fails instead").
  */
 export type PrintedToken =
   | PrintedValue
@@ -30,6 +32,7 @@ export type PrintedToken =
       readonly value: PrintedValue;
       readonly effects?: readonly TokenEffect[];
       readonly revealsAnother?: RevealsAnother;
+      readonly failsWhile?: AbilityCondition;
     };
 
 /**
@@ -45,7 +48,7 @@ export function referenceCard(
     Object.fromEntries(
       Object.entries(sides[name]).map(([token, printed]) => {
         const effectKey = `scenario.${textKey}.reference.${name}.${token}`;
-        const { value, effects, revealsAnother } = withEffects(printed);
+        const { value, effects, revealsAnother, failsWhile } = withEffects(printed);
         return [
           token,
           {
@@ -53,6 +56,7 @@ export function referenceCard(
             effectKey,
             ...(effects && { effects }),
             ...(revealsAnother && { revealsAnother }),
+            ...(failsWhile && { failsWhile }),
           },
         ];
       }),
