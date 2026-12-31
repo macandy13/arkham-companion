@@ -451,6 +451,7 @@ export {
   skillTestOfEither,
   cardsInYourHand,
   spawnEnemyAt,
+  spawnEnemyExhaustedAt,
   spawnEnemyEngagedWith,
   placeYourClues,
   direct,

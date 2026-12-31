@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  atLocation,
   blankAct,
   blankLocation,
   campaign,
@@ -14,6 +15,7 @@ import {
   scenario,
   type CardCode,
   type GameState,
+  type InstanceId,
   type ScenarioContext,
 } from '@arkham/engine';
 import {
@@ -198,6 +200,75 @@ describe('Return to Threads of Fate act 3s', () => {
 
     expect(ended.meta).toMatchObject({ ended: true, resolution: 'R1' });
   });
+});
+
+describe('Return to Threads of Fate act 2, whose reverse side is Sent from Another Time', () => {
+  const alice = investigatorId('alice');
+  const rivertown = instanceId('rivertown');
+  const estate = instanceId('the_hastings_estate');
+  const merleGarvin = instanceId('merle_garvin');
+  const harbinger = instanceId('harbinger');
+
+  /**
+   * The Harbinger, set aside with 3 damage, once the act `act2` of the fourth deck has advanced
+   * with `fury` marks under Yig's Fury: alice alone is at `aliceAt`, Merle Garvin in Rivertown.
+   */
+  const harbingerAfter = (act2: CardCode, aliceAt: InstanceId, fury: number) => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(rivertown, blankLocation('Rivertown'), { revealed: true })
+        .withLocation(estate, cardIn(returnToThreadsOfFateCards, codes.theHastingsEstate))
+        .withInvestigator(alice, { locationId: aliceAt })
+        .withCampaign(
+          makeCampaignLog({ story: { [story.yigsFury]: { kind: 'count', value: fury } } }),
+        )
+        .withAct(instanceId('act_2g'), cardIn(returnToThreadsOfFateCards, act2), 4)
+        .withAct(
+          instanceId('act_3g'),
+          cardIn(returnToThreadsOfFateCards, codes.impossiblePursuit),
+          4,
+        )
+        .withCard(
+          merleGarvin,
+          cardIn(returnToThreadsOfFateCards, codes.merleGarvin),
+          atLocation(rivertown),
+        )
+        .withCard(harbinger, cardIn(returnToThreadsOfFateCards, harbingerOfValusia), setAside, {
+          tokens: { damage: 3 },
+        }),
+    );
+    table.play({ type: 'Advance', deck: 'act', number: 4 });
+    return table.state.cards[harbinger];
+  };
+
+  it.each([
+    {
+      act: 'The Overgrown Estate',
+      act2: codes.theOvergrownEstateHarbinger,
+      place: 'The Hastings Estate',
+      at: estate,
+    },
+    {
+      act: 'Seeking Trouble',
+      act2: codes.seekingTroubleHarbinger,
+      place: 'Merle Garvin’s location',
+      at: rivertown,
+    },
+  ])(
+    '$act spawns the Harbinger with its 3 damage at $place, engaged with alice there with 6 marks, exhausted and unengaged with 5',
+    ({ act2, at }) => {
+      expect(harbingerAfter(act2, at, 6)).toMatchObject({
+        zone: engagedWith(alice),
+        exhausted: false,
+        tokens: { damage: 3 },
+      });
+      expect(harbingerAfter(act2, at, 5)).toMatchObject({
+        zone: atLocation(at),
+        exhausted: true,
+        tokens: { damage: 3 },
+      });
+    },
+  );
 });
 
 describe('Return to Threads of Fate act 3g, Impossible Pursuit', () => {
