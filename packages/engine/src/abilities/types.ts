@@ -475,12 +475,14 @@ type EachEnemyRef = { ref: 'eachEnemy' } & EachEnemyFilter;
  * victory display", "[[Elite]] enemies in the victory display and beneath this act"
  * (`cardsInZones`). The command repeats once per card, zone by zone in zone order, and none
  * when no card matches. With `top`, only the top `top` cards of each zone count: "the top 3
- * cards of the encounter deck", fewer when the zone holds fewer.
+ * cards of the encounter deck", fewer when the zone holds fewer; `'cluesDiscovered'` is as many as
+ * the discovery a `cluesDiscovered` window is about took ("an equal number of cards", Riverside
+ * Temple), none in any other window.
  */
 type EachInZoneRef = {
   ref: 'eachInZone';
   zone: Templated<Zone> | readonly Templated<Zone>[];
-  top?: number;
+  top?: number | 'cluesDiscovered';
   /** At most this many in all, the first ones in zone order ("1 [per_investigator] copies"). */
   first?: ScaledValue;
 } & CardFilter;

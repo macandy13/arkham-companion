@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   atLocation,
   attachedTo,
+  afterDiscoveringClues,
   blankEnemy,
   cardCode,
   engagedWith,
@@ -369,6 +370,48 @@ describe('After a successful exploration ends', () => {
 
     expect(idsIn(after, encounterDeck)).toEqual(['encounter_top']);
   });
+});
+
+describe('“Shuffle an equal number of cards” after clues are discovered', () => {
+  const temple = instanceId('temple');
+  /** Alice at a temple with `clues` clues; the encounter deck is the snake, the vines and the mist from the top. */
+  const aliceAtTheTemple = (clues: number) =>
+    newGame()
+      .withLocation(
+        temple,
+        blankLocation('temple', {
+          abilities: [
+            afterDiscoveringClues(shuffleEncounterTopInto(explorationDeck, 'cluesDiscovered')),
+          ],
+        }),
+        { revealed: true, clues },
+      )
+      .withInvestigator(alice, { locationId: temple })
+      .withScenarioDecks([explorationDeck])
+      .withCard(instanceId('snake'), blankTreachery('snake'), encounterDeck)
+      .withCard(instanceId('vines'), blankTreachery('vines'), encounterDeck)
+      .withCard(instanceId('mist'), blankTreachery('mist'), encounterDeck)
+      .start();
+
+  it.each([
+    { clues: 5, discovers: 2, shuffled: ['snake', 'vines'] },
+    { clues: 1, discovers: 2, shuffled: ['snake'] },
+    { clues: 5, discovers: 5, shuffled: ['snake', 'vines', 'mist'] },
+  ])(
+    'shuffles $shuffled in when alice discovers up to $discovers of $clues clues',
+    ({ clues, discovers, shuffled }) => {
+      const { context, state } = aliceAtTheTemple(clues);
+
+      const after = stateAfter(context, state, {
+        type: 'DiscoverClues',
+        investigatorId: alice,
+        locationId: temple,
+        amount: discovers,
+      });
+
+      expect(new Set(idsIn(after, exploration))).toEqual(new Set(shuffled));
+    },
+  );
 });
 
 describe('An explored location whose explorer moves later', () => {
