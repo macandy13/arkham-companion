@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import 'fake-indexeddb/auto';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { MemoryRouter, Route, Routes } from 'react-router';
+import { MemoryRouter, Route, Routes, useLocation, useParams } from 'react-router';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   cardCode,
@@ -23,6 +23,7 @@ import {
 import {
   beforeTheBlackThrone,
   blackThroneCards,
+  nightOfTheZealot,
   theGathering,
   theGatheringCards,
 } from '@arkham/scenarios';
@@ -794,6 +795,54 @@ describe('GameScreen header', () => {
       'Settings',
       'About',
     ]);
+  });
+
+  it('leaves the campaign log out of the menu of a game without a campaign', async () => {
+    await renderTheGathering('game-screen-menu-no-campaign-test');
+
+    fireEvent.click(button('Menu'));
+
+    const menu = within(screen.getByRole('navigation', { name: 'Main' }));
+    expect(menu.queryByRole('link', { name: 'Campaign log' })).toBeNull();
+  });
+
+  it('opens the campaign log from the menu of a game of a campaign, with the way back to the game', async () => {
+    const store = createAppStore(new IndexedDbStore('game-screen-menu-campaign-log-test'));
+    const gameId = await store.getState().startCampaign({
+      title: 'The Gathering',
+      campaignTitle: 'Night of the Zealot',
+      definition: nightOfTheZealot,
+      ctx: {
+        cards: cardDbWith(theGatheringCards, [investigatorCardStats(alder)]),
+        scenario: theGathering,
+      },
+      difficulty: 'easy',
+      seed: 3,
+      investigators: [{ id: investigatorId('alder'), code: alder.code }],
+    });
+    const campaignId = store.getState().campaigns[0]!.campaignId;
+    /** Stands in for the campaign screen: names the campaign and the page its way back returns to. */
+    function CampaignRoute() {
+      const { state } = useLocation();
+      return <output>{`campaign ${useParams().id} back to ${String(state?.returnTo)}`}</output>;
+    }
+    render(
+      <MemoryRouter initialEntries={[`/game/${gameId}`]}>
+        <Routes>
+          <Route path="game/:id" element={<GameScreen store={store} catalog={loadingCatalog} />} />
+          <Route path="campaign/:id" element={<CampaignRoute />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    await screen.findByRole('heading', { name: 'Setup' });
+    fireEvent.click(button('Menu'));
+    const menu = within(screen.getByRole('navigation', { name: 'Main' }));
+
+    fireEvent.click(menu.getByRole('link', { name: 'Campaign log' }));
+
+    expect(screen.getByRole('status').textContent).toBe(
+      `campaign ${campaignId} back to /game/${gameId}`,
+    );
   });
 
   it('heads the game’s own entries with the scenario, without the table skins of Settings', async () => {
