@@ -19,6 +19,7 @@ import {
   placeDrawnCard,
   surgeDraw,
 } from './handle_encounter';
+import { deferToPlayers } from './handle_investigator';
 import {
   completeAdvance,
   releasedFromCardsOutOfPlay,
@@ -647,6 +648,8 @@ function resolveQueuedStep(
       return afterDrawSteps(ctx, state, step.drawn);
     case 'newLeadInvestigator':
       return emitWithEffects(resolution, newLeadInvestigatorEvents(state));
+    case 'playByHand':
+      return emitWithEffects(resolution, deferToPlayers(ctx, state, step.command));
     case 'exhaustAfterAttack':
       return emitWithEffects(resolution, exhaustAfterAttack(ctx, state, step.enemyId));
     case 'ability': {

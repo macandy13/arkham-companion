@@ -359,7 +359,7 @@
     - An investigator whom the cost defeats is out of the game, so no enemy attacks them and the action has no effect ([Elimination](https://arkhamdb.com/rules#Elimination)).
       Test: [`packages/engine/src/card_actions.test.ts › the costs of an action that provokes an attack of opportunity › defeat alice with the damage that pays for the action, so the ghoul attacks nobody and nobody is scared`](../../packages/engine/src/card_actions.test.ts#L818)
       Test: [`packages/engine/src/card_actions.test.ts › a cost paid by a card effect › is paid before the effect of a $kind, which scares alice only if she survives it`](../../packages/engine/src/card_actions.test.ts#L922)
-    - A number of clues the taker chooses is still paid after the attacks for now: the "Spend X clues" of the acts of Before the Black Throne (05329–05331, 54057). So is the resource cost of a card played from hand ([Play](round-structure.md)).
+    - A number of clues the taker chooses is still paid after the attacks for now: the "Spend X clues" of the acts of Before the Black Throne (05329–05331, 54057).
   - Card rulings: [Costs of card actions and basic actions](cards/action-costs.md).
   - An action whose effect would change nothing can't be taken, whatever paying its cost would do: this is judged "without taking into account the consequences of the cost payment" ([Triggered Abilities](https://arkhamdb.com/rules#Triggered_Abilities)).
     Test: [`packages/engine/src/card_actions.test.ts › a cost paid by a card effect › is not paid for an action that would change nothing, which is refused`](../../packages/engine/src/card_actions.test.ts#L936)
