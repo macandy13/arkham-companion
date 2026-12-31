@@ -93,6 +93,22 @@ describe('Waterfall', () => {
     expect(table.state.pending).toMatchObject([{ skillTest: { difficulty: 4 } }]);
   });
 
+  it('is investigated at shroud 1 by carol from the camp when she uses her own rope, as if she were there', () => {
+    const table = PlayTable.start(
+      atTheWaterfall()
+        .withCampaign(logCarrying({ alice: [], bob: [], carol: [rope] }))
+        .withTurnOf(carol),
+    );
+
+    table.play({ type: 'Investigate', investigatorId: carol, locationId: waterfall });
+    table.answerDecision(
+      RETURN_TO_THE_FORGOTTEN_AGE_DECISIONS.waterfall,
+      'scenario.theForgottenAge.waterfall.rope',
+    );
+
+    expect(table.state.pending).toMatchObject([{ skillTest: { difficulty: 1 } }]);
+  });
+
   it('asks alice about a rope in a standalone game that doesn’t know who has one', () => {
     const table = PlayTable.start(atTheWaterfall());
 

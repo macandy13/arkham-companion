@@ -1229,12 +1229,21 @@ describe('a location’s reaction that lowers its shroud for an investigation of
     expect(table.state.pending).toMatchObject([{ skillTest: { difficulty: 4 } }]);
   });
 
-  it('tests alice against 4 without a question as she investigates the falls from the camp', () => {
+  it('asks alice as she investigates the falls from the camp, as if she were there', () => {
     const table = aliceWith({ sanity: 3, at: camp });
 
     table.play({ type: 'Investigate', investigatorId: alice, locationId: falls });
+    table.answerDecision(reaction, 'use it');
 
-    expect(table.state.pending).toMatchObject([{ skillTest: { difficulty: 4 } }]);
+    expect(table.state.pending).toMatchObject([{ skillTest: { difficulty: 1 } }]);
+  });
+
+  it('asks nothing as alice investigates the camp from the falls', () => {
+    const table = aliceWith({ sanity: 3 });
+
+    table.play({ type: 'Investigate', investigatorId: alice, locationId: camp });
+
+    expect(table.state.pending).toMatchObject([{ skillTest: { difficulty: 0 } }]);
   });
 });
 
