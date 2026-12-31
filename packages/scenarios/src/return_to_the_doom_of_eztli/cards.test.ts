@@ -16,7 +16,7 @@ import {
   victoryDisplay,
   type InvestigatorId,
 } from '@arkham/engine';
-import { cardIn, stateAfter } from '@arkham/engine/test/utils';
+import { cardIn, rejectionOf, stateAfter } from '@arkham/engine/test/utils';
 import { DOOM_OF_EZTLI_CODES } from '../the_doom_of_eztli/cards';
 import { RETURN_TO_THE_DOOM_OF_EZTLI_CODES, returnToTheDoomOfEztliCards } from './cards';
 
@@ -226,6 +226,73 @@ describe('Harbinger of Valusia, The Sleeper Returns', () => {
     table.fight(alice, harbinger, { result: 'fail' });
 
     expect(table.state.pending).toEqual([]);
+  });
+});
+
+describe('Return to Ancient Hall', () => {
+  const alice = investigatorId('alice');
+  const bob = investigatorId('bob');
+  const camp = instanceId('camp');
+  const ancientHall = instanceId('ancient_hall');
+  const ancientHallCard = cardIn(
+    returnToTheDoomOfEztliCards,
+    RETURN_TO_THE_DOOM_OF_EZTLI_CODES.ancientHall,
+  );
+
+  it.each([
+    { investigators: [alice], doom: 1 },
+    { investigators: [alice, bob], doom: 2 },
+  ])(
+    'enters play with $doom doom as alice explores it in a game of $investigators',
+    ({ investigators, doom }) => {
+      const atTheCamp = investigators.reduce(
+        (builder, id) => builder.withInvestigator(id, { locationId: camp }),
+        newGame().withLocation(
+          camp,
+          blankLocation('camp', { symbol: 'star', connectsTo: ['square'] }),
+          { revealed: true },
+        ),
+      );
+      const { context, state } = atTheCamp
+        .withScenarioDecks([explorationDeck])
+        .withCard(ancientHall, ancientHallCard, scenarioDeck(explorationDeck))
+        .start();
+
+      const after = stateAfter(
+        context,
+        state,
+        explore(alice, explorationDeck),
+        placeLocation(ancientHall, mapId('main'), { column: 1, row: 0 }),
+      );
+
+      expect(after.cards[ancientHall]?.tokens.doom).toBe(doom);
+    },
+  );
+
+  /** Alice on her turn in Ancient Hall, which holds `doom` doom and 1 clue. */
+  const aliceInAncientHall = (doom: number) =>
+    PlayTable.start(
+      newGame()
+        .withLocation(ancientHall, ancientHallCard, { revealed: true, clues: 1, doom })
+        .withInvestigator(alice, { locationId: ancientHall })
+        .withTurnOf(alice),
+    );
+
+  it('turns 1 of its 2 doom into a clue for 1 of alice’s 3 actions', () => {
+    const table = aliceInAncientHall(2);
+
+    table.useCardAction(alice, ancientHall);
+
+    expect(table.state.cards[ancientHall]?.tokens).toMatchObject({ doom: 1, clue: 2 });
+    expect(table.board.investigator(alice).actions).toBe(2);
+  });
+
+  it('offers alice no flip without doom on it', () => {
+    const table = aliceInAncientHall(0);
+
+    expect(rejectionOf(() => table.useCardAction(alice, ancientHall)).code).toBe(
+      'cardActionConditionUnmet',
+    );
   });
 });
 

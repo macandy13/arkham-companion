@@ -2133,6 +2133,14 @@ export function flipCluesToDoom(card: RelativeCard, amount: number): AbilityEffe
 }
 
 /**
+ * "Flip 1 doom on Ancient Hall to its clue side" (Return to The Doom of Eztli): `amount` doom on
+ * `card` turns into clues on the same card, as `flipCluesToDoom` turns them the other way.
+ */
+export function flipDoomToClues(card: RelativeCard, amount: number): AbilityEffect {
+  return { ...tokenMove('doom', amount, { card }, { card }), as: 'clue' };
+}
+
+/**
  * "Flip N of your clues to its doom side" (Padma Amrita): clues of the window's investigator turn
  * into doom they hold, which counts as doom in play like the doom on their player cards.
  */
@@ -2155,9 +2163,9 @@ export function checkDoomThreshold(): AbilityEffect {
 }
 
 /** "Place N doom on [card]", such as `placeDoomOn(nearestEnemy({ trait: trait('Cultist') }), 2)`. */
-export function placeDoomOn(card: InstanceId, amount: number): MoveTokens;
-export function placeDoomOn(card: RelativeCard, amount: number): AbilityEffect;
-export function placeDoomOn(card: InstanceId | RelativeCard, amount: number): TokenMove {
+export function placeDoomOn(card: InstanceId, amount: TokenAmount): MoveTokens;
+export function placeDoomOn(card: RelativeCard, amount: TokenAmount): AbilityEffect;
+export function placeDoomOn(card: InstanceId | RelativeCard, amount: TokenAmount): TokenMove {
   return tokenMove('doom', amount, 'pool', { card });
 }
 
@@ -2276,7 +2284,7 @@ export function placeDoomOnYourAsset(amount: number): AbilityEffect {
 }
 
 /** "Place N doom on it": doom on the card with the ability. */
-export function placeDoomOnSelf(amount: number): AbilityEffect {
+export function placeDoomOnSelf(amount: TokenAmount): AbilityEffect {
   return placeDoomOn({ ref: 'self' }, amount);
 }
 

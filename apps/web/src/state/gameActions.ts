@@ -169,7 +169,7 @@ export interface GameActions {
   drawCard(): Promise<void>;
   /**
    * The play action; the card is played at the table, its `cost` spent from the turn
-   * investigator's resources in the same step (`PlayCard.cost`), else paid by hand.
+   * investigator's resources before any attacks of opportunity (`PlayCard.cost`), else paid by hand.
    */
   playCard(cost?: number): Promise<void>;
   /**

@@ -432,12 +432,12 @@ describe('the play action of alice, at 3 resources with the ghoul engaged with h
     ]);
   });
 
-  it('leaves no card to play when the attack defeats her', () => {
+  it('leaves no card to play when the attack defeats her, the 2 resources staying paid', () => {
     const table = playedForTwo(5);
 
     table.answerDecision(ghoulAttack, 'attack');
 
-    expect(investigatorOf(table.state, alice).status).toBe('defeated');
+    expect(table.board.investigator(alice)).toMatchObject({ status: 'defeated', resources: 1 });
     expect(deferredCommands(table.events)).toEqual([]);
   });
 });
