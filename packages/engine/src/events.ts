@@ -15,6 +15,7 @@ import type {
   ReminderId,
   ResolutionId,
   ScenarioId,
+  SupplyId,
 } from './ids';
 import type { Edge, GameMap, GridCell, LastingConnection } from './map';
 import type { Rejection } from './rejection';
@@ -55,6 +56,7 @@ export type Event =
   | ScenarioCounterChanged
   | KeyMoved
   | CampaignStoryRecorded
+  | SupplyRecorded
   | NoteWritten
   | CardMoved
   | TokensChanged
@@ -215,6 +217,13 @@ export interface CampaignStoryRecorded {
   type: 'CampaignStoryRecorded';
   key: string;
   value: StoryValue;
+}
+
+/** An investigator recorded one more `supply` during a campaign game. Produced by `RecordSupply`. */
+export interface SupplyRecorded {
+  type: 'SupplyRecorded';
+  investigatorId: InvestigatorId;
+  supply: SupplyId;
 }
 
 /** The players' own note in the game log, trimmed. Produced by `WriteNote`; changes no state. */

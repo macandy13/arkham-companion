@@ -177,6 +177,7 @@ export const appTexts = {
     counterRemoved: 'Counter {{name}} removed',
     counterChanged: '{{name}}: {{from}} → {{to}}',
     storyRecorded: 'Campaign log: {{text}}',
+    supplyRecorded: '{{investigator}} records {{supply}} in their supplies',
     storyStruck: 'Campaign log: {{text}} struck out',
     storyCount: 'Campaign log: {{text}} {{count}}',
     note: 'Note: {{text}}',
@@ -643,6 +644,9 @@ export const appTexts = {
     gasoline: 'Gasoline',
     pocketknife: 'Pocketknife',
     pickaxe: 'Pickaxe',
+    mysteriousScepter: 'Mysterious scepter',
+    stickyGoop: 'Sticky goop',
+    keyOfEztli: 'Key of Eztli',
   },
   reliance: {
     title: 'What the app tells you',

@@ -6,7 +6,7 @@ import {
   loseActions,
   modify,
   placeDoomOnSelf,
-  rememberThat,
+  recordInYourSupplies,
   self,
   cluesHere,
   noCluesHere,
@@ -38,7 +38,10 @@ import {
   discardFromTheTopTwoWith,
   eachTreacheryAndEnemyOnTop,
 } from '../the_forgotten_age/treachery_check';
-import { FORGOTTEN_AGE_SUPPLIES } from '../the_forgotten_age/supplies';
+import {
+  FORGOTTEN_AGE_SUPPLIES,
+  RETURN_TO_THE_FORGOTTEN_AGE_SUPPLIES,
+} from '../the_forgotten_age/supplies';
 import { returnToTheForgottenAgeEncounterCardDefs } from '../return_to_the_forgotten_age/encounter_sets';
 
 /** ArkhamDB encounter set code of Return to Heart of the Elders, Part 2's own set. */
@@ -108,8 +111,7 @@ const discoverWithACompass: CardAction = {
 /**
  * Subterranean Swamp's "[free] If there are no clues on Subterranean Swamp: Check your supplies. If
  * you have a canteen, place 1 doom on this location and record 'sticky goop' in your supplies.
- * (Group limit once per game.)" A game changes no supplies, so a reminder on the table has
- * the players write the goop in the campaign log.
+ * (Group limit once per game.)"
  */
 const fillACanteen: CardAction = {
   free: true,
@@ -124,7 +126,10 @@ const fillACanteen: CardAction = {
         id: 'canteen',
         label: `${key}.swampCanteen.canteen`,
         when: mayHave(FORGOTTEN_AGE_SUPPLIES.canteen, 'you'),
-        effects: [placeDoomOnSelf(1), rememberThat(`${key}.swampCanteen.remembered`)],
+        effects: [
+          placeDoomOnSelf(1),
+          recordInYourSupplies(RETURN_TO_THE_FORGOTTEN_AGE_SUPPLIES.stickyGoop),
+        ],
       },
       {
         id: 'none',

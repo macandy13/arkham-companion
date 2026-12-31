@@ -269,8 +269,6 @@ export const theForgottenAgeTexts = {
       },
     },
     returnToTheDoomOfEztli: {
-      mysteriousScepter:
-        'Ihr habt das „Mysteriöse Zepter“: Notiert es im Kampagnenlogbuch bei den Vorräten des Ermittlers, der es genommen hat.',
       snakePit: {
         prompt: '{{card}}: Dorthin bewegen oder nicht?',
         move: 'Bewege dich dorthin',
@@ -291,10 +289,8 @@ export const theForgottenAgeTexts = {
       swampCanteen: {
         prompt: '{{card}}: Prüfe deine Vorräte',
         canteen:
-          'Du hast eine Feldflasche: Lege 1 Verderben hierher und notiere im Kampagnenlogbuch „Klebrige Substanz“ bei deinen Vorräten',
+          'Du hast eine Feldflasche: Lege 1 Verderben hierher und notiere „Klebrige Substanz“ bei deinen Vorräten',
         none: 'Du hast keine Feldflasche',
-        remembered:
-          'Wer die Feldflasche gefüllt hat, trägt „Klebrige Substanz“: Notiert sie im Kampagnenlogbuch bei den Vorräten dieses Ermittlers.',
       },
       swampPocketknife: {
         prompt: '{{card}}: Prüfe deine Vorräte',

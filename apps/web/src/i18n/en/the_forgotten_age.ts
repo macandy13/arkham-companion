@@ -263,8 +263,6 @@ export const theForgottenAgeTexts = {
       },
     },
     returnToTheDoomOfEztli: {
-      mysteriousScepter:
-        'You have recorded “mysterious scepter”: write it under the supplies of whoever took it in the campaign log.',
       snakePit: {
         prompt: '{{card}}: move there or not?',
         move: 'Move there',
@@ -284,11 +282,8 @@ export const theForgottenAgeTexts = {
       },
       swampCanteen: {
         prompt: '{{card}}: check your supplies',
-        canteen:
-          'You have a canteen: place 1 doom here, and write “sticky goop” under your supplies in the campaign log',
+        canteen: 'You have a canteen: place 1 doom here and record “sticky goop” in your supplies',
         none: 'You have no canteen',
-        remembered:
-          'Whoever filled their canteen has “sticky goop”: write it under their supplies in the campaign log.',
       },
       swampPocketknife: {
         prompt: '{{card}}: check your supplies',

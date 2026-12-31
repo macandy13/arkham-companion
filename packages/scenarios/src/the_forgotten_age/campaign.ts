@@ -34,7 +34,12 @@ import { returnToTheDepthsOfYoth } from '../return_to_the_depths_of_yoth/scenari
 import { returnToShatteredAeons } from '../return_to_shattered_aeons/scenario';
 import { returnToTurnBackTime } from '../return_to_turn_back_time/scenario';
 import { FORGOTTEN_AGE_STORY } from './story';
-import { FORGOTTEN_AGE_SUPPLIES, PROLOGUE_SHOP, RESUPPLY_SHOP } from './supplies';
+import {
+  FORGOTTEN_AGE_SUPPLIES,
+  PROLOGUE_SHOP,
+  RESUPPLY_SHOP,
+  RETURN_TO_THE_FORGOTTEN_AGE_SUPPLIES,
+} from './supplies';
 
 const story = FORGOTTEN_AGE_STORY;
 const supplies = FORGOTTEN_AGE_SUPPLIES;
@@ -597,6 +602,10 @@ export const returnToTheForgottenAge: CampaignDefinition = returnToCampaign(
     log: {
       ...theForgottenAge.log,
       notes: [...theForgottenAge.log.notes, story.recruitedHelpOfAnotherExpedition],
+      supplies: [
+        ...Object.values(supplies),
+        ...Object.values(RETURN_TO_THE_FORGOTTEN_AGE_SUPPLIES),
+      ],
     },
   },
   campaignDefinitionId('return-to-the-forgotten-age'),

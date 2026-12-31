@@ -200,6 +200,15 @@ describe('Return to The Forgotten Age campaign definition', () => {
     expect(found?.afterScenario).toBe(after);
   });
 
+  it('offers what the Return to cards record next to the supplies the shops sell', () => {
+    expect(returnToTheForgottenAge.log.supplies).toEqual([
+      ...Object.values(FORGOTTEN_AGE_SUPPLIES),
+      'mysteriousScepter',
+      'stickyGoop',
+      'keyOfEztli',
+    ]);
+  });
+
   it("shows the note of Return to Threads of Fate's fourth act deck on the log", () => {
     expect(returnToTheForgottenAge.log.notes).toContain(
       FORGOTTEN_AGE_STORY.recruitedHelpOfAnotherExpedition,

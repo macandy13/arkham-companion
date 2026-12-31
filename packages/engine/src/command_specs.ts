@@ -33,7 +33,7 @@ import { handleChangeFloodLevel } from './handle_flood';
 import { handleChooseDriver, handleEnterVehicle, handleLeaveVehicle } from './vehicles';
 import { handlePickAtRandom, handleResolveAtRandom, pickedOutcome } from './handle_random';
 import { handleConnectFromCosmos, handleDrawFromCosmos } from './cosmos';
-import { handleRecordCampaignStory, handleWriteNote } from './handle_story';
+import { handleRecordCampaignStory, handleRecordSupply, handleWriteNote } from './handle_story';
 import { handleChangeScenarioCounter, handleRemoveScenarioCounter } from './handle_counters';
 import type { Event } from './events';
 import { handleAttachPlayerCard } from './player_cards';
@@ -448,6 +448,7 @@ const COMMAND_SPECS: CommandSpecs = {
     byHand: true,
     handle: (_ctx, state, command) => handleRecordCampaignStory(state, command),
   },
+  RecordSupply: { handle: (_ctx, state, command) => handleRecordSupply(state, command) },
   WriteNote: {
     handle: (_ctx, _state, command) => handleWriteNote(command),
     // A note records what the players see, often a question on screen or the end of the game.

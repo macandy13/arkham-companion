@@ -117,7 +117,7 @@ export function askResolution(
     (change) => change.kind === 'command' && change.command.type === 'ReplayScenario',
   );
   const all: ProposedChange[] = [
-    ...(replays ? [] : storyRecordedInGame(game)),
+    ...(replays ? [] : [...storyRecordedInGame(game), ...suppliesRecordedInGame(game)]),
     // The game's lasting bag changes come before the resolution's steps: they happened first,
     // and a step may take out a token the game put in (Children of Blood's blood tokens).
     ...(game.campaign && !replays ? chaosBagCommands(game.chaosBagChanges) : []),
@@ -174,6 +174,13 @@ function storyRecordedInGame(game: GameState): ProposedChange[] {
     const value = story[key];
     return value === undefined ? [] : [command({ type: 'RecordStory', key, value })];
   });
+}
+
+/** The supplies recorded during `game` (`RecordSupply`), first for the reason the story records are. */
+function suppliesRecordedInGame(game: GameState): ProposedChange[] {
+  return (game.supplyChangesInGame ?? []).map(({ code, supply }) =>
+    command({ type: 'GainSupplies', code, supply, count: 1 }),
+  );
 }
 
 /**

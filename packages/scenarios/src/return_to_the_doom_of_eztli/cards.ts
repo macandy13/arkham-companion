@@ -22,7 +22,7 @@ import {
   perInvestigator,
   placeDoomOnSelf,
   placeResourcesOnSelf,
-  rememberThat,
+  recordInYourSupplies,
   removeDoomFrom,
   resignAction,
   self,
@@ -46,7 +46,10 @@ import {
 import { scenarioCard, setBuilders } from '../card_builders';
 import { returnToTheForgottenAgeEncounterCardDefs } from '../return_to_the_forgotten_age/encounter_sets';
 import { FORGOTTEN_AGE_CODES } from '../the_forgotten_age/encounter_sets';
-import { FORGOTTEN_AGE_SUPPLIES } from '../the_forgotten_age/supplies';
+import {
+  FORGOTTEN_AGE_SUPPLIES,
+  RETURN_TO_THE_FORGOTTEN_AGE_SUPPLIES,
+} from '../the_forgotten_age/supplies';
 import { mayHave } from '../the_forgotten_age/supply_checks';
 import { eachTreacheryAndEnemyOnTop } from '../the_forgotten_age/treachery_check';
 import { chamberOfTimeEntersPlay, doomOfEztliCards, templeActs } from '../the_doom_of_eztli/cards';
@@ -195,13 +198,12 @@ const followTheMap: CardAction = {
 
 /**
  * Throne Room's "[action] If there are no clues or doom on Throne Room: Record 'mysterious scepter'
- * in your supplies. (Group limit once per game.)" A game changes no supplies, so a reminder
- * on the table has the players write it in the campaign log.
+ * in your supplies. (Group limit once per game.)" In a standalone game nothing is recorded.
  */
 const takeTheScepter: CardAction = {
   limit: { per: 'game', group: true },
   condition: { kind: 'allOf', conditions: [noCluesHere(), not(doomHere)] },
-  effects: [rememberThat(`${key}.mysteriousScepter`)],
+  effects: [recordInYourSupplies(RETURN_TO_THE_FORGOTTEN_AGE_SUPPLIES.mysteriousScepter)],
 };
 
 /**
@@ -211,8 +213,7 @@ const takeTheScepter: CardAction = {
  * in the app. The scenario card asks to be attached to the scenario reference card as a reminder; the
  * setup keeps it next to the agenda deck instead, as the board has no place on the reference card,
  * for its rule "Forced - After a successful exploration ends: Shuffle the top card of the
- * encounter deck into the exploration deck." By hand, from the cards' details: Sealed Passage's Key of Eztli, Snake
- * Pit's Pit Vipers and writing the Throne Room's mysterious scepter in the campaign log.
+ * encounter deck into the exploration deck." By hand, from the card's details: Sealed Passage's Key of Eztli.
  */
 const returnToTheDoomOfEztliOwnCardDefs: readonly CardStats[] = [
   scenarioCard({

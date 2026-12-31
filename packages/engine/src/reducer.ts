@@ -1,3 +1,4 @@
+import { applyEvent as applyCampaignEvent } from './campaign/campaign_reducer';
 import { isInPlay } from './doom';
 import { withoutModifiersEndingAt, withoutModifiersOn } from './lasting_modifiers';
 import { currentUse } from './usage_limits';
@@ -35,6 +36,7 @@ import type {
   TokensChanged,
   CurrentCardChanged,
   CampaignStoryRecorded,
+  SupplyRecorded,
   InvestigatorRestricted,
   KeyMoved,
   ModifierAdded,
@@ -144,6 +146,8 @@ export function apply(state: GameState, event: Event): GameState {
       return applyKeyMoved(state, event);
     case 'CampaignStoryRecorded':
       return applyCampaignStoryRecorded(state, event);
+    case 'SupplyRecorded':
+      return applySupplyRecorded(state, event);
     case 'NoteWritten':
       // A note only speaks in the game log, which reads it from the stored events.
       return state;
@@ -441,6 +445,25 @@ function applyCampaignStoryRecorded(state: GameState, event: CampaignStoryRecord
       story: { ...state.campaign.story, [event.key]: event.value },
     },
     storyRecordedInGame: written.includes(event.key) ? written : [...written, event.key],
+  };
+}
+
+/** `SupplyRecorded`: the state after it (`apply`). */
+function applySupplyRecorded(
+  state: GameState,
+  { investigatorId, supply }: SupplyRecorded,
+): GameState {
+  const code = state.investigators.find(({ id }) => id === investigatorId)?.code;
+  if (state.campaign === undefined || code === undefined) return state;
+  return {
+    ...state,
+    campaign: applyCampaignEvent(state.campaign, {
+      type: 'SuppliesChanged',
+      code,
+      supply,
+      delta: 1,
+    }),
+    supplyChangesInGame: [...(state.supplyChangesInGame ?? []), { code, supply }],
   };
 }
 
