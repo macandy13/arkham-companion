@@ -147,6 +147,8 @@ export const appTexts = {
       },
     },
     moved: '{{investigator}} bewegt sich nach {{location}}',
+    vehicleEntered: '{{investigator}} steigt in {{vehicle}} ein',
+    vehicleLeft: '{{investigator}} steigt aus {{vehicle}} aus',
     placedAt: '{{investigator}} beginnt in {{location}}',
     defeated: '{{investigator}} ist besiegt',
     resigned: '{{investigator}} zieht sich zurück',
@@ -784,6 +786,7 @@ export const appTexts = {
       investigate: '{{investigator}} kann an diesem Ort nicht ermitteln.',
       trigger: '{{investigator}} kann die Aktionen auf Szenariokarten nicht ausführen.',
       damage: '{{investigator}} kann Gegnern keinen Schaden zufügen.',
+      enter: '{{investigator}} kann keine Fahrzeuge betreten.',
     },
     decisionPending: 'Triff zuerst die offene Entscheidung.',
     defeatWhileDecisionPending:
@@ -804,6 +807,15 @@ export const appTexts = {
     alreadyLeadInvestigator: '{{investigator}} ist bereits der leitende Ermittler.',
     notConnected: '{{to}} ist nicht mit {{from}} verbunden.',
     barred: 'Zwischen {{from}} und {{to}} liegt eine Barriere.',
+    notAVehicle: '{{card}} ist kein Fahrzeug.',
+    vehicleElsewhere: '{{vehicle}} ist nicht am Ort von {{investigator}}.',
+    vehicleFull: 'In {{vehicle}} passen höchstens {{limit}} Ermittler.',
+    alreadyInVehicle: '{{investigator}} sitzt schon in {{vehicle}}.',
+    inAnotherVehicle: '{{investigator}} muss zuerst aus {{vehicle}} aussteigen.',
+    notInVehicle: '{{investigator}} sitzt in keinem Fahrzeug.',
+    vehicleAbilityUsed:
+      '{{investigator}} ist in dieser Runde schon in ein Fahrzeug ein- oder ausgestiegen.',
+    movesInVehicle: '{{investigator}} muss zuerst aus {{vehicle}} aussteigen.',
     alreadyAtLocation: '{{investigator}} ist bereits an {{location}}.',
     investigatorNotAtLocation: '{{investigator}} ist nicht an {{location}}.',
     cannotPayCluesFromHere:

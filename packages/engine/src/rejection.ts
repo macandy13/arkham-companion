@@ -120,6 +120,22 @@ export type Rejection =
   | { code: 'notConnected'; from: InstanceId; to: InstanceId }
   /** `MoveInvestigator` along a path with one or more barriers on it (`Board.barriers`). */
   | { code: 'barred'; from: InstanceId; to: InstanceId }
+  /** `EnterVehicle` of a card that is no vehicle (`CardStats.vehicle`) at a location. */
+  | { code: 'notAVehicle'; cardId: InstanceId }
+  /** `EnterVehicle` of a vehicle at another location than the investigator's. */
+  | { code: 'vehicleElsewhere'; investigatorId: InvestigatorId; vehicleId: InstanceId }
+  /** `EnterVehicle` of a vehicle that holds its limit of investigators already. */
+  | { code: 'vehicleFull'; vehicleId: InstanceId; limit: number }
+  /** `EnterVehicle` of the vehicle the investigator is in already. */
+  | { code: 'alreadyInVehicle'; investigatorId: InvestigatorId; vehicleId: InstanceId }
+  /** `EnterVehicle` by the [fast] ability for an investigator in another vehicle, who leaves it first. */
+  | { code: 'inAnotherVehicle'; investigatorId: InvestigatorId; vehicleId: InstanceId }
+  /** `LeaveVehicle` by the [fast] ability for an investigator in no vehicle. */
+  | { code: 'notInVehicle'; investigatorId: InvestigatorId }
+  /** The Vehicles rule's [fast] ability a second time in one round (`Investigator.vehicleAbilityRound`). */
+  | { code: 'vehicleAbilityUsed'; investigatorId: InvestigatorId }
+  /** `MoveInvestigator` that the vehicle the investigator is in doesn't make. */
+  | { code: 'movesInVehicle'; investigatorId: InvestigatorId; vehicleId: InstanceId }
   /**
    * A move into or an investigation of a location a card in play forbids it at (`isRestricted`),
    * with that card (`cardId`, `restrictingCard`) where the handler names it, so the screen can say
@@ -577,6 +593,22 @@ function describe(r: Rejection): string {
       return `${r.from} is not connected to ${r.to}`;
     case 'barred':
       return `a barrier stands between ${r.from} and ${r.to}`;
+    case 'notAVehicle':
+      return `${r.cardId} is no vehicle at a location`;
+    case 'vehicleElsewhere':
+      return `${r.vehicleId} is not at ${r.investigatorId}'s location`;
+    case 'vehicleFull':
+      return `${r.vehicleId} holds ${r.limit} investigators already`;
+    case 'alreadyInVehicle':
+      return `${r.investigatorId} is in ${r.vehicleId} already`;
+    case 'inAnotherVehicle':
+      return `${r.investigatorId} must leave ${r.vehicleId} first`;
+    case 'notInVehicle':
+      return `${r.investigatorId} is in no vehicle`;
+    case 'vehicleAbilityUsed':
+      return `${r.investigatorId} entered or left a vehicle this round already`;
+    case 'movesInVehicle':
+      return `${r.investigatorId} must leave ${r.vehicleId} before moving`;
     case 'restricted':
       return `a card forbids ${locationRestrictionText(r.cannot)} ${r.locationId}`;
     case 'restrictedFor':

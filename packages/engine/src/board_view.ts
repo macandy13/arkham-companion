@@ -244,6 +244,8 @@ export interface InvestigatorView {
   name: CardName;
   status: InvestigatorStatus;
   at?: CardName;
+  /** The printed name of the vehicle they are in (`Investigator.vehicle`), left out while in none. */
+  vehicle?: CardName;
   clues: number;
   resources: number;
   /** The health `damage` counts down from: the printed one, changed by the cards in play (`withModifiedLimits`). */
@@ -2123,6 +2125,7 @@ function freshInvestigatorView(
   investigator: Investigator,
 ): InvestigatorView {
   const at = nameOfId(ctx, state, investigator.locationId);
+  const vehicle = nameOfId(ctx, state, investigator.vehicle);
   const limits = withModifiedLimits(ctx, state, investigator);
   const hand = handSize(ctx, state, investigator);
   const costChange = cardCostChange(ctx, state, investigator);
@@ -2133,6 +2136,7 @@ function freshInvestigatorView(
     name: cardName(investigator.name),
     status: investigator.status,
     ...(at === undefined ? {} : { at }),
+    ...(vehicle === undefined ? {} : { vehicle }),
     clues: heldTokens(investigator, 'clue'),
     resources: heldTokens(investigator, 'resource'),
     health: limits.health,
