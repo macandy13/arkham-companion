@@ -67,6 +67,7 @@ const SCENARIO_EVENTS = [
   'CampaignStoryRecorded',
   'SupplyRecorded',
   'SupplyCrossedOff',
+  'TraumaSuffered',
   'NoteWritten',
   'RevelationResolved',
   'PhaseChanged',
@@ -242,6 +243,10 @@ function scenarioLine(
       return t('log.supplyCrossedOff', {
         investigator: names.investigator(event.investigatorId),
         supply: t(`supplies.${event.supply}`),
+      });
+    case 'TraumaSuffered':
+      return t(`log.traumaSuffered.${event.trauma}`, {
+        investigator: names.investigator(event.investigatorId),
       });
     case 'NoteWritten':
       return t('log.note', { text: event.text });

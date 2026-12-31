@@ -178,6 +178,10 @@ export const appTexts = {
     counterChanged: '{{name}}: {{from}} → {{to}}',
     storyRecorded: 'Kampagnenlogbuch: {{text}}',
     supplyRecorded: '{{investigator}} notiert {{supply}} bei den Vorräten',
+    traumaSuffered: {
+      physical: '{{investigator}} erleidet 1 körperliches Trauma',
+      mental: '{{investigator}} erleidet 1 seelisches Trauma',
+    },
     supplyCrossedOff: '{{investigator}} streicht {{supply}} von den Vorräten',
     storyStruck: 'Kampagnenlogbuch: {{text}} gestrichen',
     storyCount: 'Kampagnenlogbuch: {{text}} {{count}}',

@@ -889,4 +889,21 @@ describe('A location whose explorer finds 2 connecting locations', () => {
     expect(table.state.pending).toEqual([]);
     expect(table.events.filter(({ type }) => type === 'ExplorationEnded')).toHaveLength(1);
   });
+
+  it('puts the temple into play without a choice when alice is defeated once the canyon is', () => {
+    const table = PlayTable.start(
+      aliceAtThePath()
+        .withCard(canyon, riverCanyon, exploration)
+        .withCard(temple, templeCard, exploration)
+        .withInvestigator(investigatorId('bob'), { locationId: path }),
+    );
+
+    table.play(aliceExplores);
+    table.play(placeCanyon);
+    table.play({ type: 'DefeatInvestigator', investigatorId: alice });
+    table.play(placeTemple);
+
+    expect(table.state.cards[temple]?.zone).toMatchObject({ kind: 'location' });
+    expect(table.state.pending).toEqual([]);
+  });
 });

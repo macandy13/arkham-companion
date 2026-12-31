@@ -71,6 +71,9 @@ import {
   setAside,
   setAsideCopy,
   skillTest,
+  sufferTrauma,
+  anyInvestigator,
+  youCarry,
   spawnEnemyAt,
   spawnEnemyEngagedWith,
   takeDamage,
@@ -280,6 +283,30 @@ const theStrangeLiquid = onChosen(
   ]),
 );
 
+/** The combat or agility test of agenda 3's scout without rope. */
+export const SCOUT_CLIMB_DECISION = decisionId('theDepthsOfYoth.scoutClimb');
+
+/**
+ * Agenda 3b's "The lead investigator chooses one investigator to be the group's scout. That
+ * investigator checks his or her supplies. … If the scout does not have rope, he or she must test
+ * [combat] or [agility] (5). If the performing investigator fails, he or she makes it to the top but
+ * suffers 1 physical trauma". A standalone game has no supplies here (`standaloneWithoutSupplies`),
+ * so its scout always climbs, and no log for the trauma.
+ */
+const theScoutClimbs = onChosen(
+  anyInvestigator(),
+  youMustEither(
+    SCOUT_CLIMB_DECISION,
+    'decision.chooseSkill',
+    (['combat', 'agility'] as const).map((skill) => ({
+      id: skill,
+      label: `skill.${skill}`,
+      when: not(youCarry(FORGOTTEN_AGE_SUPPLIES.rope)),
+      effects: [skillTest(skill, 5, { onFail: [sufferTrauma('physical')] })],
+    })),
+  ),
+);
+
 /**
  * Agenda 6's "Forced - After any amount of doom is placed on this agenda: Find the enemy that is
  * in pursuit with the highest evade value, and spawn it at the location where the investigators
@@ -478,6 +505,8 @@ const oneLevelDeeper = whenAdvanced(
  * - Caverns of Yoth's clues as it enters play, as many as the current depth level;
  * - Bridge over N'kai's shroud, +1 for each vengeance point in the victory display;
  * - Broken Passage's 1 doom when an investigator without a pickaxe explores from it;
+ * - Forked Path's 2 locations found by an explorer with a map, who picks which one to move to;
+ * - agenda 3's scout, whose climb without rope can give a trauma;
  * - Bright Canyon's 1 damage to a poisoned investigator who enters it and its action with
  *   binoculars;
  * - Lightless Shadow's and Bathophobia's tests, harder by the current depth level;
@@ -499,8 +528,7 @@ const oneLevelDeeper = whenAdvanced(
  *   Serpent enemy there gaining alert and retaliate;
  * - Bright Canyon's damage to the poisoned and its action with binoculars;
  * - agenda 7 ending the game with R1.
- * By hand (`docs/tasks/README.md`, the recipe's first pass): agenda 3's scout,
- * agenda 7's extra encounter cards for each doom in play, the Eater's spawn at a random set-aside location (spawn text the
+ * By hand (`docs/tasks/README.md`, the recipe's first pass): agenda 7's extra encounter cards for each doom in play, the Eater's spawn at a random set-aside location (spawn text the
  * engine can't read: the players set it aside and place it, or pick a location in play), the other locations' forced abilities, costs and supply checks, the Relic's action,
  * and the other treacheries.
  */
@@ -524,7 +552,7 @@ export const depthsOfYothOwnCardDefs: readonly CardStats[] = [
     name: 'Endless Caverns',
     stage: 3,
     doom: 4,
-    abilities: whenAdvancedSpawning((at) => [spawnFromPursuit(at)]),
+    abilities: whenAdvancedSpawning((at) => [spawnFromPursuit(at), theScoutClimbs]),
   }),
   build.agenda({
     code: codes.cityOfBlood,

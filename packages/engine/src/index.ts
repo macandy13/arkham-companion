@@ -394,6 +394,7 @@ export {
   youCarry,
   crossOffSupply,
   recordInYourSupplies,
+  sufferTrauma,
   suppliesUnknown,
   ifNoCandidate,
   alsoIf,

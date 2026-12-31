@@ -61,6 +61,7 @@ import {
   CURRENT_DEPTH,
   DEPTHS_OF_YOTH_CODES,
   DEPTHS_OF_YOTH_RESOLUTIONS,
+  SCOUT_CLIMB_DECISION,
   STRANGE_LIQUID_DECISION,
   FORGOTTEN_AGE_CODES,
   FORGOTTEN_AGE_STORY,
@@ -529,6 +530,88 @@ describe('The Depths of Yoth agenda 2, Horrific Descent, advancing', () => {
 
     expect(table.state.meta.reminders).toBeUndefined();
     expect(currentName(table.state, 'agenda')).toBe('Endless Caverns');
+  });
+});
+
+describe('The Depths of Yoth agenda 3, Endless Caverns, advancing', () => {
+  const withRope = { [FORGOTTEN_AGE_SUPPLIES.rope]: 1 };
+  const yig = instanceId(`${codes.yig}#1`);
+
+  /** The campaign game, begun at agenda 3 (11 marks), Daisy carrying a rope and Roland, the lead, nothing, with Yig in pursuit as the agenda advances. */
+  function agenda3Advances(): PlayTable {
+    const log = logWith({ [story.yigsFury]: count(11) }, { ...daisyMember, supplies: withRope });
+    const table = PlayTable.from(ctx, campaignSetup(log));
+    for (const key of byHandLines(log)) table.play(answer(`setupByHand:${key}`, 'done'));
+    table.play({ type: 'MoveCard', cardId: yig, to: pursuit });
+    table.play(advanceAgenda);
+    return table;
+  }
+  const chooseAsScout = (table: PlayTable, scout: InvestigatorId) =>
+    table.play(answer(table.state.pending[0]?.id ?? '', scout));
+
+  it('spawns Yig from the pursuit area at Bright Canyon first, then has Roland, the lead, pick the scout among both', () => {
+    const table = agenda3Advances();
+
+    expect(table.state.cards[yig]?.zone).toEqual(atLocation(brightCanyon));
+    expect(table.state.pending).toMatchObject([
+      { decider: { kind: 'lead' }, options: [{ target: roland }, { target: daisy }] },
+    ]);
+  });
+
+  it('asks nothing of Daisy, who has a rope, as the scout', () => {
+    const table = agenda3Advances();
+
+    chooseAsScout(table, daisy);
+
+    expect(table.state.pending).toEqual([]);
+    expect(table.state.traumaSufferedInGame).toBeUndefined();
+    expect(currentName(table.state, 'agenda')).toBe('City of Blood');
+  });
+
+  it.each<{
+    skill: 'combat' | 'agility';
+    result: 'pass' | 'fail';
+    suffers: string;
+    trauma: GameState['traumaSufferedInGame'];
+  }>([
+    { skill: 'combat', result: 'pass', suffers: 'no trauma', trauma: undefined },
+    {
+      skill: 'combat',
+      result: 'fail',
+      suffers: '1 physical trauma',
+      trauma: [{ code: rolandMember.code, trauma: 'physical' }],
+    },
+    {
+      skill: 'agility',
+      result: 'fail',
+      suffers: '1 physical trauma',
+      trauma: [{ code: rolandMember.code, trauma: 'physical' }],
+    },
+  ])(
+    'tests $skill (5) for Roland, a scout without a rope while Daisy has one: a $result means $suffers',
+    ({ skill, result, trauma }) => {
+      const table = agenda3Advances();
+
+      chooseAsScout(table, roland);
+      table.answerDecision(SCOUT_CLIMB_DECISION, `skill.${skill}`);
+      expect(table.state.pending).toMatchObject([
+        { decider: { investigatorId: roland }, skillTest: { skill, difficulty: 5 } },
+      ]);
+      table.resolveTest(result);
+
+      expect(table.state.traumaSufferedInGame).toEqual(trauma);
+      expect(table.state.pending).toEqual([]);
+    },
+  );
+
+  it('has Daisy climb as the scout in a standalone game, where nobody has supplies', () => {
+    const asked = stateAfter(ctx, startedStandalone(14), advanceAgenda);
+
+    const state = stateAfter(ctx, asked, answer(asked.pending[0]?.id ?? '', daisy));
+
+    expect(state.pending).toMatchObject([
+      { id: SCOUT_CLIMB_DECISION, decider: { investigatorId: daisy } },
+    ]);
   });
 });
 

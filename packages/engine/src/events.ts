@@ -58,6 +58,7 @@ export type Event =
   | CampaignStoryRecorded
   | SupplyRecorded
   | SupplyCrossedOff
+  | TraumaSuffered
   | NoteWritten
   | CardMoved
   | TokensChanged
@@ -233,6 +234,13 @@ export interface SupplyCrossedOff {
   type: 'SupplyCrossedOff';
   investigatorId: InvestigatorId;
   supply: SupplyId;
+}
+
+/** An investigator suffered 1 trauma during a campaign game, without a defeat. Produced by `SufferTrauma`. */
+export interface TraumaSuffered {
+  type: 'TraumaSuffered';
+  investigatorId: InvestigatorId;
+  trauma: TraumaKind;
 }
 
 /** The players' own note in the game log, trimmed. Produced by `WriteNote`; changes no state. */

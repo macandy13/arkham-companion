@@ -3175,6 +3175,11 @@ export function crossOffSupply(supply: SupplyId, who: RelativeInvestigator = you
   return { type: 'CrossOffSupply', investigatorId: who, supply };
 }
 
+/** "…, he or she … suffers 1 physical trauma" without a defeat (`SufferTrauma`), nothing in a standalone game. */
+export function sufferTrauma(trauma: TraumaKind): AbilityEffect {
+  return { type: 'SufferTrauma', investigatorId: you(), trauma };
+}
+
 /** "Record 'sticky goop' in your supplies" (`RecordSupply`), nothing in a standalone game. */
 export function recordInYourSupplies(supply: SupplyId): AbilityEffect {
   return { type: 'RecordSupply', investigatorId: you(), supply };
