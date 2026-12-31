@@ -361,6 +361,15 @@ describe('Return to The Dunwich Legacy', () => {
     ]);
   });
 
+  it.each([
+    { pick: 'Professor Rice' as const, first: 'return-to-extracurricular-activity' },
+    { pick: 'Dr. Morgan' as const, first: 'return-to-the-house-always-wins' },
+  ])('plays $first first once the players look for $pick first', ({ pick, first }) => {
+    const log = afterPrologue(newCampaign(returnToTheDunwichLegacy), pick, returnToPrologue());
+
+    expect(log.scenarioIds[0]).toBe(scenarioId(first));
+  });
+
   it('reads Armitage’s Fate once both Return to openers are played', () => {
     let log = afterPrologue(
       newCampaign(returnToTheDunwichLegacy),
