@@ -278,6 +278,7 @@ export {
   afterYouMoveBetweenThisAnd,
   amountForEach,
   afterTest,
+  afterTestEnds,
   afterTokensPlaced,
   atEndOfPhase,
   atEndOfEachTurn,
