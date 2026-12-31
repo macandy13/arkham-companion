@@ -13,9 +13,12 @@ import {
   investigatorId,
   newGame,
   PlayTable,
+  placeTokens,
   scenario,
+  victoryDisplay,
   type CampaignLog,
   type CardCode,
+  type Command,
   type GameState,
   type InstanceId,
   type ScenarioContext,
@@ -53,6 +56,8 @@ const story = FORGOTTEN_AGE_STORY;
 const harbingerOfValusia = RETURN_TO_THE_DOOM_OF_EZTLI_CODES.harbingerOfValusia;
 const roland = investigatorId('roland');
 const daisy = investigatorId('daisy');
+/** The seed whose setup picks the act 2 that spawns the Harbinger for either expedition, and sets the Harbinger aside. */
+const seedWithHarbinger = 1;
 const setAside = { kind: 'setAside' } as const;
 const fourthActDeck = { kind: 'actDeck', number: 4 } as const;
 /** The players' answers to the setup's question for the "g/h" deck. */
@@ -166,7 +171,7 @@ describe('Return to Threads of Fate setup', () => {
   ])(
     'sets aside the Harbinger with the 3 damage the campaign log notes, for $expedition',
     ({ expedition }) => {
-      const state = started(expedition, 1, {
+      const state = started(expedition, seedWithHarbinger, {
         [story.harbingerIsStillAlive]: { kind: 'flag', value: true },
         [story.harbingerDamage]: { kind: 'count', value: 3 },
       });
@@ -446,14 +451,47 @@ describe('Return to Threads of Fate resolution', () => {
     expect(summary).not.toContain('choice of EarnCard');
   });
 
+  describe('with the Harbinger still alive with 3 damage in the campaign log', () => {
+    const harbinger = instanceId(`${harbingerOfValusia}#1`);
+    /** The game with the Harbinger set aside, ended once `change` happened to it. */
+    const endedAfter = (change: Command): GameState => {
+      const begun = started(
+        'scenario.returnToThreadsOfFate.setup.findTheSource',
+        seedWithHarbinger,
+        {
+          [story.harbingerIsStillAlive]: { kind: 'flag', value: true },
+          [story.harbingerDamage]: { kind: 'count', value: 3 },
+        },
+      );
+      const state = stateAfter(ctx, begun, change);
+      return { ...state, meta: { ...state.meta, ended: true } };
+    };
+
+    it('writes 5 as its damage when 2 more lie on it', () => {
+      const ended = endedAfter({
+        type: 'PlaceTokens',
+        cardId: harbinger,
+        token: 'damage',
+        amount: 2,
+      });
+
+      expect(proposed(ended)).toContain(`${story.harbingerDamage}: 5`);
+    });
+
+    it('crosses it out once it is in the victory display', () => {
+      const ended = endedAfter({ type: 'MoveCard', cardId: harbinger, to: victoryDisplay });
+
+      expect(proposed(ended)).toContain(`${story.harbingerIsStillAlive}: false`);
+    });
+  });
+
   it('adds the Harbinger of Valusia’s Vengeance 5 to Yig’s Fury once it is in the victory display', () => {
-    // Seed 1 picks the Seeking Trouble that spawns the Harbinger, which setup set aside.
-    const begun = started('scenario.returnToThreadsOfFate.setup.findTheSource', 1);
+    const begun = started('scenario.returnToThreadsOfFate.setup.findTheSource', seedWithHarbinger);
     const harbinger = Object.values(begun.cards).find((card) => card.code === harbingerOfValusia);
     const defeated = stateAfter(ctx, begun, {
       type: 'MoveCard',
       cardId: harbinger!.id,
-      to: { kind: 'victoryDisplay' },
+      to: victoryDisplay,
     });
 
     expect(proposed({ ...defeated, meta: { ...defeated.meta, ended: true } })).toContain(
