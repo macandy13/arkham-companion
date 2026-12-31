@@ -221,13 +221,15 @@ test('Roland Banks with four treacheries and the Ghoul Priest, scrolled on to th
   await expect(threatArea.getByRole('listitem')).toHaveCount(5);
   await expect(ghoulPriest).not.toBeInViewport({ ratio: 1 });
 
+  // A photograph lies turned a little, so a hair of its corner reaches past the strip's edge.
+  const wholeButItsCorner = { ratio: 0.95 };
   const later = roland.getByRole('button', { name: 'Later cards in the threat area' });
   await later.click();
   const fourthTreachery = threatArea.getByRole('listitem').nth(3);
-  await expect(fourthTreachery).toBeInViewport({ ratio: 1 });
+  await expect(fourthTreachery).toBeInViewport(wholeButItsCorner);
   await later.click();
 
-  await expect(ghoulPriest).toBeInViewport({ ratio: 1 });
+  await expect(ghoulPriest).toBeInViewport(wholeButItsCorner);
 });
 
 test('the Hallway’s details on Roland Banks’ turn, its upright card beside the page', async ({

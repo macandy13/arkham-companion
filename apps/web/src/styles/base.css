@@ -428,11 +428,12 @@ section[data-mode='location'] > [data-part='sheet'] {
 
 /*
  * A screen's sheet is as long as what it lists, so its torn edge is a border image: it keeps its
- * depth at any length while the paper between stretches.
+ * depth at any length while the paper between stretches. The plain paper under it never shows; it
+ * keeps the ink readable while the picture loads, and tells contrast checks what the ink lies on.
  */
 #app > main:not(:has(#board, #campaign-log, #home-title)) {
   padding: var(--dialog-padding);
-  background: none;
+  background: var(--color-paper) content-box;
   border-image: var(--sheet-edge);
 }
 

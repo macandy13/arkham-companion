@@ -352,7 +352,7 @@ test('correct a location from its details and its bubble', async ({ page, pictur
 
   await test.step('Import a game in which Roland Banks, on their turn, stands in the Hallway', async () => {
     await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
-    await expect(room('Attic')).toContainText('Unrevealed');
+    await expect(room('Attic').getByRole('img', { name: 'Unrevealed' })).toBeVisible();
   });
 
   await test.step('Open the Attic’s details and reveal it', async () => {
@@ -673,7 +673,7 @@ test('swap Downtown for its set-aside version and reveal it', async ({ page }) =
       'Downtown version aside',
       downtownVersionAsideExport('Downtown version aside'),
     );
-    await expect(downtown).toContainText('Unrevealed');
+    await expect(downtown.getByRole('img', { name: 'Unrevealed' })).toBeVisible();
   });
 
   await test.step('Open Downtown’s details and swap it for its set-aside version', async () => {
