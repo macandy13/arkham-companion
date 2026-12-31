@@ -43,17 +43,19 @@ Devil Reef and Horror in High Gear (The Innsmouth Conspiracy), from their Campai
 
 ## Drivers and running cars
 
-Horror in High Gear's setup ("Choose drivers", "Running / Stopped") and its cars.
+Horror in High Gear's setup ("Choose drivers", "Running / Stopped") and its cars. Only cars have drivers (`vehicle.driven`): Devil Reef's Fishing Vessel has none.
 
-- "One investigator in each vehicle must be designated as the driver of that vehicle. There must always be a driver for each vehicle with at least one investigator in it. If the driver leaves the vehicle or is eliminated, choose another investigator in that vehicle to become the new driver." The first one in drives until the players choose another; with a car's limit of 2 the one left in is the only choice when the driver goes.
-  Test: [`packages/engine/src/vehicles.test.ts › drivers and running cars › makes Alice, the first one in, the driver until the players choose Bob`](../../packages/engine/src/vehicles.test.ts#L392)
-  Test: [`packages/engine/src/vehicles.test.ts › drivers and running cars › hands the wheel back to Alice once Bob, the chosen driver, gets out`](../../packages/engine/src/vehicles.test.ts#L404)
-  Test: [`packages/engine/src/vehicles.test.ts › drivers and running cars › hands the wheel to Alice once Bob, the chosen driver, is defeated`](../../packages/engine/src/vehicles.test.ts#L415)
-  Test: [`packages/engine/src/vehicles.test.ts › drivers and running cars › refuses Bob as the driver of a car he is not in`](../../packages/engine/src/vehicles.test.ts#L426)
-- "This vehicle is running. Investigators cannot enter or leave it." refuses the Vehicles rule's [fast] ability. The setup still boards them, as "Each vehicle begins play with its (Running) side faceup" and "Each investigator begins play in the vehicle they chose to board" (our reading: no card in the scenario puts anyone into a car or takes them out otherwise).
-  Test: [`packages/engine/src/vehicles.test.ts › drivers and running cars › refuses Alice the running car by her ability`](../../packages/engine/src/vehicles.test.ts#L433)
-  Test: [`packages/engine/src/vehicles.test.ts › drivers and running cars › refuses Alice to get out of the running car by her ability after the setup boarded her`](../../packages/engine/src/vehicles.test.ts#L439)
+- "One investigator in each vehicle must be designated as the driver of that vehicle. There must always be a driver for each vehicle with at least one investigator in it. If the driver leaves the vehicle or is eliminated, choose another investigator in that vehicle to become the new driver." Whoever gets into an empty car drives it, and a second one in changes nothing. When the setup boards two into one car, the players choose its driver (asked by the scenario's setup once it is imported; a by-hand step until then). With a car's limit of 2 the one left in is the only choice when the driver goes.
+  Test: [`packages/engine/src/vehicles.test.ts › drivers and running cars › keeps Bob, who got into the empty car first, at the wheel as Alice gets in after him`](../../packages/engine/src/vehicles.test.ts#L396)
+  Test: [`packages/engine/src/vehicles.test.ts › drivers and running cars › lets the players make Bob the driver of the car Alice and Bob boarded together`](../../packages/engine/src/vehicles.test.ts#L405)
+  Test: [`packages/engine/src/vehicles.test.ts › drivers and running cars › hands the wheel back to Alice once Bob, the chosen driver, gets out`](../../packages/engine/src/vehicles.test.ts#L425)
+  Test: [`packages/engine/src/vehicles.test.ts › drivers and running cars › hands the wheel to Alice once Bob, the chosen driver, is defeated`](../../packages/engine/src/vehicles.test.ts#L436)
+  Test: [`packages/engine/src/vehicles.test.ts › drivers and running cars › refuses Bob as the driver of a car he is not in`](../../packages/engine/src/vehicles.test.ts#L447)
+  Test: [`packages/engine/src/vehicles.test.ts › drivers and running cars › has no driver for the Fishing Vessel, a vehicle without drivers`](../../packages/engine/src/vehicles.test.ts#L415)
+- "This vehicle is running. Investigators cannot enter or leave it." refuses the Vehicles rule's [fast] ability. The setup still boards them, as "Each vehicle begins play with its (Running) side faceup" and "Each investigator begins play in the vehicle they chose to board" (our reading: no card in the scenario has an investigator enter or leave a car otherwise; Cliffside Road removes the car itself).
+  Test: [`packages/engine/src/vehicles.test.ts › drivers and running cars › refuses Alice the running car by her ability`](../../packages/engine/src/vehicles.test.ts#L454)
+  Test: [`packages/engine/src/vehicles.test.ts › drivers and running cars › refuses Alice to get out of the running car by her ability after the setup boarded her`](../../packages/engine/src/vehicles.test.ts#L460)
 - "[action] If you are this vehicle's driver: You stop the car. Flip this vehicle over.": only the driver takes the car's actions, and the flip turns it to its stopped side, a card of its own.
-  Test: [`packages/engine/src/vehicles.test.ts › drivers and running cars › lets Alice, the driver, stop the running car, and refuses Bob, who only rides along`](../../packages/engine/src/vehicles.test.ts#L448)
+  Test: [`packages/engine/src/vehicles.test.ts › drivers and running cars › refuses Bob, who only rides along, the running car's action and lets Alice, the driver, stop it`](../../packages/engine/src/vehicles.test.ts#L469)
 - "Each vehicle that is running must move to a connecting [[Road]] location of the driver's choice" (Pedal to the Metal): the driver of each car chooses where it goes.
-  Test: [`packages/engine/src/vehicles.test.ts › drivers and running cars › asks Bob, the driver, where each running car goes as a card moves it to a connecting location`](../../packages/engine/src/vehicles.test.ts#L461)
+  Test: [`packages/engine/src/vehicles.test.ts › drivers and running cars › asks Bob, the driver, where each running car goes as a card moves it to a connecting location`](../../packages/engine/src/vehicles.test.ts#L484)

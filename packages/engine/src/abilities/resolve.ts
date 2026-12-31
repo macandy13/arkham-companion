@@ -372,7 +372,7 @@ export function resolveEffect(
     });
   const picked = pickedRef(deferred);
   if (picked === undefined) return commandsFor();
-  const you = chooserOf(state, picked, opened, refs.windowInvestigator);
+  const you = chooserOf(ctx, state, picked, opened, refs.windowInvestigator);
   // The lead picks for a window that names nobody, such as an act's reverse side.
   if (picked.chooser === 'you' && you === undefined) return [];
   const candidates = candidatesFor(ctx, state, picked, opened.cardId, refs);
@@ -389,13 +389,14 @@ export function resolveEffect(
  * the ability); nobody for the lead or a random pick, and for a vehicle without a driver.
  */
 function chooserOf(
+  ctx: EngineContext,
   state: GameState,
   picked: PickedRef,
   opened: OpenedWindow,
   you: InvestigatorId | undefined,
 ): InvestigatorId | undefined {
   if (picked.chooser !== 'driver') return you;
-  return driverOf(state, opened.thatCardId ?? opened.cardId);
+  return driverOf(ctx, state, opened.thatCardId ?? opened.cardId);
 }
 
 /**
@@ -427,7 +428,7 @@ function onChosen(
   opened: OpenedWindow,
 ): Command[] {
   const refs = windowRefs(ctx, state, opened);
-  const you = chooserOf(state, effect.pick, opened, refs.windowInvestigator);
+  const you = chooserOf(ctx, state, effect.pick, opened, refs.windowInvestigator);
   if (effect.pick.chooser === 'you' && you === undefined) return [];
   const candidates = candidatesFor(ctx, state, effect.pick, opened.cardId, refs);
   const [first, ...others] = candidates;

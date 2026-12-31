@@ -818,6 +818,7 @@ export const appTexts = {
       '{{investigator}} ist in dieser Runde schon in ein Fahrzeug ein- oder ausgestiegen.',
     movesInVehicle: '{{investigator}} muss zuerst aus {{vehicle}} aussteigen.',
     vehicleRunning: '{{vehicle}} fährt: Niemand kann ein- oder aussteigen.',
+    notDriven: '{{vehicle}} hat keinen Fahrer.',
     notInThatVehicle: '{{investigator}} sitzt nicht in {{vehicle}}.',
     alreadyAtLocation: '{{investigator}} ist bereits an {{location}}.',
     investigatorNotAtLocation: '{{investigator}} ist nicht an {{location}}.',

@@ -2026,10 +2026,12 @@ export interface LeaveVehicle {
 }
 
 /**
- * The players make `investigatorId`, who is in the vehicle `vehicleId`, its driver (Horror in High
- * Gear: "One investigator in each vehicle must be designated as the driver of that vehicle"), at
- * setup or whenever they agree in a player window. Rejected for an investigator not in that
- * vehicle (`notInThatVehicle`). Produces `DriverChosen`.
+ * The players make `investigatorId`, who is in the car `vehicleId`, its driver (Horror in High
+ * Gear: "One investigator in each vehicle must be designated as the driver of that vehicle"): the
+ * setup's choice between two who board one car, or a correction by hand, since the rules name a
+ * new driver only as the driver leaves or is eliminated, which `driverOf` follows by itself.
+ * Rejected for a vehicle without drivers (`notDriven`) and an investigator not in it
+ * (`notInThatVehicle`). Produces `DriverChosen`.
  */
 export interface ChooseDriver {
   type: 'ChooseDriver';

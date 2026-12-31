@@ -347,7 +347,7 @@ export interface EnemyView {
 export interface VehicleView {
   card: CardFaceView;
   passengers: readonly InvestigatorId[];
-  /** The one of `passengers` who drives it (`driverOf`); absent while it is empty. */
+  /** The one of `passengers` who drives a car (`driverOf`); absent while it is empty and for a boat. */
   driver?: InvestigatorId;
 }
 
@@ -1825,7 +1825,7 @@ export class BoardView {
       const passengers = this.state.investigators
         .filter((inv) => inv.status === 'active' && inv.vehicle === id)
         .map((inv) => inv.id);
-      const driver = driverOf(this.state, id);
+      const driver = driverOf(this.ctx, this.state, id);
       return [
         {
           card: cardFaceOf(this.ctx, this.state, card),

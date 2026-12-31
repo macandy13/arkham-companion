@@ -394,15 +394,6 @@ export class PlayTable {
    * The investigator gets into the vehicle `vehicle` names at their location, by the Vehicles
    * rule's once-a-round [fast] ability (`EnterVehicle`).
    */
-  /** The players make `investigator`, who is in `vehicle`, its driver (`ChooseDriver`). */
-  chooseDriver(investigator: InvestigatorRef, vehicle: InstanceId): void {
-    this.play({
-      type: 'ChooseDriver',
-      vehicleId: vehicle,
-      investigatorId: this.seat(investigator),
-    });
-  }
-
   enterVehicle(investigator: InvestigatorRef, vehicle: CardRef): void {
     const matcher = cardMatcher(vehicle);
     const { id } = this.onlyOne(
@@ -415,6 +406,16 @@ export class PlayTable {
       vehicleId: id,
       ability: true,
     });
+  }
+
+  /** The players make `investigator`, who is in `vehicle`, its driver (`ChooseDriver`). */
+  chooseDriver(investigator: InvestigatorRef, vehicle: CardRef): void {
+    const matcher = cardMatcher(vehicle);
+    const { id } = this.onlyOne(
+      matchingCards(this.ctx, Object.values(this.current.cards), matcher),
+      `card ${describeMatcher(matcher)}`,
+    );
+    this.play({ type: 'ChooseDriver', vehicleId: id, investigatorId: this.seat(investigator) });
   }
 
   /** The investigator gets out of their vehicle by the Vehicles rule's [fast] ability (`LeaveVehicle`). */

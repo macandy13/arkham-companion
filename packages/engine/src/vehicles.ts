@@ -57,9 +57,16 @@ export function handleEnterVehicle(
     investigator.vehicle === undefined
       ? []
       : [{ type: 'VehicleLeft', investigatorId: investigator.id, vehicleId: investigator.vehicle }];
+  // Whoever gets into an empty car drives it until they leave it, so a second one in changes
+  // nothing; the setup's choice among two who board together is the players' (`ChooseDriver`).
+  const drives: DriverChosen[] =
+    stats.driven && passengersOf(state, vehicle.id).length === 0
+      ? [{ type: 'DriverChosen', vehicleId: vehicle.id, investigatorId: investigator.id }]
+      : [];
   return [
     ...left,
     { type: 'VehicleEntered', investigatorId: investigator.id, vehicleId: vehicle.id, ...ability },
+    ...drives,
   ];
 }
 
@@ -104,20 +111,32 @@ function requireStopped(ctx: EngineContext, vehicle: CardInstance): void {
 }
 
 /**
- * The driver of the vehicle `vehicleId`: the investigator the players chose (`CardInstance.driver`)
- * while they are in it, else the first in it in seat order, so "there must always be a driver for
- * each vehicle with at least one investigator in it" holds without asking; with a limit of 2 a
- * driver who leaves or is eliminated leaves the one choice the rule asks for. Absent for an empty
- * vehicle.
+ * The driver of the car `vehicleId` (`CardStats.vehicle.driven`): the investigator who got into it
+ * empty or whom the players chose (`CardInstance.driver`) while they are in it, else the one left
+ * in it, so "there must always be a driver for each vehicle with at least one investigator in it"
+ * holds: with the cars' limit of 2 a driver who leaves or is eliminated leaves exactly the one
+ * choice the rule asks for. Absent for an empty car and for a vehicle without drivers.
  */
-export function driverOf(state: GameState, vehicleId: InstanceId): InvestigatorId | undefined {
+export function driverOf(
+  ctx: EngineContext,
+  state: GameState,
+  vehicleId: InstanceId,
+): InvestigatorId | undefined {
+  const vehicle = state.cards[vehicleId];
+  if (!vehicle || !cardStats(ctx.cards, vehicle.code).vehicle?.driven) return undefined;
   const passengers = passengersOf(state, vehicleId);
-  const chosen = state.cards[vehicleId]?.driver;
-  return (passengers.find(({ id }) => id === chosen) ?? passengers[0])?.id;
+  return (passengers.find(({ id }) => id === vehicle.driver) ?? passengers[0])?.id;
 }
 
-/** `ChooseDriver`: the investigator must be in the vehicle. */
-export function handleChooseDriver(state: GameState, cmd: ChooseDriver): DriverChosen[] {
+/** `ChooseDriver`: the vehicle must be a car with a driver, and the investigator in it. */
+export function handleChooseDriver(
+  ctx: EngineContext,
+  state: GameState,
+  cmd: ChooseDriver,
+): DriverChosen[] {
+  const vehicle = requireCard(state.cards, cmd.vehicleId);
+  if (!cardStats(ctx.cards, vehicle.code).vehicle?.driven)
+    throw new CommandRejected({ code: 'notDriven', vehicleId: vehicle.id });
   const investigator = activeInvestigator(state, cmd.investigatorId);
   if (investigator.vehicle !== cmd.vehicleId)
     throw new CommandRejected({

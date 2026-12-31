@@ -138,6 +138,8 @@ export type Rejection =
   | { code: 'movesInVehicle'; investigatorId: InvestigatorId; vehicleId: InstanceId }
   /** `EnterVehicle` or `LeaveVehicle` of a running vehicle ("Investigators cannot enter or leave it"). */
   | { code: 'vehicleRunning'; vehicleId: InstanceId }
+  /** `ChooseDriver` of a vehicle without drivers (`CardStats.vehicle.driven`). */
+  | { code: 'notDriven'; vehicleId: InstanceId }
   /** `ChooseDriver` of an investigator who is not in that vehicle. */
   | { code: 'notInThatVehicle'; investigatorId: InvestigatorId; vehicleId: InstanceId }
   /**
@@ -615,6 +617,8 @@ function describe(r: Rejection): string {
       return `${r.investigatorId} must leave ${r.vehicleId} before moving`;
     case 'vehicleRunning':
       return `${r.vehicleId} is running: nobody can enter or leave it`;
+    case 'notDriven':
+      return `${r.vehicleId} has no driver`;
     case 'notInThatVehicle':
       return `${r.investigatorId} is not in ${r.vehicleId}`;
     case 'restricted':

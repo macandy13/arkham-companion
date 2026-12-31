@@ -512,10 +512,7 @@ const COMMAND_SPECS: CommandSpecs = {
   // The Vehicles rule's [fast] ability, which an investigator may use in any player window.
   EnterVehicle: { handle: handleEnterVehicle, inPlayerWindow: true },
   LeaveVehicle: { handle: handleLeaveVehicle, inPlayerWindow: true },
-  ChooseDriver: {
-    handle: (_ctx, state, cmd) => handleChooseDriver(state, cmd),
-    inPlayerWindow: true,
-  },
+  ChooseDriver: { handle: handleChooseDriver, byHand: true },
   MarkCard: { handle: handleMarkCard },
   ResolveHauntedAbilities: { handle: handleResolveHauntedAbilities },
   RetreatEnemy: { handle: handleRetreatEnemy },

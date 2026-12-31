@@ -809,6 +809,7 @@ export const appTexts = {
     vehicleAbilityUsed: '{{investigator}} has got into or out of a vehicle this round already.',
     movesInVehicle: '{{investigator}} must get out of {{vehicle}} first.',
     vehicleRunning: '{{vehicle}} is running: nobody can get in or out.',
+    notDriven: '{{vehicle}} has no driver.',
     notInThatVehicle: '{{investigator}} is not in {{vehicle}}.',
     alreadyAtLocation: '{{investigator}} is already at {{location}}.',
     investigatorNotAtLocation: '{{investigator}} is not at {{location}}.',

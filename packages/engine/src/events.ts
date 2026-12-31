@@ -1017,7 +1017,10 @@ export interface VehicleLeft {
   ability?: true;
 }
 
-/** The investigator drives the vehicle `vehicleId` (`CardInstance.driver`). Produced by `ChooseDriver`. */
+/**
+ * The investigator drives the car `vehicleId` (`CardInstance.driver`). Produced by `ChooseDriver`
+ * and by `EnterVehicle` into an empty car.
+ */
 export interface DriverChosen {
   type: 'DriverChosen';
   vehicleId: InstanceId;

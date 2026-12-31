@@ -28,6 +28,7 @@ const REFUSAL_KINDS: Readonly<Record<RejectionCode, RefusalKind>> = {
   inAnotherVehicle: 'expected',
   movesInVehicle: 'expected',
   vehicleRunning: 'expected',
+  notDriven: 'expected',
   notInThatVehicle: 'expected',
   restricted: 'expected',
   restrictedFor: 'expected',

@@ -96,7 +96,9 @@ export function conditionHolds(
     case 'youDrive': {
       const you = windowRefs(ctx, state, opened).windowInvestigator;
       return (
-        you !== undefined && opened?.cardId !== undefined && driverOf(state, opened.cardId) === you
+        you !== undefined &&
+        opened?.cardId !== undefined &&
+        driverOf(ctx, state, opened.cardId) === you
       );
     }
     case 'revealedToken':

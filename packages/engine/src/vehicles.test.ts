@@ -370,12 +370,12 @@ describe('drivers and running cars', () => {
   const stopTheCar = { condition: youDriveIt(), effects: [turnOver(self())] };
   /** Horror in High Gear's car, running side: 2 investigators, nobody gets in or out. */
   const runningCar = blankAsset('running_car', {
-    vehicle: { limit: 2, running: true },
+    vehicle: { limit: 2, driven: true, running: true },
     actions: [stopTheCar],
     back: cardCode('stopped_car'),
   });
   /** Its stopped side, where investigators get in and out again. */
-  const stoppedCar = blankAsset('stopped_car', { vehicle: { limit: 2 } });
+  const stoppedCar = blankAsset('stopped_car', { vehicle: { limit: 2, driven: true } });
   const car = instanceId('car');
   /** The car at the Dock, beside the Fishing Vessel. */
   const carAt = (table: PlayTable) =>
@@ -389,16 +389,37 @@ describe('drivers and running cars', () => {
     .withCard(car, runningCar, atLocation(dock))
     .withCardData(stoppedCar);
 
-  it('makes Alice, the first one in, the driver until the players choose Bob', () => {
+  /** The setup's "Each investigator begins play in the vehicle they chose to board": a card effect. */
+  const putInTheCar = (investigator: InvestigatorId) =>
+    ({ type: 'EnterVehicle', investigatorId: investigator, vehicleId: car }) as const;
+
+  it('keeps Bob, who got into the empty car first, at the wheel as Alice gets in after him', () => {
     const table = onAlicesTurn(stoppedAtTheDock);
-    table.enterVehicle(alice, car);
     table.enterVehicle(bob, car);
-    const driver = () => carAt(table)?.driver;
-    expect(driver()).toBe(alice);
+
+    table.enterVehicle(alice, car);
+
+    expect(carAt(table)?.driver).toBe(bob);
+  });
+
+  it('lets the players make Bob the driver of the car Alice and Bob boarded together', () => {
+    const table = onAlicesTurn(stoppedAtTheDock);
+    table.play(putInTheCar(alice));
+    table.play(putInTheCar(bob));
 
     table.chooseDriver(bob, car);
 
-    expect(driver()).toBe(bob);
+    expect(carAt(table)?.driver).toBe(bob);
+  });
+
+  it('has no driver for the Fishing Vessel, a vehicle without drivers', () => {
+    const table = onAlicesTurn(stoppedAtTheDock);
+    table.enterVehicle(alice, fishingVessel);
+
+    expect(rejectionOf(() => table.chooseDriver(alice, fishingVessel))?.code).toBe('notDriven');
+    expect(
+      table.board.vehiclesAt(dock).find(({ card }) => card.id === fishingVessel)?.driver,
+    ).toBeUndefined();
   });
 
   it('hands the wheel back to Alice once Bob, the chosen driver, gets out', () => {
@@ -445,14 +466,16 @@ describe('drivers and running cars', () => {
     expect(rejectionOf(() => table.leaveVehicle(alice))?.code).toBe('vehicleRunning');
   });
 
-  it('lets Alice, the driver, stop the running car, and refuses Bob, who only rides along', () => {
+  it("refuses Bob, who only rides along, the running car's action and lets Alice, the driver, stop it", () => {
     const table = PlayTable.start(runningAtTheDock);
     table.play(putInTheCar(alice));
     table.play(putInTheCar(bob));
     table.nextPhase();
-    table.startTurn(alice);
+    table.startTurn(bob);
 
-    expect(rejectionOf(() => table.useCardAction(bob, car))).toBeDefined();
+    expect(rejectionOf(() => table.useCardAction(bob, car))?.code).toBe('cardActionConditionUnmet');
+    table.endTurn(bob);
+    table.startTurn(alice);
     table.useCardAction(alice, car);
 
     expect(carAt(table)?.card.code).toBe('stopped_car');
@@ -489,12 +512,3 @@ describe('drivers and running cars', () => {
     ]);
   });
 });
-
-/** The setup's "Each investigator begins play in the vehicle they chose to board": a card effect. */
-function putInTheCar(investigator: InvestigatorId) {
-  return {
-    type: 'EnterVehicle',
-    investigatorId: investigator,
-    vehicleId: instanceId('car'),
-  } as const;
-}
