@@ -13,7 +13,9 @@ const codes = RETURN_TO_THE_MISKATONIC_MUSEUM_CODES;
 const newHalls = [codes.medievalExhibit, codes.theArchives];
 
 /** Whether `step` gathers the Exhibit Halls other than the Restricted Hall into the Exhibit deck. */
-function gathersTheOtherHalls(step: SetupStep): boolean {
+function gathersTheOtherHalls(
+  step: SetupStep,
+): step is Extract<SetupStep, { kind: 'scenarioDeck' }> {
   return (
     step.kind === 'scenarioDeck' &&
     step.deck === EXHIBIT_DECK &&
@@ -23,8 +25,7 @@ function gathersTheOtherHalls(step: SetupStep): boolean {
 
 /** One of The Miskatonic Museum's setup steps as the Return to scenario card changes it. */
 function returnToStep(step: SetupStep): SetupStep[] {
-  if (gathersTheOtherHalls(step) && step.kind === 'scenarioDeck')
-    return [{ ...step, codes: [...step.codes, ...newHalls] }];
+  if (gathersTheOtherHalls(step)) return [{ ...step, codes: [...step.codes, ...newHalls] }];
   // "Randomly remove 2 Exhibit Hall locations from the game": of the 7 halls other than the
   // Restricted Hall, the first shuffle keeps 5, as the original deck held.
   if (

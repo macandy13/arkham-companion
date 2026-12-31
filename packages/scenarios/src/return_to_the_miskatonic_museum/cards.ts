@@ -41,8 +41,8 @@ const noRevelationWounds = { revelationTests: [], revelationWounds: [], revelati
  * connection symbols read from the card pictures: the Medieval Exhibit (star) links to the Museum
  * Halls, The Archives (hourglass) also to the Restricted Hall. A failed investigation of the
  * Medieval Exhibit deals 1 damage. By hand: The Archives' action (it reads Shadow-spawned, which
- * the players keep), and both treacheries, which attach to Hunting Horror or Shadow-spawned even
- * out of play.
+ * the players keep), and both treacheries: Dark Bidding attaches to Hunting Horror and Night
+ * Beyond Void places a resource on Shadow-spawned, each even out of play.
  */
 export const returnToTheMiskatonicMuseumCardDefs: readonly CardStats[] = [
   build.location({

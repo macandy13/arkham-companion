@@ -395,8 +395,8 @@ export interface TreacheryOptions {
   /** Its vengeance points (Ancestral Fear), counted once it is in the victory display. */
   vengeance?: number;
   /**
-   * Its Victory X, as on Night Beyond Void (Victory 0): placed in the victory display once it
-   * leaves play, as the players do by hand.
+   * Its Victory X, as on Night Beyond Void (Victory 0): drawn, it goes to the victory display once
+   * its revelation is done (`goesToVictoryDisplay`).
    */
   victory?: number;
   /** Keywords such as peril (Hunting Shadow). */

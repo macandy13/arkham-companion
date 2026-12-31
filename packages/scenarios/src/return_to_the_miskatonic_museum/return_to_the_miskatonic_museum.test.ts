@@ -2,22 +2,20 @@ import { describe, expect, it } from 'vitest';
 import {
   blankLocation,
   cardDbWith,
-  emptyState,
   encounterDeck,
-  execute,
   instanceId,
   investigatorCode,
   investigatorId,
   newGame,
   PlayTable,
-  scenario,
   type GameState,
   type InvestigatorSeat,
   type ScenarioContext,
 } from '@arkham/engine';
-import { cardIn, codesIn, standardInvestigatorCards } from '@arkham/engine/test/utils';
+import { cardIn, codesIn, onlyCopyOf, standardInvestigatorCards } from '@arkham/engine/test/utils';
 import {
   EXHIBIT_DECK,
+  MUSEUM,
   MISKATONIC_MUSEUM_CODES,
   RETURN_TO_THE_MISKATONIC_MUSEUM_CODES,
   returnToTheMiskatonicMuseum,
@@ -37,12 +35,7 @@ const tankAlone: InvestigatorSeat[] = [{ id: tank, code: investigatorCode(tank) 
 
 /** A standalone game of Return to The Miskatonic Museum for the tank, shuffled by `seed`. */
 function started(seed: number): GameState {
-  const setup = scenario.compileSetup(ctx, {
-    seed,
-    difficulty: 'standard',
-    investigators: tankAlone,
-  });
-  return execute(ctx, emptyState(), setup).state;
+  return PlayTable.setUp(ctx, { seed, investigators: tankAlone }).state;
 }
 
 /** The eight Exhibit Halls of the original and the Return to box. */
@@ -98,6 +91,28 @@ describe('Return to The Miskatonic Museum setup', () => {
         'the_miskatonic_museum',
       ].sort(),
     );
+  });
+});
+
+describe('the new Exhibit Halls on the map', () => {
+  it.each([
+    { hall: 'Medieval Exhibit', code: codes.medievalExhibit },
+    { hall: 'The Archives', code: codes.theArchives },
+  ])('lets the tank move from the Museum Halls into $hall once it is in play', ({ code }) => {
+    const seedWithBothNewHalls = 2;
+    const table = PlayTable.setUp(ctx, { seed: seedWithBothNewHalls, investigators: tankAlone });
+    expect(codesIn(table.state, { kind: 'scenarioDeck', deck: EXHIBIT_DECK })).toEqual(
+      expect.arrayContaining([codes.medievalExhibit, codes.theArchives]),
+    );
+    table.play({ type: 'Advance', deck: 'act' });
+    const hall = onlyCopyOf(table.state, code);
+    const museumHalls = onlyCopyOf(table.state, core.museumHalls);
+
+    table.play({ type: 'PutLocationIntoPlay', locationId: hall, mapId: MUSEUM });
+    table.play({ type: 'MoveInvestigator', investigatorId: tank, to: museumHalls });
+    table.play({ type: 'MoveInvestigator', investigatorId: tank, to: hall });
+
+    expect(table.board.locationOf(tank)).toBe(hall);
   });
 });
 
