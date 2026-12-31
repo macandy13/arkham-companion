@@ -269,7 +269,8 @@ describe('Undimensioned and Unseen agendas', () => {
   });
 
   it("spawns a set-aside Brood at the lead's location as agenda 2 advances, attacking the tank for 2 damage and 2 horror when they fail the agility test", () => {
-    const table = started();
+    // Seed 3's agenda 1 spawns its Brood away from Dunwich Village, so only the new one attacks.
+    const table = started({ seed: 3 });
     table.play(agendaAdvances);
     table.play(agendaAdvances);
     const spawned = broodLocations(table);

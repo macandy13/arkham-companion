@@ -6,7 +6,11 @@ import {
   type ScenarioResolutions,
 } from '@arkham/engine';
 import { DUNWICH_STORY } from '../the_dunwich_legacy/story';
-import { UNDIMENSIONED_AND_UNSEEN_CODES, UNDIMENSIONED_AND_UNSEEN_RESOLUTIONS } from './cards';
+import {
+  BROOD,
+  UNDIMENSIONED_AND_UNSEEN_CODES,
+  UNDIMENSIONED_AND_UNSEEN_RESOLUTIONS,
+} from './cards';
 
 const codes = UNDIMENSIONED_AND_UNSEEN_CODES;
 const story = DUNWICH_STORY;
@@ -30,7 +34,7 @@ const broodEscaped: readonly ResolutionStep[] = [
   {
     kind: 'recordCopies',
     key: story.broodEscapedIntoTheWild,
-    card: { code: codes.broodOfYogSothoth },
+    card: BROOD,
   },
   removeThePowder,
   victoryXp(),
