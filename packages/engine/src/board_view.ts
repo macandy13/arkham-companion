@@ -1996,6 +1996,14 @@ export function cannotGainResources({ forbidden }: InvestigatorView): boolean {
   return forbidden?.resources?.includes('gain') === true;
 }
 
+/**
+ * Whether a card in play forbids the investigator to draw cards now (`InvestigatorView.forbidden`,
+ * the VIP Area in the upkeep phase), so the upkeep page tells them to draw none.
+ */
+export function cannotDrawCards({ forbidden }: InvestigatorView): boolean {
+  return forbidden?.cards?.includes('draw') === true;
+}
+
 /** The `BoardView` of `state`. */
 export function boardView(ctx: EngineContext, state: GameState): BoardView {
   return new BoardView(ctx, state);

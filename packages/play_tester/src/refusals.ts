@@ -32,6 +32,7 @@ const REFUSAL_KINDS: Readonly<Record<RejectionCode, RefusalKind>> = {
   notInThatVehicle: 'expected',
   restricted: 'expected',
   restrictedFor: 'expected',
+  enemyCannotBeEvaded: 'expected',
   alreadyAtLocation: 'expected',
   investigatorNotAtLocation: 'expected',
   cannotPayCluesFromHere: 'expected',
