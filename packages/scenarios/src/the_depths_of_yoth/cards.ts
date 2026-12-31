@@ -528,10 +528,9 @@ const oneLevelDeeper = whenAdvanced(
  *   Serpent enemy there gaining alert and retaliate;
  * - Bright Canyon's damage to the poisoned and its action with binoculars;
  * - agenda 7 having the investigators draw 1 more encounter card for each doom in play each mythos
- *   phase, and ending the game with R1.
- * By hand (`docs/tasks/README.md`, the recipe's first pass): the Eater's spawn at a random set-aside location (spawn text the
- * engine can't read: the players set it aside and place it, or pick a location in play), the other locations' forced abilities, costs and supply checks, the Relic's action,
- * and the other treacheries.
+ *   phase, and ending the game with R1;
+ * - the Eater of the Depths putting a random set-aside location into play and spawning there.
+ * By hand: the cultist token healing Serpent enemies, and the relic's action.
  */
 export const depthsOfYothOwnCardDefs: readonly CardStats[] = [
   build.agenda({

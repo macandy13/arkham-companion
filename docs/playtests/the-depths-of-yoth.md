@@ -1,7 +1,7 @@
 # Playtest: The Depths of Yoth
 
 A checklist for playing _The Depths of Yoth_ (the seventh scenario of _The Forgotten Age_) at the table with the app, and the interlude _The Darkness_ after it.
-The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario"): the app runs the random start, the exploration deck, the current depth level, act 1's objective and its flip back over, the rope at Steps of Yoth, the agendas Yig's Fury skips, the pursuit area (its own place in the header) with the agendas that bring enemies back from it, the Harbinger of Valusia, the resolutions, Pit Warden's spawn and each level's reset; the Eater's spawn and the Poisoned weaknesses are done by hand. Note what felt fiddly, so the automation picks the right cards first.
+The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario"): the app runs the random start, the exploration deck, the current depth level, act 1's objective and its flip back over, the rope at Steps of Yoth, the agendas Yig's Fury skips, the pursuit area (its own place in the header) with the agendas that bring enemies back from it, the Harbinger of Valusia, the resolutions, Pit Warden's and the Eater's spawn and each level's reset; the Poisoned weaknesses are done by hand. Note what felt fiddly, so the automation picks the right cards first.
 
 ## Before the game
 
@@ -41,7 +41,7 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 - [ ] Exploring from Forked Path with a map in the explorer's supplies finds up to 2 connecting locations; once both are on the map, the app asks which one to move to.
 - [ ] Drawing Pit Warden spawns it at Yig's location while Yig is in play, otherwise it goes into the pursuit area.
 - [ ] Yig takes no damage while another ready Serpent enemy is at its location; each other Serpent there shows alert and retaliate.
-- [ ] Drawing Eater of the Depths offers to set it aside, so you can place it by hand.
+- [ ] Drawing Eater of the Depths puts a random set-aside location into play, revealed with its clues, with the Eater there; with none set aside the Eater is discarded.
 - [ ] Agenda 7 ends the game with Resolution 1.
 
 **End**

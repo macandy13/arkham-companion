@@ -30,6 +30,11 @@ export type SpawnAlternative =
    */
   | { kind: 'pursuit' }
   /**
+   * "Put a random set-aside location into play and spawn Eater of the Depths there": a location not
+   * in play yet, picked by the game; without a set-aside one, no legal location.
+   */
+  | { kind: 'randomSetAsideLocation' }
+  /**
    * "If there are no such locations in play, Temporal Devourer gains surge": without a location
    * the enemy is discarded all the same, and its drawer draws again.
    */
@@ -58,6 +63,7 @@ type SpawnSelector = Extract<RelativeCard, { ref: 'pick' }> & { among: EachInPla
  *   holding at least one of those tokens, otherwise B (Lodge Enforcer).
  * - "If Yig is in play, spawn Pit Warden at Yig's location": that enemy's location.
  * - "Place Pit Warden in the pursuit area": into The Depths of Yoth's pursuit area.
+ * - "Put a random set-aside location into play and spawn Eater of the Depths there".
  * - Anything else names a location ("Cellar"); `spawnPlan` lets the players choose when no location
  *   in the game has that name, as the text is then no instruction the engine can read.
  */
@@ -107,6 +113,7 @@ const EMPTY_PREFERRING_TRAIT = /^any empty location \((?:\[\[)?([^\][(),]+)(?:\]
 const EXTREME_HOLDING = /^(nearest|farthest) location with at least (\d+) (\w+)$/;
 const MOST_ENEMIES = /^location with the most (?:\[\[)?([^\][]+)(?:\]\])? enemies$/i;
 const INTO_PURSUIT = /^place .+ in the pursuit area$/i;
+const AT_RANDOM_SET_ASIDE = /^put a random set-aside location into play and spawn .+ there$/i;
 
 function parseAlternative(text: string): readonly SpawnAlternative[] {
   const plain = stripTrailingDot(text);
@@ -149,6 +156,7 @@ function parseAlternative(text: string): readonly SpawnAlternative[] {
   const atEnemy = AT_ENEMYS_LOCATION.exec(plain);
   if (atEnemy && atEnemy[1] === atEnemy[2]) return [{ kind: 'locationOfEnemy', name: atEnemy[1]! }];
   if (INTO_PURSUIT.test(plain)) return [{ kind: 'pursuit' }];
+  if (AT_RANDOM_SET_ASIDE.test(plain)) return [{ kind: 'randomSetAsideLocation' }];
   const unlessNoneHold = splitUnlessNoneHold(plain);
   const held = unlessNoneHold && TOKENS_BY_WORD[unlessNoneHold.tokens.toLowerCase()];
   if (unlessNoneHold && held)

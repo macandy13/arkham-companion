@@ -1918,6 +1918,59 @@ describe('The Depths of Yoth Broken Passage’s pickaxe', () => {
   );
 });
 
+describe('The Depths of Yoth Eater of the Depths, drawn by Roland at Bright Canyon', () => {
+  const eater = instanceId(`${codes.eaterOfTheDepths}#1`);
+  const cavernsOfYoth = instanceId(`${codes.cavernsOfYoth}#1`);
+  /** The locations seed 1 leaves set aside. */
+  const setAsideLocations = (state: GameState): InstanceId[] =>
+    Object.values(state.cards)
+      .filter(
+        ({ code, zone }) =>
+          cardStats(ctx.cards, code).typeCode === 'location' && zone.kind === 'setAside',
+      )
+      .map(({ id }) => id);
+  const rolandDrawsTheEater: Command[] = [
+    { type: 'MoveCard', cardId: eater, to: encounterDeck, index: 0 },
+    { type: 'DrawCard', from: encounterDeck, investigatorId: roland },
+  ];
+
+  it('spawns at one of the 4 set-aside locations, which enters play revealed, the other 3 left aside', () => {
+    const before = started(logWith({ [story.yigsFury]: count(3) }));
+
+    const after = stateAfter(ctx, before, ...rolandDrawsTheEater);
+
+    const stillAside = setAsideLocations(after);
+    const [arrived] = setAsideLocations(before).filter((id) => !stillAside.includes(id));
+    expect(setAsideLocations(before)).toHaveLength(4);
+    expect(stillAside).toHaveLength(3);
+    expect(after.cards[eater]?.zone).toEqual(atLocation(arrived!));
+    expect(after.cards[arrived!]).toMatchObject({
+      zone: { kind: 'location', mapId: YOTH },
+      faceUp: true,
+    });
+    expect(after.pending).toEqual([]);
+  });
+
+  it('has Caverns of Yoth, the only location set aside, enter play with 3 clues, 1 per investigator and 1 for depth 1', () => {
+    const start = started(logWith({ [story.yigsFury]: count(3) }));
+    const onlyTheCaverns = stateAfter(
+      ctx,
+      start,
+      ...setAsideLocations(start).map((cardId): Command => ({
+        type: 'MoveCard',
+        cardId,
+        to: exploration,
+      })),
+      { type: 'MoveCard', cardId: cavernsOfYoth, to: setAside },
+    );
+
+    const after = stateAfter(ctx, onlyTheCaverns, ...rolandDrawsTheEater);
+
+    expect(after.cards[eater]?.zone).toEqual(atLocation(cavernsOfYoth));
+    expect(after.cards[cavernsOfYoth]?.tokens.clue).toBe(3);
+  });
+});
+
 describe('The Depths of Yoth Forked Path’s map', () => {
   const forkedPath = instanceId(`${codes.forkedPath}#1`);
   /** The two locations on top of the exploration deck; both connect to Forked Path. */

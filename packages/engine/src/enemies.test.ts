@@ -12,6 +12,7 @@ import {
   enemyAttackList,
   engagedWith,
   execute,
+  fixed,
   instanceId,
   investigatorId,
   itsLocation,
@@ -28,6 +29,7 @@ import {
   placeDoomOn,
   self,
   type CardStats,
+  type Command,
   type GameBuilder,
   type InstanceId,
   type Zone,
@@ -2168,6 +2170,90 @@ describe('SpawnEnemy with a location enemies cannot spawn at', () => {
     });
 
     expect(zoneOf(after, ghoul)).toEqual(engagedWith(alice));
+  });
+});
+
+describe('SpawnEnemy with "Put a random set-aside location into play and spawn Eater there"', () => {
+  const eater = instanceId('eater');
+  const chasm = instanceId('chasm');
+  const lake = instanceId('lake');
+  /** Like Eater of the Depths (The Depths of Yoth). */
+  const eaterCard = blankEnemy('eater', {
+    keywords: [
+      { name: 'spawn', detail: 'Put a random set-aside location into play and spawn Eater there' },
+      { name: 'massive' },
+    ],
+  });
+  const chasmCard = blankLocation('chasm');
+  const lakeCard = blankLocation('lake');
+  const aliceDrawsTheEater: Command = {
+    type: 'SpawnEnemy',
+    enemyId: eater,
+    investigatorId: alice,
+  };
+
+  it('puts the chasm, the only set-aside location, into play unrevealed on the map and the eater there', () => {
+    const { context, state } = aliceInHall
+      .withCard(eater, eaterCard, encounterDiscard)
+      .withCard(chasm, chasmCard, setAside)
+      .withCard(instanceId('relic'), relicCard, setAside)
+      .start();
+
+    const after = stateAfter(context, state, aliceDrawsTheEater);
+
+    expect(after.cards[chasm]).toMatchObject({
+      zone: { kind: 'location', mapId: mapId('main') },
+      faceUp: false,
+    });
+    expect(zoneOf(after, eater)).toEqual(atLocation(chasm));
+    expect(after.pending).toEqual([]);
+    expect(checkInvariants(after)).toEqual([]);
+  });
+
+  it('puts a single-sided pit into play revealed with its 2 clues', () => {
+    const pit = instanceId('pit');
+    const pitCard = blankLocation('pit', { singleSided: true, clues: fixed(2) });
+    const { context, state } = aliceInHall
+      .withCard(eater, eaterCard, encounterDiscard)
+      .withCard(pit, pitCard, setAside)
+      .start();
+
+    const after = stateAfter(context, state, aliceDrawsTheEater);
+
+    expect(after.cards[pit]).toMatchObject({ faceUp: true, tokens: { clue: 2 } });
+    expect(zoneOf(after, eater)).toEqual(atLocation(pit));
+  });
+
+  it.each<{ seed: number; arrives: InstanceId; staysAside: InstanceId }>([
+    { seed: 1, arrives: chasm, staysAside: lake },
+    { seed: 2, arrives: lake, staysAside: chasm },
+  ])(
+    'picks $arrives at random with seed $seed and leaves $staysAside set aside',
+    ({ seed, arrives, staysAside }) => {
+      const { context, state } = aliceInHall
+        .withSeed(seed)
+        .withCard(eater, eaterCard, encounterDiscard)
+        .withCard(chasm, chasmCard, setAside)
+        .withCard(lake, lakeCard, setAside)
+        .start();
+
+      const after = stateAfter(context, state, aliceDrawsTheEater);
+
+      expect(zoneOf(after, eater)).toEqual(atLocation(arrives));
+      expect(zoneOf(after, staysAside)).toEqual(setAside);
+      expect(after.meta.lastRandomPick?.pick).toEqual({ card: arrives });
+    },
+  );
+
+  it('discards the eater when no location is set aside, only the relic', () => {
+    const { context, state } = aliceInHall
+      .withCard(eater, eaterCard, setAside)
+      .withCard(instanceId('relic'), relicCard, setAside)
+      .start();
+
+    const after = stateAfter(context, state, aliceDrawsTheEater);
+
+    expect(zoneOf(after, eater)).toEqual(encounterDiscard);
   });
 });
 
