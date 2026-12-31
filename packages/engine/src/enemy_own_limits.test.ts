@@ -65,7 +65,7 @@ describe('an enemy that cannot enter some locations', () => {
   it('leaves the Terror at the reef as a card moves it into the Cave grotto', () => {
     const table = PlayTable.start(reefToIsleThroughTheGrotto());
 
-    table.play({ type: 'MoveEnemy', enemyId: terror, to: grotto });
+    table.moveEnemy(terror, grotto);
 
     expect(table.board.enemy(terror).at).toBe('reef');
   });
@@ -113,6 +113,15 @@ describe('an enemy whose defeat its own text replaces', () => {
     });
   });
 
+  it('keeps the Terror exhausted as a card readies it later in the round', () => {
+    const table = engagedWithAlice();
+    table.play({ type: 'DefeatEnemy', enemyId: terror });
+
+    table.play({ type: 'ReadyCard', cardId: terror });
+
+    expect(table.board.enemy(terror).exhausted).toBe(true);
+  });
+
   it('leaves the Terror exhausted through the upkeep phase of the round', () => {
     const table = engagedWithAlice();
     table.play({ type: 'DefeatEnemy', enemyId: terror });
@@ -127,5 +136,24 @@ describe('an enemy whose defeat its own text replaces', () => {
 
     expect(table.board).toMatchObject({ round: 2, phase: 'investigation' });
     expect(table.board.enemy(terror).exhausted).toBe(true);
+  });
+});
+
+describe('an enemy that cannot enter some locations, spawning', () => {
+  /** "Hunter. The Terror of Devil Reef cannot enter [[Cave]] locations." */
+  const theTerror = blankEnemy('terror', { cannotEnter: { trait: trait('Cave') } });
+
+  it('spawns the Terror in the Cave grotto all the same, as spawning is not entering by a move', () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(reef, ocean('reef'), { revealed: true })
+        .withLocation(grotto, cave('grotto'), { revealed: true })
+        .withInvestigator(alice, { locationId: reef })
+        .withCard(terror, theTerror, { kind: 'setAside' }),
+    );
+
+    table.play({ type: 'SpawnEnemy', enemyId: terror, at: grotto });
+
+    expect(table.board.enemy(terror).at).toBe('grotto');
   });
 });

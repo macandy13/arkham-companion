@@ -283,8 +283,9 @@ export interface CardStats {
    * Only on enemies: what happens instead of its defeat, when damage reaches its health or a card
    * defeats it. `'exhaustForTheRound'` is The Terror of Devil Reef's (v. II) "When [it] would be
    * defeated: Instead, remove all damage from it and exhaust it. It cannot ready for the remainder
-   * of the round (including the upkeep phase)": its damage is removed and it is exhausted through
-   * the upkeep phase (`ExhaustCard.throughUpkeep`) instead (`enemyDefeatOrAverted`).
+   * of the round (including the upkeep phase)": its damage is removed and it is exhausted, and
+   * nothing readies it until the round ends (`ExhaustChanged.throughRound`), instead
+   * (`enemyDefeatOrAverted`).
    */
   defeatAverted?: 'exhaustForTheRound';
   /**

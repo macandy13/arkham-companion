@@ -300,8 +300,9 @@ export type DefeatOrAverted = EnemyDefeated | TokensChanged | ExhaustChanged;
 /**
  * The defeat of `enemy` (`enemyDefeatedEvent`), or what its own text does instead
  * (`CardStats.defeatAverted`) while its text box isn't blank: all its damage, with the `added`
- * damage that would have defeated it, removed, and the enemy exhausted through this round's upkeep
- * (`ExhaustChanged.throughUpkeep`). It stays where it is, engaged as before.
+ * damage that would have defeated it, removed, and the enemy exhausted for the rest of the round,
+ * the upkeep phase included (`ExhaustChanged.throughRound`). It stays where it is; a massive one is
+ * then engaged with nobody, as an exhausted massive enemy never is (RR "Massive").
  */
 export function enemyDefeatOrAverted(
   ctx: EngineContext,
@@ -319,7 +320,7 @@ export function enemyDefeatOrAverted(
       : [{ type: 'TokensChanged', cardId: enemy.id, token: 'damage', delta: -damage }];
   return [
     ...healed,
-    { type: 'ExhaustChanged', cardId: enemy.id, exhausted: true, throughUpkeep: true },
+    { type: 'ExhaustChanged', cardId: enemy.id, exhausted: true, throughRound: true },
   ];
 }
 

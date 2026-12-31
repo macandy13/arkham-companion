@@ -166,10 +166,9 @@ export interface CardInstance {
    */
   flood?: Exclude<FloodLevel, 'unflooded'>;
   /**
-   * The investigator who drives this car (`DriverChosen`, Horror in High Gear's "One investigator
-   * in each vehicle must be designated as the driver"): whoever got into it empty or whom the
-   * players chose, handed to the one left in it as they leave it or the game, and cleared once it
-   * is empty. `driverOf` reads it.
+   * The investigator the players chose to drive this vehicle (`DriverChosen`, Horror in High Gear's
+   * "One investigator in each vehicle must be designated as the driver"); cleared as they leave it
+   * (`VehicleLeft`). `driverOf` reads it, and falls back to the first investigator in it.
    */
   driver?: InvestigatorId;
 }
@@ -929,6 +928,12 @@ export interface GameMeta {
    * readies them. Cleared as the round ends, and for a card that leaves play.
    */
   exhaustedThroughUpkeep?: readonly InstanceId[];
+  /**
+   * The cards nothing readies for the rest of this round, the upkeep phase included
+   * (`ExhaustChanged.throughRound`, The Terror of Devil Reef): a `ReadyCard` leaves them
+   * exhausted. Cleared as the round ends, and for a card that leaves play.
+   */
+  cannotReadyThisRound?: readonly InstanceId[];
   /**
    * The cards drawn from an encounter deck (its top, or a card searched out of it) this round, oldest first
    * (`EncounterCardDrawn.fromEncounterDeck`), so "the first treachery you draw from the encounter
