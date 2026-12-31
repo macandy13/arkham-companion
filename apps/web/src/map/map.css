@@ -421,6 +421,36 @@
   fill: var(--color-card-text);
 }
 
+/*
+ * A vehicle (`VehicleToken`, MC7.10b): a brass plate down the pawns' column, under the pawns of
+ * those in it, and on its top a square token with the vehicle's initial, apart from the round
+ * pawns and enemies; the plate is half see-through, so the art shows the vehicle's place.
+ */
+#map svg [data-vehicle] {
+  filter: var(--piece-shadow);
+}
+
+#map svg [data-vehicle][role='button'] {
+  cursor: pointer;
+}
+
+#map svg [data-vehicle] > [data-part='plate'] {
+  fill: var(--color-brass-deep);
+  fill-opacity: var(--vehicle-plate-opacity);
+  stroke: var(--color-brass-light);
+  stroke-width: var(--border-width);
+}
+
+#map svg [data-vehicle] > [data-part='token'] {
+  fill: var(--color-card-face);
+  stroke: var(--color-brass-light);
+  stroke-width: var(--piece-ring-width);
+}
+
+#map svg [data-vehicle] > text {
+  fill: var(--color-card-text);
+}
+
 /* An exhausted enemy's ring turns grey, so it reads apart from a ready one at a glance. */
 #map svg [data-enemy][data-exhausted] > circle {
   stroke: var(--color-enemy-exhausted);

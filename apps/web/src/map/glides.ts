@@ -14,8 +14,8 @@ export interface PiecePlace {
 
 /**
  * Where every pawn and enemy token stands on `map` laid out in `cells`, in the drawing's
- * coordinates: among the pieces on their location's tile (`piecesOnTile`), as `LocationTile`
- * draws them. A location without a cell has no tile, so its pieces are left out.
+ * coordinates: among the pieces on their location's tile (`piecesOnTile`, vehicles' plates
+ * left out), as `LocationTile` draws them. A location without a cell has no tile, so its pieces are left out.
  */
 export function piecePlaces(
   map: MapView,
@@ -26,15 +26,24 @@ export function piecePlaces(
     const cell = cells[location.id];
     if (!cell) return [];
     const tile = tileOrigin(cell);
-    return piecesOnTile(board.investigatorsAt(location.id), map.enemies[location.id] ?? []).map(
-      (placed) => ({
-        piece:
-          'investigator' in placed
-            ? { investigator: placed.investigator.id }
-            : { enemy: placed.enemy.id },
-        location: location.id,
-        centre: { x: tile.x + placed.centre.x, y: tile.y + placed.centre.y },
-      }),
+    // A vehicle's plate stays put as it moves: the pawns on it glide, which shows the move.
+    return piecesOnTile(
+      board.investigatorsAt(location.id),
+      map.enemies[location.id] ?? [],
+      board.vehiclesAt(location.id),
+    ).flatMap((placed) =>
+      'vehicle' in placed
+        ? []
+        : [
+            {
+              piece:
+                'investigator' in placed
+                  ? { investigator: placed.investigator.id }
+                  : { enemy: placed.enemy.id },
+              location: location.id,
+              centre: { x: tile.x + placed.centre.x, y: tile.y + placed.centre.y },
+            },
+          ],
     );
   });
 }

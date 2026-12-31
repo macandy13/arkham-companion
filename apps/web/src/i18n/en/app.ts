@@ -963,6 +963,8 @@ export const appTexts = {
     connection: '{{from}} – {{to}}',
     oneWay: '{{from}} to {{to}}, one way',
     details: 'Details of {{location}}',
+    vehicleWith: '{{vehicle}} with {{investigators}} in it',
+    vehicleEmpty: '{{vehicle}}, empty',
   },
   location: {
     facts: 'Shroud {{shroud}} · Clues {{clues}}',
@@ -1232,6 +1234,13 @@ export const appTexts = {
     kicker_other: '{{card}} · {{count}} clues as a group',
     pays_one: 'pays {{pays}} of {{count}} clue',
     pays_other: 'pays {{pays}} of {{count}} clues',
+  },
+  vehicle: {
+    title: 'Vehicle',
+    getIn: '{{investigator}} gets in',
+    getOut: '{{investigator}} gets out',
+    getInto: '{{investigator}} gets into {{vehicle}}',
+    getOutOf: '{{investigator}} gets out of {{vehicle}}',
   },
   cardActions: {
     title: 'Card actions',
