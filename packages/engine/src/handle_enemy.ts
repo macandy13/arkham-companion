@@ -14,9 +14,16 @@ import { handleEnemyAttacks } from './attacks_of_opportunity';
 import { chooseInvestigator, chooseLocation, engageEvents } from './engagement';
 import { enemyWay } from './enemy_ways';
 import { preyPrompt } from './prey';
-import type { EnemyDefeated, EnemyDisengaged, EnemyEngaged, Event } from './events';
+import type { EnemyDisengaged, EnemyEngaged, Event } from './events';
 import { exhaustChange } from './exhaustion';
-import { enemyDefeatedEvent, enemyOf, isEngagedWith, isEnemyOnTable, locationOf } from './enemies';
+import {
+  enemyDefeatOrAverted,
+  type DefeatOrAverted,
+  enemyOf,
+  isEngagedWith,
+  isEnemyOnTable,
+  locationOf,
+} from './enemies';
 import { activeInvestigator, requireInvestigator } from './investigators';
 import type { InstanceId, InvestigatorId } from './ids';
 import { cardHasKeyword } from './card_keywords';
@@ -255,9 +262,9 @@ export function handleDefeatEnemy(
   ctx: EngineContext,
   state: GameState,
   cmd: DefeatEnemy,
-): EnemyDefeated[] {
+): DefeatOrAverted[] {
   const { enemy, stats } = onTableEnemyOf(ctx, state, cmd.enemyId);
-  return [enemyDefeatedEvent(ctx, state, enemy, stats)];
+  return enemyDefeatOrAverted(ctx, state, enemy, stats);
 }
 
 /**

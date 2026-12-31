@@ -1036,6 +1036,11 @@ export interface ExhaustChanged {
   exhausted: boolean;
   /** The upkeep phase of this round doesn't ready it (`ExhaustCard.throughUpkeep`). */
   throughUpkeep?: true;
+  /**
+   * Nothing readies it for the rest of this round, the upkeep phase included ("It cannot ready for
+   * the remainder of the round", The Terror of Devil Reef; `CardStats.defeatAverted`).
+   */
+  throughRound?: true;
 }
 
 /**

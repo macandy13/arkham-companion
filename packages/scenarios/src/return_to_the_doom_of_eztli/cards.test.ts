@@ -376,6 +376,7 @@ describe('Return to Ancient Hall', () => {
 
 describe('Return to Entryway', () => {
   const alice = investigatorId('alice');
+  const bob = investigatorId('bob');
   const entryway = instanceId('entryway');
   const camp = instanceId('camp');
   const trap = instanceId('trap');
@@ -421,17 +422,13 @@ describe('Return to Entryway', () => {
     expect(table.board.investigator(alice).actions).toBe(2);
   });
 
-  it.each([
-    { when: 'without torches', supplies: [], second: ghoul, third: deepPassage },
-    { when: 'when the ghoul lies third', supplies: [torches], second: deepPassage, third: ghoul },
-  ])('discards nothing but shuffles the exploration deck $when', ({ supplies, second, third }) => {
-    const cards = { [ghoul]: blankEnemy('ghoul'), [deepPassage]: blankLocation('deep_passage') };
+  it('discards nothing but shuffles the exploration deck when alice, who has torches, finds two locations on top', () => {
     const table = PlayTable.start(
       aliceAtTheCamp()
         .withCard(sidePassage, blankLocation('side_passage'), scenarioDeck(explorationDeck))
-        .withCard(second, cards[second]!, scenarioDeck(explorationDeck))
-        .withCard(third, cards[third]!, scenarioDeck(explorationDeck))
-        .withCampaign(logCarrying({ alice: supplies })),
+        .withCard(deepPassage, blankLocation('deep_passage'), scenarioDeck(explorationDeck))
+        .withCard(ghoul, blankEnemy('ghoul'), scenarioDeck(explorationDeck))
+        .withCampaign(logCarrying({ alice: [torches] })),
     );
 
     table.useCardAction(alice, entryway, checkForTorches);
@@ -442,6 +439,29 @@ describe('Return to Entryway', () => {
       type: 'DeckShuffled',
       zone: scenarioDeck(explorationDeck),
     });
+  });
+
+  it('refuses the check, and with it the shuffle, to alice when only bob has torches', () => {
+    const table = PlayTable.start(
+      aliceAtTheCamp()
+        .withInvestigator(bob, { locationId: camp })
+        .withCard(ghoul, blankEnemy('ghoul'), scenarioDeck(explorationDeck))
+        .withCampaign(logCarrying({ alice: [], bob: [torches] })),
+    );
+
+    expect(rejectionOf(() => table.useCardAction(alice, entryway, checkForTorches)).code).toBe(
+      'cardActionConditionUnmet',
+    );
+  });
+
+  it('offers alice the check in a standalone game that doesn’t know who has torches', () => {
+    const table = PlayTable.start(
+      aliceAtTheCamp().withCard(ghoul, blankEnemy('ghoul'), scenarioDeck(explorationDeck)),
+    );
+
+    table.useCardAction(alice, entryway, checkForTorches);
+
+    expect(table.state.cards[ghoul]?.zone).toEqual(encounterDiscard);
   });
 });
 

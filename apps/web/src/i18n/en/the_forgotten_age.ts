@@ -263,12 +263,6 @@ export const theForgottenAgeTexts = {
       },
     },
     returnToTheDoomOfEztli: {
-      entryway: {
-        prompt: '{{card}}: check your supplies',
-        torches:
-          'You have torches: discard 1 treachery or enemy among the top 2 cards of the exploration deck, then shuffle it',
-        none: 'You have no torches',
-      },
       mysteriousScepter:
         'You have recorded “mysterious scepter”: write it under the supplies of whoever took it in the campaign log.',
     },

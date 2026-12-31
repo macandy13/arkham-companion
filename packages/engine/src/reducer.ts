@@ -516,11 +516,19 @@ function withoutLastingOnCardOutOfPlay(state: GameState, cardId: InstanceId): Ga
   const reminded = withoutRemindersOnCardOutOfPlay(state, cardId);
   const card = reminded.cards[cardId];
   if (card === undefined || isInPlay(reminded, card)) return reminded;
-  const { exhaustedThroughUpkeep, ...meta } = withoutModifiersOn(reminded.meta, { cardId });
+  const { exhaustedThroughUpkeep, cannotReadyThisRound, ...meta } = withoutModifiersOn(
+    reminded.meta,
+    { cardId },
+  );
   const kept = without(exhaustedThroughUpkeep ?? [], cardId);
+  const stillKept = without(cannotReadyThisRound ?? [], cardId);
   return {
     ...updateCard(reminded, cardId, withFreshUses),
-    meta: kept.length > 0 ? { ...meta, exhaustedThroughUpkeep: kept } : meta,
+    meta: {
+      ...meta,
+      ...(kept.length > 0 ? { exhaustedThroughUpkeep: kept } : {}),
+      ...(stillKept.length > 0 ? { cannotReadyThisRound: stillKept } : {}),
+    },
   };
 }
 
@@ -533,6 +541,10 @@ function withFreshUses(card: CardInstance): CardInstance {
 
 function applyExhaustChanged(state: GameState, e: ExhaustChanged): GameState {
   const changed = updateCard(state, e.cardId, (card) => ({ ...card, exhausted: e.exhausted }));
+  if (e.throughRound) {
+    const cannotReadyThisRound = [...(state.meta.cannotReadyThisRound ?? []), e.cardId];
+    return { ...changed, meta: { ...changed.meta, cannotReadyThisRound } };
+  }
   if (!e.throughUpkeep) return changed;
   const exhaustedThroughUpkeep = [...(state.meta.exhaustedThroughUpkeep ?? []), e.cardId];
   return { ...changed, meta: { ...changed.meta, exhaustedThroughUpkeep } };

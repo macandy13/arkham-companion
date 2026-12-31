@@ -41,6 +41,7 @@ import { MIDNIGHT_MASKS_SETS, theMidnightMasksCardDefs } from '../the_midnight_m
 import { DEVOURER_BELOW_SETS, theDevourerBelowCardDefs } from '../the_devourer_below/cards';
 import { DUNWICH_SETS, dunwichEncounterCardDefs } from '../the_dunwich_legacy/encounter_sets';
 import { dunwichStoryCardDefs } from '../the_dunwich_legacy/story_cards';
+import { RETURN_TO_DUNWICH_IDS } from '../return_to_the_dunwich_legacy/ids';
 
 /**
  * ArkhamDB encounter set codes of Extracurricular Activity, The Dunwich Legacy's Scenario I-A:
@@ -100,13 +101,19 @@ export const EXTRACURRICULAR_ACTIVITY_RESOLUTIONS = {
 /** The scenario's id, which The House Always Wins asks about ("if the players have completed"). */
 export const EXTRACURRICULAR_ACTIVITY_ID = scenarioId('extracurricular-activity');
 
-/** The House Always Wins' id: its cards and setup ask whether the campaign completed it first. */
-const theHouseAlwaysWinsId = scenarioId('the-house-always-wins');
+/**
+ * The ids of The House Always Wins and its Return to version, which its cards and setup ask about
+ * ("if the players have completed"): a campaign plays one of them.
+ */
+const theHouseAlwaysWinsIds = [
+  scenarioId('the-house-always-wins'),
+  RETURN_TO_DUNWICH_IDS.theHouseAlwaysWins,
+] as const;
 
-/** "If the players have completed The House Always Wins" (`played`). */
+/** "If the players have completed The House Always Wins" (`played`), or its Return to version. */
 export const completedTheHouseAlwaysWins = {
-  kind: 'played',
-  scenario: theHouseAlwaysWinsId,
+  kind: 'anyOf',
+  conditions: theHouseAlwaysWinsIds.map((scenario) => ({ kind: 'played', scenario }) as const),
 } as const satisfies LogCondition;
 
 /** The campus, which the three locked buildings join as they come into play. */

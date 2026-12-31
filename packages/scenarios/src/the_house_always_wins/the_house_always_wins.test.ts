@@ -163,6 +163,17 @@ describe('The House Always Wins setup', () => {
       start: () => startedInCampaign(afterExtracurricularActivity),
       act3: codes.fold,
     },
+    {
+      game: 'a campaign that played Return to Extracurricular Activity first',
+      start: () =>
+        startedInCampaign([
+          {
+            scenarioId: scenarioId('return-to-extracurricular-activity'),
+            outcome: { kind: 'resolution', id: resolutionId('R1') },
+          },
+        ]),
+      act3: codes.fold,
+    },
   ])('ends the act deck with $act3 in $game', ({ start, act3 }) => {
     const state = start();
 

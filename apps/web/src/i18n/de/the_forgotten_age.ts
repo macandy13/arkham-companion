@@ -269,12 +269,6 @@ export const theForgottenAgeTexts = {
       },
     },
     returnToTheDoomOfEztli: {
-      entryway: {
-        prompt: '{{card}}: Prüfe deine Vorräte',
-        torches:
-          'Du hast Fackeln: Wirf 1 Verrats- oder Gegnerkarte unter den obersten 2 Karten des Erkundungsdecks ab und mische es dann',
-        none: 'Du hast keine Fackeln',
-      },
       mysteriousScepter:
         'Ihr habt das „Mysteriöse Zepter“: Notiert es im Kampagnenlogbuch bei den Vorräten des Ermittlers, der es genommen hat.',
     },

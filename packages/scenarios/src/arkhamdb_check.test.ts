@@ -127,6 +127,8 @@ import {
   returnToThreadsOfFateCardDefs,
 } from './return_to_threads_of_fate/cards';
 import { turnBackTimeOwnCardDefs } from './turn_back_time/cards';
+import { returnToTheDunwichLegacyEncounterCardDefs } from './return_to_the_dunwich_legacy/encounter_sets';
+import { returnToExtracurricularActivityCardDefs } from './return_to_extracurricular_activity/cards';
 
 // The scenarios' card stats are entered by hand; this check holds them to ArkhamDB's data so a
 // typo can't hide. It needs the cards `pnpm carddata:fetch` caches (never committed), so it runs
@@ -349,6 +351,7 @@ type CheckedPack =
   | 'uau'
   | 'wda'
   | 'litas'
+  | 'rtdwl'
   | 'tic'
   | 'itd';
 
@@ -642,6 +645,14 @@ describe.each<{ campaign: string; pack: CheckedPack; cards: readonly CardStats[]
     cards: lostInTimeAndSpaceCardDefs.filter(
       (card) => card.encounterCode === LOST_IN_TIME_AND_SPACE_SETS.lostInTimeAndSpace,
     ),
+  },
+  {
+    campaign: 'Return to The Dunwich Legacy',
+    pack: 'rtdwl',
+    cards: [
+      ...returnToTheDunwichLegacyEncounterCardDefs,
+      ...returnToExtracurricularActivityCardDefs,
+    ],
   },
   {
     campaign: 'The Innsmouth Conspiracy',
