@@ -464,8 +464,12 @@ export const theForgottenAgeTexts = {
     },
     returnToTheDepthsOfYoth: {
       resolution: {
-        strangeLiquid:
-          'Erinnert ihr euch, dass ihr „eine seltsame Flüssigkeit gesammelt“ habt, und hat ein Ermittler „Klebrige Substanz“ in seinen Vorräten, löst die Flüssigkeit sie auf: Notiert den Schlüssel von Eztli in den Vorräten eines beliebigen Ermittlers.',
+        strangeLiquid: {
+          question: 'Erinnert ihr euch, dass ihr „eine seltsame Flüssigkeit gesammelt“ habt?',
+          collected:
+            'Ja: Sie löst die klebrige Substanz auf und legt den Schlüssel von Eztli frei.',
+          notCollected: 'Nein: Nichts geschieht.',
+        },
       },
     },
   },

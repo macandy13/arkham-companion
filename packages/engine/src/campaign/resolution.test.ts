@@ -1466,13 +1466,15 @@ describe('proposeResolution with steps that read the game', () => {
     ],
     ['Alice earned Lita Chantler', { kind: 'earnedCard', card: litaChantler }, true],
     ['anyone earned Alejandro Vela', { kind: 'earnedCard', card: alejandroVela }, false],
+    ['anyone carries rope', { kind: 'supply', supply: supplyId('rope') }, true],
+    ['anyone carries a map', { kind: 'supply', supply: supplyId('map') }, false],
   ] satisfies [string, AbilityCondition, boolean][])(
     'reads the campaign log: takes the "then" steps only when %s',
     (_, condition, holds) => {
       const houseStanding = makeCampaignLog({
         investigators: [
           { ...campaignMember('alice', 'Alice', 8, 6), earnedCards: [litaChantler] },
-          campaignMember('bob', 'Bob', 8, 6),
+          { ...campaignMember('bob', 'Bob', 8, 6), supplies: { [supplyId('rope')]: 1 } },
         ],
         story: { houseStillStanding: { kind: 'flag', value: true } },
       });
@@ -1503,6 +1505,91 @@ describe('proposeResolution with steps that read the game', () => {
       );
     },
   );
+
+  it('offers a supply to any one investigator when the one who carries rope was defeated', () => {
+    const rope = supplyId('rope');
+    const key = supplyId('key');
+    const aliceHasRope = makeCampaignLog({
+      investigators: [
+        { ...campaignMember('alice', 'Alice', 8, 6), supplies: { [rope]: 1 } },
+        campaignMember('bob', 'Bob', 8, 6),
+      ],
+    });
+    const { context, state } = table.withCampaign(aliceHasRope).withTurnOf(alice).start();
+    const aliceDefeated = stateAfter(
+      context,
+      state,
+      takeDamage(8, alice),
+      startTurn(bob),
+      endWith(r1),
+    );
+
+    const proposal = campaign.proposeResolution(context, aliceDefeated, {
+      byId: {
+        [r1]: [
+          {
+            kind: 'when',
+            condition: { kind: 'supply', supply: rope },
+            then: [{ kind: 'gainSupply', to: 'each', supply: key, choose: true }],
+          },
+        ],
+      },
+      none: [],
+    });
+
+    expect(proposal?.[0]).toEqual({
+      kind: 'choice',
+      options: [
+        { type: 'GainSupplies', code: 'alice', supply: key, count: 1 },
+        { type: 'GainSupplies', code: 'bob', supply: key, count: 1 },
+      ],
+    });
+  });
+
+  it('offers a supply only to the investigators the resolution leaves alive', () => {
+    const key = supplyId('key');
+    const aliceNearDeath = makeCampaignLog({
+      investigators: [
+        { ...campaignMember('alice', 'Alice', 8, 6), physicalTrauma: 7 },
+        campaignMember('bob', 'Bob', 8, 6),
+      ],
+    });
+    const { context, state } = table.withCampaign(aliceNearDeath).start();
+
+    const proposal = campaign.proposeResolution(context, stateAfter(context, state, endWith(r1)), {
+      byId: {
+        [r1]: [
+          { kind: 'addTrauma', to: 'each', trauma: 'physical', amount: 1 },
+          { kind: 'gainSupply', to: 'each', supply: key, choose: true },
+        ],
+      },
+      none: [],
+    });
+
+    expect(proposal?.at(-1)).toEqual({
+      kind: 'choice',
+      options: [{ type: 'GainSupplies', code: 'bob', supply: key, count: 1 }],
+    });
+  });
+
+  it('offers a supply to nobody once the resolution killed everyone', () => {
+    const { context, state } = table.withCampaign(makeCampaignLog({})).start();
+
+    const proposal = campaign.proposeResolution(context, stateAfter(context, state, endWith(r1)), {
+      byId: {
+        [r1]: [
+          { kind: 'markKilled', to: 'each' },
+          { kind: 'gainSupply', to: 'each', supply: supplyId('key'), choose: true },
+        ],
+      },
+      none: [],
+    });
+
+    expect(proposal).toEqual([
+      { kind: 'command', command: { type: 'MarkKilled', code: aliceCode } },
+      { kind: 'command', command: { type: 'MarkKilled', code: bobCode } },
+    ]);
+  });
 
   it('reads a standalone game as an empty campaign log', () => {
     const { context, state } = table.start();

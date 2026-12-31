@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { isHarbingersFate } from '../the_forgotten_age/harbinger';
+import { RETURN_TO_THE_FORGOTTEN_AGE_SUPPLIES } from '../the_forgotten_age/supplies';
 import {
+  campaign,
   cardDbWith,
   emptyState,
   encounterDeck,
@@ -11,26 +12,30 @@ import {
   explorationDeck,
   investigatorId,
   nextToDeck,
-  resolutionId,
   scenario,
   scenarioDeck,
+  type CampaignInvestigator,
   type Command,
   type GameState,
   type Zone,
-  type ResolutionStep,
+  type ProposedChange,
   type ScenarioContext,
+  type ScenarioOutcome,
 } from '@arkham/engine';
 import {
   answer,
   daisyMember,
   makeCampaignLog,
   namesIn,
+  resolutionSummary,
   runFrom,
   rolandMember,
   stateAfter,
 } from '@arkham/engine/test/utils';
 import {
+  CURRENT_DEPTH,
   DEPTHS_OF_YOTH_CODES,
+  DEPTHS_OF_YOTH_RESOLUTIONS,
   DOOM_OF_EZTLI_CODES,
   FORGOTTEN_AGE_STORY,
   RETURN_TO_THE_DEPTHS_OF_YOTH_CODES,
@@ -69,9 +74,8 @@ function campaignSetup() {
   });
 }
 
-/** Roland's and Daisy's campaign game once its setup has run, each by-hand line marked done. */
-function started(): GameState {
-  const setup = campaignSetup();
+/** Roland's and Daisy's campaign game once `setup` has run, each by-hand line marked done. */
+function started(setup = campaignSetup()): GameState {
   return stateAfter(
     ctx,
     execute(ctx, emptyState(), setup).state,
@@ -195,31 +199,102 @@ describe('Return to The Depths of Yoth act 1b building a new exploration deck, R
 });
 
 describe('Return to The Depths of Yoth resolutions', () => {
-  /** The translation keys of the by-hand lines among `steps`, and the Harbinger's fate, in order. */
-  const byHandLines = (steps: readonly ResolutionStep[] = []) =>
-    steps.flatMap((step) =>
-      isHarbingersFate(step) ? ['harbingersFate'] : step.kind === 'byHand' ? [step.textKey] : [],
-    );
+  const { stickyGoop, keyOfEztli } = RETURN_TO_THE_FORGOTTEN_AGE_SUPPLIES;
+  const { fellIntoTheDepths, theNexusIsNear } = DEPTHS_OF_YOTH_RESOLUTIONS;
+  const fall: ScenarioOutcome = { kind: 'resolution', id: fellIntoTheDepths };
+  const nexus: ScenarioOutcome = { kind: 'resolution', id: theNexusIsNear };
+  const noResolution: ScenarioOutcome = { kind: 'noResolution' };
+  const daisyWithGoop = { ...daisyMember, supplies: { [stickyGoop]: 1 } };
+  const liquidKey = 'scenario.returnToTheDepthsOfYoth.resolution.strangeLiquid';
+  /** What the players answer when asked about the strange liquid. */
+  const collected = 0;
+  const notCollected = 1;
+
+  /**
+   * The resolution of `outcome` at depth 4 for Roland and `daisyIs`, the Harbinger still alive
+   * with 4 damage, after `answers`.
+   */
+  function resolve(daisyIs: CampaignInvestigator, outcome: ScenarioOutcome, answers: number[]) {
+    const setup = scenario.compileSetup(ctx, {
+      seed: 1,
+      investigators,
+      campaign: makeCampaignLog({
+        investigators: [rolandMember, daisyIs],
+        story: {
+          [story.yigsFury]: { kind: 'count', value: 3 },
+          [story.harbingerIsStillAlive]: { kind: 'flag', value: true },
+          [story.harbingerDamage]: { kind: 'count', value: 4 },
+        },
+        scenarioIds: [returnToTheDepthsOfYoth.id],
+      }),
+    });
+    const begun = stateAfter(ctx, started(setup), {
+      type: 'ChangeScenarioCounter',
+      name: CURRENT_DEPTH,
+      by: 3,
+    });
+    const ended: GameState = { ...begun, meta: { ...begun.meta, ended: true } };
+    return campaign.askResolution(ctx, ended, returnToTheDepthsOfYothResolutions, outcome, answers);
+  }
+
+  /** The changes `resolve` proposes. */
+  function changesOf(...resolved: Parameters<typeof resolve>): readonly ProposedChange[] {
+    const proposal = resolve(...resolved);
+    if (proposal?.kind !== 'changes') throw new Error('The resolution still asks a question');
+    return proposal.changes;
+  }
 
   it.each([
-    { ending: 'no resolution', steps: returnToTheDepthsOfYothResolutions.none },
-    {
-      ending: 'Resolution 1',
-      steps: returnToTheDepthsOfYothResolutions.byId[resolutionId('R1')],
-    },
-  ])('asks about the strange liquid before the Harbinger’s fate after $ending', ({ steps }) => {
-    expect(byHandLines(steps)).toEqual([
-      'scenario.returnToTheDepthsOfYoth.resolution.strangeLiquid',
-      'harbingersFate',
-      'scenario.theDepthsOfYoth.resolution.poisoned',
-    ]);
+    { ending: 'no resolution', outcome: noResolution },
+    { ending: 'Resolution 1', outcome: fall },
+    { ending: 'Resolution 2', outcome: nexus },
+  ])('asks about the strange liquid when Daisy has sticky goop, after $ending', ({ outcome }) => {
+    expect(resolve(daisyWithGoop, outcome, [])).toEqual({
+      kind: 'question',
+      question: {
+        questionKey: `${liquidKey}.question`,
+        options: [`${liquidKey}.collected`, `${liquidKey}.notCollected`],
+      },
+    });
   });
 
-  it('asks about the strange liquid after the Harbinger’s fate after Resolution 2', () => {
-    expect(byHandLines(returnToTheDepthsOfYothResolutions.byId[resolutionId('R2')])).toEqual([
-      'harbingersFate',
-      'scenario.returnToTheDepthsOfYoth.resolution.strangeLiquid',
-      'scenario.theDepthsOfYoth.resolution.poisoned',
-    ]);
+  it('offers the Key of Eztli to any one investigator when they collected the liquid', () => {
+    const changes = changesOf(daisyWithGoop, fall, [collected]);
+
+    expect(changes).toContainEqual({
+      kind: 'choice',
+      options: [
+        { type: 'GainSupplies', code: rolandMember.code, supply: keyOfEztli, count: 1 },
+        { type: 'GainSupplies', code: daisyMember.code, supply: keyOfEztli, count: 1 },
+      ],
+    });
+    expect(resolutionSummary(changes)).not.toContain('UseSupplies');
   });
+
+  it.each([
+    { why: 'they didn’t collect the liquid', daisyIs: daisyWithGoop, answers: [notCollected] },
+    { why: 'nobody has sticky goop', daisyIs: daisyMember, answers: [] },
+  ])('offers no Key of Eztli when $why', ({ daisyIs, answers }) => {
+    expect(resolutionSummary(changesOf(daisyIs, fall, answers))).not.toContain(
+      'choice of GainSupplies',
+    );
+  });
+
+  it.each([
+    { order: 'before', ending: 'no resolution', outcome: noResolution, keyFirst: true },
+    { order: 'before', ending: 'Resolution 1', outcome: fall, keyFirst: true },
+    { order: 'after', ending: 'Resolution 2', outcome: nexus, keyFirst: false },
+  ])(
+    'reads the strange liquid $order the Harbinger’s fate after $ending',
+    ({ outcome, keyFirst }) => {
+      const key = 'choice of GainSupplies';
+      const harbinger = `${story.harbingerDamage}: 4`;
+
+      const summary = resolutionSummary(changesOf(daisyWithGoop, outcome, [collected]));
+
+      expect(summary.filter((line) => line === key || line === harbinger)).toEqual(
+        keyFirst ? [key, harbinger] : [harbinger, key],
+      );
+    },
+  );
 });

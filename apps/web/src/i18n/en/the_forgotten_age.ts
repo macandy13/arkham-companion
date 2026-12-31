@@ -454,8 +454,11 @@ export const theForgottenAgeTexts = {
     },
     returnToTheDepthsOfYoth: {
       resolution: {
-        strangeLiquid:
-          'If you remember that you “collected a strange liquid” and an investigator has sticky goop in their supplies, the liquid dissolves the goop: record the Key of Eztli in any one investigator’s supplies.',
+        strangeLiquid: {
+          question: 'Do you remember that you “collected a strange liquid”?',
+          collected: 'Yes: it dissolves the sticky goop and reveals the Key of Eztli.',
+          notCollected: 'No: nothing happens.',
+        },
       },
     },
   },

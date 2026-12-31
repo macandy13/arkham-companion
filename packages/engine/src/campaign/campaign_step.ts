@@ -110,6 +110,13 @@ export type CampaignStep<S extends StepSource> =
       readonly card: CardCode;
       readonly choose?: true;
     }
+  /** "Record 'Key of Eztli' in any one investigator's supplies" (`GainSupplies`, 1 each). */
+  | {
+      readonly kind: 'gainSupply';
+      readonly to: StepTarget<S>;
+      readonly supply: SupplyId;
+      readonly choose?: true;
+    }
   /**
    * Supplies crossed off (`UseSupplies`, a group's split `UseGroupSupplies`) by the investigators
    * `to` names who carry `supply`:
@@ -574,6 +581,13 @@ function proposeStep<S extends StepSource>(
         type: 'EarnCard',
         code,
         card: step.card,
+      }));
+    case 'gainSupply':
+      return changesPerTarget(reader, step, (code) => ({
+        type: 'GainSupplies',
+        code,
+        supply: step.supply,
+        count: 1,
       }));
     // A mark names its investigators outright: a choice of whom to eliminate would leave the
     // later steps unable to tell who is gone (`withoutChangesForEliminated`).
