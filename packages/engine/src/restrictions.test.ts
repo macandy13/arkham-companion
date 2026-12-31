@@ -25,6 +25,8 @@ import {
   explore,
   explorationDeck,
   fixed,
+  statOf,
+  you,
   gainResources,
   disengageEnemy,
   PlayTable,
@@ -78,6 +80,21 @@ describe('a location nobody may move into while it is unrevealed (the Parlor)', 
         ...command,
       }),
     ).toEqual({ code: 'restricted', cannot: 'moveInto', locationId: parlor, cardId: parlor });
+  });
+
+  it('places alice, who has no location yet, in it while unrevealed, as refusing her would leave her at no location', () => {
+    const { context, state } = newGame()
+      .withLocation(parlor, parlorCard, { revealed: false })
+      .withInvestigator(alice)
+      .start();
+
+    const placed = stateAfter(context, state, {
+      type: 'MoveInvestigator',
+      investigatorId: alice,
+      to: parlor,
+    });
+
+    expect(investigatorOf(placed, alice).locationId).toBe(parlor);
   });
 
   it('lets alice in once it is revealed', () => {
@@ -135,6 +152,47 @@ describe('a treachery whose attached location cannot be investigated (Locked Doo
     expect(
       PlayTable.start(aliceInHallWithLockedDoor(setAside)).board.location(hall).forbidden,
     ).toBeUndefined();
+  });
+});
+
+describe('a location that cannot be investigated while something holds (the Administration Office)', () => {
+  const office = instanceId('office');
+  /** "You cannot investigate the office while you have 4 or fewer resources." */
+  const officeCard = blankLocation('office', {
+    restrictions: [
+      {
+        cannot: 'investigate',
+        of: 'self',
+        while: { kind: 'valueOf', value: statOf(you(), 'resource'), max: 4 },
+      },
+    ],
+  });
+
+  /** Alice in the office, which holds 2 clues, with `resources` resources, on her turn. */
+  const aliceInTheOfficeWith = (resources: number) =>
+    PlayTable.start(
+      newGame()
+        .withLocation(office, officeCard, { revealed: true, clues: 2 })
+        .withInvestigator(alice, { locationId: office, tokens: { resource: resources } })
+        .withTurnOf(alice),
+    );
+
+  it('rejects alice investigating it with 4 resources', () => {
+    const table = aliceInTheOfficeWith(4);
+
+    expect(rejectionOf(() => table.investigate(alice))).toEqual({
+      code: 'restricted',
+      cannot: 'investigate',
+      locationId: office,
+    });
+  });
+
+  it('lets alice investigate it with 5 resources and discover a clue', () => {
+    const table = aliceInTheOfficeWith(5);
+
+    table.investigate(alice);
+
+    expect(table.board.investigator(alice).clues).toBe(1);
   });
 });
 
@@ -789,6 +847,96 @@ describe('a location whose investigators cannot gain resources (Xochimilco)', ()
       alice: { resources: ['gain'] },
       bob: undefined,
     });
+  });
+});
+
+describe('a location whose investigators cannot draw cards or gain resources during the upkeep phase (the VIP Area)', () => {
+  const bob = investigatorId('bob');
+  const lounge = instanceId('lounge');
+  const duringUpkeep = { kind: 'phase', phase: 'upkeep' } as const;
+  /** A location that forbids each investigator in it to draw cards or gain resources in the upkeep. */
+  const loungeCard = blankLocation('lounge', {
+    restrictions: [
+      { cannot: ['draw'], what: 'cards', of: 'investigatorsHere', while: duringUpkeep },
+      { cannot: ['gain'], what: 'resources', of: 'investigatorsHere', while: duringUpkeep },
+    ],
+  });
+  /** Alice in the lounge and bob in the hall next door, each with 2 resources, on alice’s turn. */
+  const aliceInLounge = newGame()
+    .withLocation(lounge, loungeCard, { revealed: true })
+    .withLocation(hall, blankLocation('hall'), { revealed: true })
+    .withConnection(lounge, hall)
+    .withInvestigator(alice, { locationId: lounge, tokens: { resource: 2 } })
+    .withInvestigator(bob, { locationId: hall, tokens: { resource: 2 } })
+    .withTurnOf(alice);
+  /** Both turns ended, then on through the enemy phase into the upkeep. */
+  const throughTheUpkeep = (table: PlayTable) => {
+    table.endTurn(alice);
+    table.startTurn(bob);
+    table.endTurn(bob);
+    table.nextPhase();
+    table.nextPhase();
+  };
+
+  it('lets alice take her resource action in the investigation phase', () => {
+    const table = PlayTable.start(aliceInLounge);
+
+    table.takeResource(alice);
+
+    expect(table.board.investigator(alice).resources).toBe(3);
+  });
+
+  it('gives bob his upkeep resource and alice none', () => {
+    const table = PlayTable.start(aliceInLounge);
+
+    throughTheUpkeep(table);
+
+    expect(table.board.perInvestigator('resources')).toEqual({ alice: 2, bob: 3 });
+  });
+
+  it('has only bob draw his upkeep card', () => {
+    const table = PlayTable.start(aliceInLounge);
+
+    throughTheUpkeep(table);
+
+    expect(deferredCommands(table.events)).toEqual([
+      { type: 'DrawCards', investigatorId: bob, amount: 1 },
+    ]);
+  });
+});
+
+describe('an enemy that cannot be evaded (Yog-Sothoth)', () => {
+  const horror = instanceId('horror');
+  /** An enemy engaged with alice that "cannot be evaded". */
+  const aliceEngagedWithTheHorror = () =>
+    PlayTable.start(
+      newGame()
+        .withLocation(hall, blankLocation('hall'), { revealed: true })
+        .withInvestigator(alice, { locationId: hall })
+        .withCard(
+          horror,
+          blankEnemy('horror', { restrictions: [{ cannot: 'beEvaded', of: 'self' }] }),
+          engagedWith(alice),
+        )
+        .withTurnOf(alice),
+    );
+
+  it('refuses alice’s evade action', () => {
+    const table = aliceEngagedWithTheHorror();
+
+    expect(rejectionOf(() => table.evade(alice, horror))).toEqual({
+      code: 'enemyCannotBeEvaded',
+      cardId: horror,
+    });
+  });
+
+  it('stays ready and engaged with alice when a card evades it automatically', () => {
+    const table = aliceEngagedWithTheHorror();
+
+    table.play({ type: 'EvadeEnemy', enemyId: horror, investigatorId: alice });
+
+    const { exhausted, engagedWith } = table.board.enemy(horror);
+    expect({ exhausted, engagedWith }).toEqual({ exhausted: undefined, engagedWith: alice });
   });
 });
 

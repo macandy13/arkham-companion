@@ -144,6 +144,7 @@ export type Command = AskedByCard &
     | ChangeBarriers
     | EnterVehicle
     | LeaveVehicle
+    | ChooseDriver
     | MarkCard
     | ResolveHauntedAbilities
     | RetreatEnemy
@@ -2030,6 +2031,20 @@ export interface LeaveVehicle {
   type: 'LeaveVehicle';
   investigatorId: InvestigatorId;
   ability?: true;
+}
+
+/**
+ * The players make `investigatorId`, who is in the car `vehicleId`, its driver (Horror in High
+ * Gear: "One investigator in each vehicle must be designated as the driver of that vehicle"): the
+ * setup's choice between two who board one car, or a correction by hand, since the rules name a
+ * new driver only as the driver leaves or is eliminated, which `driverOf` follows by itself.
+ * Rejected for a vehicle without drivers (`notDriven`) and an investigator not in it
+ * (`notInThatVehicle`). Produces `DriverChosen`.
+ */
+export interface ChooseDriver {
+  type: 'ChooseDriver';
+  vehicleId: InstanceId;
+  investigatorId: InvestigatorId;
 }
 
 /**

@@ -531,6 +531,39 @@ describe('CampaignScreen', () => {
     expect(within(appBar).getByRole('link', { name: 'Back' }).getAttribute('href')).toBe('/');
   });
 
+  it('leads its way back to the game whose menu opened it', async () => {
+    const { gameStore, campaignId } = await storeCampaign(() => []);
+
+    render(
+      <MemoryRouter
+        initialEntries={[
+          { pathname: `/campaign/${campaignId}`, state: { returnTo: '/game/friday_night' } },
+        ]}
+      >
+        <AppBarFrame>
+          <Routes>
+            <Route
+              path="/campaign/:id"
+              element={
+                <CampaignScreen
+                  store={createAppStore(gameStore)}
+                  catalog={() => Promise.resolve(rolandCatalog)}
+                />
+              }
+            />
+          </Routes>
+        </AppBarFrame>
+      </MemoryRouter>,
+    );
+
+    const appBar = screen.getByRole('banner');
+    await waitFor(() =>
+      expect(within(appBar).getByRole('link', { name: 'Back' }).getAttribute('href')).toBe(
+        '/game/friday_night',
+      ),
+    );
+  });
+
   it('marks a killed investigator', async () => {
     const { gameStore, campaignId } = await storeCampaign(() => [
       { type: 'InvestigatorFateChanged', code: roland, fate: 'killed' },

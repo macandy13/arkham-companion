@@ -268,6 +268,8 @@ export function handleDefeatEnemy(
 export function handleEvadeEnemy(ctx: EngineContext, state: GameState, cmd: EvadeEnemy): Event[] {
   const { enemy } = onTableEnemyOf(ctx, state, cmd.enemyId);
   const investigator = activeInvestigator(state, cmd.investigatorId);
+  // "Cannot" is absolute: a card that evades it automatically does nothing (Yog-Sothoth).
+  if (isEnemyRestricted(ctx, state, enemy, 'beEvaded')) return [];
   return [
     ...(enemy.exhausted ? [] : [exhaustChange(enemy.id, true)]),
     ...(isEngagedWith(enemy, investigator) && boundTo(ctx, state, enemy) === undefined

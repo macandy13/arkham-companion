@@ -7,6 +7,7 @@ import {
   type InvestigatorId,
   type InvestigatorView,
   type MapEnemyView,
+  type VehicleView,
   type MapView,
 } from '@arkham/engine';
 import { unique } from '@arkham/util';
@@ -653,8 +654,15 @@ export function tileAt(cells: Record<InstanceId, GridCell>, point: Point): Insta
  */
 type PlacedPiece = UnplacedPiece & { centre: Point };
 
-/** A piece on a tile before it is placed: an investigator's pawn, or an enemy and whether it is engaged. */
-type UnplacedPiece = { investigator: InvestigatorView } | { enemy: MapEnemyView; engaged: boolean };
+/**
+ * A piece on a tile before it is placed: an investigator's pawn, an enemy and whether it is
+ * engaged, or a vehicle with the centre of the last pawn in it (`hullEnd`, its own centre while it
+ * is empty), down to which its plate reaches.
+ */
+type UnplacedPiece =
+  | { investigator: InvestigatorView }
+  | { enemy: MapEnemyView; engaged: boolean }
+  | { vehicle: VehicleView; hullEnd: Point };
 
 /** A circle on a tile, in SVG user units from its top left corner. */
 interface Circle extends Point {
@@ -711,20 +719,24 @@ function clearBelow(x: number, y: number): number {
 }
 
 /**
- * Where `investigators` and `enemies` at a location stand on its tile: the investigators down the
- * left edge, each with the enemies engaged with them in a row beside their pawn, and the enemies
- * engaged with no one down the right edge (`sideSlots`), so both sides leave the shroud and clue
- * discs free. The map shows an engagement by the row alone, as the threat area shows it in full.
- * An enemy whose investigator is not among `investigators` counts as engaged with no one.
- * The row beside a pawn is not checked against the discs or the right side: three engaged enemies
- * fit beside one investigator, a fourth reaches the right edge, which one location rarely needs.
+ * Where `investigators`, `enemies` and `vehicles` at a location stand on its tile: the
+ * investigators down the left edge, each with the enemies engaged with them in a row beside their
+ * pawn, and the enemies engaged with no one down the right edge (`sideSlots`), so both sides leave
+ * the shroud and clue discs free. Each vehicle comes first on the left edge with the pawns of those
+ * in it right under it, so its plate (`hullEnd`) carries them, as the guide moves their mini-cards
+ * onto the vehicle; the investigators in no vehicle follow. The map shows an engagement by the row
+ * alone, as the threat area shows it in full. An enemy whose investigator is not among
+ * `investigators` counts as engaged with no one. The row beside a pawn is not checked against the
+ * discs or the right side: three engaged enemies fit beside one investigator, a fourth reaches the
+ * right edge, which one location rarely needs.
  */
 export function piecesOnTile(
   investigators: readonly InvestigatorView[],
   enemies: readonly MapEnemyView[],
+  vehicles: readonly VehicleView[] = [],
 ): PlacedPiece[] {
   const leftSlots = sideSlots(0, 1);
-  const engagedRows = investigators.flatMap((investigator) => {
+  const pawnRow = (investigator: InvestigatorView): PlacedPiece[] => {
     const { x, y } = leftSlots.next().value;
     const engaged = enemies.filter(({ engagedWith }) => engagedWith === investigator.id);
     return [
@@ -735,12 +747,24 @@ export function piecesOnTile(
         centre: { x: x + (index + 1) * PIECE_STEP, y },
       })),
     ];
+  };
+  const aboard = (vehicle: VehicleView) =>
+    investigators.filter(({ id }) => vehicle.passengers.includes(id));
+  const vehicleRows = vehicles.flatMap((vehicle) => {
+    const centre = leftSlots.next().value;
+    const rows = aboard(vehicle).flatMap(pawnRow);
+    const pawns = rows.filter((piece) => 'investigator' in piece);
+    return [{ vehicle, hullEnd: pawns.at(-1)?.centre ?? centre, centre }, ...rows];
   });
+  const inNone = investigators.filter(
+    ({ id }) => !vehicles.some(({ passengers }) => passengers.includes(id)),
+  );
+  const engagedRows = inNone.flatMap(pawnRow);
   const rightSlots = sideSlots(TILE.width, -1);
   const loose = enemies
     .filter(({ engagedWith }) => !investigators.some(({ id }) => id === engagedWith))
     .map((enemy) => ({ enemy, engaged: false, centre: rightSlots.next().value }));
-  return [...engagedRows, ...loose];
+  return [...vehicleRows, ...engagedRows, ...loose];
 }
 
 /** Whether `point` lies on the pawn centred on `centre`: where a dragged enemy is let go to engage. */

@@ -343,18 +343,20 @@ function strangeSigns(count: AbilityCondition, clues: 1 | 2): Ability {
 /**
  * The scenario's own cards as printed, entered by hand from ArkhamDB, with the locations'
  * connection symbols read from their pictures. Rules are printed values, keywords, Village Commons'
- * resign, Osborn's ban on gaining resources, the House in the Reeds' on playing events and the
- * Schoolhouse's on committing skills there, each other location's action to draw the card
+ * resign, Osborn's ban on gaining resources, the Schoolhouse's clues only by investigating,
+ * Bishop's Brook closed to others while an investigator is there, The Hidden Chamber's locked door
+ * until Key to the Chamber is attached to it, each other location's action to draw the card
  * underneath it once there are no clues there, The Hidden Chamber putting itself into play
  * connected to where it was drawn, agendas 1 and 2 placing a random potential sacrifice underneath
  * the agenda deck, agenda 3 making each investigator resign, act 1 advancing as an investigator
  * enters The Hidden Chamber (revealing every location, moving every clue there and spawning Silas
  * Bishop), and act 2 ending the game with R1 once Silas is defeated or asking about the
  * Necronomicon once the Chamber's last clue is discovered. By hand, from the cards' details:
- * - the locations' own texts (Bishop's Brook's horror and lone visitor, the Burned Ruins' evade
- *   and doom, Osborn's Item search, the Church's and the House's spawns as they are revealed and
- *   their actions, the Schoolhouse's clues only by investigating);
- * - The Hidden Chamber's locked door until Key to the Chamber is attached, and the Key itself;
+ * - the locations' own texts (Bishop's Brook's horror, the Burned Ruins' evade and doom, Osborn's
+ *   Item search, the Church's and the House's spawns as they are revealed and their actions) and
+ *   the bans on playing events in the House in the Reeds and committing skills in the Schoolhouse,
+ *   stored on the cards but not enforced, as the players play their own cards;
+ * - Key to the Chamber, which the players attach to The Hidden Chamber;
  * - act 2's objective when the Chamber's clues leave it another way than by an investigator
  *   discovering them, or when it holds none as act 2 begins; act 1's move of clues that lie on
  *   other cards than the locations and investigators;
@@ -449,7 +451,20 @@ const bloodOnTheAltarOwnCardDefs: readonly CardStats[] = [
     actions: [resignAction()],
   }),
   villageLocation(bishopsBrook, { code: codes.bishopsBrook, shroud: 3, clues: 2 }),
-  villageLocation(bishopsBrook, { code: codes.bishopsBrookAlone, shroud: 3, clues: 2 }),
+  villageLocation(bishopsBrook, {
+    code: codes.bishopsBrookAlone,
+    shroud: 3,
+    clues: 2,
+    // "If there is an investigator at Bishop's Brook, other investigators cannot enter": the one
+    // there can't enter it anyway.
+    restrictions: [
+      {
+        cannot: 'moveInto',
+        of: 'self',
+        while: thereAre(eachInPlay({ itself: true, investigators: { min: 1 } }), { min: 1 }),
+      },
+    ],
+  }),
   villageLocation(burnedRuins, { code: codes.burnedRuins, shroud: 3, clues: 3 }),
   villageLocation(burnedRuins, { code: codes.burnedRuinsDoom, shroud: 2, clues: 3 }),
   villageLocation(osbornsGeneralStore, {
@@ -500,7 +515,12 @@ const bloodOnTheAltarOwnCardDefs: readonly CardStats[] = [
       { cannot: ['commit'], what: 'cards', cards: { types: ['skill'] }, of: 'investigatorsHere' },
     ],
   }),
-  villageLocation(schoolhouse, { code: codes.schoolhouseInvestigateOnly, shroud: 4, clues: 1 }),
+  villageLocation(schoolhouse, {
+    code: codes.schoolhouseInvestigateOnly,
+    shroud: 4,
+    clues: 1,
+    restrictions: [{ cannot: 'discoverClues', of: 'self', exceptByInvestigating: true }],
+  }),
   build.location({
     code: codes.theHiddenChamber,
     name: 'The Hidden Chamber',
@@ -512,6 +532,13 @@ const bloodOnTheAltarOwnCardDefs: readonly CardStats[] = [
     abilities: [
       whenRevealed(...putIntoPlayConnectedToYourLocation(VILLAGE)),
       lastClueAdvancesTheAct,
+    ],
+    restrictions: [
+      {
+        cannot: 'moveInto',
+        of: 'self',
+        while: thereAre(eachInPlay({ itself: true, hosting: codes.keyToTheChamber }), { max: 0 }),
+      },
     ],
   }),
   {

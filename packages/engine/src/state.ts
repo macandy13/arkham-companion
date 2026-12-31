@@ -165,6 +165,12 @@ export interface CardInstance {
    * loses it, as it loses its other tokens.
    */
   flood?: Exclude<FloodLevel, 'unflooded'>;
+  /**
+   * The investigator the players chose to drive this vehicle (`DriverChosen`, Horror in High Gear's
+   * "One investigator in each vehicle must be designated as the driver"); cleared as they leave it
+   * (`VehicleLeft`). `driverOf` reads it, and falls back to the first investigator in it.
+   */
+  driver?: InvestigatorId;
 }
 
 /**

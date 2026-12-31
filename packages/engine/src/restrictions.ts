@@ -66,13 +66,15 @@ export const LOCATION_RESTRICTIONS = [
  * [these locations] cannot be triggered" adds `reactions: trigger`, which leaves a reaction
  * unasked (`reactionOffer`). Xochimilco's "you cannot gain resources" is `resources: gain`: the
  * resource action is refused, while the upkeep's resource and a card effect give none. Dragged
- * Under's "You cannot enter vehicles" is `vehicles: enter` (`EnterVehicle`). A new
+ * Under's "You cannot enter vehicles" is `vehicles: enter` (`EnterVehicle`). The VIP Area's "you
+ * cannot draw cards … during the upkeep phase" is `cards: draw` while in the upkeep phase: the
+ * upkeep's draw skips them; a player card's draw then is the players' to refuse. A new
  * "cannot" (healing horror) adds its verb, or its noun and verbs, here and a check in the handler that does it.
  */
 const RESTRICTED_VERBS = {
   clues: ['discover', 'spend'],
   resources: ['gain'],
-  cards: ['play', 'commit'],
+  cards: ['play', 'commit', 'draw'],
   actions: ['draw', 'parley', 'trigger'],
   reactions: ['trigger'],
   self: ['move', 'explore', 'disengage', 'investigate'],
@@ -131,6 +133,8 @@ export interface EnemyLocationRestriction {
  * - `beAttacked`: nobody fights it, with the basic action or a card's ("cannot attack or be
  *   attacked", Search for the Ruins' Eztli Guardians); evading, engaging and damage from an effect
  *   that is no attack stay possible.
+ * - `beEvaded`: nobody evades it, by the evade action or a card's evasion ("cannot be evaded",
+ *   Yog-Sothoth): an evade action is refused and an evasion by a card does nothing.
  * - `ready`: it stays exhausted ("it cannot ready", Handcuffs).
  * - `placeDoom`: no doom is placed on it ("doom cannot be placed on it", Handcuffs).
  * - `damaged`: no damage is dealt or moved onto it ("cannot be damaged", A Gathering).
@@ -149,6 +153,7 @@ const ENEMY_RESTRICTIONS = [
   'engaged',
   'attack',
   'beAttacked',
+  'beEvaded',
   'ready',
   'placeDoom',
   'damaged',
@@ -207,8 +212,23 @@ export type LocationCardRestriction = {
    * clues than are left to them gets only those (`cluesLeftToDiscover`).
    */
   cluesEachRound?: number;
+  /**
+   * A `discoverClues` that leaves an investigation's discovery alone: the Schoolhouse's "You cannot
+   * discover clues here except by investigating" refuses a card's discovery and taking a clue, not
+   * the clue a passed investigation finds. Only `discoverClues` reads it.
+   */
+  exceptByInvestigating?: true;
   /** Printed on an enemy: it holds only while that enemy is ready ("While Padma Amrita is ready"). */
   whileReady?: true;
+  /**
+   * It holds only while this is true, read as a constant ability of the card that prints it, with
+   * the investigator who would do it as "you": the Restricted Hall's "While Hunting Horror is at
+   * this location, this location cannot be investigated", the Administration Office's "You cannot
+   * investigate Administration Office while you have 4 or fewer resources", or an "unless …" turned
+   * around (The Hidden Chamber: "You cannot enter The Hidden Chamber unless Key to the Chamber is
+   * attached to The Hidden Chamber" holds while none is attached).
+   */
+  while?: AbilityCondition;
 } & (
   | { of: RestrictedLocation | 'inFrontOfOthers' }
   | {
@@ -261,10 +281,13 @@ export type InvestigatorRestriction =
  * damaging just those enemies and discovering clues at that location, not elsewhere. With
  * `whileEnemyHere` it holds only while an enemy the filter matches is at the investigator's
  * location, for everything it forbids: Yithian Presence's "If there is a [[Yithian]] enemy at your
- * location, you cannot …".
+ * location, you cannot …". With `while` it holds only while that is true, read as a constant
+ * ability of the card that prints it with the bound investigator as "you": the VIP Area's "you
+ * cannot draw cards or gain resources during the upkeep phase" holds while the phase is upkeep.
  */
 export type InvestigatorCardRestriction = InvestigatorRestriction & {
   of: InvestigatorScope;
+  while?: AbilityCondition;
   whileReady?: true;
   whileEnemyHereWith?: TokenKind;
   whileEnemyHere?: CardFilter;
@@ -375,19 +398,26 @@ export function isKeptInPlace(
 /**
  * How many more clues `by` may discover at `location` this round under the cards in play: none
  * while a "cannot discover" holds there, the fewest a `cluesEachRound` limit leaves them (Deep
- * Dark), `Infinity` otherwise.
+ * Dark), `Infinity` otherwise. `investigating` for the clue a passed investigation finds, which a
+ * restriction `exceptByInvestigating` lets through (the Schoolhouse).
  */
 export function cluesLeftToDiscover(
   ctx: EngineContext,
   state: GameState,
   location: CardInstance,
   by: InvestigatorId,
+  investigating = false,
 ): number {
   return Math.min(
     Infinity,
     ...cardsInPlay(state).flatMap((source) =>
       activeRestrictions(ctx, state, source).flatMap((restriction) =>
-        forbidsAt(ctx, state, source, restriction, 'discoverClues', location, by)
+        forbidsAt(ctx, state, source, restriction, 'discoverClues', location, by) &&
+        !(
+          investigating &&
+          'exceptByInvestigating' in restriction &&
+          restriction.exceptByInvestigating
+        )
           ? [cluesLeftUnder(state, restriction, location, by)]
           : [],
       ),
@@ -397,7 +427,8 @@ export function cluesLeftToDiscover(
 
 /**
  * How many clues a card effect can have `by` discover at `location` now: those on it, up to what a
- * limit each round leaves them (`cluesLeftToDiscover`), none for one who may not discover clues.
+ * limit each round leaves them (`cluesLeftToDiscover`), none for one who may not discover clues;
+ * `investigating` for an investigation's discovery.
  * Read by a card's discovery and by a card action's condition (`cluesToDiscoverAt`).
  */
 export function discoverableClues(
@@ -405,9 +436,13 @@ export function discoverableClues(
   state: GameState,
   location: CardInstance,
   by: InvestigatorId,
+  investigating = false,
 ): number {
   if (isRestrictedFor(ctx, state, by, 'discover', 'clues', location)) return 0;
-  return Math.min(location.tokens.clue ?? 0, cluesLeftToDiscover(ctx, state, location, by));
+  return Math.min(
+    location.tokens.clue ?? 0,
+    cluesLeftToDiscover(ctx, state, location, by, investigating),
+  );
 }
 
 /**
@@ -460,7 +495,10 @@ function forbidsAt(
     'of' in restriction &&
     !('what' in restriction) &&
     restriction.cannot === cannot &&
-    namesLocation(ctx, state, source, restriction, location, by)
+    namesLocation(ctx, state, source, restriction, location, by) &&
+    (!('while' in restriction) ||
+      restriction.while === undefined ||
+      constantConditionHolds(ctx, state, restriction.while, source, by))
   );
 }
 
@@ -690,7 +728,9 @@ export function restrictingCardFor<N extends RestrictedNoun>(
         (restriction.whileEnemyHereWith === undefined ||
           holdsHere(ctx, state, investigator, restriction.whileEnemyHereWith, on)) &&
         (restriction.whileEnemyHere === undefined ||
-          isEnemyHere(ctx, state, investigator, restriction.whileEnemyHere)),
+          isEnemyHere(ctx, state, investigator, restriction.whileEnemyHere)) &&
+        (restriction.while === undefined ||
+          constantConditionHolds(ctx, state, restriction.while, source, investigator)),
     ),
   );
 }

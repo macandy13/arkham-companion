@@ -1594,6 +1594,22 @@ describe('SpawnEnemy with "Spawn - Engaged with prey" and prey "Most clues"', ()
     expect(zoneOf(asked, hunter)).toEqual(setAside);
     expect(zoneOf(after, hunter)).toEqual(engagedWith(bob));
   });
+
+  it('spawns an exhausted hunter exhausted and unengaged at the chosen investigator’s location on a tie', () => {
+    const { context, state } = aliceInHallBobInAttic({ alice: 2, bob: 2 })
+      .withCard(hunter, preySpawnHunterCard, setAside)
+      .start();
+
+    const after = stateAfter(
+      context,
+      state,
+      { type: 'SpawnEnemy', enemyId: hunter, exhausted: true },
+      answer('spawn:hunter', bob),
+    );
+
+    expect(zoneOf(after, hunter)).toEqual(atLocation(attic));
+    expect(after.cards[hunter]?.exhausted).toBe(true);
+  });
 });
 
 describe('SpawnEnemy at the location with the most or fewest breaches', () => {

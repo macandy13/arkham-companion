@@ -56,6 +56,20 @@ function started(seed = 1, difficulty: Difficulty = 'standard'): GameState {
   return execute(ctx, emptyState(), setup).state;
 }
 
+/**
+ * `started` with every car but the Engine Car turned over and emptied of clues, as if the
+ * investigators had cleared the train up to the Engine Car, so no car's lock ("You cannot enter
+ * Train Car unless all of the clues on the location to its left have been discovered") holds the
+ * moves these tests make.
+ */
+function startedWithTheWayClear(seed = 1, difficulty: Difficulty = 'standard'): GameState {
+  const state = started(seed, difficulty);
+  const cars = carsLeftToRight(state).slice(0, -1);
+  const cards = { ...state.cards };
+  for (const car of cars) cards[car] = { ...cards[car]!, faceUp: true, tokens: {} };
+  return { ...state, cards };
+}
+
 /** The train's cars in play, left to right, as the layout's columns order them. */
 function carsLeftToRight(state: GameState): InstanceId[] {
   const layout = state.board.maps[TRAIN]?.layout ?? {};
@@ -106,7 +120,7 @@ describe('The Essex County Express setup', () => {
   );
 
   it('connects the leftmost car to the next one, not to the one after', () => {
-    const state = started();
+    const state = startedWithTheWayClear();
     const [, second, third] = carsLeftToRight(state);
 
     const moved = stateAfter(ctx, state, {

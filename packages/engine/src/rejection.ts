@@ -136,6 +136,12 @@ export type Rejection =
   | { code: 'vehicleAbilityUsed'; investigatorId: InvestigatorId }
   /** `MoveInvestigator` that the vehicle the investigator is in doesn't make. */
   | { code: 'movesInVehicle'; investigatorId: InvestigatorId; vehicleId: InstanceId }
+  /** `EnterVehicle` or `LeaveVehicle` of a running vehicle ("Investigators cannot enter or leave it"). */
+  | { code: 'vehicleRunning'; vehicleId: InstanceId }
+  /** `ChooseDriver` of a vehicle without drivers (`CardStats.vehicle.driven`). */
+  | { code: 'notDriven'; vehicleId: InstanceId }
+  /** `ChooseDriver` of an investigator who is not in that vehicle. */
+  | { code: 'notInThatVehicle'; investigatorId: InvestigatorId; vehicleId: InstanceId }
   /**
    * A move into or an investigation of a location a card in play forbids it at (`isRestricted`),
    * with that card (`cardId`, `restrictingCard`) where the handler names it, so the screen can say
@@ -294,6 +300,8 @@ export type Rejection =
   | { code: 'enemyCannotBeEngaged'; cardId: InstanceId }
   /** `Fight` against an enemy a card says cannot be attacked (Eztli Guardians, Search for the Ruins). */
   | { code: 'enemyCannotBeAttacked'; cardId: InstanceId }
+  /** `Evade` of an enemy a card says cannot be evaded (Yog-Sothoth). */
+  | { code: 'enemyCannotBeEvaded'; cardId: InstanceId }
   /** `MoveEnemy` to a `to` that is no first step of its way `toward`. */
   | { code: 'enemyCannotMove'; cardId: InstanceId; to: InstanceId }
   /** A command no decision waits for (`CommandSpec.allowedWhilePending`) while `decisionId` is pending. */
@@ -609,6 +617,12 @@ function describe(r: Rejection): string {
       return `${r.investigatorId} entered or left a vehicle this round already`;
     case 'movesInVehicle':
       return `${r.investigatorId} must leave ${r.vehicleId} before moving`;
+    case 'vehicleRunning':
+      return `${r.vehicleId} is running: nobody can enter or leave it`;
+    case 'notDriven':
+      return `${r.vehicleId} has no driver`;
+    case 'notInThatVehicle':
+      return `${r.investigatorId} is not in ${r.vehicleId}`;
     case 'restricted':
       return `a card forbids ${locationRestrictionText(r.cannot)} ${r.locationId}`;
     case 'restrictedFor':
@@ -729,6 +743,8 @@ function describe(r: Rejection): string {
       return `${r.cardId} cannot be engaged`;
     case 'enemyCannotBeAttacked':
       return `${r.cardId} cannot be attacked`;
+    case 'enemyCannotBeEvaded':
+      return `${r.cardId} cannot be evaded`;
     case 'enemyCannotMove':
       return `${r.cardId} cannot move to ${r.to}`;
     case 'decisionPending':

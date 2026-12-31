@@ -425,13 +425,13 @@ function drawAndGainPlan(
 ): StepPlan {
   const done: PhaseStepsChanged = { type: 'PhaseStepsChanged', steps: rest };
   if (state.meta.atTable !== true)
-    return { events: [done], commands: [...upkeepDraws(state), ...upkeepGains(ctx, state)] };
+    return { events: [done], commands: [...upkeepDraws(ctx, state), ...upkeepGains(ctx, state)] };
   if (step.drawn !== true) {
     const drawn: PhaseStepsChanged = {
       type: 'PhaseStepsChanged',
       steps: [{ id: 'drawAndGain', drawn: true }, ...rest],
     };
-    return { events: [drawn], commands: upkeepDraws(state) };
+    return { events: [drawn], commands: upkeepDraws(ctx, state) };
   }
   if (step.asked !== true) {
     const asked: PhaseStepsChanged = {
@@ -443,13 +443,18 @@ function drawAndGainPlan(
   return { events: [done], commands: [] };
 }
 
-/** Each investigator's upkeep draw, in player order. */
-function upkeepDraws(state: GameState): Command[] {
-  return playerOrder(state).map((inv) => ({
-    type: 'DrawCards',
-    investigatorId: inv.id,
-    amount: 1,
-  }));
+/**
+ * Each investigator's upkeep draw, in player order, none for one a card forbids to draw (`isRestrictedFor`,
+ * the VIP Area).
+ */
+function upkeepDraws(ctx: EngineContext, state: GameState): Command[] {
+  return playerOrder(state)
+    .filter((inv) => !isRestrictedFor(ctx, state, inv.id, 'draw', 'cards'))
+    .map((inv) => ({
+      type: 'DrawCards',
+      investigatorId: inv.id,
+      amount: 1,
+    }));
 }
 
 /**

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   atLocation,
+  blankAsset,
   blankEnemy,
   blankLocation,
   cardName,
@@ -457,13 +458,17 @@ describe('piecesOnTile', () => {
 
   /** Each piece on the study's tile as `name (x, y)`, engaged enemies marked. */
   const studyPieces = (table: PlayTable) =>
-    piecesOnTile(table.board.investigatorsAt(study), table.board.maps[0]?.enemies[study] ?? []).map(
-      (piece) => {
-        const { x, y } = piece.centre;
-        if ('investigator' in piece) return `${piece.investigator.name} (${x}, ${y})`;
-        return `${piece.enemy.name}${piece.engaged ? ' engaged' : ''} (${x}, ${y})`;
-      },
-    );
+    piecesOnTile(
+      table.board.investigatorsAt(study),
+      table.board.maps[0]?.enemies[study] ?? [],
+      table.board.vehiclesAt(study),
+    ).map((piece) => {
+      const { x, y } = piece.centre;
+      if ('investigator' in piece) return `${piece.investigator.name} (${x}, ${y})`;
+      if ('vehicle' in piece)
+        return `${piece.vehicle.card.name} (${x}, ${y}) to (${piece.hullEnd.x}, ${piece.hullEnd.y})`;
+      return `${piece.enemy.name}${piece.engaged ? ' engaged' : ''} (${x}, ${y})`;
+    });
 
   it('stands an engaged enemy beside its investigator on the left and a loose one on the right', () => {
     const table = PlayTable.start(
@@ -478,6 +483,33 @@ describe('piecesOnTile', () => {
       'ghoul engaged (34, 36)',
       'aloof_rats (240, 36)',
     ]);
+  });
+
+  it('puts the boat first with Bea, who is in it, on its plate and Alder, who is in none, under it', () => {
+    const boat = instanceId('boat');
+    const table = PlayTable.start(
+      inStudy
+        .withInvestigator(alder, { locationId: study })
+        .withInvestigator(bea, { locationId: study })
+        .withCard(boat, blankAsset('boat', { vehicle: {} }), atLocation(study)),
+    );
+    table.enterVehicle(bea, boat);
+
+    expect(studyPieces(table)).toEqual([
+      'boat (0, 36) to (0, 70)',
+      'bea (0, 70)',
+      'alder (0, 104)',
+    ]);
+  });
+
+  it('draws an empty boat as its plate alone', () => {
+    const table = PlayTable.start(
+      inStudy
+        .withInvestigator(alder, { locationId: study })
+        .withCard(instanceId('boat'), blankAsset('boat', { vehicle: {} }), atLocation(study)),
+    );
+
+    expect(studyPieces(table)).toEqual(['boat (0, 36) to (0, 36)', 'alder (0, 70)']);
   });
 
   it('continues the investigators a step in once the edge above the shroud disc is full', () => {
