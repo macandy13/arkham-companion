@@ -47,7 +47,7 @@
 }
 
 /* An SVG shape without a fill is black, so each part of the frame names its own. */
-#board svg[data-location-card] [data-ornament] :is(path, circle) {
+#board svg[data-location-card] [data-ornament] > :is(path, circle) {
   fill: none;
   stroke: none;
   stroke-linejoin: round;

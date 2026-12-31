@@ -162,6 +162,7 @@
    * printed cards.
    */
   --color-face-frame: #4b3f2f;
+  --color-face-frame-back: #3c5638;
   --color-face-setting: #211910;
   --color-face-ornament: #c8c3a1;
   --color-face-plate: #ebe2ca;
@@ -720,6 +721,7 @@
   --face-name-size: 19px;
   --face-type-size: 10px;
   --face-type-spacing: 1.4px;
+  --face-number-size: 28px;
   --face-count-size: 14px;
   /* The art of an unrevealed location on its tile: greyed and darkened, as if in fog. */
   --unrevealed-art-filter: grayscale(0.85) brightness(0.7);
@@ -1617,6 +1619,7 @@
  */
 :root[data-card-theme='nightAndBrass'] {
   --color-face-frame: #0e1514;
+  --color-face-frame-back: #0b1a16;
   --color-face-setting: #070b0a;
   --color-face-ornament: #c29a5b;
   --color-face-plate: #24312e;
@@ -1653,6 +1656,7 @@
 :root[data-card-theme='eldritch'] {
   --font-family-card-title: 'Grenze Gotisch', var(--font-family-display);
   --color-face-frame: #0a0812;
+  --color-face-frame-back: #0c1512;
   --color-face-setting: #030207;
   --color-face-ornament: #24423b;
   --color-face-plate: #1a1428;

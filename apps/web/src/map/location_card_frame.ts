@@ -17,7 +17,7 @@ export const LOCATION_CARD_FACE = {
   pendant: { half: 38, depth: 24, inlayHalf: 22, inlayDepth: 14 },
   art: { y: 24, height: 214 },
   pageEdge: { y: 238, lift: 22 },
-  medallion: { x: 150, y: 203, radius: 14, plateWidth: 82 },
+  medallion: { x: 150, y: 203, radius: 14, plateWidth: 104 },
   shroud: { x: 30, y: 226 },
   clues: { x: 270, y: 226 },
   disc: { radius: 22, setting: 26 },
