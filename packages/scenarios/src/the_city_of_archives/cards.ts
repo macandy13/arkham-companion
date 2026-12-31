@@ -27,6 +27,7 @@ import {
   rememberThat,
   resolutionId,
   self,
+  searchTopForAssets,
   shuffleEncounterDiscard,
   skillTest,
   skillTestOfEither,
@@ -372,13 +373,14 @@ const pnakotusLocation = (options: Omit<Parameters<typeof build.location>[0], 't
  * the table remembers (`rememberedOf`). Act 1b puts The Custodian at one of the new locations at
  * random, its Parley places clues on it and hands it over, and agendas 1 and 2 move it to the
  * location with the most clues as they advance while nobody controls it. Each Halls of Pnakotus moves an
- * investigator to another for a card from their hand (`HALLS_OF_PNAKOTUS_MOVE`). Agenda 2b hands
+ * investigator to another for a card from their hand (`HALLS_OF_PNAKOTUS_MOVE`). Agenda 1b hands
+ * each investigator the search of their deck for Item assets, agenda 2b
  * those with a pendant their 2 cards to draw, and agenda 3 leaves their hand size as it is. Act 3's
  * draw action and the reactions of the Interview Room (Arrival Chamber) and The Custodian hand the
  * cards over to draw, as the Scholar's attack does the 2 to discard and its Parley the 1 to draw, and the Towers' action
  * its discard and redraw.
  *
- * By hand, from the cards' details: agenda 1's Item restriction, agenda 1b's search, act 3's objective, Lost Humanity's count of the cards left, which its drawer answers, Captive Mind's discard, which its drawer gets as a task and
+ * By hand, from the cards' details: agenda 1's Item restriction, act 3's objective, Lost Humanity's count of the cards left, which its drawer answers, Captive Mind's discard, which its drawer gets as a task and
  * counts by their own skill value, and the two cards Yithian Presence's action discards from
  * the hand, which is its cost and handed over as a task. Out of Body Experience waits set aside
  * for the interlude after the scenario; its `byHand` page serves games set up before it did, whose
@@ -390,7 +392,13 @@ const cityOfArchivesOwnCardDefs: readonly CardStats[] = [
     name: 'City of the Great Race',
     stage: 1,
     doom: 5,
-    abilities: [whenAdvanced(shuffleEncounterDiscard(), custodianMovesToTheClues)],
+    abilities: [
+      whenAdvanced(
+        searchTopForAssets(9, { upTo: 2, traits: [trait('Item')] }, eachInvestigator()),
+        shuffleEncounterDiscard(),
+        custodianMovesToTheClues,
+      ),
+    ],
   }),
   build.agenda({
     code: codes.lostMemories,

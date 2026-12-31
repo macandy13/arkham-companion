@@ -514,6 +514,7 @@ export {
   drawCards,
   drawEachCopyFrom,
   searchDeck,
+  searchTopForAssets,
   spendClues,
   moveTo,
   eachInvestigator,

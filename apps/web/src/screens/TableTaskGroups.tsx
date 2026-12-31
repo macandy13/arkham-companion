@@ -191,8 +191,14 @@ export function TableTaskGroups({
               ? 'skipped.deferred.searchAndPlay'
               : command.top === undefined
                 ? 'skipped.deferred.search'
-                : 'skipped.deferred.searchTop',
-            { traits: command.traits.join(t('skipped.deferred.or')), top: command.top },
+                : command.upToAssets === undefined
+                  ? 'skipped.deferred.searchTop'
+                  : 'skipped.deferred.searchTopForAssets',
+            {
+              traits: command.traits.join(t('skipped.deferred.or')),
+              top: command.top,
+              upTo: command.upToAssets,
+            },
           ),
         };
       case 'PlayCard':
