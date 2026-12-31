@@ -658,13 +658,19 @@ export function handleShuffleEncounterDeck(
  * an ability "when you explore while at" it, the first call only begins (`Explore.begun`).
  */
 export function handleExplore(ctx: EngineContext, state: GameState, cmd: Explore): Event[] {
+  // What interrupted the exploration (a treachery's damage) defeated its explorer: it ends there.
+  if (cmd.begun && !isActiveInvestigator(state, cmd.investigatorId)) return [];
   const explorer = activeInvestigator(state, cmd.investigatorId);
   const standing = explorer.locationId === undefined ? undefined : state.cards[explorer.locationId];
   if (standing !== undefined) requireNotRestricted(ctx, state, standing, 'explore', explorer.id);
   requireNotRestrictedFor(ctx, state, explorer.id, 'explore', 'self');
   const zone = scenarioDeck(cmd.deck);
   const deck = cardsInZone(state, zone);
-  if (deck.length === 0) throw new CommandRejected({ code: 'nothingToDraw', zone });
+  if (deck.length === 0) {
+    // An exploration under way finds nothing then (`keepsExploring`); only starting one is refused.
+    if (cmd.begun) return [];
+    throw new CommandRejected({ code: 'nothingToDraw', zone });
+  }
   const owed = cmd.begun ? undefined : costWhileHere(ctx, state, explorer, cmd);
   if (owed !== undefined) {
     if ('question' in owed) return owed.question;
@@ -680,14 +686,16 @@ export function handleExplore(ctx: EngineContext, state: GameState, cmd: Explore
       { type: 'ExplorationBegan', locationId: standing.id, investigatorId: cmd.investigatorId },
     ];
   const seeking = cmd.seeking ?? 'connecting';
-  const wanted = seeking === 'connecting' && findsTwo(ctx, state, explorer) ? 2 : 1;
+  const seeksTwo = seeking === 'connecting' && findsTwo(ctx, state, explorer);
+  const foundBefore = cmd.begun && seeksTwo ? foundAlone(state, explorer.id) : undefined;
+  const wanted = seeksTwo && foundBefore === undefined ? 2 : 1;
   const found: InstanceId[] = [];
   let passed = false;
   for (const id of deck) {
     const card = requireCard(state.cards, id);
     const stats = cardStats(ctx.cards, card.code);
     if (stats.typeCode !== 'location') {
-      const explored = locationsExplored(state, explorer.id, found);
+      const explored = locationsExplored(state, explorer.id, found, foundBefore);
       const afterwards = replay(explored, state);
       const drawn = revealDrawn(ctx, afterwards, explorer, id);
       const shuffled = passed ? shuffleZone(replay(drawn, afterwards), zone) : [];
@@ -712,7 +720,7 @@ export function handleExplore(ctx: EngineContext, state: GameState, cmd: Explore
     }
     passed = true;
   }
-  const explored = locationsExplored(state, explorer.id, found);
+  const explored = locationsExplored(state, explorer.id, found, foundBefore);
   return [...explored, ...(passed ? shuffleZone(replay(explored, state), zone) : [])];
 }
 
@@ -728,14 +736,29 @@ function findsTwo(ctx: EngineContext, state: GameState, explorer: Investigator):
   );
 }
 
-/** The locations `explorer` found, set aside until the players place them; two found together name each other. */
+/**
+ * The location `explorer` found that waits to be placed without a second one: the first of the 2 an
+ * exploration seeks, when a drawn treachery interrupted it before the second (`keepsExploring`).
+ */
+function foundAlone(state: GameState, explorer: InvestigatorId): InstanceId | undefined {
+  return cardsInZone(state, setAside).find((id) => {
+    const card = requireCard(state.cards, id);
+    return card.exploredBy === explorer && card.exploredAlongside === undefined;
+  });
+}
+
+/**
+ * The locations `explorer` found, set aside until the players place them; two found together name
+ * each other, also when the same exploration found one of them before (`foundBefore`).
+ */
 function locationsExplored(
   state: GameState,
   explorer: InvestigatorId,
   found: readonly InstanceId[],
+  foundBefore: InstanceId | undefined,
 ): Event[] {
   return found.flatMap((id): Event[] => {
-    const other = found.find((candidate) => candidate !== id);
+    const other = found.find((candidate) => candidate !== id) ?? foundBefore;
     return [
       cardMoved(state, requireCard(state.cards, id), setAside),
       {

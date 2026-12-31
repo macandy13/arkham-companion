@@ -1856,6 +1856,7 @@ export const appTexts = {
     chooseKeyTaker: 'Wer hat {{card}} aus dem Spiel gebracht und übernimmt die Schlüssel?',
     keysToLocation: 'Niemand: Die Schlüssel bleiben an seinem Ort',
     keysStayOnIt: 'Niemand: Die Schlüssel bleiben auf ihm',
+    chooseMoreDoom: 'Welcher Gegner bekommt 1 Verderben mehr durch {{card}}?',
     chooseLocationToMove: 'Wohin bewegst du dich für {{card}}?',
     chooseLocationToAttach: 'Wo wird {{card}} angehängt?',
     chooseInvestigatorFor: 'Welchen Ermittler betrifft {{card}}?',

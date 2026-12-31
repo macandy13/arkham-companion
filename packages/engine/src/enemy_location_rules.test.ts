@@ -24,7 +24,15 @@ import {
   type Zone,
 } from './index';
 import { cardHasKeyword } from './card_keywords';
-import { dealDamageTo, vengeancePoints } from './abilities/dsl';
+import {
+  afterEngaging,
+  dealDamageTo,
+  defeatEnemy,
+  eachEnemy,
+  placeDoomOnSelf,
+  vengeancePoints,
+  whenRevealed,
+} from './abilities/dsl';
 import { answer, rejectionFrom, rememberFact, stateAfter } from '../test/utils';
 
 const alice = investigatorId('alice');
@@ -314,6 +322,32 @@ describe('an enemy that loses aloof while there is a vengeance point in the vict
       expect(after.cards[statue]?.zone).toEqual(statueZone);
     },
   );
+
+  it('engages alice, and hears it, once an effect defeats two vipers together', () => {
+    const shrine = instanceId('shrine');
+    const serpent = trait('Serpent');
+    const viperCard = blankEnemy('viper', { traits: [serpent], vengeance: 1 });
+    /** "Forced - After Statue engages you: place 1 doom on it." */
+    const listeningStatueCard = { ...statueCard, abilities: [afterEngaging(placeDoomOnSelf(1))] };
+    const { context, state } = newGame()
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withLocation(
+        shrine,
+        blankLocation('shrine', {
+          abilities: [whenRevealed(defeatEnemy(eachEnemy({ trait: serpent })))],
+        }),
+      )
+      .withInvestigator(alice, { locationId: hall })
+      .withCard(statue, listeningStatueCard, atLocation(hall))
+      .withCard(snake, viperCard, engagedWith(alice))
+      .withCard(instanceId('second_viper'), viperCard, engagedWith(alice))
+      .start();
+
+    const after = stateAfter(context, state, { type: 'RevealLocation', locationId: shrine });
+
+    expect(after.cards[statue]?.zone).toEqual(engagedWith(alice));
+    expect(after.cards[statue]?.tokens.doom).toBe(1);
+  });
 });
 
 describe('an enemy that loses aloof and gains hunter once the table remembers the sign or the song', () => {

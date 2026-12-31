@@ -46,6 +46,16 @@ export const theForgottenAgeTexts = {
         actions: 'Lose 2 actions',
         shuffle: 'Shuffle the top card of the encounter deck into the exploration deck',
       },
+      mergingTimelines: {
+        prompt:
+          '{{card}}: discard the top 5 cards of your deck. Then discard each card in your hand with the same title as one of them. Shuffle each weakness you discarded this way into your deck. How many cards did you discard from your hand?',
+        none: 'None',
+        matching1: '1 card: lose 1 action',
+        matching2: '2 cards: lose 2 actions',
+        matching3: '3 cards: lose 3 actions',
+        matching4: '4 cards: lose 4 actions',
+        matching5: '5 or more: lose all actions',
+      },
       wrathOfYig: {
         prompt: '{{card}}: you failed the test',
         poisoned: 'Put a set-aside Poisoned weakness into play in your threat area',
@@ -489,7 +499,31 @@ export const theForgottenAgeTexts = {
           'The 1 experience each investigator earned for every act completed can’t buy cards: it may only remove poison or cure trauma, or become supply points at the Resupply Point, where it is spent first. There each investigator may convert up to 10 experience into supply points, 1 point for every 2 experience: add those points to the shop by hand.',
       },
     },
+    returnToShatteredAeons: {
+      unknowablePast: {
+        prompt: '{{card}}: you must either',
+        reveal:
+          'Reveal 4 chaos tokens and take 1 damage and 1 horror for each symbol among them but the elder sign',
+        discard:
+          'Choose and discard 1 card from your hand and shuffle this card into the exploration deck',
+      },
+      unknowablePastSymbols: {
+        prompt:
+          '{{card}}: reveal 4 chaos tokens from the chaos bag, your own or the app’s (lower this page to reach it). How many skull, cultist, tablet, elder thing and auto-fail symbols are among them?',
+        none: 'None: nothing happens',
+        symbols1: '1: take 1 damage and 1 horror',
+        symbols2: '2: take 2 damage and 2 horror',
+        symbols3: '3: take 3 damage and 3 horror',
+        symbols4: '4: take 4 damage and 4 horror',
+      },
+    },
     returnToTheDepthsOfYoth: {
+      perilsOfYoth: {
+        prompt: '{{card}}: you must either',
+        fail: 'Set it aside: this exploration fails',
+        horror: 'Set it aside, take horror equal to the current depth level and continue exploring',
+        damage: 'Set it aside, take damage equal to the current depth level and continue exploring',
+      },
       resolution: {
         strangeLiquid: {
           question: 'Do you remember that you “collected a strange liquid”?',
