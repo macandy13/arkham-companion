@@ -24,6 +24,15 @@ export const theDunwichLegacyTexts = {
         assetSkill: 'Vorteile und Fertigkeiten',
         eventSkill: 'Ereignisse und Fertigkeiten',
       },
+      twistOfFate: {
+        prompt:
+          '{{card}}: Enthülle einen zufälligen Marker aus dem Chaosbeutel. Welchen hast du enthüllt?',
+        elderSignOrPositive:
+          'Älteres Zeichen, eine positive Zahl oder ein Segens-, Fluch- oder Frostmarker: Nichts passiert',
+        otherNumber: 'Eine andere Zahl: Nimm 1 Schaden',
+        symbol:
+          'Schädel, Kultist, Steintafel, Älteres Wesen oder Automatischer Fehlschlag: Nimm 2 Horror',
+      },
     },
     theHouseAlwaysWins: {
       resolution: {

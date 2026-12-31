@@ -145,6 +145,46 @@ describe('The Dunwich Legacy shared treacheries', () => {
     });
   });
 
+  describe('Twist of Fate', () => {
+    it('asks alice which kind of chaos token she revealed', () => {
+      const table = aliceDraws(DUNWICH_CODES.twistOfFate);
+
+      expect(table.state.pending).toMatchObject([
+        { id: DUNWICH_DECISIONS.twistOfFate, decider: { investigatorId: alice } },
+      ]);
+    });
+
+    it('gives alice nothing for an elder sign, a positive number or a bless, curse or frost token', () => {
+      const table = aliceDraws(DUNWICH_CODES.twistOfFate);
+
+      table.answerDecision(
+        DUNWICH_DECISIONS.twistOfFate,
+        'scenario.theDunwichLegacy.twistOfFate.elderSignOrPositive',
+      );
+
+      expect(table.board.investigator(alice)).toMatchObject({ damage: 0, horror: 0 });
+      expect(table.state.pending).toEqual([]);
+    });
+
+    it.each([
+      { answer: 'otherNumber', damage: 1, horror: 0 },
+      { answer: 'symbol', damage: 0, horror: 2 },
+    ])(
+      'gives alice $damage damage and $horror horror for the answer $answer',
+      ({ answer, damage, horror }) => {
+        const table = aliceDraws(DUNWICH_CODES.twistOfFate);
+
+        table.answerDecision(
+          DUNWICH_DECISIONS.twistOfFate,
+          `scenario.theDunwichLegacy.twistOfFate.${answer}`,
+        );
+        table.takeWounds(alice);
+
+        expect(table.board.investigator(alice)).toMatchObject({ damage, horror });
+      },
+    );
+  });
+
   describe('Pushed into the Beyond', () => {
     it('hands over the asset alice shuffles in, moving none of its tokens onto her, and the 3 cards she discards, then asks whether a copy came up', () => {
       const table = aliceDraws(DUNWICH_CODES.pushedIntoTheBeyond);
