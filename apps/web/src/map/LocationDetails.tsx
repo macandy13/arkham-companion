@@ -10,6 +10,7 @@ import {
   connectLocations,
   disconnectLocations,
   setFloodLevel,
+  changeBarriersBetween,
   FLOOD_LEVELS,
   type LocationView,
   removeLocation,
@@ -156,7 +157,7 @@ export function LocationContent({
  * card's details share (`CardAdjustments`, MU.8, without Move to): Reveal for an unrevealed one,
  * Reposition for one not in front of an investigator, which asks for a free place of its map
  * (the `moveLocation` map pick, `MoveLocationOnMap`), as a card can have the players move the
- * placement of locations (The Doom of Eztli's act 2, Magic and Science), Flood, whose menu sets the location's flood level (`ChangeFloodLevel`; in a scenario that floods, `BoardView.floods`, or on a flooded location), and Remove, whose menu names the other locations, connected ones first, where what stands there goes
+ * placement of locations (The Doom of Eztli's act 2, Magic and Science), Flood, whose menu sets the location's flood level (`ChangeFloodLevel`; in a scenario that floods, `BoardView.floods`, or on a flooded location), Barriers, whose menu places one toward each connected location or removes one that stands there (`ChangeBarriers`; in a scenario with barriers, `BoardView.hasBarriers`), and Remove, whose menu names the other locations, connected ones first, where what stands there goes
  * as the location leaves play (`removeLocation`, MH.3c), then Turn over for one with a back of its own and Swap for
  * one with set-aside versions, and Remind (MH.4c, listed above the row by `CardReminders`), all as a
  * card can tell the players to
@@ -274,6 +275,30 @@ function LocationPage({
           onPick: () => void actions.perform(setFloodLevel(location.id, level)),
         }))
       : [];
+  // Barriers lie only between connected locations, so the menu names each neighbour, with a removal
+  // where some already stand.
+  const barrierWays = board.hasBarriers
+    ? board.connectedTo(location.id).flatMap((id) => {
+        const toward = board.location(id).name;
+        const count = board.barriersBetween(location.id, id);
+        return [
+          {
+            key: `place:${id}`,
+            name: t('location.barriers.place', { location: toward }),
+            onPick: () => void actions.perform(changeBarriersBetween(location.id, id, 1)),
+          },
+          ...(count > 0
+            ? [
+                {
+                  key: `remove:${id}`,
+                  name: t('location.barriers.remove', { location: toward, count }),
+                  onPick: () => void actions.perform(changeBarriersBetween(location.id, id, -1)),
+                },
+              ]
+            : []),
+        ];
+      })
+    : [];
   const give = giveWays(
     board,
     location,
@@ -377,6 +402,15 @@ function LocationPage({
                 caption={t('location.flood.caption')}
                 waysName={t('location.flood.ways', { location: location.name })}
                 ways={floodWays}
+                disabled={busy}
+              />
+            )}
+            {barrierWays.length > 0 && (
+              <SplitAction
+                icon="barrier"
+                caption={t('location.barriers.caption')}
+                waysName={t('location.barriers.ways', { location: location.name })}
+                ways={barrierWays}
                 disabled={busy}
               />
             )}

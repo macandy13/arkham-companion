@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test';
 import {
   addReminder,
   setFloodLevel,
+  changeBarriersBetween,
   byName,
   cardCode,
   cardDbWith,
@@ -891,6 +892,19 @@ export function floodedHouseExport(title: string): Buffer {
   table.play(setFloodLevel(cardIn(table, GATHERING_CODES.hallway), 'full'));
   table.play(setFloodLevel(cardIn(table, GATHERING_CODES.attic), 'partial'));
   return exportOf(title, table, 'flooded_house');
+}
+
+/**
+ * Like `houseOpenedExport`, with 2 barriers between the Hallway and the Attic and 1 between the
+ * Hallway and the Parlor, placed by hand as In Too Deep's setup places them: the map shows a
+ * resource token with its count on a line between rows and on one between tiles side by side.
+ */
+export function barriersInHouseExport(title: string): Buffer {
+  const table = houseOpened(theGathering);
+  const hallway = cardIn(table, GATHERING_CODES.hallway);
+  table.play(changeBarriersBetween(hallway, cardIn(table, GATHERING_CODES.attic), 2));
+  table.play(changeBarriersBetween(hallway, cardIn(table, GATHERING_CODES.parlor), 1));
+  return exportOf(title, table, 'barriers_in_house');
 }
 
 /**

@@ -528,6 +528,8 @@
   --layout-neighbour-symbol: 1.5rem;
   /* Connection lines on the map, in its SVG user units (mapLayout.ts TILE). */
   --map-line-width: 3px;
+  /* A connection with barriers on it (In Too Deep) is dashed: closed to investigators. */
+  --map-barred-dash: 6px 5px;
   /*
    * A card frame's border and the lines of the hatch in a card's art area: SVG user units on the
    * map, CSS pixels in the header, which match at the map's full size.

@@ -15,6 +15,7 @@ import {
 } from '@arkham/engine';
 import {
   TILE,
+  barrierCentre,
   connectionEnds,
   drawingBox,
   dropCell,
@@ -375,6 +376,40 @@ describe('connectionEnds', () => {
     },
   ])('runs from edge to edge to $to', ({ cell, ends }) => {
     expect(connectionEnds(left, cell)).toEqual(ends);
+  });
+});
+
+// Barriers on a connection lie on its line: halfway along between tiles side by side, 16 units
+// (the token's radius and 2) above the lower tile between rows, clear of the strips of cards
+// tucked under the upper tile, which hang 40 units into the 60-unit gap.
+describe('barrierCentre', () => {
+  it.each([
+    {
+      line: 'between tiles side by side, 240 to 276 across',
+      ends: [
+        { x: 240, y: 75 },
+        { x: 276, y: 75 },
+      ],
+      centre: { x: 258, y: 75 },
+    },
+    {
+      line: 'down from 150 to 210',
+      ends: [
+        { x: 120, y: 150 },
+        { x: 120, y: 210 },
+      ],
+      centre: { x: 120, y: 194 },
+    },
+    {
+      line: 'up from 210 to 150',
+      ends: [
+        { x: 120, y: 210 },
+        { x: 120, y: 150 },
+      ],
+      centre: { x: 120, y: 194 },
+    },
+  ] as const)('lies on the line $line at ($centre.x, $centre.y)', ({ ends, centre }) => {
+    expect(barrierCentre([ends[0], ends[1]])).toEqual(centre);
   });
 });
 

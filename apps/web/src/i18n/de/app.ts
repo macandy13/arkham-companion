@@ -961,6 +961,8 @@ export const appTexts = {
     onTurn: 'am Zug',
     damage: '$t(terms.damageCount)',
     exhausted: 'erschöpft',
+    barriers_one: '1 Barriere zwischen {{from}} und {{to}}',
+    barriers_other: '{{count}} Barrieren zwischen {{from}} und {{to}}',
     connection: '{{from}} – {{to}}',
     oneWay: '{{from}} nach {{to}}, nur in eine Richtung',
     details: 'Details zu {{location}}',
@@ -1021,6 +1023,12 @@ export const appTexts = {
       caption: 'Entfernen',
       ways: '{{location}} entfernen, was dort ist, bewegen nach…',
       to: 'Alles nach {{location}} bewegen',
+    },
+    barriers: {
+      caption: 'Barrieren',
+      ways: 'Barrieren um {{location}}',
+      place: 'Eine zu {{location}} hin legen',
+      remove: 'Eine zu {{location}} hin entfernen ({{count}} dort)',
     },
     flood: {
       caption: 'Flut',

@@ -20,6 +20,7 @@ import { EnemyDetails } from '../enemies/EnemyDetails';
 import { EnemyBubble } from '../enemies/EnemyBubble';
 import { useDoubleTapOn } from '../screens/useDoubleTap';
 import { LocationBubble } from './LocationBubble';
+import { CountCircle } from '../catalog/cardFace';
 import { LocationDetails } from './LocationDetails';
 import { CardPatterns } from './CardPatterns';
 import { EnemyToken } from './EnemyToken';
@@ -29,6 +30,8 @@ import { EmptySpaceTile } from './EmptySpaceTile';
 import { FreePlaceTile } from './FreePlaceTile';
 import { LaneShade, MapLane } from './MapLane';
 import {
+  BARRIER_RADIUS,
+  barrierCentre,
   connectionEnds,
   drawingBox,
   dropCell,
@@ -566,6 +569,7 @@ function MapDrawing({
                 <Connection
                   key={`${edge.from}-${edge.to}`}
                   edge={edge}
+                  barred={board.barriersBetween(edge.from, edge.to) > 0}
                   map={map}
                   cells={cells}
                   arrowId={arrowId}
@@ -614,6 +618,18 @@ function MapDrawing({
                       </g>,
                     ]
                   : [tile];
+              })}
+              {map.connections.map((edge) => {
+                const count = board.barriersBetween(edge.from, edge.to);
+                return count > 0 ? (
+                  <Barriers
+                    key={`${edge.from}-${edge.to}`}
+                    edge={edge}
+                    count={count}
+                    map={map}
+                    cells={cells}
+                  />
+                ) : null;
               })}
               {landingCell && (
                 <g
@@ -819,15 +835,18 @@ function ZoomControls() {
 /**
  * One connection as a line between the edges of its tiles, with an arrowhead at the target of a
  * one-way connection. It is named after its locations, so the map's graph reads out as well as
- * it shows.
+ * it shows. A line with barriers on it (In Too Deep) is dashed (`data-barred`), as no
+ * investigator crosses it; their token is `Barriers`.
  */
 function Connection({
   edge: { from, to, oneWay },
+  barred,
   map,
   cells,
   arrowId,
 }: {
   edge: Edge;
+  barred: boolean;
   map: MapView;
   cells: Record<InstanceId, GridCell>;
   arrowId: string;
@@ -842,11 +861,43 @@ function Connection({
     <line
       role="img"
       aria-label={oneWay ? t('map.oneWay', names) : t('map.connection', names)}
+      data-barred={barred || undefined}
       x1={start.x}
       y1={start.y}
       x2={end.x}
       y2={end.y}
       markerEnd={oneWay ? `url(#${arrowId})` : undefined}
+    />
+  );
+}
+
+/**
+ * The barriers on a connection (In Too Deep, `BoardView.barriersBetween`) as one resource token
+ * with their count on its line (`barrierCentre`), as the guide has a resource token stand for each
+ * barrier between two locations. Drawn over the tiles, which the token reaches into.
+ */
+function Barriers({
+  edge: { from, to },
+  count,
+  map,
+  cells,
+}: {
+  edge: Edge;
+  count: number;
+  map: MapView;
+  cells: Record<InstanceId, GridCell>;
+}) {
+  const { t } = useTranslation();
+  const fromCell = cells[from];
+  const toCell = cells[to];
+  if (!fromCell || !toCell) return null;
+  return (
+    <CountCircle
+      kind="resource"
+      value={count}
+      label={t('map.barriers', { from: nameOf(map, from), to: nameOf(map, to), count })}
+      centre={barrierCentre(connectionEnds(fromCell, toCell))}
+      radius={BARRIER_RADIUS}
     />
   );
 }

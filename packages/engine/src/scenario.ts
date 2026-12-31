@@ -115,6 +115,12 @@ export interface ScenarioDefinition {
    */
   floods?: true;
   /**
+   * Whether barriers stand between the scenario's locations (In Too Deep, `Board.barriers`), so the
+   * screen offers to place and remove them by hand on each location (`BoardView.hasBarriers`).
+   * Absent elsewhere, where barriers still show while any stand.
+   */
+  hasBarriers?: true;
+  /**
    * "During this scenario, adjacent locations are considered to be connected to one another"
    * (The Pit of Despair, In Too Deep, Devil Reef, Into the Maelstrom): every two locations of a map one card
    * step apart in its layout connect, for the whole scenario, as a card with the `adjacent`

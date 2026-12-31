@@ -1477,6 +1477,14 @@ export class BoardView {
   }
 
   /**
+   * Whether the players place and remove barriers between this scenario's locations
+   * (`ScenarioDefinition.hasBarriers`, In Too Deep), or any stand on the board; false in most.
+   */
+  get hasBarriers(): boolean {
+    return this.ctx.scenario?.hasBarriers === true || (this.state.board.barriers?.length ?? 0) > 0;
+  }
+
+  /**
    * The scenario's keys and where each is (`GameState.keys`), in the order they were first
    * placed; none in a scenario without keys.
    */

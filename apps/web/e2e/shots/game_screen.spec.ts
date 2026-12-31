@@ -7,6 +7,7 @@ import {
   breachesOnHallwayExport,
   colouredKeysExport,
   floodedHouseExport,
+  barriersInHouseExport,
   cosmicGatePickedExport,
   cosmosDrawnExport,
   fogOnHallwayExport,
@@ -595,6 +596,26 @@ test('the Hallway fully flooded and the Attic partially, water nearly to the top
   ).toBeVisible();
   await expect(
     house.getByRole('group', { name: 'Attic' }).getByRole('img', { name: 'Partially flooded' }),
+  ).toBeVisible();
+});
+
+test('2 barriers between the Hallway and the Attic and 1 between the Hallway and the Parlor, each a resource token on a dashed line', async ({
+  page,
+  pictureOf,
+}) => {
+  pictureOf(page.getByRole('region', { name: 'Map' }));
+  await resumeImportedGame(
+    page,
+    'Barriers in the house',
+    barriersInHouseExport('Barriers in the house'),
+  );
+  const house = page.getByRole('figure', { name: 'House' });
+
+  await expect(
+    house.getByRole('img', { name: '2 barriers between Hallway and Attic' }),
+  ).toBeVisible();
+  await expect(
+    house.getByRole('img', { name: '1 barrier between Hallway and Parlor' }),
   ).toBeVisible();
 });
 
