@@ -1,4 +1,7 @@
 import {
+  aLocation,
+  atEndOfRound,
+  atLocation,
   cardCode,
   cardDbWith,
   decisionId,
@@ -14,10 +17,18 @@ import {
   onlyCopy,
   parleyAction,
   placeCluesOnSelf,
+  placeTokens,
   playAreaOf,
+  removeTokens,
+  self,
   setAsideCopy,
+  skillTest,
   skillTestOfEither,
   takeHorror,
+  thereAre,
+  tokensOn,
+  whenAdvanced,
+  yourLocation,
   type Ability,
   type AbilityEffect,
   type CardAction,
@@ -72,10 +83,11 @@ const set = RETURN_TO_THREADS_OF_FATE_SET;
 const build = setBuilders(set);
 
 /**
- * Where The Hastings Estate goes on Arkham's map: the free place below Velma's Diner, beside the
- * row of Threads of Fate's own locations (`THREADS_OF_FATE_CELLS`).
+ * Where The Hastings Estate or the Loading Docks goes on Arkham's map: the free place below Velma's
+ * Diner, beside the row of Threads of Fate's own locations (`THREADS_OF_FATE_CELLS`). A game has
+ * only one of the two, by which version of the "g/h" deck setup built.
  */
-const HASTINGS_ESTATE_CELL = { column: 16, row: 2 * GRID_CELLS_PER_CARD };
+const GH_LOCATION_CELL = { column: 16, row: 2 * GRID_CELLS_PER_CARD };
 
 /** The investigator's pick of the skill to test as they Parley with Clinton Freeman. */
 const CLINTON_FREEMAN_DECISION = decisionId('clintonFreeman');
@@ -117,19 +129,58 @@ const harbingerGone: Ability = {
 };
 
 /**
+ * "Move him N locations away from you": Merle Garvin goes to a location exactly `connections`
+ * connections from yours, which the investigator who Parleyed with him picks.
+ */
+const movesAway = (connections: number): AbilityEffect =>
+  move(
+    self(),
+    atLocation(
+      aLocation({
+        connectionsFrom: { location: yourLocation(), min: connections, max: connections },
+      }),
+    ),
+  );
+
+/**
+ * Merle Garvin's "[action]: Parley. Test [agility] (2). If you succeed, place 1 clue on Merle
+ * Garvin and move him 1 location away from you. If you fail, move him 2 locations away from you.":
+ * the act 2s (Seeking Trouble) count his clues.
+ */
+const parleyWithMerleGarvin: CardAction = parleyAction({
+  effects: [
+    skillTest('agility', 2, {
+      onPass: [placeCluesOnSelf(1), movesAway(1)],
+      onFail: [movesAway(2)],
+    }),
+  ],
+});
+
+/**
+ * Discover the Truth's "Objective - If Loading Docks is in play and there are no clues remaining on
+ * it: You must immediately advance.", checked after each clue discovered.
+ */
+const loadingDocksCleared: Ability = {
+  window: { on: 'cluesDiscovered', of: 'currentActOrAgenda' },
+  condition: thereAre(
+    eachInPlay({ code: codes.loadingDocks, holding: { token: 'clue', max: 0 } }),
+    { min: 1 },
+  ),
+  effects: [advanceGhDeck],
+};
+
+/**
  * The set's cards as printed, entered by hand from ArkhamDB, the connection symbols read from the
  * card pictures. Rules are printed values, the stage 1 and 2 acts' clue spends at their location,
- * Search for the Meaning's reverse side putting The Hastings Estate onto the map and The Overgrown
- * Estate's putting Clinton Freeman into play at Velma's Diner, his Parley, act 2's reverse side
- * Sent from Another Time spawning the Harbinger of Valusia, act 3g (Impossible Pursuit) advancing
- * as the Harbinger leaves play, act 3g (Discover the Truth) advancing with clues on Clinton Freeman and
- * handing Veda Whitsley to the investigator nearest to him, and each act 3 leading to Resolution 1
- * when it is the last act card in play. By hand, from the cards' details, as in Threads of Fate:
- * the reverse sides that put Merle Garvin and the Loading Docks (with 4 resources) into play, the
- * acts that advance with clues on Merle Garvin, his Parley, Loading Docks' resources, act 3g
- * advancing with no clues on the Loading Docks and Veda Whitsley passing to the investigator
- * nearest to them, The Hastings Estate's medicine and Veda Whitsley's ability. The scenario card
- * (53028) only changes the setup, so it isn't entered: it stays in the box.
+ * the act 1s' reverse sides putting The Hastings Estate onto the map or Merle Garvin into play at
+ * Miskatonic University, the act 2s' putting Clinton Freeman into play at Velma's Diner or the
+ * Loading Docks onto the map with 4 resources, or spawning the Harbinger of Valusia (Sent from
+ * Another Time), both Bystanders' Parleys and the acts that advance with their clues, the Loading
+ * Docks' resources, act 3g (Impossible Pursuit) advancing as the Harbinger leaves play, act 3g
+ * (Discover the Truth) handing Veda Whitsley to the investigator nearest to Clinton Freeman or the
+ * Loading Docks, and each act 3 leading to Resolution 1 when it is the last act card in play. By
+ * hand, from the cards' details: The Hastings Estate's medicine and Veda Whitsley's ability. The
+ * scenario card (53028) only changes the setup, so it isn't entered: it stays in the box.
  */
 const returnToThreadsOfFateOwnCardDefs: readonly CardStats[] = [
   build.act({
@@ -138,7 +189,7 @@ const returnToThreadsOfFateOwnCardDefs: readonly CardStats[] = [
     stage: 1,
     cluesPerInvestigator: 1,
     spentAt: MIDNIGHT_MASKS_CODES.rivertown,
-    abilities: [putsOntoTheMap(codes.theHastingsEstate, HASTINGS_ESTATE_CELL)],
+    abilities: [putsOntoTheMap(codes.theHastingsEstate, GH_LOCATION_CELL)],
   }),
   build.act({
     code: codes.searchForTheSource,
@@ -146,6 +197,7 @@ const returnToThreadsOfFateOwnCardDefs: readonly CardStats[] = [
     stage: 1,
     cluesPerInvestigator: 1,
     spentAt: MIDNIGHT_MASKS_CODES.northside,
+    abilities: [putsBystanderIn(codes.merleGarvin, MIDNIGHT_MASKS_CODES.miskatonicUniversity)],
   }),
   build.act({
     code: codes.theOvergrownEstateHarbinger,
@@ -167,9 +219,21 @@ const returnToThreadsOfFateOwnCardDefs: readonly CardStats[] = [
     code: codes.seekingTroubleHarbinger,
     name: 'Seeking Trouble',
     stage: 2,
-    abilities: harbingerSentFromAnotherTime(locationOf(onlyCopy(codes.merleGarvin))),
+    abilities: [
+      cluesOnBystander(codes.merleGarvin, advanceGhDeck),
+      ...harbingerSentFromAnotherTime(locationOf(onlyCopy(codes.merleGarvin))),
+    ],
   }),
-  build.act({ code: codes.seekingTroubleDocks, name: 'Seeking Trouble', stage: 2 }),
+  build.act({
+    code: codes.seekingTroubleDocks,
+    name: 'Seeking Trouble',
+    stage: 2,
+    abilities: [
+      cluesOnBystander(codes.merleGarvin, advanceGhDeck),
+      putsOntoTheMap(codes.loadingDocks, GH_LOCATION_CELL),
+      whenAdvanced(placeTokens(onlyCopy(codes.loadingDocks), 'resource', 4)),
+    ],
+  }),
   build.act({
     code: codes.discoverTheTruth,
     name: 'Discover the Truth',
@@ -180,6 +244,12 @@ const returnToThreadsOfFateOwnCardDefs: readonly CardStats[] = [
         codes.vedaWhitsley,
         eachInPlay({ code: codes.clintonFreeman }),
         onlyCopy(codes.clintonFreeman),
+      ),
+      loadingDocksCleared,
+      joinsNearest(
+        codes.vedaWhitsley,
+        eachInPlay({ code: codes.loadingDocks }),
+        onlyCopy(codes.loadingDocks),
       ),
       lastActOfAll,
     ],
@@ -211,8 +281,19 @@ const returnToThreadsOfFateOwnCardDefs: readonly CardStats[] = [
     victory: 1,
     symbol: 'tilde',
     connectsTo: ['circle'],
+    restrictions: [
+      {
+        cannot: 'discoverClues',
+        of: 'self',
+        while: { kind: 'valueOf', value: tokensOn(self(), 'resource'), max: 0 },
+      },
+    ],
+    abilities: [atEndOfRound(removeTokens(self(), 'resource', 1))],
   }),
-  storyAsset(codes.merleGarvin, 'Merle Garvin', ['Bystander', 'Wayfarer'], set),
+  {
+    ...storyAsset(codes.merleGarvin, 'Merle Garvin', ['Bystander', 'Wayfarer'], set),
+    actions: [parleyWithMerleGarvin],
+  },
   {
     ...storyAsset(codes.clintonFreeman, 'Clinton Freeman', ['Bystander', 'Wayfarer'], set),
     actions: [parleyWithClintonFreeman],
