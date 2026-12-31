@@ -431,6 +431,10 @@
     Test: [`packages/scenarios/src/the_forgotten_age/encounter_sets.test.ts › The Forgotten Age shared treacheries › Arrows from the Trees › deals alice 3 damage for her 2 allies and bob in the Ancient ruins 1 for none`](../../packages/scenarios/src/the_forgotten_age/encounter_sets.test.ts#L933)
     Test: [`packages/scenarios/src/the_forgotten_age/encounter_sets.test.ts › The Forgotten Age shared treacheries › Arrows from the Trees › spares bob at the camp, not an Ancient location`](../../packages/scenarios/src/the_forgotten_age/encounter_sets.test.ts#L944)
     Test: [`packages/engine/src/triggers.test.ts › each other investigator at a location with a trait › frightens alice once in the Ancient ruins, bob there too, and not carol in the plain hall`](../../packages/engine/src/triggers.test.ts#L6559)
+  - Pitfall asks its drawer to test Agility (3) and take 1 damage for each point failed by, or to shuffle it into the exploration deck. Drawn from the exploration deck it has only the test.
+    Test: [`packages/scenarios/src/heart_of_the_elders/cards.test.ts › Pitfall › deals alice, who jumps and fails by 2, 2 damage and is discarded`](../../packages/scenarios/src/heart_of_the_elders/cards.test.ts#L83)
+    Test: [`packages/scenarios/src/heart_of_the_elders/cards.test.ts › Pitfall › is shuffled into the exploration deck without a test when alice picks that`](../../packages/scenarios/src/heart_of_the_elders/cards.test.ts#L97)
+    Test: [`packages/scenarios/src/heart_of_the_elders/cards.test.ts › Pitfall › has alice test without a choice when her exploration drew it`](../../packages/scenarios/src/heart_of_the_elders/cards.test.ts#L111)
   - Ants! asks once for each point failed by: a random discard from hand, or a card from the play area. The players carry out both, so both options stay.
     Test: [`packages/scenarios/src/heart_of_the_elders/cards.test.ts › Ants! › asks alice to discard once for each of the 2 points she failed by`](../../packages/scenarios/src/heart_of_the_elders/cards.test.ts#L31)
   - An option done at the table (no effect the engine runs) always stays.

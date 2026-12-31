@@ -34,7 +34,11 @@ import {
   discardAsset,
   discardAtRandom,
   encounterSetCode,
+  explorationDeck,
   forEachPoint,
+  not,
+  scenarioDeck,
+  takeDamage,
   skillTest,
   whenRevealed,
   youMustEither,
@@ -98,6 +102,11 @@ export const HEART_OF_THE_ELDERS_CODES = {
   basilisk: cardCode('04220'),
   ants: cardCode('04221'),
 } as const;
+
+/** Id of the choice Pitfall asks its drawer: to jump the gap, or to shuffle it into the exploration deck. */
+export const PITFALL_DECISION = decisionId('heartOfTheElders.pitfall');
+
+const pitfallKey = 'scenario.heartOfTheEldersPartOne.pitfall';
 
 /** Id of the choice Ants! asks for each point its drawer failed by. */
 export const ANTS_DECISION = decisionId('heartOfTheEldersPartOne.ants');
@@ -277,8 +286,7 @@ const revealAtTheAltar = youMustEither(STONE_ALTAR_DECISION, `${stoneAltarKey}.p
  * - The Winged Serpent's "cannot make attacks of opportunity" and its exhaustion after a pillar
  *   token, and Apex Strangleweed's check for a pocketknife.
  *
- * By hand, from the cards' details: the Basilisks' forced ability after a pillar token, and the
- * treacheries but Ants! and Poisonous Spores, which are marked `byHand`.
+ * By hand, from the cards' details: the Basilisks' forced ability after a pillar token.
  */
 export const heartOfTheEldersOwnCardDefs: readonly CardStats[] = [
   build.agenda({
@@ -348,11 +356,23 @@ export const heartOfTheEldersOwnCardDefs: readonly CardStats[] = [
     traits: ['Trap'],
     quantity: 3,
     keywords: [{ name: 'peril' }],
-    byHand: true,
-    usualPlaces: { threatArea: false, location: false },
-    revelationTests: [{ skill: 'agility', difficulty: 3 }],
-    revelationWounds: [{ damage: 1, horror: 0 }],
-    revelationDoom: [],
+    abilities: [
+      whenRevealed(
+        youMustEither(PITFALL_DECISION, `${pitfallKey}.prompt`, [
+          {
+            id: 'jump',
+            label: `${pitfallKey}.jump`,
+            effects: [skillTest('agility', 3, { onFail: [forEachPoint(takeDamage(1))] })],
+          },
+          {
+            id: 'shuffle',
+            label: `${pitfallKey}.shuffle`,
+            when: not({ kind: 'drawnFrom', deck: explorationDeck }),
+            effects: [move(self(), scenarioDeck(explorationDeck), 'shuffled')],
+          },
+        ]),
+      ),
+    ],
   }),
   build.treachery({
     ...heartSet,
