@@ -570,6 +570,11 @@ export {
 export { theMiskatonicMuseum } from './the_miskatonic_museum/scenario';
 export { theMiskatonicMuseumResolutions } from './the_miskatonic_museum/resolutions';
 export {
+  RETURN_TO_THE_MISKATONIC_MUSEUM_CODES,
+  returnToTheMiskatonicMuseumCards,
+} from './return_to_the_miskatonic_museum/cards';
+export { returnToTheMiskatonicMuseum } from './return_to_the_miskatonic_museum/scenario';
+export {
   ENGINE_CARS,
   ESSEX_COUNTY_EXPRESS_CODES,
   ESSEX_COUNTY_EXPRESS_RESOLUTIONS,
