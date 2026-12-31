@@ -250,7 +250,10 @@ export interface StartScenario {
   keys?: readonly Key[];
   /** Those of `keys` set aside face down (`SetAsideKeysStep.faceDown`). */
   faceDownKeys?: readonly Key[];
-  /** Those of `faceDownKeys` that start on a location in play instead (`SetAsideKeysStep.oneOn`). */
+  /**
+   * The keys that start on a location in play instead: face down those of `faceDownKeys`
+   * (`SetAsideKeysStep.oneOn`), face up the others (`SetAsideKeysStep.on`).
+   */
   keysOn?: readonly KeyOnLocation[];
   /** The barriers between locations in play as the game starts (`PlaceBarriersStep`). */
   barriers?: readonly Barriers[];

@@ -78,7 +78,7 @@ export interface SetupDraft {
   readonly keys: readonly Key[];
   /** Those of `keys` set aside face down (`SetAsideKeysStep.faceDown`). */
   readonly faceDownKeys: readonly Key[];
-  /** The face-down keys that start on a location (`SetAsideKeysStep.oneOn`). */
+  /** The keys that start on a location (`SetAsideKeysStep.oneOn` face down, `on` face up). */
   readonly keysOn: readonly KeyOnLocationCode[];
   /** The barriers `placeBarriers` steps place, between locations named by code. */
   readonly barriers: readonly BarriersByCode[];
@@ -225,10 +225,13 @@ export function applyStep(draft: SetupDraft, step: PlacingStep, env: SetupEnv): 
         keys: [...draft.keys, ...keys],
         faceDownKeys: step.faceDown ? [...draft.faceDownKeys, ...keys] : draft.faceDownKeys,
         // The keys are shuffled, so the first is a random one.
-        keysOn:
-          step.oneOn !== undefined && keys.length > 0
-            ? [...draft.keysOn, { key: keys[0]!, on: step.oneOn }]
-            : draft.keysOn,
+        keysOn: [
+          ...draft.keysOn,
+          ...(step.oneOn !== undefined && keys.length > 0
+            ? [{ key: keys[0]!, on: step.oneOn }]
+            : []),
+          ...(step.on !== undefined ? keys.map((key) => ({ key, on: step.on! })) : []),
+        ],
       };
     }
     case 'startCounter':
