@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   amountForEach,
+  eachEnemy,
+  thereAre,
   chaosTokensInBagOrSealed,
   discoverClues,
   tokensOn,
@@ -2733,4 +2735,42 @@ describe('A card action with the Draw designator, on the act during alice’s tu
     expect(table.board.investigator(alice).actions).toBe(1);
     expect(table.board.actionCost(alice, 'draw')).toBe(1);
   });
+});
+
+describe('A card action of an enemy that must be ready and engaged with you', () => {
+  const [scholar, otherScholar] = [instanceId('scholar'), instanceId('other_scholar')];
+  const parley: CardAction = {
+    designator: 'parley',
+    condition: thereAre(eachEnemy({ itself: true, ready: true, engagedWith: you() }), { min: 1 }),
+    effects: [gainResources(1, you())],
+  };
+  const scholarCard = blankEnemy('scholar', { actions: [parley] });
+
+  it.each<{ where: string; zone: Zone; exhausted?: true; offered: boolean }>([
+    { where: 'ready and engaged with her', zone: engagedWith(alice), offered: true },
+    {
+      where: 'exhausted and engaged with her',
+      zone: engagedWith(alice),
+      exhausted: true,
+      offered: false,
+    },
+    { where: 'ready and engaged with bob beside her', zone: engagedWith(bob), offered: false },
+  ])(
+    'is offered to alice, another scholar engaged with her, on a scholar $where: $offered',
+    ({ zone, exhausted, offered }) => {
+      const table = PlayTable.start(
+        newGame()
+          .withLocation(hall, blankLocation('hall'), { revealed: true })
+          .withInvestigator(alice, { locationId: hall })
+          .withInvestigator(bob, { locationId: hall })
+          .withCard(scholar, scholarCard, zone)
+          .withCard(otherScholar, scholarCard, engagedWith(alice))
+          .withTurnOf(alice),
+      );
+
+      if (exhausted) table.play({ type: 'ExhaustCard', cardId: scholar });
+
+      expect(table.board.cardAction(alice, scholar, 0) !== undefined).toBe(offered);
+    },
+  );
 });
