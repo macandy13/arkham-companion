@@ -31,7 +31,8 @@ Card rulings: [Children of Blood](cards/children-of-blood.md) (Predator).
   Test: [`packages/engine/src/attacks_of_opportunity.test.ts › attacks of opportunity › does not ask when the engaged enemy is exhausted`](../../packages/engine/src/attacks_of_opportunity.test.ts#L348)
   Test: [`packages/engine/src/forced_attacks.test.ts › retaliate › does not attack after $name`](../../packages/engine/src/forced_attacks.test.ts#L196)
   Test: [`packages/engine/src/forced_attacks.test.ts › retaliate › deals nothing when the players cancel the attack`](../../packages/engine/src/forced_attacks.test.ts#L154)
-  - A card can lift this for retaliate: the Harbinger of Valusia (The Doom of Eztli) "can retaliate while exhausted" (`CardStats.retaliatesWhileExhausted`). Alert still needs it ready.
+  - A card can lift this for retaliate: the Harbinger of Valusia (The Doom of Eztli) "can retaliate while exhausted" (`CardStats.retaliatesWhileExhausted`). Alert still needs it ready. The Return to version (The Sleeper Returns, 53018) doesn't print it, so exhausted it does not retaliate.
+    Test: [`packages/scenarios/src/return_to_the_doom_of_eztli/cards.test.ts › Harbinger of Valusia, The Sleeper Returns › does not retaliate while exhausted when alice fails to attack it`](../../packages/scenarios/src/return_to_the_doom_of_eztli/cards.test.ts#L222)
     Test: [`packages/engine/src/forced_attacks.test.ts › retaliate › asks alice to resolve the attack of an exhausted enemy that can retaliate while exhausted`](../../packages/engine/src/forced_attacks.test.ts#L204)
     Test: [`packages/scenarios/src/the_doom_of_eztli/cards.test.ts › Harbinger of Valusia › retaliates while exhausted when alice fails to attack it`](../../packages/scenarios/src/the_doom_of_eztli/cards.test.ts#L332)
     Test: [`packages/engine/src/forced_attacks.test.ts › alert › does not attack after $name`](../../packages/engine/src/forced_attacks.test.ts#L254)

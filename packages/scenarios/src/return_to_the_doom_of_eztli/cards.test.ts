@@ -148,6 +148,11 @@ describe('Harbinger of Valusia, The Sleeper Returns', () => {
       resources: 1,
     },
     {
+      attempt: 'a failed attack',
+      take: (table: PlayTable) => table.fight(alice, harbinger, { result: 'fail' }),
+      resources: 0,
+    },
+    {
       attempt: 'a successful evasion attempt',
       take: (table: PlayTable) => table.evade(alice, harbinger),
       resources: 1,
@@ -174,6 +179,37 @@ describe('Harbinger of Valusia, The Sleeper Returns', () => {
     expect(table.state.cards[harbinger]?.tokens.damage).toBe(4);
     expect(table.state.cards[harbinger]?.tokens.resource ?? 0).toBe(0);
   });
+
+  it('vanishes with its 3 damage once alice, alone, has evaded it for its second resource', () => {
+    const table = aliceFacingTheHarbinger({ resource: 1, damage: 3 });
+
+    table.evade(alice, harbinger);
+
+    expect(table.state.cards[harbinger]?.zone).toEqual(setAside);
+    expect(table.state.cards[harbinger]?.tokens.damage).toBe(3);
+    expect(table.state.cards[harbinger]?.tokens.resource ?? 0).toBe(0);
+  });
+
+  it.each([
+    { before: 2, place: 'engaged with alice', zone: engagedWith(alice) },
+    { before: 3, place: 'set aside', zone: setAside },
+  ])(
+    'is $place after alice attacks it holding $before resources in a game with bob',
+    ({ before, zone }) => {
+      const table = PlayTable.start(
+        newGame()
+          .withLocation(hall, blankLocation('hall'), { revealed: true })
+          .withInvestigator(alice, { locationId: hall })
+          .withInvestigator(bob, { locationId: hall })
+          .withCard(harbinger, harbingerCard, engagedWith(alice), { tokens: { resource: before } })
+          .withTurnOf(alice),
+      );
+
+      table.fight(alice, harbinger, { damage: 1 });
+
+      expect(table.state.cards[harbinger]?.zone).toEqual(zone);
+    },
+  );
 
   it('is defeated, not set aside, by the attack that deals its last damage', () => {
     const table = aliceFacingTheHarbinger({ resource: 1, damage: 9 });
