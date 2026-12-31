@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   atLocation,
+  blankEnemy,
   blankLocation,
   blankTreachery,
   byName,
@@ -128,9 +129,10 @@ describe('Basilisk', () => {
   const jungle = instanceId('jungle');
   const firstBasilisk = instanceId('first_basilisk');
   const secondBasilisk = instanceId('second_basilisk');
+  const rat = instanceId('rat');
   const basiliskCard = cardIn(heartOfTheEldersCards, HEART_OF_THE_ELDERS_CODES.basilisk);
 
-  /** Alice, the lead, and bob in the jungle, no way from there to the Mouth, where the first Basilisk is. */
+  /** Alice, the lead, and bob in the jungle, no way from there to the Mouth, where the first Basilisk and a rat are. */
   const basiliskAtTheMouth = newGame()
     .withLocation(mouth, cardIn(heartOfTheEldersCards, HEART_OF_THE_ELDERS_CODES.mouthOfKnYan), {
       revealed: true,
@@ -139,6 +141,7 @@ describe('Basilisk', () => {
     .withInvestigator(alice, { locationId: jungle })
     .withInvestigator(bob, { locationId: jungle })
     .withCard(firstBasilisk, basiliskCard, atLocation(mouth))
+    .withCard(rat, blankEnemy('rat'), atLocation(mouth))
     .withCard(instanceId('spare'), blankTreachery('spare'), encounterDeck)
     .withCard(instanceId('other_spare'), blankTreachery('other_spare'), encounterDeck)
     .withCard(instanceId('last_spare'), blankTreachery('last_spare'), encounterDeck);
@@ -158,6 +161,7 @@ describe('Basilisk', () => {
 
       expect(table.state.cards[firstBasilisk]?.zone).toEqual(encounterDeck);
       expect(table.state.cards[secondBasilisk]?.zone).toEqual(zone);
+      expect(table.state.cards[rat]?.zone).toEqual(atLocation(mouth));
       expect(table.events).toContainEqual(
         expect.objectContaining({ type: 'DeckShuffled', zone: encounterDeck }),
       );
@@ -177,9 +181,16 @@ describe('Basilisk', () => {
       basiliskAtTheMouth.withCard(secondBasilisk, basiliskCard, engagedWith(bob)),
     );
 
+    table.nextPhase();
     table.play(aPillarToken);
     expect(table.state.pending).toMatchObject([{ decider: { kind: 'lead' } }]);
     table.answerOnly('Basilisk (jungle)');
+    for (const investigator of [alice, bob]) {
+      table.startTurn(investigator);
+      table.endTurn(investigator);
+    }
+    table.nextPhase();
+    expect(table.state.meta).toMatchObject({ round: 1, phase: 'enemy' });
     table.play(aPillarToken);
 
     expect(table.state.cards[secondBasilisk]?.zone).toEqual(encounterDeck);
