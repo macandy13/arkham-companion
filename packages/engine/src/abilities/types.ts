@@ -1211,7 +1211,9 @@ export type CountedToken =
  *   more than the number of [blood] tokens sealed on your investigator", Blood Money);
  * - `vengeance`: the vengeance points in the victory display (The Forgotten Age);
  * - `total`: the Xs of `of` added up, for an X that counts things of different kinds ("X is the
- *   total amount of doom and breaches on your location", In the Clutches of Chaos).
+ *   total amount of doom and breaches on your location", In the Clutches of Chaos);
+ * - `least`: the smallest of the Xs of `of`, for an effect that does as much as it can ("spend
+ *   those clues" once a card took some of them, Return to Where Doom Awaits' Base of the Hill).
  */
 export type TokenX =
   | { kind: 'count'; of: RepeatedRef }
@@ -1220,7 +1222,8 @@ export type TokenX =
   | { kind: 'actNumber' | 'agendaNumber' }
   | { kind: 'sealedOnYou'; token: ChaosToken }
   | { kind: 'vengeance' }
-  | { kind: 'total'; of: readonly TokenX[] };
+  | { kind: 'total'; of: readonly TokenX[] }
+  | { kind: 'least'; of: readonly TokenX[] };
 
 /**
  * A number on the table a `valueOf` condition reads:
