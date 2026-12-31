@@ -63,6 +63,7 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 - [ ] During Search for the Ruins the Eztli Guardians offer no fight and don't attack, and Arrows from the Trees does nothing. During The Guarded Ruins the Guardians have 1 more fight and evade, and Arrows from the Trees surges.
 - [ ] A failed investigation of the Ruins of Eztli draws the top encounter card.
 - [ ] River Canyon's action heals 1 damage from an investigator there, 3 if you have a canteen by the campaign log, once per game each.
+- [ ] Investigating or exploring at Circuitous Trail takes 3 resources from you while nobody there has a compass by the campaign log; with fewer than 3 it is refused.
 
 **Enemies and treacheries**
 

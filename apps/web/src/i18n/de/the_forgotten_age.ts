@@ -61,6 +61,12 @@ export const theForgottenAgeTexts = {
         binoculars: 'Ein Ermittler hier hat ein Fernglas: Nichts passiert',
         none: 'Niemand hier hat ein Fernglas: Nimm 1 Horror',
       },
+      circuitousTrail: {
+        prompt: '{{card}}: Prüfe deine Vorräte',
+        compass: 'Ein Ermittler hier hat einen Kompass: keine zusätzlichen Kosten',
+        none: 'Niemand hier hat einen Kompass: Gib 3 Ressourcen aus',
+        cannotPay: 'Niemand hier hat einen Kompass: Ohne 3 Ressourcen passiert nichts',
+      },
       arrowsFromTheTrees: {
         prompt: '{{card}}: Wie viele Verbündeten-Vorteilskarten kontrollierst du?',
         allies0: 'Keine: Erleide 1 Schaden',

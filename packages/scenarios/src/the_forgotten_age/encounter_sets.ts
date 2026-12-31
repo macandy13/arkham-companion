@@ -135,6 +135,7 @@ export const FORGOTTEN_AGE_DECISIONS = {
   lostInTime: decisionId('theForgottenAge.lostInTime'),
   aTearInTime: decisionId('theForgottenAge.aTearInTime'),
   riverCanyon: decisionId('theForgottenAge.riverCanyon'),
+  circuitousTrail: decisionId('theForgottenAge.circuitousTrail'),
 } as const;
 
 const choiceKey = 'scenario.theForgottenAge';
@@ -282,6 +283,18 @@ export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
     victory: 1,
     symbol: 'heart',
     connectsTo: ['hourglass', 'diamond', 'moon', 't'],
+    costWhileHere: {
+      resources: 3,
+      owed: mayLack(FORGOTTEN_AGE_SUPPLIES.compass, { at: self() }),
+      waived: mayHave(FORGOTTEN_AGE_SUPPLIES.compass, { at: self() }),
+      question: {
+        id: FORGOTTEN_AGE_DECISIONS.circuitousTrail,
+        prompt: 'scenario.theForgottenAge.circuitousTrail.prompt',
+        pay: 'scenario.theForgottenAge.circuitousTrail.none',
+        cannotPay: 'scenario.theForgottenAge.circuitousTrail.cannotPay',
+        waive: 'scenario.theForgottenAge.circuitousTrail.compass',
+      },
+    },
   }),
   build.location({
     code: codes.templeOfTheFang,

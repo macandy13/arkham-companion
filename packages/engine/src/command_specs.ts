@@ -293,7 +293,7 @@ function placeDrawnCard(
 /**
  * `Explore`, continued: a treachery is placed like any draw (`placeDrawnCard`), and an exploration
  * that found no location is over then (`explorationOver`). One that only began goes on as a
- * follow-up of its own (`exploreOnceBegun`), and one that found a location ends as it is placed.
+ * follow-up of its own (`exploreOnceBegun`), one that asks about its cost once that is answered, and one that found a location ends as it is placed.
  */
 function continueExploration(
   command: Explore,
@@ -304,11 +304,13 @@ function continueExploration(
   const placed = placeDrawnCard(command, own);
   const { investigatorId } = command;
   const { locationId } = requireInvestigator(state, investigatorId);
-  const notOver = own.some(
+  // Only the question about a cost comes before any card (`costWhileHere`).
+  const asksFirst = own[0]?.type === 'DecisionRequested';
+  const goesOn = own.some(
     ({ type }) =>
       type === 'ExplorationBegan' || type === 'LocationExplored' || type === 'ExplorationEnded',
   );
-  if (notOver || locationId === undefined) return placed;
+  if (asksFirst || goesOn || locationId === undefined) return placed;
   const { code } = requireCard(state.cards, locationId);
   return printsAbilityOn(cardStats(ctx.cards, code), 'exploredFrom')
     ? [...placed, { kind: 'explorationOver', locationId, investigatorId }]

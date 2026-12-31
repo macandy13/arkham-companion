@@ -61,6 +61,7 @@ import {
 import { discardPileOf } from './player_cards';
 import { spawnEvents } from './spawn';
 import { replay } from './reducer';
+import { costWhileHere } from './costs_while_here';
 import { CommandRejected } from './rejection';
 import { shuffle } from './rng';
 import type { CardInstance, Decision, GameState, Investigator, QueuedStep } from './state';
@@ -662,6 +663,12 @@ export function handleExplore(ctx: EngineContext, state: GameState, cmd: Explore
   const zone = scenarioDeck(cmd.deck);
   const deck = cardsInZone(state, zone);
   if (deck.length === 0) throw new CommandRejected({ code: 'nothingToDraw', zone });
+  const owed = cmd.begun ? undefined : costWhileHere(ctx, state, explorer, cmd);
+  if (owed !== undefined) {
+    if ('question' in owed) return owed.question;
+    const paid = replay([owed.payment], state);
+    return [owed.payment, ...handleExplore(ctx, paid, { ...cmd, costSettled: true })];
+  }
   if (
     !cmd.begun &&
     standing !== undefined &&
