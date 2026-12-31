@@ -378,4 +378,8 @@ describe('actionCost of a move between two kinds of location', () => {
   ])('costs alice $cost to move from the Ocean reef to $to', ({ destination, cost }) => {
     expect(atTheReef().board.actionCost(alice, 'move', { to: destination })).toBe(cost);
   });
+
+  it('costs alice 2 for a free move from the Ocean reef to the Ocean isle, the additional actions still paid', () => {
+    expect(atTheReef().board.actionCost(alice, 'move', { to: isle, free: true })).toBe(2);
+  });
 });

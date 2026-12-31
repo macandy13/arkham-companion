@@ -269,10 +269,8 @@ export interface CardStats {
    * (Horror in High Gear's "Choose drivers", `driverOf`); Devil Reef's boat has none. `running` is
    * the side of a car that prints "This vehicle is running. Investigators cannot enter or leave
    * it." (the stopped side is the card's `back`, which its driver flips to with `turnOver`).
-   * `keepsDry` is the Fishing Vessel's "While you are in this vehicle, treat your location as if it
-   * were unflooded" (`floodLevelFor`).
    */
-  vehicle?: { limit?: number; driven?: true; running?: true; keepsDry?: true };
+  vehicle?: { limit?: number; driven?: true; running?: true };
   /**
    * Only on hunter enemies: "When [it] moves via its hunter keyword, it ignores all barriers"
    * (Innsmouth Shoggoth, In Too Deep), where other hunters go around them (`stepsAroundBarriers`).
