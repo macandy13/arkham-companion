@@ -71,6 +71,9 @@ import {
   ifThereAre,
   reaction,
   whenTurnBegins,
+  whenPhaseBegins,
+  forItsController,
+  thisLocation,
   yourLocation,
   youCarry,
 } from '@arkham/engine';
@@ -364,11 +367,12 @@ const pnakotusLocation = (options: Omit<Parameters<typeof build.location>[0], 't
  * location with the most clues as they advance while nobody controls it. Each Halls of Pnakotus moves an
  * investigator to another for a card from their hand (`HALLS_OF_PNAKOTUS_MOVE`). Agenda 2b hands
  * those with a pendant their 2 cards to draw, and agenda 3 leaves their hand size as it is. Act 3's
- * draw action and the Interview Room (Arrival Chamber)'s reaction hand the cards over to draw.
+ * draw action and the reactions of the Interview Room (Arrival Chamber) and The Custodian hand the
+ * cards over to draw.
  *
- * By hand, from the cards' details: agenda 1's Item restriction, agenda 1b's search, The
- * Custodian's draw for the investigators with it, the Towers' action, act 3's objective, the Scholar's attack and Parley, Lost Humanity's count of the cards
- * left, which its drawer answers, Captive Mind's discard, which its drawer gets as a task and
+ * By hand, from the cards' details: agenda 1's Item restriction, agenda 1b's search, the
+ * Towers' action, act 3's objective, the Scholar's attack and Parley, Lost Humanity's count of the
+ * cards left, which its drawer answers, Captive Mind's discard, which its drawer gets as a task and
  * counts by their own skill value, and the two cards Yithian Presence's action discards from
  * the hand, which is its cost and handed over as a task. Out of Body Experience waits set aside
  * for the interlude after the scenario; its `byHand` page serves games set up before it did, whose
@@ -634,6 +638,13 @@ const cityOfArchivesOwnCardDefs: readonly CardStats[] = [
           }),
         ],
       },
+    ],
+    abilities: [
+      forItsController(
+        reaction(
+          whenPhaseBegins('investigation', drawCards(1, eachInvestigator({ at: thisLocation() }))),
+        ),
+      ),
     ],
     ...picturesOf(codes.theCustodian, 'front'),
   },

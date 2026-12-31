@@ -261,6 +261,23 @@ export function atEndOfPhase(phase: EndingPhase, ...effects: AbilityEffect[]): A
 }
 
 /**
+ * An ability "when the investigation phase begins" (or the mythos or enemy phase), written
+ * `whenPhaseBegins('investigation', drawCards(1))`.
+ */
+export function whenPhaseBegins(phase: EndingPhase, ...effects: AbilityEffect[]): Ability {
+  return { window: { on: 'phaseBegins', phase }, effects };
+}
+
+/**
+ * "If you control [this card]: …" on a card's reaction: `ability` for the investigator who
+ * controls it, and for nobody while no investigator does, written
+ * `forItsController(reaction(whenPhaseBegins('investigation', …)))` (The Custodian).
+ */
+export function forItsController(ability: Ability): Ability {
+  return forEachInvestigator(ability, { controlling: self() });
+}
+
+/**
  * A forced ability after a basic action's test against the card or its
  * host: "After attached location is successfully investigated: Discard
  * Obscuring Fog" is `afterTest('investigate', 'pass', discardSelf())`.

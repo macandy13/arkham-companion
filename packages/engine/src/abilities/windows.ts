@@ -110,9 +110,15 @@ export function windowsOpenedBy(
         'yours',
       );
     case 'PhaseChanged': {
-      const phase = event.ended;
-      if (!isEndingPhase(phase)) return [];
-      return openFor(ctx, state, { window: { on: 'phaseEnds', phase } }, 'inPlay');
+      const { ended, phase } = event;
+      return [
+        ...(isEndingPhase(ended)
+          ? openFor(ctx, state, { window: { on: 'phaseEnds', phase: ended } }, 'inPlay')
+          : []),
+        ...(isEndingPhase(phase)
+          ? openFor(ctx, state, { window: { on: 'phaseBegins', phase } }, 'inPlay')
+          : []),
+      ];
     }
     case 'EnemyEngaged':
     case 'EnemyAttackBegan':

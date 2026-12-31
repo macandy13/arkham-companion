@@ -77,7 +77,9 @@ export function abilitySteps(
     )
     .flatMap(({ ability, index }) => {
       const steps = ability.reaction
-        ? reactionOffer(ctx, state, card, ability, index, opened)
+        ? repetitionsOf(ctx, state, ability, opened).flatMap((each) =>
+            reactionOffer(ctx, state, card, ability, index, each),
+          )
         : forcedSteps(ctx, state, card, ability, index, opened);
       return steps.map(({ effect, opened: each }) => ({
         ...abilityStep(effect, each),

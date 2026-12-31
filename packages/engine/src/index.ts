@@ -297,6 +297,8 @@ export {
   whenEnemiesAttack,
   shuffleEncounterTopInto,
   whenTurnBegins,
+  whenPhaseBegins,
+  forItsController,
   drawDiscardingUntil,
   duringPhase,
   discardEncounterTop,
