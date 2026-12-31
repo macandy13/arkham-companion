@@ -173,16 +173,10 @@ const lockedUntilTheCarToTheLeftIsClear: CardRestriction = {
   cannot: 'moveInto',
   of: 'self',
   unrevealed: true,
-  while: {
-    kind: 'anyOf',
-    conditions: [
-      thereAre(
-        eachInPlay({ beside: { of: self(), side: 'left' }, holding: { token: 'clue', min: 1 } }),
-        { min: 1 },
-      ),
-      thereAre(eachInPlay({ beside: { of: self(), side: 'left' }, revealed: false }), { min: 1 }),
-    ],
-  },
+  while: thereAre(
+    eachInPlay({ beside: { of: self(), side: 'left' }, holding: { token: 'clue', min: 1 } }),
+    { min: 1 },
+  ),
 };
 
 /** A Train Car: its unrevealed side, the same on all eight, is named Train Car. */

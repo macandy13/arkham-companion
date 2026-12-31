@@ -52,8 +52,8 @@ export function investigatorMoveEvents(
     barriersBetween(state, investigator.locationId, cmd.to) > 0
   )
     throw new CommandRejected({ code: 'barred', from: investigator.locationId, to: cmd.to });
-  // Being placed is no move into a location, so a "cannot move into" doesn't hold the setup's
-  // placement there (The Essex County Express starts the investigators in a locked car).
+  // An investigator with no location yet is being placed: a "cannot enter" there would leave them
+  // at no location, so it is ignored (FAQ 1.21, RR "Being at No Location").
   if (!despiteClosure && investigator.locationId !== undefined)
     requireNotRestricted(ctx, state, destination, 'moveInto', investigator.id);
 

@@ -209,8 +209,8 @@ export type LocationCardRestriction = {
   whileReady?: true;
   /**
    * It holds only while this is true, read as a constant ability of the card that prints it, with
-   * the investigator who would do it as "you": the Exhibit Hall's "While Hunting Horror is at this
-   * location, this location cannot be investigated", the Administration Office's "You cannot
+   * the investigator who would do it as "you": the Restricted Hall's "While Hunting Horror is at
+   * this location, this location cannot be investigated", the Administration Office's "You cannot
    * investigate Administration Office while you have 4 or fewer resources", or an "unless …" turned
    * around (The Hidden Chamber: "You cannot enter The Hidden Chamber unless Key to the Chamber is
    * attached to The Hidden Chamber" holds while none is attached).

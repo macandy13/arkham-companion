@@ -168,32 +168,31 @@ describe('a location that cannot be investigated while something holds (the Admi
     ],
   });
 
-  /** Alice in the office with `resources` resources. */
+  /** Alice in the office, which holds 2 clues, with `resources` resources, on her turn. */
   const aliceInTheOfficeWith = (resources: number) =>
-    newGame()
-      .withLocation(office, officeCard, { revealed: true })
-      .withInvestigator(alice, { locationId: office, tokens: { resource: resources } })
-      .start();
+    PlayTable.start(
+      newGame()
+        .withLocation(office, officeCard, { revealed: true, clues: 2 })
+        .withInvestigator(alice, { locationId: office, tokens: { resource: resources } })
+        .withTurnOf(alice),
+    );
 
   it('rejects alice investigating it with 4 resources', () => {
-    const { context, state } = aliceInTheOfficeWith(4);
+    const table = aliceInTheOfficeWith(4);
 
-    expect(rejectionFrom(context, state, { type: 'Investigate', investigatorId: alice })).toEqual({
+    expect(rejectionOf(() => table.investigate(alice))).toEqual({
       code: 'restricted',
       cannot: 'investigate',
       locationId: office,
     });
   });
 
-  it('lets alice investigate it with 5 resources', () => {
-    const { context, state } = aliceInTheOfficeWith(5);
+  it('lets alice investigate it with 5 resources and discover a clue', () => {
+    const table = aliceInTheOfficeWith(5);
 
-    const investigating = stateAfter(context, state, {
-      type: 'Investigate',
-      investigatorId: alice,
-    });
+    table.investigate(alice);
 
-    expect(investigating.pending).toHaveLength(1);
+    expect(table.board.investigator(alice).clues).toBe(1);
   });
 });
 
