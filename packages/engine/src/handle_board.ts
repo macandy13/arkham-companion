@@ -33,7 +33,7 @@ import type {
 import { isInPlay } from './doom';
 import { readyEnemyEngagements } from './engagement';
 import { investigatorMoveEvents } from './investigator_moves';
-import { activeInvestigator, isActiveInvestigator } from './investigators';
+import { activeInvestigator, findInvestigator, isActiveInvestigator } from './investigators';
 import { isKeptInPlace } from './restrictions';
 import type {
   Event,
@@ -280,7 +280,16 @@ export function handleFinishExploration(
   { locationId, investigatorId, stays }: FinishExploration,
 ): Event[] {
   const moves = stays ? [] : explorerMoves(ctx, state, locationId, investigatorId);
-  return [...moves, { type: 'ExplorationEnded', cardId: locationId, investigatorId }];
+  const from = findInvestigator(state, investigatorId)?.locationId;
+  return [
+    ...moves,
+    {
+      type: 'ExplorationEnded',
+      cardId: locationId,
+      investigatorId,
+      ...(from !== undefined && { from }),
+    },
+  ];
 }
 
 /**

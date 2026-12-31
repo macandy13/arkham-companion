@@ -12,6 +12,9 @@ import {
   youMustEither,
   type CardStats,
   type EncounterSetCode,
+  afterTestEnds,
+  afterExploringFromHere,
+  takeHorror,
 } from '@arkham/engine';
 import { setBuilders, spawn } from '../card_builders';
 import { FORGOTTEN_AGE_CODES, FORGOTTEN_AGE_SETS } from '../the_forgotten_age/encounter_sets';
@@ -45,6 +48,7 @@ export const RETURN_TO_THE_FORGOTTEN_AGE_CODES = {
 export const RETURN_TO_THE_FORGOTTEN_AGE_DECISIONS = {
   riversideTemple: decisionId('theForgottenAge.riversideTemple'),
   waterfall: decisionId('theForgottenAge.waterfall'),
+  trailOfTheDead: decisionId('theForgottenAge.trailOfTheDead'),
 } as const;
 
 /**
@@ -107,13 +111,37 @@ const shufflesACardPerClue = afterDiscoveringClues(
   ),
 );
 
+const trailOfTheDeadKey = 'scenario.theForgottenAge.trailOfTheDead';
+
+/**
+ * Trail of the Dead's "Check your supplies. If no investigator at Trail of the Dead has binoculars,
+ * take 1 horror.", read at the Trail also once an exploration took its explorer away from it.
+ */
+const horrorWithoutBinoculars = youMustEither(
+  RETURN_TO_THE_FORGOTTEN_AGE_DECISIONS.trailOfTheDead,
+  `${trailOfTheDeadKey}.prompt`,
+  [
+    {
+      id: 'binoculars',
+      label: `${trailOfTheDeadKey}.binoculars`,
+      when: mayHave(FORGOTTEN_AGE_SUPPLIES.binoculars, { at: self() }),
+      effects: [],
+    },
+    {
+      id: 'none',
+      label: `${trailOfTheDeadKey}.none`,
+      when: mayLack(FORGOTTEN_AGE_SUPPLIES.binoculars, { at: self() }),
+      effects: [takeHorror(1)],
+    },
+  ],
+);
+
 /**
  * The shared Return to sets' cards as printed, entered by hand from ArkhamDB, the connection
  * symbols read from the card pictures: each new [[Jungle]] location has the symbol and connections
  * of the Rainforest location it pairs with in the exploration deck (Riverside Temple with Path of
  * Thorns, Waterfall with Rope Bridge, Trail of the Dead with Serpent's Haven, Cloud Forest with
- * Circuitous Trail). Trail of the Dead's "check your supplies" ability is
- * played from the card's details, the treacheries are marked `byHand` (`docs/tasks/README.md`, the
+ * Circuitous Trail). The treacheries are marked `byHand` (`docs/tasks/README.md`, the
  * recipe's first pass), and so are the enemies' forced abilities: Tindalos Alpha shuffling an asset
  * away and being discarded, Vengeful Serpent drawing its copies from the victory display, Serpent
  * Guardian's +2 shroud and its hunter once Yig's Fury has 3 vengeance points in the display,
@@ -168,6 +196,12 @@ export const returnToTheForgottenAgeEncounterCardDefs: readonly CardStats[] = [
     victory: 1,
     symbol: 'triangle',
     connectsTo: ['tilde', 'square', 'diamond', 'hourglass'],
+    // "After you investigate or explore while at Trail of the Dead", whatever the outcome.
+    abilities: [
+      afterTestEnds('investigate', 'pass', horrorWithoutBinoculars),
+      afterTestEnds('investigate', 'fail', horrorWithoutBinoculars),
+      afterExploringFromHere(horrorWithoutBinoculars),
+    ],
   }),
   build.location({
     code: codes.cloudForest,

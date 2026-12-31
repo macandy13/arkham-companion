@@ -95,6 +95,11 @@ export function windowsOpenedBy(
       const { investigatorId } = event;
       return openFor(ctx, state, { window: { on: 'turnEnds' }, investigatorId }, 'yours', 'inPlay');
     }
+    case 'ExplorationBegan': {
+      const { locationId, investigatorId } = event;
+      const began = { window: { on: 'explores' }, subjectId: locationId, investigatorId } as const;
+      return openFor(ctx, state, began, 'self');
+    }
     case 'ExplorationEnded':
       return explorationEndedWindows(ctx, state, event);
     case 'TurnStarted':
@@ -264,15 +269,33 @@ function explorationEndedWindows(
   event: Extract<Event, { type: 'ExplorationEnded' }>,
 ): OpenedWindow[] {
   const explored = { on: 'explored' } as const;
-  const { cardId, investigatorId } = event;
+  const { cardId, investigatorId, from } = event;
   // A card in the explorer's threat area hears it as theirs ("if you did not successfully
   // explore this turn", Voice of the Jungle).
+  return [
+    ...openFor(
+      ctx,
+      state,
+      { window: explored, subjectId: cardId, investigatorId },
+      'inPlay',
+      'yours',
+    ),
+    ...(from === undefined ? [] : exploredFromWindows(ctx, state, from, investigatorId)),
+  ];
+}
+
+/** The `exploredFrom` window of the location `from`, once `investigatorId`'s exploration from it is over. */
+export function exploredFromWindows(
+  ctx: EngineContext,
+  state: GameState,
+  from: InstanceId,
+  investigatorId: InvestigatorId,
+): OpenedWindow[] {
   return openFor(
     ctx,
     state,
-    { window: explored, subjectId: cardId, investigatorId },
-    'inPlay',
-    'yours',
+    { window: { on: 'exploredFrom' }, subjectId: from, investigatorId },
+    'self',
   );
 }
 

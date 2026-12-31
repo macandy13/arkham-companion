@@ -317,6 +317,7 @@ export function apply(state: GameState, event: Event): GameState {
     case 'CommandDeferred':
     case 'SkillTestResolved':
     case 'EnemyAttackBegan':
+    case 'ExplorationBegan':
     case 'HauntedResolved':
     case 'EnemyAttacked':
     case 'EnemyEvaded':

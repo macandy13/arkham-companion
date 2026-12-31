@@ -651,7 +651,8 @@ export function handleShuffleEncounterDeck(
  * the deck by then, so the shuffle can't return it. The rules shuffle them back once the action
  * has ended, after a drawn treachery resolves; shuffling with the draw is the same, as a shuffle
  * randomises the deck either way. Only an effect that reveals from the exploration deck while the
- * action resolves (Shattered Aeons' Worlds Beyond) could tell the difference.
+ * action resolves (Shattered Aeons' Worlds Beyond) could tell the difference. From a location with
+ * an ability "when you explore while at" it, the first call only begins (`Explore.begun`).
  */
 export function handleExplore(ctx: EngineContext, state: GameState, cmd: Explore): Event[] {
   const explorer = activeInvestigator(state, cmd.investigatorId);
@@ -661,6 +662,14 @@ export function handleExplore(ctx: EngineContext, state: GameState, cmd: Explore
   const zone = scenarioDeck(cmd.deck);
   const deck = cardsInZone(state, zone);
   if (deck.length === 0) throw new CommandRejected({ code: 'nothingToDraw', zone });
+  if (
+    !cmd.begun &&
+    standing !== undefined &&
+    printsAbilityOn(cardStats(ctx.cards, standing.code), 'explores')
+  )
+    return [
+      { type: 'ExplorationBegan', locationId: standing.id, investigatorId: cmd.investigatorId },
+    ];
   const seeking = cmd.seeking ?? 'connecting';
   let passed = false;
   for (const id of deck) {

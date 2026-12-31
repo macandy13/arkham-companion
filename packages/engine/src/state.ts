@@ -1093,6 +1093,17 @@ type QueuedStepKind =
    */
   | { kind: 'drawResolved'; drawn: EncounterCardDrawn; origin?: CommandType }
   /**
+   * An exploration from `locationId` that found nothing is over, a treachery it drew included: the
+   * location's abilities "after you explore while at" it open now (`afterExplorationSteps`). One
+   * that found a location opens them with its `ExplorationEnded`.
+   */
+  | {
+      kind: 'explorationOver';
+      locationId: InstanceId;
+      investigatorId: InvestigatorId;
+      origin?: CommandType;
+    }
+  /**
    * One effect of a card ability, resolved into its command when its turn
    * comes (`resolveEffect`), so it sees what the effects before it did. `afterForced` marks a
    * reaction's or an objective's, which waits for the forced abilities on its timing point.

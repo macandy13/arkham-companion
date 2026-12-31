@@ -15,6 +15,9 @@ import {
   newGame,
   PlayTable,
   scenarioDeck,
+  explore,
+  placeLocation,
+  mapId,
 } from '@arkham/engine';
 import { cardIn, deferredCommands, idsIn, logCarrying } from '@arkham/engine/test/utils';
 import { FORGOTTEN_AGE_SUPPLIES } from '../the_forgotten_age/supplies';
@@ -285,4 +288,104 @@ describe('Cloud Forest', () => {
 
     expect(table.state.cards[ghoul]?.tokens.damage).toBe(2);
   });
+});
+
+describe('Trail of the Dead', () => {
+  const trail = instanceId('trail');
+  const fern = instanceId('fern');
+  const river = instanceId('river');
+  const { binoculars } = FORGOTTEN_AGE_SUPPLIES;
+
+  /** Alice on her turn and bob at the Trail, carol at the camp; the exploration deck is empty. */
+  const atTheTrail = () =>
+    newGame()
+      .withLocation(
+        trail,
+        cardIn(rainforestCards, RETURN_TO_THE_FORGOTTEN_AGE_CODES.trailOfTheDead),
+        {
+          revealed: true,
+        },
+      )
+      .withLocation(camp, blankLocation('Camp'), { revealed: true })
+      .withInvestigator(alice, { locationId: trail })
+      .withInvestigator(bob, { locationId: trail })
+      .withInvestigator(carol, { locationId: camp })
+      .withScenarioDecks([explorationDeck])
+      .withTurnOf(alice);
+  /** The same with the fern, a treachery that does nothing, as the exploration deck. */
+  const atTheTrailOverTheFern = () =>
+    atTheTrail().withCard(fern, blankTreachery('fern'), scenarioDeck(explorationDeck));
+  const onlyCarolHasBinoculars = logCarrying({ alice: [], bob: [], carol: [binoculars] });
+  const bobHasBinoculars = logCarrying({ alice: [], bob: [binoculars], carol: [] });
+
+  it('has alice take 1 horror after a passed investigation when only carol, at the camp, has binoculars', () => {
+    const table = PlayTable.start(atTheTrail().withCampaign(onlyCarolHasBinoculars));
+
+    table.investigate(alice, { result: 'pass' });
+    table.takeWounds(alice);
+
+    expect(table.board.investigator(alice).horror).toBe(1);
+  });
+
+  it('has alice take 1 horror after a failed investigation when only carol, at the camp, has binoculars', () => {
+    const table = PlayTable.start(atTheTrail().withCampaign(onlyCarolHasBinoculars));
+
+    table.investigate(alice, { result: 'fail' });
+    table.takeWounds(alice);
+
+    expect(table.board.investigator(alice).horror).toBe(1);
+  });
+
+  it('has alice take 1 horror after her exploration drew the fern when only carol, at the camp, has binoculars', () => {
+    const table = PlayTable.start(atTheTrailOverTheFern().withCampaign(onlyCarolHasBinoculars));
+
+    table.play(explore(alice, explorationDeck));
+    table.takeWounds(alice);
+
+    expect(table.board.investigator(alice).horror).toBe(1);
+  });
+
+  it('leaves alice alone after an investigation and an exploration when bob, beside her, has binoculars', () => {
+    const table = PlayTable.start(atTheTrailOverTheFern().withCampaign(bobHasBinoculars));
+
+    table.investigate(alice, { result: 'pass' });
+    table.play(explore(alice, explorationDeck));
+
+    expect(table.state.pending).toEqual([]);
+    expect(table.board.investigator(alice).horror).toBe(0);
+  });
+
+  it('has alice take 1 horror once her own binoculars have left the Trail with her for the river she found', () => {
+    const table = PlayTable.start(
+      atTheTrail()
+        .withCard(river, blankLocation('River', { symbol: 'tilde' }), scenarioDeck(explorationDeck))
+        .withCampaign(logCarrying({ alice: [binoculars], bob: [], carol: [] })),
+    );
+
+    table.play(explore(alice, explorationDeck));
+    table.play(placeLocation(river, mapId('main'), { column: 4, row: 2 }));
+    table.takeWounds(alice);
+
+    expect(table.board.location(river).investigators).toEqual([alice]);
+    expect(table.board.investigator(alice).horror).toBe(1);
+  });
+
+  it.each([
+    { answered: 'binoculars', horror: 0 },
+    { answered: 'none', horror: 1 },
+  ])(
+    'asks alice about binoculars in a standalone game that doesn’t know: “$answered” means $horror horror',
+    ({ answered, horror }) => {
+      const table = PlayTable.start(atTheTrail());
+
+      table.investigate(alice, { result: 'pass' });
+      table.answerDecision(
+        RETURN_TO_THE_FORGOTTEN_AGE_DECISIONS.trailOfTheDead,
+        `scenario.theForgottenAge.trailOfTheDead.${answered}`,
+      );
+      if (horror > 0) table.takeWounds(alice);
+
+      expect(table.board.investigator(alice).horror).toBe(horror);
+    },
+  );
 });

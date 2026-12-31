@@ -51,6 +51,11 @@ export const theForgottenAgeTexts = {
         rope: 'An investigator here has rope: reduce the shroud by 3 for this investigation',
         none: 'Investigate without a rope',
       },
+      trailOfTheDead: {
+        prompt: '{{card}}: check your supplies',
+        binoculars: 'An investigator here has binoculars: nothing happens',
+        none: 'Nobody here has binoculars: take 1 horror',
+      },
       arrowsFromTheTrees: {
         prompt: '{{card}}: how many Ally assets do you control?',
         allies0: 'None: take 1 damage',

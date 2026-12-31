@@ -488,6 +488,23 @@ export function afterYouExploreSuccessfully(...effects: AbilityEffect[]): Abilit
 }
 
 /**
+ * A forced ability "when you explore while at" the location it is on, before the first card is
+ * drawn, written `whenExploringFromHere(…)` (Broken Passage).
+ */
+export function whenExploringFromHere(...effects: AbilityEffect[]): Ability {
+  return { window: { on: 'explores' }, effects };
+}
+
+/**
+ * A forced ability "after you explore while at" the location it is on, whether or not a location
+ * was found: `afterExploringFromHere(…)` (Trail of the Dead). An explorer who found one has moved
+ * there by then.
+ */
+export function afterExploringFromHere(...effects: AbilityEffect[]): Ability {
+  return { window: { on: 'exploredFrom' }, effects };
+}
+
+/**
  * A forced ability "when enemies attack during the enemy phase" (`enemiesAttack`), before the
  * engaged enemies' attacks are asked.
  */

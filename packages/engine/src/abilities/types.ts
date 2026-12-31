@@ -235,6 +235,18 @@ export type WindowEvent =
    */
   | { on: 'explored' }
   /**
+   * "When you explore while at [this location]" (`ExplorationBegan`): before the first card of the
+   * exploration deck is drawn, for the explorer's location.
+   */
+  | { on: 'explores' }
+  /**
+   * "After you explore while at [this location]", whether or not a location was found: opened for
+   * the location the exploration began at, by `ExplorationEnded` once the explorer has moved to
+   * what they found, or by the queued step `explorationOver` once a treachery drawn instead has
+   * resolved or the deck has run out.
+   */
+  | { on: 'exploredFrom' }
+  /**
    * The agenda or act advanced: its reverse side, opened by `AgendaAdvanced`
    * or `ActAdvanced` for that card while it is still current (`completeAdvance`
    * replaces it afterwards); names no investigator. Every card in play hears it too

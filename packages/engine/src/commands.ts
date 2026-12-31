@@ -1472,6 +1472,12 @@ export interface Explore {
   investigatorId: InvestigatorId;
   deck: ScenarioDeck;
   seeking?: ExploreTarget;
+  /**
+   * The abilities of the explorer's location "when you explore while at" it have resolved. Absent,
+   * an Explore from a location with one only begins (`ExplorationBegan`) and goes on as this same
+   * command with it set.
+   */
+  begun?: true;
 }
 
 /**
