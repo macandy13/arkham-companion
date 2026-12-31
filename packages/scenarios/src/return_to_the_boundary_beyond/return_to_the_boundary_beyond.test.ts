@@ -321,16 +321,22 @@ describe('Return to The Boundary Beyond Explore abilities', () => {
     expect(table.board.investigator(roland).resources).toBe(7);
   });
 
-  it('lets Roland explore from the new Zócalo for 4 skill icons, which he is told to discard', () => {
+  it('lets Roland explore from the new Zócalo for 4 skill icons, which he is told to discard before the Serpent engaged with him attacks', () => {
     const zocalo = instanceId(`${returnTo.zocalo}#1`);
+    const serpent = instanceId(`${original.serpentOfTenochtitlan}#1`);
     const canals = original.canalsOfTenochtitlanResources;
     const table = rolandsTurnAt(seedWithNewZocalo, zocalo, instanceId(`${canals}#1`));
+
+    table.play({ type: 'MoveCard', cardId: serpent, to: engagedWith(roland) });
 
     table.useCardAction(roland, zocalo);
 
     expect(deferredCommands(table.events)).toMatchObject([
       { type: 'DiscardHandWorth', investigatorId: roland, atLeast: 4, of: 'skillIcons' },
     ]);
+    expect(pendingIds(table.state)).toEqual([`attackOfOpportunity:${serpent}`]);
+    expect(table.state.cards[zocalo]?.code).toBe(returnTo.zocalo);
+    table.play(answer(`attackOfOpportunity:${serpent}`, 'skip'));
     expect(table.state.cards[zocalo]?.code).toBe(canals);
   });
 
