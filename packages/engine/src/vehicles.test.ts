@@ -84,6 +84,16 @@ describe('getting into and out of a vehicle', () => {
     expect(table.board.investigator(alice).vehicle).toBe('fishing_vessel');
   });
 
+  it('lists the Fishing Vessel at the Dock with Alice in it and Bob, who stayed out, not', () => {
+    const table = onAlicesTurn();
+
+    table.enterVehicle(alice, fishingVessel);
+
+    expect(
+      table.board.vehiclesAt(dock).map(({ card, passengers }) => ({ name: card.name, passengers })),
+    ).toEqual([{ name: 'fishing_vessel', passengers: [alice] }]);
+  });
+
   it('refuses Alice to get out in the round she got in, while Bob still gets in', () => {
     const table = onAlicesTurn();
     table.enterVehicle(alice, fishingVessel);

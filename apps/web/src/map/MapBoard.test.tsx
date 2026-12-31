@@ -3274,4 +3274,47 @@ describe('MapBoard', () => {
       expect(screen.queryByRole('complementary')).toBeNull();
     });
   });
+
+  describe('vehicles', () => {
+    const boat = instanceId('boat');
+    const bea = investigatorId('bea');
+    /** The house with a boat in the study, and Alder and Bea there. */
+    const boatInStudy = house
+      .withInvestigator(alder, { locationId: study })
+      .withInvestigator(bea, { locationId: study })
+      .withCard(boat, blankAsset('boat', { vehicle: {} }), atLocation(study));
+
+    it('names the boat in the study with Alder, whom a card effect put in it', () => {
+      const table = PlayTable.start(boatInStudy);
+      table.play({ type: 'EnterVehicle', investigatorId: alder, vehicleId: boat });
+
+      render(
+        <PlayingOn table={table}>
+          <MapBoard board={table.board} />
+        </PlayingOn>,
+      );
+
+      expect(
+        within(tile('study')).getByRole('button', { name: 'boat with alder in it' }),
+      ).toBeTruthy();
+    });
+
+    it('lets Alder get out of the boat and Bea get in from its details, by its fast ability', async () => {
+      const table = PlayTable.start(boatInStudy);
+      table.play({ type: 'EnterVehicle', investigatorId: alder, vehicleId: boat });
+      render(
+        <PlayingOn table={table}>
+          <MapBoard board={table.board} />
+        </PlayingOn>,
+      );
+
+      fireEvent.click(within(tile('study')).getByRole('button', { name: 'boat with alder in it' }));
+      fireEvent.click(screen.getByRole('button', { name: 'alder gets out of boat' }));
+      await act(async () => {});
+      fireEvent.click(screen.getByRole('button', { name: 'bea gets into boat' }));
+      await act(async () => {});
+
+      expect(table.board.vehiclesAt(study).map(({ passengers }) => passengers)).toEqual([[bea]]);
+    });
+  });
 });

@@ -980,6 +980,8 @@ export const appTexts = {
     connection: '{{from}} – {{to}}',
     oneWay: '{{from}} nach {{to}}, nur in eine Richtung',
     details: 'Details zu {{location}}',
+    vehicleWith: '{{vehicle}} mit {{investigators}}',
+    vehicleEmpty: '{{vehicle}}, leer',
   },
   location: {
     facts: 'Schleier {{shroud}} · Hinweise {{clues}}',
@@ -1255,6 +1257,13 @@ export const appTexts = {
     kicker_other: '{{card}} · {{count}} Hinweise als Gruppe',
     pays_one: 'zahlt {{pays}} von {{count}} Hinweis',
     pays_other: 'zahlt {{pays}} von {{count}} Hinweisen',
+  },
+  vehicle: {
+    title: 'Fahrzeug',
+    getIn: '{{investigator}} steigt ein',
+    getOut: '{{investigator}} steigt aus',
+    getInto: '{{investigator}} steigt in {{vehicle}} ein',
+    getOutOf: '{{investigator}} steigt aus {{vehicle}} aus',
   },
   cardActions: {
     title: 'Kartenaktionen',

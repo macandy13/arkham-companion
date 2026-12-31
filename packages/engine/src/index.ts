@@ -97,6 +97,7 @@ export {
   type InvestigatorView,
   type LocationView,
   type MapEnemyView,
+  type VehicleView,
   type MapView,
   type ProvokingActionView,
   type ReferenceRowView,
