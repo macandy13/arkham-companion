@@ -34,7 +34,7 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 - [ ] Children of Valusia goes next to the agenda deck; each copy there gives each Serpent enemy +1 fight and +1 evade, and one copy is discarded as the round ends.
 - [ ] Serpent's Ire surges while no Serpent is in pursuit; otherwise the Serpent in pursuit with the highest fight spawns engaged with the drawer, who tests agility against its fight and is attacked on a fail.
 - [ ] Bridge over N'kai's shroud rises by 1 for each vengeance point in the victory display.
-- [ ] Entering Bright Canyon while poisoned deals 1 damage.
+- [ ] Entering Bright Canyon while poisoned deals 1 damage. Its action discovers 2 clues there if you have binoculars, once each depth level for the group.
 - [ ] Drawing Pit Warden spawns it at Yig's location while Yig is in play, otherwise it goes into the pursuit area.
 - [ ] Yig takes no damage while another ready Serpent enemy is at its location; each other Serpent there shows alert and retaliate.
 - [ ] Drawing Eater of the Depths offers to set it aside, so you can place it by hand.

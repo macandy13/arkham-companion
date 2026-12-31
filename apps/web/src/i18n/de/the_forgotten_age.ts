@@ -41,6 +41,11 @@ export const theForgottenAgeTexts = {
         ally: 'Füge einer Verbündeten-Vorteilskarte, die du kontrollierst, 5 Schaden zu',
         direct: 'Erleide 1 direkten Schaden',
       },
+      riverCanyon: {
+        prompt: '{{card}}: Prüfe deine Vorräte',
+        canteen: 'Du hast eine Feldflasche: Heile 3 Schaden von einem Ermittler hier',
+        none: 'Du hast keine Feldflasche: Heile 1 Schaden von einem Ermittler hier',
+      },
       arrowsFromTheTrees: {
         prompt: '{{card}}: Wie viele Verbündeten-Vorteilskarten kontrollierst du?',
         allies0: 'Keine: Erleide 1 Schaden',

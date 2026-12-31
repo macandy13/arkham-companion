@@ -36,6 +36,11 @@ export const theForgottenAgeTexts = {
         ally: 'Deal 5 damage to an Ally asset you control',
         direct: 'Take 1 direct damage',
       },
+      riverCanyon: {
+        prompt: '{{card}}: check your supplies',
+        canteen: 'You have a canteen: heal 3 damage from an investigator here',
+        none: 'You have no canteen: heal 1 damage from an investigator here',
+      },
       arrowsFromTheTrees: {
         prompt: '{{card}}: how many Ally assets do you control?',
         allies0: 'None: take 1 damage',

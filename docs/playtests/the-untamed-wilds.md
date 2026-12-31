@@ -62,6 +62,7 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 - [ ] Only investigators at the Ruins of Eztli may spend the clues (3 or 2 per investigator); advancing ends the scenario with Resolution 1 or 2.
 - [ ] During Search for the Ruins the Eztli Guardians offer no fight and don't attack, and Arrows from the Trees does nothing. During The Guarded Ruins the Guardians have 1 more fight and evade, and Arrows from the Trees surges.
 - [ ] A failed investigation of the Ruins of Eztli draws the top encounter card.
+- [ ] River Canyon's action heals 1 damage from an investigator there, 3 if you have a canteen by the campaign log, once per game each.
 
 **Enemies and treacheries**
 
