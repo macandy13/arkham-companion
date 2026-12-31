@@ -547,6 +547,13 @@ export type EachInPlayRef = {
    * with `connectedTo`. None while it names none or has no place on a map.
    */
   beside?: { of: RelativeCard; side: MapSide };
+  /**
+   * Only locations further to `side` of the location `of` names, in its row (left, right) or
+   * column (above, below), at any distance (`locationsBeyond`): "each location to the east of
+   * your location (on the same row)" is `{ of: yourLocation(), side: 'right' }`. None while it
+   * names none or has no place on a map.
+   */
+  beyond?: { of: RelativeCard; side: MapSide };
   /** Only locations card effects may place barriers next to, not Desolate Coastline (`CardStats.refusesBarriers`). */
   takesBarriers?: true;
 } & CardFilter;

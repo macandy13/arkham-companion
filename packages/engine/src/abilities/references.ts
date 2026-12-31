@@ -39,7 +39,7 @@ import {
 } from '../lookup';
 import { type CardInstance, type Decision, type GameState, type Investigator } from '../state';
 import { beneath, threatAreaOf, type Zone } from '../zone';
-import { locationAtCell, locationBeside } from '../map';
+import { locationAtCell, locationBeside, locationsBeyond } from '../map';
 import { barriersBetween, refusesBarriers } from '../barriers';
 import {
   type AbilityEffect,
@@ -511,6 +511,15 @@ export function eachId(
           ? undefined
           : locationBeside(state, besideOf, each.beside.side);
       if (each.beside !== undefined && besideIt === undefined) return [];
+      const beyondOf =
+        each.beyond === undefined
+          ? undefined
+          : (resolveRefs(each.beyond.of, refs) as InstanceId | undefined);
+      if (each.beyond !== undefined && beyondOf === undefined) return [];
+      const beyondIt =
+        each.beyond === undefined || beyondOf === undefined
+          ? undefined
+          : locationsBeyond(state, beyondOf, each.beyond.side);
       return cardsInPlay(state)
         .filter((card) => matchesCard(ctx, state, card, each))
         .filter((card) => {
@@ -555,6 +564,7 @@ export function eachId(
                 state.meta.playerCount,
               )) &&
             (besideIt === undefined || card.id === besideIt) &&
+            (beyondIt === undefined || beyondIt.includes(card.id)) &&
             (each.takesBarriers === undefined || !refusesBarriers(ctx, state, card.id))
           );
         })
