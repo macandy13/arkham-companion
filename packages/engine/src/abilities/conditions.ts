@@ -313,6 +313,8 @@ export function quantities(
       return [copiesInBagOrSealed(quantity.token, state.chaosBag, state.sealedTokens)];
     case 'carried':
       return [opened?.carried?.[quantity.token] ?? 0];
+    case 'discovered':
+      return [opened?.discovered ?? 0];
     case 'barriers':
       return namedIds(ctx, state, quantity.around, refs).map((id) =>
         barrierCountAround(state, id as InstanceId),
