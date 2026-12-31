@@ -179,7 +179,7 @@ export function CardActions({
         return (
           <ActionButton
             key={action}
-            icon={designator ?? 'cardAction'}
+            icon={designator === undefined || designator === 'draw' ? 'cardAction' : designator}
             actions={free ? 0 : actionCost}
             caption={caption}
             name={name}

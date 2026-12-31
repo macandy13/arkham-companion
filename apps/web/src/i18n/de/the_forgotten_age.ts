@@ -374,6 +374,13 @@ export const theForgottenAgeTexts = {
         enough: '10 oder mehr: Nichts passiert.',
         insane: 'Weniger als 10: Du wirst wahnsinnig.',
       },
+      repossession: {
+        action: '2 ziehen (1 Hinweis)',
+        prompt:
+          'Ziehe 2 Karten und zähle dann deine Handkarten. Sind es mehr, als dein Handkartenlimit erlaubt?',
+        within: 'Nicht mehr als dein Handkartenlimit: Nichts weiter.',
+        over: 'Mehr als dein Handkartenlimit: Ziehe 1 weitere Karte.',
+      },
       tasks: {
         foundTheProcess: 'Merkt euch, dass ihr „den Prozess gefunden“ habt.',
         dissectedAnOrgan: 'Merkt euch, dass ihr „ein Organ seziert“ habt.',

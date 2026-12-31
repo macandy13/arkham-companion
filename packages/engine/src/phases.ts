@@ -144,7 +144,8 @@ export function nextStepPlan(ctx: EngineContext, state: GameState): StepPlan | u
  * The draws an agenda adds at the end of step 1.3, ahead of the regular ones: 1 encounter card for
  * each doom in play, handed out one at a time in player order, starting over after the last
  * investigator (`CardStats.additionalDrawPerDoom`). Counted as the step begins: an agenda that
- * prints this has no doom threshold, so the check itself changes no doom. An investigator defeated
+ * prints this has no doom threshold, so the check itself changes no doom, and an agenda that
+ * advances to it in this very step has removed all doom from play. An investigator defeated
  * before their turn to draw draws nothing, as in step 1.4.
  */
 function doomDraws(ctx: EngineContext, state: GameState): PhaseStep[] {

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  atLocation,
   campaign,
   cardDbWith,
   emptyState,
@@ -9,6 +10,7 @@ import {
   PlayTable,
   PRINTED_HAND_SIZE,
   scenario,
+  type CardCode,
   type Command,
   type GameState,
   type SkillTestResult,
@@ -19,6 +21,7 @@ import {
   codesIn,
   makeCampaignLog,
   namesIn,
+  pendingIds,
   rememberFact,
   rolandMember,
   daisyMember,
@@ -300,6 +303,37 @@ describe('Return to The City of Archives Captive Subjects, in the Alien Conserva
         .keywords.map(({ name }) => name)
         .filter((name) => name === 'aloof' || name === 'hunter'),
     ).toEqual(keywords);
+  });
+});
+
+describe('Return to The City of Archives Arrival Chamber, as Daisy’s turn begins there', () => {
+  const arrivalChamber = instanceId(`${original.arrivalChamber}#1`);
+
+  it.each<{ enemy: string; code: CardCode; asked: readonly string[] }>([
+    {
+      enemy: 'a Scientist of Yith',
+      code: original.scientistOfYith,
+      asked: [`reaction:${arrivalChamber}:0`],
+    },
+    { enemy: 'Captive Subjects, no Yithian', code: codes.captiveSubjects, asked: [] },
+  ])('asks her $asked with $enemy there', ({ code, asked }) => {
+    const table = rolandsTurnAt(cyclopeanVaults);
+    table.endTurn(roland);
+    table.play({
+      type: 'MoveInvestigator',
+      investigatorId: daisy,
+      to: arrivalChamber,
+      ignoreConnections: true,
+    });
+    table.play({
+      type: 'MoveCard',
+      cardId: instanceId(`${code}#1`),
+      to: atLocation(arrivalChamber),
+    });
+
+    table.startTurn(daisy);
+
+    expect(pendingIds(table.state)).toEqual(asked);
   });
 });
 

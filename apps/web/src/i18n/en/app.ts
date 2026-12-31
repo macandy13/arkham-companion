@@ -1705,6 +1705,7 @@ export const appTexts = {
       resign: 'Resign',
       parley: 'Parley',
       evade: '$t(terms.evade)',
+      draw: 'Draw',
       explore: 'Explore',
       plain: '$t(terms.action)',
     },

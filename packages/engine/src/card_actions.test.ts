@@ -80,6 +80,7 @@ import {
   investigatorOf,
   pendingIds,
   rejectionFrom,
+  rejectionOf,
   stateAfter,
   tokensOf,
 } from '../test/utils';
@@ -2654,5 +2655,82 @@ describe('A card action with the Evade designator', () => {
     table.useCardAction(alice, serpent);
 
     expect(table.state.cards[ghoul]?.tokens).toEqual({ damage: 2 });
+  });
+});
+
+describe('A card action with the Draw designator, on the act during alice’s turn', () => {
+  const studies = instanceId('studies');
+  /** "[action]: Draw. Draw 2 cards instead of 1." */
+  const drawTwo: CardAction = { designator: 'draw', effects: [drawCards(2)] };
+  const aliceUnderTheAct = newGame()
+    .withLocation(hall, blankLocation('hall'), { revealed: true })
+    .withInvestigator(alice, { locationId: hall })
+    .withAct(studies, blankAct('studies', { actions: [drawTwo] }))
+    .withTurnOf(alice);
+
+  it('has alice draw 2 cards after the attack of opportunity of the ghoul engaged with her', () => {
+    const table = PlayTable.start(
+      aliceUnderTheAct.withCard(ghoul, blankEnemy('ghoul', { damage: 1 }), engagedWith(alice)),
+    );
+
+    table.useCardAction(alice, studies);
+
+    expect(pendingIds(table.state)).toEqual([`attackOfOpportunity:${ghoul}`]);
+    expect(deferredCommands(table.events)).toEqual([]);
+
+    table.takeAttackOfOpportunity(ghoul);
+
+    expect(table.board.investigator(alice)).toMatchObject({ damage: 1, actions: 2 });
+    expect(deferredCommands(table.events)).toMatchObject([
+      { type: 'DrawCards', investigatorId: alice, amount: 2 },
+    ]);
+  });
+
+  it('is refused to alice, and not offered, while she cannot take draw actions', () => {
+    const interrogations = instanceId('interrogations');
+    const table = PlayTable.start(
+      aliceUnderTheAct.withCard(
+        interrogations,
+        blankTreachery('interrogations', {
+          restrictions: [{ cannot: ['draw'], what: 'actions', of: 'threatArea' }],
+        }),
+        threatAreaOf(alice),
+      ),
+    );
+
+    expect(table.board.cardAction(alice, studies, 0)).toBeUndefined();
+    expect(rejectionOf(() => table.useCardAction(alice, studies))).toEqual({
+      code: 'restrictedFor',
+      cannot: 'draw',
+      what: 'actions',
+      investigatorId: alice,
+      cardId: interrogations,
+    });
+  });
+
+  it('costs alice 2 actions while her first draw of the round costs 1 more, and is that draw', () => {
+    const table = PlayTable.start(
+      aliceUnderTheAct.withCard(
+        instanceId('drained'),
+        blankTreachery('drained', {
+          modifiers: [
+            {
+              value: 'actionCost',
+              of: 'threatArea',
+              actions: ['draw'],
+              limit: { per: 'round' },
+              by: 1,
+            },
+          ],
+        }),
+        threatAreaOf(alice),
+      ),
+    );
+    expect(table.board.cardAction(alice, studies, 0)).toMatchObject({ actions: 2 });
+
+    table.useCardAction(alice, studies);
+
+    expect(table.board.investigator(alice).actions).toBe(1);
+    expect(table.board.actionCost(alice, 'draw')).toBe(1);
   });
 });

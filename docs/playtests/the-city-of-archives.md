@@ -32,7 +32,8 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 - [ ] Yithian Presence goes to your threat area; with a Yithian enemy at your location, Investigate is off for that location and no card action that costs an action is offered to you, its own included. Its action hands you the discard of 2 cards and discards it.
 - [ ] Captive Mind asks its willpower (0) test and hands you the discard: all but X cards after a pass, X being your skill value for the test, and your whole hand after an automatic failure.
 - [ ] Act 2 advances by itself once three are true: the tasks among the reminders, and The Custodian in someone's play area.
-- [ ] Under act 3 the Yithian Observers hunt; act 3's objective is by hand, and advancing it ends the game with Resolution 1.
+- [ ] Under act 3 the Yithian Observers hunt. Its Draw action costs 1 clue, hands you 2 cards to draw and asks whether you hold more cards than your maximum hand size; if you do, you draw 1 more. Its holder can't take it with Cruel Interrogations. Act 3's objective is by hand, and advancing it ends the game with Resolution 1.
+- [ ] As your turn begins in the Interview Room (Arrival Chamber) with a Yithian enemy there, the app offers you 1 card to draw; you may pass.
 - [ ] Agenda 3 advancing defeats everyone, so the game ends without a resolution.
 - [ ] Each investigator card shows hand size 6 under agenda 2 and 4 under agenda 3, and 2 more while in the Yithian Orrery. As agenda 2 advances, each investigator with a pendant is handed 2 cards to draw, and under agenda 3 theirs stays 8 (10 in the Yithian Orrery).
 - [ ] Entering the Interview Room (Ichor-Filled Chamber) tests willpower (3) and deals 1 horror for each point it fails by.

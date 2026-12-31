@@ -1731,6 +1731,7 @@ export const appTexts = {
       resign: 'Aufgeben',
       parley: 'Verhandeln',
       evade: '$t(terms.evade)',
+      draw: 'Ziehen',
       explore: 'Erkunden',
       plain: '$t(terms.action)',
     },

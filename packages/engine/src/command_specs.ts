@@ -139,6 +139,7 @@ import {
 import {
   cardActionCostSteps,
   cardActionOf,
+  cardActionProvokes,
   cardActionSteps,
   handleUseCardAction,
 } from './card_actions';
@@ -609,10 +610,8 @@ const COMMAND_SPECS: CommandSpecs = {
   UseCardAction: {
     handle: handleUseCardAction,
     inPlayerWindow: true,
-    provokes: (command, ctx, state) => {
-      const { free, designator } = cardActionOf(ctx, state, command);
-      return free || designator !== undefined ? undefined : command;
-    },
+    provokes: (command, ctx, state) =>
+      cardActionProvokes(cardActionOf(ctx, state, command)) ? command : undefined,
     paysBeforeAttacks: true,
     mustChangeState: (command, ctx, state) => cardActionSteps(ctx, state, command),
     costSteps: (command, ctx, state) => cardActionCostSteps(ctx, state, command),
