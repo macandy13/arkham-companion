@@ -18,6 +18,7 @@ import {
   type CardAction,
   type CardDb,
   type CardStats,
+  payWith,
 } from '@arkham/engine';
 import { setBuilders } from '../card_builders';
 import { returnToTheForgottenAgeEncounterCardDefs } from '../return_to_the_forgotten_age/encounter_sets';
@@ -103,7 +104,7 @@ const returnToTheBoundaryBeyondOwnCardDefs: readonly CardStats[] = [
     symbol: 'square',
     connectsTo: ['diamond'],
     actions: [
-      { effects: [takeHorror(1), gainResources(2)] },
+      { cost: payWith(takeHorror(1)), effects: [gainResources(2)] },
       { ...exploreOnTop(), condition: tenOrMoreResources },
     ],
   }),

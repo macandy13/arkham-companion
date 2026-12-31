@@ -547,6 +547,7 @@ export {
 export {
   withAdvance,
   parleyAction,
+  payWith,
   resignAction,
   exploreAction,
   explores,

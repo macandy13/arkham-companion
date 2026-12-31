@@ -125,7 +125,12 @@ import {
   handleSpendActions,
   handleStartTurn,
 } from './turns';
-import { cardActionOf, cardActionSteps, handleUseCardAction } from './card_actions';
+import {
+  cardActionCostSteps,
+  cardActionOf,
+  cardActionSteps,
+  handleUseCardAction,
+} from './card_actions';
 
 /**
  * Everything `handle` needs to know about one kind of command, in one place:
@@ -202,6 +207,12 @@ export interface CommandSpec<C extends Command> {
    * `continueWith` must not read them: the resumed action passes it none.
    */
   paysBeforeAttacks?: true;
+  /**
+   * What the command still costs after its own events, as card effects that can ask something
+   * ("Take 1 horror:"): resolved before `continueWith` and, for an action that provokes, before
+   * the attacks of opportunity (`QueuedStep`'s `attacksOfOpportunity`).
+   */
+  costSteps?(command: C, ctx: EngineContext, state: GameState): Continuation[];
   /**
    * The steps of a command that may only be taken when they change the game state: an ability
    * can't be initiated when its effect can't (Rules Reference, "Triggered Abilities"). `handle`
@@ -538,6 +549,7 @@ const COMMAND_SPECS: CommandSpecs = {
     },
     paysBeforeAttacks: true,
     mustChangeState: (command, ctx, state) => cardActionSteps(ctx, state, command),
+    costSteps: (command, ctx, state) => cardActionCostSteps(ctx, state, command),
     continueWith: (command, _own, ctx, state) => cardActionSteps(ctx, state, command),
   },
   SetLeadInvestigator: {

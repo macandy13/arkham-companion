@@ -38,6 +38,7 @@ import {
   waitsForStepsByHand,
   type Decision,
   type GameState,
+  type HeldAction,
   type QueuedStep,
 } from './state';
 import { cardsInZone } from './lookup';
@@ -73,8 +74,8 @@ import { afterDrawSteps, followUpStep, MAX_TRIGGERED_COMMANDS, triggeredSteps } 
  * A player command that is an action provoking attacks of opportunity
  * (`CommandSpec.provokes`, `attackOfOpportunityDecisions`) yields one
  * decision per attacking enemy and queues the action until all of them are
- * answered (a card action's own costs are paid before that, `CommandSpec.paysBeforeAttacks`, so
- * only its effects wait); follow-ups never provoke, which is why this happens here and not
+ * answered (a card action's own costs are paid before that, `CommandSpec.paysBeforeAttacks` and
+ * `payThenProvoke`, so only its effects wait); follow-ups never provoke, which is why this happens here and not
  * in `resolveCommand`.
  * Pure: the same state, command and context always yield the same events.
  * Inside, the chain grows one `Resolution`, which never leaves this call.
@@ -109,6 +110,8 @@ export function handleWithCauses(
   const state = paid.reduce(apply, before);
   const provoking = spec.provokes?.(command, ctx, state);
   const action = provoking && isOwnTurnAction(state, provoking) ? provoking : undefined;
+  if (action && spec.costSteps && spec.costSteps(command, ctx, state).length > 0)
+    return payThenProvoke(ctx, before, command, action, paid);
   const costs = action && spec.paysBeforeAttacks ? spec.handle(ctx, state, command, true) : [];
   const attacks = action
     ? attackOfOpportunityDecisions(ctx, costs.reduce(apply, state), action)
@@ -143,6 +146,36 @@ export function handleWithCauses(
   // These questions stand in player order among the step's others, not ahead of them.
   resolution.waiting = [];
   emit(resolution, attackListEvents(ctx, resolution.state));
+  return { events: resolution.events, causes: resolution.causes };
+}
+
+/**
+ * `handle` for a provoking `action` whose cost card effects pay (`CommandSpec.costSteps`): they
+ * can ask something, so the attacks of opportunity follow them as a step of their own. `paid` is
+ * the payment in actions.
+ */
+function payThenProvoke(
+  ctx: EngineContext,
+  before: GameState,
+  command: Command,
+  action: HeldAction,
+  paid: readonly Event[],
+): CausedEvents {
+  const spec = commandSpec(command);
+  const state = paid.reduce(apply, before);
+  // An illegal action must be rejected before anything is paid or asked.
+  run(newResolution(ctx, state), [{ kind: 'command', command }], newBudget(), {
+    resumesStored: false,
+  });
+  const resolution = newResolution(ctx, before, askedBefore(before, command));
+  emit(resolution, paid);
+  const triggered = emitWithEffects(resolution, spec.handle(ctx, state, command, true));
+  const steps: Step[] = [
+    ...triggered,
+    ...(spec.costSteps?.(command, ctx, state) ?? []),
+    { kind: 'attacksOfOpportunity', command: action },
+  ];
+  run(resolution, steps, newBudget(), { resumesStored: true });
   return { events: resolution.events, causes: resolution.causes };
 }
 
@@ -572,6 +605,15 @@ function resolveQueuedStep(
         ...engagementsOnceGrantsChange(ctx, state, events),
       ]);
     }
+    case 'attacksOfOpportunity': {
+      const { command } = step;
+      if (!isActiveInvestigator(state, actorOf(command))) return [];
+      const attacks = attackOfOpportunityDecisions(ctx, state, command);
+      emit(resolution, attacks);
+      return attacks.length > 0
+        ? [{ kind: 'action', command, paid: true }]
+        : (commandSpec(command).continueWith?.(command, [], ctx, state) ?? []);
+    }
     case 'placeDrawnCard': {
       const { drawn } = step;
       const events = placeDrawnCard(ctx, state, drawn);
@@ -679,7 +721,10 @@ function resolveCommand(
     throw new CommandRejected({ code: 'changesNothing', command: command.type });
   if (surgeDraw(own)) budget.encounterCards ??= surgeChainCards(resolution.ctx, before, own);
   const continuation = withOrigin(
-    withinSurgeLimit(spec.continueWith?.(command, own, resolution.ctx, before) ?? [], budget),
+    [
+      ...(spec.costSteps?.(command, resolution.ctx, before) ?? []),
+      ...withinSurgeLimit(spec.continueWith?.(command, own, resolution.ctx, before) ?? [], budget),
+    ],
     origin,
   );
   if (spec.firesNoTriggers) {
