@@ -262,7 +262,7 @@ export type WindowEvent =
    * shuffled away, into the victory display; or `EnemyDefeated`), heard by the cards at the
    * location it was at, the location card included (`here`), naming it, and by the current agenda
    * and act that ask for it (`currentActOrAgenda`: "if the Relic of Ages leaves play", Shattered
-   * Aeons' act 4): "Forced – After an enemy in
+   * Aeons' act 4), which hear the location too: "Forced – After an enemy in
    * Underground Ruins leaves play: Place 1 doom on Underground Ruins", with `filter` for the
    * enemy. An engaged enemy leaves from its investigator's location.
    */

@@ -62,7 +62,7 @@ export function leftPlay(ctx: EngineContext, state: GameState, moved: CardMoved)
 
 /**
  * The `leftPlay` window of the card `cardId`, for the cards at `locationId`, which it left play
- * from (`here`, if it was at one), then for the current agenda and act.
+ * from (`here`, if it was at one), then for the current agenda and act. Both name that location.
  */
 export function leftPlayFrom(
   ctx: EngineContext,
@@ -70,9 +70,13 @@ export function leftPlayFrom(
   cardId: InstanceId,
   locationId: InstanceId | undefined,
 ): OpenedWindow[] {
-  const left = { window: { on: 'leftPlay' }, subjectId: cardId } as const;
+  const left = {
+    window: { on: 'leftPlay' },
+    subjectId: cardId,
+    ...(locationId === undefined ? {} : { locationId }),
+  } as const;
   return [
-    ...(locationId === undefined ? [] : openFor(ctx, state, { ...left, locationId }, 'here')),
+    ...(locationId === undefined ? [] : openFor(ctx, state, left, 'here')),
     ...openFor(ctx, state, left, 'currentActOrAgenda'),
   ];
 }

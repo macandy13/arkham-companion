@@ -24,12 +24,12 @@ Each scenario's own checklist holds for its Return to version too ([The Untamed 
 
 **Return to The Doom of Eztli**
 
-- [ ] Ancient Hall enters play with 1 doom per investigator; its action turns 1 of its doom into a clue. The compass flips one more by hand.
+- [ ] Ancient Hall enters play with 1 doom per investigator; its action turns 1 of its doom into a clue. The compass flips one more by hand (also in Return to Turn Back Time).
 
 **Return to Threads of Fate**
 
 - [ ] The setup asks how the investigators follow the Advertiser's story and builds the fourth, "g/h" act deck from the answer.
-- [ ] With act 3g, Impossible Pursuit, in play, advance it by hand when the Harbinger of Valusia leaves play, vanishing included.
+- [ ] Act 3g, Impossible Pursuit, advances by itself when the Harbinger of Valusia leaves play, defeated or vanished, and the investigator nearest to it takes control of Veda Whitsley.
 - [ ] Completing act 3h records that you recruited the help of another expedition, shown on the log, and offers Veda Whitsley.
 - [ ] With the log saying the Harbinger is still alive, the end replaces its damage with the damage on the new Harbinger now, or crosses the sentence out once it is in the victory display (also in Return to The Boundary Beyond and Return to Heart of the Elders Part 2, which set it aside with its logged damage and bring it out on agenda 1's reverse side).
 - [ ] The resolution reminds you that the act experience can't buy cards and goes to the Resupply Point first, where up to 10 experience buy supply points.

@@ -1,10 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import {
+  blankAct,
+  blankEnemy,
+  blankLocation,
   campaign,
   cardDbWith,
   emptyState,
+  engagedWith,
   execute,
+  instanceId,
   investigatorId,
+  newGame,
+  PlayTable,
   scenario,
   type CardCode,
   type GameState,
@@ -12,6 +19,7 @@ import {
 } from '@arkham/engine';
 import {
   answer,
+  cardIn,
   codesIn,
   daisyMember,
   makeCampaignLog,
@@ -190,6 +198,104 @@ describe('Return to Threads of Fate act 3s', () => {
     const ended = completeDeck(completeDeck(completeDeck(completeDeck(started()), 2), 3), 4);
 
     expect(ended.meta).toMatchObject({ ended: true, resolution: 'R1' });
+  });
+});
+
+describe('Return to Threads of Fate act 3g, Impossible Pursuit', () => {
+  const alice = investigatorId('alice');
+  const bob = investigatorId('bob');
+  const rivertown = instanceId('rivertown');
+  const northside = instanceId('northside');
+  const harbinger = instanceId('harbinger');
+  const vedaWhitsley = instanceId('veda_whitsley');
+  const ghoul = instanceId('ghoul');
+  const act3g = instanceId('act_3g');
+
+  /**
+   * Bob on his turn in Northside, engaged with a ghoul and the Harbinger, which holds `tokens` (health 20 for
+   * two, vanishing at its fourth resource); alice, who leads, is in Rivertown. Act 3g is the
+   * current act of the fourth deck, another act that of the first.
+   */
+  const bobFacingTheHarbinger = (tokens: { damage: number; resource: number }) =>
+    PlayTable.start(
+      newGame()
+        .withLocation(rivertown, blankLocation('Rivertown'), { revealed: true })
+        .withLocation(northside, blankLocation('Northside'), { revealed: true })
+        .withConnection(rivertown, northside)
+        .withInvestigator(alice, { locationId: rivertown })
+        .withInvestigator(bob, { locationId: northside })
+        .withAct(instanceId('another_act'), blankAct('another_act'))
+        .withAct(act3g, cardIn(returnToThreadsOfFateCards, codes.impossiblePursuit), 4)
+        .withCard(vedaWhitsley, cardIn(returnToThreadsOfFateCards, codes.vedaWhitsley), setAside)
+        .withCard(
+          harbinger,
+          cardIn(returnToThreadsOfFateCards, harbingerOfValusia),
+          engagedWith(bob),
+          { tokens },
+        )
+        .withCard(ghoul, blankEnemy('ghoul'), engagedWith(bob))
+        .withTurnOf(bob),
+    );
+
+  it.each([
+    {
+      leaves: 'is defeated',
+      tokens: { damage: 19, resource: 0 },
+      take: (table: PlayTable) => table.fight(bob, harbinger, { damage: 1 }),
+    },
+    {
+      leaves: 'vanishes',
+      tokens: { damage: 0, resource: 3 },
+      take: (table: PlayTable) => table.evade(bob, harbinger),
+    },
+  ])(
+    'advances and gives Veda Whitsley to bob, the nearest, as the Harbinger $leaves in Northside',
+    ({ tokens, take }) => {
+      const table = bobFacingTheHarbinger(tokens);
+
+      take(table);
+
+      expect(table.state.cards[act3g]?.zone).toEqual({ kind: 'outOfGame' });
+      expect(table.state.cards[vedaWhitsley]?.zone).toEqual({
+        kind: 'playArea',
+        investigatorId: bob,
+      });
+      expect(table.state.meta.ended).toBeUndefined();
+    },
+  );
+
+  it('has alice, who leads, pick who takes Veda Whitsley when she and bob are both in Northside, and then advances', () => {
+    const table = bobFacingTheHarbinger({ damage: 19, resource: 0 });
+    table.moveTo(alice, northside, { free: true });
+
+    table.fight(bob, harbinger, { damage: 1 });
+    expect(table.state.cards[act3g]?.zone).toEqual(fourthActDeck);
+    table.answerOnly('alice');
+
+    expect(table.state.cards[vedaWhitsley]?.zone).toEqual({
+      kind: 'playArea',
+      investigatorId: alice,
+    });
+    expect(table.state.cards[act3g]?.zone).toEqual({ kind: 'outOfGame' });
+  });
+
+  it('stays when another enemy is defeated next to the Harbinger', () => {
+    const table = bobFacingTheHarbinger({ damage: 0, resource: 0 });
+
+    table.play({ type: 'DefeatEnemy', enemyId: ghoul });
+
+    expect(table.state.cards[act3g]?.zone).toEqual(fourthActDeck);
+    expect(table.state.cards[vedaWhitsley]?.zone).toEqual(setAside);
+  });
+
+  it('stays while the Harbinger, attacked and evaded, is still in play', () => {
+    const table = bobFacingTheHarbinger({ damage: 0, resource: 0 });
+
+    table.fight(bob, harbinger, { damage: 1 });
+    table.evade(bob, harbinger);
+
+    expect(table.state.cards[act3g]?.zone).toEqual(fourthActDeck);
+    expect(table.state.cards[vedaWhitsley]?.zone).toEqual(setAside);
   });
 });
 
