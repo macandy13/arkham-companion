@@ -12,6 +12,7 @@ import {
   enemyAttackList,
   engagedWith,
   execute,
+  fixed,
   instanceId,
   investigatorId,
   itsLocation,
@@ -2207,6 +2208,20 @@ describe('SpawnEnemy with "Put a random set-aside location into play and spawn E
     expect(zoneOf(after, eater)).toEqual(atLocation(chasm));
     expect(after.pending).toEqual([]);
     expect(checkInvariants(after)).toEqual([]);
+  });
+
+  it('puts a single-sided pit into play revealed with its 2 clues', () => {
+    const pit = instanceId('pit');
+    const pitCard = blankLocation('pit', { singleSided: true, clues: fixed(2) });
+    const { context, state } = aliceInHall
+      .withCard(eater, eaterCard, encounterDiscard)
+      .withCard(pit, pitCard, setAside)
+      .start();
+
+    const after = stateAfter(context, state, aliceDrawsTheEater);
+
+    expect(after.cards[pit]).toMatchObject({ faceUp: true, tokens: { clue: 2 } });
+    expect(zoneOf(after, eater)).toEqual(atLocation(pit));
   });
 
   it.each<{ seed: number; arrives: InstanceId; staysAside: InstanceId }>([

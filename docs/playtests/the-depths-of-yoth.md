@@ -41,7 +41,7 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 - [ ] Exploring from Forked Path with a map in the explorer's supplies finds up to 2 connecting locations; once both are on the map, the app asks which one to move to.
 - [ ] Drawing Pit Warden spawns it at Yig's location while Yig is in play, otherwise it goes into the pursuit area.
 - [ ] Yig takes no damage while another ready Serpent enemy is at its location; each other Serpent there shows alert and retaliate.
-- [ ] Drawing Eater of the Depths puts a random set-aside location into play, unrevealed, with the Eater there; with none set aside the Eater is discarded.
+- [ ] Drawing Eater of the Depths puts a random set-aside location into play, revealed with its clues, with the Eater there; with none set aside the Eater is discarded.
 - [ ] Agenda 7 ends the game with Resolution 1.
 
 **End**

@@ -1,6 +1,6 @@
 import { candidatesOf } from './abilities/references';
 import { locationsInPlay, locationsNamed, requireLocationInPlay } from './board';
-import type { CardStats, EngineContext } from './cards';
+import { cardStats, type CardStats, type EngineContext } from './cards';
 import type { SpawnEnemy } from './commands';
 import { chooseInvestigator, chooseLocation, engageEvents, isEmptyLocation } from './engagement';
 import type { Event } from './events';
@@ -387,7 +387,10 @@ function randomSetAsideSpawn(ctx: EngineContext, state: GameState): SpawnPlan {
   return { kind: 'atRandomSetAside', candidates, mapId };
 }
 
-/** One of the plan's locations picked with the seeded RNG and put into play, unrevealed. */
+/**
+ * One of the plan's locations picked with the seeded RNG and put into play: unrevealed, or revealed
+ * with its clues when it is single-sided and so has no unrevealed side to show.
+ */
 function randomLocationEntered(
   ctx: EngineContext,
   state: GameState,
@@ -399,6 +402,9 @@ function randomLocationEntered(
     type: 'PutLocationIntoPlay',
     locationId,
     mapId,
+    ...(cardStats(ctx.cards, requireCard(state.cards, locationId).code).singleSided && {
+      withClues: true,
+    }),
   });
   return {
     locationId,
