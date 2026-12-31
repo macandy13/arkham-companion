@@ -16,9 +16,16 @@ import { Startup, type StartupTasks } from './screens/Startup';
 import type { AppState } from './state/app_state';
 // The app's fonts, self-hosted so the PWA has them offline: only the Latin subsets and the
 // weights the stylesheets use.
+import '@fontsource/alegreya/latin-400.css';
+import '@fontsource/alegreya/latin-400-italic.css';
+import '@fontsource/alegreya/latin-700.css';
+import '@fontsource/caveat/latin-500.css';
+import '@fontsource/caveat/latin-700.css';
+import '@fontsource/im-fell-double-pica/latin-400.css';
+import '@fontsource/im-fell-double-pica/latin-400-italic.css';
 import '@fontsource/im-fell-english-sc/latin-400.css';
-import '@fontsource/alegreya-sans/latin-400.css';
-import '@fontsource/alegreya-sans/latin-700.css';
+import '@fontsource/limelight/latin-400.css';
+import '@fontsource/special-elite/latin-400.css';
 import '@fontsource/federant/latin-400.css';
 import '@fontsource/grenze-gotisch/latin-400.css';
 import '@fontsource/libre-caslon-text/latin-400.css';

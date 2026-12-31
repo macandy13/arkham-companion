@@ -120,10 +120,8 @@ describe('MapBoard', () => {
       ['Doom 1', '1'],
     ]);
     expect(within(tile('study')).getByRole('listitem').textContent).toBe('obscuring_fog');
-    expect(within(tile('study')).getByText('Location')).toBeTruthy();
-    expect(tokensOf('hallway')).toEqual([]);
-    expect(within(tile('hallway')).getByText('Unrevealed')).toBeTruthy();
-    expect(within(tile('attic')).getByText('Unrevealed')).toBeTruthy();
+    expect(tokensOf('hallway')).toEqual([['Unrevealed', '?']]);
+    expect(tokensOf('attic')).toEqual([['Unrevealed', '?']]);
   });
 
   it('sizes the drawing of a lone location so its tile is 360 px wide, the near level’s first width and the largest its fit grows', () => {
@@ -367,8 +365,9 @@ describe('MapBoard', () => {
         backImageSrc: cardImagePath('/bundles/cards/cellar_back.png'),
       }),
     );
-    // The tokens on a tile are images too, one face per token set.
-    const pictureOf = (name: string) => tile(name).querySelector('image:not([data-token-face])');
+    // The pin and the tokens on a tile are images too, one face per token set.
+    const pictureOf = (name: string) =>
+      tile(name).querySelector('image:not([data-token-face], [data-part="pin"])');
     const requiredPictureOf = (name: string) => {
       const picture = pictureOf(name);
       if (!picture) throw new Error(`${name} has no picture`);
@@ -547,7 +546,7 @@ describe('MapBoard', () => {
 
     const lines = screen
       .getAllByRole('img')
-      .filter((image) => image.tagName === 'line')
+      .filter((image) => image.hasAttribute('data-string'))
       .map((line) => line.getAttribute('aria-label'));
     expect(lines).toEqual(['study – hallway', 'hallway to attic, one way']);
   });

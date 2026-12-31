@@ -85,17 +85,13 @@ export function ActStatus({
     </>
   );
 
+  const label =
+    act.number === undefined ? t('header.act') : t('header.actDeck', { number: act.number });
   return (
-    <HeaderSlot
-      label={
-        act.number === undefined ? t('header.act') : t('header.actDeck', { number: act.number })
-      }
-      card="act"
-      holder={act.id}
-      onOpen={onOpen}
-    >
+    <HeaderSlot label={label} card="act" holder={act.id} onOpen={onOpen}>
       <HeaderCard
         kind="act"
+        label={label}
         name={act.name}
         image={act.image}
         set={act.encounterSet}

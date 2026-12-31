@@ -9,8 +9,8 @@ import { InvestigatorFace } from './InvestigatorFace';
 import { ModalDialog } from '../screens/ModalDialog';
 
 /**
- * An investigator's whole card, opened from the art of the play screen's compact card (the
- * tablet's banner or the phone's strip) to read what the compact card leaves out: the printed
+ * An investigator's whole card, opened from the portrait on the play screen
+ * (`InvestigatorPanel`) to read what the panel leaves out: the printed
  * card's face (`InvestigatorFace`, `full`) with the name on its plates, the skills and counters
  * (`children`, the panel's own, so they read and tap as on the bar) and the traits, abilities and
  * flavour on its notebook page (`printed`, blank until the catalog has them). A native modal
@@ -91,7 +91,7 @@ export interface TurnedPage {
 
 /**
  * The whole card itself, as `InvestigatorCard` shows it and the phone's expanded investigator bar
- * in place of the strip: the face drawn `full`, the name (`nameId` names what it labels) and
+ * in place of the ringed portrait: the face drawn `full`, the name (`nameId` names what it labels) and
  * subname on its plates, the skills and counters (`children`) and the notebook page.
  */
 export function WholeCard({
@@ -113,11 +113,7 @@ export function WholeCard({
       data-picture={picture?.shown ? 'shown' : undefined}
       data-shape="full"
     >
-      <InvestigatorFace
-        picture={picture}
-        investigatorClass={classOf(printed?.factionCode)}
-        shape="full"
-      />
+      <InvestigatorFace picture={picture} investigatorClass={classOf(printed?.factionCode)} />
       <header>
         <h3 id={nameId}>{investigator.name}</h3>
         {printed?.subname && <p>{printed.subname}</p>}

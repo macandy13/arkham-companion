@@ -56,19 +56,15 @@ export function AgendaStatus({
       }
     />
   );
+  const label =
+    agenda.number === undefined
+      ? t('header.agenda')
+      : t('header.agendaDeck', { number: agenda.number });
   return (
-    <HeaderSlot
-      label={
-        agenda.number === undefined
-          ? t('header.agenda')
-          : t('header.agendaDeck', { number: agenda.number })
-      }
-      card="agenda"
-      holder={agenda.id}
-      onOpen={onOpen}
-    >
+    <HeaderSlot label={label} card="agenda" holder={agenda.id} onOpen={onOpen}>
       <HeaderCard
         kind="agenda"
+        label={label}
         name={agenda.name}
         image={agenda.image}
         set={agenda.encounterSet}

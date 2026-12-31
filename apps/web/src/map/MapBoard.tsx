@@ -41,7 +41,9 @@ import {
   onPawn,
   tileAt,
   TILE,
+  stringPath,
   tileOrigin,
+  tileTurn,
   viewBoxOf,
   type Box,
   type Lane,
@@ -503,6 +505,9 @@ function MapDrawing({
     lanes,
   );
   const { level, measure } = useTileLevel(svg, drawing.width);
+  const hereOnTurn = map.locations.find(({ id }) =>
+    board.investigatorsAt(id).some((investigator) => investigator.id === board.turn),
+  )?.id;
   return (
     <figure aria-labelledby={captionId}>
       <figcaption id={captionId}>{map.name}</figcaption>
@@ -597,6 +602,8 @@ function MapDrawing({
                     }
                     turnOrder={board}
                     pickable={onPick !== undefined && (pickable?.includes(location.id) ?? true)}
+                    here={hereOnTurn === location.id}
+                    turn={tileTurn(location.id)}
                     onOpen={() => {
                       // A tile is no place to put a location, so a tap on it waits for one.
                       if (!onPickPlace) (onPick ?? onOpenLocation ?? setDetailsFor)(location.id);
@@ -842,9 +849,9 @@ function ZoomControls() {
 }
 
 /**
- * One connection as a line between the edges of its tiles, with an arrowhead at the target of a
- * one-way connection. It is named after its locations, so the map's graph reads out as well as
- * it shows. A line with barriers on it (In Too Deep) is dashed (`data-barred`), as no
+ * One connection as a red string from photograph to photograph, sagging a little (`stringPath`), with
+ * an arrowhead at the target of a one-way connection. It is named after its locations, so the map's
+ * graph reads out as well as it shows. A string with barriers on it (In Too Deep) is dashed (`data-barred`), as no
  * investigator crosses it; their token is `Barriers`.
  */
 function Connection({
@@ -864,19 +871,18 @@ function Connection({
   const fromCell = cells[from];
   const toCell = cells[to];
   if (!fromCell || !toCell) return null;
-  const [start, end] = connectionEnds(fromCell, toCell);
   const names = { from: nameOf(map, from), to: nameOf(map, to) };
+  const path = stringPath(fromCell, toCell, { toEdge: oneWay });
   return (
-    <line
+    <g
       role="img"
       aria-label={oneWay ? t('map.oneWay', names) : t('map.connection', names)}
+      data-string=""
       data-barred={barred || undefined}
-      x1={start.x}
-      y1={start.y}
-      x2={end.x}
-      y2={end.y}
-      markerEnd={oneWay ? `url(#${arrowId})` : undefined}
-    />
+    >
+      <path data-part="string" d={path} markerEnd={oneWay ? `url(#${arrowId})` : undefined} />
+      <path data-part="twist" d={path} />
+    </g>
   );
 }
 

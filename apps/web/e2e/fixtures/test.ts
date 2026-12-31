@@ -46,18 +46,19 @@ export interface PlaymatOptions {
 }
 
 /**
- * The flat colour each playmat (by its file name, `src/styles/playmat*.svg`) is replaced with:
+ * The flat colour each playmat (by its file name, `src/styles/playmat*`) is replaced with:
  * its table's `--color-background` in `tokens.css`, the colour the playmat lies on.
  */
 const FLAT_PLAYMATS: Readonly<Record<string, string>> = {
   playmat: '#0b1614',
+  playmat_deep: '#04100f',
   playmat_stars: '#0a0820',
   playmat_rlyeh: '#031416',
   playmat_parchment: '#e8dcbf',
 };
 
 /** A built playmat's address: Vite adds a content hash to the file name. */
-const PLAYMAT = /\/assets\/(playmat(?:_[a-z]+)?)-[\w-]+\.svg$/;
+const PLAYMAT = /\/assets\/(playmat(?:_[a-z]+)?)-[\w-]+\.(?:svg|webp)$/;
 
 /**
  * Names what a test's end picture is about, so the picture shows that and no more

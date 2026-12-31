@@ -326,7 +326,8 @@
 
 #investigator-picker > div > ul > li > button > span {
   overflow: hidden;
-  font-family: var(--font-family-print);
+  font-family: var(--font-family-title);
+  font-style: italic;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -411,7 +412,7 @@
 
 #investigator-picker > div button > small[data-seat]::before {
   content: attr(data-seat);
-  font-family: var(--font-family-print);
+  font-family: var(--font-family);
   font-size: var(--font-size-note);
 }
 
@@ -490,7 +491,7 @@
 
 #investigator-picker dialog[data-dialog='investigator'] > article > footer > p {
   margin: 0 auto 0 0;
-  font-family: var(--font-family-print);
+  font-family: var(--font-family-title);
 }
 
 /* On a phone the values share one row, so the page stays short. */

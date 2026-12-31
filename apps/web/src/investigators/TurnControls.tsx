@@ -34,7 +34,7 @@ const BASIC_ACTIONS = ['investigate', 'takeResource', 'drawCard', 'playCard'] as
  * `PlayCardDialog`), investigate off where a card forbids it
  * (`LocationView.forbidden`, Locked Door) or forbids them to investigate where they stand
  * (`InvestigatorView.forbidden`, Yithian Presence), and take a resource, play or draw while a card
- * forbids them that (`InvestigatorView.forbidden`, Xochimilco, Dissonant Voices, the Guest Hall); then a button per card action the cards offer them (`BoardView.cardActions`, named by its
+ * forbids them that (`InvestigatorView.forbidden`, Xochimilco, Dissonant Voices, the Guest Hall); then a menu of the card actions the cards offer them (`BoardView.cardActions`, named by its
  * designator and card: "Resign · Parlor"; one with a group clue cost asks who pays, `useCluePayment`) and End, as in the prototype's turn row.
  * End on the round's last turn first asks whether to advance the act when the group holds its
  * clues (`AdvanceBeforeRoundEnds`), as the clues can't be spent once no turn runs. Before it,
@@ -49,11 +49,14 @@ export function TurnControls({
   investigator,
   onTurn,
   canStart,
+  docked = false,
 }: {
   board: BoardView;
   investigator: InvestigatorView;
   onTurn: boolean;
   canStart: boolean;
+  /** In the turn dock (`TurnDock`), which has the room to say "End turn" in full. */
+  docked?: boolean;
 }) {
   const { actions, busy } = usePlay();
   const { t } = useTranslation();
@@ -70,6 +73,7 @@ export function TurnControls({
     );
   if (!onTurn) return null;
   const left = investigator.actions;
+  const offers = board.cardActions(investigator.id);
   // Cards can grant more actions than the usual three, so the row grows to show every one.
   const slots = range(Math.max(BASE_ACTIONS_PER_TURN, left));
   const at = board.locationOf(investigator.id);
@@ -100,23 +104,32 @@ export function TurnControls({
           {t(`investigators.basicCaption.${action}`)}
         </button>
       ))}
-      {board.cardActions(investigator.id).map((offer) => {
-        const { cardId, action, groupClues } = offer;
-        const { caption, name } = cardActionLabel(t, offer);
-        return (
-          <button
-            key={`${cardId}:${action}`}
-            type="button"
-            aria-label={name}
-            disabled={busy}
-            onClick={() =>
-              pay(groupClues, cardId, (spend) => void actions.useCardAction(cardId, action, spend))
-            }
-          >
-            {caption}
-          </button>
-        );
-      })}
+      {offers.length > 0 && (
+        <menu>
+          {offers.map((offer) => {
+            const { cardId, action, groupClues } = offer;
+            const { caption, name } = cardActionLabel(t, offer);
+            return (
+              <li key={`${cardId}:${action}`}>
+                <button
+                  type="button"
+                  aria-label={name}
+                  disabled={busy}
+                  onClick={() =>
+                    pay(
+                      groupClues,
+                      cardId,
+                      (spend) => void actions.useCardAction(cardId, action, spend),
+                    )
+                  }
+                >
+                  {caption}
+                </button>
+              </li>
+            );
+          })}
+        </menu>
+      )}
       <button
         type="button"
         aria-label={t('investigators.endTurn')}
@@ -128,7 +141,7 @@ export function TurnControls({
           else setAskingToAdvance(act);
         }}
       >
-        {t('investigators.end')}
+        {t(docked ? 'investigators.endTurn' : 'investigators.end')}
       </button>
       {dialog}
       {askingToAdvance && (

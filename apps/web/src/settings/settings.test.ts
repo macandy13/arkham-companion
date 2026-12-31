@@ -100,6 +100,18 @@ describe('settings storage', () => {
     },
   );
 
+  it('opens the new default table where the former default, night and brass, was saved', () => {
+    localStorage.setItem(KEY, JSON.stringify({ tableSkin: 'nightAndBrass' }));
+
+    expect(loadSettings().tableSkin).toBe('deep');
+  });
+
+  it('keeps a night and brass table picked since', () => {
+    saveSettings({ ...DEFAULT_SETTINGS, tableSkin: 'nightAndBrass' });
+
+    expect(loadSettings().tableSkin).toBe('nightAndBrass');
+  });
+
   it.each([
     { cardLook: 'frames', cardTheme: 'exact' },
     { cardLook: 'faces', cardTheme: 'pictures' },

@@ -56,9 +56,9 @@ importers:
       '@arkham/util':
         specifier: workspace:*
         version: link:../../packages/util
-      '@fontsource/alegreya-sans':
-        specifier: ^5.3.1
-        version: 5.3.1
+      '@fontsource/alegreya':
+        specifier: ^6.0.2
+        version: 6.0.2
       '@fontsource/caveat':
         specifier: ^5.3.1
         version: 5.3.1
@@ -77,12 +77,21 @@ importers:
       '@fontsource/grenze-gotisch':
         specifier: ^5.3.1
         version: 5.3.1
+      '@fontsource/im-fell-double-pica':
+        specifier: ^6.0.1
+        version: 6.0.1
       '@fontsource/im-fell-english-sc':
         specifier: ^5.3.1
         version: 5.3.1
       '@fontsource/libre-caslon-text':
         specifier: ^5.3.1
         version: 5.3.1
+      '@fontsource/limelight':
+        specifier: ^6.0.0
+        version: 6.0.0
+      '@fontsource/special-elite':
+        specifier: ^6.0.0
+        version: 6.0.0
       dexie:
         specifier: ^4.4.7
         version: 4.4.7
@@ -1079,8 +1088,8 @@ packages:
       '@noble/hashes':
         optional: true
 
-  '@fontsource/alegreya-sans@5.3.1':
-    resolution: {integrity: sha512-EH/iPckWBdlqaMAmm3nnr8JSa/7uFQ+3SzEpSM9ATPz7tHI06Ik4NPkYS/U3c7SpS3GAU3LBR6i4qADLPnChKg==}
+  '@fontsource/alegreya@6.0.2':
+    resolution: {integrity: sha512-yuIrSgA9fekScOR1A3X2ZVI28FRYqwnfmb1CIVxyuQViGMUpA7QJmO4/vvSZgdya1UrAof4vS1jGjxLG0osCbg==}
 
   '@fontsource/caveat@5.3.1':
     resolution: {integrity: sha512-iLWolDy4/kxYfQBOOfiTDNqTCKuGon5sU29GDXPyYJbR3FZABOpjQf+FTnEFhv7yCIY6klQZ1ex6oBi3umnSsQ==}
@@ -1100,11 +1109,20 @@ packages:
   '@fontsource/grenze-gotisch@5.3.1':
     resolution: {integrity: sha512-Safdi6uymCVD1GUrPfFAnIh92+m71gqu+Et5GjlVqlTKL41E93b5/p3/UDAsY4zuzU+Ts2o+8vO7uHcNk1T+Pg==}
 
+  '@fontsource/im-fell-double-pica@6.0.1':
+    resolution: {integrity: sha512-CUb0+nFu6UfrXbDwuraO1C7YprxhjUfCymzmIuWVHqsKbEx9Ctt+m0iLAJHQooYklkYczt7/00IxOPM0GQUreg==}
+
   '@fontsource/im-fell-english-sc@5.3.1':
     resolution: {integrity: sha512-6G8jLuHBdpNbTy0TwMFD1hJ0GrTFtngbEwWOfY5ZhCds5P51Z2UsAfsS6Y0dO07pb/cXePr7mJXn0/hfPVNIaw==}
 
   '@fontsource/libre-caslon-text@5.3.1':
     resolution: {integrity: sha512-avwhEHOaj5FuB4negxYOcmOKw9qehZw/KVqZKbxhT5cQEm7XRzttv3f5+eJKVPlxYvMcOW3pCDZPle9K69XzIw==}
+
+  '@fontsource/limelight@6.0.0':
+    resolution: {integrity: sha512-h1zt0xoRCbbQTghdjc8Ayo2PxO+0I7mrQh1k86r1JMCIH7OxcmOHOW5HjPriN0kVU0AklKU4skEUc37slHI4DQ==}
+
+  '@fontsource/special-elite@6.0.0':
+    resolution: {integrity: sha512-zM5+OO+f9zuxMZytiAk1fw0y+te/p+6Og3bQiYke7uu0MPTk6tLYgWmz/O/m+3Mta4QBPNC/l31uWikzIzueMg==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -4658,7 +4676,7 @@ snapshots:
 
   '@exodus/bytes@1.16.0': {}
 
-  '@fontsource/alegreya-sans@5.3.1': {}
+  '@fontsource/alegreya@6.0.2': {}
 
   '@fontsource/caveat@5.3.1': {}
 
@@ -4672,9 +4690,15 @@ snapshots:
 
   '@fontsource/grenze-gotisch@5.3.1': {}
 
+  '@fontsource/im-fell-double-pica@6.0.1': {}
+
   '@fontsource/im-fell-english-sc@5.3.1': {}
 
   '@fontsource/libre-caslon-text@5.3.1': {}
+
+  '@fontsource/limelight@6.0.0': {}
+
+  '@fontsource/special-elite@6.0.0': {}
 
   '@humanfs/core@0.19.2':
     dependencies:

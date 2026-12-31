@@ -23,7 +23,7 @@ import { healthLeft } from './enemyHealth';
 import './enemies.css';
 import { type How } from '../state/gameActions';
 import { usePlay } from '../screens/PlayContext';
-import { CardStats } from '../screens/CardStats';
+import { CardStats, HealthMoons } from '../screens/CardStats';
 
 /**
  * One enemy in full, opened by a tap on its card or its map token, on the card shell
@@ -120,7 +120,16 @@ export function EnemyDetails({
           {
             symbol: 'health',
             label: t('enemy.health'),
-            value: left === undefined ? '–' : t('enemy.healthLeft', { left, max: enemy.health }),
+            value:
+              left === undefined || enemy.health === undefined ? (
+                '–'
+              ) : (
+                <HealthMoons
+                  left={left}
+                  max={enemy.health}
+                  name={t('enemy.healthLeft', { left, max: enemy.health })}
+                />
+              ),
           },
           { symbol: 'evade', label: t('enemy.evade'), value: stats.evade },
         ]}

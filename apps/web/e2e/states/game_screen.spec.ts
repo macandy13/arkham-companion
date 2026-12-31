@@ -84,7 +84,6 @@ test('Roland Banks’ whole card in the card pictures style, his counters live o
   await page.getByLabel('Card style').selectOption('Card pictures');
   await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
   const roland = page.getByRole('region', { name: 'Roland Banks' });
-  await expect(roland.getByRole('article')).toHaveAttribute('data-picture', 'shown');
 
   await roland.getByRole('button', { name: "Show Roland Banks's card" }).click();
 

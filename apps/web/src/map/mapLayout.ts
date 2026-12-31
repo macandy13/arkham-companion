@@ -28,8 +28,7 @@ export interface Box extends Point {
 
 /**
  * Size of a location tile and the gap between tiles, in SVG user units. A tile is landscape
- * (ML.1): the location's art across its width under a slim frame, as the digital edition draws
- * locations, rather than the portrait card, whose lower half is a page of text the map does not
+ * (ML.1): a photograph of the location, rather than the portrait card, whose lower half is a page of text the map does not
  * need. It is as tall as a card is wide (150, half an ArkhamDB scan's 300) and 8 : 5 wide, about
  * the art band's proportions on the printed card (`LOCATION_ART`). The drawing fits its box, growing
  * up to 1.5 times these sizes (`MapBoard`'s `MAX_FIT`, the near level's first width). Rows
@@ -43,14 +42,15 @@ export const TILE = { width: 240, height: 150, gap: 36, rowGap: 60 } as const;
  * Where the pieces on a tile sit, in SVG user units from its top left corner (the printed card's
  * own parts are on its face, `LOCATION_FACE`, in face units, a tile being half its face):
  * attached cards lie in strips tucked under the foot (`stripsBox`), and pawns and
- * enemies stand down the tile's left and right edges from under the name plate along the top,
- * `band` deep, to the frame's `inset` above the bottom edge (`piecesOnTile`). Pawns and enemies
- * share one radius.
+ * enemies stand down the photograph's left and right edges, their centres `edge` in from them,
+ * from `band` below its top, clear of the connection symbol in the corner, to `inset` above the
+ * bottom edge (`piecesOnTile`). Pawns and enemies share one radius.
  */
 export const CONTENT = {
   inset: 10,
-  band: LOCATION_FACE.plateBottom * TILE_PER_SCAN,
-  pawnRadius: 14,
+  band: 28,
+  edge: 8,
+  pawnRadius: 20,
   pawnGap: 6,
 } as const;
 
@@ -76,8 +76,8 @@ export function leadMarkerPoints(pawn: Point): Point[] {
 /** How far the lead marker's corners reach from its centre: half a pawn, so it reads as a badge. */
 const LEAD_MARKER_RADIUS = CONTENT.pawnRadius / 2;
 
-/** A badge's radius: half a pawn, like the lead marker. */
-export const BADGE_RADIUS = CONTENT.pawnRadius / 2;
+/** A badge's radius: a little under half a pawn, so three fit round its rim. */
+export const BADGE_RADIUS = 9;
 
 /**
  * The corners of the bookmark on an enemy token with reminders (MH.4d3), centred on `badge` (an
@@ -140,34 +140,43 @@ export function otherBadgeCentre(piece: Point, index: number): Point {
   return corners[index % corners.length] ?? piece;
 }
 
-/**
- * The top of the art window: about half way under the name plate, which lies over the art's top
- * edge, where the window takes the art band's proportions (`LOCATION_ART`, 12 : 7).
- */
-const ART_TOP = 10;
+/** The photograph's border of white paper round its art, narrow beside the strip at its foot. */
+const PHOTO_BORDER = 8;
 
 /**
- * Where a location's art shows on its tile: the whole width from half way under the name plate to
- * the bottom edge, so the frame's plates and discs (`LocationOrnament`) lie over its edges, as the
- * printed card lays its name plate over its art. Its proportions are those of the art band it
- * shows (`LOCATION_ART`).
+ * Where a location's art shows on its tile: inside the photograph's border, running on under the
+ * strip its name is written on (`PhotoCaption`), so the window keeps the proportions of the art band
+ * it shows (`LOCATION_ART`, 12 : 7).
  */
 export const ART_WINDOW = {
-  x: 0,
-  y: ART_TOP,
-  width: TILE.width,
-  height: TILE.height - ART_TOP,
+  x: PHOTO_BORDER,
+  y: PHOTO_BORDER,
+  width: TILE.width - 2 * PHOTO_BORDER,
+  height: ((TILE.width - 2 * PHOTO_BORDER) * 7) / 12,
 } as const;
 
+/** The most a photograph is turned either way, in degrees (`tileTurn`). */
+const MOST_TURN = 2;
+
 /**
- * Where a tile hangs its ability pills and reminder labels (`LocationPills`, ML.3): a box under
- * the name plate on the right, in from the pieces down the right edge, so the art stays clear on
+ * How a location's photograph hangs, in degrees: each a little askew, as nobody pins a photograph
+ * straight, and always the same for a location (`id`), so nothing moves as the game goes on. Worked
+ * out from the id's letters rather than the location's place, since locations move.
+ */
+export function tileTurn(id: InstanceId): number {
+  const mixed = [...id].reduce((sum, letter) => (sum * 31 + letter.charCodeAt(0)) % 997, 7);
+  return ((mixed % 9) - 4) * (MOST_TURN / 4);
+}
+
+/**
+ * Where a tile hangs its ability pills and reminder labels (`LocationPills`, ML.3): a box at the
+ * top of the art on the right, in from the pieces down the right edge, so the art stays clear on
  * the left, where the pawns stand, and above the clue token in the lower right corner. Each pill is
  * as wide as its words, right-aligned in the box (map.css); three fit one under the other.
  */
 export const PILLS_BOX = (() => {
-  const top = CONTENT.band + CONTENT.pawnGap;
-  const right = TILE.width - CONTENT.pawnRadius - CONTENT.pawnGap;
+  const top = 2 * PHOTO_BORDER;
+  const right = TILE.width - CONTENT.edge - CONTENT.pawnRadius - CONTENT.pawnGap;
   const width = TILE.width / 2;
   return { x: right - width, y: top, width, height: TILE.height / 3 } as const;
 })();
@@ -181,8 +190,8 @@ export function shrinkToFit(width: number, room: number): number {
 }
 
 /**
- * Where the `index`th token on a location lies, in face units: at the foot, on either side of the
- * medallion in turn (`LOCATION_FACE.tokens`), its doom first on the left, so no token moves when
+ * Where the `index`th token on a location lies, in face units: at the art's foot, on either side of
+ * its middle in turn (`LOCATION_FACE.tokens`), its doom first on the left, so no token moves when
  * another comes or goes.
  */
 export function footTokenCentre(index: number): Point {
@@ -201,26 +210,26 @@ export function footTokenCentre(index: number): Point {
 const STRIP = {
   height: 20,
   tuck: 4,
-  inset: (LOCATION_FACE.shroud.x + LOCATION_FACE.disc.setting) * TILE_PER_SCAN + CONTENT.pawnGap,
+  inset: (LOCATION_FACE.shroud.x + LOCATION_FACE.disc.radius) * TILE_PER_SCAN + CONTENT.pawnGap,
 } as const;
 
 /**
  * A map tile at the near level (ML.6b, `TileLevel`), laid out top to bottom like the printed card
  * while keeping its size, so the map neither grows nor moves as it zooms in: the page covers the
- * art's lower part from `page.y`, the foot plate with the set medallion, the shroud and clue discs and the
- * tokens rises by `footLift` face units to stand on the page's top edge, and the page below holds
+ * art's lower part from `page.y`, the strip with the name, the shroud and clue discs and the
+ * tokens rises by `captionLift` face units to stand on the page's top edge, and the page below holds
  * the card's text (`NearPage`), in from the pawns' and enemies' columns at the edges (`text`).
  */
 export const NEAR_TILE = (() => {
-  // The page takes the lower 54 of the tile: room for about four lines of a location's text at
-  // the sheet's type size (a longer text is set smaller), while the art keeps over half the tile.
+  // The page takes the lower 50 of the tile: room for about four lines of a location's text at
+  // the sheet's type size (a longer text is set smaller), while the art keeps the upper half.
   // The page lies over the art rather than ending the art's window, so moving between the levels
   // only moves and fades parts, which the stylesheet can animate (a nested svg's size it can't).
-  const pageTop = 96;
-  const side = CONTENT.pawnRadius + CONTENT.pawnGap;
+  const pageTop = 100;
+  const side = CONTENT.pawnRadius;
   const below = TILE.height - pageTop;
   return {
-    footLift: below / TILE_PER_SCAN,
+    captionLift: below / TILE_PER_SCAN,
     page: { x: 0, y: pageTop, width: TILE.width, height: below },
     text: { x: side, y: pageTop, width: TILE.width - 2 * side, height: below },
   } as const;
@@ -254,9 +263,12 @@ export function stripsReach(count: number): number {
 
 /**
  * How far past a tile's left and right edges the drawing reaches, so the pieces of a tile in the
- * first or last column are not cut off: a piece centred on the edge and a badge on its rim.
+ * first or last column are not cut off: a piece beside the edge and a badge on its rim.
  */
-const PIECE_OVERHANG = CONTENT.pawnRadius + BADGE_RADIUS;
+const PIECE_OVERHANG = CONTENT.pawnRadius + BADGE_RADIUS - CONTENT.edge;
+
+/** How far a tile's pin and its turned corners reach above its top edge (`LOCATION_FACE.pin`). */
+const PIN_OVERHANG = 20;
 
 /**
  * Where each location of `map` is drawn: its book layout cell, or for a location without one the
@@ -579,9 +591,14 @@ export function drawingBox(cells: readonly GridCell[], strips: number = MAP_STRI
   const top = Math.min(...origins.map(({ y }) => y));
   return {
     x: left - PIECE_OVERHANG,
-    y: top,
+    y: top - PIN_OVERHANG,
     width: Math.max(...origins.map(({ x }) => x)) - left + TILE.width + 2 * PIECE_OVERHANG,
-    height: Math.max(...origins.map(({ y }) => y)) - top + TILE.height + stripsReach(strips),
+    height:
+      Math.max(...origins.map(({ y }) => y)) -
+      top +
+      PIN_OVERHANG +
+      TILE.height +
+      stripsReach(strips),
   };
 }
 
@@ -611,6 +628,27 @@ export function connectionEnds(from: GridCell, to: GridCell): [Point, Point] {
     { x: start.x + dx * inside, y: start.y + dy * inside },
     { x: end.x - dx * inside, y: end.y - dy * inside },
   ];
+}
+
+/** How far a string sags at its middle, as a share of its length across the map. */
+const STRING_SAG = 0.05;
+
+/**
+ * The red string of a connection between the tiles in cells `from` and `to`, as an SVG path: from the
+ * middle of one photograph to the middle of the other, under both, so it reaches the paper however
+ * the photographs are turned, and hanging a little lower at its middle the further it runs across.
+ * With `toEdge` it ends at the target's edge, where a one-way string's arrowhead shows.
+ */
+export function stringPath(
+  from: GridCell,
+  to: GridCell,
+  { toEdge = false }: { toEdge?: boolean | undefined } = {},
+): string {
+  const start = centre(from);
+  const end = toEdge ? connectionEnds(from, to)[1] : centre(to);
+  const sag = Math.abs(end.x - start.x) * STRING_SAG;
+  const middle = { x: (start.x + end.x) / 2, y: (start.y + end.y) / 2 + sag };
+  return `M ${start.x} ${start.y} Q ${middle.x} ${middle.y} ${end.x} ${end.y}`;
 }
 
 /** The radius of the resource token that stands for the barriers on a connection (`barrierCentre`). */
@@ -674,8 +712,8 @@ interface Circle extends Point {
  * and the clues in the lower right one. The tokens lie on the foot, between the columns.
  */
 const KEEP_CLEAR: readonly Circle[] = [
-  { ...LOCATION_FACE.shroud, radius: LOCATION_FACE.disc.setting },
-  { ...LOCATION_FACE.clues, radius: LOCATION_FACE.disc.setting },
+  { ...LOCATION_FACE.shroud, radius: LOCATION_FACE.disc.radius },
+  { ...LOCATION_FACE.clues, radius: LOCATION_FACE.disc.radius },
 ].map(({ x, y, radius }) => ({
   x: x * TILE_PER_SCAN,
   y: y * TILE_PER_SCAN,
@@ -687,10 +725,10 @@ const PIECE_STEP = 2 * CONTENT.pawnRadius + CONTENT.pawnGap;
 
 /**
  * Where the pieces stand down one side of a tile, in the order they fill: centred on the edge at
- * `edgeX` first, from just under the name plate down to the frame's inset above the bottom edge,
+ * `edgeX` first, from `CONTENT.band` below the top down to the inset above the bottom edge,
  * each a `PIECE_STEP` below the one before, except that a piece that would come too close to a
- * printed disc (`KEEP_CLEAR`) moves down until it clears it. The first touches the plate, so
- * three fit down an edge above its corner disc. When the edge is full, the next column a step
+ * printed disc (`KEEP_CLEAR`) moves down until it clears it. Two
+ * fit down an edge above its corner disc. When the edge is full, the next column a step
  * further in (`inward`: +1 from the left edge, −1 from the right) fills the same way, over the
  * art. Positions are rounded up to whole units.
  */
@@ -735,7 +773,7 @@ export function piecesOnTile(
   enemies: readonly MapEnemyView[],
   vehicles: readonly VehicleView[] = [],
 ): PlacedPiece[] {
-  const leftSlots = sideSlots(0, 1);
+  const leftSlots = sideSlots(CONTENT.edge, 1);
   const pawnRow = (investigator: InvestigatorView): PlacedPiece[] => {
     const { x, y } = leftSlots.next().value;
     const engaged = enemies.filter(({ engagedWith }) => engagedWith === investigator.id);
@@ -760,7 +798,7 @@ export function piecesOnTile(
     ({ id }) => !vehicles.some(({ passengers }) => passengers.includes(id)),
   );
   const engagedRows = inNone.flatMap(pawnRow);
-  const rightSlots = sideSlots(TILE.width, -1);
+  const rightSlots = sideSlots(TILE.width - CONTENT.edge, -1);
   const loose = enemies
     .filter(({ engagedWith }) => !investigators.some(({ id }) => id === engagedWith))
     .map((enemy) => ({ enemy, engaged: false, centre: rightSlots.next().value }));

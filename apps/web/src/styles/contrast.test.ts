@@ -26,6 +26,7 @@ const root = colours(':root');
 /** Each table skin's colours: the night and brass table is the root's, the others override it. */
 const skins: Record<string, Record<string, string>> = {
   nightAndBrass: root,
+  deep: { ...root, ...colours(":root[data-skin='deep']") },
   stars: { ...root, ...colours(":root[data-skin='stars']") },
   rlyeh: { ...root, ...colours(":root[data-skin='rlyeh']") },
   parchment: { ...root, ...colours(":root[data-theme='light']") },

@@ -52,7 +52,7 @@
   border-width: var(--border-width);
   border-style: solid;
   border-radius: var(--radius-pill);
-  font-family: var(--font-family-print);
+  font-family: var(--font-family-title);
   text-decoration: none;
   cursor: pointer;
 }

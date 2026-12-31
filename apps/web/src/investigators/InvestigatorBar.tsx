@@ -18,12 +18,11 @@ import { canStartTurn } from './turnSteps';
  * view is the focused one (`data-focus`, `useSwipedTo`), and dots on each panel show its seat in
  * the row. Focus follows the turn, see `useFocus`,
  * and the row scrolls to it. There the focused investigator's name is a button that opens the
- * detail view on their panel, and the card is the slim strip (`InvestigatorFace`) to leave the map
- * room.
+ * detail view on their panel.
  * Expanded in place there (`whole`), each panel shows the whole card (`WholeCard`) instead.
  *
- * Off the phone the turn's steps lie in the turn dock under the map (`TurnDock`, `docked`), so a
- * panel holds the card alone and the column can give it its whole width.
+ * Off the phone the turn's steps lie in the turn dock beside or under the panels (`TurnDock`,
+ * `docked`, `ControlsPlace`).
  */
 export function InvestigatorBar({
   board,
@@ -83,7 +82,6 @@ export function InvestigatorBar({
           focused={focus === investigator.id}
           onShown={onOpen ? () => setFocus(investigator.id) : undefined}
           onOpen={focus === investigator.id ? onOpen : undefined}
-          shape={onOpen ? 'strip' : 'banner'}
           whole={whole}
           onTurn={board.turn === investigator.id}
           lead={board.lead === investigator.id}

@@ -221,7 +221,11 @@ test('Roland Banks with four treacheries and the Ghoul Priest, scrolled on to th
   await expect(threatArea.getByRole('listitem')).toHaveCount(5);
   await expect(ghoulPriest).not.toBeInViewport({ ratio: 1 });
 
-  await roland.getByRole('button', { name: 'Later cards in the threat area' }).click();
+  const later = roland.getByRole('button', { name: 'Later cards in the threat area' });
+  await later.click();
+  const fourthTreachery = threatArea.getByRole('listitem').nth(3);
+  await expect(fourthTreachery).toBeInViewport({ ratio: 1 });
+  await later.click();
 
   await expect(ghoulPriest).toBeInViewport({ ratio: 1 });
 });
@@ -288,13 +292,13 @@ test('Trapped’s full card offline, its story printed on its page above its obj
 test.describe('each table with its own playmat', () => {
   test.use({ realPlaymats: true });
 
-  test('the house map on the Night and brass table', async ({ page, pictureOf, isMobile }) => {
+  test('the house map on the From the deep table', async ({ page, pictureOf, isMobile }) => {
     test.skip(isMobile, ONE_PICTURE_PER_LOOK);
     pictureOf(page.getByRole('region', { name: 'Map' }));
     await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
 
     await expect(page.getByRole('region', { name: 'Roland Banks', exact: true })).toBeVisible();
-    await expect(page.locator('html')).toHaveAttribute('data-skin', 'nightAndBrass');
+    await expect(page.locator('html')).toHaveAttribute('data-skin', 'deep');
   });
 
   test('the house map on the parchment table', async ({ page, pictureOf, isMobile }) => {
@@ -309,6 +313,7 @@ test.describe('each table with its own playmat', () => {
   });
 
   for (const { skin, code } of [
+    { skin: 'Night and brass', code: 'nightAndBrass' },
     { skin: 'The Stars Are Right', code: 'stars' },
     { skin: 'Sunken R’lyeh', code: 'rlyeh' },
   ]) {
@@ -349,9 +354,10 @@ test('Roland Banks’ boosted skills on his card picture, the printed skill icon
   pictureOf,
   isMobile,
 }) => {
-  test.skip(isMobile, 'The phone draws its own strip in every card style, not the card picture.');
+  test.skip(isMobile, ONE_PICTURE_PER_LOOK);
   const roland = page.getByRole('region', { name: 'Roland Banks', exact: true });
-  pictureOf(roland.getByRole('article'));
+  const card = page.getByRole('dialog', { name: 'Roland Banks' }).getByRole('article');
+  pictureOf(card);
   await page.goto('/#/settings');
   await page.getByLabel('Card style').selectOption('Card pictures');
   await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
@@ -362,8 +368,10 @@ test('Roland Banks’ boosted skills on his card picture, the printed skill icon
   await bubble.getByRole('button', { name: 'Raise the Combat boost' }).click();
   await page.keyboard.press('Escape');
 
-  await expect(roland.getByRole('button', { name: 'Combat 6, boosted +2' })).toBeVisible();
-  await expect(roland.getByRole('article')).toHaveAttribute('data-picture', 'shown');
+  await roland.getByRole('button', { name: "Show Roland Banks's card" }).click();
+
+  await expect(card.getByRole('button', { name: 'Combat 6, boosted +2' })).toBeVisible();
+  await expect(card).toHaveAttribute('data-picture', 'shown');
 });
 
 test('the house map in the Eldritch card style', async ({ page, pictureOf, isMobile }) => {

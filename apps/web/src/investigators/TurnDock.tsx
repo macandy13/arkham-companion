@@ -7,11 +7,11 @@ import { canStartTurn } from './turnSteps';
 import './turn_dock.css';
 
 /**
- * The turn dock at the foot of the map (MI.21), where a tablet or computer takes the turn's steps,
- * so the investigator column holds only their cards and they can be as big as the column allows.
+ * The turn dock beside or under the investigators (MI.21, `ControlsPlace`), where a tablet or
+ * computer takes the turn's steps in one place whoever's turn it is.
  * While a turn runs it shows whose it is, their round portrait and name, then their turn controls
- * (`TurnControls`: the action arrows, the basic actions, the card actions and End); the map's width
- * has room for every caption and card action, which the column's could not hold. Between turns in
+ * (`TurnControls`: the actions left, the basic actions with their captions, the card actions and End
+ * turn). Between turns in
  * the investigation phase it offers a Start turn per investigator the players may pick next
  * (`canStartTurn`), each with their portrait, since the players choose the order. Otherwise it
  * shows nothing and the map takes its room.
@@ -30,7 +30,7 @@ export function TurnDock({ board }: { board: BoardView }) {
           <InvestigatorArt image={investigator.image} />
           <h2>{investigator.name}</h2>
         </header>
-        <TurnControls board={board} investigator={investigator} onTurn canStart={false} />
+        <TurnControls board={board} investigator={investigator} onTurn canStart={false} docked />
       </section>
     );
   }

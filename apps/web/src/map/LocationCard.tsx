@@ -109,6 +109,7 @@ export function LocationCard({
                 value={location.shroud}
                 printed={location.printedShroud}
                 centre={face.shroud}
+                radius={face.disc.radius}
               />
               <CountCircle
                 kind="clue"

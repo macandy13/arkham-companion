@@ -38,12 +38,14 @@ export function Counters({
   board,
   investigator,
   whole = false,
+  look = 'printed',
 }: {
   /** The board a clue dragged off the card lands on (`useClueDrag`). */
   board: BoardView;
   investigator: InvestigatorView;
   /** On the whole card (`InvestigatorCard`), which shows the hand size even at the printed 8. */
   whole?: boolean;
+  look?: HealthLook;
 }) {
   const { actions, busy } = usePlay();
   const { t } = useTranslation();
@@ -136,7 +138,7 @@ export function Counters({
           label={t('investigators.health')}
           value={health - damage}
           shown={t('investigators.left', { left: health - damage, max: health })}
-          printed={{ max: health, taken: damage }}
+          {...(look === 'printed' && { printed: { max: health, taken: damage } })}
           drag={dragOff(damage, damageBack.handlers)}
           {...bubbleFor('health')}
         />
@@ -145,7 +147,7 @@ export function Counters({
           label={t('investigators.sanity')}
           value={sanity - horror}
           shown={t('investigators.left', { left: sanity - horror, max: sanity })}
-          printed={{ max: sanity, taken: horror }}
+          {...(look === 'printed' && { printed: { max: sanity, taken: horror } })}
           drag={dragOff(horror, horrorBack.handlers)}
           {...bubbleFor('sanity')}
         />
@@ -223,6 +225,13 @@ export function statusLine(
 }
 
 /**
+ * How the counters show health and sanity: `printed`, the card's heart and brain in a ring of a pip
+ * per point (`PipRing`), or as `tokens` beside a number like the other counters, on the panel's
+ * portrait, which has no printed card under it.
+ */
+type HealthLook = 'printed' | 'tokens';
+
+/**
  * The counters of an investigator's panel, which the stylesheet gives their icons by. A double tap
  * opens a − / + bubble on each, doom too, which shows once a card places it and goes when the
  * players remove it, and the hand size, which no token counts.
@@ -240,7 +249,8 @@ interface Bubble {
 
 /**
  * The token each counter counts (MD.8b), which it shows its count on. Health and sanity count the
- * damage and horror taken, but show what is left on their printed symbol instead (`PipRing`).
+ * damage and horror taken, but show what is left, on their printed symbol instead of the token where
+ * the card is drawn (`HealthLook`).
  */
 const STAT_TOKENS: Record<Exclude<StatKind, 'handSize'>, GameTokenKind> = {
   health: 'damage',
@@ -254,7 +264,7 @@ const STAT_TOKENS: Record<Exclude<StatKind, 'handSize'>, GameTokenKind> = {
  * One counter of the panel (`kind`): its name (`short` where the full one does not fit its column,
  * with the full one as its title), its `value` (written as `shown` where the panel says more, such
  * as health against its maximum). Most show their count on their
- * token (`GameToken`, `STAT_TOKENS`). Health and sanity show as the card prints them (`printed`):
+ * token (`GameToken`, `STAT_TOKENS`). With `printed`, health and sanity show as the card prints them:
  * an anatomical heart or a brain with what is left on it, in a ring of a pip per point of the
  * printed maximum whose last pips, the damage or horror taken, are greyed (`PipRing`); the whole is
  * one image named by `shown` ("4/7"). The symbol also holds the printed heart or brain without

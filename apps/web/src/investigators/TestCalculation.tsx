@@ -151,9 +151,9 @@ function pickSkill(skills: TestedSkills, skill: SkillName): TestedSkills {
 }
 
 /**
- * The test block of every skill test dialog (MD.2b): the investigator's four skills as toggles,
- * the difficulty when the players set it (`onDifficulty`, the panel's own test; a decision's comes
- * from the card), their modifier and the result strip, which holds the draw button.
+ * The test block of every skill test dialog (MD.2b): the investigator's four skills as toggles and
+ * the test itself (`ResultStrip`), where the players set the difficulty too when no card gives it
+ * (`onDifficulty`, the panel's own test).
  */
 export function SkillTestBlock({
   board,
@@ -168,26 +168,9 @@ export function SkillTestBlock({
   difficulty?: number;
   onDifficulty?: (difficulty: number) => void;
 }) {
-  const { t } = useTranslation();
   return (
     <>
       <SkillToggles investigator={investigator} chosen={run.skills} onPick={run.pick} />
-      {difficulty !== undefined && onDifficulty && (
-        <Stepper
-          label={t('skillTest.difficulty')}
-          value={difficulty}
-          shown={String(difficulty)}
-          min={0}
-          onChange={onDifficulty}
-        />
-      )}
-      <Stepper
-        label={t('skillTest.modifier')}
-        hint={t('skillTest.modifierHint')}
-        value={run.modifier}
-        shown={signed(run.modifier)}
-        onChange={run.setModifier}
-      />
       <ResultStrip
         board={board}
         result={run.result}
@@ -196,6 +179,7 @@ export function SkillTestBlock({
         finished={run.finished}
         {...(run.odds ? { odds: run.odds } : {})}
         {...(board.chaosBag.length > 0 ? { onDraw: run.draw } : {})}
+        {...(difficulty !== undefined && onDifficulty ? { difficulty, onDifficulty } : {})}
       />
     </>
   );
@@ -240,15 +224,17 @@ function SkillToggles({
 }
 
 /**
- * The result of a test in three columns (MD.2b), read left to right like the sum at the table:
- * the skill value and what was added to it, the tokens drawn in the order they came out
- * (`DrawnTokenList`: a symbol token with its effect under it, a token a card changed marked so,
- * each tappable to change it as a card says, and their sum when several resolve), then the
- * outcome with the total against the difficulty and the margin. Before a token is out the draw
- * button (`onDraw`, left out when the bag is empty) stands where the tokens go and nothing stands
- * in the outcome's place; the draw takes every token the test reveals, so it is not offered
- * again, but a card can reveal another. A token whose effect the app does not know shows a "?"
- * and a reminder under the strip to add it by hand.
+ * The test in three columns (MD.2b), read left to right like the sum at the table: the skill value
+ * in big print over what makes it, with the players' modifier (committed cards and card effects)
+ * to step under it; the tokens drawn in the order they came out (`DrawnTokenList`: a symbol token
+ * with its effect under it, a token a card changed marked so, each tappable to change it as a card
+ * says, and their sum when several resolve); then the difficulty, with − and + where the players
+ * set it (`onDifficulty`). Before a token is out the draw button (`onDraw`, left out when the bag
+ * is empty) stands where the tokens go and the chances under the columns; the draw takes every
+ * token the test reveals, so it is not offered again, but a card can reveal another. Once the
+ * tokens settle the test, the outcome is stamped under the columns, with the total against the
+ * difficulty and the margin. A token whose effect the app does not know shows a "?" and a reminder
+ * to add it by hand.
  */
 function ResultStrip({
   board,
@@ -258,14 +244,18 @@ function ResultStrip({
   finished,
   odds,
   onDraw,
+  difficulty,
+  onDifficulty,
 }: {
   board: BoardView;
   result: SkillTestSuggestion;
-  run: Pick<SkillTestRun, 'drawn' | 'revealed' | 'act' | 'revealAnother' | 'replaceOptions'>;
+  run: SkillTestRun;
   skill: SkillName;
   finished: boolean;
   odds?: readonly SkillTestOdds[];
   onDraw?: () => void;
+  difficulty?: number;
+  onDifficulty?: (difficulty: number) => void;
 }) {
   const { t } = useTranslation();
   const { drawn, revealed } = run;
@@ -274,19 +264,28 @@ function ResultStrip({
   const known = effects.flatMap((effect) => effect ?? []);
   return (
     <section aria-label={t('skillTest.result')} data-part="strip">
-      <ol aria-label={t('skillTest.calculation')}>
-        {terms.map((step, index) => (
-          <li key={index}>
-            {termName(board, step, skill, t)}{' '}
-            <data value={step.change}>{index === 0 ? step.change : signed(step.change)}</data>
+      <div data-part="value">
+        <ol aria-label={t('skillTest.calculation')}>
+          {terms.map((step, index) => (
+            <li key={index}>
+              {termName(board, step, skill, t)}{' '}
+              <data value={step.change}>{index === 0 ? step.change : signed(step.change)}</data>
+            </li>
+          ))}
+          <li>
+            <data value={sum(terms.map((step) => step.change))}>
+              {sum(terms.map((step) => step.change))}
+            </data>
           </li>
-        ))}
-        <li>
-          <data value={sum(terms.map((step) => step.change))}>
-            {sum(terms.map((step) => step.change))}
-          </data>
-        </li>
-      </ol>
+        </ol>
+        <Stepper
+          label={t('skillTest.modifier')}
+          hint={t('skillTest.modifierHint')}
+          value={run.modifier}
+          shown={run.modifier === 0 ? t('skillTest.nothingAdded') : signed(run.modifier)}
+          onChange={run.setModifier}
+        />
+      </div>
       <figure>
         {drawn.length > 0 && <DrawnTokenList run={run} effects={effects} />}
         {drawn.length === 0 && onDraw && (
@@ -303,6 +302,21 @@ function ResultStrip({
           </figcaption>
         )}
       </figure>
+      <div data-part="against">
+        {difficulty !== undefined && onDifficulty ? (
+          <Stepper
+            label={t('skillTest.difficulty')}
+            value={difficulty}
+            shown={String(difficulty)}
+            min={0}
+            onChange={onDifficulty}
+          />
+        ) : (
+          <p>
+            <data value={result.difficulty}>{result.difficulty}</data> {t('skillTest.difficulty')}
+          </p>
+        )}
+      </div>
       {odds && <PassChances odds={odds} />}
       {drawn.length > 0 &&
         (finished ? (

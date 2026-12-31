@@ -569,7 +569,7 @@ describe('DecisionDialog', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Draw a token' }));
 
       const result = screen.getByRole('region', { name: 'Result' });
-      expect(within(result).getByRole('status').textContent).toBe('Fail 1 < 2 by 1');
+      expect(within(result).getByRole('status').textContent).toBe('Failed 1 < 2 by 1');
       expect(pickedOutcome()).toBe('Failed');
       expect(answered).not.toHaveBeenCalled();
     });

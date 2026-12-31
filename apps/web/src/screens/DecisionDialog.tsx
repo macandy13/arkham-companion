@@ -41,6 +41,7 @@ import { ReminderDuePage } from './ReminderDuePage';
 import { phaseOf } from './StepPages';
 import { triggerKey } from './reminderTriggers';
 import { usePlay } from './PlayContext';
+import { photoCaption } from './photo_caption';
 import { usePhone } from './usePhone';
 
 /**
@@ -97,7 +98,7 @@ export function DecisionDialog({
   return (
     <CardDialog
       name="decision"
-      {...(card ? { card } : {})}
+      {...(card ? { card, caption: photoCaption(t, board, card) } : {})}
       side={reverseSide ? 'back' : 'front'}
       // On a phone only the card's top peeks out beside the sheet, so a tap opens it to read.
       whole={reverseSide && !phone}

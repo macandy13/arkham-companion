@@ -22,6 +22,7 @@ import {
 } from '../investigators/investigator_class';
 import { InvestigatorBar } from '../investigators/InvestigatorBar';
 import { TurnDock } from '../investigators/TurnDock';
+import { controlsPlace, useTableRoom } from '../investigators/controlsPlace';
 import { LocationFocus } from '../map/LocationFocus';
 import { MapBoard, type DraggedMove } from '../map/MapBoard';
 import { DecisionDialog } from './DecisionDialog';
@@ -97,6 +98,7 @@ export function GameScreen({
   const open = current?.gameId === gameId ? current : undefined;
   const tableProfile = useTableProfileOf(open?.board, cardTexts);
   const phone = usePhone();
+  const room = useTableRoom();
   const detail = useDetailView();
   const mapPick = useMapPick(store, open, t);
   const readBefore = useReadBefore(open, t);
@@ -212,6 +214,7 @@ export function GameScreen({
                   id="board"
                   ref={boardElement}
                   data-view={detailTarget?.row}
+                  data-controls={phone ? undefined : controlsPlace(board, room)}
                   data-spawning={mapPick.spawning ? true : undefined}
                 >
                   <GameHeader

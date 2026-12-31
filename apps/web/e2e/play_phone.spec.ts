@@ -5,6 +5,7 @@ import { dragTo } from './fixtures/drag';
 import { takeTheWounds } from './fixtures/wounds';
 import {
   cluesToShareExport,
+  gatheringStartedForTwoExport,
   houseOpenedExport,
   midnightMasksStartedExport,
   rolandThreatenedExport,
@@ -319,4 +320,15 @@ test('swipe to an investigator on a phone and the map shows their lane', async (
     // Daisy Walker's lane shows beside it; most of hers stays off the screen.
     await expect(lane('Daisy Walker')).not.toBeInViewport({ ratio: 0.5 });
   });
+});
+
+// Journey: on a phone, a game for two begins with the jobs at the table. The second investigator's
+// panel waits off to the side in the row of panels, which must not widen the page under the dialog.
+test('the jobs at the table fit a phone while a second investigator waits off the screen', async ({
+  page,
+}) => {
+  await resumeImportedGame(page, 'Just set up', gatheringStartedForTwoExport('Just set up'));
+
+  await expect(page.getByRole('dialog', { name: 'At the table' })).toBeInViewport({ ratio: 1 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 });

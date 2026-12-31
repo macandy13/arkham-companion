@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from 'react';
+import { useCallback, useSyncExternalStore } from 'react';
 
 /**
  * The phone layout's media query: a phone held upright. The stylesheets' phone blocks (tokens.css,
@@ -13,19 +13,29 @@ const PHONE_QUERY = '(orientation: portrait) and (max-width: 40rem)';
  * False where the browser has no `matchMedia`, as in unit tests.
  */
 export function usePhone(): boolean {
-  return useSyncExternalStore(subscribe, matches, () => false);
+  return useMediaQuery(PHONE_QUERY);
 }
 
-function phoneQuery(): MediaQueryList | undefined {
-  return typeof window.matchMedia === 'function' ? window.matchMedia(PHONE_QUERY) : undefined;
+/**
+ * Whether the browser matches `query`, following it as the window changes; false where it has no
+ * `matchMedia`, as in unit tests.
+ */
+export function useMediaQuery(query: string): boolean {
+  const subscribe = useCallback(
+    (onChange: () => void) => {
+      const list = mediaQuery(query);
+      list?.addEventListener('change', onChange);
+      return () => list?.removeEventListener('change', onChange);
+    },
+    [query],
+  );
+  return useSyncExternalStore(
+    subscribe,
+    () => mediaQuery(query)?.matches ?? false,
+    () => false,
+  );
 }
 
-function subscribe(onChange: () => void): () => void {
-  const query = phoneQuery();
-  query?.addEventListener('change', onChange);
-  return () => query?.removeEventListener('change', onChange);
-}
-
-function matches(): boolean {
-  return phoneQuery()?.matches ?? false;
+function mediaQuery(query: string): MediaQueryList | undefined {
+  return typeof window.matchMedia === 'function' ? window.matchMedia(query) : undefined;
 }

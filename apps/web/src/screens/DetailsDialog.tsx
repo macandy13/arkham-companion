@@ -10,6 +10,7 @@ import { useTranslation } from 'react-i18next';
 import type { BoardView, CardFaceView, DecisionId, DecisionView } from '@arkham/engine';
 import { CardDialog } from './CardDialog';
 import { DecisionPage, decisionHeading } from './DecisionDialog';
+import { photoCaption } from './photo_caption';
 
 /** The open decision with the id of its pending entry, which keys its page so each starts afresh. */
 export interface OpenDecision {
@@ -128,6 +129,8 @@ export function DetailsDialog({
       <CardDialog
         name={name}
         {...(card ? { card } : {})}
+        // A card shown whole has its values on the page, so the note would only repeat them.
+        caption={card && !whole ? photoCaption(t, board, card) : undefined}
         drawn={drawn}
         whole={whole}
         {...(actor ? { actor } : {})}
@@ -146,7 +149,7 @@ export function DetailsDialog({
   return (
     <CardDialog
       name="decision"
-      {...(shown ? { card: shown } : {})}
+      {...(shown ? { card: shown, caption: photoCaption(t, board, shown) } : {})}
       drawn={own ? drawn : undefined}
       whole={own && whole}
       {...decisionHeading(t, board, view)}

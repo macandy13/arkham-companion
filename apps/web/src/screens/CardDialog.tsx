@@ -66,6 +66,7 @@ export function CardDialog({
   whole = false,
   justDrawn = false,
   waiting = [],
+  caption,
   actor,
   board,
   above,
@@ -100,6 +101,11 @@ export function CardDialog({
   justDrawn?: boolean;
   /** The cards behind `card`, next first (`DecisionView.waiting`). */
   waiting?: readonly CardFaceView[];
+  /**
+   * What the players noted on the card's photograph (`photoCaption`): a tablet shows it written on
+   * the paper under the card, a phone, whose card is a thumbnail, leaves it out.
+   */
+  caption?: string | undefined;
   actor?: InvestigatorView;
   /**
    * The game's board, in a dialog of the play screen: the actor's counters then stand on the page,
@@ -177,6 +183,7 @@ export function CardDialog({
           ) : (
             <SubjectCard card={card} side={side} drawn={drawn} onOpen={() => setZoomed(true)} />
           )}
+          {caption !== undefined && <figcaption>{caption}</figcaption>}
         </figure>
       )}
       {card === undefined && actor && <InvestigatorArt image={actor.image} />}

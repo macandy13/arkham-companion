@@ -89,7 +89,7 @@
 
 #board dialog[data-dialog='place-wounds'] > article > form > ul > li [data-wounds] > data {
   min-width: var(--button-compact);
-  font-family: var(--font-family-print);
+  font-family: var(--font-family);
   font-size: var(--font-size-title);
   font-variant-numeric: lining-nums tabular-nums;
   text-align: center;

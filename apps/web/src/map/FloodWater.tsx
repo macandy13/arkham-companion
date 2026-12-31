@@ -1,8 +1,8 @@
 import type { FloodLevel } from '@arkham/engine';
 import { useTranslation } from 'react-i18next';
-import { ART_WINDOW, TILE } from './mapLayout';
+import { ART_WINDOW } from './mapLayout';
 
-/** The art a fully flooded location still shows above the water, under the name plate. */
+/** The art a fully flooded location still shows above the water, at its top. */
 const DRY_TOP = 22;
 
 /** How far the water rises over the art: to its middle when partially flooded, nearly to the top when full. */
@@ -11,9 +11,9 @@ const WATERLINE: Record<Exclude<FloodLevel, 'unflooded'>, number> = {
   full: ART_WINDOW.y + DRY_TOP,
 };
 
-/** The surface's wave line across the whole tile, and a fainter one below it, set in from the sides. */
-const SURFACE = { crest: 3, step: 24 } as const;
-const UNDERTOW = { below: 10, left: 15, right: 30, crest: 2, step: 30 } as const;
+/** The surface's wave line across the whole art, and a fainter one below it, set in from the sides. */
+const SURFACE = { crest: 3, step: 28 } as const;
+const UNDERTOW = { below: 10, left: 15, right: 20, crest: 2, step: 30 } as const;
 
 /** A wavy line at `y` from `left` to `right`, a crest of `crest` every `step`. */
 function waves({
@@ -46,17 +46,19 @@ export function FloodWater({ level }: { level: Exclude<FloodLevel, 'unflooded'> 
   const { t } = useTranslation();
   const bottom = ART_WINDOW.y + ART_WINDOW.height;
   const top = WATERLINE[level];
-  const surface = waves({ y: top, left: 0, right: TILE.width, ...SURFACE });
+  const { x: left } = ART_WINDOW;
+  const right = left + ART_WINDOW.width;
+  const surface = waves({ y: top, left, right, ...SURFACE });
   return (
     <g data-flood={level} role="img" aria-label={t(`map.flood.${level}`)}>
-      <path data-part="water" d={`${surface} V ${bottom} H 0 Z`} />
+      <path data-part="water" d={`${surface} V ${bottom} H ${left} Z`} />
       <path data-part="surface" d={surface} />
       <path
         data-part="surface"
         d={waves({
           y: top + UNDERTOW.below,
-          left: UNDERTOW.left,
-          right: TILE.width - UNDERTOW.right,
+          left: left + UNDERTOW.left,
+          right: right - UNDERTOW.right,
           crest: UNDERTOW.crest,
           step: UNDERTOW.step,
         })}

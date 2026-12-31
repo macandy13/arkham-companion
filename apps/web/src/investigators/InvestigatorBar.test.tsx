@@ -129,7 +129,7 @@ describe('InvestigatorBar', () => {
     { stat: 'Health', name: '4/7', left: '4', pips: 7, greyed: 3 },
     { stat: 'Sanity', name: '5/6', left: '5', pips: 6, greyed: 1 },
   ])(
-    'draws $stat as the card prints it, $left left on its symbol in a ring of $pips pips, $greyed greyed',
+    'draws $stat on the whole card as it prints it, $left left on its symbol in a ring of $pips pips, $greyed greyed',
     ({ stat, name, left, pips, greyed }) => {
       const table = PlayTable.start(
         newGame()
@@ -143,7 +143,7 @@ describe('InvestigatorBar', () => {
       );
       render(
         <PlayingOn table={table}>
-          <InvestigatorBar board={table.board} />
+          <InvestigatorBar board={table.board} whole />
         </PlayingOn>,
       );
 
@@ -155,7 +155,7 @@ describe('InvestigatorBar', () => {
     },
   );
 
-  it('marks the health left on its symbol when damage is taken', () => {
+  it('marks the health left on its token when damage is taken', () => {
     const table = PlayTable.start(
       newGame()
         .withLocation(study, blankLocation('study'))
@@ -172,7 +172,7 @@ describe('InvestigatorBar', () => {
     rerender(bar());
 
     const health = within(panel('alder')).getByRole('img', { name: '3/7' });
-    expect(health.querySelector('data')?.getAttribute('data-delta')).toBe('−1');
+    expect(health.getAttribute('data-delta')).toBe('−1');
   });
 
   it('shows the four skills in the printed order, each named for screen readers', () => {
@@ -255,7 +255,7 @@ describe('InvestigatorBar', () => {
     );
     render(
       <PlayingOn table={table}>
-        <InvestigatorBar board={table.board} />
+        <InvestigatorBar board={table.board} whole />
       </PlayingOn>,
     );
     // The face is decorative (`aria-hidden`), so its picture has no role to find it by.
@@ -283,7 +283,7 @@ describe('InvestigatorBar', () => {
     );
     render(
       <PlayingOn table={table}>
-        <InvestigatorBar board={table.board} />
+        <InvestigatorBar board={table.board} whole />
       </PlayingOn>,
     );
     const card = within(panel('alder')).getByRole('article');
@@ -394,7 +394,7 @@ describe('InvestigatorBar', () => {
     });
   });
 
-  it("prints the subname and class of the investigator's card, looked up by its code", () => {
+  it("prints the subname and class on the investigator's whole card, looked up by its code", () => {
     const table = PlayTable.start(
       newGame()
         .withLocation(study, blankLocation('study'))
@@ -405,6 +405,7 @@ describe('InvestigatorBar', () => {
       <PlayingOn table={table}>
         <InvestigatorBar
           board={table.board}
+          whole
           printed={(code) =>
             code === 'alder' ? { subname: 'The Tester', factionCode: 'guardian' } : undefined
           }
@@ -465,29 +466,26 @@ describe('InvestigatorBar', () => {
     expect(textLength({ factionCode: 'seeker', text })).toBe(size);
   });
 
-  it.each([
-    {
-      view: "the phone's compact view, which opens the detail view",
-      onOpen: vi.fn(),
-      shape: 'strip',
-    },
-    { view: 'a wider screen', onOpen: undefined, shape: 'banner' },
-  ])('draws the card as the $shape on $view', ({ onOpen, shape }) => {
+  it("shows alder as his portrait in his class's colours, with the picture of his card in it", () => {
     const table = PlayTable.start(
       newGame()
         .withLocation(study, blankLocation('study'))
-        .withInvestigator(alder, { locationId: study }),
+        .withInvestigator(alder, {
+          locationId: study,
+          imageSrc: cardImagePath('/bundles/cards/alder.png'),
+        }),
     );
     render(
       <PlayingOn table={table}>
-        <InvestigatorBar board={table.board} onOpen={onOpen} />
+        <InvestigatorBar board={table.board} printed={() => ({ factionCode: 'guardian' })} />
       </PlayingOn>,
     );
 
-    // The shape is the stylesheet's to draw, so only its mark on the card says which one shows.
-    expect(
-      panel('alder').querySelector('[data-card="investigator"]')?.getAttribute('data-shape'),
-    ).toBe(shape);
+    const portrait = within(panel('alder')).getByRole('article');
+    expect(portrait.dataset).toMatchObject({ shape: 'portrait', class: 'guardian' });
+    expect(portrait.querySelector('picture img')?.getAttribute('src')).toBe(
+      'https://arkhamdb.com/bundles/cards/alder.png',
+    );
   });
 
   it("shows the whole card in the panel on the phone's expanded bar, its page text with it", () => {
@@ -2095,12 +2093,12 @@ describe('InvestigatorBar', () => {
     });
 
     it.each([
-      { treacheries: 4, arrows: [] },
+      { treacheries: 2, arrows: [] },
       {
-        treacheries: 5,
+        treacheries: 3,
         arrows: ['Earlier cards in the threat area', 'Later cards in the threat area'],
       },
-    ])('offers scroll arrows with $treacheries cards only past four', ({ treacheries, arrows }) => {
+    ])('offers scroll arrows with $treacheries cards only past two', ({ treacheries, arrows }) => {
       const frozenInFear = blankTreachery('frozen_in_fear');
       const game = newGame()
         .withLocation(study, blankLocation('study'))

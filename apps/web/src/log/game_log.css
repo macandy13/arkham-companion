@@ -147,7 +147,7 @@
   :is(#board, #campaign-log) dialog[data-shell][data-dialog='log'] > article {
     block-size: 100%;
     max-block-size: none;
-    padding-block-start: calc(var(--space-3) + var(--safe-top));
+    padding-block-start: calc(var(--space-4) + var(--safe-top));
     border: none;
     border-radius: 0;
   }

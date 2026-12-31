@@ -28,7 +28,8 @@
 #app > header :is(h1, p):first-child {
   font-weight: normal;
   color: var(--color-accent);
-  font-family: var(--font-family-print);
+  font-family: var(--font-family-title);
+  font-style: italic;
   font-size: var(--font-size-title);
   line-height: var(--app-bar-title-line-height);
 }
