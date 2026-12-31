@@ -1,6 +1,8 @@
 import {
+  alsoIf,
   actDecksInPlay,
   investigatorNearestTo,
+  itsLocation,
   playAreaOf,
   refillEncounterDeck,
   you,
@@ -430,17 +432,34 @@ const ichtacaAtHerDestination: readonly Ability[] = [
 ];
 
 /**
- * The Brotherhood Is Revealed's back: Ichtaca goes to the investigator nearest to Maria DeSilva
- * when she was the prey, else to the one nearest to the Black Cave (Cultist prey). Every prey is
- * out of play by then, so the branch is read off the act 2 that named the prey: Strange Relics
- * (conspirator) for Maria, out of the game once advanced. A defeated Maria is at no location, so
- * the lead investigator hands Ichtaca to any of the investigators.
+ * The Brotherhood Is Revealed's back, "The investigator nearest to Maria DeSilva takes control of
+ * the set-aside Ichtaca", when Maria was the prey: only as she is defeated does the game still know
+ * where she was, so Ichtaca is handed over then, just before `preyGone` advances the act.
+ */
+const ichtacaJoinsWhereMariaFell: Ability = {
+  window: {
+    on: 'defeated',
+    of: 'currentActOrAgenda',
+    filter: { code: codes.conspiratorMariaDeSilva, marked: ICHTACAS_PREY },
+  },
+  effects: [move(setAsideCopy(codes.ichtaca), playAreaOf(investigatorNearestTo(itsLocation())))],
+};
+
+/**
+ * The Brotherhood Is Revealed's back: Ichtaca goes to the investigator nearest to the Black Cave
+ * when the prey were Cultists, else to the one nearest to Maria DeSilva
+ * (`ichtacaJoinsWhereMariaFell`). Every prey is out of play by then, so the branch is read off the
+ * act 2 that named the prey: Strange Relics (conspirator) for Maria, out of the game once advanced.
+ * Maria's branch is for an act the players advance by hand, which finds Ichtaca still set aside.
  */
 const ichtacaAfterThePrey: readonly Ability[] = [
-  joinsNearest(
-    codes.ichtaca,
-    eachInZone([outOfGame], { code: codes.strangeRelicsConspirator }),
-    onlyCopy(codes.conspiratorMariaDeSilva),
+  alsoIf(
+    thereAre(eachInZone([setAside], { code: codes.ichtaca }), { min: 1 }),
+    joinsNearest(
+      codes.ichtaca,
+      eachInZone([outOfGame], { code: codes.strangeRelicsConspirator }),
+      onlyCopy(codes.conspiratorMariaDeSilva),
+    ),
   ),
   joinsNearest(
     codes.ichtaca,
@@ -960,7 +979,7 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
       code: codes.theBrotherhoodIsRevealed,
       name: 'The Brotherhood Is Revealed',
       stage: 3,
-      abilities: [preyGone, ...ichtacaAfterThePrey, lastActOfAll],
+      abilities: [ichtacaJoinsWhereMariaFell, preyGone, ...ichtacaAfterThePrey, lastActOfAll],
     }),
     modifiers: preyBonuses,
   },

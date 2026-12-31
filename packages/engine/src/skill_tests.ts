@@ -117,7 +117,7 @@ export function handleInvestigate(ctx: EngineContext, state: GameState, cmd: Inv
   const asIfThere = asIfAt(state, investigator.id, location.id);
   const reaction =
     cmd.usesOptional === undefined &&
-    !isRestrictedFor(ctx, state, investigator.id, 'trigger', 'reactions', location)
+    !isRestrictedFor(ctx, asIfThere, investigator.id, 'trigger', 'reactions', location)
       ? optionalUseWhenInvestigating(ctx, asIfThere, location, investigator.id)
       : undefined;
   if (reaction !== undefined) return askToUse(state, cmd, location, reaction);
