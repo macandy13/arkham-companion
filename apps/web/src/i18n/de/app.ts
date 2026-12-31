@@ -459,6 +459,8 @@ export const appTexts = {
     foundLabel: 'Ort gefunden',
     foundPrompt:
       '{{name}} hat {{card}} gefunden: bringe den Ort auf der Karte ins Spiel, dann geht {{name}} dorthin',
+    foundPromptOwnText:
+      '{{name}} hat {{card}} gefunden: bringe den Ort auf der Karte ins Spiel, dann sagt sein eigener Text, ob {{name}} dorthin geht',
     foundPromptStays:
       '{{name}} hat {{card}} gefunden: bringe den Ort auf der Karte ins Spiel. {{name}} kann sich gerade nicht bewegen und bleibt am bisherigen Ort',
     place: {

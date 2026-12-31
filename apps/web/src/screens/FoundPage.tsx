@@ -26,7 +26,12 @@ export function FoundPage({
   busy: boolean;
 }) {
   const { t } = useTranslation();
-  const { card, explorer, explorerStays } = found;
+  const { card, explorer, explorerStays, explorerMovesLater } = found;
+  const prompt = explorerStays
+    ? 'encounter.foundPromptStays'
+    : explorerMovesLater
+      ? 'encounter.foundPromptOwnText'
+      : 'encounter.foundPrompt';
   return (
     <CardDialog
       key={`found-${card.id}`}
@@ -42,7 +47,7 @@ export function FoundPage({
         tasks={[
           {
             kind: 'effect',
-            text: t(explorerStays ? 'encounter.foundPromptStays' : 'encounter.foundPrompt', {
+            text: t(prompt, {
               card: card.name,
               name: board.investigator(explorer).name,
             }),
