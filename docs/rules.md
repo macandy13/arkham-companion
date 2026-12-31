@@ -50,6 +50,7 @@ Each topic page links to its section on [ArkhamDB's copy of the Rules Reference]
 - [Keys](rules/keys.md)
 - [Flood levels](rules/flood.md)
 - [Barriers](rules/barriers.md)
+- [Vehicles](rules/vehicles.md)
 
 ## Card rulings
 

@@ -16,6 +16,7 @@ const CARD_FIELDS = {
   locationId: 'location',
   enemyId: 'enemy',
   hostId: 'host',
+  vehicleId: 'vehicle',
   from: 'from',
   to: 'to',
 } as const;

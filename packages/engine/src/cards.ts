@@ -262,6 +262,13 @@ export interface CardStats {
    */
   refusesBarriers?: true;
   /**
+   * Only on assets: the card is a vehicle (The Innsmouth Conspiracy's Vehicles rule, Devil Reef's
+   * Fishing Vessel): investigators at its location enter and leave it (`EnterVehicle`,
+   * `LeaveVehicle`), and those in it move with it (`passengerMoves`). `limit` is "Limit N
+   * investigators in this vehicle"; without it any number fit.
+   */
+  vehicle?: { limit?: number };
+  /**
    * Only on hunter enemies: "When [it] moves via its hunter keyword, it ignores all barriers"
    * (Innsmouth Shoggoth, In Too Deep), where other hunters go around them (`stepsAroundBarriers`).
    */
