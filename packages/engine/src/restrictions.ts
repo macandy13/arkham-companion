@@ -53,7 +53,9 @@ export const LOCATION_RESTRICTIONS = [
  * cannot discover or spend clues" is `clues: discover, spend`, Dissonant Voices' "You cannot play
  * assets or events" `cards: play`, Languor's "you cannot play or commit cards of that type"
  * `cards: play, commit`, the Guest Hall's "cannot take draw actions" `actions: draw` (the basic
- * action only; a card effect still draws), Narôgath's "cannot Parley with Cultist enemies"
+ * action only; a card effect still draws), the new Village Commons' "cannot take draw or resource
+ * actions" `actions: draw, resource` (the basic resource action only; a card effect still gives
+ * resources), Narôgath's "cannot Parley with Cultist enemies"
  * `actions: parley` (a card action with the Parley designator, `parleyAction`, on a card the
  * restriction's `with` matches), Lost in the Wilds' "You cannot move or explore" `self: move,
  * explore`, Entombed's "You cannot disengage from enemies or move" `self: disengage, move` (an
@@ -75,7 +77,7 @@ const RESTRICTED_VERBS = {
   clues: ['discover', 'spend'],
   resources: ['gain'],
   cards: ['play', 'commit', 'draw'],
-  actions: ['draw', 'parley', 'trigger'],
+  actions: ['draw', 'resource', 'parley', 'trigger'],
   reactions: ['trigger'],
   self: ['move', 'explore', 'disengage', 'investigate'],
   enemies: ['damage'],

@@ -201,8 +201,8 @@ const drawTheCardUnderneath: CardAction = {
   effects: [drawCard(beneath(yourLocation()))],
 };
 
-/** What both versions of a village location print alike. */
-interface VillageLocation {
+/** What every version of a village location prints alike (Return to Blood on the Altar adds a third). */
+export interface VillageLocation {
   name: string;
   symbol: LocationSymbol;
   connectsTo: readonly LocationSymbol[];
@@ -213,7 +213,7 @@ interface VillageLocation {
  * the cards' pictures, and the same action to draw the card underneath; the clues are fixed unless
  * `perInvestigator` says otherwise.
  */
-function villageLocation(
+export function villageLocation(
   location: VillageLocation,
   version: {
     code: CardCode;
@@ -237,32 +237,38 @@ function villageLocation(
   return version.perInvestigator ? stats : { ...stats, clues: fixed(version.clues) };
 }
 
-const bishopsBrook: VillageLocation = {
+/** The name and symbols every version of Bishop's Brook prints. */
+export const bishopsBrook: VillageLocation = {
   name: "Bishop's Brook",
   symbol: 'square',
   connectsTo: ['plus', 'circle', 'triangle'],
 };
-const burnedRuins: VillageLocation = {
+/** The name and symbols every version of the Burned Ruins prints. */
+export const burnedRuins: VillageLocation = {
   name: 'Burned Ruins',
   symbol: 'triangle',
   connectsTo: ['square', 'diamond'],
 };
-const osbornsGeneralStore: VillageLocation = {
+/** The name and symbols every version of Osborn's General Store prints. */
+export const osbornsGeneralStore: VillageLocation = {
   name: "Osborn's General Store",
   symbol: 'circle',
   connectsTo: ['moon', 'square'],
 };
-const congregationalChurch: VillageLocation = {
+/** The name and symbols every version of the Congregational Church prints. */
+export const congregationalChurch: VillageLocation = {
   name: 'Congregational Church',
   symbol: 'diamond',
   connectsTo: ['plus', 'triangle', 'tilde'],
 };
-const houseInTheReeds: VillageLocation = {
+/** The name and symbols every version of the House in the Reeds prints. */
+export const houseInTheReeds: VillageLocation = {
   name: 'House in the Reeds',
   symbol: 'tilde',
   connectsTo: ['diamond', 'moon'],
 };
-const schoolhouse: VillageLocation = {
+/** The name and symbols every version of the Schoolhouse prints. */
+export const schoolhouse: VillageLocation = {
   name: 'Schoolhouse',
   symbol: 'moon',
   connectsTo: ['plus', 'tilde', 'circle'],

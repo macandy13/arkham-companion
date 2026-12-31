@@ -740,6 +740,81 @@ describe('a location whose investigators cannot take draw actions (the Guest Hal
   });
 });
 
+describe('a location whose investigators cannot take resource actions (the new Village Commons)', () => {
+  const bob = investigatorId('bob');
+  const commons = instanceId('village_commons');
+  /** A location that forbids each investigator in it to take draw or resource actions. */
+  const commonsCard = blankLocation('village_commons', {
+    restrictions: [{ cannot: ['draw', 'resource'], what: 'actions', of: 'investigatorsHere' }],
+  });
+  /** Alice in the village commons, bob in the hall next door. */
+  const aliceInTheCommons = newGame()
+    .withLocation(commons, commonsCard, { revealed: true })
+    .withLocation(hall, blankLocation('hall'), { revealed: true })
+    .withConnection(commons, hall)
+    .withInvestigator(alice, { locationId: commons })
+    .withInvestigator(bob, { locationId: hall });
+
+  it.each<{ asAction: true | 'free' }>([{ asAction: true }, { asAction: 'free' }])(
+    'rejects alice’s resource action (asAction $asAction)',
+    ({ asAction }) => {
+      const { context, state } = aliceInTheCommons.start();
+
+      expect(
+        rejectionFrom(context, state, {
+          type: 'GainResources',
+          investigatorId: alice,
+          amount: 1,
+          asAction,
+        }),
+      ).toEqual({
+        code: 'restrictedFor',
+        cannot: 'resource',
+        what: 'actions',
+        investigatorId: alice,
+        cardId: commons,
+      });
+    },
+  );
+
+  it('gives bob, next door, his resource for an action: 6 with the 5 he starts with', () => {
+    const { context, state } = aliceInTheCommons.start();
+
+    const after = stateAfter(context, state, {
+      type: 'GainResources',
+      investigatorId: bob,
+      amount: 1,
+      asAction: true,
+    });
+
+    expect(investigatorOf(after, bob)).toMatchObject({
+      actionsRemaining: 2,
+      tokens: { resource: 6 },
+    });
+  });
+
+  it('gives alice the 2 resources of a card effect: 7 with the 5 she starts with', () => {
+    const { context, state } = aliceInTheCommons.start();
+
+    const after = stateAfter(context, state, {
+      type: 'GainResources',
+      investigatorId: alice,
+      amount: 2,
+    });
+
+    expect(investigatorOf(after, alice).tokens.resource).toBe(7);
+  });
+
+  it('shows the draw and resource actions forbidden on alice only', () => {
+    const table = PlayTable.start(aliceInTheCommons);
+
+    expect(table.board.perInvestigator('forbidden')).toEqual({
+      alice: { actions: ['draw', 'resource'] },
+      bob: undefined,
+    });
+  });
+});
+
 describe('a location whose investigators cannot gain resources (Xochimilco)', () => {
   const bob = investigatorId('bob');
   const market = instanceId('market');

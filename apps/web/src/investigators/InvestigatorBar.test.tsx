@@ -1423,6 +1423,12 @@ describe('InvestigatorBar', () => {
           investigatorWhere(table.board, alder, { forbidden: { resources: ['gain'] } }),
       },
       {
+        button: 'Take a resource',
+        state: 'alder may not take resource actions',
+        board: (table: PlayTable) =>
+          investigatorWhere(table.board, alder, { forbidden: { actions: ['resource'] } }),
+      },
+      {
         button: 'Play a card',
         state: 'alder may not play cards',
         board: (table: PlayTable) =>
