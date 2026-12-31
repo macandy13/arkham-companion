@@ -48,6 +48,7 @@ interface GameState {
   chaosBag: ChaosToken[];
   chaosBagChanges: ChaosBagChange[];   // in-game bag changes that last for the campaign
   storyRecordedInGame?: string[];      // story keys the players wrote in the log during the game
+  supplyChangesInGame?: SupplyChange[]; // supplies recorded during the game, for the resolution to write
   counters?: ScenarioCounter[];        // the players' named counters on the scenario card
   keys?: Partial<Record<Key, KeyPlace>>; // where each of the scenario's keys is
   faceDownKeys?: Key[];                  // the keys lying face down

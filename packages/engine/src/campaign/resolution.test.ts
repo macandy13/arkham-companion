@@ -223,6 +223,7 @@ describe('proposeResolution', () => {
         context,
         state,
         { type: 'RecordSupply', investigatorId: alice, supply: rope },
+        { type: 'RecordSupply', investigatorId: bob, supply: supplyId('map') },
         endWith(r1),
       ),
       resolutions,
@@ -232,6 +233,10 @@ describe('proposeResolution', () => {
       {
         kind: 'command',
         command: { type: 'GainSupplies', code: aliceCode, supply: rope, count: 1 },
+      },
+      {
+        kind: 'command',
+        command: { type: 'GainSupplies', code: bobCode, supply: supplyId('map'), count: 1 },
       },
       {
         kind: 'command',
