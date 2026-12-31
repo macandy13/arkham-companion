@@ -10,6 +10,9 @@ import {
   thatCard,
   turnOver,
   youDriveIt,
+  timesValueOf,
+  yourFloodLevel,
+  yourLocationIsFlooded,
   atLocation,
   blankAsset,
   blankEnemy,
@@ -28,8 +31,10 @@ import {
   PlayTable,
   self,
   takeDamage,
+  takeHorror,
   thisLocation,
   type CardStats,
+  type FloodedFilter,
   type GameBuilder,
   type InvestigatorId,
 } from './index';
@@ -363,6 +368,59 @@ describe('effects on the investigators in a vehicle or in none', () => {
       'fishing_vessel',
     ]);
   });
+});
+
+describe('a vehicle that keeps its investigators dry', () => {
+  /** A Dock action: "Take 1 horror, then 1 damage for each flood level of your location" (`yourFloodLevel`). */
+  const soaked = {
+    effects: [direct(takeHorror(1)), timesValueOf(yourFloodLevel(), direct(takeDamage(1)))],
+  };
+  /** The Fishing Vessel as printed: "While you are in this vehicle, treat your location as if it were unflooded." */
+  const dryVessel = blankAsset('fishing_vessel', { vehicle: { keepsDry: true } });
+
+  it.each([
+    { vessel: 'the dry Fishing Vessel', stats: dryVessel, damage: 0 },
+    {
+      vessel: 'a rowboat that keeps nobody dry',
+      stats: blankAsset('fishing_vessel', { vehicle: {} }),
+      damage: 2,
+    },
+  ])('deals Alice, in $vessel at the fully flooded Dock, $damage damage', ({ stats, damage }) => {
+    const table = onAlicesTurn(
+      harbour(stats, blankLocation('dock', { actions: [soaked] })).withFloods(),
+    );
+    table.play({ type: 'ChangeFloodLevel', locationId: dock, change: 'full' });
+    table.enterVehicle(alice, fishingVessel);
+
+    table.useCardAction(alice, dock);
+
+    expect(table.board.investigator(alice).damage).toBe(damage);
+  });
+
+  it.each<{ level: FloodedFilter; floodedFor: string; who: string; met: boolean }>([
+    { level: 'any', floodedFor: 'Bob, out of the vessel', who: 'bob', met: true },
+    { level: 'any', floodedFor: 'Alice, in the vessel', who: 'alice', met: false },
+    { level: 'full', floodedFor: 'Bob, out of the vessel', who: 'bob', met: false },
+    { level: 'partial', floodedFor: 'Bob, out of the vessel', who: 'bob', met: true },
+  ])(
+    'reads "if your location is $level flooded" at the partially flooded Dock as $met for $floodedFor',
+    ({ level, who, met }) => {
+      /** A Dock action only an investigator whose location counts as flooded at `level` may take. */
+      const wade = { condition: yourLocationIsFlooded(level), effects: [direct(takeDamage(1))] };
+      const table = PlayTable.start(harbour(dryVessel, blankLocation('dock', { actions: [wade] })));
+      table.play({ type: 'ChangeFloodLevel', locationId: dock, change: 'partial' });
+      table.play(putInTheVessel(alice));
+      table.nextPhase();
+      const investigator = investigatorId(who);
+      table.startTurn(investigator);
+
+      const take = () => table.useCardAction(investigator, dock);
+
+      if (met) take();
+      else expect(rejectionOf(take).code).toBe('cardActionConditionUnmet');
+      expect(table.board.investigator(investigator).damage).toBe(met ? 1 : 0);
+    },
+  );
 });
 
 describe('drivers and running cars', () => {

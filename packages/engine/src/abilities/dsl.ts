@@ -1,5 +1,5 @@
 import type { ScaledValue, TokenAmount, Trait } from '../cards';
-import type { FloodChange } from '../flood';
+import type { FloodChange, FloodedFilter } from '../flood';
 import type {
   Advance,
   ChangeChaosBag,
@@ -2959,6 +2959,34 @@ export function tokensItCarried(token: TokenKind): Quantity {
  */
 export function barriersAround(around: RelativeCard): Quantity {
   return { kind: 'barriers', around };
+}
+
+/**
+ * How flooded the location of `who` is as it counts for them (`Quantity` `floodLevel`): 0
+ * unflooded, 1 partially, 2 fully flooded, and 0 while they sit in a vehicle that keeps them dry
+ * (`floodLevelFor`). Devil Reef's Shapes in the Water, "This test gets +1 difficulty if your
+ * location is flooded (+2 difficulty instead if it is fully flooded)", is
+ * `plusDifficultyPer(yourFloodLevel())`; `yourLocationIsFlooded` reads it as a condition.
+ */
+export function yourFloodLevel(who: RelativeInvestigator = you()): Quantity {
+  return { kind: 'floodLevel', who };
+}
+
+/**
+ * "If your location is flooded" (`'any'`), "partially flooded" or "fully flooded", as it counts for
+ * `who` (`yourFloodLevel`): not while they sit in the Fishing Vessel.
+ */
+export function yourLocationIsFlooded(
+  level: FloodedFilter,
+  who: RelativeInvestigator = you(),
+): AbilityCondition {
+  const range = {
+    any: { min: 1 },
+    partial: { min: 1, max: 1 },
+    full: { min: 2 },
+    unflooded: { max: 0 },
+  }[level];
+  return { kind: 'valueOf', value: yourFloodLevel(who), ...range };
 }
 
 /**

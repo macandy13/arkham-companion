@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   atLocation,
+  blankAgenda,
   blankEnemy,
   blankLocation,
   blankTreachery,
@@ -9,6 +10,7 @@ import {
   newGame,
   PlayTable,
   threatAreaOf,
+  trait,
   type BasicAction,
 } from './index';
 import { rejectionOf } from '../test/utils';
@@ -337,5 +339,43 @@ describe('actionCost of an action aimed at a location', () => {
     );
 
     expect(table.board.actionCost(alice, 'move', { to: hall })).toBe(3);
+  });
+});
+
+describe('actionCost of a move between two kinds of location', () => {
+  /** Devil Reef's agenda: "As an additional cost for you to move from one [[Ocean]] location to another …, you must spend 2 actions." */
+  const secretsOfTheSea = blankAgenda('secrets_of_the_sea', null, {
+    modifiers: [
+      {
+        value: 'actionCost',
+        of: 'eachInvestigator',
+        actions: ['move'],
+        between: { trait: trait('Ocean') },
+        by: 2,
+      },
+    ],
+  });
+  const reef = instanceId('reef');
+  const isle = instanceId('isle');
+  const grotto = instanceId('grotto');
+  /** Alice at the Ocean reef, connected to the Ocean isle and the Cave grotto, on her turn. */
+  const atTheReef = () =>
+    PlayTable.start(
+      newGame()
+        .withAgenda(instanceId('agenda'), secretsOfTheSea)
+        .withLocation(reef, blankLocation('reef', { traits: [trait('Ocean')] }), { revealed: true })
+        .withLocation(isle, blankLocation('isle', { traits: [trait('Ocean')] }), { revealed: true })
+        .withLocation(grotto, blankLocation('grotto', { traits: [trait('Cave')] }), {
+          revealed: true,
+        })
+        .withInvestigator(alice, { locationId: reef })
+        .withTurnOf(alice),
+    );
+
+  it.each([
+    { to: 'the Ocean isle', destination: isle, cost: 3 },
+    { to: 'the Cave grotto', destination: grotto, cost: 1 },
+  ])('costs alice $cost to move from the Ocean reef to $to', ({ destination, cost }) => {
+    expect(atTheReef().board.actionCost(alice, 'move', { to: destination })).toBe(cost);
   });
 });
