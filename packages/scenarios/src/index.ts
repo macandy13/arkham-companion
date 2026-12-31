@@ -531,6 +531,18 @@ export {
 export { extracurricularActivity } from './extracurricular_activity/scenario';
 export { extracurricularActivityResolutions } from './extracurricular_activity/resolutions';
 export {
+  RETURN_TO_THE_DUNWICH_LEGACY_CODES,
+  RETURN_TO_THE_DUNWICH_LEGACY_SETS,
+} from './return_to_the_dunwich_legacy/encounter_sets';
+export {
+  RETURN_TO_EXTRACURRICULAR_ACTIVITY_CODES,
+  returnToExtracurricularActivityCards,
+} from './return_to_extracurricular_activity/cards';
+export {
+  RETURN_TO_EXTRACURRICULAR_ACTIVITY_ID,
+  returnToExtracurricularActivity,
+} from './return_to_extracurricular_activity/scenario';
+export {
   CLOVER_CLUB,
   HOUSE_ALWAYS_WINS_CODES,
   HOUSE_ALWAYS_WINS_RESOLUTIONS,

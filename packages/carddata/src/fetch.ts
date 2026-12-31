@@ -39,6 +39,7 @@ export const DEFAULT_PACKS = [
   'uau',
   'wda',
   'litas',
+  'rtdwl',
   'tic',
   'itd',
 ];

@@ -105,10 +105,16 @@ export const HOUSE_ALWAYS_WINS_RESOLUTIONS = {
 /** The scenario's id, which Extracurricular Activity asks about ("if the players have completed"). */
 export const HOUSE_ALWAYS_WINS_ID = scenarioId('the-house-always-wins');
 
-/** "If the players have completed Extracurricular Activity" (`played`). */
+/**
+ * "If the players have completed Extracurricular Activity" (`played`), or its Return to version:
+ * a campaign plays one of them.
+ */
 export const completedExtracurricularActivity = {
-  kind: 'played',
-  scenario: EXTRACURRICULAR_ACTIVITY_ID,
+  kind: 'anyOf',
+  conditions: [
+    { kind: 'played', scenario: EXTRACURRICULAR_ACTIVITY_ID },
+    { kind: 'played', scenario: scenarioId('return-to-extracurricular-activity') },
+  ],
 } as const satisfies LogCondition;
 
 /** The Clover Club and La Bella Luna in front of it, which the back rooms join as they come into play. */

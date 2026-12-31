@@ -285,6 +285,28 @@ describe('logConditionHolds', () => {
       },
       false,
     ],
+    [
+      'the house still stands or 3 or more investigators play',
+      {
+        kind: 'anyOf',
+        conditions: [
+          { kind: 'story', story: { kind: 'flag', key: 'houseStillStanding', value: true } },
+          { kind: 'players', atLeast: 3 },
+        ],
+      },
+      true,
+    ],
+    [
+      'an investigator has rope or the game is played on Easy',
+      {
+        kind: 'anyOf',
+        conditions: [
+          { kind: 'supply', supply: supplyId('rope') },
+          { kind: 'difficulty', in: ['easy'] },
+        ],
+      },
+      false,
+    ],
   ] satisfies [string, LogCondition, boolean][])(
     'answers "%s" for Roland with a map and Daisy with Lita on Hard, whose house still stands, with 0, -1, 2 blood tokens and a cultist token in the bag',
     (_, condition, holds) => {

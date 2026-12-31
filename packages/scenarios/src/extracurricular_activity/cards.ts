@@ -100,13 +100,19 @@ export const EXTRACURRICULAR_ACTIVITY_RESOLUTIONS = {
 /** The scenario's id, which The House Always Wins asks about ("if the players have completed"). */
 export const EXTRACURRICULAR_ACTIVITY_ID = scenarioId('extracurricular-activity');
 
-/** The House Always Wins' id: its cards and setup ask whether the campaign completed it first. */
-const theHouseAlwaysWinsId = scenarioId('the-house-always-wins');
+/**
+ * The ids of The House Always Wins and its Return to version, which its cards and setup ask about
+ * ("if the players have completed"): a campaign plays one of them.
+ */
+const theHouseAlwaysWinsIds = [
+  scenarioId('the-house-always-wins'),
+  scenarioId('return-to-the-house-always-wins'),
+] as const;
 
-/** "If the players have completed The House Always Wins" (`played`). */
+/** "If the players have completed The House Always Wins" (`played`), or its Return to version. */
 export const completedTheHouseAlwaysWins = {
-  kind: 'played',
-  scenario: theHouseAlwaysWinsId,
+  kind: 'anyOf',
+  conditions: theHouseAlwaysWinsIds.map((scenario) => ({ kind: 'played', scenario }) as const),
 } as const satisfies LogCondition;
 
 /** The campus, which the three locked buildings join as they come into play. */
