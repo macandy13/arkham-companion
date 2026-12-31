@@ -478,7 +478,7 @@ const COMMAND_SPECS: CommandSpecs = {
   },
   MoveKey: { handle: (_ctx, state, cmd) => handleMoveKey(state, cmd), byHand: true },
   ResolveIncursion: { handle: handleResolveIncursion },
-  TakeKeys: { handle: (_ctx, state, cmd) => handleTakeKeys(state, cmd), byHand: true },
+  TakeKeys: { handle: (ctx, state, cmd) => handleTakeKeys(ctx, state, cmd), byHand: true },
   GiveKeys: {
     handle: (_ctx, state, cmd) => handleGiveKeys(state, cmd),
     provokes: asAction,

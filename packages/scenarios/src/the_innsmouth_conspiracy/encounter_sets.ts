@@ -31,6 +31,8 @@ export const INNSMOUTH_SETS = {
   fogOverInnsmouth: encounterSetCode('fog_over_innsmouth'),
   theLocals: encounterSetCode('the_locals'),
   syzygy: encounterSetCode('syzygy'),
+  agentsOfHydra: encounterSetCode('agents_of_hydra'),
+  malfunction: encounterSetCode('malfunction'),
 } as const;
 
 /** ArkhamDB card codes of the shared sets' cards that scenarios refer to by name. */
@@ -56,6 +58,9 @@ export const INNSMOUTH_CODES = {
   furtiveLocals: cardCode('07107'),
   tidalAlignment: cardCode('07100'),
   syzygy: cardCode('07101'),
+  lloigor: cardCode('07086'),
+  psychicPull: cardCode('07087'),
+  malfunction: cardCode('07099'),
 } as const;
 
 /**
@@ -76,6 +81,8 @@ const dagon = setBuilders(INNSMOUTH_SETS.agentsOfDagon);
 const fog = setBuilders(INNSMOUTH_SETS.fogOverInnsmouth);
 const locals = setBuilders(INNSMOUTH_SETS.theLocals);
 const syzygy = setBuilders(INNSMOUTH_SETS.syzygy);
+const hydra = setBuilders(INNSMOUTH_SETS.agentsOfHydra);
+const malfunction = setBuilders(INNSMOUTH_SETS.malfunction);
 
 /** "Tidal Pool gets +1 shroud while it is partially flooded and +2 shroud while it is fully flooded." */
 const tidalPoolShroud: readonly Modifier[] = [
@@ -105,7 +112,8 @@ const tidalPoolShroud: readonly Modifier[] = [
  * By hand: Deep One Bull's forced abilities, Deep One Assault, the Rising Tide treacheries,
  * Underwater Cavern's move to a flooded Cave, the Priest's and Initiates' doom, the Winged One's X
  * evade and damage, Fog over Innsmouth, Innsmouth Troublemaker's parley, Innsmouth Look and Furtive
- * Locals, and the Syzygy treacheries (Tidal Alignment and Syzygy).
+ * Locals, the Syzygy treacheries (Tidal Alignment and Syzygy), Lloigor losing aloof and its
+ * discards, Psychic Pull and Malfunction.
  */
 export const innsmouthEncounterCardDefs: readonly CardStats[] = [
   {
@@ -365,5 +373,39 @@ export const innsmouthEncounterCardDefs: readonly CardStats[] = [
     revelationTests: [],
     revelationWounds: [{ damage: 0, horror: 2 }],
     revelationDoom: [{ doom: 1, on: 'agenda' }],
+  }),
+  hydra.enemy({
+    code: codes.lloigor,
+    name: 'Lloigor',
+    traits: ['Monster'],
+    fight: 3,
+    evade: 4,
+    health: fixed(5),
+    damage: 1,
+    horror: 1,
+    victory: 1,
+    keywords: [prey('Fewest cards in hand'), { name: 'aloof' }, { name: 'hunter' }],
+  }),
+  hydra.treachery({
+    code: codes.psychicPull,
+    name: 'Psychic Pull',
+    traits: ['Power'],
+    quantity: 3,
+    byHand: true,
+    usualPlaces: { threatArea: false, location: false },
+    revelationTests: [{ skill: 'willpower' }],
+    revelationWounds: [],
+    revelationDoom: [],
+  }),
+  malfunction.treachery({
+    code: codes.malfunction,
+    name: 'Malfunction',
+    traits: ['Blunder'],
+    quantity: 2,
+    byHand: true,
+    usualPlaces: { threatArea: false, location: false },
+    revelationTests: [],
+    revelationWounds: [],
+    revelationDoom: [],
   }),
 ];

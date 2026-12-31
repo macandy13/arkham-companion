@@ -440,6 +440,11 @@ interface LocationViewBase {
   /** Those of `keys` that lie face down, placed "without looking at it" (`KeyView.faceDown`); left out while none. */
   faceDownKeys?: Key[];
   /**
+   * Its keys are taken only by its own abilities, never by the [free] one every cleared location
+   * gives (`CardStats.keysOnlyByItsAbilities`); left out otherwise.
+   */
+  keysOnlyByItsAbilities?: true;
+  /**
    * Its flood token (Rules Reference, "Flood Tokens"): partially or fully flooded; left out while
    * it is unflooded (`CardInstance.flood`).
    */
@@ -472,7 +477,7 @@ interface LocationViewBase {
  * One map as the screen draws it: its locations in map order, the book layout cell of each one
  * that has a cell (`GameMap.layout`, without cells of locations that have left the map) and its
  * connections between them. An edge to a location on another map is left out, since one map's
- * drawing cannot show it. They are the `openConnections`, printed and declared.
+ * drawing cannot show it. They are the `openConnections`: printed, declared and made for a while.
  */
 export interface MapView {
   id: MapId;
@@ -2313,6 +2318,7 @@ function locationView(ctx: EngineContext, state: GameState, location: CardInstan
     ...otherTokens(location, ['clue', 'doom']),
     ...listIfAny('keys', keysOnCard(state, location.id)),
     ...listIfAny('faceDownKeys', faceDownKeysOnCard(state, location.id)),
+    ...(stats.keysOnlyByItsAbilities && { keysOnlyByItsAbilities: true as const }),
     ...(location.flood === undefined ? {} : { flood: location.flood }),
     ...listIfAny(
       'barriers',

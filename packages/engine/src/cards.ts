@@ -258,6 +258,12 @@ export interface CardStats {
    */
   floodsAtMost?: 'partial';
   /**
+   * Only on locations: its keys are taken only by its own abilities, not by the [free] ability the
+   * Rules Reference ("Keys") gives every cleared location (`TakeKeys`). Devil Reef's act: "Keys can
+   * only be claimed from Y'ha-nthlei locations using the [fast] ability on those locations."
+   */
+  keysOnlyByItsAbilities?: true;
+  /**
    * Only on locations: card effects cannot place barriers between it and its connecting locations
    * (Desolate Coastline, In Too Deep; `refusesBarriers`). The setup's barriers aren't card effects.
    */

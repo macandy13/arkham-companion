@@ -586,8 +586,9 @@ function locationActions(
         then: 'stay',
       },
       // Rules Reference, "Keys": a [free] ability once the location has no clues, so the pill
-      // shows while keys lie there and is off until the clues are gone.
-      ...(location.keys === undefined
+      // shows while keys lie there and is off until the clues are gone. A location whose keys
+      // only its own ability claims (Devil Reef's Unfathomable Depths) offers none.
+      ...(location.keys === undefined || location.keysOnlyByItsAbilities
         ? []
         : [
             {

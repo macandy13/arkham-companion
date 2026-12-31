@@ -876,6 +876,7 @@ export const appTexts = {
     keyNotThere: 'Dieser Schlüssel ist nicht dort.',
     noKeysToTake:
       'Hier gibt es keinen Schlüssel für {{investigator}}, oder es liegen noch Hinweise da.',
+    keysOnlyByItsAbilities: 'Die Schlüssel hier nimmt man nur mit der Fähigkeit des Ortes.',
     noKeysToGive: '{{investigator}} hat keine Schlüssel zum Abgeben.',
     notAtSameLocation: '{{investigator}} ist nicht am selben Ort.',
     counterBelowZero: '{{name}} kann nicht unter null fallen.',
