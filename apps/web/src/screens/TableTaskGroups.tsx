@@ -109,6 +109,18 @@ export function TableTaskGroups({
           kind: 'discard',
           text: t('skipped.deferred.discardEachOfType', { cards: cardTypeList(t, command.types) }),
         };
+      case 'DiscardEachNonWeakness':
+        return { kind: 'discard', text: t('skipped.deferred.discardEachNonWeakness') };
+      case 'DiscardAndRedraw':
+        return {
+          kind: 'draw',
+          text: t('skipped.deferred.discardAndRedraw', { count: command.extra }),
+        };
+      case 'DrawHandUpTo':
+        return {
+          kind: 'draw',
+          text: t('skipped.deferred.drawHandUpTo', { count: command.cards }),
+        };
       case 'DiscardFromDeck':
         return {
           kind: 'discard',

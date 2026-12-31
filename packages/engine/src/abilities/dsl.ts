@@ -1510,6 +1510,29 @@ export function discardHandWorth(
   return { type: 'DiscardHandWorth', investigatorId: who, atLeast, of };
 }
 
+/** "Discard each non-weakness card in your hand" (Cyclopean Vaults), left to the players (`DiscardEachNonWeakness`). */
+export function discardEachNonWeakness(): AbilityEffect {
+  return { type: 'DiscardEachNonWeakness', investigatorId: { ref: 'windowInvestigator' } };
+}
+
+/**
+ * "Discard any number of cards from your hand. Shuffle your discard pile into your deck and draw
+ * cards equal to `extra` more than the number of cards you discarded" (Towers of Pnakotus, 1 more),
+ * left to the players (`DiscardAndRedraw`).
+ */
+export function discardAndRedraw({ extra }: { extra: number }): AbilityEffect {
+  return { type: 'DiscardAndRedraw', investigatorId: { ref: 'windowInvestigator' }, extra };
+}
+
+/**
+ * "If you have fewer than N cards in your hand: Draw cards until you have exactly N cards in your
+ * hand" (Cyclopean Vaults), left to the players (`DrawHandUpTo`), who also check whether they hold
+ * fewer.
+ */
+export function drawHandUpTo(cards: number): AbilityEffect {
+  return { type: 'DrawHandUpTo', investigatorId: { ref: 'windowInvestigator' }, cards };
+}
+
 /**
  * "Discard the top N cards of your deck", of `who` (Visions of Futures Past, once per point failed
  * by): the game holds no player deck, so it is left to the players (`DiscardFromDeck`).

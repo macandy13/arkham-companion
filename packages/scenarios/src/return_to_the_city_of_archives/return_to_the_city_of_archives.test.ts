@@ -26,6 +26,7 @@ import {
   rolandMember,
   daisyMember,
   stateAfter,
+  deferredCommands,
 } from '@arkham/engine/test/utils';
 import {
   CITY_OF_ARCHIVES_CODES,
@@ -210,15 +211,42 @@ function rolandsTurnAt(location: typeof cyclopeanVaults): PlayTable {
 const remembered = (table: PlayTable) =>
   (table.state.meta.reminders ?? []).map(({ on, text }) => ({ on, text }));
 
+/** Cyclopean Vaults' second action, "Remember that you 'read about Earth.'" */
+const READ_ABOUT_EARTH = 1;
+
 describe('Return to The City of Archives Cyclopean Vaults, Roland on his turn there', () => {
   it('remembers that he “read about Earth” for an action', () => {
     const table = rolandsTurnAt(cyclopeanVaults);
     const actionsBefore = table.board.investigator(roland).actions;
 
-    table.useCardAction(roland, cyclopeanVaults);
+    table.useCardAction(roland, cyclopeanVaults, READ_ABOUT_EARTH);
 
     expect(remembered(table)).toEqual([{ on: 'table', text: tasks.readAboutEarth }]);
     expect(table.board.investigator(roland).actions).toBe(actionsBefore - 1);
+  });
+
+  it.each<{ does: string; action: number; cost: number; told: object }>([
+    {
+      does: 'discard each non-weakness card in his hand',
+      action: 0,
+      cost: 1,
+      told: { type: 'DiscardEachNonWeakness', investigatorId: roland },
+    },
+    {
+      does: 'draw until he has 5 cards in hand',
+      action: 2,
+      cost: 2,
+      told: { type: 'DrawHandUpTo', investigatorId: roland, cards: 5 },
+    },
+  ])('tells Roland to $does, for $cost of his actions', ({ action, cost, told }) => {
+    const table = rolandsTurnAt(cyclopeanVaults);
+    const actionsBefore = table.board.investigator(roland).actions;
+
+    table.useCardAction(roland, cyclopeanVaults, action);
+
+    expect(deferredCommands(table.events)).toMatchObject([told]);
+    expect(remembered(table)).toEqual([]);
+    expect(table.board.investigator(roland).actions).toBe(actionsBefore - cost);
   });
 });
 
@@ -396,7 +424,7 @@ describe('Return to The City of Archives act 2, Unrestricted Access: three of th
     table.play(rememberFact(tasks.foundTheProcess));
     table.play(rememberFact(tasks.sawAFamiliarSpecimen));
 
-    table.useCardAction(roland, cyclopeanVaults);
+    table.useCardAction(roland, cyclopeanVaults, READ_ABOUT_EARTH);
 
     expect(currentAct(table)).toBe(original.repossession);
   });

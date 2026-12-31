@@ -381,6 +381,11 @@ export const theForgottenAgeTexts = {
         within: 'Nicht mehr als dein Handkartenlimit: Nichts weiter.',
         over: 'Mehr als dein Handkartenlimit: Ziehe 1 weitere Karte.',
       },
+      cyclopeanVaults: {
+        discard: 'Hand ohne Schwächen abwerfen',
+        readAboutEarth: 'Merken (keine Handkarten)',
+        draw: 'Bis auf 5 ziehen',
+      },
       tasks: {
         foundTheProcess: 'Merkt euch, dass ihr „den Prozess gefunden“ habt.',
         dissectedAnOrgan: 'Merkt euch, dass ihr „ein Organ seziert“ habt.',

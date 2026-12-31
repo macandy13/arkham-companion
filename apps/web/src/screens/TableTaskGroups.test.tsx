@@ -163,6 +163,18 @@ describe('TableTaskGroups', () => {
       text: 'Remove the top 2 cards of your deck from the game',
     },
     {
+      command: { type: 'DiscardEachNonWeakness', investigatorId: roland },
+      text: 'Discard each non-weakness card in your hand',
+    },
+    {
+      command: { type: 'DiscardAndRedraw', investigatorId: roland, extra: 1 },
+      text: 'Discard any number of cards from your hand. Shuffle your discard pile into your deck, then draw 1 more than you discarded',
+    },
+    {
+      command: { type: 'DrawHandUpTo', investigatorId: roland, cards: 5 },
+      text: 'If you have fewer than 5 cards in your hand, draw cards until you have exactly 5',
+    },
+    {
       command: { type: 'DigForWeakness', investigatorId: roland },
       text: 'Shuffle your discard pile into your deck, discard from the top until a weakness turns up, then draw it',
     },

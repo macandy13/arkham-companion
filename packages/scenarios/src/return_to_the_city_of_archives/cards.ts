@@ -4,6 +4,8 @@ import {
   encounterSetCode,
   fixed,
   rememberThat,
+  discardEachNonWeakness,
+  drawHandUpTo,
   skillTest,
   type CardDb,
   type CardStats,
@@ -50,6 +52,7 @@ const original = CITY_OF_ARCHIVES_CODES;
 const tasks = RETURN_TO_THE_CITY_OF_ARCHIVES_TASKS;
 const codes = RETURN_TO_THE_CITY_OF_ARCHIVES_CODES;
 const build = setBuilders(RETURN_TO_THE_CITY_OF_ARCHIVES_SET);
+const vaultsKey = 'scenario.theCityOfArchives.cyclopeanVaults';
 const pnakotus = ['Ancient', 'Pnakotus'];
 
 /**
@@ -69,11 +72,9 @@ const RETURN_TO_SET_ASIDE_LOCATION_CELLS = {
  * card pictures (both sides print the same). The Southern Corridors' printed "connected to Halls of
  * Pnakotus (Eastern Corridors) and Halls of Pnakotus (Western Corridors), and vice versa" is
  * connections to their symbols, and the "vice versa" theirs back to its plus (`returnToCorridors`).
- * Cyclopean Vaults' second action is offered whatever the investigator holds: its "If you have no
- * cards in your hand" is the players' to check, as the game holds no hands. By hand, from the
- * cards' details, as for The City of Archives' own locations: Cyclopean Vaults' first and third
- * action (the discard of each non-weakness card, the draw up to exactly 5 cards). The scenario card only changes the
- * setup and stays out of play.
+ * Cyclopean Vaults' second and third action are offered whatever the investigator holds: their "If
+ * you have no cards" and "fewer than 5 cards in your hand" are the players' to check, as the game
+ * holds no hands. The scenario card only changes the setup and stays out of play.
  */
 const returnToTheCityOfArchivesOwnCardDefs: readonly CardStats[] = [
   build.act({
@@ -109,7 +110,11 @@ const returnToTheCityOfArchivesOwnCardDefs: readonly CardStats[] = [
       symbol: 'hourglass',
       connectsTo: ['plus', 'heart'],
     }),
-    actions: [{ effects: [rememberThat(tasks.readAboutEarth)] }],
+    actions: [
+      { label: `${vaultsKey}.discard`, effects: [discardEachNonWeakness()] },
+      { label: `${vaultsKey}.readAboutEarth`, effects: [rememberThat(tasks.readAboutEarth)] },
+      { label: `${vaultsKey}.draw`, actions: 2, effects: [drawHandUpTo(5)] },
+    ],
   },
   {
     ...build.location({

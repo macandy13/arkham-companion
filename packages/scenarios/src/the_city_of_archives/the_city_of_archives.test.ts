@@ -1753,6 +1753,57 @@ describe('The City of Archives Halls of Pnakotus, Roland in the Northern Corrido
   });
 });
 
+describe('The City of Archives Towers of Pnakotus, Roland on his turn there', () => {
+  const towers = instanceId(`${codes.towersOfPnakotus}#1`);
+
+  function rolandAtTheTowers(): PlayTable {
+    const table = startedTable('resist');
+    table.play({ type: 'Advance', deck: 'act' });
+    table.play({
+      type: 'MoveInvestigator',
+      investigatorId: roland,
+      to: towers,
+      ignoreConnections: true,
+    });
+    table.nextPhase();
+    table.startTurn(roland);
+    return table;
+  }
+
+  it('tells him to discard, shuffle and draw 1 more than he discarded, for an action', () => {
+    const table = rolandAtTheTowers();
+
+    table.useCardAction(roland, towers);
+
+    expect(deferredCommands(table.events)).toMatchObject([
+      { type: 'DiscardAndRedraw', investigatorId: roland, extra: 1 },
+    ]);
+    expect(table.board.investigator(roland).actions).toBe(2);
+  });
+
+  it('refuses him a second time in the same turn', () => {
+    const table = rolandAtTheTowers();
+    table.useCardAction(roland, towers);
+
+    expect(rejectionOf(() => table.useCardAction(roland, towers))).toMatchObject({
+      code: 'cardActionLimitReached',
+    });
+  });
+
+  it('stays his to take with Cruel Interrogations, as it is no draw action', () => {
+    const table = rolandAtTheTowers();
+    table.play({
+      type: 'MoveCard',
+      cardId: instanceId(`${codes.cruelInterrogations}#1`),
+      to: { kind: 'threatArea', investigatorId: roland },
+    });
+
+    table.useCardAction(roland, towers);
+
+    expect(deferredCommands(table.events)).toMatchObject([{ type: 'DiscardAndRedraw' }]);
+  });
+});
+
 describe('The City of Archives’ Custodian as agendas 1 and 2 advance, put in the Deconstruction Room by act 1 (seed 1)', () => {
   const custodian = instanceId(`${codes.theCustodian}#1`);
   const greatLibrary = instanceId(`${codes.greatLibrary}#1`);
