@@ -624,6 +624,8 @@ describe('Threads of Fate act 1 reverse sides', () => {
     deck?: 2 | 3;
     location: CardCode;
     cell: GridCell;
+    /** Its printed clues, for Roland and Daisy. */
+    clues: number;
   };
   it.each<PlacingAct>([
     {
@@ -631,6 +633,7 @@ describe('Threads of Fate act 1 reverse sides', () => {
       game: () => started({ records: relicWithAlejandro }),
       location: codes.eztliExhibit,
       cell: { column: 4, row: 6 },
+      clues: 4,
     },
     {
       act: 'Missing Persons',
@@ -638,6 +641,7 @@ describe('Threads of Fate act 1 reverse sides', () => {
       deck: 2,
       location: codes.arkhamPoliceStation,
       cell: { column: 14, row: 3 },
+      clues: 4,
     },
     {
       act: 'Trial of the Huntress',
@@ -645,10 +649,11 @@ describe('Threads of Fate act 1 reverse sides', () => {
       deck: 3,
       location: codes.blackCave,
       cell: { column: 12, row: 6 },
+      clues: 4,
     },
   ])(
-    'puts its location into play on the map as $act advances',
-    ({ game, deck, location, cell }) => {
+    'puts its location into play on the map, revealed with its $clues clues, as $act advances',
+    ({ game, deck, location, cell, clues }) => {
       const advanced = stateAfter(ctx, game(), {
         type: 'Advance',
         deck: 'act',
@@ -656,9 +661,10 @@ describe('Threads of Fate act 1 reverse sides', () => {
       });
 
       const placed = instanceId(`${location}#1`);
-      expect(advanced.cards[placed]?.zone).toEqual({
-        kind: 'location',
-        mapId: THREADS_OF_FATE_MAP,
+      expect(advanced.cards[placed]).toMatchObject({
+        zone: { kind: 'location', mapId: THREADS_OF_FATE_MAP },
+        faceUp: true,
+        tokens: { clue: clues },
       });
       expect(advanced.board.maps[THREADS_OF_FATE_MAP]?.layout[placed]).toEqual(cell);
     },
@@ -812,13 +818,21 @@ describe('Threads of Fate act 2 reverse sides', () => {
     },
   );
 
-  it.each<{ act: string } & Omit<AttachingAct, 'act' | 'asset'> & { cell: GridCell }>([
+  it.each<
+    { act: string } & Omit<AttachingAct, 'act' | 'asset'> & {
+        cell: GridCell;
+        side: 'unrevealed' | 'revealed';
+        clues: number;
+      }
+  >([
     {
       act: 'At the Exhibit (Town Hall)',
       code: codes.atTheExhibitTownHall,
       choices: { records: relicWithAlejandro },
       location: codes.townHall,
       cell: { column: 8, row: 6 },
+      side: 'unrevealed',
+      clues: 0,
     },
     {
       act: 'At the Station (Train Tracks)',
@@ -827,16 +841,20 @@ describe('Threads of Fate act 2 reverse sides', () => {
       deck: 2,
       location: codes.trainTracks,
       cell: { column: 2, row: 3 },
+      side: 'revealed',
+      clues: 2,
     },
   ])(
-    'puts its location into its free place on the map as $act advances',
-    ({ code, choices, deck, location, cell }) => {
+    'puts its location, $side with $clues clues, into its free place on the map as $act advances',
+    ({ code, choices, deck, location, cell, side, clues }) => {
       const game = startedWithActs([code], choices);
 
       const advanced = advanceActs(game, 2, deck);
 
       const placed = instanceId(`${location}#1`);
       expect(advanced.board.maps[THREADS_OF_FATE_MAP]?.layout[placed]).toEqual(cell);
+      expect(advanced.cards[placed]?.faceUp).toBe(side === 'revealed');
+      expect(advanced.cards[placed]?.tokens.clue ?? 0).toBe(clues);
     },
   );
 
