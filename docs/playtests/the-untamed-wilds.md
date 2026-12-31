@@ -37,7 +37,7 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 **The reference card**
 
 - [ ] The skull counts the vengeance points in the victory display (+1 on Hard and Expert), the cultist the locations in play (max 5 on Easy and Standard), the tablet the cards left in the exploration deck (max 5, or min 3 on Hard and Expert).
-- [ ] The elder thing fails the test automatically for an investigator with a Poisoned in their threat area; on Hard and Expert an investigator who isn't poisoned and fails gets a set-aside Poisoned in their threat area. A Poisoned an investigator's deck already holds starts the game in play, which the app doesn't track, so it counts by hand, and a second Poisoned the app adds on Hard and Expert is moved back.
+- [ ] The elder thing fails the test automatically for an investigator with a Poisoned in their threat area; on Hard and Expert an investigator who isn't poisoned and fails gets a set-aside Poisoned in their threat area. A Poisoned an investigator's deck already holds starts the game in play, which the app doesn't track, so move a set-aside Poisoned into their threat area before the first turn.
 
 **Agenda 1, Expedition into the Wild; agenda 2, Intruders**
 

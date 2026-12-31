@@ -4,6 +4,7 @@ import { KEYWORD_NAMES } from '@arkham/carddata';
 import { duplicates } from '@arkham/util';
 import { appTexts as appDe } from './de/app';
 import { appTexts as appEn } from './en/app';
+import { theForgottenAgeTexts } from './en/the_forgotten_age';
 import { CAMPAIGN_SECTIONS, campaignTexts, resources } from './index';
 
 /** Every key path of a strings object, e.g. `campaignLog.notes`. */
@@ -90,4 +91,24 @@ describe('i18n resources', () => {
   it('names every keyword the card data reads', () => {
     expect(KEYWORD_NAMES.filter((name) => !(name in appEn.keyword))).toEqual([]);
   });
+});
+
+describe('The Forgotten Age’s setup lines', () => {
+  // The app doesn't track decks, so a line that leaves this out would have it treat them as healthy.
+  it.each([
+    { scenario: 'The Doom of Eztli', line: 'theDoomOfEztli.setup.fromTheLog' },
+    { scenario: 'The Boundary Beyond', line: 'theBoundaryBeyond.setup.poisoned' },
+    { scenario: 'Heart of the Elders, Part 1', line: 'heartOfTheEldersPartOne.setup.fromTheLog' },
+    { scenario: 'Heart of the Elders, Part 2', line: 'heartOfTheEldersPartTwo.setup.fromTheLog' },
+    { scenario: 'The Depths of Yoth', line: 'theDepthsOfYoth.setup.poisoned' },
+    { scenario: 'Shattered Aeons', line: 'shatteredAeons.setup.poisoned' },
+    { scenario: 'Turn Back Time', line: 'turnBackTime.setup.poisoned' },
+  ])(
+    'have whoever brings a Poisoned in their deck start $scenario with one in their threat area',
+    ({ line }) => {
+      expect(stringAt(theForgottenAgeTexts.scenario, line)).toContain(
+        'Each investigator with a Poisoned weakness in their deck is poisoned from the start: move a set-aside Poisoned into their threat area.',
+      );
+    },
+  );
 });

@@ -9,6 +9,10 @@ Source: the Poisoned weakness card (04102) and the cards that read it.
   Test: [`packages/scenarios/src/the_forgotten_age/encounter_sets.test.ts › The Forgotten Age shared treacheries › Creeping Poison › damages only $poisoned, who is Poisoned, when alice draws it`](../../../packages/scenarios/src/the_forgotten_age/encounter_sets.test.ts#L252)
 - An effect on "each investigator with such a card in their threat area" reads the threat area as the effect resolves.
   Test: [`packages/engine/src/triggers.test.ts › each investigator with a card in their threat area › damages bob with a Poison in his threat area, not carol with a Curse or alice with none`](../../../packages/engine/src/triggers.test.ts#L6522)
+- Poisoned is Permanent, so an investigator with one in their deck starts each game with it in play and is poisoned from the start ([Permanent](https://arkhamdb.com/rules#Permanent)). The app doesn't track decks: a by-hand line in the setup of every scenario of The Forgotten Age that sets the Poisoned weaknesses aside, except The Untamed Wilds, the first, has such an investigator move a set-aside copy into their threat area.
+  Test: [`apps/web/src/i18n/i18n.test.ts › The Forgotten Age’s setup lines › have whoever brings a Poisoned in their deck start $scenario with one in their threat area`](../../../apps/web/src/i18n/i18n.test.ts#L107)
+  Test: [`packages/scenarios/src/the_boundary_beyond/the_boundary_beyond.test.ts › The Boundary Beyond setup › asks the players to do $line by hand when the log says $record`](../../../packages/scenarios/src/the_boundary_beyond/the_boundary_beyond.test.ts#L244)
+  Test: [`packages/scenarios/src/shattered_aeons/shattered_aeons.test.ts › Shattered Aeons setup › has whoever brings a Poisoned in their deck move a set-aside one into their threat area by hand`](../../../packages/scenarios/src/shattered_aeons/shattered_aeons.test.ts#L168)
 
 ## Becoming poisoned
 

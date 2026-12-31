@@ -260,8 +260,8 @@ const atLeastThreeVengeance: AbilityCondition = {
  * Wardens, and removing the first agendas (`yigsFury`); the Harbinger of Valusia while the log
  * says it is alive, with its logged damage, set aside or in the pursuit area from agenda 5 on
  * (`harbingerInTheDepths`); the current depth level at 1. By hand: the relic and Ichtaca leaving
- * the decks, returning a
- * Poisoned weakness already in a deck, and no mulligan when the way is shut. Standalone the bag
+ * the decks, moving a set-aside Poisoned into the threat area of whoever has one in their deck,
+ * and no mulligan when the way is shut. Standalone the bag
  * is the guide's (`STANDALONE_BAGS`), and the players choose Yig's Fury (`standaloneYigsFury`). The reference card's skull reads the depth.
  */
 export const theDepthsOfYoth: ScenarioDefinition = {

@@ -136,7 +136,8 @@ const clueOnNearestAncient = placeCluesOn(
  * the exploration deck of the twelve Ancient locations and one each of Window to Another Time,
  * Timeline Destabilization, A Tear in Time and Lost in Time; Padma Amrita, the Poisoned
  * weaknesses and the Harbinger of Valusia (with its logged damage while the log says it is still
- * alive, `setAsideHarbinger`) set aside. Act 3 and agenda 3 stay in their decks: act and agenda 2's reverse sides
+ * alive, `setAsideHarbinger`) set aside; whoever has a Poisoned in their deck, which the app
+ * doesn't track, moves one of those into their threat area by hand. Act 3 and agenda 3 stay in their decks: act and agenda 2's reverse sides
  * remove the other deck, which brings both into play. Standalone, the bag holds 1 cultist and
  * 1 tablet (`STANDALONE_BAGS`), so the Pnakotic Brotherhood and the Guardians of
  * Time join the deck. The tokens' effects beyond
@@ -174,6 +175,7 @@ export const theBoundaryBeyond: ScenarioDefinition = {
     mexicoCity,
     { kind: 'moveInvestigators', to: codes.zocalo },
     byHand(`${setupKey}.zocaloOrCoyoacan`),
+    byHand(`${setupKey}.poisoned`),
     {
       kind: 'scenarioDeck',
       deck: explorationDeck,
