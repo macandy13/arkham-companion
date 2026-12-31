@@ -55,14 +55,10 @@ describe('Return to The House Always Wins setup', () => {
   it('sets aside the Clover Club Stage and Erratic Fear in place of Striking Fear', () => {
     const aside = namesIn(ctx.cards, started(1).state, { kind: 'setAside' });
 
-    expect(aside).toEqual(
-      expect.arrayContaining([
-        'Clover Club Stage',
-        'Violent Commands',
-        'Idle Hands',
-        'Need for Knowledge',
-      ]),
-    );
+    expect(aside.filter((name) => name === 'Violent Commands')).toHaveLength(2);
+    expect(aside.filter((name) => name === 'Idle Hands')).toHaveLength(2);
+    expect(aside.filter((name) => name === 'Need for Knowledge')).toHaveLength(3);
+    expect(aside).toContain('Clover Club Stage');
     expect(aside).not.toContain('Frozen in Fear');
   });
 
@@ -76,10 +72,13 @@ describe('Return to The House Always Wins setup', () => {
 
 describe('the Return to Clover Club Lounge', () => {
   it('puts the Clover Club Stage into play as the tank reveals it, reachable from the Lounge and the Bar', () => {
-    const table = started(3);
+    const seedWithTheReturnToLounge = 3;
+    const table = started(seedWithTheReturnToLounge);
     table.nextPhase();
     table.startTurn(tank);
     const lounge = table.board.location(byName('Clover Club Lounge')).id;
+    expect(table.state.cards[lounge]?.code).toBe(codes.cloverClubLounge);
+    expect(namesIn(ctx.cards, table.state, { kind: 'setAside' })).toContain('Clover Club Stage');
 
     table.moveTo(tank, byName('Clover Club Lounge'));
     const stage = table.board.location(byName('Clover Club Stage')).id;

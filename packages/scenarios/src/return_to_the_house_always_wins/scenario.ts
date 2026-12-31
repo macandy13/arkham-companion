@@ -1,4 +1,4 @@
-import type { ScenarioDefinition, SetupStep } from '@arkham/engine';
+import type { CardCode, ScenarioDefinition, SetupStep } from '@arkham/engine';
 import { returnToSetup } from '../return_to';
 import { RETURN_TO_DUNWICH_IDS } from '../return_to_the_dunwich_legacy/ids';
 import {
@@ -15,7 +15,7 @@ import {
 const core = HOUSE_ALWAYS_WINS_CODES;
 const codes = RETURN_TO_THE_HOUSE_ALWAYS_WINS_CODES;
 const shared = RETURN_TO_THE_DUNWICH_LEGACY_CODES;
-const strikingFear: readonly string[] = Object.values(STRIKING_FEAR_CODES);
+const strikingFear: ReadonlySet<CardCode> = new Set(Object.values(STRIKING_FEAR_CODES));
 
 /** The Erratic Fear cards set aside in place of Striking Fear's, as many copies as printed. */
 const erraticFear = [
@@ -50,7 +50,7 @@ function returnToStep(step: SetupStep): SetupStep[] {
         {
           ...step,
           codes: [
-            ...step.codes.filter((code) => !strikingFear.includes(code)),
+            ...step.codes.filter((code) => !strikingFear.has(code)),
             ...erraticFear,
             codes.cloverClubStage,
           ],
