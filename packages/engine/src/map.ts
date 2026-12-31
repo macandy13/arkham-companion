@@ -221,8 +221,8 @@ export function locationsInMapOrder(state: GameState): readonly InstanceId[] {
 
 /**
  * A two-way connection an effect makes for a while (`ConnectUntil`), kept in
- * `GameMeta.lastingConnections` until `until` ends and read by `openConnections` while both
- * locations are in play. Apart from `GameMap.connections`, which stay until an effect removes them.
+ * `GameMeta.lastingConnections` until `until` ends or either location leaves play, and read by
+ * `openConnections`. Apart from `GameMap.connections`, which stay until an effect removes them.
  */
 export interface LastingConnection {
   from: InstanceId;

@@ -163,13 +163,7 @@ const upTo3ConnectionsAway = {
  */
 const climbWithRope: CardAction = {
   limit: { per: 'round', group: true },
-  condition: {
-    kind: 'allOf',
-    conditions: [
-      mayHave(FORGOTTEN_AGE_SUPPLIES.rope, { at: self() }),
-      thereAre(eachInPlay({ typeCode: 'location', ...upTo3ConnectionsAway }), { min: 1 }),
-    ],
-  },
+  condition: mayHave(FORGOTTEN_AGE_SUPPLIES.rope, { at: self() }),
   effects: [
     onChosen(
       aLocation(upTo3ConnectionsAway),
