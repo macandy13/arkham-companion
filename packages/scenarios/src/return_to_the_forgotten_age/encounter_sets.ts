@@ -1,4 +1,5 @@
 import {
+  afterTest,
   cardCode,
   discardAtRandom,
   encounterSetCode,
@@ -111,12 +112,7 @@ export const returnToTheForgottenAgeEncounterCardDefs: readonly CardStats[] = [
         while: carried(FORGOTTEN_AGE_SUPPLIES.rope, { at: self() }),
       },
     ],
-    abilities: [
-      {
-        window: { on: 'tested', action: 'investigate', outcome: 'fail' },
-        effects: [discardAtRandom(1)],
-      },
-    ],
+    abilities: [afterTest('investigate', 'fail', discardAtRandom(1))],
   }),
   build.location({
     code: codes.trailOfTheDead,
