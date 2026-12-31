@@ -152,7 +152,7 @@ describe('The City of Archives setup', () => {
     expect(state.storyRecordedInGame).toEqual([story.resistedCaptivity]);
   });
 
-  it('puts the three Interview Rooms and the three Halls of Pnakotus into play, the other five locations and The Custodian set aside', () => {
+  it('puts the three Interview Rooms and the three Halls of Pnakotus into play, the other five locations, The Custodian and the four Out of Body Experience weaknesses set aside', () => {
     const state = started('resist');
 
     expect(namesIn(state, { kind: 'location', mapId: PNAKOTUS })).toEqual([
@@ -167,6 +167,10 @@ describe('The City of Archives setup', () => {
       'Deconstruction Room',
       'Great Library',
       'Laboratory of the Great Race',
+      'Out of Body Experience',
+      'Out of Body Experience',
+      'Out of Body Experience',
+      'Out of Body Experience',
       'The Custodian',
       'Towers of Pnakotus',
       'Yithian Orrery',
@@ -181,7 +185,8 @@ describe('The City of Archives setup', () => {
     ({ captivity }) => {
       const deck = namesIn(started(captivity), { kind: 'encounterDeck' });
 
-      expect(deck).toHaveLength(37);
+      expect(deck).toHaveLength(33);
+      expect(deck).not.toContain('Out of Body Experience');
       expect(deck.filter((name) => name === 'Yithian Observer')).toHaveLength(1);
       expect(deck).toContain('Scholar from Yith');
       expect(deck).toContain('Locked Door');
@@ -281,11 +286,11 @@ describe('The City of Archives act 1 advancing, The Custodian set aside', () => 
   it.each<{ seed: number; name: string; location: InstanceId }>([
     {
       seed: 1,
-      name: 'the Laboratory of the Great Race',
-      location: instanceId(`${codes.laboratoryOfTheGreatRace}#1`),
+      name: 'the Deconstruction Room',
+      location: instanceId(`${codes.deconstructionRoom}#1`),
     },
-    { seed: 3, name: 'the Yithian Orrery', location: instanceId(`${codes.yithianOrrery}#1`) },
-    { seed: 4, name: 'the Great Library', location: instanceId(`${codes.greatLibrary}#1`) },
+    { seed: 2, name: 'the Yithian Orrery', location: instanceId(`${codes.yithianOrrery}#1`) },
+    { seed: 3, name: 'the Great Library', location: instanceId(`${codes.greatLibrary}#1`) },
   ])(
     'puts The Custodian into play at one of the five new locations at random: $name with seed $seed',
     ({ seed, location }) => {
@@ -1425,7 +1430,7 @@ describe('The City of Archives Halls of Pnakotus, Roland in the Northern Corrido
   });
 });
 
-describe('The City of Archives’ Custodian as agendas 1 and 2 advance, put in the Laboratory of the Great Race by act 1 (seed 1)', () => {
+describe('The City of Archives’ Custodian as agendas 1 and 2 advance, put in the Deconstruction Room by act 1 (seed 1)', () => {
   const custodian = instanceId(`${codes.theCustodian}#1`);
   const greatLibrary = instanceId(`${codes.greatLibrary}#1`);
   const yithianOrrery = instanceId(`${codes.yithianOrrery}#1`);

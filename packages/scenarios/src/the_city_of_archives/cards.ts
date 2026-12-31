@@ -110,6 +110,7 @@ export const CITY_OF_ARCHIVES_CODES = {
   cruelInterrogations: cardCode('04261'),
   lostHumanity: cardCode('04262'),
   yithianPresence: cardCode('04260'),
+  outOfBodyExperience: cardCode('04264'),
   captiveMind: cardCode('04263'),
   scholarFromYith: cardCode('04259'),
   yithianObserver: cardCode('01177'),
@@ -336,9 +337,10 @@ const pnakotusLocation = (options: Omit<Parameters<typeof build.location>[0], 't
  * carries one), the first Interview Room's draw and the Towers' action, act 3's
  * draw action and objective, the Scholar's attack and Parley, Lost Humanity's count of the cards
  * left, which its drawer answers, Captive Mind's discard, which its drawer gets as a task and
- * counts by their own skill value, the two cards Yithian Presence's action discards from
- * the hand, which is its cost and handed over as a task, and Out of Body Experience, which is
- * marked `byHand`.
+ * counts by their own skill value, and the two cards Yithian Presence's action discards from
+ * the hand, which is its cost and handed over as a task. Out of Body Experience waits set aside
+ * for the interlude after the scenario; its `byHand` page serves games set up before it did, whose
+ * encounter deck holds it.
  */
 const cityOfArchivesOwnCardDefs: readonly CardStats[] = [
   build.agenda({
@@ -686,7 +688,7 @@ const cityOfArchivesOwnCardDefs: readonly CardStats[] = [
     ],
   }),
   build.treachery({
-    code: '04264',
+    code: codes.outOfBodyExperience,
     name: 'Out of Body Experience',
     traits: ['Madness', 'Paradox'],
     quantity: 4,

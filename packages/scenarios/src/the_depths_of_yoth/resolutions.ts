@@ -26,8 +26,9 @@ const atDepth = (depth: number): AbilityCondition => ({
 
 /**
  * What both endings read after their own steps: the Harbinger of Valusia's fate and damage, the vengeance in the victory display raising
- * Yig's Fury, the victory points as experience, and each Poisoned weakness added to its
- * investigator's deck (by hand: the app keeps no decks).
+ * Yig's Fury, the victory points as experience, and each investigator who had a Poisoned weakness
+ * in their threat area at the end, or as they left the game, adding it to their deck (by hand: the
+ * app keeps no decks).
  */
 const endOfScenario: readonly ResolutionStep[] = [
   harbingersFate(`${byHandKeyPrefix}.harbinger`),

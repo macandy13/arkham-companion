@@ -99,9 +99,9 @@ export const theForgottenAgeTexts = {
       },
       resolution: {
         poisoned:
-          'Each investigator with a Poisoned weakness in their threat area adds it to their deck. It does not count toward deck size.',
+          'Each investigator who had a Poisoned weakness in their threat area at the end, or as they left the game, adds it to their deck (limit 1 per deck). It does not count toward deck size.',
         goBackOrDestroy:
-          "Decide as a group. Go back in (Resolution 4): replay The Doom of Eztli from its setup; skip everything proposed above for the log, Yig's Fury marks included, keeping only this game's trauma, and earn no experience; anyone killed or insane picks a new investigator; each investigator with a Poisoned weakness in their threat area adds it to their deck. Or destroy the temple (Resolution 5): record that you recovered the Relic of Ages (one investigator adds it to their deck, where it does not count toward deck size); if the Harbinger of Valusia is still in play or set aside, record that it is still alive with its damage; add one mark under Yig's Fury for each vengeance point in the victory display and ten more; each investigator earns experience equal to the victory points in the victory display; each investigator with a Poisoned weakness in their threat area adds it to their deck.",
+          "Decide as a group. Go back in (Resolution 4): replay The Doom of Eztli from its setup; skip everything proposed above for the log, Yig's Fury marks included, keeping only this game's trauma, and earn no experience; anyone killed or insane picks a new investigator; each investigator who had a Poisoned weakness in their threat area at the end, or as they left the game, adds it to their deck (limit 1 per deck). Or destroy the temple (Resolution 5): record that you recovered the Relic of Ages (one investigator adds it to their deck, where it does not count toward deck size); if the Harbinger of Valusia is still in play or set aside, record that it is still alive with its damage; add one mark under Yig's Fury for each vengeance point in the victory display and ten more; each investigator earns experience equal to the victory points in the victory display; each investigator who had a Poisoned weakness in their threat area at the end, or as they left the game, adds it to their deck (limit 1 per deck).",
       },
     },
     threadsOfFate: {
@@ -160,7 +160,7 @@ export const theForgottenAgeTexts = {
         harbinger:
           'If the log says the Harbinger is still alive: cross that out if the Harbinger of Valusia is in the victory display; if it is still in play or set aside, replace the damage in parentheses with the damage on it now.',
         poisoned:
-          'Each investigator with a Poisoned weakness in their threat area adds it to their deck. It does not count toward deck size.',
+          'Each investigator who had a Poisoned weakness in their threat area at the end, or as they left the game, adds it to their deck (limit 1 per deck). It does not count toward deck size.',
       },
     },
     heartOfTheEldersPartOne: {
@@ -208,7 +208,7 @@ export const theForgottenAgeTexts = {
       },
       resolution: {
         poisoned:
-          'Each investigator with a Poisoned weakness in their threat area adds it to their deck. It does not count toward deck size.',
+          'Each investigator who had a Poisoned weakness in their threat area at the end, or as they left the game, adds it to their deck (limit 1 per deck). It does not count toward deck size.',
         noDeckChanges:
           'Investigators may not spend experience or change their decks between Part 1 and Part 2, except to take level 0 cards to keep a legal deck size.',
       },
@@ -251,7 +251,7 @@ export const theForgottenAgeTexts = {
         harbinger:
           'If the log says the Harbinger is still alive: cross that out if the Harbinger of Valusia is in the victory display; if it is still in play or set aside, replace the damage in parentheses with the damage on it now.',
         poisoned:
-          'Each investigator with a Poisoned weakness in their threat area adds it to their deck. It does not count toward deck size.',
+          'Each investigator who had a Poisoned weakness in their threat area at the end, or as they left the game, adds it to their deck (limit 1 per deck). It does not count toward deck size.',
       },
     },
     returnToHeartOfTheEldersPartTwo: {
@@ -355,7 +355,7 @@ export const theForgottenAgeTexts = {
         harbinger:
           'If the Harbinger of Valusia is in play, set aside or in the pursuit area, write in the log that the Harbinger is still alive, with the damage on it in parentheses. If it is in the victory display, cross that out.',
         poisoned:
-          'Each investigator with a Poisoned weakness in their threat area adds it to their deck. It does not count toward deck size.',
+          'Each investigator who had a Poisoned weakness in their threat area at the end, or as they left the game, adds it to their deck (limit 1 per deck). It does not count toward deck size.',
         injury:
           'Each investigator adds a random basic Injury weakness from the collection to their deck.',
       },

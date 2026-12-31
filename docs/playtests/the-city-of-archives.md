@@ -1,7 +1,7 @@
 # Playtest: The City of Archives
 
 A checklist for playing _The City of Archives_ (the sixth scenario of _The Forgotten Age_) at the table with the app, and the interlude _Those Held Captive_ after it.
-The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario"): the app runs Pnakotus, the act and agenda decks, the Yithian Observers' aloof and hunter, the hand size changes, the Great Library's clues, the Ichor-Filled Chamber's test, the rounds, the five tasks, The Custodian's Parley, act 2's objective, Cruel Interrogations, Lost Humanity, Captive Mind and Yithian Presence; Out of Body Experience and the steps the checklist names are done by hand. Note what felt fiddly, so the automation picks the right cards first.
+The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario"): the app runs Pnakotus, the act and agenda decks, the Yithian Observers' aloof and hunter, the hand size changes, the Great Library's clues, the Ichor-Filled Chamber's test, the rounds, the five tasks, The Custodian's Parley, act 2's objective, Cruel Interrogations, Lost Humanity, Captive Mind and Yithian Presence; the steps the checklist names are done by hand. Note what felt fiddly, so the automation picks the right cards first.
 
 ## Before the game
 
@@ -17,6 +17,7 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 - [ ] Resisting: everyone starts in the Interview Room (Restraining Chamber), and a Yithian Observer is in the victory display.
 - [ ] Each investigator shows the Body of a Yithian's health, sanity and skills under their own name.
 - [ ] The by-hand line reminds you to set aside unique Item assets and Alejandro Vela.
+- [ ] The four Out of Body Experience weaknesses are set aside, not in the encounter deck.
 - [ ] The three Halls of Pnakotus are in play; the other two Interview Rooms are placed at random beside the starting one.
 
 **Play**
