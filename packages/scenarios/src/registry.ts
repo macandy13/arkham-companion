@@ -125,6 +125,8 @@ import { shatteredAeons } from './shattered_aeons/scenario';
 import { turnBackTimeCards } from './turn_back_time/cards';
 import { turnBackTime } from './turn_back_time/scenario';
 import { theBoundaryBeyond } from './the_boundary_beyond/scenario';
+import { inTooDeepCards } from './in_too_deep/cards';
+import { inTooDeep } from './in_too_deep/scenario';
 import { theInnsmouthConspiracy } from './the_innsmouth_conspiracy/campaign';
 import { pitOfDespairCards } from './the_pit_of_despair/cards';
 import { thePitOfDespair } from './the_pit_of_despair/scenario';
@@ -399,6 +401,7 @@ export const SCENARIOS: readonly PlayableScenario[] = [
     cards: vanishingOfElinaHarperCards,
     textKey: 'theVanishingOfElinaHarper',
   },
+  { definition: inTooDeep, cards: inTooDeepCards, textKey: 'inTooDeep' },
 ];
 
 /** Every playable campaign, in play order. */

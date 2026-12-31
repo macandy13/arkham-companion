@@ -520,6 +520,20 @@ describe('moving the hunters', () => {
     expect(brokenRule(before, table.board, next)).toBeUndefined();
   });
 
+  it('accepts a hunter going the long way round the cellar and the vault past a barrier toward Alice (In Too Deep)', () => {
+    const game = house(attic)
+      .withConnection(attic, cellar)
+      .withConnection(cellar, vault)
+      .withConnection(vault, study)
+      .withBarriers([attic, hallway], 1);
+    const table = afterTurns(game);
+    const before = table.board;
+    table.nextPhase();
+
+    expect(table.board.enemiesAt(cellar)).toMatchObject([{ name: 'ghoul' }]);
+    expect(brokenRule(before, table.board, next)).toBeUndefined();
+  });
+
   it('leaves a hunter alone while the players choose which investigator it goes for', () => {
     const table = afterTurns(house(hallway).withInvestigator(bob, { locationId: cellar }), [
       alice,

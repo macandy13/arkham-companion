@@ -479,7 +479,7 @@ describe('In Too Deep flashbacks', () => {
     ]);
   });
 
-  it('refuses Roland a second Flashback VII at Sawbone Alley, so the bag gains only one +1 token (once per game, our reading)', () => {
+  it('refuses Roland a second Flashback VII at Sawbone Alley (once per game, our reading)', () => {
     const table = rolandHoldingKeysAt(
       sawbone,
       ['red', 'blue', 'green', 'yellow', 'purple', 'white', 'black'],

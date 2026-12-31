@@ -7,6 +7,7 @@ import {
   type LogCondition,
   logSays,
 } from '@arkham/engine';
+import { inTooDeep } from '../in_too_deep/scenario';
 import { thePitOfDespair } from '../the_pit_of_despair/scenario';
 import {
   HIDEOUTS,
@@ -119,14 +120,14 @@ const OUT_FOR_BLOOD = (
 
 /**
  * The Innsmouth Conspiracy, as far as it is imported: The Pit of Despair, Interlude I, Puzzle
- * Pieces, The Vanishing of Elina Harper and Interlude II, The Syzygy. Its bag is the campaign guide's, the same in every
- * scenario. The log lists the memories the flashbacks recovered ("Memories Recovered"), which
+ * Pieces, The Vanishing of Elina Harper, Interlude II, The Syzygy, and In Too Deep. Its bag is the
+ * campaign guide's, the same in every scenario. The log lists the memories the flashbacks recovered ("Memories Recovered"), which
  * later scenarios count and read by name, and notes the mission's outcome, each Suspect out for
- * blood and the Hideout underlined under "Possible Hideouts".
+ * blood, the Hideout underlined under "Possible Hideouts", and how In Too Deep ended.
  */
 export const theInnsmouthConspiracy: CampaignDefinition = {
   id: campaignDefinitionId('the-innsmouth-conspiracy'),
-  scenarios: [thePitOfDespair.id, theVanishingOfElinaHarper.id],
+  scenarios: [thePitOfDespair.id, theVanishingOfElinaHarper.id, inTooDeep.id],
   chaosBag: thePitOfDespair.chaosBag,
   interludes: [PUZZLE_PIECES, THE_SYZYGY],
   log: {
@@ -135,6 +136,8 @@ export const theInnsmouthConspiracy: CampaignDefinition = {
       INNSMOUTH_STORY.theMissionWasSuccessful,
       ...OUT_FOR_BLOOD,
       ...HIDEOUTS.map(({ name }) => underlinedHideout(name)),
+      INNSMOUTH_STORY.madeItSafelyToTheirVehicles,
+      INNSMOUTH_STORY.innsmouthWasConsumedByTheRisingTide,
     ],
     sheets: [{ kind: 'nameList', record: INNSMOUTH_STORY.memoriesRecovered }],
   },

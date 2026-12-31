@@ -328,18 +328,52 @@ function hunterSteps(
   if (targets.includes(from)) return [];
   const nearest = Math.min(...targets.map((target) => distance(board, from, target)));
   if (!Number.isFinite(nearest)) return [];
-  return board
-    .connectedTo(from)
-    .filter((step) => targets.some((target) => distance(board, step, target) === nearest - 1));
+  const chosen = targets.filter((target) => distance(board, from, target) === nearest);
+  return unique(chosen.flatMap((target) => stepsToward(board, from, target)));
 }
 
-/** The connections a move from `from` to `to` takes at least, `Infinity` when none leads there. */
-function distance(board: BoardView, from: InstanceId, to: InstanceId): number {
+/**
+ * The first steps of the shortest paths from `from` to `target`. In Too Deep: "after determining
+ * which investigator it moves toward, it follows the shortest path not blocked by barriers. If no
+ * such path exists, it ignores barriers" (hunter.md); a hunter that ignores all barriers as it
+ * hunts (Innsmouth Shoggoth) may take the plain shortest path either way.
+ */
+function stepsToward(board: BoardView, from: InstanceId, target: InstanceId): InstanceId[] {
+  const plain = firstSteps(board, from, target, false);
+  return unique([...plain, ...firstSteps(board, from, target, true)]);
+}
+
+/** The connecting locations one step nearer `target` on its shortest paths, past no barrier with `unbarred`. */
+function firstSteps(
+  board: BoardView,
+  from: InstanceId,
+  target: InstanceId,
+  unbarred: boolean,
+): InstanceId[] {
+  const away = distance(board, from, target, unbarred);
+  if (!Number.isFinite(away)) return [];
+  return ways(board, from, unbarred).filter(
+    (step) => distance(board, step, target, unbarred) === away - 1,
+  );
+}
+
+/** The locations connecting to `location`, only those with no barrier on the way with `unbarred`. */
+function ways(board: BoardView, location: InstanceId, unbarred: boolean): InstanceId[] {
+  return board
+    .connectedTo(location)
+    .filter((to) => !unbarred || board.barriersBetween(location, to) === 0);
+}
+
+/**
+ * The connections a move from `from` to `to` takes at least, past no barrier with `unbarred`;
+ * `Infinity` when none leads there.
+ */
+function distance(board: BoardView, from: InstanceId, to: InstanceId, unbarred = false): number {
   const seen = new Set([from]);
   let frontier = [from];
   for (let steps = 0; frontier.length > 0; steps++) {
     if (frontier.includes(to)) return steps;
-    const reached = frontier.flatMap((location) => board.connectedTo(location));
+    const reached = frontier.flatMap((location) => ways(board, location, unbarred));
     frontier = unique(reached).filter((location) => !seen.has(location));
     for (const location of frontier) seen.add(location);
   }
