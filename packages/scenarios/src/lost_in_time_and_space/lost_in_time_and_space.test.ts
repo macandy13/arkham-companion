@@ -89,29 +89,12 @@ function copyOf(table: PlayTable, code: CardCode): InstanceId {
   return card.id;
 }
 
-/** A copy of `code` still in the encounter deck, moved onto its top. */
-function onTopOfTheEncounterDeck(table: PlayTable, code: CardCode): InstanceId {
-  const card = Object.values(table.state.cards).find(
-    (each) => each.code === code && each.zone.kind === 'encounterDeck',
-  );
-  if (!card) throw new Error(`no ${code} left in the encounter deck`);
-  table.play({ type: 'MoveCard', cardId: card.id, to: encounterDeck, index: 0 });
-  return card.id;
-}
-
 /** The tank's turn in round 1. */
 function tankTurn(log?: CampaignLog): PlayTable {
   const table = started({ log });
   table.nextPhase();
   table.startTurn(tank);
   return table;
-}
-
-/** The tank draws the location `code` from the top of the encounter deck, which puts it into play. */
-function drawnByTheTank(table: PlayTable, code: CardCode): InstanceId {
-  const location = onTopOfTheEncounterDeck(table, code);
-  table.drawEncounterCard(tank);
-  return location;
 }
 
 /** The current agenda advancing; no verb advances it outside the mythos phase's doom check. */
@@ -123,7 +106,7 @@ const agendaAdvances: Command = { type: 'Advance', deck: 'agenda' };
  */
 function throughAgenda3(table: PlayTable): void {
   for (let agenda = 1; agenda <= 2; agenda++) {
-    onTopOfTheEncounterDeck(table, codes.endlessBridge);
+    table.putOnTopOfEncounterDeck(codes.endlessBridge);
     table.play(agendaAdvances);
   }
   table.play(agendaAdvances);
@@ -169,7 +152,7 @@ describe('Lost in Time and Space locations from the encounter deck', () => {
     const table = tankTurn();
     const resources = table.board.investigator(tank).resources;
 
-    const bridge = drawnByTheTank(table, codes.endlessBridge);
+    const bridge = table.drawEncounterCardOf(tank, codes.endlessBridge);
 
     expect(table.board.location(bridge).clues).toBe(2);
     expect(neighbours(ctx, table.state, copyOf(table, codes.anotherDimension))).toContain(bridge);
@@ -178,9 +161,9 @@ describe('Lost in Time and Space locations from the encounter deck', () => {
 
   it('moves the tank to Another Dimension and deals 1 damage when Collapsing Reality discards the Endless Bridge he stands on', () => {
     const table = tankTurn();
-    const bridge = drawnByTheTank(table, codes.endlessBridge);
+    const bridge = table.drawEncounterCardOf(tank, codes.endlessBridge);
     table.moveTo(tank, bridge);
-    const collapsing = onTopOfTheEncounterDeck(table, codes.collapsingReality);
+    const collapsing = table.putOnTopOfEncounterDeck(codes.collapsingReality);
 
     table.drawEncounterCard(tank);
     table.resolveRevelation(byName('Collapsing Reality'));
@@ -195,7 +178,7 @@ describe('Lost in Time and Space locations from the encounter deck', () => {
 
   it('deals the tank 2 damage when Collapsing Reality finds him in Another Dimension', () => {
     const table = tankTurn();
-    onTopOfTheEncounterDeck(table, codes.collapsingReality);
+    table.putOnTopOfEncounterDeck(codes.collapsingReality);
 
     table.drawEncounterCard(tank);
     table.resolveRevelation(byName('Collapsing Reality'));
@@ -210,8 +193,8 @@ describe('Lost in Time and Space locations from the encounter deck', () => {
    */
   function roundEndedOnTheTear(): { table: PlayTable; tear: InstanceId } {
     const table = tankTurn();
-    onTopOfTheEncounterDeck(table, codes.endlessBridge);
-    const tear = drawnByTheTank(table, codes.tearThroughSpace);
+    table.putOnTopOfEncounterDeck(codes.endlessBridge);
+    const tear = table.drawEncounterCardOf(tank, codes.tearThroughSpace);
     table.play({
       type: 'MoveInvestigator',
       investigatorId: seeker,
@@ -254,7 +237,7 @@ describe('Lost in Time and Space locations from the encounter deck', () => {
     const veil = copyOf(table, DUNWICH_CODES.beyondTheVeil);
     table.play({ type: 'MoveCard', cardId: veil, to: encounterDiscard, index: 0 });
 
-    drawnByTheTank(table, codes.dimensionalDoorway);
+    table.drawEncounterCardOf(tank, codes.dimensionalDoorway);
 
     expect(table.state.cards[veil]?.zone.kind).toBe('resolving');
   });
@@ -262,7 +245,7 @@ describe('Lost in Time and Space locations from the encounter deck', () => {
   it('has the tank discard a random card from his hand as he draws the Prismatic Cascade', () => {
     const table = tankTurn();
 
-    drawnByTheTank(table, codes.prismaticCascade);
+    table.drawEncounterCardOf(tank, codes.prismaticCascade);
 
     expect(deferredCommands(table.events)).toContainEqual(
       expect.objectContaining({ type: 'DiscardFromHand', investigatorId: tank }),
@@ -271,8 +254,8 @@ describe('Lost in Time and Space locations from the encounter deck', () => {
 
   it('moves the tank to the Endless Bridge that Wormhole discards and puts into play, costing him 2 resources once', () => {
     const table = tankTurn();
-    const bridge = onTopOfTheEncounterDeck(table, codes.endlessBridge);
-    onTopOfTheEncounterDeck(table, codes.wormhole);
+    const bridge = table.putOnTopOfEncounterDeck(codes.endlessBridge);
+    table.putOnTopOfEncounterDeck(codes.wormhole);
     const resources = table.board.investigator(tank).resources;
 
     table.drawEncounterCard(tank);
@@ -285,8 +268,8 @@ describe('Lost in Time and Space locations from the encounter deck', () => {
 
   it('gives Vast Expanse surge while no Extradimensional location is in play: the tank draws the Endless Bridge below it', () => {
     const table = tankTurn();
-    const bridge = onTopOfTheEncounterDeck(table, codes.endlessBridge);
-    onTopOfTheEncounterDeck(table, codes.vastExpanse);
+    const bridge = table.putOnTopOfEncounterDeck(codes.endlessBridge);
+    table.putOnTopOfEncounterDeck(codes.vastExpanse);
 
     table.drawEncounterCard(tank);
     table.resolveRevelation(byName('Vast Expanse'));
@@ -302,10 +285,10 @@ describe('Lost in Time and Space locations from the encounter deck', () => {
     ({ rifts, difficulty }) => {
       const table = tankTurn();
       for (const rift of rifts) {
-        onTopOfTheEncounterDeck(table, rift);
+        table.putOnTopOfEncounterDeck(rift);
         table.drawEncounterCard(tank);
       }
-      onTopOfTheEncounterDeck(table, codes.vastExpanse);
+      table.putOnTopOfEncounterDeck(codes.vastExpanse);
 
       table.drawEncounterCard(tank);
       table.resolveRevelation(byName('Vast Expanse'));
@@ -320,7 +303,7 @@ describe('Lost in Time and Space locations from the encounter deck', () => {
   /** The tank on the Dimensional Doorway he drew, holding `resources`. */
   function onTheDoorway(resources: number): { table: PlayTable; doorway: InstanceId } {
     const table = tankTurn();
-    const doorway = drawnByTheTank(table, codes.dimensionalDoorway);
+    const doorway = table.drawEncounterCardOf(tank, codes.dimensionalDoorway);
     table.play({
       type: 'MoveInvestigator',
       investigatorId: tank,
@@ -355,7 +338,7 @@ describe('Lost in Time and Space locations from the encounter deck', () => {
 
   it('shuffles the Dimensional Doorway back into the encounter deck when the tank ends his turn there and picks the shuffle', () => {
     const table = tankTurn();
-    const doorway = drawnByTheTank(table, codes.dimensionalDoorway);
+    const doorway = table.drawEncounterCardOf(tank, codes.dimensionalDoorway);
     table.play({
       type: 'MoveInvestigator',
       investigatorId: tank,
@@ -377,9 +360,9 @@ describe('Lost in Time and Space locations from the encounter deck', () => {
 describe('Lost in Time and Space acts and agendas', () => {
   it('puts the Prismatic Cascade above Collapsing Reality and Wormhole into play when the tank takes the act’s action', () => {
     const table = tankTurn();
-    onTopOfTheEncounterDeck(table, codes.wormhole);
-    onTopOfTheEncounterDeck(table, codes.collapsingReality);
-    const cascade = onTopOfTheEncounterDeck(table, codes.prismaticCascade);
+    table.putOnTopOfEncounterDeck(codes.wormhole);
+    table.putOnTopOfEncounterDeck(codes.collapsingReality);
+    const cascade = table.putOnTopOfEncounterDeck(codes.prismaticCascade);
 
     table.useCardAction(tank, byName('Out of this World'));
 
@@ -393,7 +376,7 @@ describe('Lost in Time and Space acts and agendas', () => {
         [DUNWICH_STORY.failedToSaveTheStudents]: { kind: 'flag', value: failedToSaveTheStudents },
       }),
     );
-    onTopOfTheEncounterDeck(table, codes.endlessBridge);
+    table.putOnTopOfEncounterDeck(codes.endlessBridge);
     table.play(agendaAdvances);
     return table;
   }
@@ -439,7 +422,7 @@ describe('Lost in Time and Space acts and agendas', () => {
       logWith({ [DUNWICH_STORY.sacrificedToYogSothoth]: { kind: 'list', entries: sacrificed } }),
     );
     for (let agenda = 1; agenda <= 2; agenda++) {
-      onTopOfTheEncounterDeck(table, codes.endlessBridge);
+      table.putOnTopOfEncounterDeck(codes.endlessBridge);
       table.play(agendaAdvances);
     }
     return table;
@@ -599,7 +582,7 @@ describe('Lost in Time and Space reference card', () => {
       table.nextPhase();
       table.startTurn(tank);
       for (let drawn = 0; drawn < rifts; drawn++) {
-        onTopOfTheEncounterDeck(table, codes.endlessBridge);
+        table.putOnTopOfEncounterDeck(codes.endlessBridge);
         table.drawEncounterCard(tank);
       }
 
