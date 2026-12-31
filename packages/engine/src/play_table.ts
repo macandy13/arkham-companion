@@ -18,6 +18,7 @@ import type { Event } from './events';
 import { formatBoard } from './format_board';
 import {
   decisionId,
+  type CardCode,
   type DecisionId,
   type InstanceId,
   type MapId,
@@ -842,6 +843,29 @@ export class PlayTable {
    */
   drawEncounterCard(investigator: InvestigatorRef): void {
     this.play(encounterDraw(this.seat(investigator)));
+  }
+
+  /**
+   * Puts a copy of `code` still in the encounter deck on its top, as a test stacks the deck for the
+   * next draw, and returns that copy. Throws when no copy is left in the deck.
+   */
+  putOnTopOfEncounterDeck(code: CardCode): InstanceId {
+    const card = Object.values(this.state.cards).find(
+      (each) => each.code === code && each.zone.kind === 'encounterDeck',
+    );
+    if (!card) throw new Error(`no ${code} left in the encounter deck`);
+    this.play({ type: 'MoveCard', cardId: card.id, to: { kind: 'encounterDeck' }, index: 0 });
+    return card.id;
+  }
+
+  /**
+   * The investigator draws a copy of `code` from the encounter deck (`putOnTopOfEncounterDeck`, then
+   * `drawEncounterCard`), and the drawn copy is returned.
+   */
+  drawEncounterCardOf(investigator: InvestigatorRef, code: CardCode): InstanceId {
+    const card = this.putOnTopOfEncounterDeck(code);
+    this.drawEncounterCard(investigator);
+    return card;
   }
 
   /** Doom from a card effect (e.g. Ancient Evils) on the current agenda. */

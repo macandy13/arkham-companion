@@ -16,6 +16,7 @@ import {
   scenarioDeck,
   encounterDiscard,
   fixed,
+  cardCode,
   instanceId,
   investigatorId,
   mapId,
@@ -854,6 +855,54 @@ describe('RemoveLocation', () => {
       const after = stateAfter(context, state, removeStudyToHall);
 
       expect(after.cards[ghoul]?.zone).toEqual(engagedWith(alice));
+    });
+  });
+
+  describe('with a vault that takes moves into the hall instead', () => {
+    const vault = instanceId('vault');
+    /** "When a forced effect would move an investigator or enemy to the hall: Move them here instead." */
+    const vaultCard = blankLocation('vault', { takesMovesInto: cardCode('hall') });
+    /** The study about to go with alice and a ghoul in it, and the vault in play when `vaultIn`. */
+    const studyAndVault = (vaultIn: 'play' | 'none') => {
+      const table = newGame()
+        .withLocation(study, studyCard, { revealed: true })
+        .withLocation(hall, hallCard, { revealed: true })
+        .withInvestigator(alice, { locationId: study })
+        .withCard(ghoul, ghoulCard, atLocation(study));
+      return (
+        vaultIn === 'play' ? table.withLocation(vault, vaultCard, { revealed: true }) : table
+      ).start();
+    };
+
+    it.each<{ vaultIn: 'play' | 'none'; goesTo: InstanceId }>([
+      { vaultIn: 'play', goesTo: vault },
+      { vaultIn: 'none', goesTo: hall },
+    ])(
+      'moves alice and the ghoul from the study to $goesTo with the vault in $vaultIn',
+      ({ vaultIn, goesTo }) => {
+        const { context, state } = studyAndVault(vaultIn);
+
+        const after = stateAfter(context, state, removeStudyToHall);
+
+        expect(after.investigators.find(({ id }) => id === alice)?.locationId).toBe(goesTo);
+        expect(after.cards[ghoul]?.zone).toEqual(engagedWith(alice));
+      },
+    );
+
+    it('moves alice from the vault itself to the hall as the vault is removed', () => {
+      const { context, state } = newGame()
+        .withLocation(vault, vaultCard, { revealed: true })
+        .withLocation(hall, hallCard, { revealed: true })
+        .withInvestigator(alice, { locationId: vault })
+        .start();
+
+      const after = stateAfter(context, state, {
+        type: 'RemoveLocation',
+        locationId: vault,
+        moveTo: hall,
+      });
+
+      expect(after.investigators.find(({ id }) => id === alice)?.locationId).toBe(hall);
     });
   });
 
