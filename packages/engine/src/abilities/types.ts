@@ -1275,7 +1275,7 @@ export interface Ability {
   /**
    * "[reaction] After you discover 1 or more clues at this location: Gain 1 resource." The players
    * choose to trigger it (`reaction`): as its window opens, the investigator it names is asked to
-   * use it or pass. Absent, the ability is forced.
+   * use it or pass. Without this and `objective`, the ability is forced.
    */
   reaction?: true;
   /**

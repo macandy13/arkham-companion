@@ -1624,24 +1624,20 @@ describe('advancing the act by spending clues at the end of the round', () => {
     expect(table.board.agenda?.doom).toBe(1);
   });
 
+  const mist = instanceId('mist');
   /**
    * The first act lets alice, alone in the hall with `clues` clues, spend 1 clue in the window
-   * `on`, in which the hall, which hears it after the act, has the forced ability `hallsForced`.
+   * `on`. The mist, a treachery attached to the hall that came into play after the act, has the
+   * forced ability `mistsForced` in the same window.
    */
   const roundEndsInHallWith = (
     clues: number,
     on: 'whenRoundEnds' | 'roundEnds',
-    hallsForced: AbilityEffect,
+    mistsForced: AbilityEffect,
   ) => {
     const table = PlayTable.start(
       newGame()
-        .withLocation(
-          hall,
-          blankLocation('hall', { abilities: [{ window: { on }, effects: [hallsForced] }] }),
-          {
-            revealed: true,
-          },
-        )
+        .withLocation(hall, blankLocation('hall'), { revealed: true })
         .withAct(
           firstAct,
           blankAct('first_act', {
@@ -1655,6 +1651,12 @@ describe('advancing the act by spending clues at the end of the round', () => {
           }),
         )
         .withAct(instanceId('second_act'), blankAct('second_act'))
+        .withCard(
+          mist,
+          blankTreachery('mist', { abilities: [{ window: { on }, effects: [mistsForced] }] }),
+          attachedTo(hall),
+          { faceUp: true },
+        )
         .withInvestigator(alice, { locationId: hall, tokens: { clue: clues } })
         .withTurnOf(alice),
     );
@@ -1667,21 +1669,21 @@ describe('advancing the act by spending clues at the end of the round', () => {
   it.each<{ moment: string; on: 'whenRoundEnds' | 'roundEnds' }>([
     { moment: '“when the round ends”', on: 'whenRoundEnds' },
     { moment: '“at the end of the round”', on: 'roundEnds' },
-  ])('asks $moment after the hall’s forced ability has put 1 doom on the hall', ({ on }) => {
+  ])('asks $moment after the mist’s forced ability has put 1 doom on the mist', ({ on }) => {
     const table = roundEndsInHallWith(1, on, placeDoomOnSelf(1));
 
     expect(table.state.pending.map(({ id }) => id)).toEqual([spendAtRoundEnd]);
-    expect(table.board.location(hall).doom).toBe(1);
+    expect(table.state.cards[mist]?.tokens.doom).toBe(1);
   });
 
-  it('does not ask once the hall’s forced ability has taken alice’s only clue', () => {
+  it('does not ask once the mist’s forced ability has taken alice’s only clue', () => {
     const table = roundEndsInHallWith(1, 'roundEnds', loseClues(1, eachInvestigator()));
 
     expect(table.state.pending).toEqual([]);
     expect(table.board.perInvestigator('clues')).toEqual({ alice: 0 });
   });
 
-  it('asks once the hall’s forced ability has given alice her first clue', () => {
+  it('asks once the mist’s forced ability has given alice her first clue', () => {
     const table = roundEndsInHallWith(0, 'roundEnds', gainClues(1, eachInvestigator()));
 
     expect(table.state.pending.map(({ id }) => id)).toEqual([spendAtRoundEnd]);
