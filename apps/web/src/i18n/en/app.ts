@@ -1560,6 +1560,7 @@ export const appTexts = {
         ready: 'Can’t ready',
         placeDoom: 'No doom can be placed on it',
         damaged: 'Can’t be damaged',
+        dealtDamage: 'Is dealt no damage',
         move: 'Can’t move',
         attackOfOpportunity: 'Makes no attacks of opportunity',
         beAttacked: 'Can’t be attacked',

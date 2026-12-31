@@ -28,8 +28,8 @@ Each scenario's own checklist holds for its Return to version too ([The Untamed 
 
 **Return to the Rainforest's new locations** (Return to The Untamed Wilds, Return to Heart of the Elders, Part 1)
 
-- [ ] Waterfall is investigated at shroud 1 instead of 4 while someone there has rope in the campaign log. A failed investigation there reminds you to discard 1 card at random.
-- [ ] Cloud Forest: while nobody there has torches in the campaign log, your attacks and effects deal its enemies no damage.
+- [ ] Investigating Waterfall asks whether to use a rope while someone there has one in the campaign log: with it the shroud is 1 instead of 4. A failed investigation there reminds you to discard 1 card at random.
+- [ ] Cloud Forest: while nobody there has torches in the campaign log, your attacks and effects deal its enemies no damage; damage you move onto them still lands.
 
 **Return to The Doom of Eztli**
 

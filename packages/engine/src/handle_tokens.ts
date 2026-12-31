@@ -232,7 +232,8 @@ function changed(holder: ResolvedHolder, token: TokenKind, delta: number): Event
 
 /**
  * Whether `token`s may land on `card`: no damage, placed or moved, on an enemy a card keeps from being
- * damaged (`isEnemyRestricted` `damaged`, A Gathering), damage moved off another card only on a card with health,
+ * damaged (`isEnemyRestricted` `damaged`, A Gathering), none placed on one that is dealt none
+ * (`dealtDamage`, Cloud Forest), damage moved off another card only on a card with health,
  * and horror only on one with sanity (FAQ v2.5, moving damage/horror), no doom on an enemy a
  * card keeps it off (`isEnemyRestricted`, Handcuffs), and no clue on a location a card keeps them
  * off (`isRestricted` `placeClues`, Where Doom Awaits' act 2). Tokens `placed` from the pool land wherever
@@ -253,7 +254,8 @@ function canHold(
   if (
     token === 'damage' &&
     stats.typeCode === 'enemy' &&
-    isEnemyRestricted(ctx, state, card, 'damaged')
+    (isEnemyRestricted(ctx, state, card, 'damaged') ||
+      (placed && isEnemyRestricted(ctx, state, card, 'dealtDamage')))
   )
     return false;
   if (token === 'damage' && !placed) return stats.health !== undefined;

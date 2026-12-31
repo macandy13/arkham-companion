@@ -8,6 +8,7 @@ import {
   blankLocation,
   blankTreachery,
   correctHandSize,
+  decisionId,
   eachInvestigator,
   effectiveValue,
   encounterDiscard,
@@ -22,6 +23,7 @@ import {
   threatAreaOf,
   withModifiedLimits,
   type CardValue,
+  type InstanceId,
   boardView,
   enemyAttackList,
   type Command,
@@ -1096,6 +1098,87 @@ describe('a location whose shroud changes only while someone investigates it', (
       expect(investigationDifficulty(table, investigator)).toBe(difficulty);
     },
   );
+});
+
+describe('a location’s reaction that lowers its shroud for an investigation of it', () => {
+  const falls = instanceId('falls');
+  const camp = instanceId('camp');
+  const reaction = decisionId('falls.reaction');
+  /** "[reaction] When you investigate the falls, if you have 3 or fewer remaining sanity: it gets -3 shroud for this investigation." */
+  const fallsCard = blankLocation('falls', {
+    shroud: 4,
+    modifiers: [
+      {
+        value: 'shroud',
+        of: 'self',
+        whileInvestigating: true,
+        by: -3,
+        while: { kind: 'valueOf', value: statOf(you(), 'remainingSanity'), max: 3 },
+        optional: { id: reaction, prompt: 'use it?', use: 'use it', decline: 'leave it' },
+      },
+    ],
+  });
+  /** Alice on her turn at `at`, with `sanity` remaining. */
+  const aliceWith = ({ sanity, at = falls }: { sanity: number; at?: InstanceId }) =>
+    PlayTable.start(
+      newGame()
+        .withLocation(falls, fallsCard, { revealed: true })
+        .withLocation(camp, blankLocation('camp'), { revealed: true })
+        .withInvestigator(alice, { locationId: at, sanity })
+        .withTurnOf(alice),
+    );
+
+  it.each([
+    { answer: 'use it', difficulty: 1 },
+    { answer: 'leave it', difficulty: 4 },
+  ])(
+    'tests alice against $difficulty after she answers “$answer”, for one action',
+    ({ answer, difficulty }) => {
+      const table = aliceWith({ sanity: 3 });
+
+      table.play({ type: 'Investigate', investigatorId: alice, asAction: true });
+      table.answerDecision(reaction, answer);
+
+      expect(table.state.pending).toMatchObject([{ skillTest: { difficulty } }]);
+      expect(table.board.investigator(alice).actions).toBe(2);
+      expect(table.board.location(falls)).toMatchObject({ shroud: 4 });
+    },
+  );
+
+  it('tests alice against 4 without a question while its condition doesn’t hold', () => {
+    const table = aliceWith({ sanity: 4 });
+
+    table.play({ type: 'Investigate', investigatorId: alice, asAction: true });
+
+    expect(table.state.pending).toMatchObject([{ skillTest: { difficulty: 4 } }]);
+  });
+
+  it('tests alice against 4 without a question while a frozen agenda lets nobody trigger reactions', () => {
+    const table = PlayTable.start(
+      newGame()
+        .withAgenda(
+          instanceId('agenda'),
+          blankAgenda('frozen', perInvestigator(6), {
+            restrictions: [{ cannot: ['trigger'], what: 'reactions', of: 'eachInvestigator' }],
+          }),
+        )
+        .withLocation(falls, fallsCard, { revealed: true })
+        .withInvestigator(alice, { locationId: falls, sanity: 3 })
+        .withTurnOf(alice),
+    );
+
+    table.play({ type: 'Investigate', investigatorId: alice, asAction: true });
+
+    expect(table.state.pending).toMatchObject([{ skillTest: { difficulty: 4 } }]);
+  });
+
+  it('tests alice against 4 without a question as she investigates the falls from the camp', () => {
+    const table = aliceWith({ sanity: 3, at: camp });
+
+    table.play({ type: 'Investigate', investigatorId: alice, locationId: falls });
+
+    expect(table.state.pending).toMatchObject([{ skillTest: { difficulty: 4 } }]);
+  });
 });
 
 describe('an ally that adds damage to attacks on Monsters while someone controls it', () => {
