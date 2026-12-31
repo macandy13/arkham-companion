@@ -3,6 +3,7 @@ import {
   blankEnemy,
   blankLocation,
   blankTreachery,
+  campaign,
   effectiveValue,
   encounterDiscard,
   engagedWith,
@@ -19,8 +20,16 @@ import {
   victoryDisplay,
   type InvestigatorId,
 } from '@arkham/engine';
-import { cardIn, logCarrying, rejectionOf, stateAfter } from '@arkham/engine/test/utils';
-import { DOOM_OF_EZTLI_CODES } from '../the_doom_of_eztli/cards';
+import {
+  cardIn,
+  logCarrying,
+  rejectionOf,
+  resolutionSummary,
+  stateAfter,
+} from '@arkham/engine/test/utils';
+import { DOOM_OF_EZTLI_CODES, DOOM_OF_EZTLI_RESOLUTIONS } from '../the_doom_of_eztli/cards';
+import { doomOfEztliResolutions } from '../the_doom_of_eztli/resolutions';
+import { FORGOTTEN_AGE_STORY } from '../the_forgotten_age/story';
 import { FORGOTTEN_AGE_SUPPLIES } from '../the_forgotten_age/supplies';
 import { RETURN_TO_THE_DOOM_OF_EZTLI_CODES, returnToTheDoomOfEztliCards } from './cards';
 
@@ -693,7 +702,13 @@ describe('Return to Grand Chamber', () => {
   const { map } = FORGOTTEN_AGE_SUPPLIES;
 
   /** Alice on her turn in the Grand Chamber with bob; it holds `clues`. */
-  const aliceInTheGrandChamber = (carrying: Parameters<typeof logCarrying>[0], clues = 0) =>
+  const aliceInTheGrandChamber = ({
+    carrying,
+    clues,
+  }: {
+    carrying: Parameters<typeof logCarrying>[0];
+    clues: number;
+  }) =>
     PlayTable.start(
       newGame()
         .withLocation(
@@ -708,7 +723,7 @@ describe('Return to Grand Chamber', () => {
     );
 
   it('is worth 1 victory point instead of its vengeance after alice’s action, who has a map, and refuses bob the same action the round after', () => {
-    const table = aliceInTheGrandChamber({ alice: [map], bob: [map] });
+    const table = aliceInTheGrandChamber({ carrying: { alice: [map], bob: [map] }, clues: 0 });
     expect(table.board).toMatchObject({ victoryPoints: 0, vengeancePoints: 1 });
 
     table.useCardAction(alice, grandChamber);
@@ -720,6 +735,38 @@ describe('Return to Grand Chamber', () => {
     expect(rejectionOf(() => table.useCardAction(bob, grandChamber)).code).toBe(
       'cardActionLimitReached',
     );
+  });
+
+  it.each([
+    {
+      gives: 'both investigators 1 experience and no vengeance',
+      when: 'after alice took its action',
+      takesIt: true,
+      brings: ['AwardXp 1', 'AwardXp 1'],
+    },
+    {
+      gives: '1 vengeance and no experience',
+      when: 'when nobody took its action',
+      takesIt: false,
+      brings: [`${FORGOTTEN_AGE_STORY.yigsFury}: 1`],
+    },
+  ])('gives $gives in resolution 1 $when', ({ takesIt, brings }) => {
+    const table = aliceInTheGrandChamber({ carrying: { alice: [map], bob: [] }, clues: 0 });
+    if (takesIt) table.useCardAction(alice, grandChamber);
+    for (const investigatorId of [bob, alice])
+      table.play({ type: 'Resign', investigatorId, immediately: true });
+
+    const changes = campaign.proposeResolution(table.ctx, table.state, doomOfEztliResolutions, {
+      kind: 'resolution',
+      id: DOOM_OF_EZTLI_RESOLUTIONS.relicRecovered,
+    });
+
+    expect(table.state.meta.ended).toBe(true);
+    expect(
+      resolutionSummary(changes).filter(
+        (line) => line.startsWith('AwardXp') || line.startsWith(FORGOTTEN_AGE_STORY.yigsFury),
+      ),
+    ).toEqual(brings);
   });
 
   it('offers alice its action in a standalone game that doesn’t know who has a map', () => {
@@ -747,7 +794,7 @@ describe('Return to Grand Chamber', () => {
       clues: 1,
     },
   ])('refuses alice its action $reason', ({ carrying, clues }) => {
-    const table = aliceInTheGrandChamber(carrying, clues);
+    const table = aliceInTheGrandChamber({ carrying, clues });
 
     expect(rejectionOf(() => table.useCardAction(alice, grandChamber)).code).toBe(
       'cardActionConditionUnmet',
