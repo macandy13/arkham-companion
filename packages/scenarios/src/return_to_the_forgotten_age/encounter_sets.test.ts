@@ -352,6 +352,18 @@ describe('Trail of the Dead', () => {
     expect(table.board.investigator(alice).horror).toBe(1);
   });
 
+  it('has carol take 1 horror once she investigated it from the camp, though she has binoculars there', () => {
+    const table = PlayTable.start(
+      atTheTrail().withCampaign(onlyCarolHasBinoculars).withTurnOf(carol),
+    );
+
+    table.play({ type: 'Investigate', investigatorId: carol, locationId: trail });
+    table.resolveTest('pass');
+    table.takeWounds(carol);
+
+    expect(table.board.investigator(carol).horror).toBe(1);
+  });
+
   it('has alice take 1 horror after her exploration drew the fern when only carol, at the camp, has binoculars', () => {
     const table = PlayTable.start(atTheTrailOverTheFern().withCampaign(onlyCarolHasBinoculars));
 

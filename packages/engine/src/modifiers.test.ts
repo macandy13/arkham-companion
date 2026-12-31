@@ -1238,6 +1238,23 @@ describe('a location’s reaction that lowers its shroud for an investigation of
     expect(table.state.pending).toMatchObject([{ skillTest: { difficulty: 1 } }]);
   });
 
+  it('asks alice as she investigates the falls from a camp whose investigators can’t trigger reactions', () => {
+    const silentCamp = blankLocation('silent_camp', {
+      restrictions: [{ cannot: ['trigger'], what: 'reactions', of: 'investigatorsHere' }],
+    });
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(falls, fallsCard, { revealed: true })
+        .withLocation(camp, silentCamp, { revealed: true })
+        .withInvestigator(alice, { locationId: camp, sanity: 3 })
+        .withTurnOf(alice),
+    );
+
+    table.play({ type: 'Investigate', investigatorId: alice, locationId: falls });
+
+    expect(table.state.pending.map(({ id }) => id)).toEqual([reaction]);
+  });
+
   it('asks nothing as alice investigates the camp from the falls', () => {
     const table = aliceWith({ sanity: 3 });
 
