@@ -1781,7 +1781,7 @@ describe('The Depths of Yoth Broken Passage’s pickaxe', () => {
     { carrier: 'Roland', doom: 0 },
     { carrier: 'Daisy', doom: 1 },
   ])(
-    'takes $doom doom as Roland explores from there when only $carrier has a pickaxe',
+    'takes $doom doom as Roland explores from there, Daisy beside him, when only $carrier has a pickaxe',
     ({ carrier, doom }) => {
       const having = (name: 'Roland' | 'Daisy') =>
         carrier === name ? { supplies: { [FORGOTTEN_AGE_SUPPLIES.pickaxe]: 1 } } : {};
@@ -1797,6 +1797,7 @@ describe('The Depths of Yoth Broken Passage’s pickaxe', () => {
         started(log),
         { type: 'MoveCard', cardId: brokenPassage, to: { kind: 'location', mapId: YOTH } },
         { type: 'MoveInvestigator', investigatorId: roland, to: brokenPassage },
+        { type: 'MoveInvestigator', investigatorId: daisy, to: brokenPassage },
         { type: 'Explore', investigatorId: roland, deck: explorationDeck },
       );
 
