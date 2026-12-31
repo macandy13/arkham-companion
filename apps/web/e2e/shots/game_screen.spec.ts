@@ -81,30 +81,12 @@ test('the house map zoomed in to the near level, each tile laid out like its car
   const house = page.getByRole('figure', { name: 'House' });
   const hallway = house.getByRole('group', { name: 'Hallway' });
 
-  // Three presses zoom as far as the map goes (`MAX_ZOOM`).
-  // Each press waits for the zoom before it to come to rest: a press during the animation zooms
-  // from wherever it got to, which would leave the picture somewhere different each run. The
-  // tile's first rect, as the group's box takes in the whole scan its art crops.
-  const tileWidth = async () =>
-    Math.round((await hallway.locator('rect').first().boundingBox())?.width ?? 0);
-  const zoomInAndSettle = async () => {
-    await house.getByRole('button', { name: 'Zoom in' }).click();
-    let last = -1;
-    await expect
-      .poll(
-        async () => {
-          const width = await tileWidth();
-          const still = width === last;
-          last = width;
-          return still;
-        },
-        { intervals: [250] },
-      )
-      .toBe(true);
-  };
-  await zoomInAndSettle();
-  await zoomInAndSettle();
-  await zoomInAndSettle();
+  // Three presses zoom as far as the map goes (`MAX_ZOOM`). The tile's first rect is measured,
+  // as the group's box takes in the whole scan its art crops.
+  const tile = hallway.locator('rect').first();
+  await zoomInAndSettle(house, tile);
+  await zoomInAndSettle(house, tile);
+  await zoomInAndSettle(house, tile);
 
   await expect(hallway.getByRole('region', { name: 'Card text' })).toContainText(
     'Mock text for the screenshots',
@@ -617,26 +599,9 @@ test('Roland Banks in the Fishing Vessel at Churning Waters, its plate beside th
   // The reef spreads its islands wide for the tunnels and depths beside them, so the whole map
   // draws each tile at the far level: three presses, as far as the map goes, bring Churning
   // Waters close enough to read.
-  // Each waits for the zoom to come to rest, as a press mid-animation lands somewhere else.
-  const vesselWidth = async () => Math.round((await vessel.boundingBox())?.width ?? 0);
-  const zoomInAndSettle = async () => {
-    await reef.getByRole('button', { name: 'Zoom in' }).click();
-    let last = -1;
-    await expect
-      .poll(
-        async () => {
-          const width = await vesselWidth();
-          const still = width === last;
-          last = width;
-          return still;
-        },
-        { intervals: [250] },
-      )
-      .toBe(true);
-  };
-  await zoomInAndSettle();
-  await zoomInAndSettle();
-  await zoomInAndSettle();
+  await zoomInAndSettle(reef, vessel);
+  await zoomInAndSettle(reef, vessel);
+  await zoomInAndSettle(reef, vessel);
 
   await expect(vessel).toBeVisible();
 });
@@ -1989,6 +1954,27 @@ test('the menu’s End the scenario asking with which resolution, Resolution 2 p
 
   await expect(end.getByRole('button', { name: 'End the scenario' })).toBeVisible();
 });
+
+/**
+ * Presses `map`'s Zoom in once and waits until `measured`, drawn on that map, keeps its width: a
+ * press during the zoom's animation zooms from wherever it got to, which would leave the picture
+ * somewhere different each run.
+ */
+async function zoomInAndSettle(map: Locator, measured: Locator): Promise<void> {
+  await map.getByRole('button', { name: 'Zoom in' }).click();
+  let last = -1;
+  await expect
+    .poll(
+      async () => {
+        const width = Math.round((await measured.boundingBox())?.width ?? 0);
+        const still = width === last;
+        last = width;
+        return still;
+      },
+      { intervals: [250] },
+    )
+    .toBe(true);
+}
 
 /** Opens the chaos bag from the bag at the end of the token pool and returns its region. */
 async function openChaosBag(page: Page): Promise<Locator> {
