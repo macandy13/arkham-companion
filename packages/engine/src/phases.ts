@@ -121,6 +121,10 @@ export function nextStepPlan(ctx: EngineContext, state: GameState): StepPlan | u
     case 'resetActions':
       return { events: [done, ...actionsResetEvents(state)], commands: [] };
     case 'endRound': {
+      if (step.stage === undefined) {
+        const begun: PhaseStep = { ...step, stage: 'begun' };
+        return { events: [{ type: 'PhaseStepsChanged', steps: [begun, ...rest] }], commands: [] };
+      }
       const ended: Event = { type: 'RoundEnded', round: state.meta.round };
       return { events: [done, ended], commands: [] };
     }

@@ -197,6 +197,7 @@ const untamedWildsOwnCardDefs: readonly CardStats[] = [
     advance: {
       kind: 'spendCluesAtRoundEnd',
       decision: EXPLORING_THE_RAINFOREST_DECISION,
+      on: 'whenRoundEnds',
       clues: perInvestigator(3),
       locationWith: { withoutTrait: trait('Campsite') },
     },

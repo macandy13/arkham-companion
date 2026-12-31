@@ -208,6 +208,7 @@ export function theBarrier(hallway: CardCode): CardStats {
     advance: {
       kind: 'spendCluesAtRoundEnd',
       decision: THE_BARRIER_DECISION,
+      on: 'whenRoundEnds',
       clues: perInvestigator(3),
       location: hallway,
     },

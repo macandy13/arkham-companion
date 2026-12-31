@@ -79,6 +79,7 @@ function triggerWhen(window: Ability['window'], holder: TriggerHolder): TriggerW
       return window.action === undefined
         ? undefined
         : { on: 'tested', action: window.action, outcome: window.outcome };
+    case 'whenRoundEnds':
     case 'roundEnds':
       return { on: 'roundEnds' };
     case 'entered':

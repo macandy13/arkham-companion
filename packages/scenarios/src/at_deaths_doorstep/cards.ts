@@ -1,6 +1,5 @@
 import {
   atEndOfPhase,
-  atEndOfRound,
   cardCode,
   cardDbFrom,
   decisionId,
@@ -30,6 +29,7 @@ import {
   type LocationSymbol,
   whenAdvanced,
   whenEntersPlay,
+  whenRoundEnds,
 } from '@arkham/engine';
 import { setBuilders, spawn } from '../card_builders';
 import {
@@ -200,7 +200,7 @@ export const deathsDoorstepOwnCardDefs: readonly CardStats[] = [
       ifThereAre(
         eachInvestigator({ at: self() }),
         { min: 1 },
-        atEndOfRound(
+        whenRoundEnds(
           placeDoomOn(
             {
               ref: 'pick',

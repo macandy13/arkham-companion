@@ -282,6 +282,7 @@ export {
   atEndOfPhase,
   atEndOfEachTurn,
   atEndOfRound,
+  whenRoundEnds,
   whenEnemiesAttack,
   shuffleEncounterTopInto,
   whenTurnBegins,

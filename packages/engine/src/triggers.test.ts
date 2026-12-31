@@ -21,6 +21,7 @@ import {
   atEndOfPhase,
   atEndOfEachTurn,
   atEndOfRound,
+  whenRoundEnds,
   healEnemy,
   gainSurge,
   ifYouHave,
@@ -643,6 +644,37 @@ describe('trigger bus', () => {
       const after = stateAfter(context, state, { type: 'EndTurn', investigatorId: alice });
 
       expect(after.pending).toEqual([]);
+    });
+
+    describe('“when the round ends” on the storm and “at the end of the round” on the clock', () => {
+      const storm = instanceId('storm');
+      const clock = instanceId('clock');
+      /** "When the round ends: Discard Storm." */
+      const stormCard = blankTreachery('storm', {
+        name: 'Storm',
+        abilities: [whenRoundEnds(discardSelf())],
+      });
+      /** "At the end of the round, if no Storm is in play: Place 1 doom on Clock." */
+      const clockCard = blankTreachery('clock', {
+        abilities: [
+          ifThereAre(eachInPlay({ name: 'Storm' }), { max: 0 }, atEndOfRound(placeDoomOnSelf(1))),
+        ],
+      });
+
+      it('discards the storm before the clock, which was in play first, looks for one', () => {
+        const { context, state } = newGame()
+          .withLocation(hall, blankLocation('hall'), { revealed: true })
+          .withInvestigator(alice, { locationId: hall })
+          .withCard(clock, clockCard, atLocation(hall))
+          .withCard(storm, stormCard, atLocation(hall))
+          .withTurnOf(alice)
+          .start();
+
+        const after = stateAfter(context, state, endTurnOfAlice, nextPhase, nextPhase);
+
+        expect(after.cards[storm]?.zone).toEqual({ kind: 'encounterDiscard' });
+        expect(after.cards[clock]?.tokens.doom).toBe(1);
+      });
     });
 
     it('discards a card in play at the end of the round, with its tokens', () => {

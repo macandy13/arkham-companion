@@ -134,9 +134,11 @@ export function windowsOpenedBy(
     }
     case 'PhaseStepsChanged': {
       const [step] = event.steps;
-      return step?.id === 'enemiesAttack' && step.stage === 'begun'
-        ? openFor(ctx, state, { window: { on: 'enemiesAttack' } }, 'inPlay')
-        : [];
+      if (step?.id === 'enemiesAttack' && step.stage === 'begun')
+        return openFor(ctx, state, { window: { on: 'enemiesAttack' } }, 'inPlay');
+      if (step?.id === 'endRound' && step.stage === 'begun')
+        return openFor(ctx, state, { window: { on: 'whenRoundEnds' } }, 'inPlay');
+      return [];
     }
     case 'RoundEnded':
       return openFor(ctx, state, { window: { on: 'roundEnds' } }, 'inPlay');

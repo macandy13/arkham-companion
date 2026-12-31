@@ -4,7 +4,8 @@
 
 - Each triggering condition runs "when" → the condition resolves → "after".
   - A forced "When…" starts before the condition takes effect; a forced "After…" starts once its effect has fully resolved.
-  - "At …" and "If …" abilities (also "at the end of the turn/round") resolve between the two.
+  - "At …" and "If …" abilities (also "at the end of the turn/round") resolve between the two. The app keeps "when the round ends" and "at the end of the round" apart; each looks at the table as it is when its moment comes.
+    Test: [`packages/engine/src/triggers.test.ts › trigger bus › “when the round ends” on the storm and “at the end of the round” on the clock › discards the storm before the clock, which was in play first, looks for one`](../../packages/engine/src/triggers.test.ts#L664)
 - Every part of an effect resolves before the "after" triggers it causes. So an engine command that is one effect may run its "after" abilities once all its events are done.
 - Forced abilities on a timing point resolve before reactions to it. The engine asks a reaction only after the forced effects of the whole command that triggered it, which the players see as one timing point.
   Test: [`packages/engine/src/triggers.test.ts › a reaction the investigator may use or pass › resolves a forced ability on the same discovery before it asks about the reaction`](../../packages/engine/src/triggers.test.ts#L4734)
