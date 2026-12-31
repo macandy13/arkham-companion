@@ -22,6 +22,8 @@ const square = instanceId('square');
 
 describe('The Secret Must Be Kept', () => {
   const secret = instanceId('secret');
+  const relicDecksAct1 = cardIn(threadsOfFateCards, codes.theRelicIsMissing);
+  const relicDecksAct2 = cardIn(threadsOfFateCards, codes.atTheExhibitCultist);
   const relicDecksAct3 = cardIn(threadsOfFateCards, codes.findTheRelic);
   const alejandrosAct3 = cardIn(threadsOfFateCards, codes.alejandrosPlight);
 
@@ -34,8 +36,11 @@ describe('The Secret Must Be Kept', () => {
 
   it.each([
     {
-      completed: 'no act deck completed, an act 3 still set aside,',
-      game: aliceDrawsTheSecret().withCard(instanceId('relic_act'), relicDecksAct3, setAside),
+      completed: 'acts 1 and 2 of a deck over, its act 3 still set aside,',
+      game: aliceDrawsTheSecret()
+        .withCard(instanceId('relic_act_1'), relicDecksAct1, outOfGame)
+        .withCard(instanceId('relic_act_2'), relicDecksAct2, outOfGame)
+        .withCard(instanceId('relic_act'), relicDecksAct3, setAside),
       difficulty: 3,
       wounds: 1,
     },

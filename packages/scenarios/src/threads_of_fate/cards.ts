@@ -1149,10 +1149,9 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
     name: "Nobody's Home",
     traits: ['Mystery'],
     quantity: 2,
-    // The surge comes first: with no clues there the card is discarded as soon as it is attached.
     abilities: [
-      ifValue(tokensOn(yourLocation(), 'clue'), { max: 0 }, whenRevealed(gainSurge())),
       whenRevealed(attachToLocation()),
+      ifValue(tokensOn(yourLocation(), 'clue'), { max: 0 }, whenRevealed(gainSurge())),
     ],
     modifiers: [{ value: 'actionCost', of: 'host', actions: ['investigate'], by: 1 }],
     discardedIf: { kind: 'valueOf', value: tokensOn(host(), 'clue'), max: 0 },
