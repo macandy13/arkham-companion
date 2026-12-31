@@ -2737,7 +2737,7 @@ export interface Investigate extends ActionCommand {
    * one to use; the answer is this command again with the choice made.
    */
   usesOptional?: boolean;
-  /** The cost of the investigator's location for it is paid or waived (`CardStats.costWhileHere`). */
+  /** The cost of the investigated location for it is paid or waived (`CardStats.costWhileHere`). */
   costSettled?: true;
 }
 
