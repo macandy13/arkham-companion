@@ -394,6 +394,15 @@ export class PlayTable {
    * The investigator gets into the vehicle `vehicle` names at their location, by the Vehicles
    * rule's once-a-round [fast] ability (`EnterVehicle`).
    */
+  /** The players make `investigator`, who is in `vehicle`, its driver (`ChooseDriver`). */
+  chooseDriver(investigator: InvestigatorRef, vehicle: InstanceId): void {
+    this.play({
+      type: 'ChooseDriver',
+      vehicleId: vehicle,
+      investigatorId: this.seat(investigator),
+    });
+  }
+
   enterVehicle(investigator: InvestigatorRef, vehicle: CardRef): void {
     const matcher = cardMatcher(vehicle);
     const { id } = this.onlyOne(

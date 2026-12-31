@@ -1,7 +1,7 @@
 import { cardStats, type EngineContext } from './cards';
-import type { EnterVehicle, LeaveVehicle, MoveInvestigator } from './commands';
-import type { Event, VehicleLeft } from './events';
-import type { InstanceId } from './ids';
+import type { ChooseDriver, EnterVehicle, LeaveVehicle, MoveInvestigator } from './commands';
+import type { DriverChosen, Event, VehicleLeft } from './events';
+import type { InstanceId, InvestigatorId } from './ids';
 import { activeInvestigator, activeInvestigators } from './investigators';
 import { requireCard } from './lookup';
 import { CommandRejected } from './rejection';
@@ -43,6 +43,7 @@ export function handleEnterVehicle(
   if (stats.limit !== undefined && passengersOf(state, vehicle.id).length >= stats.limit)
     throw new CommandRejected({ code: 'vehicleFull', vehicleId: vehicle.id, limit: stats.limit });
   if (cmd.ability) {
+    requireStopped(ctx, vehicle);
     requireAbilityUnused(state, investigator);
     if (investigator.vehicle !== undefined)
       throw new CommandRejected({
@@ -66,13 +67,20 @@ export function handleEnterVehicle(
  * `LeaveVehicle`: the investigator gets out of their vehicle; a card effect's leave of one in no
  * vehicle does nothing, the [fast] ability's is rejected.
  */
-export function handleLeaveVehicle(state: GameState, cmd: LeaveVehicle): VehicleLeft[] {
+export function handleLeaveVehicle(
+  ctx: EngineContext,
+  state: GameState,
+  cmd: LeaveVehicle,
+): VehicleLeft[] {
   const investigator = activeInvestigator(state, cmd.investigatorId);
   if (investigator.vehicle === undefined) {
     if (!cmd.ability) return [];
     throw new CommandRejected({ code: 'notInVehicle', investigatorId: investigator.id });
   }
-  if (cmd.ability) requireAbilityUnused(state, investigator);
+  if (cmd.ability) {
+    requireStopped(ctx, requireCard(state.cards, investigator.vehicle));
+    requireAbilityUnused(state, investigator);
+  }
   return [
     {
       type: 'VehicleLeft',
@@ -81,6 +89,43 @@ export function handleLeaveVehicle(state: GameState, cmd: LeaveVehicle): Vehicle
       ...(cmd.ability && { ability: true as const }),
     },
   ];
+}
+
+/**
+ * A running car: "Investigators cannot enter or leave it" (Horror in High Gear), read against the
+ * Vehicles rule's [fast] ability. The setup still boards them, as "Each vehicle begins play with
+ * its (Running) side faceup" and "Each investigator begins play in the vehicle they chose to
+ * board" (a card effect, `EnterVehicle` without `ability`); no card in the scenario puts anyone
+ * into a car or takes them out otherwise.
+ */
+function requireStopped(ctx: EngineContext, vehicle: CardInstance): void {
+  if (cardStats(ctx.cards, vehicle.code).vehicle?.running)
+    throw new CommandRejected({ code: 'vehicleRunning', vehicleId: vehicle.id });
+}
+
+/**
+ * The driver of the vehicle `vehicleId`: the investigator the players chose (`CardInstance.driver`)
+ * while they are in it, else the first in it in seat order, so "there must always be a driver for
+ * each vehicle with at least one investigator in it" holds without asking; with a limit of 2 a
+ * driver who leaves or is eliminated leaves the one choice the rule asks for. Absent for an empty
+ * vehicle.
+ */
+export function driverOf(state: GameState, vehicleId: InstanceId): InvestigatorId | undefined {
+  const passengers = passengersOf(state, vehicleId);
+  const chosen = state.cards[vehicleId]?.driver;
+  return (passengers.find(({ id }) => id === chosen) ?? passengers[0])?.id;
+}
+
+/** `ChooseDriver`: the investigator must be in the vehicle. */
+export function handleChooseDriver(state: GameState, cmd: ChooseDriver): DriverChosen[] {
+  const investigator = activeInvestigator(state, cmd.investigatorId);
+  if (investigator.vehicle !== cmd.vehicleId)
+    throw new CommandRejected({
+      code: 'notInThatVehicle',
+      investigatorId: investigator.id,
+      vehicleId: cmd.vehicleId,
+    });
+  return [{ type: 'DriverChosen', vehicleId: cmd.vehicleId, investigatorId: investigator.id }];
 }
 
 /** The Vehicles rule: "Each investigator may perform this ability only once each round." */

@@ -22,6 +22,7 @@ import type {
   Defeat,
   EnemyDefeated,
   ExhaustChanged,
+  VehicleLeft,
   EnemyDisengaged,
   EnemyEngaged,
   InvestigatorDefeated,
@@ -231,9 +232,14 @@ export function apply(state: GameState, event: Event): GameState {
         ...(event.ability && { vehicleAbilityRound: state.meta.round }),
       }));
     case 'VehicleLeft':
-      return applyInvestigator(state, event, (inv) => ({
+      return applyInvestigator(withoutDriver(state, event), event, (inv) => ({
         ...withoutKey(inv, 'vehicle'),
         ...(event.ability && { vehicleAbilityRound: state.meta.round }),
+      }));
+    case 'DriverChosen':
+      return withCard(state, event.vehicleId, (card) => ({
+        ...card,
+        driver: event.investigatorId,
       }));
     case 'InvestigatorDefeated':
       return applyInvestigatorLeft(state, event.investigatorId, {
@@ -777,4 +783,24 @@ function startingDecks(order: GameState['order'], kind: 'agendaDeck' | 'actDeck'
     ...(current === undefined ? {} : { current }),
     ...(Object.keys(more).length === 0 ? {} : { more }),
   };
+}
+
+/**
+ * A driver who leaves their vehicle drives it no longer: "If the driver leaves the vehicle …,
+ * choose another investigator in that vehicle to become the new driver" (`driverOf`).
+ */
+function withoutDriver(state: GameState, e: VehicleLeft): GameState {
+  const vehicle = state.cards[e.vehicleId];
+  if (vehicle?.driver !== e.investigatorId) return state;
+  return { ...state, cards: { ...state.cards, [vehicle.id]: withoutKey(vehicle, 'driver') } };
+}
+
+/** `state` with the card `id` changed by `change`; unchanged for a card it doesn't hold. */
+function withCard(
+  state: GameState,
+  id: InstanceId,
+  change: (card: CardInstance) => CardInstance,
+): GameState {
+  const card = state.cards[id];
+  return card ? { ...state, cards: { ...state.cards, [id]: change(card) } } : state;
 }

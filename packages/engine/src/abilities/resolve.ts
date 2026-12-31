@@ -28,6 +28,7 @@ import {
   defaultScope,
 } from './types';
 import type { OpenedWindow } from './window_listeners';
+import { driverOf } from '../vehicles';
 import {
   afterAttacking,
   afterTestEnds,
@@ -371,7 +372,7 @@ export function resolveEffect(
     });
   const picked = pickedRef(deferred);
   if (picked === undefined) return commandsFor();
-  const you = refs.windowInvestigator;
+  const you = chooserOf(state, picked, opened, refs.windowInvestigator);
   // The lead picks for a window that names nobody, such as an act's reverse side.
   if (picked.chooser === 'you' && you === undefined) return [];
   const candidates = candidatesFor(ctx, state, picked, opened.cardId, refs);
@@ -380,6 +381,21 @@ export function resolveEffect(
   if (others.length === 0) return commandsFor(first);
   if (picked.chooser === 'random') return [randomPick(state, picked, candidates, commandsFor)];
   return [pickDecision(ctx, state, opened.cardId, offered, picked, you, candidates, commandsFor)];
+}
+
+/**
+ * Who chooses among `picked`'s candidates, if not the lead: the window's investigator (`you`), or
+ * the driver of the vehicle the effect is for (`driver`: the repetition's card, else the card with
+ * the ability); nobody for the lead or a random pick, and for a vehicle without a driver.
+ */
+function chooserOf(
+  state: GameState,
+  picked: PickedRef,
+  opened: OpenedWindow,
+  you: InvestigatorId | undefined,
+): InvestigatorId | undefined {
+  if (picked.chooser !== 'driver') return you;
+  return driverOf(state, opened.thatCardId ?? opened.cardId);
 }
 
 /**
@@ -411,7 +427,7 @@ function onChosen(
   opened: OpenedWindow,
 ): Command[] {
   const refs = windowRefs(ctx, state, opened);
-  const you = refs.windowInvestigator;
+  const you = chooserOf(state, effect.pick, opened, refs.windowInvestigator);
   if (effect.pick.chooser === 'you' && you === undefined) return [];
   const candidates = candidatesFor(ctx, state, effect.pick, opened.cardId, refs);
   const [first, ...others] = candidates;

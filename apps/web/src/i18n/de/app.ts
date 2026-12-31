@@ -148,6 +148,7 @@ export const appTexts = {
     },
     moved: '{{investigator}} bewegt sich nach {{location}}',
     vehicleEntered: '{{investigator}} steigt in {{vehicle}} ein',
+    driverChosen: '{{investigator}} fährt {{vehicle}}',
     vehicleLeft: '{{investigator}} steigt aus {{vehicle}} aus',
     placedAt: '{{investigator}} beginnt in {{location}}',
     defeated: '{{investigator}} ist besiegt',
@@ -816,6 +817,8 @@ export const appTexts = {
     vehicleAbilityUsed:
       '{{investigator}} ist in dieser Runde schon in ein Fahrzeug ein- oder ausgestiegen.',
     movesInVehicle: '{{investigator}} muss zuerst aus {{vehicle}} aussteigen.',
+    vehicleRunning: '{{vehicle}} fährt: Niemand kann ein- oder aussteigen.',
+    notInThatVehicle: '{{investigator}} sitzt nicht in {{vehicle}}.',
     alreadyAtLocation: '{{investigator}} ist bereits an {{location}}.',
     investigatorNotAtLocation: '{{investigator}} ist nicht an {{location}}.',
     cannotPayCluesFromHere:

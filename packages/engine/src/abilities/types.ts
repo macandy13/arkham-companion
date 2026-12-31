@@ -650,7 +650,9 @@ export type RelativeInvestigator =
  * keeps an enemy there out of (Barricade) in the same way. The only candidate
  * is taken; of several, `chooser` picks one: the lead investigator for a tie the card leaves open
  * (Rules Reference, "Choices"), the investigator the window names (`you`) for a choice the card
- * gives them. The effect then becomes a decision with an option per candidate; none when there is
+ * gives them, or the driver of the vehicle the effect is for (`driver`: `thatCard` in a repetition,
+ * else the card with the ability; `driverOf`) for "a connecting [[Road]] location of the driver's
+ * choice" (Pedal to the Metal), the lead while the vehicle has none. The effect then becomes a decision with an option per candidate; none when there is
  * no candidate. With `random`, nobody chooses ("choose one of them at random"): the game picks with
  * its seeded RNG (`ResolveAtRandom`), `count` different ones when given ("place 1 breach on 3
  * different random locations"), each in turn.
@@ -662,7 +664,7 @@ interface Selector<Among> {
   attachable?: true;
   best?: { measure: PickMeasure; extreme: 'most' | 'fewest' };
   openFor?: RelativeCard;
-  chooser: 'lead' | 'you' | 'random';
+  chooser: 'lead' | 'you' | 'random' | 'driver';
   /** How many different candidates a `random` chooser picks; one when absent. */
   count?: TokenAmount;
 }
@@ -1104,6 +1106,11 @@ export type AbilityCondition =
    * Dagon): once anyone holds it or it lies on a card, the effect has nothing to take.
    */
   | { kind: 'keySetAside'; key: Key }
+  /**
+   * The investigator the window names ("you") drives the card with the ability, a vehicle
+   * (`driverOf`): "If you are this vehicle's driver" (Horror in High Gear's cars).
+   */
+  | { kind: 'youDrive' }
   /**
    * An investigator's turn is in progress: anyone's ("during any investigator's turn", the act's
    * group clue spend), or with `of` that of the investigator it names ("during your turn").

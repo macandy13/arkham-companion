@@ -436,6 +436,8 @@ export {
   locationOf,
   anyLocation,
   aLocation,
+  aLocationOfTheDriversChoice,
+  youDriveIt,
   attachToTheCurrentAgendaOrAct,
   onChosen,
   eachInZone,
