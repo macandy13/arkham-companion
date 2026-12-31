@@ -591,6 +591,11 @@ export {
   returnToTheEssexCountyExpressCards,
 } from './return_to_the_essex_county_express/cards';
 export { returnToTheEssexCountyExpress } from './return_to_the_essex_county_express/scenario';
+export {
+  RETURN_TO_BLOOD_ON_THE_ALTAR_CODES,
+  returnToBloodOnTheAltarCards,
+} from './return_to_blood_on_the_altar/cards';
+export { returnToBloodOnTheAltar } from './return_to_blood_on_the_altar/scenario';
 export { theEssexCountyExpressResolutions } from './the_essex_county_express/resolutions';
 export {
   BLOOD_ON_THE_ALTAR_CODES,
