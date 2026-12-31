@@ -230,8 +230,11 @@ describe('the new village locations', () => {
 
     table.investigate(alice, { result: 'pass' });
 
-    expect(table.state.cards[instanceId('servant')]?.zone.kind).not.toBe('encounterDeck');
-    expect(table.state.cards[instanceId('servant')]?.zone.kind).not.toBe('encounterDiscard');
+    // Servant of Many Mouths spawns at an empty location: the road alice left.
+    expect(table.state.cards[instanceId('servant')]?.zone).toEqual({
+      kind: 'atLocation',
+      locationId: road,
+    });
   });
 });
 
