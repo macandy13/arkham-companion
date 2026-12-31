@@ -41,7 +41,7 @@ import {
   type OptionId,
 } from './ids';
 import type { Defeat, EncounterCardDrawn } from './events';
-import type { GameMap, GridCell } from './map';
+import type { GameMap, GridCell, LastingConnection } from './map';
 import type { RngState } from './rng';
 import type { Zone, ZoneKey } from './zone';
 
@@ -921,6 +921,11 @@ export interface GameMeta {
    * (`InvestigatorRestricted`); cleared when the round ends. None when absent.
    */
   lastingRestrictions?: LastingRestriction[];
+  /**
+   * The connections effects make until the round ends, oldest first (`ConnectedUntil`); each
+   * goes as the round ends or either location leaves play. None when absent.
+   */
+  lastingConnections?: LastingConnection[];
   /**
    * The clues discovered this round, one entry per discovery (`CluesDiscovered`), so a limit on
    * the clues each investigator may discover at each location each round (`LocationCardRestriction

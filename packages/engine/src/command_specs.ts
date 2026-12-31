@@ -40,6 +40,7 @@ import { handleAttachPlayerCard } from './player_cards';
 import { handlePutAssetIntoPlay } from './assets';
 import {
   handleAddConnection,
+  handleConnectUntil,
   handleAddMap,
   handlePutLocationIntoPlay,
   handlePutLocationsBeside,
@@ -343,6 +344,7 @@ const COMMAND_SPECS: CommandSpecs = {
   RemoveEmptySpace: { handle: (_ctx, state, command) => handleRemoveEmptySpace(state, command) },
   RemoveLocation: { handle: handleRemoveLocation, byHand: true },
   AddConnection: { handle: handleAddConnection, byHand: true, allowedWhilePending: true },
+  ConnectUntil: { handle: (_ctx, state, command) => handleConnectUntil(state, command) },
   RemoveConnection: { handle: handleRemoveConnection, byHand: true, allowedWhilePending: true },
   RevealLocation: { handle: handleRevealLocation, byHand: true },
   FlipCard: { handle: handleFlipCard, byHand: true },

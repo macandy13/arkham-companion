@@ -401,6 +401,7 @@ export {
   reaction,
   limited,
   objective,
+  connectUntil,
   modify,
   setForTheGame,
   shuffleEncounterDeck,

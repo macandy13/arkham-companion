@@ -1,16 +1,20 @@
 import {
+  aLocation,
   afterSuccessfulExploration,
   afterTestEnds,
   cardCode,
   cardDbWith,
+  connectUntil,
   discard,
   eachInPlay,
   encounterSetCode,
   explorationDeck,
   flipDoomToClues,
   modify,
+  moveTo,
   noCluesHere,
   not,
+  onChosen,
   perInvestigator,
   placeDoomOnSelf,
   placeResourcesOnSelf,
@@ -22,6 +26,7 @@ import {
   shuffleEncounterTopInto,
   shuffleScenarioDeck,
   thereAre,
+  thatCard,
   tokensOn,
   whenEntersPlay,
   whenTokensOnSelf,
@@ -110,6 +115,30 @@ const offerWater: CardAction = {
   effects: [removeDoomFrom({ ref: 'pick', among: locationsWithDoom, chooser: 'you' }, 1)],
 };
 
+/** "A revealed location up to 3 connections away", but not Tomb of the Ancients itself. */
+const upTo3ConnectionsAway = {
+  revealed: true,
+  connectionsFrom: { location: self(), min: 1, max: 3 },
+} as const;
+
+/**
+ * Tomb of the Ancients' "[action] Check your supplies. If an investigator at Tomb of the Ancients
+ * has rope: Move to a revealed location up to 3 connections away. Until the end of the round, Tomb
+ * of the Ancients is considered to be connected to that location, and vice versa. (Group limit
+ * once per round.)" The move is a card effect, straight there.
+ */
+const climbWithRope: CardAction = {
+  limit: { per: 'round', group: true },
+  condition: mayHave(FORGOTTEN_AGE_SUPPLIES.rope, { at: self() }),
+  effects: [
+    onChosen(
+      aLocation(upTo3ConnectionsAway),
+      moveTo(thatCard()),
+      connectUntil(self(), thatCard(), 'round'),
+    ),
+  ],
+};
+
 /**
  * Grand Chamber's "[action] Check your supplies. If you have a map and there are no clues on Grand
  * Chamber: For the remainder of the scenario (and its resolution), Grand Chamber loses Vengeance 1
@@ -142,7 +171,7 @@ const takeTheScepter: CardAction = {
  * in the app. The scenario card asks to be attached to the scenario reference card as a reminder; the
  * setup keeps it next to the agenda deck instead, as the board has no place on the reference card,
  * for its rule "Forced - After a successful exploration ends: Shuffle the top card of the
- * encounter deck into the exploration deck." By hand, from the cards' details: Sealed Passage's Key of Eztli, Tomb of the Ancients' rope, Snake
+ * encounter deck into the exploration deck." By hand, from the cards' details: Sealed Passage's Key of Eztli, Snake
  * Pit's Pit Vipers and writing the Throne Room's mysterious scepter in the campaign log.
  */
 const returnToTheDoomOfEztliOwnCardDefs: readonly CardStats[] = [
@@ -216,6 +245,7 @@ const returnToTheDoomOfEztliOwnCardDefs: readonly CardStats[] = [
     cluesPerInvestigator: 1,
     symbol: 'triangle',
     connectsTo: ['heart', 'plus', 't', 'hourglass'],
+    actions: [climbWithRope],
   }),
   build.location({
     code: codes.throneRoom,

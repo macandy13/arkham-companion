@@ -549,6 +549,12 @@ export type EachInPlayRef = {
    */
   barriersToward?: { location: RelativeCard } & StatRange;
   /**
+   * Only locations a number of connections in range away from the location `location` names
+   * (`distance`): "a location up to 3 connections away" is `{ location: self(), min: 1, max: 3 }`
+   * (Tomb of the Ancients). None while it names none.
+   */
+  connectionsFrom?: { location: RelativeCard } & StatRange;
+  /**
    * Only the location one card step to `side` of the location `of` names on its map
    * (`cellBeside`): "the connecting location to the east" is `{ of: yourLocation(), side: 'right' }`
    * with `connectedTo`. None while it names none or has no place on a map.
@@ -827,6 +833,7 @@ export type AbilityCommand =
           | 'PutLocationIntoPlay'
           | 'PutLocationsBeside'
           | 'AddConnection'
+          | 'ConnectUntil'
           | 'RemoveConnection'
           | 'RemoveLocation'
           | 'BecomeActAndAgenda'

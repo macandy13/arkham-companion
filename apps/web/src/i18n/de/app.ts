@@ -192,6 +192,7 @@ export const appTexts = {
     barriers_one: 'Jetzt liegt 1 Barriere zwischen {{one}} und {{other}}',
     barriers_other: 'Jetzt liegen {{count}} Barrieren zwischen {{one}} und {{other}}',
     barriersCleared: 'Zwischen {{one}} und {{other}} liegt keine Barriere mehr',
+    connectedUntil: { round: '{{one}} und {{other}} sind bis zum Ende der Runde verbunden' },
     reminderAdded: 'Erinnerung an {{holder}}: {{text}}',
     reminderOnTable: 'Erinnerung: {{text}}',
     reminderRemoved: 'Erinnerung entfernt: {{text}}',

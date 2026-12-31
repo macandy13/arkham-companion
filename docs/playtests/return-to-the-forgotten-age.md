@@ -31,6 +31,7 @@ Each scenario's own checklist holds for its Return to version too ([The Untamed 
 - [ ] The Entryway's check is offered wherever you are if you have torches in the campaign log: 1 treachery or enemy of the top 2 exploration cards is discarded, and you pick when both are one (also in Return to Turn Back Time).
 - [ ] Ancient Hall enters play with 1 doom per investigator; its action turns 1 of its doom into a clue. With a compass in the campaign log, its free action turns one more, once per round for the group (also in Return to Turn Back Time).
 - [ ] Mosaic Chamber offers its action to an investigator with a canteen while a location holds doom; you pick the location that loses 1.
+- [ ] Tomb of the Ancients offers its action while somebody there has rope, once per round: you pick a revealed location up to 3 connections away and move there; the map shows the two connected until the round ends.
 - [ ] Grand Chamber offers its action to an investigator with a map while it has no clues; from then on it counts Victory 1 instead of Vengeance 1.
 - [ ] The Throne Room counts its Vengeance 1 while it holds doom. Without clues and doom it offers the mysterious scepter once, and a reminder says to write it down.
 

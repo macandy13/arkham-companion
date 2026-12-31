@@ -477,7 +477,7 @@ interface LocationViewBase {
  * One map as the screen draws it: its locations in map order, the book layout cell of each one
  * that has a cell (`GameMap.layout`, without cells of locations that have left the map) and its
  * connections between them. An edge to a location on another map is left out, since one map's
- * drawing cannot show it. They are the `openConnections`, printed and declared.
+ * drawing cannot show it. They are the `openConnections`: printed, declared and made for a while.
  */
 export interface MapView {
   id: MapId;

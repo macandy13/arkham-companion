@@ -514,6 +514,12 @@ export function eachId(
       ) {
         return [];
       }
+      const away = each.connectionsFrom;
+      const awayFrom =
+        away === undefined
+          ? undefined
+          : (resolveRefs(away.location, refs) as InstanceId | undefined);
+      if (away !== undefined && awayFrom === undefined) return [];
       const besideOf =
         each.beside === undefined
           ? undefined
@@ -575,6 +581,9 @@ export function eachId(
                 barriersToward,
                 state.meta.playerCount,
               )) &&
+            (away === undefined ||
+              awayFrom === undefined ||
+              inRange(distance(ctx, state, awayFrom, card.id), away, state.meta.playerCount)) &&
             (besideIt === undefined || card.id === besideIt) &&
             (beyondIt === undefined || beyondIt.includes(card.id)) &&
             (each.takesBarriers === undefined || !refusesBarriers(ctx, state, card.id))
