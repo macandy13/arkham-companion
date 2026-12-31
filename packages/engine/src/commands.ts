@@ -107,6 +107,7 @@ export type Command = AskedByCard &
     | Advance
     | BecomeActAndAgenda
     | ReplaceStageDeck
+    | SkipToStage
     | FlipBackOver
     | ResetDeck
     | EndScenario
@@ -1331,6 +1332,20 @@ export interface ReplaceStageDeck {
   with: InstanceId;
   /** Which deck of that kind, when there are several; absent for the first. */
   number?: DeckNumber;
+}
+
+/**
+ * "If it is act 1a, skip directly to act 2a" (Sealed Passage): the first card of `deck` with the
+ * printed stage number `stage` becomes current. The current card, its tokens back to the pool, and
+ * any between leave the game without turning to their reverse sides, as nothing advances; the later
+ * cards stay in the deck. Changes nothing when that stage is current already or lies behind it.
+ * Produces `TokensChanged` for the current card's tokens, `CardMoved` for each card leaving, then
+ * `CurrentCardChanged`.
+ */
+export interface SkipToStage {
+  type: 'SkipToStage';
+  deck: StageDeck;
+  stage: number;
 }
 
 /**

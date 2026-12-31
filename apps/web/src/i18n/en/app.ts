@@ -193,7 +193,10 @@ export const appTexts = {
     barriers_one: 'Now 1 barrier stands between {{one}} and {{other}}',
     barriers_other: 'Now {{count}} barriers stand between {{one}} and {{other}}',
     barriersCleared: 'No barrier stands between {{one}} and {{other}} any more',
-    connectedUntil: { round: '{{one}} and {{other}} are connected until the end of the round' },
+    connectedUntil: {
+      round: '{{one}} and {{other}} are connected until the end of the round',
+      act: '{{one}} and {{other}} are connected for the remainder of this act',
+    },
     reminderAdded: 'Reminder on {{holder}}: {{text}}',
     reminderOnTable: 'Reminder: {{text}}',
     reminderRemoved: 'Reminder removed: {{text}}',

@@ -267,6 +267,7 @@ export {
   afterYouDraw,
   becomeActAndAgenda,
   replaceStageDeck,
+  skipToStage,
   resetStageDeck,
   flipBackOver,
   playingInCampaignMode,

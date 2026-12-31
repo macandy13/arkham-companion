@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   atLocation,
   blankAct,
+  blankAgenda,
   attachedTo,
   blankAsset,
   blankEnemy,
@@ -209,6 +210,31 @@ describe('ConnectUntil', () => {
     expect(neighbours(played.ctx, played.state, hall)).toEqual([study]);
     played.endTurn(alice);
     while (!played.events.some(({ type }) => type === 'RoundEnded')) played.nextPhase();
+    expect(neighbours(played.ctx, played.state, study)).toEqual([]);
+  });
+
+  it('connects the study and the hall past the round’s end until the next act when it lasts for the act', () => {
+    const alice = investigatorId('alice');
+    const played = PlayTable.start(
+      newGame()
+        .withLocation(study, studyCard, { revealed: true })
+        .withLocation(hall, hallCard, { revealed: true })
+        .withAgenda(instanceId('agenda_one'), blankAgenda('agenda_one', fixed(9)))
+        .withAgenda(instanceId('agenda_two'), blankAgenda('agenda_two', fixed(9)))
+        .withAct(instanceId('act_one'), blankAct('act_one', { stage: { number: 1 } }))
+        .withAct(instanceId('act_two'), blankAct('act_two', { stage: { number: 2 } }))
+        .withInvestigator(alice, { locationId: study })
+        .withTurnOf(alice),
+    );
+    played.play({ ...connectStudyAndHall, until: 'act' });
+
+    played.endTurn(alice);
+    while (!played.events.some(({ type }) => type === 'RoundEnded')) played.nextPhase();
+    expect(neighbours(played.ctx, played.state, study)).toEqual([hall]);
+    played.play({ type: 'Advance', deck: 'agenda' });
+    expect(neighbours(played.ctx, played.state, hall)).toEqual([study]);
+    played.play({ type: 'Advance', deck: 'act' });
+
     expect(neighbours(played.ctx, played.state, study)).toEqual([]);
   });
 

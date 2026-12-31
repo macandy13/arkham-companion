@@ -840,6 +840,7 @@ export type AbilityCommand =
           | 'RemoveLocation'
           | 'BecomeActAndAgenda'
           | 'ReplaceStageDeck'
+          | 'SkipToStage'
           | 'ResetDeck'
           | 'FlipBackOver'
           | 'ShuffleEncounterDiscard'
