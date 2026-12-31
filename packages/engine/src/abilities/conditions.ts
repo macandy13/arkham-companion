@@ -213,7 +213,10 @@ export function tokenX(
     case 'total':
       return sum(x.of.map((each) => tokenX(ctx, state, each, opened)));
     case 'least':
-      return Math.min(...x.of.map((each) => tokenX(ctx, state, each, opened)));
+      // Of nothing, the least is none rather than Math.min's Infinity, which would repeat forever.
+      return x.of.length === 0
+        ? 0
+        : Math.min(...x.of.map((each) => tokenX(ctx, state, each, opened)));
     default:
       return assertNever(x);
   }
