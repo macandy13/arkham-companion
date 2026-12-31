@@ -26,6 +26,7 @@ import {
   removeLocationOutright,
   resolutionId,
   scenarioId,
+  self,
   thereAre,
   trait,
   whenAdvanced,
@@ -33,6 +34,7 @@ import {
   type AbilityEffect,
   type CardCode,
   type CardDb,
+  type CardRestriction,
   type CardStats,
   type GridCell,
 } from '@arkham/engine';
@@ -152,10 +154,36 @@ export const TRAIN_CELLS: {
  */
 function trainCar(options: Omit<LocationOptions, 'set' | 'traits'>): CardStats {
   return {
-    ...build.location({ ...options, traits: ['Train'] }),
+    ...build.location({
+      ...options,
+      traits: ['Train'],
+      restrictions: [...(options.restrictions ?? []), lockedUntilTheCarToTheLeftIsClear],
+    }),
     connections: { link: 'adjacent' },
   };
 }
+
+/**
+ * Every car's unrevealed side: "You cannot enter Train Car unless all of the clues on the location
+ * to its left have been discovered." The leftmost car has no location to its left, so nothing
+ * holds it shut. An unrevealed car to the left has yet to get its clues, so none of them has been
+ * discovered and the lock holds.
+ */
+const lockedUntilTheCarToTheLeftIsClear: CardRestriction = {
+  cannot: 'moveInto',
+  of: 'self',
+  unrevealed: true,
+  while: {
+    kind: 'anyOf',
+    conditions: [
+      thereAre(
+        eachInPlay({ beside: { of: self(), side: 'left' }, holding: { token: 'clue', min: 1 } }),
+        { min: 1 },
+      ),
+      thereAre(eachInPlay({ beside: { of: self(), side: 'left' }, revealed: false }), { min: 1 }),
+    ],
+  },
+};
 
 /** A Train Car: its unrevealed side, the same on all eight, is named Train Car. */
 function trainCarFrom(options: Omit<LocationOptions, 'set' | 'traits' | 'unrevealedName'>) {
@@ -200,10 +228,10 @@ function lastClueStartsTheEngine(engineCar: CardCode) {
  * symbols. Rules are printed values, keywords, the cars' connections along the row, agendas 1 to 4
  * removing the leftmost one or two cars (defeating whoever is there) and discarding the
  * investigators' clues, agenda 5 defeating each investigator with 1 mental trauma, act 1 advancing
- * as an investigator enters the Engine Car, act 2 as its last clue is discovered and Grappling
- * Horror keeping the investigator engaged with it from moving. By hand, from the cards' details:
- * - the Train Cars' and Engine Car's "You cannot enter … unless all of the clues on the location to
- *   its left have been discovered" on their unrevealed sides;
+ * as an investigator enters the Engine Car, act 2 as its last clue is discovered, the cars' locks
+ * on their unrevealed sides ("You cannot enter … unless all of the clues on the location to its
+ * left have been discovered") and Grappling Horror keeping the investigator engaged with it from
+ * moving. By hand, from the cards' details:
  * - act 1's reverse side: the investigator who entered the Engine Car tests [agility] (3),
  *   suffering 1 mental trauma on a fail, or [combat] (3), suffering 1 physical trauma;
  * - act 2's objective when the Engine Car's clues leave it another way than by an investigator
@@ -211,9 +239,9 @@ function lastClueStartsTheEngine(engineCar: CardCode) {
  * - the cars' forced abilities and actions (the Passenger Cars' discards, the Sleeping Car's
  *   luggage, the Dining Car's and an Engine Car's Grappling Horror, a leftmost Dining Car's at
  *   setup included, the Parlor Car's clue for 3 resources), Helpless Passenger, Claws of Steam's
- * damage going to the drawer's assets first (the players assign it when asked), Emergent
- * Monstrosity's spawn to the right (the players name the car right of the drawer) and
- *   its entering play exhausted.
+ *   damage going to the drawer's assets first (the players assign it when asked), Emergent
+ *   Monstrosity's spawn to the right (the players name the car right of the drawer) and its
+ *   entering play exhausted.
  */
 const theEssexCountyExpressOwnCardDefs: readonly CardStats[] = [
   build.agenda({

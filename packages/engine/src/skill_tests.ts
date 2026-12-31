@@ -99,7 +99,7 @@ export function handleInvestigate(
     !location.faceUp
   )
     throw new CommandRejected({ code: 'locationUnrevealed', cardId: location.id });
-  if (isRestricted(ctx, state, location, 'investigate'))
+  if (isRestricted(ctx, state, location, 'investigate', investigator.id))
     throw new CommandRejected({
       code: 'restricted',
       cannot: 'investigate',

@@ -207,6 +207,15 @@ export type LocationCardRestriction = {
   cluesEachRound?: number;
   /** Printed on an enemy: it holds only while that enemy is ready ("While Padma Amrita is ready"). */
   whileReady?: true;
+  /**
+   * It holds only while this is true, read as a constant ability of the card that prints it, with
+   * the investigator who would do it as "you": the Exhibit Hall's "While Hunting Horror is at this
+   * location, this location cannot be investigated", the Administration Office's "You cannot
+   * investigate Administration Office while you have 4 or fewer resources", or an "unless …" turned
+   * around (The Hidden Chamber: "You cannot enter The Hidden Chamber unless Key to the Chamber is
+   * attached to The Hidden Chamber" holds while none is attached).
+   */
+  while?: AbilityCondition;
 } & (
   | { of: RestrictedLocation | 'inFrontOfOthers' }
   | {
@@ -457,7 +466,10 @@ function forbidsAt(
     'of' in restriction &&
     !('what' in restriction) &&
     restriction.cannot === cannot &&
-    namesLocation(ctx, state, source, restriction, location, by)
+    namesLocation(ctx, state, source, restriction, location, by) &&
+    (!('while' in restriction) ||
+      restriction.while === undefined ||
+      constantConditionHolds(ctx, state, restriction.while, source, by))
   );
 }
 

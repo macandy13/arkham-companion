@@ -52,7 +52,10 @@ export function investigatorMoveEvents(
     barriersBetween(state, investigator.locationId, cmd.to) > 0
   )
     throw new CommandRejected({ code: 'barred', from: investigator.locationId, to: cmd.to });
-  if (!despiteClosure) requireNotRestricted(ctx, state, destination, 'moveInto', investigator.id);
+  // Being placed is no move into a location, so a "cannot move into" doesn't hold the setup's
+  // placement there (The Essex County Express starts the investigators in a locked car).
+  if (!despiteClosure && investigator.locationId !== undefined)
+    requireNotRestricted(ctx, state, destination, 'moveInto', investigator.id);
 
   const paid = cmd.paidAtTable
     ? []

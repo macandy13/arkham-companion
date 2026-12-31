@@ -122,6 +122,19 @@ function tankDrawsTheChamber(state: GameState): GameState {
   );
 }
 
+/**
+ * `tankDrawsTheChamber`, then Key to the Chamber attached to it, as a player does by hand: "You
+ * cannot enter The Hidden Chamber unless Key to the Chamber is attached to The Hidden Chamber."
+ */
+function tankUnlocksTheChamber(state: GameState): GameState {
+  const drawn = tankDrawsTheChamber(state);
+  return stateAfter(ctx, drawn, {
+    type: 'MoveCard',
+    cardId: onlyCopyOf(drawn, codes.keyToTheChamber),
+    to: { kind: 'attachedTo', hostId: onlyCopyOf(drawn, codes.theHiddenChamber) },
+  });
+}
+
 /** The current agenda advancing. */
 const agendaAdvances: Command = { type: 'Advance', deck: 'agenda' };
 
@@ -400,7 +413,7 @@ describe('Blood on the Altar: The Hidden Chamber and the acts', () => {
   );
 
   it('advances act 1 as the tank enters The Hidden Chamber: every location revealed, every clue moved there, Silas Bishop spawned there', () => {
-    const drawn = tankDrawsTheChamber(started());
+    const drawn = tankUnlocksTheChamber(started());
     const chamber = onlyCopyOf(drawn, codes.theHiddenChamber);
 
     const after = stateAfter(ctx, drawn, {
@@ -422,6 +435,15 @@ describe('Blood on the Altar: The Hidden Chamber and the acts', () => {
     });
   });
 
+  it('keeps the tank out of The Hidden Chamber until Key to the Chamber is attached to it', () => {
+    const drawn = tankDrawsTheChamber(started());
+    const chamber = onlyCopyOf(drawn, codes.theHiddenChamber);
+
+    expect(
+      rejectionFrom(ctx, drawn, { type: 'MoveInvestigator', investigatorId: tank, to: chamber }),
+    ).toMatchObject({ code: 'restricted', cannot: 'moveInto', locationId: chamber });
+  });
+
   it('only advances act 1 when the players advance it by hand before The Hidden Chamber is in play', () => {
     const state = started();
 
@@ -435,7 +457,7 @@ describe('Blood on the Altar: The Hidden Chamber and the acts', () => {
   });
 
   it('moves the 2 clues the seeker holds to The Hidden Chamber too as act 1 advances', () => {
-    const drawn = tankDrawsTheChamber(started());
+    const drawn = tankUnlocksTheChamber(started());
     const chamber = onlyCopyOf(drawn, codes.theHiddenChamber);
     const tankEnters: Command = { type: 'MoveInvestigator', investigatorId: tank, to: chamber };
     const seekerHolds2Clues: Command = {
@@ -520,7 +542,7 @@ describe('Blood on the Altar: The Hidden Chamber and the acts', () => {
 
   /** The game at act 2, Silas Bishop in The Hidden Chamber with the tank. */
   function atActTwo(): GameState {
-    const drawn = tankDrawsTheChamber(started());
+    const drawn = tankUnlocksTheChamber(started());
     return stateAfter(ctx, drawn, {
       type: 'MoveInvestigator',
       investigatorId: tank,

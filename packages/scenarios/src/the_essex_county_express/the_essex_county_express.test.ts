@@ -56,6 +56,20 @@ function started(seed = 1, difficulty: Difficulty = 'standard'): GameState {
   return execute(ctx, emptyState(), setup).state;
 }
 
+/**
+ * `started` with every car but the Engine Car turned over and emptied of clues, as if the
+ * investigators had cleared the train up to the Engine Car, so no car's lock ("You cannot enter
+ * Train Car unless all of the clues on the location to its left have been discovered") holds the
+ * moves these tests make.
+ */
+function startedWithTheWayClear(seed = 1, difficulty: Difficulty = 'standard'): GameState {
+  const state = started(seed, difficulty);
+  const cars = carsLeftToRight(state).slice(0, -1);
+  const cards = { ...state.cards };
+  for (const car of cars) cards[car] = { ...cards[car]!, faceUp: true, tokens: {} };
+  return { ...state, cards };
+}
+
 /** The train's cars in play, left to right, as the layout's columns order them. */
 function carsLeftToRight(state: GameState): InstanceId[] {
   const layout = state.board.maps[TRAIN]?.layout ?? {};
@@ -106,7 +120,7 @@ describe('The Essex County Express setup', () => {
   );
 
   it('connects the leftmost car to the next one, not to the one after', () => {
-    const state = started();
+    const state = startedWithTheWayClear();
     const [, second, third] = carsLeftToRight(state);
 
     const moved = stateAfter(ctx, state, {
@@ -168,7 +182,7 @@ describe('The Essex County Express reference card', () => {
 
   /** The skull's change to the tank's agility test at `difficulty` once agenda `agenda` is current. */
   function skullWith(difficulty: Difficulty, agenda: number): number {
-    const initial = started(1, difficulty);
+    const initial = startedWithTheWayClear(1, difficulty);
     const engine = carsLeftToRight(initial)[6]!;
     const state = runFrom(ctx, initial, [
       { type: 'MoveInvestigator', investigatorId: tank, to: engine, ignoreConnections: true },
@@ -200,7 +214,7 @@ describe('The Essex County Express agendas', () => {
     { agenda: 'agenda 3', advancesBefore: 2, removed: 2 },
     { agenda: 'agenda 4', advancesBefore: 3, removed: 2 },
   ])('removes the $removed leftmost car(s) as $agenda advances', ({ advancesBefore, removed }) => {
-    const state = started();
+    const state = startedWithTheWayClear();
     const engine = carsLeftToRight(state)[6]!;
     // Both wait in the Engine Car, out of the way of the cars the agendas remove.
     const before = runFrom(ctx, state, [
@@ -216,7 +230,7 @@ describe('The Essex County Express agendas', () => {
   });
 
   it('defeats the seeker left behind in the leftmost car as agenda 1 advances', () => {
-    const state = started();
+    const state = startedWithTheWayClear();
     const engine = carsLeftToRight(state)[6]!;
     const before = stateAfter(ctx, state, {
       type: 'MoveInvestigator',
@@ -234,7 +248,7 @@ describe('The Essex County Express agendas', () => {
   });
 
   it('discards the clues the tank holds as agenda 1 advances', () => {
-    const state = started();
+    const state = startedWithTheWayClear();
     const engine = carsLeftToRight(state)[6]!;
     const before = runFrom(ctx, state, [
       { type: 'MoveInvestigator', investigatorId: tank, to: engine, ignoreConnections: true },
@@ -253,7 +267,7 @@ describe('The Essex County Express agendas', () => {
   });
 
   it('defeats each investigator with 1 mental trauma and ends with Resolution 2 as agenda 5 advances', () => {
-    const state = started();
+    const state = startedWithTheWayClear();
     const engine = carsLeftToRight(state)[6]!;
     const after = runFrom(ctx, state, [
       { type: 'MoveInvestigator', investigatorId: tank, to: engine, ignoreConnections: true },
@@ -271,7 +285,7 @@ describe('The Essex County Express agendas', () => {
 
 describe('The Essex County Express acts', () => {
   it('advances to Get the Engine Running! as the tank enters the Engine Car', () => {
-    const state = started();
+    const state = startedWithTheWayClear();
     const cars = carsLeftToRight(state);
 
     const after = stateAfter(ctx, state, {
@@ -290,7 +304,7 @@ describe('The Essex County Express acts', () => {
   ])(
     'ends with Resolution 1 once the tank discovers 1 of the Engine Car’s $clues clues: $ends',
     ({ clues, ends }) => {
-      const state = started();
+      const state = startedWithTheWayClear();
       const engine = carsLeftToRight(state)[6]!;
       const entered = stateAfter(ctx, state, {
         type: 'MoveInvestigator',
