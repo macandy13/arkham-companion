@@ -513,7 +513,7 @@ export function drawResolvedWindows(
   { cardId, investigatorId }: EncounterCardDrawn,
 ): OpenedWindow[] {
   const window = { on: 'drawResolved' } as const;
-  return openFor(ctx, state, { window, subjectId: cardId, investigatorId }, 'yours');
+  return openFor(ctx, state, { window, subjectId: cardId, investigatorId }, 'self', 'yours');
 }
 
 /** The `defeatedOrEvaded` window of an enemy at `locationId` for the cards there, naming `by`. */

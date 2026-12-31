@@ -187,6 +187,10 @@ function measureOf(
           : locationOfCard(state, card);
       return from === undefined || to === undefined ? Infinity : distance(ctx, state, from, to);
     }
+    case 'enemies':
+      return enemiesMatching(ctx, state, measure.of).filter(
+        (enemy) => locationOfCard(state, enemy) === id,
+      ).length;
     case 'column': {
       const zone = card?.zone;
       const at =
@@ -470,7 +474,8 @@ export function eachId(
             engagedWith === undefined ||
             (card.zone.kind === 'engaged' && card.zone.investigatorId === engagedWith),
         )
-        .map((card) => card.id);
+        .map((card) => card.id)
+        .filter((id) => each.except === undefined || id !== resolveRefs(each.except, refs));
     }
     case 'eachInZone': {
       const zones = [each.zone].flat().flatMap((zone) => {

@@ -1,4 +1,18 @@
 import {
+  afterAttacking,
+  afterDrawingThis,
+  atEndOfPhase,
+  discardSelf,
+  drawEachCopyFrom,
+  eachEnemy,
+  eachInPlay,
+  thisLocation,
+  placeDoomOn,
+  placeDoomOnSelf,
+  shuffleAssetIntoDeck,
+  tokensOn,
+  trait,
+  whenEntersPlay,
   afterASuccessfulExplorationFromItsLocation,
   attachTo,
   eachInZone,
@@ -65,8 +79,13 @@ export const RETURN_TO_THE_FORGOTTEN_AGE_CODES = {
   waterfall: cardCode('53068'),
   trailOfTheDead: cardCode('53069'),
   cloudForest: cardCode('53070'),
+  brotherhoodAcolyte: cardCode('53071'),
+  stolenMind: cardCode('53072'),
   resentfulWilds: cardCode('53074'),
   bestLaidPlans: cardCode('53075'),
+  tindalosAlpha: cardCode('53077'),
+  vengefulSerpent: cardCode('53078'),
+  serpentGuardian: cardCode('53079'),
   wrathOfYig: cardCode('53080'),
 } as const;
 
@@ -167,6 +186,13 @@ const horrorWithoutBinoculars = youMustEither(
 const bestLaidPlansKey = 'scenario.theForgottenAge.bestLaidPlans';
 const wrathOfYigKey = 'scenario.theForgottenAge.wrathOfYig';
 
+/** "While there are 3 or more vengeance points in the victory display" (Serpent Guardian). */
+const threeVengeancePoints: AbilityCondition = {
+  kind: 'valueOf',
+  value: vengeancePoints(),
+  min: 3,
+};
+
 /** A Poisoned can enter the drawer's threat area: one is set aside and they are not poisoned yet. */
 const canBePoisoned: AbilityCondition = {
   kind: 'allOf',
@@ -181,12 +207,8 @@ const canBePoisoned: AbilityCondition = {
  * symbols read from the card pictures: each new [[Jungle]] location has the symbol and connections
  * of the Rainforest location it pairs with in the exploration deck (Riverside Temple with Path of
  * Thorns, Waterfall with Rope Bridge, Trail of the Dead with Serpent's Haven, Cloud Forest with
- * Circuitous Trail). The Temporal Hunters' and the Cult of Pnakotus' treacheries are marked `byHand` (`docs/tasks/README.md`, the
- * recipe's first pass), and so are the enemies' forced abilities: Tindalos Alpha shuffling an asset
- * away and being discarded, Vengeful Serpent drawing its copies from the victory display, Serpent
- * Guardian's +2 shroud and its hunter once Yig's Fury has 3 vengeance points in the display,
- * Brotherhood Acolyte's doom on the other Cultists, Stolen Mind's doom each mythos phase and its +1
- * fight per doom.
+ * Circuitous Trail). Merging Timelines and
+ * From Another Time are marked `byHand` (`docs/tasks/README.md`, the recipe's first pass).
  */
 export const returnToTheForgottenAgeEncounterCardDefs: readonly CardStats[] = [
   build.location({
@@ -318,7 +340,7 @@ export const returnToTheForgottenAgeEncounterCardDefs: readonly CardStats[] = [
     revelationDoom: [],
   }),
   build.enemy({
-    code: '53077',
+    code: codes.tindalosAlpha,
     name: 'Tindalos Alpha',
     set: sets.temporalHunters,
     traits: ['Monster', 'Extradimensional', 'Tindalos'],
@@ -329,9 +351,13 @@ export const returnToTheForgottenAgeEncounterCardDefs: readonly CardStats[] = [
     horror: 1,
     quantity: 2,
     keywords: [{ name: 'alert' }, { name: 'retaliate' }],
+    abilities: [
+      afterAttacking(shuffleAssetIntoDeck({ movingTokens: true }), discardSelf()),
+      atEndOfPhase('enemy', discardSelf()),
+    ],
   }),
   build.enemy({
-    code: '53078',
+    code: codes.vengefulSerpent,
     name: 'Vengeful Serpent',
     set: sets.venomousHate,
     traits: ['Humanoid', 'Monster', 'Serpent'],
@@ -344,9 +370,10 @@ export const returnToTheForgottenAgeEncounterCardDefs: readonly CardStats[] = [
     vengeance: 0,
     quantity: 3,
     keywords: [{ name: 'hunter' }],
+    abilities: [afterDrawingThis(drawEachCopyFrom(victoryDisplay, codes.vengefulSerpent))],
   }),
   build.enemy({
-    code: '53079',
+    code: codes.serpentGuardian,
     name: 'Serpent Guardian',
     set: sets.venomousHate,
     traits: ['Construct', 'Serpent'],
@@ -356,6 +383,18 @@ export const returnToTheForgottenAgeEncounterCardDefs: readonly CardStats[] = [
     damage: 2,
     horror: 0,
     keywords: [spawn('Nearest location with at least 1 clue'), { name: 'aloof' }],
+    modifiers: [
+      {
+        value: 'shroud',
+        of: 'itsLocation',
+        by: 2,
+        while: thereAre(eachInPlay({ itself: true, unengaged: true }), { min: 1 }),
+      },
+    ],
+    keywordGrants: [
+      { loses: 'aloof', of: 'self', while: threeVengeancePoints },
+      { gains: 'hunter', of: 'self', while: threeVengeancePoints },
+    ],
   }),
   build.treachery({
     code: codes.wrathOfYig,
@@ -393,7 +432,7 @@ export const returnToTheForgottenAgeEncounterCardDefs: readonly CardStats[] = [
     ],
   }),
   build.enemy({
-    code: '53071',
+    code: codes.brotherhoodAcolyte,
     name: 'Brotherhood Acolyte',
     set: sets.cultOfPnakotus,
     traits: ['Humanoid', 'Cultist'],
@@ -404,9 +443,14 @@ export const returnToTheForgottenAgeEncounterCardDefs: readonly CardStats[] = [
     horror: 1,
     quantity: 3,
     keywords: [spawn('Location with the most Cultist enemies'), { name: 'aloof' }],
+    abilities: [
+      whenEntersPlay(
+        placeDoomOn(eachEnemy({ trait: trait('Cultist'), at: thisLocation(), except: self() }), 1),
+      ),
+    ],
   }),
   build.enemy({
-    code: '53072',
+    code: codes.stolenMind,
     name: 'Stolen Mind',
     set: sets.cultOfPnakotus,
     traits: ['Humanoid', 'Cultist'],
@@ -416,6 +460,8 @@ export const returnToTheForgottenAgeEncounterCardDefs: readonly CardStats[] = [
     damage: 2,
     horror: 0,
     keywords: [spawn('Any empty location'), { name: 'retaliate' }],
+    modifiers: [{ value: 'fight', of: 'self', by: { per: tokensOn(self(), 'doom'), by: 1 } }],
+    abilities: [atEndOfPhase('mythos', placeDoomOnSelf(1))],
   }),
   build.treachery({
     code: '53073',

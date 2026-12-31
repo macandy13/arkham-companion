@@ -571,6 +571,15 @@ export function afterYouDraw(filter: CardFilter, ...effects: AbilityEffect[]): A
 }
 
 /**
+ * A forced ability "after you draw [this card]", once its whole draw is over (`drawResolved`), so an
+ * enemy has spawned by then: `afterDrawingThis(drawEachCopyFrom(victoryDisplay, code))` (Vengeful
+ * Serpent).
+ */
+export function afterDrawingThis(...effects: AbilityEffect[]): Ability {
+  return { window: { on: 'drawResolved', of: 'self' }, effects };
+}
+
+/**
  * "After you defeat or evade a [[Serpent]] enemy at this location" (Templo Mayor), for an enemy
  * `filter` matches, written `reaction(afterYouDefeatOrEvadeHere({ trait: trait('Serpent') },
  * discoverClues(1, self())), { per: 'phase', group: true })`. An evasion asks the evader and a
@@ -3289,6 +3298,19 @@ export function resolveRevelationOf(card: RelativeCard): AbilityEffect {
     type: 'ResolveRevelationOf',
     cardId: card,
     investigatorId: { ref: 'windowInvestigator' },
+  };
+}
+
+/**
+ * "Draw each Vengeful Serpent in the victory display": the investigator the window names draws
+ * every copy of `code` in `zone`, one after the other.
+ */
+export function drawEachCopyFrom(zone: Templated<Zone>, code: CardCode): AbilityEffect {
+  return {
+    type: 'DrawCard',
+    investigatorId: { ref: 'windowInvestigator' },
+    from: zone,
+    pick: { card: eachInZone(zone, { code }) },
   };
 }
 

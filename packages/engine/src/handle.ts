@@ -26,7 +26,7 @@ import {
   reverseSideDecision,
 } from './handle_scenario';
 import { limitDefeatEvents, newLeadInvestigatorEvents } from './elimination';
-import { engagementsOnceGrantsChange } from './engagement';
+import { engagementsOnceGrantsChange, engagementsOnceVengeanceChanges } from './engagement';
 import { healthDefeatEvents } from './enemies';
 import { selfDiscardEvents } from './self_discard';
 import { attackListEvents, exhaustAfterAttack, nextStepPlan } from './phases';
@@ -820,9 +820,11 @@ function emitWithEffects(resolution: Resolution, events: readonly Event[]): Step
  * tokens sealed on cards that have left play back into the bag
  * (`releasedFromCardsOutOfPlay`), then the keys of the cards that have left play (`keysLeftPlayEvents`):
  * an enemy's to the investigator the group names as its cause, or to its location, another card's
- * to its location; returns all of them, for their triggers.
+ * to its location, then the enemies that lose aloof as vengeance reaches the victory display and
+ * engage (`engagementsOnceVengeanceChanges`); returns all of them, for their triggers.
  */
 function emitWithDefeatChecks(resolution: Resolution, events: readonly Event[]): Event[] {
+  const before = resolution.state;
   emit(resolution, events);
   const defeats = limitDefeatEvents(resolution.ctx, resolution.state);
   emit(resolution, defeats);
@@ -837,6 +839,8 @@ function emitWithDefeatChecks(resolution: Resolution, events: readonly Event[]):
   const left = resolution.keysLeavingPlay.splice(0);
   const keyTakers = left.flatMap((card) => keysLeftPlayEvents(resolution.state, card));
   emit(resolution, keyTakers);
+  const engagements = engagementsOnceVengeanceChanges(resolution.ctx, before, resolution.state);
+  emit(resolution, engagements);
   return [
     ...events,
     ...defeats,
@@ -845,6 +849,7 @@ function emitWithDefeatChecks(resolution: Resolution, events: readonly Event[]):
     ...selfDiscards,
     ...released,
     ...keyTakers,
+    ...engagements,
   ];
 }
 

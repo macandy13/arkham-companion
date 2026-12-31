@@ -70,7 +70,9 @@ import {
   afterYouFail,
   afterEnemyDefeatedHere,
   afterYouDefeatOrEvadeHere,
+  afterDrawingThis,
   afterYouDraw,
+  drawEachCopyFrom,
   afterNthTokenPlaced,
   afterTheLastClueIsDiscovered,
   thisIsReady,
@@ -213,6 +215,7 @@ import { requireInvestigator } from './investigators';
 import {
   answer,
   cancelRevelation,
+  idsIn,
   pendingIds,
   rejectionFrom,
   resolveRevelation,
@@ -6787,6 +6790,34 @@ describe('a reaction after you defeat or evade a Serpent at its location, once p
     table.evade(alice, cobra);
 
     expect(asked(table)).toEqual([]);
+  });
+});
+
+describe('a forced ability after you draw the card itself', () => {
+  it('has alice draw the two adders in the victory display after she drew a third and it spawned', () => {
+    const hill = instanceId('hill');
+    const adderCard = blankEnemy('adder', {
+      abilities: [afterDrawingThis(drawEachCopyFrom(victoryDisplay, cardCode('adder')))],
+    });
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(hill, blankLocation('hill'), { revealed: true })
+        .withInvestigator(alice, { locationId: hill })
+        .withCard(instanceId('drawn_adder'), adderCard, encounterDeck)
+        .withCard(instanceId('bottom_rats'), blankEnemy('rats'), encounterDeck)
+        .withCard(instanceId('first_adder'), adderCard, victoryDisplay)
+        .withCard(instanceId('second_adder'), adderCard, victoryDisplay)
+        .withTurnOf(alice),
+    );
+
+    table.drawEncounterCard(alice);
+
+    expect(idsIn(table.state, engagedWith(alice))).toEqual([
+      'drawn_adder',
+      'first_adder',
+      'second_adder',
+    ]);
+    expect(idsIn(table.state, encounterDeck)).toEqual(['bottom_rats']);
   });
 });
 

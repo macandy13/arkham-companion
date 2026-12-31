@@ -259,6 +259,7 @@ describe('Conspiracy of Blood', () => {
         .withCard(cultist, cultistCard, atLocation(square)),
     );
     expect(table.board.agenda?.threshold).toBe(4);
+    expect(table.board.cardActions(alice)).toHaveLength(2);
 
     table.useCardAction(alice, conspiracy);
     table.resolveTest('pass');

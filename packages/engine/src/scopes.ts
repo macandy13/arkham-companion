@@ -19,6 +19,8 @@ import type { CardInstance, GameState } from './state';
  *   ones included ("Each non-Elite enemy at attached location gains aloof", Hiding Spot).
  * - `otherEnemiesAtItsLocation`: for an enemy, each other enemy at its location, engaged ones
  *   included ("Each other [[Serpent]] enemy at Yig's location gains alert and retaliate").
+ * - `itsLocation`: the location the card is at, an engaged enemy's being its investigator's
+ *   ("While Serpent Guardian is unengaged, its location gets +2 shroud").
  * - `eachEnemy`: every enemy on the table, wherever it is ("Each enemy gets +1 fight and +1 evade",
  *   The Ritual Begins).
  * - `eachTreachery`: every treachery, also one still being drawn ("Each Arrows from the Trees
@@ -35,6 +37,7 @@ export type CardScope =
   | 'enemiesHere'
   | 'enemiesAtHost'
   | 'otherEnemiesAtItsLocation'
+  | 'itsLocation'
   | 'eachEnemy'
   | 'eachTreachery'
   | 'eachLocation'
@@ -107,6 +110,8 @@ export function namesCard(
         enemiesAt(ctx, state, here).some((enemy) => enemy.id === card.id)
       );
     }
+    case 'itsLocation':
+      return locationOfCard(state, source) === card.id;
     case 'eachEnemy':
       return isEnemyCardOnTable(ctx, card);
     case 'eachTreachery':

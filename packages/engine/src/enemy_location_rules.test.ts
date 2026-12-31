@@ -18,12 +18,13 @@ import {
   setAside,
   rememberedOf,
   trait,
+  victoryDisplay,
   type AbilityCondition,
   type Command,
   type Zone,
 } from './index';
 import { cardHasKeyword } from './card_keywords';
-import { dealDamageTo } from './abilities/dsl';
+import { dealDamageTo, vengeancePoints } from './abilities/dsl';
 import { answer, rejectionFrom, rememberFact, stateAfter } from '../test/utils';
 
 const alice = investigatorId('alice');
@@ -281,6 +282,38 @@ describe('a card whose keyword grant stops being current', () => {
     expect(state.cards[enemy]?.zone).toEqual(atLocation(hall));
     expect(after.cards[enemy]?.zone).toEqual({ kind: 'engaged', investigatorId: alice });
   });
+});
+
+describe('an enemy that loses aloof while there is a vengeance point in the victory display', () => {
+  const hall = instanceId('hall');
+  const statue = instanceId('statue');
+  const snake = instanceId('snake');
+  const statueCard = blankEnemy('statue', {
+    keywords: [{ name: 'aloof' }],
+    keywordGrants: [
+      { loses: 'aloof', of: 'self', while: { kind: 'valueOf', value: vengeancePoints(), min: 1 } },
+    ],
+  });
+
+  it.each([
+    { snakeCard: blankEnemy('viper', { vengeance: 1 }), statueZone: engagedWith(alice) },
+    { snakeCard: blankEnemy('boa', { victory: 1 }), statueZone: atLocation(hall) },
+  ])(
+    'is $statueZone.kind once the $snakeCard.name goes to the victory display beside alice',
+    ({ snakeCard, statueZone }) => {
+      const { context, state } = newGame()
+        .withLocation(hall, blankLocation('hall'), { revealed: true })
+        .withInvestigator(alice, { locationId: hall })
+        .withCard(statue, statueCard, atLocation(hall))
+        .withCard(snake, snakeCard, engagedWith(alice))
+        .start();
+
+      const after = stateAfter(context, state, { type: 'DefeatEnemy', enemyId: snake });
+
+      expect(after.cards[snake]?.zone).toEqual(victoryDisplay);
+      expect(after.cards[statue]?.zone).toEqual(statueZone);
+    },
+  );
 });
 
 describe('an enemy that loses aloof and gains hunter once the table remembers the sign or the song', () => {
