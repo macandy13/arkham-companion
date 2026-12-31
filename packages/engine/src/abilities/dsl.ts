@@ -3100,7 +3100,8 @@ export function playingInCampaignMode(): AbilityCondition {
 /**
  * "Cross medicine off from your supplies" (`CrossOffSupply`), or off those of the investigator
  * `who` names; nothing for one who carries none, as in a standalone game. A card that pays with it
- * asks for the supply in its condition, as the cost is not checked here.
+ * (`cost: payWith(crossOffSupply(…))`, The Hastings Estate) asks for the supply in its condition, as
+ * the cost is not checked here.
  */
 export function crossOffSupply(supply: SupplyId, who: RelativeInvestigator = you()): AbilityEffect {
   return { type: 'CrossOffSupply', investigatorId: who, supply };
