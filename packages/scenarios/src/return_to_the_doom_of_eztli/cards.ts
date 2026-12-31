@@ -5,11 +5,15 @@ import {
   cardCode,
   cardDbWith,
   connectUntil,
+  decisionId,
   discard,
   eachInPlay,
+  eachInZone,
   encounterSetCode,
   explorationDeck,
+  finishExploration,
   flipDoomToClues,
+  locationOf,
   modify,
   moveTo,
   noCluesHere,
@@ -22,14 +26,18 @@ import {
   removeDoomFrom,
   resignAction,
   self,
+  setAside,
   setAsideKeeping,
   shuffleEncounterTopInto,
   shuffleScenarioDeck,
+  spawnEnemyAt,
   thereAre,
   thatCard,
   tokensOn,
   whenEntersPlay,
   whenTokensOnSelf,
+  you,
+  youMustEither,
   type AbilityCondition,
   type CardAction,
   type CardDb,
@@ -37,6 +45,7 @@ import {
 } from '@arkham/engine';
 import { scenarioCard, setBuilders } from '../card_builders';
 import { returnToTheForgottenAgeEncounterCardDefs } from '../return_to_the_forgotten_age/encounter_sets';
+import { FORGOTTEN_AGE_CODES } from '../the_forgotten_age/encounter_sets';
 import { FORGOTTEN_AGE_SUPPLIES } from '../the_forgotten_age/supplies';
 import { mayHave } from '../the_forgotten_age/supply_checks';
 import { eachTreacheryAndEnemyOnTop } from '../the_forgotten_age/treachery_check';
@@ -76,6 +85,9 @@ const badlyDamaged: AbilityCondition = {
 
 const key = 'scenario.returnToTheDoomOfEztli';
 
+/** Id of the choice Snake Pit gives its explorer: move to it or not. */
+const SNAKE_PIT_DECISION = decisionId('returnToTheDoomOfEztli.snakePit');
+
 /**
  * The Entryway's "[action] Check your supplies. If you have torches: Look at the top 2 cards of the
  * exploration deck. Discard 1 treachery or enemy looked at by this effect. Shuffle the exploration
@@ -114,6 +126,28 @@ const offerWater: CardAction = {
   },
   effects: [removeDoomFrom({ ref: 'pick', among: locationsWithDoom, chooser: 'you' }, 1)],
 };
+
+/**
+ * Snake Pit's "Spawn 1 [per_investigator] set-aside Pit Viper enemies in Snake Pit (to a maximum of
+ * 3). Check your supplies. If an investigator at your location has binoculars, you may choose not to
+ * move to Snake Pit. Otherwise, you must move to it." Setup sets exactly 3 Pit Vipers aside, so no
+ * more can spawn. The explorer has not moved yet, so "your location" is the one they explored from.
+ */
+const vipersInThePit = [
+  spawnEnemyAt(
+    eachInZone(setAside, { code: FORGOTTEN_AGE_CODES.pitViper, first: perInvestigator(1) }),
+    self(),
+  ),
+  youMustEither(SNAKE_PIT_DECISION, `${key}.snakePit.prompt`, [
+    { id: 'move', label: `${key}.snakePit.move`, effects: [finishExploration()] },
+    {
+      id: 'stay',
+      label: `${key}.snakePit.stay`,
+      when: mayHave(FORGOTTEN_AGE_SUPPLIES.binoculars, { at: locationOf(you()) }),
+      effects: [finishExploration({ stays: true })],
+    },
+  ]),
+];
 
 /** "A revealed location up to 3 connections away", but not Tomb of the Ancients itself. */
 const upTo3ConnectionsAway = {
@@ -276,6 +310,9 @@ const returnToTheDoomOfEztliOwnCardDefs: readonly CardStats[] = [
     cluesPerInvestigator: 1,
     symbol: 't',
     connectsTo: ['heart', 'plus', 'triangle', 'hourglass'],
+    explorerMovesLater: true,
+    // Only exploring puts it into play, so entering play is "put into play by exploring".
+    abilities: [whenEntersPlay(...vipersInThePit)],
   }),
   build.location({
     code: codes.ancientHall,

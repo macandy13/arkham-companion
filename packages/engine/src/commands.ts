@@ -59,6 +59,7 @@ export type Command = AskedByCard &
     | MoveCard
     | AddMap
     | PutLocationIntoPlay
+    | FinishExploration
     | PutLocationsBeside
     | MoveLocationOnMap
     | PlaceEmptySpace
@@ -344,7 +345,8 @@ export type Adjustment =
  * already occupied by a location"); one holding empty space loses it first (`EmptySpaceRemoved`).
  * A location an Explore found (`CardInstance.exploredBy`) is revealed, its explorer moves to it
  * unless a card keeps them where they are (No Turning Back),
- * and `ExplorationEnded` comes last.
+ * and `ExplorationEnded` comes last. One whose explorer moves later (`CardStats.explorerMovesLater`)
+ * leaves both to `FinishExploration`.
  */
 export interface PutLocationIntoPlay {
   type: 'PutLocationIntoPlay';
@@ -365,6 +367,19 @@ export interface PutLocationIntoPlay {
    * (`CardFlipped`): revealing it as a location would set off its revelation again.
    */
   withClues?: true;
+}
+
+/**
+ * The end of a successful exploration whose location held its explorer back
+ * (`CardStats.explorerMovesLater`, Snake Pit): `investigatorId` moves to `locationId` as
+ * `PutLocationIntoPlay` moves the explorer of any other location, or stays where they are with
+ * `stays`. Produces the move's events, then `ExplorationEnded`.
+ */
+export interface FinishExploration {
+  type: 'FinishExploration';
+  locationId: InstanceId;
+  investigatorId: InvestigatorId;
+  stays?: true;
 }
 
 /**

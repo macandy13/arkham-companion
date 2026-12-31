@@ -373,6 +373,13 @@ export interface CardStats {
    * victory points still need it cleared.
    */
   vengeanceInDisplayWhile?: VengeanceInDisplayWhile;
+  /**
+   * Only on locations: exploring puts it into play and reveals it, but its explorer moves only once
+   * its own ability says so (`FinishExploration`): Snake Pit's "after you put Snake Pit into play by
+   * exploring successfully, but before moving to it". Such a card must have a `whenEntersPlay`
+   * ability that ends with `finishExploration`, or the exploration never ends.
+   */
+  explorerMovesLater?: true;
   /** A unique card (✷ before its name): only one copy can be in play; counted by objectives such as "6 unique [[Cultist]] enemies". */
   unique?: true;
   /** Doom threshold of an agenda. */

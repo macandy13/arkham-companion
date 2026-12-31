@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import {
+  atLocation,
   attachedTo,
+  blankEnemy,
+  cardCode,
+  engagedWith,
+  finishExploration,
+  self,
+  setAsideCopy,
+  spawnEnemyAt,
+  type AbilityEffect,
   afterSuccessfulExploration,
   afterYouExploreSuccessfully,
   afterYouMoveBetweenThisAnd,
@@ -359,6 +368,71 @@ describe('After a successful exploration ends', () => {
     const after = stateAfter(context, state, aliceExplores);
 
     expect(idsIn(after, encounterDeck)).toEqual(['encounter_top']);
+  });
+});
+
+describe('An explored location whose explorer moves later', () => {
+  const canyon = instanceId('river_canyon');
+  const snake = instanceId('snake');
+  /** Shuffles the encounter deck's top card into the exploration deck as an exploration ends. */
+  const returnToCard = blankScenarioCard('return_to_the_doom_of_eztli', {
+    abilities: [afterSuccessfulExploration(shuffleEncounterTopInto(explorationDeck, 1))],
+  });
+  /** Alice explores the River Canyon from the camp, where a snake spawns before `ending`. */
+  const aliceFindsTheSnake = (ending: AbilityEffect) =>
+    aliceAtCamp
+      .withCard(instanceId('return_to_card'), returnToCard, nextToDeck('agenda'))
+      .withCard(
+        canyon,
+        blankLocation('river_canyon', {
+          symbol: 'circle',
+          connectsTo: ['square'],
+          clues: fixed(2),
+          explorerMovesLater: true,
+          abilities: [
+            whenEntersPlay(spawnEnemyAt(setAsideCopy(cardCode('snake')), self()), ending),
+          ],
+        }),
+        exploration,
+      )
+      .withCard(snake, blankEnemy('snake'), setAside)
+      .withCard(instanceId('encounter_top'), overgrowth, encounterDeck);
+  const canyonPlaced = placeLocation(canyon, mapId('main'), { column: 4, row: 2 });
+
+  it('has the snake in the River Canyon before alice moves there: it engages her, then the exploration ends', () => {
+    const { context, state } = aliceFindsTheSnake(finishExploration()).start();
+
+    const after = stateAfter(context, state, aliceExplores, canyonPlaced);
+
+    expect(after.investigators.find(({ id }) => id === alice)?.locationId).toBe(canyon);
+    expect(after.cards[snake]?.zone).toEqual(engagedWith(alice));
+    expect(idsIn(after, exploration)).toEqual(['encounter_top']);
+  });
+
+  it('leaves alice at the camp when she stays, and the exploration ends all the same', () => {
+    const { context, state } = aliceFindsTheSnake(finishExploration({ stays: true })).start();
+
+    const after = stateAfter(context, state, aliceExplores, canyonPlaced);
+
+    expect(after.investigators.find(({ id }) => id === alice)?.locationId).toBe(camp);
+    expect(after.cards[canyon]).toMatchObject({ faceUp: true, tokens: { clue: 2 } });
+    expect(after.cards[snake]?.zone).toEqual(atLocation(canyon));
+    expect(idsIn(after, exploration)).toEqual(['encounter_top']);
+  });
+
+  it('leaves alice at the camp while a cave-in lets nobody leave it', () => {
+    const { context, state } = aliceFindsTheSnake(finishExploration())
+      .withCard(
+        instanceId('cave_in'),
+        blankTreachery('cave_in', { restrictions: [{ cannot: 'leave', of: 'host' }] }),
+        attachedTo(camp),
+      )
+      .start();
+
+    const after = stateAfter(context, state, aliceExplores, canyonPlaced);
+
+    expect(after.investigators.find(({ id }) => id === alice)?.locationId).toBe(camp);
+    expect(idsIn(after, exploration)).toEqual(['encounter_top']);
   });
 });
 

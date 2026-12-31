@@ -19,6 +19,7 @@ import { isNonNegativeInteger } from '@arkham/util';
 import type {
   AddConnection,
   ConnectUntil,
+  FinishExploration,
   AddMap,
   MoveLocationOnMap,
   PlaceEmptySpace,
@@ -42,7 +43,6 @@ import type {
   ConnectionChanged,
   DecisionRequested,
   EmptySpaceRemoved,
-  ExplorationEnded,
   LayoutCellSet,
   LocationPutInFrontOf,
   MapAdded,
@@ -63,9 +63,9 @@ import {
   type MapSide,
 } from './map';
 import { CommandRejected } from './rejection';
-import { decisionId, type InstanceId, type MapId, optionId } from './ids';
+import { decisionId, type InstanceId, type InvestigatorId, type MapId, optionId } from './ids';
 import { requestDecision } from './decisions';
-import type { CardInstance, GameState } from './state';
+import type { GameState } from './state';
 import { atLocation, attachedTo, outOfGame, victoryDisplay } from './zone';
 import { isCleared } from './victory';
 import { investigatorLeavesEvents } from './elimination';
@@ -259,13 +259,24 @@ export function handlePutLocationIntoPlay(
   if (card.exploredBy === undefined) return placed;
   const inPlay = replay(placed, state);
   const revealed = card.faceUp ? [] : revealEvents(ctx, inPlay, card.id);
-  const moves = explorerMoves(ctx, replay(revealed, inPlay), card);
-  const ended: ExplorationEnded = {
-    type: 'ExplorationEnded',
-    cardId: card.id,
+  const found = [...placed, ...revealed];
+  if (cardStats(ctx.cards, card.code).explorerMovesLater) return found;
+  const finished = handleFinishExploration(ctx, replay(revealed, inPlay), {
+    type: 'FinishExploration',
+    locationId: card.id,
     investigatorId: card.exploredBy,
-  };
-  return [...placed, ...revealed, ...moves, ended];
+  });
+  return [...found, ...finished];
+}
+
+/** `FinishExploration`: the explorer's move to the location they found, unless they stay, then the end. */
+export function handleFinishExploration(
+  ctx: EngineContext,
+  state: GameState,
+  { locationId, investigatorId, stays }: FinishExploration,
+): Event[] {
+  const moves = stays ? [] : explorerMoves(ctx, state, locationId, investigatorId);
+  return [...moves, { type: 'ExplorationEnded', cardId: locationId, investigatorId }];
 }
 
 /**
@@ -314,17 +325,22 @@ export function handleRemoveEmptySpace(state: GameState, cmd: RemoveEmptySpace):
  * it", `CardInstance.exploredBy`), as the explore's own instruction: past any connection, since the
  * players chose where it lies, and paying no cost to enter. It is revealed with its clues first
  * (the guide places them as it is put into play), so an explorer who has left the game meanwhile
- * still leaves the location as it should be. A new location holds no enemy to engage. An explorer a
+ * still leaves the location as it should be. It holds an enemy
+ * to engage only when its own ability spawned one before the move (Snake Pit). An explorer a
  * card keeps where they are (`isKeptInPlace`: No Turning Back, Entombed) stays, as "cannot" outranks the instruction; the location is in play all the same.
  */
-function explorerMoves(ctx: EngineContext, state: GameState, card: CardInstance): Event[] {
-  const explorer = card.exploredBy;
-  if (explorer === undefined || !isActiveInvestigator(state, explorer)) return [];
+function explorerMoves(
+  ctx: EngineContext,
+  state: GameState,
+  locationId: InstanceId,
+  explorer: InvestigatorId,
+): Event[] {
+  if (!isActiveInvestigator(state, explorer)) return [];
   if (isKeptInPlace(ctx, state, activeInvestigator(state, explorer))) return [];
   return investigatorMoveEvents(ctx, state, {
     type: 'MoveInvestigator',
     investigatorId: explorer,
-    to: card.id,
+    to: locationId,
     ignoreConnections: true,
     paidAtTable: true,
     explored: true,

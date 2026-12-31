@@ -271,6 +271,11 @@ export const theForgottenAgeTexts = {
     returnToTheDoomOfEztli: {
       mysteriousScepter:
         'Ihr habt das „Mysteriöse Zepter“: Notiert es im Kampagnenlogbuch bei den Vorräten des Ermittlers, der es genommen hat.',
+      snakePit: {
+        prompt: '{{card}}: Dorthin bewegen oder nicht?',
+        move: 'Bewege dich dorthin',
+        stay: 'Ein Ermittler an deinem Ort hat ein Fernglas: Bleibe, wo du bist',
+      },
     },
     returnToHeartOfTheEldersPartTwo: {
       depthsBeneath: {

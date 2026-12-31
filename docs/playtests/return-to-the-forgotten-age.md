@@ -34,6 +34,7 @@ Each scenario's own checklist holds for its Return to version too ([The Untamed 
 - [ ] Tomb of the Ancients offers its action while somebody there has rope, once per round: you pick a revealed location up to 3 connections away and move there; the map shows the two connected until the round ends.
 - [ ] Grand Chamber offers its action to an investigator with a map while it has no clues; from then on it counts Victory 1 instead of Vengeance 1.
 - [ ] The Throne Room counts its Vengeance 1 while it holds doom. Without clues and doom it offers the mysterious scepter once, and a reminder says to write it down.
+- [ ] Exploring Snake Pit puts 1 Pit Viper per investigator (at most 3) there before the explorer moves; with binoculars at their location the app asks whether they move, else they go and the vipers engage them.
 
 **Return to Threads of Fate**
 

@@ -3527,6 +3527,20 @@ export function putIntoPlayAsDrawn(mapId: MapId): AbilityEffect[] {
 }
 
 /**
+ * The explorer who put the location with the ability into play moves to it, or stays where they are
+ * ("you may choose not to move"), and the exploration ends (`FinishExploration`): the last effect of
+ * a location whose explorer waits for it (`CardStats.explorerMovesLater`, Snake Pit).
+ */
+export function finishExploration({ stays }: { stays?: true } = {}): AbilityEffect {
+  return {
+    type: 'FinishExploration',
+    locationId: self(),
+    investigatorId: you(),
+    ...(stays && { stays }),
+  };
+}
+
+/**
  * "Put locations from the top of the Tidal Tunnel deck into play below, to the left, and to the
  * right of that location" (The Pit of Despair's act 2): one top card of `deck` for each free
  * place on those `sides` of `location` (`PutLocationsBeside`), written
