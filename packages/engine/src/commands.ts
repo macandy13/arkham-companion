@@ -83,6 +83,7 @@ export type Command = AskedByCard &
     | DigForWeakness
     | ShuffleWeaknessIntoDeck
     | DiscardHandDownTo
+    | DiscardHandWorth
     | DiscardEachCardOfType
     | DiscardAsset
     | HealAsset
@@ -827,6 +828,20 @@ export interface DiscardHandDownTo {
 }
 
 /**
+ * "Discard cards with a total combined cost of at least 5 from your hand" (Zócalo) or "with a
+ * combined total of at least 4 skill icons" (its Return version): the investigator picks as many
+ * cards as it takes to reach `atLeast`. The game holds no hands, so the players add up what the
+ * cards print and discard them, like `DiscardFromHand`.
+ */
+export interface DiscardHandWorth {
+  type: 'DiscardHandWorth';
+  investigatorId: InvestigatorId;
+  atLeast: number;
+  /** What is added up on the discarded cards. */
+  of: 'cost' | 'skillIcons';
+}
+
+/**
  * "Choose and discard 1 asset you control" (Crypt Chill): the investigator discards one of their
  * own assets. The game holds no player cards, so it is left to the players like `DrawCards`.
  */
@@ -965,6 +980,7 @@ export type PlayerCardCommand = AskedByCard &
     | DigForWeakness
     | ShuffleWeaknessIntoDeck
     | DiscardHandDownTo
+    | DiscardHandWorth
     | DiscardEachCardOfType
     | DiscardAsset
     | HealAsset
@@ -990,6 +1006,7 @@ export function takenAsAction(command: PlayerCardCommand): boolean {
     case 'DigForWeakness':
     case 'ShuffleWeaknessIntoDeck':
     case 'DiscardHandDownTo':
+    case 'DiscardHandWorth':
     case 'DiscardEachCardOfType':
     case 'DiscardAsset':
     case 'HealAsset':

@@ -582,6 +582,11 @@ function playerCardLine(t: TFunction, names: Names, command: PlayerCardCommand):
       return command.keep === 'testedSkillValue'
         ? t('log.playerCards.discardHandDownToSkillValue', { investigator })
         : t('log.playerCards.discardHandDownTo', { investigator, count: command.keep });
+    case 'DiscardHandWorth':
+      return t(`log.playerCards.discardHandWorth.${command.of}`, {
+        investigator,
+        total: command.atLeast,
+      });
     case 'DiscardEachCardOfType':
       return t('log.playerCards.discardEachOfType', {
         investigator,

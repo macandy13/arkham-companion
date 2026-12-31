@@ -503,6 +503,7 @@ export {
   discardAtRandom,
   discardFromHand,
   discardHandDownTo,
+  discardHandWorth,
   discardTopOfDeck,
   drawCard,
   drawCards,

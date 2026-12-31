@@ -26,6 +26,7 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 **Exploring**
 
 - [ ] Exploring passes over Ancient locations until one matches the symbol of the location explored from (or a treachery turns up); that one goes on top of the explored location, which moves underneath with everything on it.
+- [ ] The Zócalo's action tells you to discard cards with a total cost of at least 5 from your hand (at least 4 skill icons at the Return to version), then explores. Check that your hand has enough yourselves.
 - [ ] Coyoacán's action asks whether to take 1 damage or 1 horror, then explores.
 - [ ] Templo Mayor with the Serpents (04174) shuffles the encounter discard pile into the deck as it enters play, discards down to the first Serpent enemy and spawns it there. After you defeat or evade a Serpent there, the app offers you 1 of its clues, once per phase for the group; when a card or damage put by hand defeats it, each investigator there is asked in turn and only the one who did it answers yes.
 - [ ] Canals of Tenochtitlán gives the enemies there +2 evade and loses 3 shroud while one of them is exhausted; the other Canals shows 1 more shroud per resource on it and drops a resource as each round ends.

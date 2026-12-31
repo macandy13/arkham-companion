@@ -818,6 +818,7 @@ export type AbilityCommand =
           | 'DigForWeakness'
           | 'ShuffleWeaknessIntoDeck'
           | 'DiscardHandDownTo'
+          | 'DiscardHandWorth'
           | 'DiscardEachCardOfType'
           | 'DiscardAsset'
           | 'HealAsset'

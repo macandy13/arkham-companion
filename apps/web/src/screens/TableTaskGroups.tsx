@@ -99,6 +99,11 @@ export function TableTaskGroups({
               ? t('skipped.deferred.discardHandDownToSkillValue')
               : t('skipped.deferred.discardHandDownTo', { count: command.keep }),
         };
+      case 'DiscardHandWorth':
+        return {
+          kind: 'discard',
+          text: t(`skipped.deferred.discardHandWorth.${command.of}`, { total: command.atLeast }),
+        };
       case 'DiscardEachCardOfType':
         return {
           kind: 'discard',
