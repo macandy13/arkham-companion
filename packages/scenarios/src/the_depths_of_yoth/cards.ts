@@ -505,6 +505,8 @@ const oneLevelDeeper = whenAdvanced(
  * - Caverns of Yoth's clues as it enters play, as many as the current depth level;
  * - Bridge over N'kai's shroud, +1 for each vengeance point in the victory display;
  * - Broken Passage's 1 doom when an investigator without a pickaxe explores from it;
+ * - Forked Path's 2 locations found by an explorer with a map, who picks which one to move to;
+ * - agenda 3's scout, whose climb without rope can give a trauma;
  * - Bright Canyon's 1 damage to a poisoned investigator who enters it and its action with
  *   binoculars;
  * - Lightless Shadow's and Bathophobia's tests, harder by the current depth level;

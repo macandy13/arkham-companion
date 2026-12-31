@@ -44,6 +44,9 @@ import {
   blankAsset,
   cardCode,
   onlyCopy,
+  timesValueOf,
+  enemyValueOf,
+  dealDamageTo,
   optionId,
   decisionId,
   drawCards,
@@ -2533,8 +2536,11 @@ describe('an investigate action that does something instead of discovering clues
 
 describe('A card action with the Evade designator', () => {
   const serpent = instanceId('serpent');
-  /** "[action]: Evade. You automatically evade the serpent." */
-  const slipAway: CardAction = { designator: 'evade', effects: [evadeAutomatically(self())] };
+  /** "[action]: Evade. You automatically evade the serpent and gain 1 resource." */
+  const slipAway: CardAction = {
+    designator: 'evade',
+    effects: [evadeAutomatically(self()), gainResources(1, you())],
+  };
   /** Alice and bob in the hall on alice's turn, the serpent in `zone`. */
   const aliceAndTheSerpent = (zone: Zone, stats: Partial<CardStats> = {}) =>
     newGame()
@@ -2611,5 +2617,26 @@ describe('A card action with the Evade designator', () => {
 
     expect(table.board.investigator(alice).actions).toBe(1);
     expect(table.board.actionCost(alice, 'evade')).toBe(1);
+  });
+
+  it('can turn the evaded serpent’s 2 damage on the ghoul', () => {
+    const turnOnTheGhoul: CardAction = {
+      designator: 'evade',
+      effects: [
+        evadeAutomatically(self()),
+        timesValueOf(enemyValueOf(self(), 'damage'), dealDamageTo(onlyCopy(cardCode('ghoul')), 1)),
+      ],
+    };
+    const table = PlayTable.start(
+      aliceAndTheSerpent(engagedWith(alice), { damage: 2, actions: [turnOnTheGhoul] }).withCard(
+        ghoul,
+        blankEnemy('ghoul', { health: fixed(3) }),
+        engagedWith(bob),
+      ),
+    );
+
+    table.useCardAction(alice, serpent);
+
+    expect(table.state.cards[ghoul]?.tokens).toEqual({ damage: 2 });
   });
 });
