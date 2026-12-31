@@ -770,12 +770,15 @@ export interface LocationFilter extends CardFilter {
  * (none when it names nobody). A single `at` location out of play skips the effect, as any
  * missing `onlyCopy` does; one of a list does not, so "each [[Ghoul]] enemy in the Hallway or
  * Parlor" still finds the ghouls in the one that is there. With `except`, not that one: "each other
- * [[Cultist]] enemy at its location" is `{ at: thisLocation(), except: self() }`.
+ * [[Cultist]] enemy at its location" is `{ at: thisLocation(), except: self() }`. With `itself`, only
+ * the enemy with the ability: "if Scholar from Yith is ready and engaged with you" is
+ * `{ itself: true, ready: true, engagedWith: you() }`.
  */
 export interface EachEnemyFilter extends EnemyFilter {
   at?: RelativeCard | readonly RelativeCard[];
   engagedWith?: RelativeInvestigator;
   except?: RelativeCard;
+  itself?: true;
 }
 
 /**

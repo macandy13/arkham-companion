@@ -475,7 +475,8 @@ export function eachId(
             (card.zone.kind === 'engaged' && card.zone.investigatorId === engagedWith),
         )
         .map((card) => card.id)
-        .filter((id) => each.except === undefined || id !== resolveRefs(each.except, refs));
+        .filter((id) => each.except === undefined || id !== resolveRefs(each.except, refs))
+        .filter((id) => each.itself === undefined || id === resolveRefs({ ref: 'self' }, refs));
     }
     case 'eachInZone': {
       const zones = [each.zone].flat().flatMap((zone) => {

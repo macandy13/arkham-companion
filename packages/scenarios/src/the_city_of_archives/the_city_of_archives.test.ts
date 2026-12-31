@@ -482,6 +482,82 @@ describe('The City of Archives Arrival Chamber, where Roland and Daisy begin wit
   });
 });
 
+describe('The City of Archives’ Scholar from Yith, engaged with Roland on his turn', () => {
+  const scholar = instanceId(`${codes.scholarFromYith}#1`);
+
+  function rolandAndTheScholar(): PlayTable {
+    const table = startedTable('resist');
+    table.nextPhase();
+    table.startTurn(roland);
+    table.play({ type: 'MoveCard', cardId: scholar, to: engagedWith(roland) });
+    return table;
+  }
+
+  it('has Roland discard 2 cards at random as it attacks him in the enemy phase', () => {
+    const table = rolandAndTheScholar();
+    table.endTurn(roland);
+    table.startTurn(daisy);
+    table.endTurn(daisy);
+    table.nextPhase();
+
+    table.resolveEnemyAttacks();
+
+    expect(deferredCommands(table.events)).toMatchObject([
+      { type: 'DiscardFromHand', investigatorId: roland, amount: 2, atRandom: true },
+    ]);
+    expect(table.board.investigator(roland).horror).toBe(1);
+  });
+
+  it('has Roland test intellect (3) to Parley with it, for an action and no attack of opportunity', () => {
+    const table = rolandAndTheScholar();
+
+    table.useCardAction(roland, scholar);
+
+    expect(table.state.pending).toMatchObject([
+      { skillTest: { skill: 'intellect', difficulty: 3 } },
+    ]);
+    expect(table.board.investigator(roland).actions).toBe(2);
+  });
+
+  it('has Roland draw 1 card and evades the Scholar when he passes', () => {
+    const table = rolandAndTheScholar();
+    table.useCardAction(roland, scholar);
+
+    table.resolveTest('pass');
+
+    expect(deferredCommands(table.events)).toMatchObject([
+      { type: 'DrawCards', investigatorId: roland, amount: 1 },
+    ]);
+    expect(table.state.cards[scholar]).toMatchObject({
+      zone: atLocation(restrainingChamber),
+      exhausted: true,
+    });
+  });
+
+  it('attacks Roland when he fails, 2 cards at random and 1 horror', () => {
+    const table = rolandAndTheScholar();
+    table.useCardAction(roland, scholar);
+
+    table.resolveTest('fail');
+    table.answerOnly('attack');
+
+    expect(deferredCommands(table.events)).toMatchObject([
+      { type: 'DiscardFromHand', investigatorId: roland, amount: 2, atRandom: true },
+    ]);
+    expect(table.board.investigator(roland).horror).toBe(1);
+    expect(table.state.cards[scholar]?.zone).toEqual(engagedWith(roland));
+  });
+
+  it('offers its Parley to nobody once it is exhausted', () => {
+    const table = rolandAndTheScholar();
+    expect(table.board.cardAction(roland, scholar, 0)).toMatchObject({ designator: 'parley' });
+
+    table.play({ type: 'ExhaustCard', cardId: scholar });
+
+    expect(table.board.cardAction(roland, scholar, 0)).toBeUndefined();
+  });
+});
+
 describe('The City of Archives’ Custodian as the investigation phase begins', () => {
   const custodian = instanceId(`${codes.theCustodian}#1`);
   const easternCorridors = instanceId(`${codes.easternCorridors}#1`);
