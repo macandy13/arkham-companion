@@ -65,6 +65,7 @@ export const theForgottenAgeTexts = {
         prompt: '{{card}}: Prüfe deine Vorräte',
         compass: 'Ein Ermittler hier hat einen Kompass: keine zusätzlichen Kosten',
         none: 'Niemand hier hat einen Kompass: Gib 3 Ressourcen aus',
+        cannotPay: 'Niemand hier hat einen Kompass: Ohne 3 Ressourcen passiert nichts',
       },
       arrowsFromTheTrees: {
         prompt: '{{card}}: Wie viele Verbündeten-Vorteilskarten kontrollierst du?',
