@@ -407,6 +407,8 @@ describe('“Shuffle an equal number of cards” after clues are discovered', ()
         investigatorId: alice,
         locationId: temple,
         amount: discovers,
+        // A passed investigation takes what the location holds, where a corrected amount is refused.
+        investigation: true,
       });
 
       expect(new Set(idsIn(after, exploration))).toEqual(new Set(shuffled));
