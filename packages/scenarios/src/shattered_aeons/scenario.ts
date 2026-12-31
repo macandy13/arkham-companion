@@ -87,8 +87,8 @@ function relicHere(otherwise: number, withRelic: number): CountedToken {
  * encounter deck by the bag (`encounterDeck`). By hand: 2 fewer cards in each opening hand when
  * the braziers remain unlit, and the lead's cards with vengeance from Yig's Fury
  * (`vengeanceFromTheLeadsDeck`). Standalone the bag is The Forgotten Age's campaign setup bag, as
- * no standalone setup is printed for this scenario (FAQ 1.34), like The City of Archives. The
- * reference card's skull reads where the Relic of Ages is; the other tokens' effects are by hand, the tablet's too: this
+ * no standalone setup is printed for this scenario (FAQ 1.34). The reference card's skull reads
+ * where the Relic of Ages is; the other tokens' effects are by hand, the tablet's too: this
  * scenario gathers no Poisoned, so one here comes from an investigator's own deck, which the app
  * doesn't track.
  */

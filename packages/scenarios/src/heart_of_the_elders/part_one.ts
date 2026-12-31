@@ -25,7 +25,7 @@ import {
 } from '../the_forgotten_age/encounter_sets';
 import { FORGOTTEN_AGE_STORY } from '../the_forgotten_age/story';
 import { FORGOTTEN_AGE_SUPPLIES } from '../the_forgotten_age/supplies';
-import { theUntamedWilds } from '../the_untamed_wilds/scenario';
+import { STANDALONE_BAGS } from '../the_forgotten_age/standalone_bags';
 import { HEART_OF_THE_ELDERS_CODES, HEART_OF_THE_ELDERS_SETS } from './cards';
 import { heartOfTheEldersPartOneResolutions } from './part_one_resolutions';
 
@@ -88,6 +88,32 @@ const pillarTokens: readonly SetupStep[] = [1, 2, 3, 4, 5].map((count) => ({
   then: [{ kind: 'placeTokens', target: codes.mouthOfKnYan, token: 'resource', amount: 1 }],
 }));
 
+/**
+ * Standalone, "The investigators may choose how many paths are known to you (choose a number
+ * between 0 and 5)": remembered for `pillarTokens` to read (a campaign reads its log instead).
+ */
+const standalonePathsKnown: SetupStep = {
+  kind: 'when',
+  condition: { kind: 'standalone' },
+  then: [
+    {
+      kind: 'choose',
+      key: `${setupKey}.pathsKnown`,
+      options: [0, 1, 2, 3, 4, 5].map((count) => ({
+        key: `${setupKey}.pathsKnown${count}`,
+        steps: [
+          {
+            kind: 'record',
+            key: story.pathsKnown,
+            value: { kind: 'count', value: count },
+            lasts: 'scenario',
+          },
+        ],
+      })),
+    },
+  ],
+};
+
 /** "-1 (-3 instead if you are in a [[Cave]] location)", or -2 and -4 on Hard and Expert. */
 function caveHere(otherwise: number, inCave: number): CountedToken {
   return {
@@ -115,11 +141,12 @@ function caveHere(otherwise: number, inCave: number): CountedToken {
  * scenario list), so the setup never reads it. By hand: the story asset the players consult, which
  * only they hold; returning a Poisoned weakness already in a deck to the box and The Jungle
  * Beckons' Low on Rations (3 fewer resources); a canteen's starting clue; and no mulligan when
- * out of gas. The bag is the campaign's.
+ * out of gas. Standalone, the bag is the guide's (`STANDALONE_BAGS`) and the players choose how
+ * many paths are known (`standalonePathsKnown`).
  */
 export const heartOfTheEldersPartOne: ScenarioDefinition = {
   id: scenarioId('heart-of-the-elders-part-1'),
-  chaosBag: theUntamedWilds.chaosBag,
+  chaosBag: STANDALONE_BAGS.fromThreadsOfFate,
   referenceCode: codes.reference,
   reference: referenceCard('heartOfTheEldersPartOne', {
     easyStandard: {
@@ -157,6 +184,7 @@ export const heartOfTheEldersPartOne: ScenarioDefinition = {
       [pillarsOfJudgment()],
     ),
     { kind: 'moveInvestigators', to: codes.mouthOfKnYan },
+    standalonePathsKnown,
     ...pillarTokens,
     whenLogged(story.reachedOpeningTheMaw, [byHandStep('reachedActTwo')]),
     {

@@ -6,9 +6,7 @@ import {
   trait,
   type AddMapStep,
   type CardCode,
-  type ChaosToken,
   type CountedToken,
-  type Difficulty,
   type SetupCondition,
   type ScenarioDefinition,
   type SetupStep,
@@ -20,7 +18,7 @@ import {
 import { referenceCard } from '../reference_card';
 import { FORGOTTEN_AGE_STORY } from '../the_forgotten_age/story';
 import { MIDNIGHT_MASKS_CODES } from '../the_midnight_masks/cards';
-import { theUntamedWilds } from '../the_untamed_wilds/scenario';
+import { STANDALONE_BAGS } from '../the_forgotten_age/standalone_bags';
 import { THREADS_OF_FATE_CODES, THREADS_OF_FATE_MAP, THREADS_OF_FATE_SETS } from './cards';
 import { threadsOfFateResolutions } from './resolutions';
 
@@ -311,19 +309,6 @@ const mostDoomOnACultist: CountedToken = {
 };
 
 /**
- * The standalone chaos bag, The Untamed Wilds' with the cultist and tablet tokens the campaign
- * has added by now: the guide prints the Standard one only ("+1, 0, 0, 0, -1, -2, -2, -3, -5,
- * skull, skull, cultist, tablet, elder thing, auto-fail, elder sign").
- */
-const wildsBag = theUntamedWilds.chaosBag;
-const standaloneBag: Record<Difficulty, readonly ChaosToken[]> = {
-  easy: [...wildsBag.easy, 'cultist', 'tablet'],
-  standard: [...wildsBag.standard, 'cultist', 'tablet'],
-  hard: [...wildsBag.hard, 'cultist', 'tablet'],
-  expert: [...wildsBag.expert, 'cultist', 'tablet'],
-};
-
-/**
  * Threads of Fate, The Forgotten Age's third scenario, set up as the campaign guide describes:
  * its introduction's questions first (who has the relic when the log can't tell, Ichtaca, their
  * own path), then Arkham's seven locations, everyone in Rivertown, three act decks played side by side ("Three
@@ -336,7 +321,7 @@ const standaloneBag: Record<Difficulty, readonly ChaosToken[]> = {
  */
 export const threadsOfFate: ScenarioDefinition = {
   id: scenarioId('threads-of-fate'),
-  chaosBag: standaloneBag,
+  chaosBag: STANDALONE_BAGS.fromThreadsOfFate,
   referenceCode: codes.reference,
   reference: referenceCard('threadsOfFate', {
     easyStandard: { skull: mostDoomOnACultist, cultist: -2, tablet: -2, elderThing: -2 },

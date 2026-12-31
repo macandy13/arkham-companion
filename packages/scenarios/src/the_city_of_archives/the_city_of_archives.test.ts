@@ -44,7 +44,6 @@ import {
   cityOfArchivesCards,
   cityOfArchivesResolutions,
   theCityOfArchives,
-  theUntamedWilds,
 } from '../index';
 import { daisyWalker, rolandBanks, zealotInvestigatorCards } from '../investigators';
 
@@ -194,10 +193,6 @@ describe('The City of Archives setup', () => {
       expect(deck).toContain('Rotting Remains');
     },
   );
-
-  it('plays standalone with The Forgotten Age’s campaign bag, as The Untamed Wilds does', () => {
-    expect(theCityOfArchives.chaosBag).toEqual(theUntamedWilds.chaosBag);
-  });
 });
 
 describe('The City of Archives reference card', () => {

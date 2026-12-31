@@ -5,7 +5,7 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 
 ## Before the game
 
-- Play on from _Heart of the Elders_ in a campaign of _The Forgotten Age_ (or start a standalone game, which plays with the campaign's chaos bag).
+- Play on from _Heart of the Elders_ in a campaign of _The Forgotten Age_ (or start a standalone game, which plays with the bag the guide prints).
 - Each player swaps their investigator card for a Body of a Yithian, keeping their investigator's name, deck and trauma.
 
 ## What to check, in game order
