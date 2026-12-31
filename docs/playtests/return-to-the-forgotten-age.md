@@ -28,6 +28,7 @@ Each scenario's own checklist holds for its Return to version too ([The Untamed 
 
 **Return to the Rainforest's new locations** (Return to The Untamed Wilds, Return to Heart of the Elders, Part 1)
 
+- [ ] Riverside Temple: after you discover clues there while nobody there has chalk in the campaign log, the app shuffles as many cards from the top of the encounter deck into the exploration deck (a standalone Return to The Untamed Wilds asks about the chalk).
 - [ ] Investigating Waterfall asks whether to use a rope while someone there has one in the campaign log: with it the shroud is 1 instead of 4. A failed investigation there reminds you to discard 1 card at random.
 - [ ] Cloud Forest: while nobody there has torches in the campaign log, your attacks and effects deal its enemies no damage; damage you move onto them still lands.
 

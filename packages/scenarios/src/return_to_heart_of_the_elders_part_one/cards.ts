@@ -67,7 +67,7 @@ export const returnToHeartOfTheEldersPartOneCardDefs: readonly CardStats[] = [
     code: codes.scenarioCard,
     name: 'Return to Heart of the Elders, Part 1',
     set: RETURN_TO_PILLARS_OF_JUDGMENT_SET,
-    abilities: [afterSuccessfulExploration(shuffleEncounterTopInto(explorationDeck, 1))],
+    abilities: [afterSuccessfulExploration(...shuffleEncounterTopInto(explorationDeck, 1))],
   }),
   build.act({
     code: codes.aFamiliarPattern,

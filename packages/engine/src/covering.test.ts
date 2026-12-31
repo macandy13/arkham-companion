@@ -130,7 +130,7 @@ describe('Explore seeking a matching symbol', () => {
 
   it('ends a successful exploration once Templo Mayor covers the Temple Ruins, so the top encounter card is shuffled in', () => {
     const shuffleInAfterExploring = blankScenarioCard('return_to_card', {
-      abilities: [afterSuccessfulExploration(shuffleEncounterTopInto(explorationDeck, 1))],
+      abilities: [afterSuccessfulExploration(...shuffleEncounterTopInto(explorationDeck, 1))],
     });
     const { context, state } = aliceAtTheRuins
       .withCard(instanceId('return_to_card'), shuffleInAfterExploring, nextToDeck('agenda'))

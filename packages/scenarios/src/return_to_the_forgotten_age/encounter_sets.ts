@@ -1,17 +1,21 @@
 import {
+  afterDiscoveringClues,
   afterTest,
   cardCode,
   decisionId,
   discardAtRandom,
   encounterSetCode,
+  explorationDeck,
   fixed,
   self,
+  shuffleEncounterTopInto,
+  youMustEither,
   type CardStats,
   type EncounterSetCode,
 } from '@arkham/engine';
 import { setBuilders, spawn } from '../card_builders';
 import { FORGOTTEN_AGE_CODES, FORGOTTEN_AGE_SETS } from '../the_forgotten_age/encounter_sets';
-import { mayHave, notCarried } from '../the_forgotten_age/supply_checks';
+import { mayHave, mayLack, notCarried } from '../the_forgotten_age/supply_checks';
 import { FORGOTTEN_AGE_SUPPLIES } from '../the_forgotten_age/supplies';
 import { MIDNIGHT_MASKS_SETS } from '../the_midnight_masks/cards';
 
@@ -39,6 +43,7 @@ export const RETURN_TO_THE_FORGOTTEN_AGE_CODES = {
 
 /** Ids of the choices the shared Return to cards ask. */
 export const RETURN_TO_THE_FORGOTTEN_AGE_DECISIONS = {
+  riversideTemple: decisionId('theForgottenAge.riversideTemple'),
   waterfall: decisionId('theForgottenAge.waterfall'),
 } as const;
 
@@ -74,14 +79,41 @@ export const RAINFOREST_PAIRS = [
 const codes = RETURN_TO_THE_FORGOTTEN_AGE_CODES;
 const build = setBuilders(sets.returnToTheRainforest);
 const jungle = ['Jungle'];
+const riversideTempleKey = 'scenario.theForgottenAge.riversideTemple';
+
+/**
+ * Riverside Temple's "After any number of clues are discovered from Riverside Temple: Check your
+ * supplies. If no investigator at Riverside Temple has chalk, shuffle an equal number of cards from
+ * the top of the encounter deck into the exploration deck."
+ */
+const shufflesACardPerClue = afterDiscoveringClues(
+  youMustEither(
+    RETURN_TO_THE_FORGOTTEN_AGE_DECISIONS.riversideTemple,
+    `${riversideTempleKey}.prompt`,
+    [
+      {
+        id: 'chalk',
+        label: `${riversideTempleKey}.chalk`,
+        when: mayHave(FORGOTTEN_AGE_SUPPLIES.chalk, { at: self() }),
+        effects: [],
+      },
+      {
+        id: 'none',
+        label: `${riversideTempleKey}.none`,
+        when: mayLack(FORGOTTEN_AGE_SUPPLIES.chalk, { at: self() }),
+        effects: [...shuffleEncounterTopInto(explorationDeck, 'cluesDiscovered')],
+      },
+    ],
+  ),
+);
 
 /**
  * The shared Return to sets' cards as printed, entered by hand from ArkhamDB, the connection
  * symbols read from the card pictures: each new [[Jungle]] location has the symbol and connections
  * of the Rainforest location it pairs with in the exploration deck (Riverside Temple with Path of
  * Thorns, Waterfall with Rope Bridge, Trail of the Dead with Serpent's Haven, Cloud Forest with
- * Circuitous Trail). Riverside Temple's and Trail of the Dead's "check your supplies" abilities are
- * played from the cards' details, the treacheries are marked `byHand` (`docs/tasks/README.md`, the
+ * Circuitous Trail). Trail of the Dead's "check your supplies" ability is
+ * played from the card's details, the treacheries are marked `byHand` (`docs/tasks/README.md`, the
  * recipe's first pass), and so are the enemies' forced abilities: Tindalos Alpha shuffling an asset
  * away and being discarded, Vengeful Serpent drawing its copies from the victory display, Serpent
  * Guardian's +2 shroud and its hunter once Yig's Fury has 3 vengeance points in the display,
@@ -98,6 +130,7 @@ export const returnToTheForgottenAgeEncounterCardDefs: readonly CardStats[] = [
     cluesPerInvestigator: 1,
     symbol: 'square',
     connectsTo: ['circle', 'diamond', 'triangle', 'tilde'],
+    abilities: [shufflesACardPerClue],
   }),
   build.location({
     code: codes.waterfall,

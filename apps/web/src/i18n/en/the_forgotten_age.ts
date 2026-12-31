@@ -41,6 +41,11 @@ export const theForgottenAgeTexts = {
         canteen: 'You have a canteen: heal 3 damage from an investigator here',
         none: 'You have no canteen: heal 1 damage from an investigator here',
       },
+      riversideTemple: {
+        prompt: '{{card}}: check your supplies',
+        chalk: 'An investigator here has chalk: nothing happens',
+        none: 'Nobody here has chalk: shuffle as many cards from the top of the encounter deck as you discovered clues into the exploration deck',
+      },
       waterfall: {
         prompt: '{{card}}: use a rope to investigate here?',
         rope: 'An investigator here has rope: reduce the shroud by 3 for this investigation',
