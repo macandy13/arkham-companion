@@ -433,6 +433,25 @@ describe('drivers and running cars', () => {
     expect(carAt(table)?.driver).toBe(alice);
   });
 
+  it('keeps Bob at the wheel Alice handed him by getting out as she gets back in a round later', () => {
+    const table = onAlicesTurn(stoppedAtTheDock);
+    table.play(putInTheCar(alice));
+    table.play(putInTheCar(bob));
+    table.leaveVehicle(alice);
+    table.endTurn(alice);
+    table.startTurn(bob);
+    table.endTurn(bob);
+    table.nextPhase();
+    table.nextPhase();
+    table.nextPhase();
+    table.nextPhase();
+    expect(table.board).toMatchObject({ round: 2, phase: 'investigation' });
+
+    table.enterVehicle(alice, car);
+
+    expect(carAt(table)?.driver).toBe(bob);
+  });
+
   it('hands the wheel to Alice once Bob, the chosen driver, is defeated', () => {
     const table = onAlicesTurn(stoppedAtTheDock);
     table.play(putInTheCar(alice));
