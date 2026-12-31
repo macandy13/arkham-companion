@@ -235,6 +235,8 @@ export interface LocationOptions {
   vengeance?: number;
   /** When it counts as in the victory display for vengeance (Underground Ruins, Hall of Heresy). */
   vengeanceInDisplayWhile?: VengeanceInDisplayWhile;
+  /** Its explorer moves to it only once its own ability says so (Snake Pit, `finishExploration`). */
+  explorerMovesLater?: true;
   abilities?: Ability[];
   /** Its action abilities, such as `resignAction()`. */
   actions?: readonly CardAction[];
@@ -273,6 +275,7 @@ function location({
   victory,
   vengeance,
   vengeanceInDisplayWhile,
+  explorerMovesLater,
   abilities,
   actions,
   symbol,
@@ -299,6 +302,7 @@ function location({
     ...(victory === undefined ? {} : { victory }),
     ...(vengeance === undefined ? {} : { vengeance }),
     ...(vengeanceInDisplayWhile === undefined ? {} : { vengeanceInDisplayWhile }),
+    ...(explorerMovesLater === undefined ? {} : { explorerMovesLater }),
     ...(abilities === undefined ? {} : { abilities }),
     ...(actions === undefined ? {} : { actions }),
     ...(symbol === undefined ? {} : { symbol }),

@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
+  atLocation,
   blankEnemy,
   blankLocation,
   blankTreachery,
   campaign,
+  cardDbFrom,
   effectiveValue,
   encounterDiscard,
   engagedWith,
@@ -18,10 +20,13 @@ import {
   scenarioDeck,
   setAside,
   victoryDisplay,
+  type InstanceId,
   type InvestigatorId,
+  type Zone,
 } from '@arkham/engine';
 import {
   cardIn,
+  idsIn,
   logCarrying,
   rejectionOf,
   resolutionSummary,
@@ -29,9 +34,17 @@ import {
 } from '@arkham/engine/test/utils';
 import { DOOM_OF_EZTLI_CODES, DOOM_OF_EZTLI_RESOLUTIONS } from '../the_doom_of_eztli/cards';
 import { doomOfEztliResolutions } from '../the_doom_of_eztli/resolutions';
+import {
+  FORGOTTEN_AGE_CODES,
+  forgottenAgeEncounterCardDefs,
+} from '../the_forgotten_age/encounter_sets';
 import { FORGOTTEN_AGE_STORY } from '../the_forgotten_age/story';
 import { FORGOTTEN_AGE_SUPPLIES } from '../the_forgotten_age/supplies';
 import { RETURN_TO_THE_DOOM_OF_EZTLI_CODES, returnToTheDoomOfEztliCards } from './cards';
+
+/** The location `investigator` is at. */
+const whereIs = (table: PlayTable, investigator: InvestigatorId) =>
+  table.state.investigators.find(({ id }) => id === investigator)?.locationId;
 
 describe('Return to The Doom of Eztli card data', () => {
   it.each([
@@ -584,6 +597,110 @@ describe('Mosaic Chamber', () => {
   });
 });
 
+describe('Snake Pit', () => {
+  const alice = investigatorId('alice');
+  const bob = investigatorId('bob');
+  const camp = instanceId('camp');
+  const well = instanceId('well');
+  const snakePit = instanceId('snake_pit');
+  const vipers = ['viper_1', 'viper_2', 'viper_3'].map(instanceId);
+  const { binoculars } = FORGOTTEN_AGE_SUPPLIES;
+  const move = 'scenario.returnToTheDoomOfEztli.snakePit.move';
+  const stay = 'scenario.returnToTheDoomOfEztli.snakePit.stay';
+
+  /** The camp, which leads to Snake Pit, the only card to explore, a well and 3 set-aside vipers. */
+  const theCamp = () => {
+    const viper = cardIn(cardDbFrom(forgottenAgeEncounterCardDefs), FORGOTTEN_AGE_CODES.pitViper);
+    return vipers.reduce(
+      (game, id) => game.withCard(id, viper, setAside),
+      newGame()
+        .withLocation(camp, blankLocation('camp', { symbol: 'star', connectsTo: ['t'] }), {
+          revealed: true,
+        })
+        .withLocation(well, blankLocation('well'), { revealed: true })
+        .withScenarioDecks([explorationDeck])
+        .withCard(
+          snakePit,
+          cardIn(returnToTheDoomOfEztliCards, RETURN_TO_THE_DOOM_OF_EZTLI_CODES.snakePit),
+          scenarioDeck(explorationDeck),
+        ),
+    );
+  };
+
+  /** Alice, on her turn, explores Snake Pit and the players put it into play. */
+  const aliceExplores = (game: ReturnType<typeof theCamp>) => {
+    const table = PlayTable.start(game.withTurnOf(alice));
+    table.play(explore(alice, explorationDeck));
+    table.play(placeLocation(snakePit, mapId('main'), { column: 1, row: 0 }));
+    return table;
+  };
+
+  const vipersIn = (table: PlayTable, zone: Zone) => idsIn(table.state, zone).length;
+
+  it.each([
+    { investigators: ['alice'], spawned: 1 },
+    { investigators: ['alice', 'bob'], spawned: 2 },
+    { investigators: ['alice', 'bob', 'carol', 'dave'], spawned: 3 },
+  ])(
+    'spawns $spawned of the 3 set-aside Pit Vipers in a game of $investigators, which engage alice as she must move there without binoculars',
+    ({ investigators, spawned }) => {
+      const game = investigators.reduce(
+        (builder, name) => builder.withInvestigator(investigatorId(name), { locationId: camp }),
+        theCamp(),
+      );
+      const nobodysBinoculars = Object.fromEntries(investigators.map((name) => [name, []]));
+
+      const table = aliceExplores(game.withCampaign(logCarrying(nobodysBinoculars)));
+
+      expect(table.state.pending).toEqual([]);
+      expect(whereIs(table, alice)).toBe(snakePit);
+      expect(vipersIn(table, engagedWith(alice))).toBe(spawned);
+      expect(vipersIn(table, setAside)).toBe(3 - spawned);
+    },
+  );
+
+  /** Alice at the camp explores Snake Pit while bob, who has binoculars, is at `bobAt`. */
+  const withBobsBinoculars = (bobAt: InstanceId) =>
+    aliceExplores(
+      theCamp()
+        .withInvestigator(alice, { locationId: camp })
+        .withInvestigator(bob, { locationId: bobAt })
+        .withCampaign(logCarrying({ alice: [], bob: [binoculars] })),
+    );
+
+  it.each([
+    { choice: 'stays at the camp', option: stay, aliceAt: camp, vipersAt: atLocation(snakePit) },
+    { choice: 'moves there', option: move, aliceAt: snakePit, vipersAt: engagedWith(alice) },
+  ])(
+    'asks alice with bob’s binoculars at the camp, the 2 vipers lying there already: she $choice',
+    ({ option, aliceAt, vipersAt }) => {
+      const table = withBobsBinoculars(camp);
+      expect(whereIs(table, alice)).toBe(camp);
+      expect(vipersIn(table, atLocation(snakePit))).toBe(2);
+
+      table.answerOnly(option);
+
+      expect(whereIs(table, alice)).toBe(aliceAt);
+      expect(vipersIn(table, vipersAt)).toBe(2);
+    },
+  );
+
+  it('moves alice there without asking while bob, who has binoculars, is at the well', () => {
+    const table = withBobsBinoculars(well);
+
+    expect(table.state.pending).toEqual([]);
+    expect(whereIs(table, alice)).toBe(snakePit);
+  });
+
+  it('lets alice stay in a standalone game that doesn’t know who has binoculars', () => {
+    const table = aliceExplores(theCamp().withInvestigator(alice, { locationId: camp }));
+
+    table.answerOnly(stay);
+
+    expect(whereIs(table, alice)).toBe(camp);
+  });
+});
+
 describe('Tomb of the Ancients', () => {
   const alice = investigatorId('alice');
   const bob = investigatorId('bob');
@@ -619,9 +736,6 @@ describe('Tomb of the Ancients', () => {
         .withCampaign(logCarrying(carrying))
         .withTurnOf(alice),
     );
-
-  const whereIs = (table: PlayTable, investigator: InvestigatorId) =>
-    table.state.investigators.find(({ id }) => id === investigator)?.locationId;
 
   it('moves alice to the stairs or the bridge with bob’s rope, and connects the bridge and the tomb both ways until the round ends', () => {
     const table = aliceInTheTomb({ alice: [], bob: [rope] });

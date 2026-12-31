@@ -346,6 +346,7 @@ export {
   leftmostLocation,
   putIntoPlayAsDrawn,
   putIntoPlayConnectedToYourLocation,
+  finishExploration,
   putTopLocationsBeside,
   afterALocationIsRevealed,
   randomCard,

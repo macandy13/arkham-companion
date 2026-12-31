@@ -265,6 +265,11 @@ export const theForgottenAgeTexts = {
     returnToTheDoomOfEztli: {
       mysteriousScepter:
         'You have recorded “mysterious scepter”: write it under the supplies of whoever took it in the campaign log.',
+      snakePit: {
+        prompt: '{{card}}: move there or not?',
+        move: 'Move there',
+        stay: 'An investigator at your location has binoculars: stay where you are',
+      },
     },
     returnToHeartOfTheEldersPartTwo: {
       depthsBeneath: {

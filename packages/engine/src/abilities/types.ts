@@ -831,6 +831,7 @@ export type AbilityCommand =
           | 'MoveInvestigator'
           | 'AddMap'
           | 'PutLocationIntoPlay'
+          | 'FinishExploration'
           | 'PutLocationsBeside'
           | 'AddConnection'
           | 'ConnectUntil'
