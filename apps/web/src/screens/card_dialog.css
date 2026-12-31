@@ -273,13 +273,47 @@
   margin: 0 auto;
 }
 
+/*
+ * Lowered to reach the board, a dialog on the board or opened from the map lies at the foot of the
+ * map's own cell, clear of the investigator's panel and the turn dock the players lowered it for.
+ * Not a pick, which is lowered for the map itself and keeps clear of that instead.
+ */
+#app
+  :is(#board, #board:not([data-view]) > #map figure)
+  > dialog[data-shell][data-lowered][open]:not([data-dialog='pick']) {
+  position: relative;
+  inset: auto;
+  align-self: end;
+  justify-self: center;
+}
+
+#app #board > dialog[data-shell][data-lowered][open]:not([data-dialog='pick']) {
+  grid-area: map;
+}
+
+#app
+  #board:not([data-view])
+  > #map
+  figure
+  > dialog[data-shell][data-lowered][open]:not([data-dialog='pick']) {
+  grid-area: 1 / 1 / 2 / -1;
+}
+
+#app
+  #board[data-controls='side']
+  > #map
+  figure
+  > dialog[data-shell][data-lowered][open]:not([data-dialog='pick']) {
+  grid-area: 1 / 1 / -1 / 2;
+}
+
 #app dialog[data-shell][data-lowered] > :is(figure[data-part='cards'], picture) {
   display: none;
 }
 
 #app dialog[data-shell][data-lowered] > article {
   max-height: var(--card-dialog-lowered-height);
-  padding-block-start: var(--space-3);
+  padding-block: var(--space-3);
   padding-inline: var(--space-4);
   overflow: hidden;
   border-block-end: none;

@@ -122,7 +122,7 @@ export function CardDialog({
   onCancel: (event: SyntheticEvent<HTMLDialogElement>) => void;
   /** For a dialog the players may leave: the × in the page's corner. */
   onClose?: () => void;
-  /** Whether the dialog is lowered to a strip along the bottom, where the board takes taps. */
+  /** Whether the dialog is lowered to a strip at the foot of the map, where the board takes taps. */
   lowered?: boolean;
   /**
    * For a dialog that must be answered but leaves the board in reach (a decision): its grab handle
