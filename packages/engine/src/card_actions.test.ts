@@ -786,6 +786,35 @@ describe('the costs of an action that provokes an attack of opportunity', () => 
     expect(pendingIds(table.state)).toEqual([`attackOfOpportunity:${ghoul}`]);
   });
 
+  it('count as paid when alice’s ally takes the damage that pays for the action, the ghoul attacking and the scare following', () => {
+    const ally = instanceId('ally');
+    const scareForDamage = { ...scareAction, cost: payWith(takeDamage(1)) };
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(hall, blankLocation('hall', { actions: [scareForDamage] }), {
+          revealed: true,
+        })
+        .withInvestigator(alice, { locationId: hall })
+        .withCard(ally, blankAsset('ally', { health: fixed(2) }), playAreaOf(alice))
+        .withCard(ghoul, blankEnemy('ghoul', { horror: 1 }), engagedWith(alice))
+        .withTurnOf(alice),
+    );
+
+    table.useCardAction(alice, hall);
+    table.play({
+      type: 'ResolveDecision',
+      decisionId: decisionId('wounds:hall:alice'),
+      optionId: optionId('take'),
+      amounts: { damage: 0 },
+      assets: [{ cardId: ally, damage: 1, horror: 0 }],
+    });
+    table.answerDecision(decisionId(`attackOfOpportunity:${ghoul}`), 'attack');
+
+    expect(table.state.cards[ally]?.tokens.damage).toBe(1);
+    // The ghoul's 1 horror and the action's 1.
+    expect(table.board.investigator(alice)).toMatchObject({ damage: 0, horror: 2 });
+  });
+
   it('defeat alice with the damage that pays for the action, so the ghoul attacks nobody and nobody is scared', () => {
     const table = aliceWithGhoulAndAction({ cost: payWith(direct(takeDamage(1))), ghoulDamage: 0 });
 
@@ -910,7 +939,8 @@ describe('a cost paid by a card effect', () => {
         .withLocation(
           hall,
           blankLocation('hall', {
-            actions: [{ effects: [heal('damage', 1)], cost: payWith(direct(takeHorror(1))) }],
+            // Judged before the cost, which would give alice the damage to heal.
+            actions: [{ effects: [heal('damage', 1)], cost: payWith(direct(takeDamage(1))) }],
           }),
           { revealed: true },
         )

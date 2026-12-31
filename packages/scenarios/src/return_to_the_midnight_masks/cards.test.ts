@@ -20,7 +20,7 @@ import {
   type InstanceId,
   type Zone,
 } from '@arkham/engine';
-import { cardIn, rejectionOf } from '@arkham/engine/test/utils';
+import { answer, cardIn, pendingIds, rejectionOf } from '@arkham/engine/test/utils';
 import { returnToTheMidnightMasksCards } from './cards';
 
 /** The card with `code` in the scenario's card data. */
@@ -89,6 +89,25 @@ describe('Return to the Midnight Masks locations', () => {
     table.useCardAction(alice, university);
     table.takeWounds(alice);
 
+    expect(table.board.investigator(alice)).toMatchObject({ horror: 2, clues: 1 });
+  });
+
+  it('has alice take the 2 horror of the Return to Miskatonic University before the ghoul engaged with her attacks, the clue after it', () => {
+    const ghoul = instanceId('ghoul');
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(university, cardOf('50029'), { revealed: true })
+        .withInvestigator(alice, { locationId: university })
+        .withCard(ghoul, blankEnemy('ghoul'), engagedWith(alice))
+        .withTurnOf(alice),
+    );
+
+    table.useCardAction(alice, university);
+    table.takeWounds(alice);
+
+    expect(pendingIds(table.state)).toEqual([`attackOfOpportunity:${ghoul}`]);
+    expect(table.board.investigator(alice)).toMatchObject({ horror: 2, clues: 0 });
+    table.play(answer(`attackOfOpportunity:${ghoul}`, 'attack'));
     expect(table.board.investigator(alice)).toMatchObject({ horror: 2, clues: 1 });
   });
 });

@@ -466,6 +466,8 @@ describe('The Boundary Beyond Explore actions', () => {
       expect(table.board.investigator(roland).horror).toBe(1);
       expect(pendingIds(table.state)).toEqual([`attackOfOpportunity:${serpent}`]);
       expect(deferredCommands(table.events)).toEqual([]);
+      table.play(answer(`attackOfOpportunity:${serpent}`, 'skip'));
+      expect(deferredCommands(table.events)).toMatchObject([{ type: 'DrawCards', amount: 2 }]);
     });
 
     it('has Roland take Coyoacán’s 1 damage or 1 horror before the attack, and explore after it', () => {
