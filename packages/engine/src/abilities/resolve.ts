@@ -346,18 +346,20 @@ export function resolveEffect(
     return advanceBy(ctx, state, effect, opened);
   const offered = withOfferedOptions(ctx, state, effect, opened);
   if (Array.isArray(offered))
-    return offered.flatMap((inner) => resolveEffect(ctx, state, inner, opened));
+    return offered.flatMap((inner) =>
+      waitsItsTurn(inner) ? deferred([inner], opened) : resolveEffect(ctx, state, inner, opened),
+    );
   const refs = windowRefs(ctx, state, opened);
-  const deferred = withDeferredOutcomes(
+  const ready = withDeferredOutcomes(
     withDifficultyChanges(ctx, state, onDrawersDeck(ctx, state, offered, refs), opened),
     opened,
   );
-  const each = repeatedRef(deferred);
+  const each = repeatedRef(ready);
   const ids = each === undefined ? [undefined] : eachId(ctx, state, each, refs);
   const commandsFor = (picked?: InstanceId | InvestigatorId): Command[] =>
     ids.flatMap((id, repetition) => {
       const setAsideCopy = (code: CardCode) => setAsideCopyOf(state, code, repetition);
-      const resolved = resolveRefs(deferred, { ...refs, each: id, picked, setAsideCopy });
+      const resolved = resolveRefs(ready, { ...refs, each: id, picked, setAsideCopy });
       // The walk keeps every field but the references, which become the IDs the command type
       // expects, so the result is a command. A difficulty the decider enters (`AskedCount`) sits
       // only in a choice's option, which holds `AnswerableCommand`s: the answer fills it in.
@@ -370,7 +372,7 @@ export function resolveEffect(
             }),
           ];
     });
-  const picked = pickedRef(deferred);
+  const picked = pickedRef(ready);
   if (picked === undefined) return commandsFor();
   const you = chooserOf(ctx, state, picked, opened, refs.windowInvestigator);
   // The lead picks for a window that names nobody, such as an act's reverse side.
@@ -534,7 +536,8 @@ function repeatsOf(
 /**
  * A choice with only the options whose `when` holds as `opened` resolves, before its references
  * become IDs (they would turn the condition's `you()` into an ID too); the effects of the one
- * option left, as there is nothing to ask; none when no option is left. Any other effect as it is.
+ * option left, as there is nothing to ask, resolved as an answer's are; none when no option is
+ * left. Any other effect as it is.
  */
 function withOfferedOptions(
   ctx: EngineContext,
@@ -650,9 +653,7 @@ function withDeferredOutcomes(effect: AbilityEffect, opened: OpenedWindow): unkn
       commands: option.commands.map((inner) => {
         // A test the option asks for ("test [willpower] or [intellect]") defers its own outcomes.
         if (inner.type === 'TestSkill') return withDeferredOutcomes(inner, opened);
-        return repeatedRef(inner) === undefined && pickedRef(inner) === undefined
-          ? inner
-          : deferred([inner], opened)[0];
+        return waitsItsTurn(inner) ? deferred([inner], opened)[0] : inner;
       }),
     }));
     return { ...effect, decision: { ...effect.decision, options } };
@@ -668,6 +669,17 @@ function withDeferredOutcomes(effect: AbilityEffect, opened: OpenedWindow): unkn
     onPass: deferredOutcomes(effect.onPass, opened),
     onFail: deferredOutcomes(effect.onFail, opened),
   };
+}
+
+/**
+ * Whether an effect of a choice's option reads its cards or investigators only when its turn comes:
+ * one on each of several or on a picked one, which the option's earlier effects may have changed
+ * (The Depths of Yoth's act 1b draws the next start from the locations it just set aside). The
+ * others name their card as the choice is raised, so that a card the option turns over is still
+ * found by its front's code (the Angry Mob on Finding Agent Harper's back).
+ */
+function waitsItsTurn(effect: AbilityEffect): boolean {
+  return repeatedRef(effect) !== undefined || pickedRef(effect) !== undefined;
 }
 
 /** The first reference in `effect` with candidates (`Selector`), if it holds one. */

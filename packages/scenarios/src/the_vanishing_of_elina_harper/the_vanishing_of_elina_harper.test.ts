@@ -348,6 +348,26 @@ describe('The Vanishing of Elina Harper accusation', () => {
     },
   );
 
+  it('spawns the Angry Mob for accusing Zadok Allen, half right, when New Church Green is the only Hideout left to accuse', () => {
+    const table = started();
+    for (const hideout of [
+      innsmouthJail,
+      at(codes.shorewardSlums),
+      at(codes.sawboneAlley),
+      at(codes.theHouseOnWaterStreet),
+      at(codes.esotericOrderOfDagon),
+    ])
+      drawnFromTheLeads(table, hideout);
+
+    table.play(advanceAct);
+    table.answerOnly('scenario.theVanishingOfElinaHarper.suspect.zadokAllen');
+
+    expect(table.state.cards[at(codes.findingAgentHarper)]?.zone).toEqual({
+      kind: 'atLocation',
+      locationId: square,
+    });
+  });
+
   it('offers neither Robert Friendly, in play, nor Innsmouth Jail, in play, as an accusation', () => {
     const table = started();
     drawnFromTheLeads(table, robertFriendly);
