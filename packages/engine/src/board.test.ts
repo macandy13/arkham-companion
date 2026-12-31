@@ -212,19 +212,25 @@ describe('ConnectUntil', () => {
     expect(neighbours(played.ctx, played.state, study)).toEqual([]);
   });
 
-  it('is over once the hall leaves play, also when the hall comes back in the same round', () => {
-    const { context, state } = table.start();
+  it.each([
+    { name: 'study', left: study },
+    { name: 'hall', left: hall },
+  ])(
+    'is over once the $name leaves play, also when it comes back in the same round',
+    ({ left }) => {
+      const { context, state } = table.start();
 
-    const hallBack = stateAfter(
-      context,
-      state,
-      connectStudyAndHall,
-      { type: 'MoveCard', cardId: hall, to: setAside },
-      { type: 'PutLocationIntoPlay', locationId: hall, mapId: main },
-    );
+      const back = stateAfter(
+        context,
+        state,
+        connectStudyAndHall,
+        { type: 'MoveCard', cardId: left, to: setAside },
+        { type: 'PutLocationIntoPlay', locationId: left, mapId: main },
+      );
 
-    expect(neighbours(context, hallBack, study)).toEqual([]);
-  });
+      expect(neighbours(context, back, study)).toEqual([]);
+    },
+  );
 
   it.each([
     { name: 'the players connected by hand', printed: [], byHand: true },

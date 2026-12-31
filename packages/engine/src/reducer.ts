@@ -515,9 +515,9 @@ function applyDeckShuffled(state: GameState, e: DeckShuffled): GameState {
 }
 
 /**
- * `state` without the lasting effects on the card `cardId` once it is out of play, its reminders
- * its lasting modifiers and the connections made for a while (RR "Leaves Play"), whichever way it left: moved or defeated. Should it
- * come back, it readies in the upkeep phase again this round and its limited abilities start afresh,
+ * `state` without the lasting effects on the card `cardId` once it is out of play: its
+ * reminders, its lasting modifiers and the connections made for a while (RR "Leaves Play"),
+ * whichever way it left, moved or defeated. Should it come back, it readies in the upkeep phase again this round and its limited abilities start afresh,
  * as they are new instances (RR "Limits and Maximums").
  */
 function withoutLastingOnCardOutOfPlay(state: GameState, cardId: InstanceId): GameState {
