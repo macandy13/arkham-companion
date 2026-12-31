@@ -562,7 +562,7 @@ export interface ActionCommand {
  * a `chooseInvestigator` decision) for each ready enemy waiting there, unless
  * `avoidEngagement` is set.
  */
-export interface MoveInvestigator extends ActionCommand {
+export interface MoveInvestigator extends ActionCommand, AskedByCard {
   type: 'MoveInvestigator';
   investigatorId: InvestigatorId;
   to: InstanceId;
@@ -597,6 +597,12 @@ export interface MoveInvestigator extends ActionCommand {
    * the move that test's pass resumes, which asks no second time.
    */
   leaveTested?: true;
+  /**
+   * The cards whose test the investigator already took as a cost of this move
+   * (`CardStats.moveCostTest`, Arcane Barrier): the move that test's answer resumes asks none of
+   * them again.
+   */
+  costsTested?: readonly InstanceId[];
   /**
    * The move is the one an Explore makes onto the location it found (`explorerMoves`): marked on
    * its `InvestigatorMoved`, for a location's "do not take horror … when moving via this effect".
