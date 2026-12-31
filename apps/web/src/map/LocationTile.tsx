@@ -169,7 +169,6 @@ export function LocationTile({
 }) {
   const { t } = useTranslation();
   const picture = useCardPicture(location.image);
-  const pieces = piecesOnTile(investigators, enemies, vehicles);
   const footTokens: { kind: GameTokenKind; count: number }[] = [
     ...(location.doom ? [{ kind: 'doom' as const, count: location.doom }] : []),
     ...heldTokens(location.otherTokens).map(([kind, count]) => ({ kind, count })),
@@ -181,6 +180,7 @@ export function LocationTile({
   // On the map the near level's page can't hang below the tile, where the next row lies, so the
   // tile lays itself out like the card within its own size: the caption rises onto the page.
   const near = level === 'near';
+  const pieces = piecesOnTile(investigators, enemies, vehicles, { near });
   const raised = near ? `translate(0 ${-NEAR_TILE.captionLift})` : undefined;
   const grown = (centre: Point) =>
     far ? shrinkAround(centre, LOCATION_FACE.farDiscScale) : undefined;
@@ -224,6 +224,22 @@ export function LocationTile({
           <NameBand location={location} />
         </g>
         <Pin />
+      </g>
+      {/* Under the discs, which lie on a plate that passes them at the near level (`piecesOnTile`). */}
+      {pieces.map(
+        (piece) =>
+          'vehicle' in piece && (
+            <VehicleToken
+              key={piece.vehicle.card.id}
+              vehicle={piece.vehicle}
+              investigators={investigators}
+              centre={piece.centre}
+              hullEnd={piece.hullEnd}
+              onOpen={onOpenVehicle && (() => onOpenVehicle(piece.vehicle))}
+            />
+          ),
+      )}
+      <g data-face="" transform={SCAN_TO_TILE}>
         {!location.revealed && (
           <g transform={raised}>
             <g transform={grown(LOCATION_FACE.shroud)}>
@@ -298,19 +314,6 @@ export function LocationTile({
       {location.symbol && <ConnectionSymbol symbol={location.symbol} />}
       {onOpen && <DetailsButton location={location} onOpen={onOpen} />}
       <LocationPills location={location} reminders={remindersOn({ card: location.id })} />
-      {pieces.map(
-        (piece) =>
-          'vehicle' in piece && (
-            <VehicleToken
-              key={piece.vehicle.card.id}
-              vehicle={piece.vehicle}
-              investigators={investigators}
-              centre={piece.centre}
-              hullEnd={piece.hullEnd}
-              onOpen={onOpenVehicle && (() => onOpenVehicle(piece.vehicle))}
-            />
-          ),
-      )}
       {pieces.map((piece) =>
         'vehicle' in piece ? null : 'investigator' in piece ? (
           <Pawn

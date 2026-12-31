@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, type RefObject } from 'react';
 import type { BoardView, GridCell, InstanceId, InvestigatorId, MapView } from '@arkham/engine';
 import { piecesOnTile, tileOrigin, type Point } from './mapLayout';
+import type { TileLevel } from './tile_level';
 
 /** A pawn or an enemy token on the map, by whom or what it stands for. */
 type MapPiece = { investigator: InvestigatorId } | { enemy: InstanceId };
@@ -15,12 +16,13 @@ export interface PiecePlace {
 /**
  * Where every pawn and enemy token stands on `map` laid out in `cells`, in the drawing's
  * coordinates: among the pieces on their location's tile (`piecesOnTile`, vehicles' plates
- * left out), as `LocationTile` draws them. A location without a cell has no tile, so its pieces are left out.
+ * left out) at the tiles' `level`, as `LocationTile` draws them. A location without a cell has no tile, so its pieces are left out.
  */
 export function piecePlaces(
   map: MapView,
   cells: Readonly<Record<InstanceId, GridCell>>,
   board: BoardView,
+  level: TileLevel,
 ): PiecePlace[] {
   return map.locations.flatMap((location) => {
     const cell = cells[location.id];
@@ -31,6 +33,7 @@ export function piecePlaces(
       board.investigatorsAt(location.id),
       map.enemies[location.id] ?? [],
       board.vehiclesAt(location.id),
+      { near: level === 'near' },
     ).flatMap((placed) =>
       'vehicle' in placed
         ? []
@@ -129,8 +132,9 @@ export function useGlides(
   const dropped = useRef<Drop>(undefined);
   useLayoutEffect(() => {
     const last = seen.current;
-    if (last?.board === board) return;
+    // Kept up between boards too: zooming can move the pieces on their tiles (`piecesOnTile`).
     seen.current = { board, places };
+    if (last?.board === board) return;
     const drop = dropped.current;
     dropped.current = undefined;
     const svg = drawing.current;

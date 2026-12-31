@@ -1,5 +1,7 @@
 import { PORTRAIT_SCAN } from '../catalog/cardArt';
-import { CONTENT } from './mapLayout';
+
+/** How far apart the hatch's lines lie, in a tile's units. */
+const HATCH_SIZE = 20;
 
 /**
  * The fills of a tile drawn in the printed cards' style: a hatch for the art area while it has no
@@ -13,7 +15,7 @@ import { CONTENT } from './mapLayout';
  * because the patterns are the same.
  */
 export function CardPatterns() {
-  const size = 2 * CONTENT.inset;
+  const size = HATCH_SIZE;
   return (
     <>
       <pattern id="card-art-revealed" width={size} height={size} patternUnits="userSpaceOnUse">

@@ -44,14 +44,16 @@ export const TILE = { width: 240, height: 150, gap: 36, rowGap: 60 } as const;
  * attached cards lie in strips tucked under the foot (`stripsBox`), and pawns and
  * enemies stand down the photograph's left and right edges, their centres `edge` in from them,
  * from `band` below its top, clear of the connection symbol in the corner, to `inset` above the
- * bottom edge (`piecesOnTile`). Pawns and enemies share one radius.
+ * bottom edge (`piecesOnTile`), at least `discGap` from the printed discs. Pawns and enemies share
+ * one radius. At the near level a piece just fits above a raised disc and another one under it.
  */
 export const CONTENT = {
-  inset: 10,
+  inset: 4,
   band: 28,
   edge: 8,
   pawnRadius: 20,
   pawnGap: 6,
+  discGap: 2,
 } as const;
 
 /**
@@ -711,13 +713,19 @@ interface Circle extends Point {
  * The printed discs a piece must never cover, in tile units: the shroud in the lower left corner
  * and the clues in the lower right one. The tokens lie on the foot, between the columns.
  */
-const KEEP_CLEAR: readonly Circle[] = [
+const FOOT_DISCS: readonly Circle[] = [
   { ...LOCATION_FACE.shroud, radius: LOCATION_FACE.disc.radius },
   { ...LOCATION_FACE.clues, radius: LOCATION_FACE.disc.radius },
 ].map(({ x, y, radius }) => ({
   x: x * TILE_PER_SCAN,
   y: y * TILE_PER_SCAN,
   radius: radius * TILE_PER_SCAN,
+}));
+
+/** The same discs at the near level, where they rise with the caption onto the page (`NEAR_TILE`). */
+const RAISED_DISCS: readonly Circle[] = FOOT_DISCS.map((disc) => ({
+  ...disc,
+  y: disc.y - NEAR_TILE.captionLift * TILE_PER_SCAN,
 }));
 
 /** The distance from one piece's centre to the next one's: a piece and a gap. */
@@ -727,16 +735,20 @@ const PIECE_STEP = 2 * CONTENT.pawnRadius + CONTENT.pawnGap;
  * Where the pieces stand down one side of a tile, in the order they fill: centred on the edge at
  * `edgeX` first, from `CONTENT.band` below the top down to the inset above the bottom edge,
  * each a `PIECE_STEP` below the one before, except that a piece that would come too close to a
- * printed disc (`KEEP_CLEAR`) moves down until it clears it. Two
- * fit down an edge above its corner disc. When the edge is full, the next column a step
- * further in (`inward`: +1 from the left edge, −1 from the right) fills the same way, over the
- * art. Positions are rounded up to whole units.
+ * printed disc (`discs`) moves down until it clears it. Two fit down an edge above its corner
+ * disc, or one above and one under a raised disc (`RAISED_DISCS`). When the edge is full, the
+ * next column a step further in (`inward`: +1 from the left edge, −1 from the right) fills the same
+ * way, over the art. Positions are rounded up to whole units.
  */
-function* sideSlots(edgeX: number, inward: 1 | -1): Generator<Point, never> {
+function* sideSlots(
+  edgeX: number,
+  inward: 1 | -1,
+  discs: readonly Circle[],
+): Generator<Point, never> {
   const top = CONTENT.band + CONTENT.pawnRadius;
   const bottom = TILE.height - CONTENT.inset - CONTENT.pawnRadius;
   for (let x = edgeX; x >= 0 && x <= TILE.width; x += inward * PIECE_STEP) {
-    for (let y = clearBelow(x, top); y <= bottom; y = clearBelow(x, y + PIECE_STEP)) {
+    for (let y = clearBelow(x, top, discs); y <= bottom; y = clearBelow(x, y + PIECE_STEP, discs)) {
       yield { x, y };
     }
   }
@@ -744,14 +756,14 @@ function* sideSlots(edgeX: number, inward: 1 | -1): Generator<Point, never> {
   for (;;) yield { x: edgeX, y: top };
 }
 
-/** The highest centre at or below `y` on which a piece at `x` keeps a gap from every printed disc. */
-function clearBelow(x: number, y: number): number {
-  for (const disc of KEEP_CLEAR) {
-    const reach = CONTENT.pawnRadius + CONTENT.pawnGap + disc.radius;
+/** The highest centre at or below `y` on which a piece at `x` keeps a gap from each of `discs`. */
+function clearBelow(x: number, y: number, discs: readonly Circle[]): number {
+  for (const disc of discs) {
+    const reach = CONTENT.pawnRadius + CONTENT.discGap + disc.radius;
     const across = Math.abs(x - disc.x);
     if (across >= reach) continue;
     const below = disc.y + Math.sqrt(reach ** 2 - across ** 2);
-    if (Math.abs(y - disc.y) < below - disc.y) return clearBelow(x, Math.ceil(below));
+    if (Math.abs(y - disc.y) < below - disc.y) return clearBelow(x, Math.ceil(below), discs);
   }
   return y;
 }
@@ -760,8 +772,8 @@ function clearBelow(x: number, y: number): number {
  * Where `investigators`, `enemies` and `vehicles` at a location stand on its tile: the
  * investigators down the left edge, each with the enemies engaged with them in a row beside their
  * pawn, and the enemies engaged with no one down the right edge (`sideSlots`), so both sides leave
- * the shroud and clue discs free. Each vehicle comes first on the left edge with the pawns of those
- * in it right under it, so its plate (`hullEnd`) carries them, as the guide moves their mini-cards
+ * the shroud and clue discs free, where the tile's level puts them (`near`: raised). Each vehicle
+ * comes first on the left edge with the pawns of those in it right under it, so its plate (`hullEnd`) carries them, as the guide moves their mini-cards
  * onto the vehicle; the investigators in no vehicle follow. The map shows an engagement by the row
  * alone, as the threat area shows it in full. An enemy whose investigator is not among
  * `investigators` counts as engaged with no one. The row beside a pawn is not checked against the
@@ -772,8 +784,10 @@ export function piecesOnTile(
   investigators: readonly InvestigatorView[],
   enemies: readonly MapEnemyView[],
   vehicles: readonly VehicleView[] = [],
+  { near = false }: { near?: boolean } = {},
 ): PlacedPiece[] {
-  const leftSlots = sideSlots(CONTENT.edge, 1);
+  const discs = near ? RAISED_DISCS : FOOT_DISCS;
+  const leftSlots = sideSlots(CONTENT.edge, 1, discs);
   const pawnRow = (investigator: InvestigatorView): PlacedPiece[] => {
     const { x, y } = leftSlots.next().value;
     const engaged = enemies.filter(({ engagedWith }) => engagedWith === investigator.id);
@@ -798,7 +812,7 @@ export function piecesOnTile(
     ({ id }) => !vehicles.some(({ passengers }) => passengers.includes(id)),
   );
   const engagedRows = inNone.flatMap(pawnRow);
-  const rightSlots = sideSlots(TILE.width - CONTENT.edge, -1);
+  const rightSlots = sideSlots(TILE.width - CONTENT.edge, -1, discs);
   const loose = enemies
     .filter(({ engagedWith }) => !investigators.some(({ id }) => id === engagedWith))
     .map((enemy) => ({ enemy, engaged: false, centre: rightSlots.next().value }));

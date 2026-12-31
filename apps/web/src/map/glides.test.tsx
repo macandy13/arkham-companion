@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render } from '@testing-library/react';
+import { cleanup, render, renderHook } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import {
   atLocation,
@@ -13,7 +13,7 @@ import {
 } from '@arkham/engine';
 import { initI18n } from '../i18n';
 import { PlayingOn } from '../state/gameActions.test_support';
-import { glides, piecePlaces, type PiecePlace } from './glides';
+import { glides, piecePlaces, useGlides, type PiecePlace } from './glides';
 import { MapBoard } from './MapBoard';
 import { piecesOnTile, tileCells, tileOrigin, type Point } from './mapLayout';
 
@@ -99,7 +99,7 @@ describe('piecePlaces', () => {
     ).board;
     const [map] = board.maps;
 
-    const places = piecePlaces(map!, tileCells(map!, { direction: 'rows' }), board);
+    const places = piecePlaces(map!, tileCells(map!, { direction: 'rows' }), board, 'middle');
 
     const onStudy = piecesOnTile(board.investigatorsAt(study), map!.enemies[study] ?? []);
     const origin = tileOrigin({ column: 0, row: 0 });
@@ -162,6 +162,33 @@ describe('useGlides in the map', () => {
     expect(animate).toHaveBeenCalledTimes(1);
     const [element] = animate.mock.contexts as Element[];
     expect(element?.getAttribute('data-pawn')).toBe(alder);
+  });
+
+  it('starts a glide from where zooming in put the pawn since the last board', () => {
+    motion(false);
+    const animate = vi.fn();
+    Object.assign(Element.prototype, { animate });
+    const alderIn = (location: typeof study, x: number, y: number): PiecePlace => ({
+      piece: { investigator: alder },
+      location,
+      centre: { x, y },
+    });
+    const before = alderAt(study).board;
+    const after = alderAt(hallway).board;
+    const drawing = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    drawing.innerHTML = `<g data-pawn="${alder}" />`;
+    const { rerender } = renderHook(
+      ({ board, places }) => useGlides({ current: drawing }, board, places),
+      { initialProps: { board: before, places: [alderIn(study, 8, 94)] } },
+    );
+
+    rerender({ board: before, places: [alderIn(study, 8, 126)] });
+    rerender({ board: after, places: [alderIn(hallway, 284, 48)] });
+
+    expect(animate.mock.calls[0]?.[0]).toEqual([
+      { translate: '-276px 78px' },
+      { translate: '0px 0px' },
+    ]);
   });
 
   it('reads no style from the stylesheet when the board changed but no piece moved', () => {

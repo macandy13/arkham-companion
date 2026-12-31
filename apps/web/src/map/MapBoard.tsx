@@ -345,8 +345,6 @@ function MapDrawing({
     owners: owners.map(({ id }) => id),
   });
   const mover = investigators.find(({ id }) => id === board.turn);
-  const places = piecePlaces(map, cells, board);
-  const moverCentre = mover && pawnCentre(places, mover.id);
   const [detailsFor, setDetailsFor] = useState<InstanceId>();
   const [vehicleOpen, setVehicleOpen] = useState<{ location: InstanceId; vehicle: InstanceId }>();
   const [anyway, setAnyway] = useState<{
@@ -380,6 +378,19 @@ function MapDrawing({
           map.locations.find((location) => location.id === id)?.forbidden?.includes('moveInto'),
         )
       : false;
+  const drawing = withLanes(
+    drawingBox([
+      ...Object.values(cells),
+      ...map.emptySpace,
+      ...free.map(({ cell }) => cell),
+      ...lit.map(({ at }) => at),
+      ...lanes.flatMap(({ head, slot }) => (laneSlots ? [head, slot] : [head])),
+    ]),
+    lanes,
+  );
+  const { level, measure } = useTileLevel(svg, drawing.width);
+  const places = piecePlaces(map, cells, board, level);
+  const moverCentre = mover && pawnCentre(places, mover.id);
   const glideFromDrop = useGlides(svg, board, places);
   // A drop on a location whose cost to enter the investigators pay as a group asks who pays, as
   // the location details' move does.
@@ -494,17 +505,6 @@ function MapDrawing({
     : map.locations.find(({ id }) => id === bubble?.location);
   const draggable = (piece: TilePiece) =>
     !busy && ('investigator' in piece ? piece.investigator.id === mover?.id : true);
-  const drawing = withLanes(
-    drawingBox([
-      ...Object.values(cells),
-      ...map.emptySpace,
-      ...free.map(({ cell }) => cell),
-      ...lit.map(({ at }) => at),
-      ...lanes.flatMap(({ head, slot }) => (laneSlots ? [head, slot] : [head])),
-    ]),
-    lanes,
-  );
-  const { level, measure } = useTileLevel(svg, drawing.width);
   const hereOnTurn = map.locations.find(({ id }) =>
     board.investigatorsAt(id).some((investigator) => investigator.id === board.turn),
   )?.id;

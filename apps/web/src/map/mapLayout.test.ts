@@ -497,11 +497,12 @@ describe('piecesOnTile', () => {
     .withLocation(study, blankLocation('study'), { revealed: true });
 
   /** Each piece on the study's tile as `name (x, y)`, engaged enemies marked. */
-  const studyPieces = (table: PlayTable) =>
+  const studyPieces = (table: PlayTable, { near = false } = {}) =>
     piecesOnTile(
       table.board.investigatorsAt(study),
       table.board.maps[0]?.enemies[study] ?? [],
       table.board.vehiclesAt(study),
+      { near },
     ).map((piece) => {
       const { x, y } = piece.centre;
       if ('investigator' in piece) return `${piece.investigator.name} (${x}, ${y})`;
@@ -583,6 +584,28 @@ describe('piecesOnTile', () => {
       'rats (232, 94)',
       'bats (186, 48)',
       'cultist (186, 94)',
+    ]);
+  });
+
+  // The near level raises the shroud and the clues, 17 in radius, by 50 to y 87.
+  it('puts the second piece on either side under the raised disc at the near level', () => {
+    const table = PlayTable.start(
+      inStudy
+        .withInvestigator(alder, { locationId: study })
+        .withInvestigator(bea, { locationId: study })
+        .withCard(rats, aloofRats, atLocation(study))
+        .withCard(
+          bats,
+          blankEnemy('aloof_bats', { keywords: [{ name: 'aloof' }] }),
+          atLocation(study),
+        ),
+    );
+
+    expect(studyPieces(table, { near: true })).toEqual([
+      'alder (8, 48)',
+      'bea (8, 126)',
+      'aloof_rats (232, 48)',
+      'aloof_bats (232, 126)',
     ]);
   });
 });
