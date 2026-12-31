@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { logCarrying, pendingIds, tokensOf } from '../test/utils';
+import { logCarrying, pendingIds, rejectionOf, tokensOf } from '../test/utils';
 import {
   blankLocation,
   decisionId,
@@ -91,8 +91,9 @@ describe('a well whose action checks for a rope: 1 damage with one, 1 horror wit
 });
 
 describe('eachInvestigator with carrying', () => {
-  it('names only bob, who carries the rope', () => {
-    const cave = instanceId('cave');
+  const cave = instanceId('cave');
+  /** Alice, on her turn, uses the cave's "each investigator with a rope takes 1 horror"; bob carries one. */
+  const aliceUsesTheCave = (bobs: { status?: 'defeated' } = {}) => {
     const table = PlayTable.start(
       newGame()
         .withLocation(
@@ -103,15 +104,26 @@ describe('eachInvestigator with carrying', () => {
           { revealed: true },
         )
         .withInvestigator(alice, { locationId: cave })
-        .withInvestigator(bob, { locationId: cave })
+        .withInvestigator(bob, { locationId: cave, ...bobs })
         .withCampaign(logCarrying({ alice: [], bob: [rope] }))
         .withTurnOf(alice),
     );
-
     table.useCardAction(alice, cave);
+    return table;
+  };
+
+  it('names only bob, who carries the rope', () => {
+    const table = aliceUsesTheCave();
+
     table.takeWounds(bob, { horror: 1 });
 
     expect(tokensOf(table.state, alice)).toMatchObject({ horror: 0 });
     expect(tokensOf(table.state, bob)).toMatchObject({ horror: 1 });
+  });
+
+  it('names nobody once bob, who carries the rope, was defeated, so the action would change nothing', () => {
+    expect(rejectionOf(() => aliceUsesTheCave({ status: 'defeated' }))).toMatchObject({
+      code: 'changesNothing',
+    });
   });
 });

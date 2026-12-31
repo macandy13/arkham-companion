@@ -25,7 +25,7 @@ Both parts were imported by the recipe of `docs/tasks/README.md` ("Recipe per ne
 **Part 1 play**
 
 - [ ] The agendas offer Explore; agenda 1 advancing shuffles the encounter discard pile back and has the lead choose a lookout, who says whether they have binoculars: without them, cards are discarded until an enemy is, and it spawns at the lookout's location. Agenda 2 makes everyone resign.
-- [ ] The Mouth's second action asks whether you have a compass. With one, it shows the top 3 cards of the exploration deck and asks which goes on the bottom, then which of the other 2 goes on top.
+- [ ] The Mouth's second action is offered only to an investigator whose campaign log lists a compass. It shows the top 3 cards of the exploration deck and asks which goes on the bottom, then which of the other 2 goes on top.
 - [ ] Act 1 advancing puts The Winged Serpent into play at the Mouth; it makes no attacks of opportunity. A pillar token exhausts it, and it stays exhausted through that round's upkeep phase (the new one of Return to Heart of the Elders, Part 1 also heals, and does both with 5 damage on it).
 - [ ] Time-Wracked Woods' action puts a non-Elite card worth vengeance back into the encounter discard pile, once per game for the group.
 - [ ] Entering Stone Altar asks which chaos token you revealed; a symbol costs 1 action, or 1 horror when you have none left.

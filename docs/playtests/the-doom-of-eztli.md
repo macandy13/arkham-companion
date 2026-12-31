@@ -36,7 +36,7 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 **Act 1, Into the Ruins; act 2, Magic and Science; act 3, Escape the Ruins**
 
 - [ ] The acts' Explore action explores for the investigator taking it.
-- [ ] Act 1 advancing shuffles the Chamber of Time into the exploration deck. The app then asks the lead about chalk: with chalk the act leaves the game, without it goes to the victory display, where its Vengeance 1 counts for Yig's Fury.
+- [ ] Act 1 advancing shuffles the Chamber of Time into the exploration deck. With chalk in anyone's supplies by the campaign log the act leaves the game, without it goes to the victory display, where its Vengeance 1 counts for Yig's Fury.
 - [ ] The Chamber of Time, put into play, takes the Relic of Ages attached and 1 doom.
 - [ ] Act 2's clues may be spent only in the Chamber of Time; as it advances the lead picks an investigator there, who takes control of the Relic of Ages; laying the locations out in a line is done by hand.
 - [ ] With act 3 in play and 3 or more vengeance points in the victory display (Underground Ruins with an enemy there counts), each Serpent enemy has +1 evade.
@@ -55,8 +55,8 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 - [ ] Burial Pit, put into play by exploring, asks its explorer once they stand in it: draw 2 encounter cards, draw 1 and place 1 doom on it, or place 2 doom on it.
 - [ ] Ancient Hall, at the end of each round while it has clues, flips 1 of them to doom; when an investigator there holds 3 resources, the lead is asked first whether one of them pays the 3 to cancel it.
 - [ ] Grand Chamber, investigated and failed or passed by less than 2, flips 1 of its clues to doom before the investigation discovers one; a pass asks for its margin.
-- [ ] Secret Passage asks whoever enters it: 1 damage and 1 horror, 1 doom on it, or nothing for a rope.
-- [ ] The Entryway's second action asks for torches: with them, the treacheries among the top 2 exploration cards are discarded; the deck is shuffled either way.
+- [ ] Secret Passage asks whoever enters it: 1 damage and 1 horror, or 1 doom on it. With a rope in the supplies of the one entering or of anyone there, nothing happens.
+- [ ] The Entryway's second action reads your supplies: with torches, the treacheries among the top 2 exploration cards are discarded; the deck is shuffled either way.
 - [ ] Underground Ruins takes 1 doom each time an enemy there (engaged with someone there too) leaves play: defeated, discarded or vanished.
 - [ ] Underground Ruins counts for vengeance while an enemy is there: the app adds it to Yig's Fury at the end, clues or not.
 

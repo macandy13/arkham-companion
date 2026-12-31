@@ -32,7 +32,7 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 
 **The Expedition Camp**
 
-- [ ] Its second action asks whether you have a map. With one, it shows the top 3 cards of the exploration deck and asks which goes on the bottom, then which of the other 2 goes on top.
+- [ ] Its second action is offered only to an investigator whose campaign log lists a map (a standalone game asks). It shows the top 3 cards of the exploration deck and asks which goes on the bottom, then which of the other 2 goes on top.
 
 **The reference card**
 
