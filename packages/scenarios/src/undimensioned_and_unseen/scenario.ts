@@ -3,6 +3,7 @@ import {
   eachInPlay,
   takeDamageAndHorror,
   takeHorror,
+  type CardCode,
   type SetupCondition,
   type MapLocation,
   type ScenarioDefinition,
@@ -12,6 +13,7 @@ import { extracurricularActivity } from '../extracurricular_activity/scenario';
 import { ifYouFail, referenceCard, revealAnother } from '../reference_card';
 import { DUNWICH_STORY } from '../the_dunwich_legacy/story';
 import {
+  BROOD,
   COUNTRYSIDE,
   COUNTRYSIDE_CELLS,
   UNDIMENSIONED_AND_UNSEEN_CODES,
@@ -74,44 +76,72 @@ function sacrificedAtLeast(count: number): SetupCondition {
   };
 }
 
-/** `count` copies of Brood of Yog-Sothoth set aside, out of play. */
-function broodSetAside(count: number): SetupStep {
-  return { kind: 'setAside', codes: Array.from({ length: count }, () => brood) };
-}
+/** Where setup puts the copies of Brood of Yog-Sothoth it deals: in play at a location, or aside. */
+type BroodPlace = CardCode | 'setAside';
 
-/** One copy of Brood of Yog-Sothoth put into play in Cold Spring Glen. */
-const broodInTheGlen: SetupStep = { kind: 'spawn', code: brood, at: codes.coldSpringGlen };
+/**
+ * Every way to deal `places` from the copies of Brood of Yog-Sothoth in `pool`, one copy each, as
+ * a random pick among them ("Put 1 random copy … into play in Cold Spring Glen"); the copies left
+ * over stay out of the game. Deals that come to the same cards in the same places count once, so
+ * the original's five alike copies make a single deal.
+ */
+function dealBroods(pool: readonly CardCode[], places: readonly BroodPlace[]): SetupStep {
+  const deals = new Map<string, SetupStep[]>();
+  const deal = (left: readonly CardCode[], placed: readonly CardCode[]): void => {
+    if (placed.length === places.length) {
+      const aside = places.flatMap((place, at) => (place === 'setAside' ? [placed[at]!] : []));
+      const steps: SetupStep[] = [
+        ...places.flatMap((place, at): SetupStep[] =>
+          place === 'setAside' ? [] : [{ kind: 'spawn', code: placed[at]!, at: place }],
+        ),
+        ...(aside.length > 0 ? [{ kind: 'setAside' as const, codes: [...aside].sort() }] : []),
+      ];
+      deals.set(JSON.stringify(steps), steps);
+      return;
+    }
+    left.forEach((code, at) =>
+      deal([...left.slice(0, at), ...left.slice(at + 1)], [...placed, code]),
+    );
+  };
+  deal(pool, []);
+  return { kind: 'oneAtRandom', options: [...deals.values()] };
+}
 
 /**
  * "Check the number of names recorded under 'Sacrificed to Yog-Sothoth'": 0–1 puts a Brood in
  * Cold Spring Glen and one in Blasted Heath and sets 3 aside; 2 one in the Glen and 3 aside; 3 one
  * in the Glen and 2 aside; 4 or more only 2 aside. The copies left over stay out of the game, as
- * the encounter deck leaves every Brood out.
+ * the encounter deck leaves every Brood out. `pool` holds the five copies setup deals from: Return
+ * to Undimensioned and Unseen deals from five different versions.
  */
-const broodBySacrificed: SetupStep = {
-  kind: 'when',
-  condition: sacrificedAtLeast(4),
-  then: [broodSetAside(2)],
-  otherwise: [
-    {
-      kind: 'when',
-      condition: sacrificedAtLeast(3),
-      then: [broodInTheGlen, broodSetAside(2)],
-      otherwise: [
-        {
-          kind: 'when',
-          condition: sacrificedAtLeast(2),
-          then: [broodInTheGlen, broodSetAside(3)],
-          otherwise: [
-            broodInTheGlen,
-            { kind: 'spawn', code: brood, at: codes.blastedHeath },
-            broodSetAside(3),
-          ],
-        },
-      ],
-    },
-  ],
-};
+export function broodBySacrificed(pool: readonly CardCode[]): SetupStep {
+  const aside = (count: number): BroodPlace[] => Array.from({ length: count }, () => 'setAside');
+  return {
+    kind: 'when',
+    condition: sacrificedAtLeast(4),
+    then: [dealBroods(pool, aside(2))],
+    otherwise: [
+      {
+        kind: 'when',
+        condition: sacrificedAtLeast(3),
+        then: [dealBroods(pool, [codes.coldSpringGlen, ...aside(2)])],
+        otherwise: [
+          {
+            kind: 'when',
+            condition: sacrificedAtLeast(2),
+            then: [dealBroods(pool, [codes.coldSpringGlen, ...aside(3)])],
+            otherwise: [dealBroods(pool, [codes.coldSpringGlen, codes.blastedHeath, ...aside(3)])],
+          },
+        ],
+      },
+    ],
+  };
+}
+
+/** The original's setup step for the Brood, dealing its five alike copies. */
+export const BROOD_BY_SACRIFICED: SetupStep = broodBySacrificed(
+  Array.from({ length: 5 }, () => brood),
+);
 
 /**
  * The intro's choice: "You try to calm down the townsfolk in order to learn more" or "You try to
@@ -133,7 +163,7 @@ const townsfolkQuestion: SetupStep = {
 };
 
 /** "-1 for each Brood of Yog-Sothoth in play." */
-const broodInPlay = eachInPlay({ code: brood });
+const broodInPlay = eachInPlay(BROOD);
 
 /**
  * Undimensioned and Unseen, The Dunwich Legacy's Scenario V, set up as the campaign guide
@@ -176,7 +206,7 @@ export const undimensionedAndUnseen: ScenarioDefinition = {
     townsfolkQuestion,
     { kind: 'addMap', mapId: COUNTRYSIDE, name: 'Dunwich', locations: COUNTRYSIDE_LOCATIONS },
     { kind: 'moveInvestigators', to: codes.dunwichVillage },
-    broodBySacrificed,
+    BROOD_BY_SACRIFICED,
     {
       kind: 'setAside',
       codes: Array.from({ length: 4 }, () => codes.esotericFormula),
