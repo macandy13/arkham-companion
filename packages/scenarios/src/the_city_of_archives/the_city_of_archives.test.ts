@@ -548,6 +548,14 @@ describe('The City of Archives’ Scholar from Yith, engaged with Roland on his 
     expect(table.state.cards[scholar]?.zone).toEqual(engagedWith(roland));
   });
 
+  it('offers Roland no Parley while it is engaged with Daisy beside him', () => {
+    const table = rolandAndTheScholar();
+
+    table.play({ type: 'MoveCard', cardId: scholar, to: engagedWith(daisy) });
+
+    expect(table.board.cardAction(roland, scholar, 0)).toBeUndefined();
+  });
+
   it('offers its Parley to nobody once it is exhausted', () => {
     const table = rolandAndTheScholar();
     expect(table.board.cardAction(roland, scholar, 0)).toMatchObject({ designator: 'parley' });
