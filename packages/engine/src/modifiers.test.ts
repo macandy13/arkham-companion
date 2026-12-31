@@ -1136,7 +1136,7 @@ describe('a location’s reaction that lowers its shroud for an investigation of
     ({ answer, difficulty }) => {
       const table = aliceWith({ sanity: 3 });
 
-      table.play({ type: 'Investigate', investigatorId: alice, asAction: true });
+      table.investigate(alice, { result: 'open' });
       table.answerDecision(reaction, answer);
 
       expect(table.state.pending).toMatchObject([{ skillTest: { difficulty } }]);
@@ -1145,10 +1145,29 @@ describe('a location’s reaction that lowers its shroud for an investigation of
     },
   );
 
+  it('asks alice once the rat engaged with her has made its attack of opportunity', () => {
+    const rat = instanceId('rat');
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(falls, fallsCard, { revealed: true })
+        .withInvestigator(alice, { locationId: falls, sanity: 3 })
+        .withCard(rat, blankEnemy('rat'), engagedWith(alice))
+        .withTurnOf(alice),
+    );
+
+    table.investigate(alice, { result: 'open' });
+    expect(table.state.pending.map(({ id }) => id)).not.toContain(reaction);
+    table.takeAttackOfOpportunity(rat);
+    table.answerDecision(reaction, 'use it');
+
+    expect(table.state.pending).toMatchObject([{ skillTest: { difficulty: 1 } }]);
+    expect(table.board.investigator(alice).actions).toBe(2);
+  });
+
   it('tests alice against 4 without a question while its condition doesn’t hold', () => {
     const table = aliceWith({ sanity: 4 });
 
-    table.play({ type: 'Investigate', investigatorId: alice, asAction: true });
+    table.investigate(alice, { result: 'open' });
 
     expect(table.state.pending).toMatchObject([{ skillTest: { difficulty: 4 } }]);
   });
@@ -1167,7 +1186,7 @@ describe('a location’s reaction that lowers its shroud for an investigation of
         .withTurnOf(alice),
     );
 
-    table.play({ type: 'Investigate', investigatorId: alice, asAction: true });
+    table.investigate(alice, { result: 'open' });
 
     expect(table.state.pending).toMatchObject([{ skillTest: { difficulty: 4 } }]);
   });

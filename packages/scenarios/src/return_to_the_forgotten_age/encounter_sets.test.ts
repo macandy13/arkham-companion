@@ -46,15 +46,13 @@ describe('Waterfall', () => {
       .withInvestigator(carol, { locationId: camp })
       .withTurnOf(alice);
 
-  const aliceInvestigates = { type: 'Investigate', investigatorId: alice, asAction: true } as const;
-
   it.each([
     { who: 'alice', supplies: { alice: [rope], bob: [], carol: [] } },
     { who: 'bob beside her', supplies: { alice: [], bob: [rope], carol: [] } },
   ])('is investigated by alice at shroud 1 when she uses the rope of $who', ({ supplies }) => {
     const table = PlayTable.start(atTheWaterfall().withCampaign(logCarrying(supplies)));
 
-    table.play(aliceInvestigates);
+    table.investigate(alice, { result: 'open' });
     table.answerDecision(
       RETURN_TO_THE_FORGOTTEN_AGE_DECISIONS.waterfall,
       'scenario.theForgottenAge.waterfall.rope',
@@ -69,7 +67,7 @@ describe('Waterfall', () => {
       atTheWaterfall().withCampaign(logCarrying({ alice: [rope], bob: [], carol: [] })),
     );
 
-    table.play(aliceInvestigates);
+    table.investigate(alice, { result: 'open' });
     table.answerDecision(
       RETURN_TO_THE_FORGOTTEN_AGE_DECISIONS.waterfall,
       'scenario.theForgottenAge.waterfall.none',
@@ -83,7 +81,7 @@ describe('Waterfall', () => {
       atTheWaterfall().withCampaign(logCarrying({ alice: [], bob: [], carol: [rope] })),
     );
 
-    table.play(aliceInvestigates);
+    table.investigate(alice, { result: 'open' });
 
     expect(table.state.pending).toMatchObject([{ skillTest: { difficulty: 4 } }]);
   });
@@ -91,7 +89,7 @@ describe('Waterfall', () => {
   it('asks alice about a rope in a standalone game that doesn’t know who has one', () => {
     const table = PlayTable.start(atTheWaterfall());
 
-    table.play(aliceInvestigates);
+    table.investigate(alice, { result: 'open' });
 
     expect(table.state.pending).toMatchObject([
       { id: RETURN_TO_THE_FORGOTTEN_AGE_DECISIONS.waterfall, decider: { investigatorId: alice } },

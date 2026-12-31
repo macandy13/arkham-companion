@@ -147,7 +147,7 @@ export function handleInvestigate(
 
 /**
  * The question whether the investigator uses `reaction` for this investigation of `location`. Both
- * answers investigate; the action is paid already, so the command no longer is one.
+ * answers investigate, as the card effect the command is once its action is paid.
  */
 function askToUse(
   state: GameState,
