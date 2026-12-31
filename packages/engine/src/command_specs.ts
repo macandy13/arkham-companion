@@ -125,7 +125,12 @@ import {
   handleSpendActions,
   handleStartTurn,
 } from './turns';
-import { cardActionOf, cardActionSteps, handleUseCardAction } from './card_actions';
+import {
+  cardActionCostSteps,
+  cardActionOf,
+  cardActionSteps,
+  handleUseCardAction,
+} from './card_actions';
 
 /**
  * Everything `handle` needs to know about one kind of command, in one place:
@@ -198,10 +203,17 @@ export interface CommandSpec<C extends Command> {
    * Set when `handle` checks the action and pays the card's own costs, and its effects are all in
    * `continueWith`. Attacks of opportunity are made once all costs are paid (Rules Reference,
    * "Attack of Opportunity"), so these events come before them, and only the effects wait. The
-   * payment's events must open no windows, as nothing resolves between it and the attacks, and
-   * `continueWith` must not read them: the resumed action passes it none.
+   * payment's events must open no windows, as nothing but `costSteps` resolves between it and the
+   * attacks, and `continueWith` must not read them: the resumed action passes it none.
    */
   paysBeforeAttacks?: true;
+  /**
+   * What the command still costs after its own events, as card effects that can ask something
+   * ("Take 1 horror:"): resolved before `continueWith` and, for an action that provokes, before
+   * the attacks of opportunity (`QueuedStep`'s `attacksOfOpportunity`). Needs
+   * `paysBeforeAttacks`: the held action goes on as paid.
+   */
+  costSteps?(command: C, ctx: EngineContext, state: GameState): Continuation[];
   /**
    * The steps of a command that may only be taken when they change the game state: an ability
    * can't be initiated when its effect can't (Rules Reference, "Triggered Abilities"). `handle`
@@ -538,6 +550,7 @@ const COMMAND_SPECS: CommandSpecs = {
     },
     paysBeforeAttacks: true,
     mustChangeState: (command, ctx, state) => cardActionSteps(ctx, state, command),
+    costSteps: (command, ctx, state) => cardActionCostSteps(ctx, state, command),
     continueWith: (command, _own, ctx, state) => cardActionSteps(ctx, state, command),
   },
   SetLeadInvestigator: {

@@ -86,6 +86,7 @@ import {
   type CardDb,
   type CardStats,
   type DifficultyChange,
+  payWith,
 } from '@arkham/engine';
 import { DOOM_OF_EZTLI_CODES, doomOfEztliCardDefs } from '../the_doom_of_eztli/cards';
 import { setBuilders, spawn } from '../card_builders';
@@ -385,7 +386,7 @@ const boundaryBeyondOwnCardDefs: readonly CardStats[] = [
     symbol: 'square',
     connectsTo: ['diamond'],
     actions: [
-      { effects: [takeHorror(1), drawCards(2)] },
+      { cost: payWith(takeHorror(1)), effects: [drawCards(2)] },
       // "If you have 6 or more cards in your hand": the players check their hand.
       exploreOnTop(),
     ],
@@ -440,20 +441,13 @@ const boundaryBeyondOwnCardDefs: readonly CardStats[] = [
     connectsTo: ['diamond', 'triangle', 'circle', 'heart'],
     actions: [
       {
-        effects: [
+        ...exploreOnTop(),
+        cost: payWith(
           youMustEither(decisionId('coyoacan'), `${coyoacanKey}.prompt`, [
-            {
-              id: 'damage',
-              label: `${coyoacanKey}.damage`,
-              effects: [takeDamage(1), explores(explorationDeck, 'matchingSymbol')],
-            },
-            {
-              id: 'horror',
-              label: `${coyoacanKey}.horror`,
-              effects: [takeHorror(1), explores(explorationDeck, 'matchingSymbol')],
-            },
+            { id: 'damage', label: `${coyoacanKey}.damage`, effects: [takeDamage(1)] },
+            { id: 'horror', label: `${coyoacanKey}.horror`, effects: [takeHorror(1)] },
           ]),
-        ],
+        ),
       },
     ],
   }),
@@ -488,7 +482,8 @@ const boundaryBeyondOwnCardDefs: readonly CardStats[] = [
       {
         ...groupLimitOncePerRound,
         condition: cluesHere(),
-        effects: [shuffleWeaknessIntoDeck(), discoverClues(2, self())],
+        cost: payWith(shuffleWeaknessIntoDeck()),
+        effects: [discoverClues(2, self())],
       },
     ],
   }),
@@ -530,13 +525,8 @@ const boundaryBeyondOwnCardDefs: readonly CardStats[] = [
           kind: 'allOf',
           conditions: [cluesHere(), thereAre(eachEnemy({ takesDoom: true }), { min: 1 })],
         },
-        effects: [
-          onChosen(
-            anEnemy({ takesDoom: true }),
-            placeDoomOn(thatCard(), 1),
-            discoverClues(2, self()),
-          ),
-        ],
+        cost: payWith(placeDoomOn(anEnemy({ takesDoom: true }), 1)),
+        effects: [discoverClues(2, self())],
       },
     ],
   }),
@@ -553,7 +543,8 @@ const boundaryBeyondOwnCardDefs: readonly CardStats[] = [
       {
         ...groupLimitOncePerRound,
         condition: cluesHere(),
-        effects: [discardHandDownTo(0), discoverClues(2, self())],
+        cost: payWith(discardHandDownTo(0)),
+        effects: [discoverClues(2, self())],
       },
     ],
   }),

@@ -52,6 +52,7 @@ import {
   type AbilityCondition,
   type CardDb,
   type CardStats,
+  payWith,
 } from '@arkham/engine';
 import { decisionTextKey, prey, setBuilders, spawn } from '../card_builders';
 import { MIDNIGHT_MASKS_SETS, theMidnightMasksCards } from '../the_midnight_masks/cards';
@@ -199,8 +200,8 @@ export const returnToTheMidnightMasksCardDefs: readonly CardStats[] = [
     traits: arkham,
     actions: [
       {
-        // "Take 2 horror:" is the cost; nothing can stop it, so it resolves first like one.
-        effects: [takeHorror(2), gainClues(1)],
+        cost: payWith(takeHorror(2)),
+        effects: [gainClues(1)],
         limit: { per: 'game' },
       },
     ],

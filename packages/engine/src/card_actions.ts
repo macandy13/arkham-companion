@@ -159,7 +159,13 @@ export type ActionCost =
     }
   | { readonly spend: 'handCards' | 'deckCards'; readonly amount: number }
   /** "Exhaust Alejandro Vela:": the card itself, which must be ready. */
-  | { readonly spend: 'exhaust' };
+  | { readonly spend: 'exhaust' }
+  /**
+   * What the taker does to pay rather than what they hold ("Take 1 horror:", "Place 1 doom on an
+   * enemy:"), written as card effects, which may ask something (`cardActionCostSteps`). One that
+   * can be impossible to pay needs a `condition` that says when it isn't (an enemy that takes doom).
+   */
+  | { readonly spend: 'effects'; readonly effects: readonly AbilityEffect[] };
 
 /** A cost the investigators pay together in clues ("2 [per_investigator] clues, as a group"). */
 export type GroupClueCost = Extract<ActionCost, { spend: 'groupClues' }>;
@@ -169,6 +175,11 @@ const SPENT_TOKEN = { resources: 'resource', clues: 'clue' } as const satisfies 
   'resources' | 'clues',
   TokenKind
 >;
+
+/** A cost paid by card effects ("Take 1 horror:"), `ActionCost`'s `effects`. */
+export function payWith(...effects: readonly AbilityEffect[]): ActionCost {
+  return { spend: 'effects', effects };
+}
 
 /**
  * Whether a card forbids `investigator` the action with `designator` on `card` (Narôgath's
@@ -230,6 +241,9 @@ function canPay(
     case 'deckCards':
       // The game doesn't know the hand or the deck; the players don't take an action they can't
       // pay for.
+      return true;
+    case 'effects':
+      // Whether these can be paid is up to the action's condition.
       return true;
     case 'exhaust':
       return !card.exhausted;
@@ -338,6 +352,9 @@ function costPayment(
       ];
     case 'exhaust':
       return [exhaustChange(cardId, true)];
+    case 'effects':
+      // Paid as steps of their own, since they can ask something (`cardActionCostSteps`).
+      return [];
     default:
       return assertNever(cost);
   }
@@ -846,8 +863,23 @@ export function cardActionSteps(
   state: GameState,
   cmd: UseCardAction,
 ): AbilityStep[] {
+  return stepsOf(cardActionOf(ctx, state, cmd).effects, cmd);
+}
+
+/** The effects that pay the cost of the action `cmd` takes (`ActionCost`'s `effects`), as steps in its window; none for any other cost. */
+export function cardActionCostSteps(
+  ctx: EngineContext,
+  state: GameState,
+  cmd: UseCardAction,
+): AbilityStep[] {
+  const { cost } = cardActionOf(ctx, state, cmd);
+  return cost?.spend === 'effects' ? stepsOf(cost.effects, cmd) : [];
+}
+
+/** `effects` as ability steps in the window of the action `cmd` takes. */
+function stepsOf(effects: readonly AbilityEffect[], cmd: UseCardAction): AbilityStep[] {
   const opened = actionWindow(cmd.cardId, cmd.investigatorId);
-  return cardActionOf(ctx, state, cmd).effects.map((effect) => ({
+  return effects.map((effect) => ({
     kind: 'ability',
     effect,
     opened,

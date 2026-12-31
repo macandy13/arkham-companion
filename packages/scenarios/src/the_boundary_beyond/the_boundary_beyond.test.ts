@@ -45,6 +45,7 @@ import {
   daisyMember,
   makeCampaignLog,
   deferredCommands,
+  pendingIds,
   rejectionOf,
   resolutionSummary,
   rolandMember,
@@ -444,6 +445,44 @@ describe('The Boundary Beyond Explore actions', () => {
 
     expect(table.state.investigators[0]?.tokens.horror).toBe(1);
     expect(table.state.cards[coyoacan]?.code).toBe(codes.sacredWoodsDeck);
+  });
+
+  describe('with a Serpent of Tenochtitlán engaged with Roland', () => {
+    const serpent = instanceId(`${codes.serpentOfTenochtitlan}#1`);
+    /** Roland on his turn in `place`, the Serpent engaged with him. */
+    function rolandWithTheSerpentAt(place: InstanceId): PlayTable {
+      const table = rolandsTurn(sacredWoods);
+      table.moveTo(roland, place, { free: true });
+      table.play({ type: 'MoveCard', cardId: serpent, to: engagedWith(roland) });
+      return table;
+    }
+
+    it('has Roland take the Cathedral’s 1 horror before the attack, and draw after it', () => {
+      const table = rolandWithTheSerpentAt(cathedral);
+
+      table.useCardAction(roland, cathedral, 0);
+      table.takeWounds(roland);
+
+      expect(table.board.investigator(roland).horror).toBe(1);
+      expect(pendingIds(table.state)).toEqual([`attackOfOpportunity:${serpent}`]);
+      expect(deferredCommands(table.events)).toEqual([]);
+      table.play(answer(`attackOfOpportunity:${serpent}`, 'skip'));
+      expect(deferredCommands(table.events)).toMatchObject([{ type: 'DrawCards', amount: 2 }]);
+    });
+
+    it('has Roland take Coyoacán’s 1 damage or 1 horror before the attack, and explore after it', () => {
+      const table = rolandWithTheSerpentAt(coyoacan);
+
+      table.useCardAction(roland, coyoacan);
+      table.answerOnly('scenario.theBoundaryBeyond.coyoacan.damage');
+      table.takeWounds(roland);
+
+      expect(table.board.investigator(roland).damage).toBe(1);
+      expect(pendingIds(table.state)).toEqual([`attackOfOpportunity:${serpent}`]);
+      expect(table.state.cards[coyoacan]?.code).toBe(codes.coyoacan);
+      table.play(answer(`attackOfOpportunity:${serpent}`, 'skip'));
+      expect(table.state.cards[coyoacan]?.code).toBe(codes.sacredWoodsDeck);
+    });
   });
 });
 
@@ -1590,6 +1629,45 @@ describe('The Boundary Beyond’s Ancient locations’ actions that discover clu
     ]);
     expect(cluesOf(table, chapultepecPark)).toEqual({ roland: 2, left: 2 });
   });
+
+  it('place Roland’s doom on the Serpent engaged with him at the Temples of Tenochtitlán before it attacks him, the clues waiting', () => {
+    const table = rolandAt(cathedral, codes.templesOfTenochtitlanDoom);
+    table.play({ type: 'MoveCard', cardId: serpent, to: engagedWith(roland) });
+
+    table.useCardAction(roland, cathedral);
+
+    expect(pendingIds(table.state)).toEqual([`attackOfOpportunity:${serpent}`]);
+    expect(table.state.cards[serpent]?.tokens.doom).toBe(1);
+    expect(cluesOf(table, cathedral)).toEqual({ roland: 0, left: 4 });
+  });
+
+  it.each([
+    {
+      cost: 'discard his hand at Chapultepec Hill',
+      at: chapultepecPark,
+      top: codes.chapultepecHillDiscard,
+      told: 'DiscardHandDownTo',
+    },
+    {
+      cost: 'shuffle a weakness into his deck at Templo Mayor',
+      at: templeRuins,
+      top: codes.temploMayorWeakness,
+      told: 'ShuffleWeaknessIntoDeck',
+    },
+  ])(
+    'tell Roland to $cost before the Serpent engaged with him attacks, the clues waiting',
+    ({ at, top, told }) => {
+      const table = rolandAt(at, top);
+      table.play({ type: 'MoveCard', cardId: serpent, to: engagedWith(roland) });
+      const before = table.events.length;
+
+      table.useCardAction(roland, at);
+
+      expect(pendingIds(table.state)).toEqual([`attackOfOpportunity:${serpent}`]);
+      expect(deferredCommands(table.events.slice(before))).toMatchObject([{ type: told }]);
+      expect(cluesOf(table, at)).toEqual({ roland: 0, left: 4 });
+    },
+  );
 
   it.each([
     { name: 'Temples of Tenochtitlán', at: cathedral, top: codes.templesOfTenochtitlanDoom },

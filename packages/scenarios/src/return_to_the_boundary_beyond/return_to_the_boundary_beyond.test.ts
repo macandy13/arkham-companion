@@ -4,6 +4,7 @@ import {
   campaign,
   cardDbWith,
   emptyState,
+  engagedWith,
   execute,
   explorationDeck,
   instanceId,
@@ -25,6 +26,7 @@ import {
   daisyMember,
   makeCampaignLog,
   namesIn,
+  pendingIds,
   resolutionSummary,
   rolandMember,
   stateAfter,
@@ -296,6 +298,26 @@ describe('Return to The Boundary Beyond Explore abilities', () => {
     table.takeWounds(roland);
 
     expect(table.state.investigators[0]?.tokens).toMatchObject({ horror: 1, resource: 7 });
+  });
+
+  it('has Roland take the new Cathedral’s 1 horror before the Serpent engaged with him attacks, the 2 resources after it', () => {
+    const cathedral = instanceId(`${returnTo.metropolitanCathedral}#1`);
+    const serpent = instanceId(`${original.serpentOfTenochtitlan}#1`);
+    const table = rolandsTurnAt(
+      seedWithNewCathedral,
+      cathedral,
+      instanceId(`${original.sacredWoodsDeck}#1`),
+    );
+    table.play({ type: 'MoveCard', cardId: serpent, to: engagedWith(roland) });
+
+    const horrorForResources = 0;
+    table.useCardAction(roland, cathedral, horrorForResources);
+    table.takeWounds(roland);
+
+    expect(pendingIds(table.state)).toEqual([`attackOfOpportunity:${serpent}`]);
+    expect(table.board.investigator(roland)).toMatchObject({ horror: 1, resources: 5 });
+    table.play(answer(`attackOfOpportunity:${serpent}`, 'skip'));
+    expect(table.board.investigator(roland).resources).toBe(7);
   });
 
   it('lets Roland explore from the new Zócalo with its action, the players discarding the skill icons', () => {

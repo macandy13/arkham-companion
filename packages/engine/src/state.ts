@@ -1013,6 +1013,12 @@ type QueuedStepKind =
    */
   | { kind: 'action'; command: HeldAction; paid?: true }
   /**
+   * The attacks of opportunity `command` provokes, once the card effects that pay its cost have
+   * resolved (`CommandSpec.costSteps`): it is held for them as a paid `action`, or goes on at once
+   * when nobody attacks. Nothing follows for an investigator the cost defeated.
+   */
+  | { kind: 'attacksOfOpportunity'; command: HeldAction; origin?: CommandType }
+  /**
    * The rest of `Advance` once the reverse side of
    * `cardId` has resolved (`completeAdvance`). `asked` is set when it had to
    * wait for a decision raised meanwhile: on the last card that decision is
