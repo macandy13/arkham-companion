@@ -41,6 +41,7 @@ import { picturesOf, prey, setBuilders } from '../card_builders';
 import { EXTRACURRICULAR_ACTIVITY_ID } from '../extracurricular_activity/cards';
 import { GATHERING_SETS, theGatheringCardDefs } from '../the_gathering/cards';
 import { DUNWICH_SETS, dunwichEncounterCardDefs } from '../the_dunwich_legacy/encounter_sets';
+import { RETURN_TO_DUNWICH_IDS } from '../return_to_the_dunwich_legacy/ids';
 
 /**
  * ArkhamDB encounter set codes of The House Always Wins, The Dunwich Legacy's Scenario I-B: its
@@ -113,7 +114,7 @@ export const completedExtracurricularActivity = {
   kind: 'anyOf',
   conditions: [
     { kind: 'played', scenario: EXTRACURRICULAR_ACTIVITY_ID },
-    { kind: 'played', scenario: scenarioId('return-to-extracurricular-activity') },
+    { kind: 'played', scenario: RETURN_TO_DUNWICH_IDS.extracurricularActivity },
   ],
 } as const satisfies LogCondition;
 

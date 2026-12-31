@@ -1,5 +1,6 @@
-import { scenarioId, type ScenarioDefinition, type SetupStep } from '@arkham/engine';
+import { type ScenarioDefinition, type SetupStep } from '@arkham/engine';
 import { returnToSetup } from '../return_to';
+import { RETURN_TO_DUNWICH_IDS } from '../return_to_the_dunwich_legacy/ids';
 import { RETURN_TO_THE_DUNWICH_LEGACY_SET_SWAPS } from '../return_to_the_dunwich_legacy/encounter_sets';
 import { EXTRACURRICULAR_ACTIVITY_CODES } from '../extracurricular_activity/cards';
 import { extracurricularActivity } from '../extracurricular_activity/scenario';
@@ -12,9 +13,7 @@ const core = EXTRACURRICULAR_ACTIVITY_CODES;
 const codes = RETURN_TO_EXTRACURRICULAR_ACTIVITY_CODES;
 
 /** The scenario's id, which The House Always Wins asks about ("if the players have completed"). */
-export const RETURN_TO_EXTRACURRICULAR_ACTIVITY_ID = scenarioId(
-  'return-to-extracurricular-activity',
-);
+export const RETURN_TO_EXTRACURRICULAR_ACTIVITY_ID = RETURN_TO_DUNWICH_IDS.extracurricularActivity;
 
 /**
  * "If you have completed Return to The House Always Wins": the Return to campaign plays it in
@@ -22,7 +21,7 @@ export const RETURN_TO_EXTRACURRICULAR_ACTIVITY_ID = scenarioId(
  */
 const completedReturnToTheHouseAlwaysWins = {
   kind: 'played',
-  scenario: scenarioId('return-to-the-house-always-wins'),
+  scenario: RETURN_TO_DUNWICH_IDS.theHouseAlwaysWins,
 } as const;
 
 /** One of Extracurricular Activity's setup steps as the Return to scenario card changes it. */

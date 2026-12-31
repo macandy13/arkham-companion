@@ -563,6 +563,7 @@ export function mismatchedStory(
     case 'story':
       return storyHolds(facts.story, condition.story) === undefined ? condition.story : undefined;
     case 'allOf':
+    case 'anyOf':
       return condition.conditions
         .map((part) => mismatchedStory(facts, part))
         .find((story) => story !== undefined);

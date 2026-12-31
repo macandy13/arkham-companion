@@ -41,6 +41,7 @@ import { MIDNIGHT_MASKS_SETS, theMidnightMasksCardDefs } from '../the_midnight_m
 import { DEVOURER_BELOW_SETS, theDevourerBelowCardDefs } from '../the_devourer_below/cards';
 import { DUNWICH_SETS, dunwichEncounterCardDefs } from '../the_dunwich_legacy/encounter_sets';
 import { dunwichStoryCardDefs } from '../the_dunwich_legacy/story_cards';
+import { RETURN_TO_DUNWICH_IDS } from '../return_to_the_dunwich_legacy/ids';
 
 /**
  * ArkhamDB encounter set codes of Extracurricular Activity, The Dunwich Legacy's Scenario I-A:
@@ -106,7 +107,7 @@ export const EXTRACURRICULAR_ACTIVITY_ID = scenarioId('extracurricular-activity'
  */
 const theHouseAlwaysWinsIds = [
   scenarioId('the-house-always-wins'),
-  scenarioId('return-to-the-house-always-wins'),
+  RETURN_TO_DUNWICH_IDS.theHouseAlwaysWins,
 ] as const;
 
 /** "If the players have completed The House Always Wins" (`played`), or its Return to version. */

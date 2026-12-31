@@ -422,6 +422,23 @@ describe('logConditionHolds', () => {
     });
   });
 
+  it('has no answer for an anyOf whose other part is no, and names its mismatched story record', () => {
+    const asksAListOrEasy: LogCondition = {
+      kind: 'anyOf',
+      conditions: [
+        { kind: 'difficulty', in: ['easy'] },
+        { kind: 'story', story: { kind: 'atLeastNames', key: 'houseStillStanding', count: 1 } },
+      ],
+    };
+
+    expect(logConditionHolds(houseStanding, asksAListOrEasy)).toBeUndefined();
+    expect(rejectionOf(() => logConditionAnswer(houseStanding, asksAListOrEasy))).toEqual({
+      code: 'storyConditionMismatch',
+      key: 'houseStillStanding',
+      condition: 'atLeastNames',
+    });
+  });
+
   it('names the mismatched story record inside an allOf', () => {
     const asksAListOnHard: LogCondition = {
       kind: 'allOf',
