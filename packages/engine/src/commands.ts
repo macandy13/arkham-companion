@@ -350,7 +350,9 @@ export type Adjustment =
  * A location an Explore found (`CardInstance.exploredBy`) is revealed, its explorer moves to it
  * unless a card keeps them where they are (No Turning Back),
  * and `ExplorationEnded` comes last. One whose explorer moves later (`CardStats.explorerMovesLater`)
- * leaves both to `FinishExploration`.
+ * leaves both to `FinishExploration`. Of two found together (`CardInstance.exploredAlongside`), the
+ * first placed moves nobody, and placing the second asks the explorer which one they move to, whose
+ * answer is a `FinishExploration`.
  */
 export interface PutLocationIntoPlay {
   type: 'PutLocationIntoPlay';
@@ -1461,6 +1463,8 @@ export interface ShuffleEncounterDeck {
  * they are (No Turning Back); a treachery is drawn and
  * resolves as an encounter card (`DrawCard`), discarded to the encounter discard pile, since the
  * exploration deck has none. A deck that runs out ends the exploration with nothing found.
+ * From a location that has the explorer find 2 (`CardStats.findsTwoWhile`), the draw goes on after
+ * the first; a treachery or the deck's end still ends it, and leaves the one found.
  * Rejected for an empty deck, as exploring would change nothing (`nothingToDraw`). Produces the
  * found location's `CardMoved` and `LocationExplored`, or the treachery's
  * draw events, then a `DeckShuffled` when locations were passed over. Seeking a matching symbol, the

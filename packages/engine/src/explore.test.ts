@@ -44,6 +44,7 @@ import {
   PlayTable,
   skillTest,
   takeDamage,
+  tokensOn,
   type CardStats,
   whenRevealed,
   youMustEither,
@@ -723,5 +724,169 @@ describe('A location with an ability on exploring while at it', () => {
 
     expect(table.state.pending).toEqual([]);
     expect(table.board.investigator(alice)).toMatchObject({ horror: 0 });
+  });
+});
+
+describe('A location whose explorer finds 2 connecting locations', () => {
+  const path = instanceId('forked_path');
+  const canyon = instanceId('river_canyon');
+  const temple = instanceId('temple');
+  const bridge = instanceId('rope_bridge');
+  const fern = instanceId('fern');
+  const exploredWay = decisionId(`exploredWay:${path}`);
+  const templeCard = blankLocation('temple', { symbol: 'circle' });
+  /** "If you have a map: find 2 connecting locations", having no doom standing for having the map. */
+  const forkedPath = blankLocation('forked_path', {
+    symbol: 'square',
+    connectsTo: ['circle'],
+    findsTwoWhile: { kind: 'valueOf', value: tokensOn(self(), 'doom'), max: 0 },
+  });
+  /** Alice on her turn at the forked path with `doom`; the exploration deck is still empty. */
+  const aliceAtThePath = ({ doom = 0 } = {}) =>
+    newGame()
+      .withLocation(path, forkedPath, { revealed: true, doom })
+      .withInvestigator(alice, { locationId: path })
+      .withScenarioDecks([explorationDeck])
+      .withTurnOf(alice);
+  const placeCanyon = placeLocation(canyon, mapId('main'), { column: 4, row: 2 });
+  const placeTemple = placeLocation(temple, mapId('main'), { column: 5, row: 2 });
+  /** The deck from the top: the canyon, a bridge that doesn't connect, the temple, a fern. */
+  const canyonAndTemple = (doom = 0) =>
+    PlayTable.start(
+      aliceAtThePath({ doom })
+        .withCard(canyon, riverCanyon, exploration)
+        .withCard(bridge, ropeBridge, exploration)
+        .withCard(temple, templeCard, exploration)
+        .withCard(fern, blankTreachery('fern'), exploration),
+    );
+
+  it('sets the canyon and the temple aside, past the bridge that doesn’t connect', () => {
+    const table = canyonAndTemple();
+
+    table.play(aliceExplores);
+
+    expect(table.state.cards[canyon]).toMatchObject({ zone: setAside, exploredBy: alice });
+    expect(table.state.cards[temple]).toMatchObject({ zone: setAside, exploredBy: alice });
+    expect(new Set(idsIn(table.state, exploration))).toEqual(new Set([bridge, fern]));
+  });
+
+  it('finds the canyon alone while its condition doesn’t hold', () => {
+    const table = canyonAndTemple(1);
+
+    table.play(aliceExplores);
+
+    expect(table.state.cards[canyon]).toMatchObject({ zone: setAside, exploredBy: alice });
+    expect(idsIn(table.state, exploration)).toEqual([bridge, temple, fern]);
+  });
+
+  it('finds the canyon alone while a gateway blanks the path', () => {
+    const table = PlayTable.start(
+      aliceAtThePath()
+        .withCard(canyon, riverCanyon, exploration)
+        .withCard(temple, templeCard, exploration)
+        .withCard(
+          instanceId('gateway'),
+          blankTreachery('gateway', { blanksLocation: 'exceptTraits' }),
+          attachedTo(path),
+        ),
+    );
+
+    table.play(aliceExplores);
+
+    expect(table.state.cards[canyon]).toMatchObject({ zone: setAside, exploredBy: alice });
+    expect(idsIn(table.state, exploration)).toEqual([temple]);
+  });
+
+  it.each([
+    { goesTo: canyon, placedFirst: 'canyon', first: placeCanyon, second: placeTemple },
+    { goesTo: temple, placedFirst: 'canyon', first: placeCanyon, second: placeTemple },
+    { goesTo: canyon, placedFirst: 'temple', first: placeTemple, second: placeCanyon },
+  ])(
+    'has alice stay until both are in play, the $placedFirst first, then move to the $goesTo she chooses',
+    ({ goesTo, first, second }) => {
+      const table = canyonAndTemple();
+      table.play(aliceExplores);
+
+      table.play(first);
+      expect(table.board.location(path).investigators).toEqual([alice]);
+      expect(table.state.pending).toEqual([]);
+      table.play(second);
+      expect(table.board.location(path).investigators).toEqual([alice]);
+      table.answerDecision(exploredWay, goesTo);
+
+      expect(table.board.location(goesTo).investigators).toEqual([alice]);
+      expect(table.board.location(canyon)).toMatchObject({ revealed: true });
+      expect(table.board.location(temple)).toMatchObject({ revealed: true });
+      expect(table.events.filter(({ type }) => type === 'ExplorationEnded')).toMatchObject([
+        { cardId: goesTo, investigatorId: alice, from: path },
+      ]);
+    },
+  );
+
+  it('ends with the canyon found once a fern is drawn, which resolves', () => {
+    const table = PlayTable.start(
+      aliceAtThePath()
+        .withCard(canyon, riverCanyon, exploration)
+        .withCard(fern, blankTreachery('fern'), exploration)
+        .withCard(temple, templeCard, exploration)
+        // An empty encounter deck would take the discarded fern at once.
+        .withCard(instanceId('snake'), blankTreachery('snake'), encounterDeck),
+    );
+
+    table.play(aliceExplores);
+    expect(table.state.cards[fern]?.zone).toEqual(encounterDiscard);
+    expect(idsIn(table.state, exploration)).toEqual([temple]);
+    table.play(placeCanyon);
+
+    expect(table.board.location(canyon).investigators).toEqual([alice]);
+    expect(table.state.pending).toEqual([]);
+  });
+
+  it('ends with the canyon found once the deck runs out', () => {
+    const table = PlayTable.start(
+      aliceAtThePath()
+        .withCard(canyon, riverCanyon, exploration)
+        .withCard(bridge, ropeBridge, exploration),
+    );
+
+    table.play(aliceExplores);
+    expect(idsIn(table.state, exploration)).toEqual([bridge]);
+    table.play(placeCanyon);
+
+    expect(table.board.location(canyon).investigators).toEqual([alice]);
+    expect(table.state.pending).toEqual([]);
+  });
+
+  it('has alice move to the temple without a choice once the canyon was taken off the map again by hand', () => {
+    const table = canyonAndTemple();
+
+    table.play(aliceExplores);
+    table.play(placeCanyon);
+    table.play({ type: 'MoveCard', cardId: canyon, to: setAside });
+    table.play(placeTemple);
+
+    expect(table.board.location(temple).investigators).toEqual([alice]);
+    expect(table.state.pending).toEqual([]);
+  });
+
+  it('leaves alice at the path, without a choice, while a cave-in lets nobody leave it', () => {
+    const table = PlayTable.start(
+      aliceAtThePath()
+        .withCard(canyon, riverCanyon, exploration)
+        .withCard(temple, templeCard, exploration)
+        .withCard(
+          instanceId('cave_in'),
+          blankTreachery('cave_in', { restrictions: [{ cannot: 'leave', of: 'host' }] }),
+          attachedTo(path),
+        ),
+    );
+
+    table.play(aliceExplores);
+    table.play(placeCanyon);
+    table.play(placeTemple);
+
+    expect(table.board.location(path).investigators).toEqual([alice]);
+    expect(table.state.pending).toEqual([]);
+    expect(table.events.filter(({ type }) => type === 'ExplorationEnded')).toHaveLength(1);
   });
 });

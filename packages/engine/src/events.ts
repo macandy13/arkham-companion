@@ -443,6 +443,8 @@ export interface LocationExplored {
   type: 'LocationExplored';
   cardId: InstanceId;
   investigatorId: InvestigatorId;
+  /** The other location the same Explore found (`CardInstance.exploredAlongside`). */
+  alongside?: InstanceId;
 }
 
 /**

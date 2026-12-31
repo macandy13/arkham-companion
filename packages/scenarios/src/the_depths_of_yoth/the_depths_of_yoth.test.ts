@@ -1806,3 +1806,44 @@ describe('The Depths of Yoth Broken Passage’s pickaxe', () => {
     },
   );
 });
+
+describe('The Depths of Yoth Forked Path’s map', () => {
+  const forkedPath = instanceId(`${codes.forkedPath}#1`);
+  /** The two locations on top of the exploration deck; both connect to Forked Path. */
+  const abandonedSite = instanceId(`${codes.abandonedSite}#1`);
+  const hallOfHeresy = instanceId(`${codes.hallOfHeresy}#1`);
+
+  it.each([
+    { carrier: 'Roland', count: 2, found: ['Abandoned Site', 'Hall of Heresy'] },
+    { carrier: 'Daisy', count: 1, found: ['Abandoned Site'] },
+  ])(
+    'has Roland find $count of the 2 connecting locations as he explores from there, Daisy beside him, when only $carrier has a map',
+    ({ carrier, found }) => {
+      const having = (name: 'Roland' | 'Daisy') =>
+        carrier === name ? { supplies: { [FORGOTTEN_AGE_SUPPLIES.map]: 1 } } : {};
+      const log: CampaignLog = {
+        ...logWith({ [story.yigsFury]: count(3) }),
+        investigators: [
+          { ...rolandMember, ...having('Roland') },
+          { ...daisyMember, ...having('Daisy') },
+        ],
+      };
+      const state = stateAfter(
+        ctx,
+        started(log),
+        { type: 'MoveCard', cardId: forkedPath, to: { kind: 'location', mapId: YOTH } },
+        { type: 'MoveInvestigator', investigatorId: roland, to: forkedPath },
+        { type: 'MoveInvestigator', investigatorId: daisy, to: forkedPath },
+        { type: 'MoveCard', cardId: hallOfHeresy, to: exploration, index: 0 },
+        { type: 'MoveCard', cardId: abandonedSite, to: exploration, index: 0 },
+        { type: 'Explore', investigatorId: roland, deck: explorationDeck },
+      );
+
+      const foundLocations = Object.values(state.cards)
+        .filter(({ exploredBy }) => exploredBy === roland)
+        .map(({ code }) => ctx.cards.get(code)?.name);
+      expect(new Set(foundLocations)).toEqual(new Set(found));
+      expect(state.pending).toEqual([]);
+    },
+  );
+});

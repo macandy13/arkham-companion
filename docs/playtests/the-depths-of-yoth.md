@@ -36,6 +36,7 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 - [ ] Bridge over N'kai's shroud rises by 1 for each vengeance point in the victory display.
 - [ ] Entering Bright Canyon while poisoned deals 1 damage. Its action discovers 2 clues there if you have binoculars, once each depth level for the group.
 - [ ] Exploring from Broken Passage without a pickaxe in the campaign log places 1 doom on it, before the first card is drawn.
+- [ ] Exploring from Forked Path with a map in the explorer's supplies finds up to 2 connecting locations; once both are on the map, the app asks which one to move to.
 - [ ] Drawing Pit Warden spawns it at Yig's location while Yig is in play, otherwise it goes into the pursuit area.
 - [ ] Yig takes no damage while another ready Serpent enemy is at its location; each other Serpent there shows alert and retaliate.
 - [ ] Drawing Eater of the Depths offers to set it aside, so you can place it by hand.

@@ -1,3 +1,5 @@
+import { constantConditionHolds } from './abilities/conditions';
+import { hasActiveAbilities } from './doom';
 import { asArray, sum, uniqueBy } from '@arkham/util';
 import {
   cardStats,
@@ -678,13 +680,18 @@ export function handleExplore(ctx: EngineContext, state: GameState, cmd: Explore
       { type: 'ExplorationBegan', locationId: standing.id, investigatorId: cmd.investigatorId },
     ];
   const seeking = cmd.seeking ?? 'connecting';
+  const wanted = seeking === 'connecting' && findsTwo(ctx, state, explorer) ? 2 : 1;
+  const found: InstanceId[] = [];
   let passed = false;
   for (const id of deck) {
     const card = requireCard(state.cards, id);
     const stats = cardStats(ctx.cards, card.code);
     if (stats.typeCode !== 'location') {
-      const drawn = revealDrawn(ctx, state, explorer, id);
-      return [...drawn, ...(passed ? shuffleZone(replay(drawn, state), zone) : [])];
+      const explored = locationsExplored(state, explorer.id, found);
+      const afterwards = replay(explored, state);
+      const drawn = revealDrawn(ctx, afterwards, explorer, id);
+      const shuffled = passed ? shuffleZone(replay(drawn, afterwards), zone) : [];
+      return [...explored, ...drawn, ...shuffled];
     }
     if (seeking === 'matchingSymbol') {
       const here = explorer.locationId && state.cards[explorer.locationId];
@@ -699,15 +706,46 @@ export function handleExplore(ctx: EngineContext, state: GameState, cmd: Explore
         return [...covered, ...shuffled, ended];
       }
     } else if (isSought(ctx, state, explorer, stats, seeking)) {
-      const found: Event[] = [
-        cardMoved(state, card, setAside),
-        { type: 'LocationExplored', cardId: id, investigatorId: explorer.id },
-      ];
-      return [...found, ...(passed ? shuffleZone(replay(found, state), zone) : [])];
+      found.push(id);
+      if (found.length === wanted) break;
+      continue;
     }
     passed = true;
   }
-  return shuffleZone(state, zone);
+  const explored = locationsExplored(state, explorer.id, found);
+  return [...explored, ...(passed ? shuffleZone(replay(explored, state), zone) : [])];
+}
+
+/** Whether `explorer`'s location has them find 2 connecting locations (`CardStats.findsTwoWhile`). */
+function findsTwo(ctx: EngineContext, state: GameState, explorer: Investigator): boolean {
+  if (explorer.locationId === undefined) return false;
+  const here = requireCard(state.cards, explorer.locationId);
+  const { findsTwoWhile } = cardStats(ctx.cards, here.code);
+  return (
+    findsTwoWhile !== undefined &&
+    hasActiveAbilities(ctx, state, here) &&
+    constantConditionHolds(ctx, state, findsTwoWhile, here, explorer.id)
+  );
+}
+
+/** The locations `explorer` found, set aside until the players place them; two found together name each other. */
+function locationsExplored(
+  state: GameState,
+  explorer: InvestigatorId,
+  found: readonly InstanceId[],
+): Event[] {
+  return found.flatMap((id): Event[] => {
+    const other = found.find((candidate) => candidate !== id);
+    return [
+      cardMoved(state, requireCard(state.cards, id), setAside),
+      {
+        type: 'LocationExplored',
+        cardId: id,
+        investigatorId: explorer,
+        ...(other !== undefined && { alongside: other }),
+      },
+    ];
+  });
 }
 
 /**

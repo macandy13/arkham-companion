@@ -613,7 +613,7 @@ function moveCard(state: GameState, cardId: InstanceId, to: Zone, index?: number
   // A location leaving play is in front of no one any more, wherever it comes back.
   const placed = to.kind === 'location' ? drawn : withoutKey(drawn, 'inFrontOf');
   // An explored location waits for the players to place it; once it moves, it has been.
-  const kept = withoutKey(placed, 'exploredBy');
+  const kept = withoutKey(withoutKey(placed, 'exploredBy'), 'exploredAlongside');
   // A location leaving play loses its flood token with its other tokens.
   const dried = to.kind === 'location' ? kept : withoutKey(kept, 'flood');
   // Barriers stand between two locations in play, so one leaving play takes those around it away.
