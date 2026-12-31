@@ -51,6 +51,11 @@ export const theForgottenAgeTexts = {
         chalk: 'Ein Ermittler hier hat Kreide: Nichts passiert',
         none: 'Niemand hier hat Kreide: Mische so viele Karten von oben vom Begegnungsdeck in das Erkundungsdeck, wie du Hinweise entdeckt hast',
       },
+      waterfall: {
+        prompt: '{{card}}: Mit einem Seil ermitteln?',
+        rope: 'Ein Ermittler hier hat ein Seil: Schleier für diese Ermittlung um 3 reduzieren',
+        none: 'Ohne Seil ermitteln',
+      },
       arrowsFromTheTrees: {
         prompt: '{{card}}: Wie viele Verbündeten-Vorteilskarten kontrollierst du?',
         allies0: 'Keine: Erleide 1 Schaden',

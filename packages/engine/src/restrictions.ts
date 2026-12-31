@@ -140,6 +140,8 @@ export interface EnemyLocationRestriction {
  * - `ready`: it stays exhausted ("it cannot ready", Handcuffs).
  * - `placeDoom`: no doom is placed on it ("doom cannot be placed on it", Handcuffs).
  * - `damaged`: no damage is dealt or moved onto it ("cannot be damaged", A Gathering).
+ * - `dealtDamage`: no damage is dealt to it, while damage moved off another card still lands
+ *   ("When an enemy at Cloud Forest would be dealt any amount of damage: … cancel that damage").
  * - `move`: it stays where it is ("cannot move", Elokoss): it takes no hunter step, a card effect
  *   leaves it in place, and an investigator it is engaged with moves away without it
  *   (`isClosedToEnemy`).
@@ -159,6 +161,7 @@ const ENEMY_RESTRICTIONS = [
   'ready',
   'placeDoom',
   'damaged',
+  'dealtDamage',
   'move',
   'attackOfOpportunity',
   'moreThan1DamagePerAttack',

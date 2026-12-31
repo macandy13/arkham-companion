@@ -260,17 +260,15 @@ export function pickDecision(
 
 /**
  * Several candidates for `picked` that nobody chooses: the game picks one, or `count` different
- * ones (`ResolveAtRandom`).
+ * ones (`ResolveAtRandom`), the count its `Selector.count` stands for (`pickCount`).
  */
 export function randomPick(
-  state: GameState,
   picked: PickedRef,
+  count: number,
   candidates: readonly (InstanceId | InvestigatorId)[],
   commandsFor: (pickedId: InstanceId | InvestigatorId) => Command[],
 ): ResolveAtRandom {
   const investigators = picked.among.ref === 'eachInvestigator';
-  const count =
-    picked.count === undefined ? 1 : resolveAmount(picked.count, state.meta.playerCount);
   return {
     type: 'ResolveAtRandom',
     options: candidates.map((id) => ({
@@ -717,7 +715,7 @@ export function windowRefs(
         ? undefined
         : locationOfCard(state, requireCard(state.cards, opened.cardId)),
     thatCard: opened.thatCardId,
-    ...(opened.cluesDiscovered === undefined ? {} : { cluesDiscovered: opened.cluesDiscovered }),
+    ...(opened.discovered === undefined ? {} : { cluesDiscovered: opened.discovered }),
     host: opened.cardId === undefined ? undefined : attachedHostOf(state, opened.cardId),
     onlyCopy: (code) => theOnlyCopy(state, code),
     locationOf: (card) => locationOfInstance(state, card),

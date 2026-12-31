@@ -121,7 +121,7 @@ export function windowsOpenedBy(
         subjectId: locationId,
         locationId,
         investigatorId,
-        cluesDiscovered: amount,
+        discovered: amount,
       } as const;
       return openFor(ctx, state, discovered, 'self', 'currentActOrAgenda', 'inPlay');
     }

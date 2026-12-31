@@ -16,7 +16,7 @@ import {
   PlayTable,
   scenarioDeck,
 } from '@arkham/engine';
-import { cardIn, idsIn, logCarrying, randomHandDiscards } from '@arkham/engine/test/utils';
+import { cardIn, deferredCommands, idsIn, logCarrying } from '@arkham/engine/test/utils';
 import { FORGOTTEN_AGE_SUPPLIES } from '../the_forgotten_age/supplies';
 import {
   RETURN_TO_THE_FORGOTTEN_AGE_CODES,
@@ -51,48 +51,76 @@ describe('Waterfall', () => {
       .withTurnOf(alice);
 
   it.each([
-    { who: 'alice, who investigates,', supplies: { alice: [rope], bob: [], carol: [] }, shroud: 1 },
-    { who: 'bob beside her', supplies: { alice: [], bob: [rope], carol: [] }, shroud: 1 },
-    { who: 'only carol at the camp', supplies: { alice: [], bob: [], carol: [rope] }, shroud: 4 },
-  ])('is investigated by alice at shroud $shroud when $who has rope', ({ supplies, shroud }) => {
+    { who: 'alice', supplies: { alice: [rope], bob: [], carol: [] } },
+    { who: 'bob beside her', supplies: { alice: [], bob: [rope], carol: [] } },
+  ])('is investigated by alice at shroud 1 when she uses the rope of $who', ({ supplies }) => {
     const table = PlayTable.start(atTheWaterfall().withCampaign(logCarrying(supplies)));
 
     table.investigate(alice, { result: 'open' });
+    table.answerDecision(
+      RETURN_TO_THE_FORGOTTEN_AGE_DECISIONS.waterfall,
+      'scenario.theForgottenAge.waterfall.rope',
+    );
 
-    expect(table.state.pending).toMatchObject([{ skillTest: { difficulty: shroud } }]);
+    expect(table.state.pending).toMatchObject([{ skillTest: { difficulty: 1 } }]);
+    expect(table.board.investigator(alice).actions).toBe(2);
   });
 
-  it('keeps its shroud of 4 on the table though alice there has rope', () => {
+  it('is investigated at shroud 4 when alice declines to use her rope', () => {
     const table = PlayTable.start(
       atTheWaterfall().withCampaign(logCarrying({ alice: [rope], bob: [], carol: [] })),
     );
 
-    expect(table.board.location(waterfall)).toMatchObject({ shroud: 4 });
+    table.investigate(alice, { result: 'open' });
+    table.answerDecision(
+      RETURN_TO_THE_FORGOTTEN_AGE_DECISIONS.waterfall,
+      'scenario.theForgottenAge.waterfall.none',
+    );
+
+    expect(table.state.pending).toMatchObject([{ skillTest: { difficulty: 4 } }]);
   });
 
-  it('is investigated at shroud 4 in a standalone game that doesn’t know who has rope', () => {
-    const table = PlayTable.start(atTheWaterfall());
+  it('is investigated at shroud 4 without a question when only carol, at the camp, has rope', () => {
+    const table = PlayTable.start(
+      atTheWaterfall().withCampaign(logCarrying({ alice: [], bob: [], carol: [rope] })),
+    );
 
     table.investigate(alice, { result: 'open' });
 
     expect(table.state.pending).toMatchObject([{ skillTest: { difficulty: 4 } }]);
   });
 
-  it('has alice, not bob, discard 1 card at random after her investigation failed', () => {
+  it('asks alice about a rope in a standalone game that doesn’t know who has one', () => {
     const table = PlayTable.start(atTheWaterfall());
 
-    table.investigate(alice, { result: 'fail' });
+    table.investigate(alice, { result: 'open' });
 
-    expect(randomHandDiscards(table.events, alice)).toBe(1);
-    expect(randomHandDiscards(table.events)).toBe(1);
+    expect(table.state.pending).toMatchObject([
+      { id: RETURN_TO_THE_FORGOTTEN_AGE_DECISIONS.waterfall, decider: { investigatorId: alice } },
+    ]);
+  });
+
+  /** Alice's game without rope anywhere, after she investigated the Waterfall with `result`. */
+  const afterAliceInvestigates = (result: 'pass' | 'fail') => {
+    const table = PlayTable.start(
+      atTheWaterfall().withCampaign(logCarrying({ alice: [], bob: [], carol: [] })),
+    );
+    table.investigate(alice, { result });
+    return table;
+  };
+
+  it('has alice, not bob, discard 1 card at random after her investigation failed', () => {
+    const table = afterAliceInvestigates('fail');
+
+    expect(deferredCommands(table.events)).toMatchObject([
+      { type: 'DiscardFromHand', investigatorId: alice, amount: 1, atRandom: true },
+    ]);
   });
 
   it('has alice discard nothing after her investigation passed', () => {
-    const table = PlayTable.start(atTheWaterfall());
+    const table = afterAliceInvestigates('pass');
 
-    table.investigate(alice);
-
-    expect(randomHandDiscards(table.events)).toBe(0);
+    expect(deferredCommands(table.events)).toEqual([]);
   });
 });
 
@@ -212,6 +240,28 @@ describe('Cloud Forest', () => {
     table.play(dealDamageTo(ghoul, 2));
 
     expect(table.state.cards[ghoul]?.tokens.damage ?? 0).toBe(damage);
+  });
+
+  it('lets 1 damage moved from a rat land on a ghoul there, as it isn’t dealt', () => {
+    const rat = instanceId('rat');
+    const table = PlayTable.start(
+      atCloudForest()
+        .withCard(ghoul, threeHealthGhoul, atLocation(forest))
+        .withCard(rat, blankEnemy('rat', { health: fixed(3) }), atLocation(camp), {
+          tokens: { damage: 1 },
+        })
+        .withCampaign(onlyBobHasTorches),
+    );
+
+    table.play({
+      type: 'MoveTokens',
+      token: 'damage',
+      amount: 1,
+      from: { card: rat },
+      to: { card: ghoul },
+    });
+
+    expect(table.state.cards[ghoul]?.tokens.damage).toBe(1);
   });
 
   it('lets a ghoul there take the 2 damage once alice there has torches', () => {

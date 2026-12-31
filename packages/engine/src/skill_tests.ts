@@ -1,9 +1,12 @@
+import { withoutKey } from '@arkham/util';
 import { takeDamage } from './abilities';
 import {
   attackDamageBonus,
   effectiveValue,
   modifiedValue,
+  optionalUseWhenInvestigating,
   type CardValue,
+  type OptionalUse,
   type ReadFor,
 } from './modifiers';
 import { cardStats, type EngineContext } from './cards';
@@ -14,7 +17,7 @@ import type { DecisionRequested, Event, SkillTestEnded } from './events';
 import { handleTakeDamageAndHorror } from './handle_investigator';
 import { enemyOf, isEngagedWith, isEnemyOnTable, locationOf } from './enemies';
 import { activeInvestigator, findInvestigator } from './investigators';
-import { decisionId, type InstanceId } from './ids';
+import { decisionId, optionId, type InstanceId } from './ids';
 import { cardHasKeyword } from './card_keywords';
 import { requireCard } from './lookup';
 import { requireLocationInPlay } from './board';
@@ -107,6 +110,14 @@ export function handleInvestigate(
     });
   if (location.id === investigator.locationId)
     requireNotRestrictedFor(ctx, state, investigator.id, 'investigate', 'self');
+  // Rules Reference, "Triggered Abilities": the reaction is theirs only at its location.
+  const reaction =
+    cmd.usesOptional === undefined &&
+    location.id === investigator.locationId &&
+    !isRestrictedFor(ctx, state, investigator.id, 'trigger', 'reactions', location)
+      ? optionalUseWhenInvestigating(ctx, state, location, investigator.id)
+      : undefined;
+  if (reaction !== undefined) return askToUse(state, cmd, location, reaction);
   const clues = location.tokens.clue ?? 0;
   const discovery: AnswerableCommand = {
     type: 'DiscoverClues',
@@ -123,6 +134,7 @@ export function handleInvestigate(
     test: {
       ...testAgainst(ctx, state, investigationSkill(ctx, state, location), location, 'shroud', {
         investigatedBy: investigator.id,
+        usesOptional: cmd.usesOptional ?? false,
       }),
       action: 'investigate',
     },
@@ -130,6 +142,38 @@ export function handleInvestigate(
       ? { passAmount: { default: 1, min: 1, max: clues } }
       : {}),
     outcomes: { onPass: cmd.instead === undefined ? [discovery] : [...cmd.instead], onFail: [] },
+  });
+}
+
+/**
+ * The question whether the investigator uses `reaction` for this investigation of `location`. Both
+ * answers investigate, as the card effect the command is once its action is paid.
+ */
+function askToUse(
+  state: GameState,
+  cmd: Investigate,
+  location: CardInstance,
+  reaction: OptionalUse,
+): DecisionRequested[] {
+  const investigate = withoutKey(cmd, 'asAction');
+  return requestDecision(state, {
+    id: reaction.id,
+    kind: 'chooseOption',
+    prompt: reaction.prompt,
+    subject: location.id,
+    decider: { kind: 'investigator', investigatorId: cmd.investigatorId },
+    options: [
+      {
+        id: optionId('use'),
+        label: reaction.use,
+        commands: [{ ...investigate, usesOptional: true }],
+      },
+      {
+        id: optionId('decline'),
+        label: reaction.decline,
+        commands: [{ ...investigate, usesOptional: false }],
+      },
+    ],
   });
 }
 

@@ -1585,6 +1585,7 @@ export const appTexts = {
         ready: 'Kann nicht spielbereit gemacht werden',
         placeDoom: 'Kein Verderben kann darauf platziert werden',
         damaged: 'Kann keinen Schaden nehmen',
+        dealtDamage: 'Ihm wird kein Schaden zugefügt',
         move: 'Kann sich nicht bewegen',
         attackOfOpportunity: 'Macht keine Gelegenheitsangriffe',
         beAttacked: 'Kann nicht angegriffen werden',

@@ -2,7 +2,7 @@
 // while a command resolves, long after both modules have loaded.
 import { stepsChangeState } from '../handle';
 import { assertNever, range, shallowEqual, sum, withoutKey } from '@arkham/util';
-import { cardStats, printsAbilityOn, type EngineContext } from '../cards';
+import { cardStats, printsAbilityOn, resolveAmount, type EngineContext } from '../cards';
 import type { Command, ResolveEffect, TestSkill } from '../commands';
 import type { Event } from '../events';
 import { cardsInPlay } from '../doom';
@@ -378,10 +378,11 @@ export function resolveEffect(
   // The lead picks for a window that names nobody, such as an act's reverse side.
   if (picked.chooser === 'you' && you === undefined) return [];
   const candidates = candidatesFor(ctx, state, picked, opened.cardId, refs);
+  const count = pickCount(ctx, state, picked, opened);
   const [first, ...others] = candidates;
-  if (first === undefined) return [];
+  if (first === undefined || count === 0) return [];
   if (others.length === 0) return commandsFor(first);
-  if (picked.chooser === 'random') return [randomPick(state, picked, candidates, commandsFor)];
+  if (picked.chooser === 'random') return [randomPick(picked, count, candidates, commandsFor)];
   return [pickDecision(ctx, state, opened.cardId, offered, picked, you, candidates, commandsFor)];
 }
 
@@ -433,8 +434,9 @@ function onChosen(
   const you = chooserOf(ctx, state, effect.pick, opened, refs.windowInvestigator);
   if (effect.pick.chooser === 'you' && you === undefined) return [];
   const candidates = candidatesFor(ctx, state, effect.pick, opened.cardId, refs);
+  const count = pickCount(ctx, state, effect.pick, opened);
   const [first, ...others] = candidates;
-  if (first === undefined) return [];
+  if (first === undefined || count === 0) return [];
   // Candidates are investigator ids for an investigator reference and card ids otherwise.
   const forPicked = (id: InstanceId | InvestigatorId): OpenedWindow =>
     effect.pick.among.ref === 'eachInvestigator'
@@ -446,7 +448,7 @@ function onChosen(
   const commandsFor = (id: InstanceId | InvestigatorId): Command[] =>
     deferred(effect.commands, forPicked(id));
   if (effect.pick.chooser === 'random')
-    return [randomPick(state, effect.pick, candidates, commandsFor)];
+    return [randomPick(effect.pick, count, candidates, commandsFor)];
   // The question names what happens to the chosen card by the first effect, as the card's text
   // does ("Place 1 doom on that location"); the rest follows from it.
   const asked = effect.commands[0] ?? effect;
@@ -692,6 +694,23 @@ function withDeferredOutcomes(effect: AbilityEffect, opened: OpenedWindow): unkn
  */
 function waitsItsTurn(effect: AbilityEffect): boolean {
   return repeatedRef(effect) !== undefined || pickedRef(effect) !== undefined;
+}
+
+/**
+ * How many candidates `picked` takes (`Selector.count`): one when it names none, a `Quantity`
+ * counted in `opened` now.
+ */
+function pickCount(
+  ctx: EngineContext,
+  state: GameState,
+  picked: PickedRef,
+  opened: OpenedWindow,
+): number {
+  const { count } = picked;
+  if (count === undefined) return 1;
+  if (typeof count === 'object' && 'kind' in count)
+    return tokenX(ctx, state, { kind: 'sum', of: count }, opened);
+  return resolveAmount(count, state.meta.playerCount);
 }
 
 /** The first reference in `effect` with candidates (`Selector`), if it holds one. */

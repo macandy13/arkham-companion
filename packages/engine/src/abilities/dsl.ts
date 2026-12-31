@@ -1110,6 +1110,15 @@ export function randomCard(among: PickedCard['among']): PickedCard {
 }
 
 /**
+ * `count` different cards of `among` picked at random, one at a time with the effect that names
+ * them (`OnChosen`): "put that many random set-aside Diverging Path locations into play" is
+ * `onChosen(randomCards(setAsidePaths, cluesJustDiscovered()), …)`.
+ */
+export function randomCards(among: PickedCard['among'], count: TokenAmount | Quantity): PickedCard {
+  return { ref: 'pick', among, chooser: 'random', count };
+}
+
+/**
  * "The nearest location without a copy of [this card] attached": the lead investigator picks
  * among those equally near (`Selector`), written `attachTo(nearestLocation())` (Fire!).
  */
@@ -2974,6 +2983,16 @@ export function rememberedOf(...facts: string[]): Quantity {
  */
 export function vengeancePoints(): Quantity {
   return { kind: 'vengeance' };
+}
+
+/**
+ * The clues the discovery a `cluesDiscovered` window is about took (`Quantity` `discovered`):
+ * "After you discover 1 or more clues from Base of the Hill: Spend those clues and put that many
+ * random set-aside Diverging Path locations into play" repeats its effects
+ * `timesValueOf(cluesJustDiscovered(), spendClues(1), …)`.
+ */
+export function cluesJustDiscovered(): Quantity {
+  return { kind: 'discovered' };
 }
 
 /**

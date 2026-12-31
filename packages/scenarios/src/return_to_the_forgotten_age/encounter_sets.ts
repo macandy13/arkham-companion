@@ -15,7 +15,7 @@ import {
 } from '@arkham/engine';
 import { setBuilders, spawn } from '../card_builders';
 import { FORGOTTEN_AGE_CODES, FORGOTTEN_AGE_SETS } from '../the_forgotten_age/encounter_sets';
-import { carried, mayHave, mayLack, notCarried } from '../the_forgotten_age/supply_checks';
+import { mayHave, mayLack, notCarried } from '../the_forgotten_age/supply_checks';
 import { FORGOTTEN_AGE_SUPPLIES } from '../the_forgotten_age/supplies';
 import { MIDNIGHT_MASKS_SETS } from '../the_midnight_masks/cards';
 
@@ -44,6 +44,7 @@ export const RETURN_TO_THE_FORGOTTEN_AGE_CODES = {
 /** Ids of the choices the shared Return to cards ask. */
 export const RETURN_TO_THE_FORGOTTEN_AGE_DECISIONS = {
   riversideTemple: decisionId('theForgottenAge.riversideTemple'),
+  waterfall: decisionId('theForgottenAge.waterfall'),
 } as const;
 
 /**
@@ -140,14 +141,19 @@ export const returnToTheForgottenAgeEncounterCardDefs: readonly CardStats[] = [
     cluesPerInvestigator: 1,
     symbol: 'moon',
     connectsTo: ['circle', 'diamond', 'heart', 't'],
-    // The rope's reaction only helps, so nobody is asked whether to use it.
     modifiers: [
       {
         value: 'shroud',
         of: 'self',
         whileInvestigating: true,
         by: -3,
-        while: carried(FORGOTTEN_AGE_SUPPLIES.rope, { at: self() }),
+        while: mayHave(FORGOTTEN_AGE_SUPPLIES.rope, { at: self() }),
+        optional: {
+          id: RETURN_TO_THE_FORGOTTEN_AGE_DECISIONS.waterfall,
+          prompt: 'scenario.theForgottenAge.waterfall.prompt',
+          use: 'scenario.theForgottenAge.waterfall.rope',
+          decline: 'scenario.theForgottenAge.waterfall.none',
+        },
       },
     ],
     abilities: [afterTest('investigate', 'fail', discardAtRandom(1))],
@@ -175,7 +181,7 @@ export const returnToTheForgottenAgeEncounterCardDefs: readonly CardStats[] = [
     connectsTo: ['hourglass', 'diamond', 'moon', 't'],
     restrictions: [
       {
-        cannot: 'damaged',
+        cannot: 'dealtDamage',
         of: 'enemiesHere',
         while: notCarried(FORGOTTEN_AGE_SUPPLIES.torches, { at: self() }),
       },
