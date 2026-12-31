@@ -61,6 +61,7 @@ export type Event =
   | FloodLevelChanged
   | VehicleEntered
   | VehicleLeft
+  | DriverChosen
   | BarriersChanged
   | ChaosBagChanged
   | ChaosTokenSealed
@@ -1014,6 +1015,16 @@ export interface VehicleLeft {
   investigatorId: InvestigatorId;
   vehicleId: InstanceId;
   ability?: true;
+}
+
+/**
+ * The investigator drives the car `vehicleId` (`CardInstance.driver`). Produced by `ChooseDriver`
+ * and by `EnterVehicle` into an empty car.
+ */
+export interface DriverChosen {
+  type: 'DriverChosen';
+  vehicleId: InstanceId;
+  investigatorId: InvestigatorId;
 }
 
 /** A card was exhausted or readied. Produced by `ExhaustCard` and `ReadyCard`. */

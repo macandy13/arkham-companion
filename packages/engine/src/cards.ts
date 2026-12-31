@@ -265,9 +265,12 @@ export interface CardStats {
    * Only on assets: the card is a vehicle (The Innsmouth Conspiracy's Vehicles rule, Devil Reef's
    * Fishing Vessel): investigators at its location enter and leave it (`EnterVehicle`,
    * `LeaveVehicle`), and those in it move with it (`passengerMoves`). `limit` is "Limit N
-   * investigators in this vehicle"; without it any number fit.
+   * investigators in this vehicle"; without it any number fit. `driven` marks a car with a driver
+   * (Horror in High Gear's "Choose drivers", `driverOf`); Devil Reef's boat has none. `running` is
+   * the side of a car that prints "This vehicle is running. Investigators cannot enter or leave
+   * it." (the stopped side is the card's `back`, which its driver flips to with `turnOver`).
    */
-  vehicle?: { limit?: number };
+  vehicle?: { limit?: number; driven?: true; running?: true };
   /**
    * Only on hunter enemies: "When [it] moves via its hunter keyword, it ignores all barriers"
    * (Innsmouth Shoggoth, In Too Deep), where other hunters go around them (`stepsAroundBarriers`).

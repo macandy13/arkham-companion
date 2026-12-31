@@ -1052,6 +1052,17 @@ export function aLocation(filter: Omit<EachInPlayRef, 'ref' | 'typeCode'> = {}):
 }
 
 /**
+ * "A connecting [[Road]] location of the driver's choice": one of the locations in play `filter`
+ * matches, picked by the driver of the vehicle the effect is for (`Selector` `driver`), as Pedal to
+ * the Metal moves "each vehicle that is running" (`forEachCard`, the vehicle as `thatCard`).
+ */
+export function aLocationOfTheDriversChoice(
+  filter: Omit<EachInPlayRef, 'ref' | 'typeCode'> = {},
+): PickedCard {
+  return { ref: 'pick', among: eachInPlay({ ...filter, typeCode: 'location' }), chooser: 'driver' };
+}
+
+/**
  * "You must attach [it] to either the current agenda or the current act. Limit 1 per agenda/act.":
  * the card with the ability attaches to the current agenda or act the investigator the window
  * names picks (`Selector` `you`), only among those it may attach to (`attachable`, its
@@ -3522,6 +3533,11 @@ export function spawnEnemyEngagedWith(
   who: RelativeInvestigator = { ref: 'windowInvestigator' },
 ): AbilityEffect {
   return { type: 'SpawnEnemy', enemyId: enemy, engagedWith: who };
+}
+
+/** "If you are this vehicle's driver": holds for the driver of the card with the ability. */
+export function youDriveIt(): AbilityCondition {
+  return { kind: 'youDrive' };
 }
 
 /** "The set-aside [key] key": holds while `key` is still set aside (Altar to Dagon). */

@@ -4,6 +4,7 @@ import { cardStats, type EngineContext } from '../cards';
 import { doomGatheredOn, doomInPlay } from '../doom';
 import { keyPlace, keysControlledBy } from '../keys';
 import { barrierCountAround } from '../barriers';
+import { driverOf } from '../vehicles';
 import { type InstanceId, type InvestigatorId } from '../ids';
 import { effectiveValue, investigatorMeasure } from '../modifiers';
 import { discoverableClues } from '../restrictions';
@@ -92,6 +93,14 @@ export function conditionHolds(
     }
     case 'keySetAside':
       return keyPlace(state, condition.key)?.kind === 'setAside';
+    case 'youDrive': {
+      const you = windowRefs(ctx, state, opened).windowInvestigator;
+      return (
+        you !== undefined &&
+        opened?.cardId !== undefined &&
+        driverOf(ctx, state, opened.cardId) === you
+      );
+    }
     case 'revealedToken':
       return opened?.revealed?.some((token) => condition.tokens.includes(token)) ?? false;
     case 'turn': {

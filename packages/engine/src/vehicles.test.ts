@@ -2,6 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { rejectionOf } from '../test/utils';
 import {
   aLocation,
+  aLocationOfTheDriversChoice,
+  cardCode,
+  eachInPlay,
+  forEachCard,
+  locationOf,
+  thatCard,
+  turnOver,
+  youDriveIt,
   atLocation,
   blankAsset,
   blankEnemy,
@@ -353,6 +361,173 @@ describe('effects on the investigators in a vehicle or in none', () => {
     expect(table.board.investigators.map(({ vehicle }) => vehicle)).toEqual([
       undefined,
       'fishing_vessel',
+    ]);
+  });
+});
+
+describe('drivers and running cars', () => {
+  /** "[action] If you are this vehicle's driver: You stop the car. Flip this vehicle over." */
+  const stopTheCar = { condition: youDriveIt(), effects: [turnOver(self())] };
+  /** Horror in High Gear's car, running side: 2 investigators, nobody gets in or out. */
+  const runningCar = blankAsset('running_car', {
+    vehicle: { limit: 2, driven: true, running: true },
+    actions: [stopTheCar],
+    back: cardCode('stopped_car'),
+  });
+  /** Its stopped side, where investigators get in and out again. */
+  const stoppedCar = blankAsset('stopped_car', { vehicle: { limit: 2, driven: true } });
+  const car = instanceId('car');
+  /** The car at the Dock, beside the Fishing Vessel. */
+  const carAt = (table: PlayTable) =>
+    table.board.vehiclesAt(dock).find(({ card }) => card.id === car);
+  /** Alice and Bob at the Dock with a stopped car, the running side's data known for a flip. */
+  const stoppedAtTheDock = harbour()
+    .withCard(car, stoppedCar, atLocation(dock))
+    .withCardData(runningCar);
+  /** The same with the car running, Alice and Bob put in it as the setup boards them. */
+  const runningAtTheDock = harbour()
+    .withCard(car, runningCar, atLocation(dock))
+    .withCardData(stoppedCar);
+
+  /** The setup's "Each investigator begins play in the vehicle they chose to board": a card effect. */
+  const putInTheCar = (investigator: InvestigatorId) =>
+    ({ type: 'EnterVehicle', investigatorId: investigator, vehicleId: car }) as const;
+
+  it('keeps Bob, who got into the empty car first, at the wheel as Alice gets in after him', () => {
+    const table = onAlicesTurn(stoppedAtTheDock);
+    table.enterVehicle(bob, car);
+
+    table.enterVehicle(alice, car);
+
+    expect(carAt(table)?.driver).toBe(bob);
+  });
+
+  it('lets the players make Bob the driver of the car Alice and Bob boarded together', () => {
+    const table = onAlicesTurn(stoppedAtTheDock);
+    table.play(putInTheCar(alice));
+    table.play(putInTheCar(bob));
+
+    table.chooseDriver(bob, car);
+
+    expect(carAt(table)?.driver).toBe(bob);
+  });
+
+  it('has no driver for the Fishing Vessel, a vehicle without drivers', () => {
+    const table = onAlicesTurn(stoppedAtTheDock);
+    table.enterVehicle(alice, fishingVessel);
+
+    expect(rejectionOf(() => table.chooseDriver(alice, fishingVessel))?.code).toBe('notDriven');
+    expect(
+      table.board.vehiclesAt(dock).find(({ card }) => card.id === fishingVessel)?.driver,
+    ).toBeUndefined();
+  });
+
+  it('hands the wheel back to Alice once Bob, the chosen driver, gets out', () => {
+    const table = onAlicesTurn(stoppedAtTheDock);
+    table.play(putInTheCar(alice));
+    table.play(putInTheCar(bob));
+    table.chooseDriver(bob, car);
+
+    table.leaveVehicle(bob);
+
+    expect(carAt(table)?.driver).toBe(alice);
+  });
+
+  it('keeps Bob at the wheel Alice handed him by getting out as she gets back in a round later', () => {
+    const table = onAlicesTurn(stoppedAtTheDock);
+    table.play(putInTheCar(alice));
+    table.play(putInTheCar(bob));
+    table.leaveVehicle(alice);
+    table.endTurn(alice);
+    table.startTurn(bob);
+    table.endTurn(bob);
+    table.nextPhase();
+    table.nextPhase();
+    table.nextPhase();
+    table.nextPhase();
+    expect(table.board).toMatchObject({ round: 2, phase: 'investigation' });
+
+    table.enterVehicle(alice, car);
+
+    expect(carAt(table)?.driver).toBe(bob);
+  });
+
+  it('hands the wheel to Alice once Bob, the chosen driver, is defeated', () => {
+    const table = onAlicesTurn(stoppedAtTheDock);
+    table.play(putInTheCar(alice));
+    table.play(putInTheCar(bob));
+    table.chooseDriver(bob, car);
+
+    table.play({ type: 'DefeatInvestigator', investigatorId: bob });
+
+    expect(carAt(table)).toMatchObject({ passengers: [alice], driver: alice });
+  });
+
+  it('refuses Bob as the driver of a car he is not in', () => {
+    const table = onAlicesTurn(stoppedAtTheDock);
+    table.enterVehicle(alice, car);
+
+    expect(rejectionOf(() => table.chooseDriver(bob, car))?.code).toBe('notInThatVehicle');
+  });
+
+  it('refuses Alice the running car by her ability', () => {
+    const table = onAlicesTurn(runningAtTheDock);
+
+    expect(rejectionOf(() => table.enterVehicle(alice, car))?.code).toBe('vehicleRunning');
+  });
+
+  it('refuses Alice to get out of the running car by her ability after the setup boarded her', () => {
+    const table = PlayTable.start(runningAtTheDock);
+    table.play(putInTheCar(alice));
+    table.nextPhase();
+    table.startTurn(alice);
+
+    expect(rejectionOf(() => table.leaveVehicle(alice))?.code).toBe('vehicleRunning');
+  });
+
+  it("refuses Bob, who only rides along, the running car's action and lets Alice, the driver, stop it", () => {
+    const table = PlayTable.start(runningAtTheDock);
+    table.play(putInTheCar(alice));
+    table.play(putInTheCar(bob));
+    table.nextPhase();
+    table.startTurn(bob);
+
+    expect(rejectionOf(() => table.useCardAction(bob, car))?.code).toBe('cardActionConditionUnmet');
+    table.endTurn(bob);
+    table.startTurn(alice);
+    table.useCardAction(alice, car);
+
+    expect(carAt(table)?.card.code).toBe('stopped_car');
+  });
+
+  it('asks Bob, the driver, where each running car goes as a card moves it to a connecting location', () => {
+    const pedalToTheMetal = {
+      effects: [
+        forEachCard(
+          eachInPlay({ code: cardCode('running_car') }),
+          move(
+            thatCard(),
+            atLocation(aLocationOfTheDriversChoice({ connectedTo: locationOf(thatCard()) })),
+          ),
+        ),
+      ],
+    };
+    const table = PlayTable.start(
+      harbour(theFishingVessel, blankLocation('dock', { actions: [pedalToTheMetal] }))
+        .withConnection(dock, hiddenCove)
+        .withCard(car, runningCar, atLocation(dock))
+        .withCardData(stoppedCar),
+    );
+    table.play(putInTheCar(alice));
+    table.play(putInTheCar(bob));
+    table.chooseDriver(bob, car);
+    table.nextPhase();
+    table.startTurn(alice);
+
+    table.useCardAction(alice, dock);
+
+    expect(table.state.pending.map(({ decider }) => decider)).toEqual([
+      { kind: 'investigator', investigatorId: bob },
     ]);
   });
 });
