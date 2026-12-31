@@ -158,6 +158,7 @@ describe('Return to The Untamed Wilds’ Expedition Camp', () => {
   const alice = investigatorId('alice');
   const expeditionCamp = instanceId('expeditionCamp');
   const crossroads = instanceId('crossroads');
+  const checkForAMap = 1;
   const first = instanceId('first');
   const second = instanceId('second');
   const third = instanceId('third');
@@ -180,7 +181,7 @@ describe('Return to The Untamed Wilds’ Expedition Camp', () => {
         .withTurnOf(alice),
     );
 
-    table.useCardAction(alice, expeditionCamp, 1);
+    table.useCardAction(alice, expeditionCamp, checkForAMap);
     table.answerOnly('first');
     table.answerOnly('second');
 

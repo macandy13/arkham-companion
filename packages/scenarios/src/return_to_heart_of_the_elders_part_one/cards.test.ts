@@ -27,6 +27,7 @@ describe('Return to Heart of the Elders, Part 1’s Mouth of K’n-yan', () => {
   const alice = investigatorId('alice');
   const mouth = instanceId('mouth');
   const camp = instanceId('camp');
+  const checkForACompass = 1;
   const first = instanceId('first');
   const second = instanceId('second');
   const third = instanceId('third');
@@ -49,7 +50,7 @@ describe('Return to Heart of the Elders, Part 1’s Mouth of K’n-yan', () => {
         .withTurnOf(alice),
     );
 
-    table.useCardAction(alice, mouth, 1);
+    table.useCardAction(alice, mouth, checkForACompass);
     table.answerOnly('first');
     table.answerOnly('second');
 

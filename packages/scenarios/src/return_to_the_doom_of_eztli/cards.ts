@@ -3,6 +3,7 @@ import {
   afterTestEnds,
   cardCode,
   cardDbWith,
+  discard,
   eachInPlay,
   encounterSetCode,
   explorationDeck,
@@ -18,6 +19,7 @@ import {
   self,
   setAsideKeeping,
   shuffleEncounterTopInto,
+  shuffleScenarioDeck,
   thereAre,
   tokensOn,
   whenEntersPlay,
@@ -31,16 +33,8 @@ import { scenarioCard, setBuilders } from '../card_builders';
 import { returnToTheForgottenAgeEncounterCardDefs } from '../return_to_the_forgotten_age/encounter_sets';
 import { FORGOTTEN_AGE_SUPPLIES } from '../the_forgotten_age/supplies';
 import { mayHave } from '../the_forgotten_age/supply_checks';
-import {
-  discardFromTheTopTwoWith,
-  eachTreacheryAndEnemyOnTop,
-} from '../the_forgotten_age/treachery_check';
-import {
-  chamberOfTimeEntersPlay,
-  doomOfEztliCards,
-  ENTRYWAY_DECISION,
-  templeActs,
-} from '../the_doom_of_eztli/cards';
+import { eachTreacheryAndEnemyOnTop } from '../the_forgotten_age/treachery_check';
+import { chamberOfTimeEntersPlay, doomOfEztliCards, templeActs } from '../the_doom_of_eztli/cards';
 
 /** ArkhamDB encounter set code of Return to The Doom of Eztli's own set. */
 const RETURN_TO_THE_DOOM_OF_EZTLI_SET = encounterSetCode('return_to_the_doom_of_eztli');
@@ -79,15 +73,17 @@ const key = 'scenario.returnToTheDoomOfEztli';
 /**
  * The Entryway's "[action] Check your supplies. If you have torches: Look at the top 2 cards of the
  * exploration deck. Discard 1 treachery or enemy looked at by this effect. Shuffle the exploration
- * deck. This ability can be used at any location." With two of them on top, the taker picks.
+ * deck. This ability can be used at any location." The colon puts all of it, the shuffle too, under
+ * having torches, so nobody without them is offered it (unlike the original Entryway's, whose
+ * shuffle stands apart). With two such cards on top, the taker picks.
  */
 const checkForTorches: CardAction = {
-  ...discardFromTheTopTwoWith('torches', ENTRYWAY_DECISION, `${key}.entryway`, {
-    ref: 'pick',
-    among: eachTreacheryAndEnemyOnTop,
-    chooser: 'you',
-  }),
   fromAnyLocation: true,
+  condition: mayHave(FORGOTTEN_AGE_SUPPLIES.torches, 'you'),
+  effects: [
+    discard({ ref: 'pick', among: eachTreacheryAndEnemyOnTop, chooser: 'you' }),
+    shuffleScenarioDeck(explorationDeck),
+  ],
 };
 
 /** "Remove 1 doom from any location in play": the locations with doom, one of which the taker picks. */
