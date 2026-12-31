@@ -354,6 +354,18 @@ describe('turns, actions and tokens', () => {
     expect(table.board.investigator(alice).actions).toBe(1);
   });
 
+  it('puts the set-aside hallway into play connected from the study, where alice can move', () => {
+    const table = PlayTable.start(
+      game.withCard(hallway, blankLocation('hallway'), { kind: 'setAside' }),
+    );
+
+    table.putLocationIntoPlay(hallway, mapId('main'), { connectedTo: [study] });
+    table.moveTo(alice, hallway);
+
+    expect(table.board.connectedTo(study)).toEqual([hallway]);
+    expect(table.board.investigatorsAt(hallway).map(({ id }) => id)).toEqual([alice]);
+  });
+
   it('shows whose turn it is until they end it', () => {
     const table = PlayTable.start(game);
     table.nextPhase();

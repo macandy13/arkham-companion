@@ -122,12 +122,8 @@ const agendaAdvances: Command = { type: 'Advance', deck: 'agenda' };
  */
 function pathNextToTheBase(table: PlayTable, code: CardCode): InstanceId {
   const path = cardOf(table, code);
-  table.play({ type: 'PutLocationIntoPlay', locationId: path, mapId: SENTINEL_HILL });
-  table.play({
-    type: 'AddConnection',
-    mapId: SENTINEL_HILL,
-    from: cardOf(table, codes.baseOfTheHill),
-    to: path,
+  table.putLocationIntoPlay(path, SENTINEL_HILL, {
+    connectedTo: [cardOf(table, codes.baseOfTheHill)],
   });
   return path;
 }

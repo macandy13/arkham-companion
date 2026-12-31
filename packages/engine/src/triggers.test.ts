@@ -13,6 +13,7 @@ import {
   cluesJustDiscovered,
   randomCards,
   timesValueOf,
+  timesTheLeastOf,
   eachInZone,
   encounterDeck,
   encounterDiscard,
@@ -1664,6 +1665,70 @@ describe('trigger bus', () => {
         expect(after.cards[hilltop]?.tokens).toEqual({ clue: 3 - discovered, doom });
       },
     );
+
+    it.each<{ taken: number; spent: number }>([
+      { taken: 0, spent: 2 },
+      { taken: 1, spent: 1 },
+      { taken: 2, spent: 0 },
+    ])(
+      'spends $spent of the 2 clues alice discovers at the hilltop once a card took $taken of them first',
+      ({ taken, spent }) => {
+        const hilltop = instanceId('hilltop');
+        /** "Spend those clues", 1 doom here per clue spent, after an effect that takes `taken`. */
+        const hilltopCard = blankLocation('hilltop', {
+          clues: fixed(3),
+          abilities: [
+            afterDiscoveringClues(
+              ...(taken > 0 ? [spendClues(taken)] : []),
+              timesTheLeastOf(
+                [cluesJustDiscovered(), statOf(you(), 'clue')],
+                spendClues(1),
+                placeDoomOnSelf(1),
+              ),
+            ),
+          ],
+        });
+        const { context, state } = newGame()
+          .withLocation(hilltop, hilltopCard, { revealed: true })
+          .withInvestigator(alice, { locationId: hilltop })
+          .start();
+
+        const after = stateAfter(context, state, {
+          type: 'DiscoverClues',
+          investigatorId: alice,
+          locationId: hilltop,
+          amount: 2,
+        });
+
+        expect(tokensOf(after, alice).clue ?? 0).toBe(0);
+        expect(after.cards[hilltop]?.tokens).toEqual({
+          clue: 1,
+          ...(spent > 0 && { doom: spent }),
+        });
+      },
+    );
+
+    it('places no doom on the hilltop for the least of no quantities', () => {
+      const hilltop = instanceId('hilltop');
+      /** "After you discover clues here", 1 doom per point of the least of nothing. */
+      const hilltopCard = blankLocation('hilltop', {
+        clues: fixed(3),
+        abilities: [afterDiscoveringClues(timesTheLeastOf([], placeDoomOnSelf(1)))],
+      });
+      const { context, state } = newGame()
+        .withLocation(hilltop, hilltopCard, { revealed: true })
+        .withInvestigator(alice, { locationId: hilltop })
+        .start();
+
+      const after = stateAfter(context, state, {
+        type: 'DiscoverClues',
+        investigatorId: alice,
+        locationId: hilltop,
+        amount: 1,
+      });
+
+      expect(after.cards[hilltop]?.tokens).toEqual({ clue: 2 });
+    });
 
     it.each<{ discovered: number; count: string; quantity: Quantity; removed: number }>([
       { discovered: 1, count: 'the clues discovered', quantity: cluesJustDiscovered(), removed: 1 },
