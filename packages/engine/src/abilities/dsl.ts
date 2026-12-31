@@ -256,6 +256,20 @@ export function afterTest(
 }
 
 /**
+ * A forced ability once a basic action's test against the card has ended, its results applied:
+ * "After a successful attack … against this enemy ends" is `afterTestEnds('fight', 'pass', …)`
+ * (Harbinger of Valusia, The Sleeper Returns), after the attack's damage, where `afterTest` comes
+ * before it. A card that left play by then, as an enemy the attack defeated, no longer has it.
+ */
+export function afterTestEnds(
+  action: TestedAction,
+  outcome: SkillTestOutcome,
+  ...effects: AbilityEffect[]
+): Ability {
+  return { window: { on: 'testEnded', action, outcome }, effects };
+}
+
+/**
  * A forced ability "after you reveal one of `tokens` while [taking `action`] [against this card]",
  * whatever the test's outcome: "Forced – After you reveal a [skull] … symbol while investigating
  * the Bathroom: Lose all remaining actions and end your turn" is

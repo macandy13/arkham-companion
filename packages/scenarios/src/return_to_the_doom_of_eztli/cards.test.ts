@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   blankLocation,
+  effectiveValue,
+  engagedWith,
   explore,
   explorationDeck,
   instanceId,
@@ -8,8 +10,11 @@ import {
   mapId,
   newGame,
   placeLocation,
+  PlayTable,
   scenarioDeck,
   setAside,
+  victoryDisplay,
+  type InvestigatorId,
 } from '@arkham/engine';
 import { cardIn, stateAfter } from '@arkham/engine/test/utils';
 import { DOOM_OF_EZTLI_CODES } from '../the_doom_of_eztli/cards';
@@ -86,6 +91,105 @@ describe('Return to The Doom of Eztli card data', () => {
       kind: 'spendClues',
       location: '53027',
     });
+  });
+});
+
+describe('Harbinger of Valusia, The Sleeper Returns', () => {
+  const alice = investigatorId('alice');
+  const bob = investigatorId('bob');
+  const hall = instanceId('hall');
+  const harbinger = instanceId('harbinger');
+  const harbingerCard = cardIn(
+    returnToTheDoomOfEztliCards,
+    RETURN_TO_THE_DOOM_OF_EZTLI_CODES.harbingerOfValusia,
+  );
+
+  /** Alice alone in the hall, engaged with the Harbinger (health 10 for her), which holds `tokens`. */
+  const aliceFacingTheHarbinger = (tokens: { resource: number; damage: number }) =>
+    PlayTable.start(
+      newGame()
+        .withLocation(hall, blankLocation('hall'), { revealed: true })
+        .withInvestigator(alice, { locationId: hall })
+        .withCard(harbinger, harbingerCard, engagedWith(alice), { tokens })
+        .withTurnOf(alice),
+    );
+
+  /** The fight and evade values of the Harbinger, holding `damage`, in a game of `investigators`. */
+  const valuesWith = (damage: number, investigators: readonly InvestigatorId[]) => {
+    const table = investigators.reduce(
+      (builder, id) => builder.withInvestigator(id, { locationId: hall }),
+      newGame().withLocation(hall, blankLocation('hall'), { revealed: true }),
+    );
+    const { context, state } = table
+      .withCard(harbinger, harbingerCard, engagedWith(alice), { tokens: { damage } })
+      .start();
+    return {
+      fight: effectiveValue(context, state, state.cards[harbinger]!, 'fight'),
+      evade: effectiveValue(context, state, state.cards[harbinger]!, 'evade'),
+    };
+  };
+
+  it.each([
+    { investigators: [alice], damage: 4, fight: 2, evade: 4 },
+    { investigators: [alice], damage: 5, fight: 4, evade: 2 },
+    { investigators: [alice, bob], damage: 9, fight: 2, evade: 4 },
+    { investigators: [alice, bob], damage: 10, fight: 4, evade: 2 },
+  ])(
+    'has fight $fight and evade $evade with $damage damage in a game of $investigators',
+    ({ investigators, damage, fight, evade }) => {
+      expect(valuesWith(damage, investigators)).toEqual({ fight, evade });
+    },
+  );
+
+  it.each([
+    {
+      attempt: 'a successful attack',
+      take: (table: PlayTable) => table.fight(alice, harbinger),
+      resources: 1,
+    },
+    {
+      attempt: 'a successful evasion attempt',
+      take: (table: PlayTable) => table.evade(alice, harbinger),
+      resources: 1,
+    },
+    {
+      attempt: 'a failed evasion attempt',
+      take: (table: PlayTable) => table.evade(alice, harbinger, { result: 'fail' }),
+      resources: 0,
+    },
+  ])('holds $resources resources after $attempt', ({ take, resources }) => {
+    const table = aliceFacingTheHarbinger({ resource: 0, damage: 0 });
+
+    take(table);
+
+    expect(table.state.cards[harbinger]?.tokens.resource ?? 0).toBe(resources);
+  });
+
+  it('vanishes at its second resource for alice alone with its 3 damage and the attack’s 1, without its resources', () => {
+    const table = aliceFacingTheHarbinger({ resource: 1, damage: 3 });
+
+    table.fight(alice, harbinger, { damage: 1 });
+
+    expect(table.state.cards[harbinger]?.zone).toEqual(setAside);
+    expect(table.state.cards[harbinger]?.tokens.damage).toBe(4);
+    expect(table.state.cards[harbinger]?.tokens.resource ?? 0).toBe(0);
+  });
+
+  it('is defeated, not set aside, by the attack that deals its last damage', () => {
+    const table = aliceFacingTheHarbinger({ resource: 1, damage: 9 });
+
+    table.fight(alice, harbinger, { damage: 1 });
+
+    expect(table.state.cards[harbinger]?.zone).toEqual(victoryDisplay);
+  });
+
+  it('does not retaliate while exhausted when alice fails to attack it', () => {
+    const table = aliceFacingTheHarbinger({ resource: 0, damage: 0 });
+    table.play({ type: 'ExhaustCard', cardId: harbinger });
+
+    table.fight(alice, harbinger, { result: 'fail' });
+
+    expect(table.state.pending).toEqual([]);
   });
 });
 

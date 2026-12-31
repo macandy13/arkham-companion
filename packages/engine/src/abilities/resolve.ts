@@ -14,13 +14,7 @@ import { findInvestigator, isActiveInvestigator, requireInvestigator } from '../
 import { locationOfCard, matchesCard, setAsideCopyOf } from '../lookup';
 import { cardHasKeyword } from '../card_keywords';
 import type { KeywordName } from '../keywords';
-import {
-  type CardInstance,
-  type GameState,
-  type SkillTestOutcome,
-  type QueuedStep,
-  type TestedAction,
-} from '../state';
+import { type CardInstance, type GameState, type QueuedStep } from '../state';
 import { encounterPilesOf, type EncounterPiles } from '../encounter_decks';
 import {
   type Ability,
@@ -36,6 +30,7 @@ import {
 import type { OpenedWindow } from './window_listeners';
 import {
   afterAttacking,
+  afterTestEnds,
   checkDoomThreshold,
   enemyAttacks,
   placeDoomOnAgenda,
@@ -306,15 +301,6 @@ function keywordAbilities(ctx: EngineContext, state: GameState, card: CardInstan
       ? [afterTestEnds('investigate', 'fail', resolveHauntedAbilities(self()))]
       : []),
   ];
-}
-
-/** A forced ability once a basic action's test against the card has ended, its results applied. */
-function afterTestEnds(
-  action: TestedAction,
-  outcome: SkillTestOutcome,
-  ...effects: AbilityEffect[]
-): Ability {
-  return { window: { on: 'testEnded', action, outcome }, effects };
 }
 
 /** An effect waiting to resolve: the queue step `abilitySteps` produces. */
