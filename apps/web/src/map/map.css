@@ -104,14 +104,16 @@
 
 /*
  * The map runs on under the investigators and the turn dock, but not in the phone's detail view
- * (`data-view`), which shows one of them at a time: the area, the
- * viewport and what it moves all span the board's rows and columns there (subgrids of them), while
- * the drawing itself is fitted into the map's own cell, clear of the controls. Only a map the
- * players drag or zoom reaches under them, dimmed by their shade (game.css).
+ * (`data-view`), which shows one of them at a time: the area, the viewport and what it moves all span
+ * the board's rows and columns there (subgrids of them), while the drawing itself is fitted into the
+ * map's own cell, clear of the controls. Only a map the players drag or zoom reaches under them,
+ * dimmed by their shade (game.css). The selectors go by child, as the dialogs the map opens lie in
+ * its figure and have figures and drawings of their own.
  */
 #board:not([data-view]) > #map,
 #board:not([data-view]) > #map > [role='tabpanel'],
-#board:not([data-view]) > #map figure,
+#board:not([data-view]) > #map > figure,
+#board:not([data-view]) > #map > [role='tabpanel'] > figure,
 #board:not([data-view]) > #map .react-transform-wrapper,
 #board:not([data-view]) > #map .react-transform-component {
   display: grid;
@@ -128,13 +130,16 @@
   pointer-events: none;
 }
 
-#board:not([data-view]) > #map > :not([role='tabpanel']),
-#board:not([data-view]) > #map figure > * {
+#board:not([data-view]) > #map > :not([role='tabpanel'], figure),
+#board:not([data-view]) > #map > figure > *,
+#board:not([data-view]) > #map > [role='tabpanel'] > figure > * {
   pointer-events: auto;
 }
 
 /* Their boxes hold the buttons and let everything else through to the drawing below them. */
-#board:not([data-view]) > #map :is([role='tabpanel'], figure) {
+#board:not([data-view]) > #map > [role='tabpanel'],
+#board:not([data-view]) > #map > figure,
+#board:not([data-view]) > #map > [role='tabpanel'] > figure {
   position: relative;
   pointer-events: none;
 }
@@ -152,15 +157,15 @@
 /* The map's own cell: the row over the controls at the foot, the column beside them at the side. */
 #board:not([data-view], [data-controls='side'])
   > #map
-  :is(svg:not(svg svg), [role='toolbar'], [data-detail='expand']) {
+  :is(.react-transform-component > svg, [role='toolbar'], [data-detail='expand']) {
   grid-area: 1 / 1 / 2 / -1;
 }
 
-#board[data-controls='side'] > #map :is(svg:not(svg svg), [role='toolbar']) {
+#board[data-controls='side'] > #map :is(.react-transform-component > svg, [role='toolbar']) {
   grid-area: 1 / 1 / -1 / 2;
 }
 
-#board:not([data-view]) > #map svg:not(svg svg) {
+#board:not([data-view]) > #map .react-transform-component > svg {
   place-self: center;
   min-width: 0;
   min-height: 0;

@@ -493,13 +493,21 @@
   }
 }
 
-/* Beside the turn dock of a landscape tablet two cards fit, and the arrows wait for a third. */
-@media (orientation: landscape) and (min-width: 70rem) and (max-width: 80rem) {
+/*
+ * On an upright tablet and beside the turn dock of a landscape one two cards are sure to fit, so the
+ * arrows show from the third on.
+ */
+@media (orientation: portrait) and (min-width: 40rem),
+  (orientation: landscape) and (min-width: 70rem) and (max-width: 80rem) {
   #board[data-controls='foot'] > #investigators {
     --threat-cards-shown: 2;
   }
 
-  #board[data-controls='foot'] > #investigators > section > [data-strip] > button {
+  #board[data-controls='foot']
+    > #investigators
+    > section
+    > [data-strip]:has(li:nth-child(3))
+    > button {
     display: inline-flex;
   }
 }

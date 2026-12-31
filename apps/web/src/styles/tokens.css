@@ -434,9 +434,9 @@
   --app-bar-title-line-height: 1.1;
   /* The investigators' column at the side of a tall map (`ControlsPlace`), with the turn dock at its foot. */
   --layout-investigator-column-width: clamp(22rem, 36vw, 27.5rem);
-  /* The shade the investigators and the turn dock stand on, from clear at the map to nearly black. */
   /* How far the shade at the foot fades in, over the map's edge, so it is full behind the names. */
   --controls-shade-reach: 2rem;
+  /* The shade the investigators and the turn dock stand on, from clear at the map to nearly black. */
   --controls-shade-foot: linear-gradient(
     to bottom,
     transparent,
