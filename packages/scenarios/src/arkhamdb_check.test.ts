@@ -133,6 +133,7 @@ import { returnToExtracurricularActivityCardDefs } from './return_to_extracurric
 import { returnToTheHouseAlwaysWinsCardDefs } from './return_to_the_house_always_wins/cards';
 import { returnToTheMiskatonicMuseumCardDefs } from './return_to_the_miskatonic_museum/cards';
 import { returnToBloodOnTheAltarCardDefs } from './return_to_blood_on_the_altar/cards';
+import { returnToUndimensionedAndUnseenCardDefs } from './return_to_undimensioned_and_unseen/cards';
 import {
   RETURN_TO_THE_ESSEX_COUNTY_EXPRESS_CODES,
   returnToTheEssexCountyExpressCardDefs,
@@ -670,6 +671,7 @@ describe.each<{ campaign: string; pack: CheckedPack; cards: readonly CardStats[]
       ...returnToTheMiskatonicMuseumCardDefs,
       ...returnToTheEssexCountyExpressCardDefs,
       ...returnToBloodOnTheAltarCardDefs,
+      ...returnToUndimensionedAndUnseenCardDefs,
     ],
   },
   {
