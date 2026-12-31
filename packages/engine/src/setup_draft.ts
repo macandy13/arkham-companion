@@ -64,6 +64,8 @@ export interface SetupDraft {
   readonly cards: readonly DraftCard[];
   /** Where each investigator begins, once a step has placed them. */
   readonly investigatorLocations: Readonly<Partial<Record<InvestigatorId, InstanceId>>>;
+  /** The vehicle every investigator begins in (`MoveInvestigatorsStep.inVehicle`); none when absent. */
+  readonly investigatorVehicle?: InstanceId;
   /** Tokens `addChaosTokens` steps add to the bag for the scenario. */
   readonly chaosTokens: readonly ChaosToken[];
   /** Tokens `addChaosTokens` steps add for the rest of the campaign (`lasts: 'campaign'`). */
@@ -182,10 +184,15 @@ export function applyStep(draft: SetupDraft, step: PlacingStep, env: SetupEnv): 
     case 'nextToDeck':
       return withCard(draft, step.code, nextToDeck(step.deck), true);
     case 'moveInvestigators':
-      return moveInvestigators(
-        draft,
-        typeof step.to === 'string' ? targetId(draft.cards, step.to) : cellTargetId(draft, step.to),
-        env.investigators,
+      return withVehicle(
+        moveInvestigators(
+          draft,
+          typeof step.to === 'string'
+            ? targetId(draft.cards, step.to)
+            : cellTargetId(draft, step.to),
+          env.investigators,
+        ),
+        step.inVehicle,
       );
     case 'dealInFront':
       return dealtInFront(draft, step, env);
@@ -556,6 +563,13 @@ function moveInvestigators(
     ...revealed(draft, locationId),
     investigatorLocations: Object.fromEntries(investigators.map((id) => [id, locationId])),
   };
+}
+
+/** The draft with every investigator in the vehicle of code `vehicle`, when one is named. */
+function withVehicle(draft: SetupDraft, vehicle: CardCode | undefined): SetupDraft {
+  return vehicle === undefined
+    ? draft
+    : { ...draft, investigatorVehicle: targetId(draft.cards, vehicle) };
 }
 
 /** The draft with `locationId` revealed, as an investigator entering an unrevealed location reveals it. */

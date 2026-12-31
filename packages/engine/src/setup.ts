@@ -185,6 +185,7 @@ export function compileSetup(ctx: ScenarioContext, options: SetupOptions): Start
           draft.investigatorClues,
         ),
         ...(location === undefined ? {} : { locationId: location }),
+        ...(draft.investigatorVehicle && { vehicle: draft.investigatorVehicle }),
       };
     }),
     maps: draft.maps,

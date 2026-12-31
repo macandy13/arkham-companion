@@ -19,6 +19,8 @@ Devil Reef and Horror in High Gear (The Innsmouth Conspiracy), from their Campai
   Test: [`packages/engine/src/vehicles.test.ts › getting into and out of a vehicle › lets Alice still get out by her ability after a card effect put her in`](../../packages/engine/src/vehicles.test.ts#L149)
   Test: [`packages/engine/src/vehicles.test.ts › getting into and out of a vehicle › takes Alice out of her vehicle by a card effect, and does nothing to Bob who is in none`](../../packages/engine/src/vehicles.test.ts#L158)
   Test: [`packages/engine/src/vehicles.test.ts › effects on the investigators in a vehicle or in none › puts Bob, the other investigator, in the Fishing Vessel by a card effect Alice set off`](../../packages/engine/src/vehicles.test.ts#L359)
+  - The setup boards them the same way: "Put the Fishing Vessel story asset into play at Churning Waters. Each investigator begins play in the Fishing Vessel" (Devil Reef).
+    Test: [`packages/engine/src/setup.test.ts › compileSetup › puts the Fishing Vessel into play at the dock with every investigator in it`](../../packages/engine/src/setup.test.ts#L394)
 - "Limit N investigators in this vehicle" (Horror in High Gear's cars) refuses one more.
   Test: [`packages/engine/src/vehicles.test.ts › vehicles an investigator cannot get into › refuses Bob a rowboat for 1 investigator while Alice sits in it`](../../packages/engine/src/vehicles.test.ts#L187)
 - "You cannot enter vehicles" (Dragged Under, Hunting Deep One) refuses every way in, a card effect's too.
