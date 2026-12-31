@@ -128,6 +128,10 @@ describe('parseSpawn', () => {
       ],
     },
     {
+      text: 'Put a random set-aside location into play and spawn Eater of the Depths there.',
+      reads: [{ kind: 'randomSetAsideLocation' }],
+    },
+    {
       text: 'Location with the most [[Cultist]] enemies',
       reads: [
         {
