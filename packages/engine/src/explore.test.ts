@@ -38,6 +38,15 @@ import {
   takeHorror,
   trait,
   whenEntersPlay,
+  afterExploringFromHere,
+  whenExploringFromHere,
+  decisionId,
+  PlayTable,
+  skillTest,
+  takeDamage,
+  type CardStats,
+  whenRevealed,
+  youMustEither,
 } from './index';
 import { idsIn, rejectionFrom, stateAfter } from '../test/utils';
 
@@ -609,5 +618,110 @@ describe('a camp that deals 1 horror for a move between it and a river location'
     expect(explored.investigators.find(({ id }) => id === alice)?.locationId).toBe(canyon);
     expect(horrorOfAlice(explored)).toBe(0);
     expect(horrorOfAlice(walkedBack)).toBe(1);
+  });
+});
+
+describe('A location with an ability on exploring while at it', () => {
+  const trail = instanceId('trail');
+  const canyon = instanceId('river_canyon');
+  const thicket = instanceId('thicket');
+  /** "When you explore while at the trail: Either take 1 damage or not." */
+  const eitherWound = decisionId('either_wound');
+  const askingTrail = blankLocation('trail', {
+    symbol: 'square',
+    connectsTo: ['circle'],
+    abilities: [
+      whenExploringFromHere(
+        youMustEither(eitherWound, 'a wound?', [
+          { id: 'wound', label: 'a wound', effects: [takeDamage(1)] },
+          { id: 'none', label: 'none', effects: [] },
+        ]),
+      ),
+    ],
+  });
+  /** "After you explore while at the trail: Take 1 horror." */
+  const tiringTrail = blankLocation('trail', {
+    symbol: 'square',
+    connectsTo: ['circle'],
+    abilities: [afterExploringFromHere(takeHorror(1))],
+  });
+  /** Alice on her turn at `trailCard`; the exploration deck is still empty. */
+  const aliceAt = (trailCard: CardStats) =>
+    newGame()
+      .withLocation(trail, trailCard, { revealed: true })
+      .withInvestigator(alice, { locationId: trail })
+      .withScenarioDecks([explorationDeck])
+      .withTurnOf(alice);
+
+  it('asks alice before a card is drawn, then has her find the River Canyon', () => {
+    const table = PlayTable.start(aliceAt(askingTrail).withCard(canyon, riverCanyon, exploration));
+
+    table.play(aliceExplores);
+    expect(idsIn(table.state, exploration)).toEqual([canyon]);
+    table.answerDecision(eitherWound, 'a wound');
+    table.takeWounds(alice);
+
+    expect(table.state.cards[canyon]).toMatchObject({ zone: setAside, exploredBy: alice });
+    expect(table.board.investigator(alice)).toMatchObject({ damage: 1 });
+    expect(table.state.pending).toEqual([]);
+  });
+
+  it('has alice take 1 horror once she has moved to the River Canyon she found, not before', () => {
+    const table = PlayTable.start(aliceAt(tiringTrail).withCard(canyon, riverCanyon, exploration));
+
+    table.play(aliceExplores);
+    expect(table.board.investigator(alice)).toMatchObject({ horror: 0 });
+    table.play(placeLocation(canyon, mapId('main'), { column: 4, row: 2 }));
+    table.takeWounds(alice);
+
+    expect(table.board.location(canyon).investigators).toEqual([alice]);
+    expect(table.board.investigator(alice)).toMatchObject({ horror: 1 });
+  });
+
+  it('has alice take 1 horror after the willpower test of the treachery she drew instead', () => {
+    const thicketCard = blankTreachery('thicket', {
+      abilities: [whenRevealed(skillTest('willpower', 3, {}))],
+    });
+    const table = PlayTable.start(
+      aliceAt(tiringTrail)
+        .withCard(thicket, thicketCard, exploration)
+        // An empty encounter deck would take the discarded thicket at once.
+        .withCard(instanceId('snake'), blankTreachery('snake'), encounterDeck),
+    );
+
+    table.play(aliceExplores);
+    table.resolveRevelation(thicket);
+    expect(table.state.pending).toMatchObject([{ kind: 'skillTestResult' }]);
+    table.resolveTest('pass');
+    expect(table.state.cards[thicket]?.zone).toEqual(encounterDiscard);
+    table.takeWounds(alice);
+
+    expect(table.board.investigator(alice)).toMatchObject({ horror: 1 });
+  });
+
+  it('has alice take 1 horror when the deck runs out without a connecting location', () => {
+    const table = PlayTable.start(
+      aliceAt(tiringTrail).withCard(instanceId('rope_bridge'), ropeBridge, exploration),
+    );
+
+    table.play(aliceExplores);
+    table.takeWounds(alice);
+
+    expect(table.board.investigator(alice)).toMatchObject({ horror: 1 });
+  });
+
+  it('leaves alice alone when she explores from the camp while bob is at the trail', () => {
+    const table = PlayTable.start(
+      aliceAtCamp
+        .withLocation(trail, tiringTrail, { revealed: true })
+        .withInvestigator(investigatorId('bob'), { locationId: trail })
+        .withCard(instanceId('rope_bridge'), ropeBridge, exploration)
+        .withTurnOf(alice),
+    );
+
+    table.play(aliceExplores);
+
+    expect(table.state.pending).toEqual([]);
+    expect(table.board.investigator(alice)).toMatchObject({ horror: 0 });
   });
 });

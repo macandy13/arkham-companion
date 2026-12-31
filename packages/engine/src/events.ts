@@ -83,6 +83,7 @@ export type Event =
   | MapLayoutShifted
   | EmptySpaceRemoved
   | LocationPutInFrontOf
+  | ExplorationBegan
   | LocationExplored
   | ExplorationEnded
   | LocationCovered
@@ -424,6 +425,17 @@ export interface LocationPutInFrontOf {
 }
 
 /**
+ * `investigatorId` begins to explore from the location `locationId`, before any card is drawn. It
+ * changes nothing itself: it opens the location's `explores` window ("When you explore while at
+ * Broken Passage"). Produced by `Explore`, only from a location with such an ability.
+ */
+export interface ExplorationBegan {
+  type: 'ExplorationBegan';
+  locationId: InstanceId;
+  investigatorId: InvestigatorId;
+}
+
+/**
  * `investigatorId`'s Explore found the location `cardId` (`CardInstance.exploredBy`). Produced by
  * `Explore` after the location's `CardMoved` to set aside.
  */
@@ -438,12 +450,17 @@ export interface LocationExplored {
  * play and they moved to it (or had left the game). Produced last by `PutLocationIntoPlay` of an
  * explored card, and by an `Explore` seeking a matching symbol after it placed the found location on
  * top of the explorer's (`cardId` then is that place); it changes nothing itself and only opens the `explored` window ("After a successful
- * exploration ends", the Return to The Forgotten Age scenario cards).
+ * exploration ends", the Return to The Forgotten Age scenario cards) and, with `from`, the `exploredFrom` one.
  */
 export interface ExplorationEnded {
   type: 'ExplorationEnded';
   cardId: InstanceId;
   investigatorId: InvestigatorId;
+  /**
+   * The location the explorer was at as the found one was put into play; opens its `exploredFrom`
+   * window. Absent when what they found lies on top of it, and for one out of the game.
+   */
+  from?: InstanceId;
 }
 
 /**

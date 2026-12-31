@@ -91,6 +91,9 @@ import {
   type CardAction,
   type CardDb,
   type CardStats,
+  whenExploringFromHere,
+  ifCondition,
+  placeDoomOnSelf,
 } from '@arkham/engine';
 import { picturesOf, setBuilders, spawn } from '../card_builders';
 import {
@@ -98,7 +101,7 @@ import {
   forgottenAgeEncounterCardDefs,
 } from '../the_forgotten_age/encounter_sets';
 import { FORGOTTEN_AGE_SUPPLIES } from '../the_forgotten_age/supplies';
-import { mayHave } from '../the_forgotten_age/supply_checks';
+import { mayHave, mayLack } from '../the_forgotten_age/supply_checks';
 import { DOOM_OF_EZTLI_CODES, doomOfEztliCardDefs } from '../the_doom_of_eztli/cards';
 
 /** ArkhamDB encounter set code of The Depths of Yoth, The Forgotten Age's seventh scenario. */
@@ -474,6 +477,7 @@ const oneLevelDeeper = whenAdvanced(
  * - Abandoned Site's shroud and the Eater's evade, the current depth level;
  * - Caverns of Yoth's clues as it enters play, as many as the current depth level;
  * - Bridge over N'kai's shroud, +1 for each vengeance point in the victory display;
+ * - Broken Passage's 1 doom when an investigator without a pickaxe explores from it;
  * - Bright Canyon's 1 damage to a poisoned investigator who enters it and its action with
  *   binoculars;
  * - Lightless Shadow's and Bathophobia's tests, harder by the current depth level;
@@ -648,6 +652,12 @@ export const depthsOfYothOwnCardDefs: readonly CardStats[] = [
     cluesPerInvestigator: 0,
     symbol: 'tilde',
     connectsTo: ['circle', 'comma', 'hourglass', 'square', 'heart'],
+    abilities: [
+      ifCondition(
+        mayLack(FORGOTTEN_AGE_SUPPLIES.pickaxe, 'you'),
+        whenExploringFromHere(placeDoomOnSelf(1)),
+      ),
+    ],
   }),
   build.location({
     code: codes.abandonedSite,

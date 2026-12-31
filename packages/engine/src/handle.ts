@@ -44,7 +44,13 @@ import {
 } from './state';
 import { cardsInZone } from './lookup';
 import { drawnZone } from './zone';
-import { afterDrawSteps, followUpStep, MAX_TRIGGERED_COMMANDS, triggeredSteps } from './triggers';
+import {
+  afterDrawSteps,
+  afterExplorationSteps,
+  followUpStep,
+  MAX_TRIGGERED_COMMANDS,
+  triggeredSteps,
+} from './triggers';
 
 /**
  * Validates a command against the current state and returns the resulting events.
@@ -646,6 +652,8 @@ function resolveQueuedStep(
       return resolveSurge(resolution, step.draw);
     case 'drawResolved':
       return afterDrawSteps(ctx, state, step.drawn);
+    case 'explorationOver':
+      return afterExplorationSteps(ctx, state, step);
     case 'newLeadInvestigator':
       return emitWithEffects(resolution, newLeadInvestigatorEvents(state));
     case 'playByHand':

@@ -56,6 +56,11 @@ export const theForgottenAgeTexts = {
         rope: 'Ein Ermittler hier hat ein Seil: Schleier für diese Ermittlung um 3 reduzieren',
         none: 'Ohne Seil ermitteln',
       },
+      trailOfTheDead: {
+        prompt: '{{card}}: Prüfe deine Vorräte',
+        binoculars: 'Ein Ermittler hier hat ein Fernglas: Nichts passiert',
+        none: 'Niemand hier hat ein Fernglas: Nimm 1 Horror',
+      },
       arrowsFromTheTrees: {
         prompt: '{{card}}: Wie viele Verbündeten-Vorteilskarten kontrollierst du?',
         allies0: 'Keine: Erleide 1 Schaden',

@@ -1773,3 +1773,36 @@ describe('The Depths of Yoth resolutions', () => {
     ]);
   });
 });
+
+describe('The Depths of Yoth Broken Passage’s pickaxe', () => {
+  const brokenPassage = instanceId(`${codes.brokenPassage}#1`);
+
+  it.each([
+    { carrier: 'Roland', doom: 0 },
+    { carrier: 'Daisy', doom: 1 },
+  ])(
+    'takes $doom doom as Roland explores from there, Daisy beside him, when only $carrier has a pickaxe',
+    ({ carrier, doom }) => {
+      const having = (name: 'Roland' | 'Daisy') =>
+        carrier === name ? { supplies: { [FORGOTTEN_AGE_SUPPLIES.pickaxe]: 1 } } : {};
+      const log: CampaignLog = {
+        ...logWith({ [story.yigsFury]: count(3) }),
+        investigators: [
+          { ...rolandMember, ...having('Roland') },
+          { ...daisyMember, ...having('Daisy') },
+        ],
+      };
+      const state = stateAfter(
+        ctx,
+        started(log),
+        { type: 'MoveCard', cardId: brokenPassage, to: { kind: 'location', mapId: YOTH } },
+        { type: 'MoveInvestigator', investigatorId: roland, to: brokenPassage },
+        { type: 'MoveInvestigator', investigatorId: daisy, to: brokenPassage },
+        { type: 'Explore', investigatorId: roland, deck: explorationDeck },
+      );
+
+      expect(state.cards[brokenPassage]?.tokens.doom ?? 0).toBe(doom);
+      expect(state.pending).toEqual([]);
+    },
+  );
+});

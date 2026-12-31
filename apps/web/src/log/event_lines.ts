@@ -150,6 +150,7 @@ export function eventLine(
     case 'LayoutCellSet':
     case 'MapLayoutShifted':
     case 'LocationCovered':
+    case 'ExplorationBegan':
     case 'ExplorationEnded':
     case 'LocationPutInFrontOf':
     case 'ConnectionChanged':
