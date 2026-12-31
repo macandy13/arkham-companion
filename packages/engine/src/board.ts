@@ -69,8 +69,7 @@ function printedConnections(ctx: EngineContext, state: GameState): Edge[] {
  * Every connection that holds now: the printed ones no effect cut (`uncutPrintedConnections`),
  * then the open ones the maps declare for what no card prints (`GameMap.connections`: card text
  * such as the Main Path's "is connected to each other Woods location", or an effect) and those an
- * effect makes for a while (`GameMeta.lastingConnections`), less those the printed ones already
- * make; neither while a card has the players ignore all connections
+ * effect makes for a while (`GameMeta.lastingConnections`), each pair of locations once; none while a card has the players ignore all connections
  * (`ConnectionRule.replacesPrinted`), which leaves those cards make (`ConnectionRule.link`).
  */
 export function openConnections(ctx: EngineContext, state: GameState): Edge[] {
@@ -92,8 +91,8 @@ export function openConnections(ctx: EngineContext, state: GameState): Edge[] {
     ...inFrontConnections(ctx, state),
     ...adjacentConnections(ctx, state),
     ...rowConnections(ctx, state),
-  ].filter((edge) => !allowsEveryMove(printed, edge));
-  return joinOpposites([...printed, ...made]);
+  ];
+  return joinSamePairs([...printed, ...made]);
 }
 
 /** The connection rules of the cards in play that are not blank (`CardStats.connections`). */
@@ -218,21 +217,21 @@ export function uncutPrintedConnections(ctx: EngineContext, state: GameState): E
 }
 
 /**
- * `edges` with each pair of opposite one-way edges joined into one two-way edge, where the first
- * of them stood: a printed one way and a declared way back (a revealed Woods and the Main Path)
- * are one connection to draw and list.
+ * `edges` with those between the same two locations joined into one, where the first of them stood:
+ * a printed one way and a declared way back (a revealed Woods and the Main Path), or a way both a
+ * card and an effect make, are one connection to draw and list.
  */
-function joinOpposites(edges: readonly Edge[]): Edge[] {
+function joinSamePairs(edges: readonly Edge[]): Edge[] {
   const joined: Edge[] = [];
   for (const edge of edges) {
-    const back = edge.oneWay
-      ? joined.findIndex(
-          (other) => other.oneWay && other.from === edge.to && other.to === edge.from,
-        )
-      : -1;
-    const earlier = joined[back];
-    if (earlier) joined[back] = { ...earlier, oneWay: false };
-    else joined.push(edge);
+    const same = joined.findIndex(
+      ({ from, to }) =>
+        (from === edge.from && to === edge.to) || (from === edge.to && to === edge.from),
+    );
+    const earlier = joined[same];
+    if (earlier === undefined) joined.push(edge);
+    else if (!edge.oneWay || earlier.from !== edge.from)
+      joined[same] = { ...earlier, oneWay: false };
   }
   return joined;
 }

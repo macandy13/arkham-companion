@@ -208,6 +208,28 @@ describe('taking the keys of a cleared location', () => {
 
     expect(rejection).toEqual({ code: 'noKeysToTake', investigatorId: carol });
   });
+
+  it('refuses Alice the key on the cleared temple, whose keys only its own ability claims', () => {
+    const temple = instanceId('temple');
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(
+          temple,
+          { ...blankLocation('temple'), keysOnlyByItsAbilities: true },
+          { revealed: true, clues: 0 },
+        )
+        .withInvestigator(alice, { locationId: temple })
+        .withSetAsideKeys(['black']),
+    );
+    moveKeys(table, ['black'], onCard(temple));
+
+    const rejection = rejectionOf(() => table.play({ type: 'TakeKeys', investigatorId: alice }));
+
+    expect([rejection, table.board.location(temple).keysOnlyByItsAbilities]).toEqual([
+      { code: 'keysOnlyByItsAbilities', locationId: temple },
+      true,
+    ]);
+  });
 });
 
 describe('giving keys', () => {
