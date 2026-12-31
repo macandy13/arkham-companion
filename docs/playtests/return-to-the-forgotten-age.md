@@ -24,7 +24,7 @@ Each scenario's own checklist holds for its Return to version too ([The Untamed 
 
 **Return to The Doom of Eztli**
 
-- [ ] Ancient Hall enters play with 1 doom per investigator; its action turns 1 of its doom into a clue. The compass flips one more by hand.
+- [ ] Ancient Hall enters play with 1 doom per investigator; its action turns 1 of its doom into a clue. The compass flips one more by hand (also in Return to Turn Back Time).
 
 **Return to Threads of Fate**
 
