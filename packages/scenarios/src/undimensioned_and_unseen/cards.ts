@@ -24,6 +24,8 @@ import {
   moveEnemyTowards,
   placeDoomOnAgenda,
   playAreaOf,
+  onChosen,
+  whenEnemyDefeated,
   randomCard,
   resignAction,
   resolutionId,
@@ -39,7 +41,6 @@ import {
   thereAre,
   trait,
   whenAdvanced,
-  whenEnemyDefeated,
   whenRevealed,
   you,
   youMustEither,
@@ -48,6 +49,7 @@ import {
   type AbilityCondition,
   type AbilityEffect,
   type CardCode,
+  type CardFilter,
   type CardDb,
   type CardStats,
   type GridCell,
@@ -150,14 +152,27 @@ export const COUNTRYSIDE_CELLS = {
   coldSpringGlen: { column: 3, row: 6 },
 } as const satisfies Record<string, GridCell>;
 
+/**
+ * A Brood of Yog-Sothoth, by title rather than code: a copy is defined by its title (RR "Copy"),
+ * and Return to Undimensioned and Unseen mixes four new versions in with the original.
+ */
+export const BROOD: CardFilter = { name: 'Brood of Yog-Sothoth' };
+
 /** Every Brood of Yog-Sothoth in play. */
-const eachBrood = eachEnemy({ code: codes.broodOfYogSothoth });
+const eachBrood = eachEnemy(BROOD);
 
 /** "Each investigator at the same location as a Brood of Yog-Sothoth" (Ruin and Destruction). */
-const nearABrood = { withEnemy: { code: codes.broodOfYogSothoth } } as const;
+const nearABrood = { withEnemy: BROOD } as const;
 
 /** Every set-aside Brood of Yog-Sothoth. */
-const setAsideBrood = eachInZone(setAside, { code: codes.broodOfYogSothoth });
+const setAsideBrood = eachInZone(setAside, BROOD);
+
+/**
+ * One of the set-aside Brood of Yog-Sothoth, picked at random: the copies of the original are
+ * alike, and Return to Undimensioned and Unseen's rule asks for it ("If a Brood of Yog-Sothoth
+ * would be put into play, it is chosen at random from among the set-aside versions").
+ */
+const aSetAsideBrood = randomCard(setAsideBrood);
 
 /** "If there is a set-aside Brood of Yog-Sothoth". */
 const aBroodIsSetAside: AbilityCondition = thereAre(setAsideBrood, { min: 1 });
@@ -169,9 +184,10 @@ const aBroodIsSetAside: AbilityCondition = thereAre(setAsideBrood, { min: 1 });
 const aRandomLocation: RelativeCard = randomCard(eachInPlay({ typeCode: 'location' }));
 
 /** "Spawn 1 of the set-aside Brood of Yog-Sothoth enemies at a random location". */
-const spawnABroodAtRandom: AbilityEffect = spawnEnemyAt(
-  setAsideCopy(codes.broodOfYogSothoth),
-  aRandomLocation,
+// The Brood is chosen first, so that the location's random pick stays a pick of its own.
+const spawnABroodAtRandom: AbilityEffect = onChosen(
+  aSetAsideBrood,
+  spawnEnemyAt(thatCard(), aRandomLocation),
 );
 
 /**
@@ -197,7 +213,7 @@ const noPlaceToHide: readonly Ability[] = [
   ifThereAre(
     setAsideBrood,
     { min: 1 },
-    whenAdvanced(spawnEnemyAt(setAsideCopy(codes.broodOfYogSothoth), locationOf(lead()))),
+    whenAdvanced(spawnEnemyAt(aSetAsideBrood, locationOf(lead()))),
   ),
   {
     ...forEachInvestigator(
@@ -207,7 +223,7 @@ const noPlaceToHide: readonly Ability[] = [
             enemyAttacks(
               {
                 ref: 'pick',
-                among: eachEnemy({ code: codes.broodOfYogSothoth, at: locationOf(lead()) }),
+                among: eachEnemy({ ...BROOD, at: locationOf(lead()) }),
                 chooser: 'lead',
               },
               you(),
@@ -245,13 +261,10 @@ const obtainingTheFormula: readonly Ability[] = [
  * advance", as the last of them is defeated.
  */
 const theBroodIsEnded: Ability = {
-  ...whenEnemyDefeated(codes.broodOfYogSothoth, endScenario(resolutions.broodEnded)),
+  ...whenEnemyDefeated(BROOD, endScenario(resolutions.broodEnded)),
   condition: {
     kind: 'allOf',
-    conditions: [
-      thereAre(eachInPlay({ code: codes.broodOfYogSothoth }), { max: 0 }),
-      thereAre(setAsideBrood, { max: 0 }),
-    ],
+    conditions: [thereAre(eachInPlay(BROOD), { max: 0 }), thereAre(setAsideBrood, { max: 0 })],
   },
 };
 
@@ -461,7 +474,7 @@ const undimensionedAndUnseenOwnCardDefs: readonly CardStats[] = [
       // can branch on where the picked card stands; so the drawer says whether it was the Brood at
       // their location, asked only while a Brood is there at all.
       ifThereAre(
-        eachEnemy({ code: codes.broodOfYogSothoth, at: { ref: 'windowLocation' } }),
+        eachEnemy({ ...BROOD, at: { ref: 'windowLocation' } }),
         { min: 1 },
         whenRevealed(
           youMustEither(TOWERING_BEASTS_DECISION, `${toweringBeasts}.prompt`, [
