@@ -31,7 +31,7 @@ export const returnToTheUntamedWildsCard: CardStats = scenarioCard({
   code: RETURN_TO_THE_UNTAMED_WILDS_CODE,
   name: 'Return to The Untamed Wilds',
   set: RETURN_TO_THE_UNTAMED_WILDS_SET,
-  abilities: [afterSuccessfulExploration(shuffleEncounterTopInto(explorationDeck, 1))],
+  abilities: [afterSuccessfulExploration(...shuffleEncounterTopInto(explorationDeck, 1))],
 });
 
 /**

@@ -105,7 +105,7 @@ const shufflesACardPerClue = afterDiscoveringClues(
         id: 'none',
         label: `${riversideTempleKey}.none`,
         when: mayLack(FORGOTTEN_AGE_SUPPLIES.chalk, { at: self() }),
-        effects: [shuffleEncounterTopInto(explorationDeck, 'cluesDiscovered')],
+        effects: shuffleEncounterTopInto(explorationDeck, 'cluesDiscovered'),
       },
     ],
   ),

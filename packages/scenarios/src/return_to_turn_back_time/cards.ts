@@ -35,7 +35,7 @@ const returnToTurnBackTimeOwnCardDefs: readonly CardStats[] = [
     code: RETURN_TO_TURN_BACK_TIME_CODES.scenarioCard,
     name: 'Return to Turn Back Time',
     set: RETURN_TO_TURN_BACK_TIME_SET,
-    abilities: [afterSuccessfulExploration(shuffleEncounterTopInto(explorationDeck, 1))],
+    abilities: [afterSuccessfulExploration(...shuffleEncounterTopInto(explorationDeck, 1))],
   }),
 ];
 

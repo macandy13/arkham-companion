@@ -246,7 +246,7 @@ const returnToTheDoomOfEztliOwnCardDefs: readonly CardStats[] = [
     code: codes.scenarioCard,
     name: 'Return to The Doom of Eztli',
     set: RETURN_TO_THE_DOOM_OF_EZTLI_SET,
-    abilities: [afterSuccessfulExploration(shuffleEncounterTopInto(explorationDeck, 1))],
+    abilities: [afterSuccessfulExploration(...shuffleEncounterTopInto(explorationDeck, 1))],
   }),
   build.enemy({
     code: codes.harbingerOfValusia,

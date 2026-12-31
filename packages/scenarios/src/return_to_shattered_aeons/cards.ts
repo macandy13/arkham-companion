@@ -86,7 +86,7 @@ const returnToShatteredAeonsOwnCardDefs: readonly CardStats[] = [
     code: codes.scenarioCard,
     name: 'Return to Shattered Aeons',
     set: RETURN_TO_SHATTERED_AEONS_SET,
-    abilities: [afterSuccessfulExploration(shuffleEncounterTopInto(explorationDeck, 1))],
+    abilities: [afterSuccessfulExploration(...shuffleEncounterTopInto(explorationDeck, 1))],
   }),
   {
     ...build.location({
