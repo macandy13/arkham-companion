@@ -1691,6 +1691,7 @@ export const appTexts = {
     cardAction: {
       resign: 'Resign',
       parley: 'Parley',
+      evade: '$t(terms.evade)',
       explore: 'Explore',
       plain: '$t(terms.action)',
     },

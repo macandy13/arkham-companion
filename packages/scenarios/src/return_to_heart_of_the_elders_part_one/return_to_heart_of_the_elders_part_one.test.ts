@@ -19,7 +19,15 @@ import {
   type Command,
   type GameState,
 } from '@arkham/engine';
-import { answer, copiesOf, namesIn, stateAfter } from '@arkham/engine/test/utils';
+import {
+  answer,
+  copiesOf,
+  daisyMember,
+  makeCampaignLog,
+  namesIn,
+  rolandMember,
+  stateAfter,
+} from '@arkham/engine/test/utils';
 import {
   HEART_OF_THE_ELDERS_CODES,
   PILLARS_OF_JUDGMENT,
@@ -28,6 +36,7 @@ import {
   returnToHeartOfTheEldersPartOneCards,
 } from '../index';
 import { daisyWalker, rolandBanks, zealotInvestigatorCards } from '../investigators';
+import { RETURN_TO_THE_FORGOTTEN_AGE_SUPPLIES } from '../the_forgotten_age/supplies';
 
 const ctx = {
   cards: cardDbWith(returnToHeartOfTheEldersPartOneCards, zealotInvestigatorCards),
@@ -247,6 +256,109 @@ describe('Return to Heart of the Elders, Part 1 Feathered Serpent', () => {
       expect(boardView(ctx, state).enemyStats(featheredSerpent).fight).toBe(pillars);
     },
   );
+});
+
+describe('Return to Heart of the Elders, Part 1 Feathered Serpent’s keywords', () => {
+  const featheredSerpent = instanceId(`${returnTo.featheredSerpent}#1`);
+
+  it.each([
+    { pillars: 2, keywords: [] },
+    { pillars: 3, keywords: ['alert', 'hunter'] },
+  ])(
+    'are its own $keywords with $pillars pillar tokens on the Mouth of K’n-yan',
+    ({ pillars, keywords }) => {
+      const state = stateAfter(
+        ctx,
+        started(),
+        placeTokens(mouth, 'resource', pillars),
+        { type: 'SpawnEnemy', enemyId: featheredSerpent, at: mouth },
+        answer(`engage:${featheredSerpent}`, roland),
+      );
+
+      expect(
+        boardView(ctx, state)
+          .enemyStats(featheredSerpent)
+          .keywords.map(({ name }) => name),
+      ).toEqual(keywords);
+    },
+  );
+});
+
+describe('Return to Heart of the Elders, Part 1 Feathered Serpent’s scepter evade', () => {
+  const featheredSerpent = instanceId(`${returnTo.featheredSerpent}#1`);
+  const secondSerpent = instanceId(`${returnTo.featheredSerpent}#2`);
+  /**
+   * A campaign game in which only `carrier` has the mysterious scepter, on Roland's turn: one
+   * Feathered Serpent is engaged with him, the other with Daisy, both at the Mouth of K'n-yan.
+   */
+  const serpentsAtTheMouth = (carrier: 'Roland' | 'Daisy') => {
+    const scepter = { supplies: { [RETURN_TO_THE_FORGOTTEN_AGE_SUPPLIES.mysteriousScepter]: 1 } };
+    const setup = scenario.compileSetup(ctx, {
+      seed: 1,
+      investigators,
+      campaign: makeCampaignLog({
+        investigators: [
+          { ...rolandMember, ...(carrier === 'Roland' && scepter) },
+          { ...daisyMember, ...(carrier === 'Daisy' && scepter) },
+        ],
+        scenarioIds: [returnToHeartOfTheEldersPartOne.id],
+      }),
+    });
+    const table = PlayTable.from(ctx, setup);
+    for (const key of setup.byHand ?? []) table.play(answer(`setupByHand:${key}`, 'done'));
+    table.play({ type: 'SpawnEnemy', enemyId: featheredSerpent, at: mouth });
+    table.play(answer(`engage:${featheredSerpent}`, roland));
+    table.play({ type: 'SpawnEnemy', enemyId: secondSerpent, at: mouth });
+    table.play(answer(`engage:${secondSerpent}`, daisy));
+    table.nextPhase();
+    table.startTurn(roland);
+    return table;
+  };
+
+  it('has Roland evade it with his scepter and deals its 1 damage to the other serpent, no attack of opportunity', () => {
+    const table = serpentsAtTheMouth('Roland');
+
+    table.useCardAction(roland, featheredSerpent);
+
+    expect(table.state.cards[featheredSerpent]).toMatchObject({
+      zone: atLocation(mouth),
+      exhausted: true,
+    });
+    expect(table.state.cards[secondSerpent]?.tokens).toEqual({ damage: 1 });
+    expect(table.board.investigator(roland)).toMatchObject({ damage: 0, actions: 2 });
+    expect(table.state.pending).toEqual([]);
+  });
+
+  it('has Daisy, not Roland, the lead, choose who takes its damage among the enemies at its location', () => {
+    const basilisk = instanceId(`${original.basilisk}#1`);
+    const wingedSerpent = instanceId(`${returnTo.theWingedSerpent}#1`);
+    const woods = instanceId(`${original.timeWrackedWoods}#1`);
+    const table = serpentsAtTheMouth('Daisy');
+    table.play({ type: 'SpawnEnemy', enemyId: basilisk, at: mouth });
+    table.play(answer(`engage:${basilisk}`, roland));
+    table.play(placeLocation(woods, PILLARS_OF_JUDGMENT, { column: 0, row: 4 }));
+    table.play({ type: 'SpawnEnemy', enemyId: wingedSerpent, at: woods });
+    table.endTurn(roland);
+    table.startTurn(daisy);
+
+    table.useCardAction(daisy, secondSerpent);
+
+    expect(table.state.pending).toMatchObject([
+      {
+        decider: { kind: 'investigator', investigatorId: daisy },
+        options: [{ target: basilisk }, { target: featheredSerpent }],
+      },
+    ]);
+    table.play(answer(table.state.pending[0]?.id ?? '', basilisk));
+    expect(table.state.cards[basilisk]?.tokens).toEqual({ damage: 1 });
+    expect(table.state.cards[featheredSerpent]?.tokens.damage).toBeUndefined();
+  });
+
+  it('is not offered to Roland when only Daisy, beside him, has the scepter', () => {
+    const table = serpentsAtTheMouth('Daisy');
+
+    expect(table.board.cardAction(roland, featheredSerpent, 0)).toBeUndefined();
+  });
 });
 
 describe('Return to Heart of the Elders, Part 1 after a successful exploration', () => {

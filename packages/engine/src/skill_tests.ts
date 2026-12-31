@@ -15,7 +15,7 @@ import type { EndSkillTest, Evade, FailedAttack, Fight, Investigate, TestSkill }
 import { requestDecision, skillTestDecision, type SkillTestOutcomes } from './decisions';
 import type { DecisionRequested, Event, SkillTestEnded } from './events';
 import { handleTakeDamageAndHorror } from './handle_investigator';
-import { enemyOf, isEngagedWith, isEnemyOnTable, locationOf } from './enemies';
+import { enemyOf, isEnemyOnTable, isEvadableBy, locationOf } from './enemies';
 import { activeInvestigator, findInvestigator } from './investigators';
 import { decisionId, optionId, type InstanceId } from './ids';
 import { cardHasKeyword } from './card_keywords';
@@ -284,14 +284,10 @@ export function handleFailedAttack(
 export function handleEvade(ctx: EngineContext, state: GameState, cmd: Evade): DecisionRequested[] {
   const investigator = activeInvestigator(state, cmd.investigatorId);
   const { enemy } = enemyOf(ctx, state, cmd.enemyId);
-  const massiveHere =
-    enemy.zone.kind === 'atLocation' &&
-    enemy.zone.locationId === investigator.locationId &&
-    cardHasKeyword(ctx, state, enemy, 'massive');
   if (cmd.atAnyLocation) {
     if (!isEnemyOnTable(enemy))
       throw new CommandRejected({ code: 'enemyNotInPlay', cardId: enemy.id });
-  } else if (!isEngagedWith(enemy, investigator) && !massiveHere)
+  } else if (!isEvadableBy(ctx, state, enemy, investigator))
     throw new CommandRejected({ code: 'notEngaged', cardId: enemy.id });
   if (isEnemyRestricted(ctx, state, enemy, 'beEvaded'))
     throw new CommandRejected({ code: 'enemyCannotBeEvaded', cardId: enemy.id });

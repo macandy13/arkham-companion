@@ -44,6 +44,9 @@ import {
   blankAsset,
   cardCode,
   onlyCopy,
+  timesValueOf,
+  enemyValueOf,
+  dealDamageTo,
   optionId,
   decisionId,
   drawCards,
@@ -66,6 +69,9 @@ import {
   type UseCardAction,
   atEndOfRound,
   placeDoomOnSelf,
+  evadeAutomatically,
+  type CardStats,
+  type Zone,
 } from './index';
 import {
   answer,
@@ -2525,5 +2531,112 @@ describe('an investigate action that does something instead of discovering clues
     const table = aliceInvestigatesTheHall();
 
     expect(investigatorOf(table.state, alice).actionsRemaining).toBe(2);
+  });
+});
+
+describe('A card action with the Evade designator', () => {
+  const serpent = instanceId('serpent');
+  /** "[action]: Evade. You automatically evade the serpent and gain 1 resource." */
+  const slipAway: CardAction = {
+    designator: 'evade',
+    effects: [evadeAutomatically(self()), gainResources(1, you())],
+  };
+  /** Alice and bob in the hall on alice's turn, the serpent in `zone`. */
+  const aliceAndTheSerpent = (zone: Zone, stats: Partial<CardStats> = {}) =>
+    newGame()
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withInvestigator(alice, { locationId: hall })
+      .withInvestigator(bob, { locationId: hall })
+      .withCard(serpent, blankEnemy('serpent', { actions: [slipAway], ...stats }), zone)
+      .withTurnOf(alice);
+
+  it.each<{ where: string; zone: Zone; stats?: Partial<CardStats>; offered: boolean }>([
+    { where: 'engaged with alice', zone: engagedWith(alice), offered: true },
+    { where: 'engaged with bob beside her', zone: engagedWith(bob), offered: false },
+    {
+      where: 'aloof and engaged with nobody',
+      zone: atLocation(hall),
+      stats: { keywords: [{ name: 'aloof' }] },
+      offered: false,
+    },
+    {
+      where: 'massive at her location',
+      zone: atLocation(hall),
+      stats: { keywords: [{ name: 'massive' }] },
+      offered: true,
+    },
+    {
+      where: 'engaged with alice, but impossible to evade',
+      zone: engagedWith(alice),
+      stats: { restrictions: [{ cannot: 'beEvaded', of: 'self' }] },
+      offered: false,
+    },
+  ])('is offered to alice, on a serpent $where: $offered', ({ zone, stats, offered }) => {
+    const table = PlayTable.start(aliceAndTheSerpent(zone, stats));
+
+    expect(table.board.cardAction(alice, serpent, 0) !== undefined).toBe(offered);
+  });
+
+  it('evades the serpent for 1 action, the ghoul engaged with alice making no attack of opportunity', () => {
+    const table = PlayTable.start(
+      aliceAndTheSerpent(engagedWith(alice)).withCard(
+        ghoul,
+        blankEnemy('ghoul', { damage: 1 }),
+        engagedWith(alice),
+      ),
+    );
+
+    table.useCardAction(alice, serpent);
+
+    expect(table.state.cards[serpent]).toMatchObject({ zone: atLocation(hall), exhausted: true });
+    expect(table.board.investigator(alice)).toMatchObject({ damage: 0, actions: 2 });
+    expect(table.state.pending).toEqual([]);
+  });
+
+  it('costs alice 2 actions while her first evade of the round costs 1 more, and is that evade', () => {
+    const table = PlayTable.start(
+      aliceAndTheSerpent(engagedWith(alice)).withCard(
+        instanceId('frozen'),
+        blankTreachery('frozen', {
+          modifiers: [
+            {
+              value: 'actionCost',
+              of: 'threatArea',
+              actions: ['evade'],
+              limit: { per: 'round' },
+              by: 1,
+            },
+          ],
+        }),
+        threatAreaOf(alice),
+      ),
+    );
+    expect(table.board.cardAction(alice, serpent, 0)).toMatchObject({ actions: 2 });
+
+    table.useCardAction(alice, serpent);
+
+    expect(table.board.investigator(alice).actions).toBe(1);
+    expect(table.board.actionCost(alice, 'evade')).toBe(1);
+  });
+
+  it('can turn the evaded serpent’s 2 damage on the ghoul', () => {
+    const turnOnTheGhoul: CardAction = {
+      designator: 'evade',
+      effects: [
+        evadeAutomatically(self()),
+        timesValueOf(enemyValueOf(self(), 'damage'), dealDamageTo(onlyCopy(cardCode('ghoul')), 1)),
+      ],
+    };
+    const table = PlayTable.start(
+      aliceAndTheSerpent(engagedWith(alice), { damage: 2, actions: [turnOnTheGhoul] }).withCard(
+        ghoul,
+        blankEnemy('ghoul', { health: fixed(3) }),
+        engagedWith(bob),
+      ),
+    );
+
+    table.useCardAction(alice, serpent);
+
+    expect(table.state.cards[ghoul]?.tokens).toEqual({ damage: 2 });
   });
 });

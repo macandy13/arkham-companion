@@ -1852,6 +1852,14 @@ export function anEnemy(filter: { at?: RelativeCard } & EnemyFilter = {}): Picke
 }
 
 /**
+ * "You automatically evade the serpent" (`EvadeEnemy`), for the investigator the window names: no
+ * test, so no "successful" evade.
+ */
+export function evadeAutomatically(enemy: RelativeCard): AbilityEffect {
+  return { type: 'EvadeEnemy', enemyId: enemy, investigatorId: you() };
+}
+
+/**
  * "[Enemy] moves 1 location towards [location]" (`MoveEnemy` with `toward`), written
  * `moveEnemyTowards(eachEnemy({ trait: trait('Ghoul'), unengaged: true }), onlyCopy(codes.parlor))`.
  * With `forced`, an engaged enemy disengages and moves too ("Forced – When the round ends: each
@@ -3109,11 +3117,11 @@ export function drawnThisPhase(filter: CardFilter): Quantity {
 }
 
 /**
- * The fight or evade of the enemy `of` names, modifiers included, for a test's difficulty: "test
+ * The fight, evade or damage of the enemy `of` names, modifiers included, for a test's difficulty: "test
  * [willpower] (X), where X is that enemy's fight value" is a test of 0 with
  * `plusDifficultyPer(enemyValueOf(thatCard(), 'fight'))` (Shadowed).
  */
-export function enemyValueOf(of: RelativeCard, value: 'fight' | 'evade'): Quantity {
+export function enemyValueOf(of: RelativeCard, value: 'fight' | 'evade' | 'damage'): Quantity {
   return { kind: 'enemyValue', value, of };
 }
 

@@ -834,6 +834,7 @@ export type AbilityCommand =
           | 'MoveEnemy'
           | 'DisengageEnemy'
           | 'EnemyAttacks'
+          | 'EvadeEnemy'
           | 'EngageEnemy'
           | 'EngageReadyEnemies'
           | 'ReadyCard'
@@ -1242,7 +1243,7 @@ export type TokenX =
  *   the game keeps none ("X is the current depth level", The Depths of Yoth).
  * - `vengeance`: the vengeance points in the victory display (`vengeanceInDisplay`): "+1
  *   difficulty for each vengeance point in the victory display" (Curse of Yig).
- * - `enemyValue`: the fight or evade of each enemy `of` names, with its modifiers
+ * - `enemyValue`: the fight, evade or damage of each enemy `of` names, with its modifiers
  *   (`effectiveValue`): "test [willpower] (X), where X is that enemy's fight value" (Shadowed).
  * - `actDecks`: the act decks still in play, those holding a card (`actDecksInPlay`): "if there
  *   are only 2 act decks in play" (Threads of Fate, whose acts run in three decks side by side).
@@ -1282,7 +1283,7 @@ export type Quantity =
   | { kind: 'groupClues'; location?: never; locationWith: CardFilter }
   | { kind: 'counter'; name: CounterName }
   | { kind: 'vengeance' }
-  | { kind: 'enemyValue'; value: 'fight' | 'evade'; of: RelativeCard }
+  | { kind: 'enemyValue'; value: 'fight' | 'evade' | 'damage'; of: RelativeCard }
   | { kind: 'actDecks' }
   | { kind: 'drawnThisRound'; who: RelativeInvestigator; filter: CardFilter }
   | { kind: 'drawnThisPhase'; filter: CardFilter }
