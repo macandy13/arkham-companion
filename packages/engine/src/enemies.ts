@@ -275,9 +275,9 @@ export function isEnemyCardOnTable(ctx: EngineContext, card: CardInstance): bool
 }
 
 /**
- * The enemy's defeat once `added` damage gives it as much as its health, whether dealt
- * or moved onto it (`MoveTokens`), by the investigator `by` when known (`EnemyDefeated.by`); nothing
- * for an enemy without health.
+ * The enemy's defeat, or the events its own text puts in its place (`enemyDefeatOrAverted`), once
+ * `added` damage gives it as much as its health, whether dealt or moved onto it (`MoveTokens`), by
+ * the investigator `by` when known (`EnemyDefeated.by`); nothing for an enemy without health.
  */
 export function defeatedByDamage(
   ctx: EngineContext,
@@ -301,8 +301,7 @@ export type DefeatOrAverted = EnemyDefeated | TokensChanged | ExhaustChanged;
  * The defeat of `enemy` (`enemyDefeatedEvent`), or what its own text does instead
  * (`CardStats.defeatAverted`) while its text box isn't blank: all its damage, with the `added`
  * damage that would have defeated it, removed, and the enemy exhausted for the rest of the round,
- * the upkeep phase included (`ExhaustChanged.throughRound`). It stays where it is; a massive one is
- * then engaged with nobody, as an exhausted massive enemy never is (RR "Massive").
+ * the upkeep phase included (`ExhaustChanged.throughRound`). It stays where it is.
  */
 export function enemyDefeatOrAverted(
   ctx: EngineContext,
