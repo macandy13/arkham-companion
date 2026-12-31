@@ -610,7 +610,8 @@ export interface DecisionResolved {
 /**
  * A pending decision no longer fits the board and is taken back unanswered; removes it from
  * `GameState.pending`. Produced when an investigator leaves while the group still chooses a new
- * lead (`investigatorLeavesEvents`), which then asks again among those left.
+ * lead (`investigatorLeavesEvents`), which then asks again among those left, and for every question
+ * still open once the scenario has ended (`handle`), as nobody can answer it any more.
  */
 export interface DecisionWithdrawn {
   type: 'DecisionWithdrawn';
