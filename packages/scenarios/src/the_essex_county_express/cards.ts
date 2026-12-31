@@ -31,6 +31,7 @@ import {
   trait,
   whenAdvanced,
   whenAnInvestigatorEnters,
+  type Ability,
   type AbilityEffect,
   type CardCode,
   type CardDb,
@@ -153,12 +154,17 @@ export const TRAIN_CELLS: {
  * `connections: { link: 'adjacent' }`, so the connections follow the row, also once a car has left it.
  */
 function trainCar(options: Omit<LocationOptions, 'set' | 'traits'>): CardStats {
+  return asTrainCar(build.location({ ...options, traits: ['Train'] }));
+}
+
+/**
+ * `location` as a car of the train: connected along the row and locked until the car to its left
+ * is clear (`trainCar`), for the Return to box's cars, which belong to another encounter set.
+ */
+export function asTrainCar(location: CardStats): CardStats {
   return {
-    ...build.location({
-      ...options,
-      traits: ['Train'],
-      restrictions: [...(options.restrictions ?? []), lockedUntilTheCarToTheLeftIsClear],
-    }),
+    ...location,
+    restrictions: [...(location.restrictions ?? []), lockedUntilTheCarToTheLeftIsClear],
     connections: { link: 'adjacent' },
   };
 }
@@ -203,7 +209,7 @@ const removeTheLeftmostCar = removeLocationOutright(leftmostLocation(), { victor
  * Act 2's objective, "If there are no clues in the Engine Car, immediately advance", as an
  * investigator discovers the Engine Car's last clue.
  */
-function lastClueStartsTheEngine(engineCar: CardCode) {
+export function lastClueStartsTheEngine(engineCar: CardCode): Ability {
   return ifCondition(
     {
       kind: 'allOf',
@@ -214,6 +220,24 @@ function lastClueStartsTheEngine(engineCar: CardCode) {
     },
     afterDiscoveringClues(advanceAct()),
   );
+}
+
+/** Agenda 1's reverse side (A Tear in Reality, both versions): the leftmost car goes, and the clues. */
+export const aTearInRealityBack: readonly Ability[] = [
+  whenAdvanced(removeTheLeftmostCar, discardTheInvestigatorsClues),
+];
+
+/**
+ * Act 1, Run!, which advances as an investigator enters the Engine Car in play, one of
+ * `engineCars` (the Return to box adds a fourth).
+ */
+export function runAct(engineCars: readonly CardCode[]): CardStats {
+  return build.act({
+    code: codes.run,
+    name: 'Run!',
+    stage: 1,
+    abilities: engineCars.map((engineCar) => whenAnInvestigatorEnters(engineCar, advanceAct())),
+  });
 }
 
 /**
@@ -242,7 +266,7 @@ const theEssexCountyExpressOwnCardDefs: readonly CardStats[] = [
     name: 'A Tear in Reality',
     stage: 1,
     doom: 4,
-    abilities: [whenAdvanced(removeTheLeftmostCar, discardTheInvestigatorsClues)],
+    abilities: aTearInRealityBack,
   }),
   build.agenda({
     code: codes.theMawWidens,
@@ -279,12 +303,7 @@ const theEssexCountyExpressOwnCardDefs: readonly CardStats[] = [
       whenAdvanced(defeatEachInvestigator({ trauma: 'mental' }), endScenario(resolutions.suckedIn)),
     ],
   }),
-  build.act({
-    code: codes.run,
-    name: 'Run!',
-    stage: 1,
-    abilities: ENGINE_CARS.map((engineCar) => whenAnInvestigatorEnters(engineCar, advanceAct())),
-  }),
+  runAct(ENGINE_CARS),
   build.act({
     code: codes.getTheEngineRunning,
     name: 'Get the Engine Running!',
