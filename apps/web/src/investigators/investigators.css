@@ -53,6 +53,7 @@
     #wizard > dl > dd li > [data-initial],
     #turn > header,
     #turn li > button,
+    #investigators > nav > button,
     #investigators [data-shape='portrait']
   )
   > picture
@@ -73,6 +74,7 @@
     #wizard > dl > dd li > [data-initial],
     #turn > header,
     #turn li > button,
+    #investigators > nav > button,
     #investigators [data-shape='portrait']
   )
   > picture:not([data-picture])
@@ -464,65 +466,41 @@
 }
 
 /*
- * One investigator alone at the foot of a wide table leaves room between their portrait and the
- * turn dock: the threat area lies there, two photographs high, and the map keeps the height.
+ * At the foot of a wide table there is room between the portrait and the turn dock: the cards by
+ * the investigator, their threat area first, lie there, and the map keeps the height.
  */
-@media (orientation: landscape) and (min-width: 70rem) {
-  #board[data-controls='foot'] > #investigators:not(:has(> section ~ section)) > section {
+@media (orientation: portrait), (min-width: 70rem) {
+  #board[data-controls='foot'] > #investigators > section {
     display: grid;
-    grid-template-columns: max-content auto;
+    flex: 0 1 auto;
+    min-width: 0;
+    grid-template-columns: max-content minmax(0, auto);
     column-gap: var(--space-4);
+    align-items: center;
   }
 
-  #board[data-controls='foot'] > #investigators:not(:has(> section ~ section)) > section > * {
-    grid-column: 1;
+  #board[data-controls='foot'] > #investigators > section > * {
+    grid-column: 2;
   }
 
-  #board[data-controls='foot']
-    > #investigators:not(:has(> section ~ section))
-    > section
-    > [data-strip] {
-    grid-area: 1 / 2;
-    align-self: center;
+  #board[data-controls='foot'] > #investigators > section > article {
+    grid-area: 1 / 1 / span 3;
   }
 
-  #board[data-controls='foot']
-    > #investigators:not(:has(> section ~ section))
-    > section
-    > [data-strip]
-    > ul {
-    display: grid;
-    grid-auto-flow: column;
-    grid-template-rows: repeat(2, auto);
-    max-width: var(--threat-card-width);
-  }
-
-  /* One column of two scrolls from the third card on, and so has its arrows. */
-  #board[data-controls='foot']
-    > #investigators:not(:has(> section ~ section))
-    > section
-    > [data-strip]
-    > button {
-    display: inline-flex;
+  /* Where the turn dock needs the room, the threat area gives way and scrolls. */
+  #board[data-controls='foot'] > #investigators > section > [data-strip] > ul {
+    min-width: 0;
   }
 }
 
-@media (orientation: landscape) and (min-width: 80rem) {
-  #board[data-controls='foot']
-    > #investigators:not(:has(> section ~ section))
-    > section
-    > [data-strip]
-    > ul {
-    max-width: calc(2 * var(--threat-card-width) + var(--space-2));
+/* Beside the turn dock of a landscape tablet two cards fit, and the arrows wait for a third. */
+@media (orientation: landscape) and (min-width: 70rem) and (max-width: 80rem) {
+  #board[data-controls='foot'] > #investigators {
+    --threat-cards-shown: 2;
   }
 
-  /* Two columns of two: the arrows wait for a fifth card. */
-  #board[data-controls='foot']
-    > #investigators:not(:has(> section ~ section))
-    > section
-    > [data-strip]:not(:has(li:nth-child(5)))
-    > button {
-    display: none;
+  #board[data-controls='foot'] > #investigators > section > [data-strip] > button {
+    display: inline-flex;
   }
 }
 

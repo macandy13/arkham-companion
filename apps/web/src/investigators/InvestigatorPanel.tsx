@@ -37,7 +37,7 @@ import { Skills } from './Skills';
  * with their name, their four skills and their counters beside it. The players hold the card
  * itself, so its abilities and flavour stay off the screen to leave the board its room; a tap on
  * the portrait shows the whole card with its text (`InvestigatorCard`). Then where they are and how
- * their round goes, the cards they control (`PlayArea`) and their turn controls. Before where they are, a pentagon marks
+ * their round goes (beside the name where the panel is `docked`, which keeps it low for the map), the cards they control (`PlayArea`) and their turn controls. Before where they are, a pentagon marks
  * the lead investigator, like the game's lead investigator token, and a bookmark that reminders
  * lie on them (MH.4d2, listed by the header's Reminders), then the keys they control as the chaos
  * tokens they are (`InvestigatorView.keys`, MC8.12b); whose turn it is needs no
@@ -147,6 +147,25 @@ export function InvestigatorPanel({
     </footer>
   );
   const reminded = board.remindersOn({ investigator: investigator.id }).length;
+  const compact = docked && !whole;
+  const whereabouts = (
+    <p data-whereabouts="">
+      {lead && <span role="img" aria-label={t('investigators.lead')} data-marker="lead" />}
+      {reminded > 0 && (
+        <span
+          role="img"
+          aria-label={t('reminders.count', { count: reminded })}
+          data-marker="reminders"
+        />
+      )}
+      {investigator.keys?.map((key) => (
+        <span key={key} role="img" aria-label={keyName(key, t)} data-key="">
+          <KeyFace token={key} />
+        </span>
+      ))}
+      <span>{statusLine(investigator, onTurn, t)}</span>
+    </p>
+  );
   return (
     <section
       ref={section}
@@ -219,6 +238,7 @@ export function InvestigatorPanel({
                 investigator.name
               )}
             </h3>
+            {compact && whereabouts}
           </header>
           <Skills board={board} investigator={investigator} />
           <Counters board={board} investigator={investigator} look="tokens" />
@@ -257,22 +277,7 @@ export function InvestigatorPanel({
           <Counters board={board} investigator={investigator} whole />
         </InvestigatorCard>
       )}
-      <p data-whereabouts="">
-        {lead && <span role="img" aria-label={t('investigators.lead')} data-marker="lead" />}
-        {reminded > 0 && (
-          <span
-            role="img"
-            aria-label={t('reminders.count', { count: reminded })}
-            data-marker="reminders"
-          />
-        )}
-        {investigator.keys?.map((key) => (
-          <span key={key} role="img" aria-label={keyName(key, t)} data-key="">
-            <KeyFace token={key} />
-          </span>
-        ))}
-        <span>{statusLine(investigator, onTurn, t)}</span>
-      </p>
+      {!compact && whereabouts}
       <AllyRows board={board} investigator={investigator} cards={allies} assets={assets} />
       <PlayArea
         board={board}

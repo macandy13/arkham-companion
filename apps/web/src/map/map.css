@@ -102,6 +102,72 @@
   justify-content: center;
 }
 
+/*
+ * The map runs on under the investigators and the turn dock, but not in the phone's detail view
+ * (`data-view`), which shows one of them at a time: the area, the
+ * viewport and what it moves all span the board's rows and columns there (subgrids of them), while
+ * the drawing itself is fitted into the map's own cell, clear of the controls. Only a map the
+ * players drag or zoom reaches under them, dimmed by their shade (game.css).
+ */
+#board:not([data-view]) > #map,
+#board:not([data-view]) > #map > [role='tabpanel'],
+#board:not([data-view]) > #map figure,
+#board:not([data-view]) > #map .react-transform-wrapper,
+#board:not([data-view]) > #map .react-transform-component {
+  display: grid;
+  grid-area: 1 / 1 / -1 / -1;
+  grid-template: subgrid / subgrid;
+  align-items: stretch;
+  gap: 0;
+}
+
+#board:not([data-view]) > #map {
+  grid-row-start: map;
+  padding: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+#board:not([data-view]) > #map > :not([role='tabpanel']),
+#board:not([data-view]) > #map figure > * {
+  pointer-events: auto;
+}
+
+/* Their boxes hold the buttons and let everything else through to the drawing below them. */
+#board:not([data-view]) > #map :is([role='tabpanel'], figure) {
+  position: relative;
+  pointer-events: none;
+}
+
+#board:not([data-view]) > #map .react-transform-wrapper {
+  z-index: var(--layer-map-drawing);
+  height: auto;
+}
+
+#board:not([data-view]) > #map .react-transform-component {
+  width: auto;
+  height: auto;
+}
+
+/* The map's own cell: the row over the controls at the foot, the column beside them at the side. */
+#board:not([data-view], [data-controls='side'])
+  > #map
+  :is(svg:not(svg svg), [role='toolbar'], [data-detail='expand']) {
+  grid-area: 1 / 1 / 2 / -1;
+}
+
+#board[data-controls='side'] > #map :is(svg:not(svg svg), [role='toolbar']) {
+  grid-area: 1 / 1 / -1 / 2;
+}
+
+#board:not([data-view]) > #map svg:not(svg svg) {
+  place-self: center;
+  min-width: 0;
+  min-height: 0;
+  max-width: calc(100% - 2 * var(--space-2));
+  max-height: calc(100% - 2 * var(--space-2));
+}
+
 /* Shrinks to the area left; the drawing keeps its proportions and stays centred in the box. */
 /*
  * Pieces are dragged and the map panned by holding a finger on it, which must neither select the

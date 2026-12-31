@@ -22,11 +22,13 @@
 /* A phone's board: the investigators under the map, the bar growing only while a threat area stands over a portrait. */
 #board {
   display: grid;
+  /* Its own layers: the map's drawing lies under everything on the board, not under the playmat. */
+  isolation: isolate;
   min-height: 0;
   grid-template:
     'header' auto
     'status' auto
-    'map' 1fr
+    'map' minmax(0, 1fr)
     'investigators' auto /
     minmax(0, 1fr);
 }
@@ -40,7 +42,7 @@
   grid-template:
     'header header' auto
     'status status' auto
-    'map map' 1fr
+    'map map' minmax(0, 1fr)
     'investigators dock' auto /
     minmax(0, 1fr) auto;
 }
@@ -50,7 +52,7 @@
     grid-template:
       'header' auto
       'status' auto
-      'map' 1fr
+      'map' minmax(0, 1fr)
       'investigators' auto
       'dock' auto /
       minmax(0, 1fr);
@@ -61,7 +63,7 @@
   grid-template:
     'header header' auto
     'status investigators' auto
-    'map investigators' 1fr
+    'map investigators' minmax(0, 1fr)
     'map dock' auto /
     minmax(0, 1fr) var(--layout-investigator-column-width);
 }
@@ -77,19 +79,23 @@
   padding: var(--dialog-padding);
 }
 
-/* The controls stand on the open table in a shade that deepens away from the map. */
-#board[data-controls='foot']::before,
-#board[data-controls='side']::before {
+/*
+ * The controls stand on the open table in a shade that deepens away from the map. The map runs on
+ * under it (map.css), so what the players drag or zoom that way dims instead of being cut off.
+ */
+#board:not([data-view])::before {
   content: '';
-  z-index: -1;
+  z-index: var(--layer-controls-shade);
+  pointer-events: none;
   background: var(--controls-shade-foot);
 }
 
-#board[data-controls='foot']::before {
+#board:not([data-view], [data-controls='side'])::before {
   grid-area: investigators / investigators / -1 / -1;
+  margin-block-start: calc(-1 * var(--controls-shade-reach));
 }
 
-#board[data-controls='side']::before {
+#board[data-controls='side']:not([data-view])::before {
   grid-area: investigators / investigators / dock / dock;
   background: var(--controls-shade-side);
 }
@@ -198,6 +204,18 @@
 
 #map {
   grid-area: map;
+}
+
+/* Between their pieces the controls let the map under them be dragged. */
+#board[data-controls] > :is(#investigators, #turn),
+#board[data-controls] > #investigators > section {
+  pointer-events: none;
+}
+
+#board[data-controls] > #turn > *,
+#board[data-controls] > #investigators > :not(section),
+#board[data-controls] > #investigators > section > * {
+  pointer-events: auto;
 }
 
 /*

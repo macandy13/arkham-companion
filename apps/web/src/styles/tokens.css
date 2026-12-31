@@ -409,6 +409,12 @@
   --spinner-tick-width: 9;
   /* The keyboard focus ring, in the accent colour. */
   --focus-ring-width: 2px;
+  /*
+   * The map's drawing and the shade over it where it runs on under the controls, both below
+   * everything else on the board: the controls, the map's buttons and any dialog.
+   */
+  --layer-map-drawing: -2;
+  --layer-controls-shade: -1;
   /* The play screen's menu, above the map and its floating controls. */
   --layer-menu: 2;
   /* A card dialog lowered out of the board's way (card_dialog.css), over the board's own layers. */
@@ -429,17 +435,24 @@
   /* The investigators' column at the side of a tall map (`ControlsPlace`), with the turn dock at its foot. */
   --layout-investigator-column-width: clamp(22rem, 36vw, 27.5rem);
   /* The shade the investigators and the turn dock stand on, from clear at the map to nearly black. */
-  --controls-shade-foot: linear-gradient(to bottom, transparent, rgb(1 7 7 / 72%) 45%);
+  /* How far the shade at the foot fades in, over the map's edge, so it is full behind the names. */
+  --controls-shade-reach: 2rem;
+  --controls-shade-foot: linear-gradient(
+    to bottom,
+    transparent,
+    rgb(1 7 7 / 84%) var(--controls-shade-reach)
+  );
   --controls-shade-side: linear-gradient(to right, transparent, rgb(1 7 7 / 72%) 30%);
   /*
    * An investigator on the table (`InvestigatorPanel`): the portrait in its ring of roots, whose
    * hole is this share of the ring's picture, large where one investigator has the panel's room.
    */
   --portrait-size: 6.5rem;
-  --portrait-size-large: 8rem;
+  --portrait-size-foot: 6.25rem;
   --portrait-row-height-foot: 2rem;
   --portrait-size-side: 10.5rem;
-  --portrait-size-side-two: 8.5rem;
+  /* The investigators whose panel is put away (`OtherInvestigators`). */
+  --other-portrait-size: 3rem;
   --portrait-size-phone: 4.75rem;
   --portrait-ring-inset: 0.13;
   --portrait-name-size: 1.5rem;
@@ -1360,7 +1373,11 @@
   --menu-shadow: 0 var(--space-2) var(--space-4) rgb(40 30 15 / 30%);
   --playmat: var(--playmat-parchment);
   --header-shade: linear-gradient(to bottom, rgb(250 245 232 / 90%), rgb(250 245 232 / 35%));
-  --controls-shade-foot: linear-gradient(to bottom, transparent, rgb(250 245 232 / 78%) 45%);
+  --controls-shade-foot: linear-gradient(
+    to bottom,
+    transparent,
+    rgb(250 245 232 / 86%) var(--controls-shade-reach)
+  );
   --controls-shade-side: linear-gradient(to right, transparent, rgb(250 245 232 / 78%) 30%);
   /* On a light table what is lit is darker, not lighter. */
   --color-accent-light: #6b4f1c;

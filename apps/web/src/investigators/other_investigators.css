@@ -1,0 +1,67 @@
+/*
+ * The investigators whose panel is put away (OtherInvestigators): small round portraits, two
+ * over each other beside the panel at the foot of the table, in a row over it at its side.
+ */
+#investigators > nav {
+  display: grid;
+  flex: none;
+  grid-template-rows: repeat(2, auto);
+  grid-auto-flow: column;
+  gap: var(--space-1);
+  align-content: center;
+}
+
+#board[data-controls='side'] > #investigators > nav {
+  grid-template-rows: auto;
+  justify-content: start;
+}
+
+#investigators > nav > button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--other-portrait-size);
+  height: var(--other-portrait-size);
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: var(--border-width) solid var(--color-accent);
+  border-radius: var(--radius-round);
+  background: var(--color-surface);
+  filter: var(--piece-shadow);
+}
+
+/* The initial, until the card's picture has loaded over it. */
+#investigators > nav > button::before {
+  content: attr(data-initial) / '';
+  color: var(--color-text);
+  font-family: var(--font-family-title);
+  font-size: var(--font-size-subtitle);
+}
+
+#investigators > nav > button > picture {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: var(--radius-round);
+}
+
+#investigators > nav > button:not([data-status='active']) {
+  opacity: var(--eliminated-opacity);
+}
+
+/* The cards in their threat area. */
+#investigators > nav > button > data {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-end: 0;
+  z-index: 1;
+  min-width: 1.4em;
+  padding-inline: var(--space-1);
+  box-sizing: border-box;
+  border-radius: var(--radius-pill);
+  background: var(--color-danger);
+  color: var(--color-text);
+  font-size: var(--font-size-note);
+  line-height: 1.4;
+}

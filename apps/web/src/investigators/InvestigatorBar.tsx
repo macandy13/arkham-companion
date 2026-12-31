@@ -4,11 +4,14 @@ import { type PrintedInvestigator, type SoakAssetDef, type WeaknessDef } from '@
 import './investigators.css';
 import './card_effects.css';
 import { InvestigatorPanel } from './InvestigatorPanel';
+import { OtherInvestigators } from './OtherInvestigators';
 import { canStartTurn } from './turnSteps';
 
 /**
- * The bar of investigator panels along the foot of the play screen, one per investigator in seat
- * order (`BoardView.investigators`), so everyone's status is in view at once. It replaces the
+ * The investigators at the foot or the side of the play screen. Only one acts at a time, so off the
+ * phone the focused investigator alone has a panel (`useFocus`: whose turn it is, or whoever the
+ * players tapped since) and the others wait beside it as small portraits (`OtherInvestigators`),
+ * which leaves the map their room. The panel replaces the
  * health and sanity dials and the clue and resource piles on the table: a counter changes in its
  * − / + bubble (`CounterBubble`), which plays the open game's actions (`usePlay`); nothing is tapped while a step is queued
  * (`usePlay().busy`).
@@ -56,16 +59,19 @@ export function InvestigatorBar({
    */
   onFocus?: ((investigator: InvestigatorId | undefined) => void) | undefined;
   /**
-   * The turn dock (`TurnDock`) holds the turn controls, so the panels leave them out; the phone,
-   * which has no dock, keeps them in its panels.
+   * The turn dock (`TurnDock`) holds the turn controls, so the panel leaves them out, and one panel
+   * shows at a time; the phone, which has no dock, keeps them in its panels, one per investigator
+   * in seat order.
    */
   docked?: boolean;
 }) {
   const [focus, setFocus] = useFocus(board);
   useEffect(() => onFocus?.(focus), [focus, onFocus]);
+  const shown = docked ? board.investigators.filter(({ id }) => id === focus) : board.investigators;
   return (
     <>
-      {board.investigators.map((investigator, seat) => (
+      {docked && <OtherInvestigators board={board} shown={focus} onShow={setFocus} />}
+      {shown.map((investigator, seat) => (
         <InvestigatorPanel
           key={investigator.id}
           seat={
@@ -95,7 +101,7 @@ export function InvestigatorBar({
 }
 
 /**
- * The investigator the phone shows in full: the one the players tapped last, until the turn
+ * The investigator shown in full: the one the players tapped last, until the turn
  * changes, else the one whose turn it is, else the lead investigator (the first one once nobody
  * leads, as everyone has left the game). A tap is kept with the round, phase and turn it was made
  * in (`turnKey`), so a new turn brings its investigator to the front without an effect, even when

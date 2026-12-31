@@ -748,6 +748,85 @@ describe('InvestigatorBar', () => {
     });
   });
 
+  describe('the one panel off the phone, the others as portraits', () => {
+    const alderAndBrook = () =>
+      PlayTable.start(
+        newGame()
+          .withLocation(study, blankLocation('study'), { revealed: true })
+          .withInvestigator(alder, { locationId: study })
+          .withInvestigator(brook, { locationId: study }),
+      );
+    const dockedBar = (table: PlayTable) => (
+      <PlayingOn table={table}>
+        <InvestigatorBar board={table.board} docked />
+      </PlayingOn>
+    );
+    /** The names on the panels shown. */
+    const panels = () =>
+      screen
+        .getAllByRole('region')
+        .map((region) => within(region).getByRole('heading').textContent);
+    /** The names of the portraits of the others. */
+    const portraits = () =>
+      within(screen.getByRole('navigation', { name: 'Other investigators' }))
+        .getAllByRole('button')
+        .map((button) => button.getAttribute('aria-label'));
+
+    it('shows brook, whose turn it is, and alder as a portrait', () => {
+      const table = alderAndBrook();
+      table.nextPhase();
+      table.startTurn(brook);
+
+      render(dockedBar(table));
+
+      expect(panels()).toEqual(['brook']);
+      expect(portraits()).toEqual(['Show alder']);
+    });
+
+    it("brings brook's panel to the front on a tap, until alder's turn ends", () => {
+      const table = alderAndBrook();
+      table.nextPhase();
+      table.startTurn(alder);
+      const { rerender } = render(dockedBar(table));
+
+      fireEvent.click(screen.getByRole('button', { name: 'Show brook' }));
+
+      expect(panels()).toEqual(['brook']);
+      expect(portraits()).toEqual(['Show alder']);
+
+      table.endTurn(alder);
+      rerender(dockedBar(table));
+
+      expect(panels()).toEqual(['alder']);
+    });
+
+    it("counts the ghoul engaged with brook on brook's portrait", () => {
+      const table = PlayTable.start(
+        newGame()
+          .withLocation(study, blankLocation('study'), { revealed: true })
+          .withInvestigator(alder, { locationId: study })
+          .withInvestigator(brook, { locationId: study })
+          .withCard(instanceId('ghoul'), blankEnemy('ghoul_minion'), engagedWith(brook)),
+      );
+
+      render(dockedBar(table));
+
+      expect(portraits()).toEqual(['Show brook, 1 card in the threat area']);
+    });
+
+    it('shows no portraits in a solo game', () => {
+      const table = PlayTable.start(
+        newGame()
+          .withLocation(study, blankLocation('study'), { revealed: true })
+          .withInvestigator(alder, { locationId: study }),
+      );
+
+      render(dockedBar(table));
+
+      expect(screen.queryByRole('navigation')).toBeNull();
+    });
+  });
+
   describe('the − / + bubble a double tap opens on a counter', () => {
     // Alder has 2 damage of 7 health, 2 horror of 6 sanity, 1 clue and 3 resources, in the
     // revealed study, which holds 2 clues.

@@ -35,17 +35,28 @@
 }
 
 /*
- * Whose turn it is: their round portrait and name, only in a column of three or more, where the
- * glow round their own portrait is far from the dock.
+ * Whose turn it is: their round portrait and name, only while the players look at another
+ * investigator's panel, since the glow round their own portrait tells it otherwise. At the foot it
+ * stands over the dock, so looking doesn't move the map.
  */
 #turn > header {
   display: none;
 }
 
-#board:has(> #investigators > section ~ section ~ section) > #turn > header {
+#board:not(:has(> #investigators > section[data-turn])) > #turn > header {
   display: flex;
   gap: var(--space-2);
   align-items: center;
+}
+
+#board[data-controls='foot'] > #turn {
+  position: relative;
+}
+
+#board[data-controls='foot'] > #turn > header {
+  position: absolute;
+  inset-block-end: 100%;
+  inset-inline-end: var(--space-3);
 }
 
 #turn h2:not(dialog h2) {
@@ -80,12 +91,13 @@
   justify-content: end;
 }
 
+/* The rings stand beside the gem and the actions left over it, so the label costs no height. */
 #turn [role='group'] > button[data-icon] {
-  grid-row: 2;
+  grid-row: 2 / 4;
 }
 
 #app #board > #turn [role='group'] > button[data-primary] {
-  grid-row: 2;
+  grid-row: 3;
   grid-column: -2;
   min-width: var(--gem-turn-width);
   min-height: var(--gem-turn-height);
@@ -97,7 +109,8 @@
  * own, in place of the action arrows the phone shows.
  */
 #board > #turn [role='group'] > ul {
-  grid-area: 1 / -2;
+  grid-area: 2 / -2;
+  align-self: end;
   justify-content: center;
   margin: 0;
   padding: 0;
@@ -119,16 +132,40 @@
   display: none;
 }
 
-/* Beside two investigators the dock draws in, so all three fit one row on a tablet. */
-#board[data-controls='foot']:has(> #investigators > section ~ section) > #turn {
-  --action-ring-size: 4.25rem;
-  --gem-turn-width: 8.5rem;
-  padding-inline: 0 var(--space-2);
+/*
+ * In a landscape table's one row, what the cards offer stands before the rings, two over each other,
+ * where it takes no height from the map.
+ */
+@media (orientation: landscape) {
+  #board[data-controls='foot'] > #turn [role='group']:has(> menu) {
+    grid-template-columns: auto repeat(4, auto) auto;
+  }
+
+  #app #board[data-controls='foot'] > #turn [role='group'] > menu {
+    display: grid;
+    grid-area: 2 / 1 / 4 / 2;
+    grid-template-rows: repeat(2, auto);
+    grid-auto-flow: column;
+    align-content: center;
+  }
+}
+
+/* At the foot the dock draws in, so it fits one row with the investigator on a tablet. */
+@media (orientation: landscape) and (max-width: 80rem) {
+  #board[data-controls='foot'] > #turn {
+    --action-ring-size: 4.25rem;
+    --gem-turn-width: 8.5rem;
+    padding-inline: 0 var(--space-2);
+  }
 }
 
 /* In the side column the gem takes a row of its own under the rings, the actions left beside it. */
 #board[data-controls='side'] > #turn [role='group'] {
   grid-template-columns: repeat(4, 1fr);
+}
+
+#board[data-controls='side'] > #turn [role='group'] > button[data-icon] {
+  grid-row: 2;
 }
 
 #board[data-controls='side'] > #turn [role='group'] > menu {

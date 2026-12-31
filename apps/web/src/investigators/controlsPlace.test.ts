@@ -35,8 +35,7 @@ describe('controlsPlace', () => {
     { map: 'three rows', cellarRow: 6, team: alone, room: 'wide', place: 'foot' },
     { map: 'four rows', cellarRow: 9, team: alone, room: 'wide', place: 'side' },
     { map: 'three rows', cellarRow: 6, team: pair, room: 'wide', place: 'foot' },
-    { map: 'three rows', cellarRow: 6, team: pair, room: 'narrow', place: 'side' },
-    { map: 'three rows', cellarRow: 6, team: three, room: 'wide', place: 'side' },
+    { map: 'three rows', cellarRow: 6, team: three, room: 'wide', place: 'foot' },
     { map: 'three rows', cellarRow: 6, team: alone, room: 'low', place: 'side' },
     { map: 'four rows', cellarRow: 9, team: three, room: 'upright', place: 'foot' },
   ] as const)(

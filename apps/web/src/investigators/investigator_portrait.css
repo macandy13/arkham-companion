@@ -1,8 +1,7 @@
 /*
  * An investigator on the table (InvestigatorPanel): the art of their card as a round portrait in a
  * ring of roots, their name, skills and counters beside it straight on the table, without a card or
- * a frame. One investigator alone, or the one who acts in the side column, gets a larger portrait,
- * in the column over their name (below).
+ * a frame. The side column has room for a larger portrait over the name (below).
  */
 #investigators [data-shape='portrait'] {
   --ring-size: var(--portrait-size);
@@ -174,7 +173,7 @@
 }
 
 /* Where they are and what marks them, in small print under the counters, in line with them. */
-#board > #investigators > section > p[data-whereabouts] {
+#board > #investigators > section p[data-whereabouts] {
   display: flex;
   gap: var(--space-1);
   align-items: center;
@@ -184,68 +183,51 @@
   text-shadow: var(--table-text-shadow);
 }
 
-#board[data-controls] > #investigators > section > p[data-whereabouts] {
-  margin-inline-start: calc(var(--portrait-size) + var(--space-3));
-}
-
-/* Two side by side at the foot stand closer, so the turn dock fits beside them. */
-#board[data-controls='foot'] > #investigators {
-  --portrait-gap: 0.5rem;
-  --portrait-size: 6rem;
-}
-
 /*
- * Large portraits: one investigator alone, at the foot of the table beside their name, in the side
- * column over it, where the screen is high enough.
+ * Off the phone where they are shares the name's line, so the panel is no higher than its portrait
+ * and leaves the map the height.
  */
-#board[data-controls='foot'] > #investigators:not(:has(> section ~ section)) {
-  --portrait-size: var(--portrait-size-large);
-  --portrait-name-size: var(--portrait-name-size-large);
-  --portrait-row-height: var(--portrait-row-height-foot);
-  --portrait-gap: 0.875rem;
+#investigators [data-shape='portrait'] > header:has(> [data-whereabouts]) {
+  display: flex;
+  gap: var(--space-3);
+  align-items: baseline;
 }
 
+#investigators [data-shape='portrait'] > header > h3 {
+  min-width: 0;
+}
+
+#investigators [data-shape='portrait'] > header > p[data-whereabouts] {
+  flex: none;
+}
+
+#board[data-controls='foot'] > #investigators {
+  --portrait-size: var(--portrait-size-foot);
+  --portrait-row-height: var(--portrait-row-height-foot);
+}
+
+/* In the side column the portrait stands over the name, larger, where the screen is high enough. */
 @media (min-height: 46rem) {
-  #board[data-controls='side'] > #investigators:not(:has(> section ~ section)) > section {
+  #board[data-controls='side'] > #investigators > section {
     --portrait-size: var(--portrait-size-side);
     --portrait-name-size: var(--portrait-name-size-large);
     --portrait-row-height: 2.5rem;
     --portrait-gap: 1.125rem;
   }
 
-  #board[data-controls='side']
-    > #investigators:not(:has(> section ~ section))
-    > section
-    [data-shape='portrait'] {
+  #board[data-controls='side'] > #investigators [data-shape='portrait'] {
     grid-template: 'portrait' auto 'name' auto 'skills' auto 'counters' auto / minmax(0, 1fr);
   }
 
   #board[data-controls='side']
-    > #investigators:not(:has(> section ~ section))
-    > section
+    > #investigators
     [data-shape='portrait']
     > :is(picture, [data-full-card]) {
     justify-self: start;
   }
 
-  #board[data-controls='side']
-    > #investigators:not(:has(> section ~ section))
-    > section
-    [data-shape='portrait']
-    > picture {
+  #board[data-controls='side'] > #investigators [data-shape='portrait'] > picture {
     width: calc(var(--ring-size) * (1 - 2 * var(--portrait-ring-inset)));
-  }
-
-  #board[data-controls='side']
-    > #investigators:not(:has(> section ~ section))
-    > section
-    > p[data-whereabouts] {
-    margin-inline-start: 0;
-  }
-
-  /* Two stand beside their names, the one who acts larger, so both fit over the turn dock. */
-  #board[data-controls='side'] > #investigators:has(> section ~ section) > section[data-focus] {
-    --portrait-size: var(--portrait-size-side-two);
   }
 }
 
