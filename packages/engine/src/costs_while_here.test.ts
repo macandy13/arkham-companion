@@ -144,12 +144,12 @@ describe('a location where investigating and exploring cost 3 resources more', (
   });
 
   it.each([
-    { answered: 'pay 3', resources: 2 },
-    { answered: 'compass', resources: 5 },
+    { answered: 'pay 3', resources: 0 },
+    { answered: 'compass', resources: 3 },
   ])(
-    'asks alice before she investigates when the game can’t tell: “$answered” leaves her $resources resources, for one action',
+    'asks alice, with 3 resources, before she investigates when the game can’t tell: “$answered” leaves her $resources, for one action',
     ({ answered, resources }) => {
-      const table = PlayTable.start(aliceAt({ waived: always }));
+      const table = PlayTable.start(aliceAt({ waived: always, resources: 3 }));
 
       table.investigate(alice, { result: 'open' });
       table.answerDecision(toll, answered);

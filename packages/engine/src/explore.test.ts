@@ -839,6 +839,9 @@ describe('A location whose explorer finds 2 connecting locations', () => {
     table.play(placeCanyon);
 
     expect(table.board.location(canyon).investigators).toEqual([alice]);
+    expect(table.events.filter(({ type }) => type === 'ExplorationEnded')).toMatchObject([
+      { cardId: canyon },
+    ]);
     expect(table.state.pending).toEqual([]);
   });
 

@@ -7,7 +7,7 @@ import { requestDecision } from './decisions';
 import { hasActiveAbilities } from './doom';
 import type { DecisionRequested, TokensChanged } from './events';
 import { optionId, type DecisionId } from './ids';
-import { paidTokens } from './investigators';
+import { asIfAt, paidTokens } from './investigators';
 import { requireCard } from './lookup';
 import type { CardInstance, GameState, Investigator } from './state';
 
@@ -45,12 +45,7 @@ export function costWhileHere(
   const location = requireCard(state.cards, locationId);
   const cost = cardStats(ctx.cards, location.code).costWhileHere;
   if (cost === undefined || !hasActiveAbilities(ctx, state, location)) return undefined;
-  const asIfThere: GameState = {
-    ...state,
-    investigators: state.investigators.map((other) =>
-      other.id === investigator.id ? { ...other, locationId } : other,
-    ),
-  };
+  const asIfThere = asIfAt(state, investigator.id, locationId);
   const holds = (condition: AbilityCondition): boolean =>
     constantConditionHolds(ctx, asIfThere, condition, location, investigator.id);
   if (!holds(cost.owed)) return undefined;

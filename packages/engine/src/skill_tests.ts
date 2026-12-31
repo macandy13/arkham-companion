@@ -16,7 +16,7 @@ import { requestDecision, skillTestDecision, type SkillTestOutcomes } from './de
 import type { DecisionRequested, Event, SkillTestEnded } from './events';
 import { handleTakeDamageAndHorror } from './handle_investigator';
 import { enemyOf, isEnemyOnTable, isEvadableBy, locationOf } from './enemies';
-import { activeInvestigator, findInvestigator } from './investigators';
+import { activeInvestigator, asIfAt, findInvestigator } from './investigators';
 import { decisionId, optionId, type InstanceId } from './ids';
 import { cardHasKeyword } from './card_keywords';
 import { requireCard } from './lookup';
@@ -114,12 +114,11 @@ export function handleInvestigate(ctx: EngineContext, state: GameState, cmd: Inv
     const paid = replay([owed.payment], state);
     return [owed.payment, ...handleInvestigate(ctx, paid, { ...cmd, costSettled: true })];
   }
-  // Rules Reference, "Triggered Abilities": the reaction is theirs only at its location.
+  const asIfThere = asIfAt(state, investigator.id, location.id);
   const reaction =
     cmd.usesOptional === undefined &&
-    location.id === investigator.locationId &&
     !isRestrictedFor(ctx, state, investigator.id, 'trigger', 'reactions', location)
-      ? optionalUseWhenInvestigating(ctx, state, location, investigator.id)
+      ? optionalUseWhenInvestigating(ctx, asIfThere, location, investigator.id)
       : undefined;
   if (reaction !== undefined) return askToUse(state, cmd, location, reaction);
   const clues = location.tokens.clue ?? 0;
@@ -136,7 +135,7 @@ export function handleInvestigate(ctx: EngineContext, state: GameState, cmd: Inv
     prompt: 'decision.investigate',
     subject: location.id,
     test: {
-      ...testAgainst(ctx, state, investigationSkill(ctx, state, location), location, 'shroud', {
+      ...testAgainst(ctx, asIfThere, investigationSkill(ctx, state, location), location, 'shroud', {
         investigatedBy: investigator.id,
         usesOptional: cmd.usesOptional ?? false,
       }),
