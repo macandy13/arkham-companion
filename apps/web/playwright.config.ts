@@ -58,6 +58,9 @@ export default defineConfig<PictureOptions>({
   // screens it changed (e2e/fixtures/test.ts compares them).
   snapshotPathTemplate: '{testDir}/__screenshots__/{projectName}/{testFilePath}/{testName}{ext}',
   forbidOnly: !!process.env.CI,
+  // On CI Playwright fetches the PR's base for its report and kills that `git` after 3 seconds,
+  // which leaves `.git/shallow.lock` behind and fails the workflow's own fetch later on.
+  captureGitInfo: { commit: false, diff: false },
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
   use: {
@@ -84,6 +87,8 @@ export default defineConfig<PictureOptions>({
     {
       name: RECORDING_PROJECTS.flows,
       testIgnore: notFlows,
+      // Slowed down at every step, a long flow takes longer than the 30 s of a normal run.
+      timeout: 90_000,
       outputDir: 'test-results/screencast',
       use: {
         ...tablet,
