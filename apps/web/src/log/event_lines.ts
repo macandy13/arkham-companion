@@ -65,6 +65,7 @@ const SCENARIO_EVENTS = [
   'IncursionResolved',
   'ScenarioCounterChanged',
   'CampaignStoryRecorded',
+  'SupplyRecorded',
   'NoteWritten',
   'RevelationResolved',
   'PhaseChanged',
@@ -92,6 +93,7 @@ const CARD_EVENTS = [
   'CardBlanked',
   'FloodLevelChanged',
   'BarriersChanged',
+  'ConnectedUntil',
   'ReminderAdded',
   'ReminderRemoved',
   'PickedAtRandom',
@@ -229,6 +231,11 @@ function scenarioLine(
       return t('log.counterChanged', { name: event.name, from: event.from, to: event.to });
     case 'CampaignStoryRecorded':
       return storyLine(t, event.key, event.value);
+    case 'SupplyRecorded':
+      return t('log.supplyRecorded', {
+        investigator: names.investigator(event.investigatorId),
+        supply: t(`supplies.${event.supply}`),
+      });
     case 'NoteWritten':
       return t('log.note', { text: event.text });
     case 'RevelationResolved':
@@ -332,6 +339,11 @@ function cardLine(
         ? t('log.barriersCleared', { one, other })
         : t('log.barriers', { count: event.to, one, other });
     }
+    case 'ConnectedUntil':
+      return t(`log.connectedUntil.${event.connection.until}`, {
+        one: names.card(event.connection.from),
+        other: names.card(event.connection.to),
+      });
     case 'ReminderAdded': {
       const { on, blank } = event.reminder;
       const text = plainCardText(

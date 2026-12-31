@@ -39,9 +39,10 @@ import {
   type ResolutionId,
   type CounterName,
   type OptionId,
+  type SupplyId,
 } from './ids';
 import type { Defeat, EncounterCardDrawn } from './events';
-import type { GameMap, GridCell } from './map';
+import type { GameMap, GridCell, LastingConnection } from './map';
 import type { RngState } from './rng';
 import type { Zone, ZoneKey } from './zone';
 
@@ -922,6 +923,11 @@ export interface GameMeta {
    */
   lastingRestrictions?: LastingRestriction[];
   /**
+   * The connections effects make until the round ends, oldest first (`ConnectedUntil`); each
+   * goes as the round ends or either location leaves play. None when absent.
+   */
+  lastingConnections?: LastingConnection[];
+  /**
    * The clues discovered this round, one entry per discovery (`CluesDiscovered`), so a limit on
    * the clues each investigator may discover at each location each round (`LocationCardRestriction
    * .cluesEachRound`, Deep Dark) knows how many they took there; cleared when the round ends. None
@@ -1139,6 +1145,12 @@ export interface StageDeckState {
   more?: Partial<Record<DeckNumber, InstanceId>>;
 }
 
+/** A supply a team member gained during the game (`GameState.supplyChangesInGame`). */
+export interface SupplyChange {
+  code: InvestigatorCode;
+  supply: SupplyId;
+}
+
 /**
  * Complete state of one scenario in play. Only ever produced by the reducer
  * (`apply`/`replay`) from events; never mutated directly.
@@ -1190,6 +1202,12 @@ export interface GameState {
    * into the campaign log (`proposeResolution`). None when absent.
    */
   storyRecordedInGame?: readonly string[];
+  /**
+   * The supplies recorded during this game (`SupplyRecorded`), in order; `campaign` holds them
+   * already. The resolution writes them into the campaign log (`proposeResolution`). None when
+   * absent.
+   */
+  supplyChangesInGame?: readonly SupplyChange[];
   pending: Decision[];
 }
 

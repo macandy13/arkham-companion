@@ -177,6 +177,7 @@ export const appTexts = {
     counterRemoved: 'Zähler {{name}} entfernt',
     counterChanged: '{{name}}: {{from}} → {{to}}',
     storyRecorded: 'Kampagnenlogbuch: {{text}}',
+    supplyRecorded: '{{investigator}} notiert {{supply}} bei den Vorräten',
     storyStruck: 'Kampagnenlogbuch: {{text}} gestrichen',
     storyCount: 'Kampagnenlogbuch: {{text}} {{count}}',
     note: 'Notiz: {{text}}',
@@ -192,6 +193,7 @@ export const appTexts = {
     barriers_one: 'Jetzt liegt 1 Barriere zwischen {{one}} und {{other}}',
     barriers_other: 'Jetzt liegen {{count}} Barrieren zwischen {{one}} und {{other}}',
     barriersCleared: 'Zwischen {{one}} und {{other}} liegt keine Barriere mehr',
+    connectedUntil: { round: '{{one}} und {{other}} sind bis zum Ende der Runde verbunden' },
     reminderAdded: 'Erinnerung an {{holder}}: {{text}}',
     reminderOnTable: 'Erinnerung: {{text}}',
     reminderRemoved: 'Erinnerung entfernt: {{text}}',
@@ -460,6 +462,8 @@ export const appTexts = {
     foundLabel: 'Ort gefunden',
     foundPrompt:
       '{{name}} hat {{card}} gefunden: bringe den Ort auf der Karte ins Spiel, dann geht {{name}} dorthin',
+    foundPromptOwnText:
+      '{{name}} hat {{card}} gefunden: bringe den Ort auf der Karte ins Spiel, dann sagt sein eigener Text, ob {{name}} dorthin geht',
     foundPromptStays:
       '{{name}} hat {{card}} gefunden: bringe den Ort auf der Karte ins Spiel. {{name}} kann sich gerade nicht bewegen und bleibt am bisherigen Ort',
     place: {
@@ -618,6 +622,7 @@ export const appTexts = {
     potentialSacrifices: 'Mögliche Opfer',
     sacrificed: 'Unter dem Agendadeck',
     tidalTunnel: 'Gezeitentunnel-Deck',
+    unfathomableDepths: 'Unergründliche-Tiefen-Deck',
     leads: 'Spurendeck',
     beneathFindingAgentHarper: 'Unter „Agent Harper finden“',
   },
@@ -648,6 +653,9 @@ export const appTexts = {
     gasoline: 'Benzin',
     pocketknife: 'Taschenmesser',
     pickaxe: 'Spitzhacke',
+    mysteriousScepter: 'Mysteriöses Zepter',
+    stickyGoop: 'Klebrige Substanz',
+    keyOfEztli: 'Schlüssel von Eztli',
   },
   reliance: {
     title: 'Was die App meldet',

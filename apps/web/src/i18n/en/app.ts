@@ -177,6 +177,7 @@ export const appTexts = {
     counterRemoved: 'Counter {{name}} removed',
     counterChanged: '{{name}}: {{from}} → {{to}}',
     storyRecorded: 'Campaign log: {{text}}',
+    supplyRecorded: '{{investigator}} records {{supply}} in their supplies',
     storyStruck: 'Campaign log: {{text}} struck out',
     storyCount: 'Campaign log: {{text}} {{count}}',
     note: 'Note: {{text}}',
@@ -192,6 +193,7 @@ export const appTexts = {
     barriers_one: 'Now 1 barrier stands between {{one}} and {{other}}',
     barriers_other: 'Now {{count}} barriers stand between {{one}} and {{other}}',
     barriersCleared: 'No barrier stands between {{one}} and {{other}} any more',
+    connectedUntil: { round: '{{one}} and {{other}} are connected until the end of the round' },
     reminderAdded: 'Reminder on {{holder}}: {{text}}',
     reminderOnTable: 'Reminder: {{text}}',
     reminderRemoved: 'Reminder removed: {{text}}',
@@ -454,6 +456,8 @@ export const appTexts = {
     went: '{{card}}: {{place}}',
     foundLabel: 'Location found',
     foundPrompt: '{{name}} found {{card}}: put it into play on the map, then {{name}} moves there',
+    foundPromptOwnText:
+      '{{name}} found {{card}}: put it into play on the map, then its own text says whether {{name}} moves there',
     foundPromptStays:
       '{{name}} found {{card}}: put it into play on the map. {{name}} can’t move now and stays where they are',
     place: {
@@ -614,6 +618,7 @@ export const appTexts = {
     potentialSacrifices: 'Potential sacrifices',
     sacrificed: 'Underneath the agenda deck',
     tidalTunnel: 'Tidal Tunnel deck',
+    unfathomableDepths: 'Unfathomable Depths deck',
     leads: 'Leads deck',
     beneathFindingAgentHarper: 'Beneath Finding Agent Harper',
   },
@@ -645,6 +650,9 @@ export const appTexts = {
     gasoline: 'Gasoline',
     pocketknife: 'Pocketknife',
     pickaxe: 'Pickaxe',
+    mysteriousScepter: 'Mysterious scepter',
+    stickyGoop: 'Sticky goop',
+    keyOfEztli: 'Key of Eztli',
   },
   reliance: {
     title: 'What the app tells you',

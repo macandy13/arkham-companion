@@ -15,8 +15,9 @@ import type {
   ReminderId,
   ResolutionId,
   ScenarioId,
+  SupplyId,
 } from './ids';
-import type { Edge, GameMap, GridCell } from './map';
+import type { Edge, GameMap, GridCell, LastingConnection } from './map';
 import type { Rejection } from './rejection';
 import type { Reminder } from './reminders';
 import type { InvestigatorRestriction } from './restrictions';
@@ -55,6 +56,7 @@ export type Event =
   | ScenarioCounterChanged
   | KeyMoved
   | CampaignStoryRecorded
+  | SupplyRecorded
   | NoteWritten
   | CardMoved
   | TokensChanged
@@ -73,6 +75,7 @@ export type Event =
   | CardFlipped
   | CardCodeChanged
   | ConnectionChanged
+  | ConnectedUntil
   | MapAdded
   | LayoutCellSet
   | EmptySpacePlaced
@@ -214,6 +217,13 @@ export interface CampaignStoryRecorded {
   type: 'CampaignStoryRecorded';
   key: string;
   value: StoryValue;
+}
+
+/** An investigator recorded one more `supply` during a campaign game. Produced by `RecordSupply`. */
+export interface SupplyRecorded {
+  type: 'SupplyRecorded';
+  investigatorId: InvestigatorId;
+  supply: SupplyId;
 }
 
 /** The players' own note in the game log, trimmed. Produced by `WriteNote`; changes no state. */
@@ -440,6 +450,12 @@ export interface LocationCovered {
   locationId: InstanceId;
   coveredId: InstanceId;
   explorer?: InvestigatorId;
+}
+
+/** An effect connected two locations for a while (`GameMeta.lastingConnections`). Produced by `ConnectUntil`. */
+export interface ConnectedUntil {
+  type: 'ConnectedUntil';
+  connection: LastingConnection;
 }
 
 /**

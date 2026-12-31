@@ -33,14 +33,16 @@ import { handleChangeFloodLevel } from './handle_flood';
 import { handleChooseDriver, handleEnterVehicle, handleLeaveVehicle } from './vehicles';
 import { handlePickAtRandom, handleResolveAtRandom, pickedOutcome } from './handle_random';
 import { handleConnectFromCosmos, handleDrawFromCosmos } from './cosmos';
-import { handleRecordCampaignStory, handleWriteNote } from './handle_story';
+import { handleRecordCampaignStory, handleRecordSupply, handleWriteNote } from './handle_story';
 import { handleChangeScenarioCounter, handleRemoveScenarioCounter } from './handle_counters';
 import type { Event } from './events';
 import { handleAttachPlayerCard } from './player_cards';
 import { handlePutAssetIntoPlay } from './assets';
 import {
   handleAddConnection,
+  handleConnectUntil,
   handleAddMap,
+  handleFinishExploration,
   handlePutLocationIntoPlay,
   handlePutLocationsBeside,
   handleMoveLocationOnMap,
@@ -331,6 +333,7 @@ const COMMAND_SPECS: CommandSpecs = {
   MoveCard: { handle: (ctx, state, command) => handleMoveCard(ctx, state, command), byHand: true },
   AddMap: { handle: handleAddMap },
   PutLocationIntoPlay: { handle: handlePutLocationIntoPlay, byHand: true },
+  FinishExploration: { handle: handleFinishExploration },
   PutLocationsBeside: { handle: handlePutLocationsBeside },
   // The map's layout and connections are the players' to fix whenever they are wrong, as a card
   // says or a misread one needs, also while the game asks them something (an enemy phase attack).
@@ -343,6 +346,7 @@ const COMMAND_SPECS: CommandSpecs = {
   RemoveEmptySpace: { handle: (_ctx, state, command) => handleRemoveEmptySpace(state, command) },
   RemoveLocation: { handle: handleRemoveLocation, byHand: true },
   AddConnection: { handle: handleAddConnection, byHand: true, allowedWhilePending: true },
+  ConnectUntil: { handle: (_ctx, state, command) => handleConnectUntil(state, command) },
   RemoveConnection: { handle: handleRemoveConnection, byHand: true, allowedWhilePending: true },
   RevealLocation: { handle: handleRevealLocation, byHand: true },
   FlipCard: { handle: handleFlipCard, byHand: true },
@@ -444,6 +448,7 @@ const COMMAND_SPECS: CommandSpecs = {
     byHand: true,
     handle: (_ctx, state, command) => handleRecordCampaignStory(state, command),
   },
+  RecordSupply: { handle: (_ctx, state, command) => handleRecordSupply(state, command) },
   WriteNote: {
     handle: (_ctx, _state, command) => handleWriteNote(command),
     // A note records what the players see, often a question on screen or the end of the game.

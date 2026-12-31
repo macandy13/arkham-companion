@@ -5,9 +5,9 @@ import {
   type ScenarioDefinition,
   type ScenarioResolutions,
   type SetupStep,
-  byHand,
 } from '@arkham/engine';
 import { returnToSetup } from '../return_to';
+import { RETURN_TO_THE_FORGOTTEN_AGE_SUPPLIES } from '../the_forgotten_age/supplies';
 import { RETURN_TO_THE_FORGOTTEN_AGE_SET_SWAPS } from '../return_to_the_forgotten_age/encounter_sets';
 import { DEPTHS_OF_YOTH_CODES, DEPTHS_OF_YOTH_RESOLUTIONS } from '../the_depths_of_yoth/cards';
 import { depthsOfYothResolutions } from '../the_depths_of_yoth/resolutions';
@@ -16,7 +16,8 @@ import { RETURN_TO_THE_DEPTHS_OF_YOTH_CODES, RETURN_TO_THE_DEPTHS_OF_YOTH_SET } 
 
 const original = DEPTHS_OF_YOTH_CODES;
 const codes = RETURN_TO_THE_DEPTHS_OF_YOTH_CODES;
-const resolutionKey = 'scenario.returnToTheDepthsOfYoth.resolution';
+const supplies = RETURN_TO_THE_FORGOTTEN_AGE_SUPPLIES;
+const strangeLiquidKey = 'scenario.returnToTheDepthsOfYoth.resolution.strangeLiquid';
 
 /** One of The Depths of Yoth's setup steps as the Return to scenario card changes it. */
 function returnToStep(step: SetupStep): SetupStep[] {
@@ -37,19 +38,40 @@ function returnToStep(step: SetupStep): SetupStep[] {
 }
 
 /**
- * `steps` with the Return to campaign guide's question "Do you remember that you 'collected a
- * strange liquid'?" (if an investigator has sticky goop, the Key of Eztli goes into one
- * investigator's supplies), by hand, `where` the guide reads it relative to the Harbinger's fate:
+ * "Do you remember that you 'collected a strange liquid'? … If any investigator has sticky goop:
+ * Record 'Key of Eztli' in any one investigator's supplies" (the Return to campaign guide). The
+ * goop is looked up first, as without it the answer would change nothing. The liquid is
+ * asked, as what the players remember is a reminder at their table. The guide crosses nothing off.
+ */
+const strangeLiquid: ResolutionStep = {
+  kind: 'when',
+  condition: { kind: 'supply', supply: supplies.stickyGoop },
+  then: [
+    {
+      kind: 'decide',
+      questionKey: `${strangeLiquidKey}.question`,
+      options: [
+        {
+          labelKey: `${strangeLiquidKey}.collected`,
+          steps: [{ kind: 'gainSupply', to: 'each', supply: supplies.keyOfEztli, choose: true }],
+        },
+        { labelKey: `${strangeLiquidKey}.notCollected`, steps: [] },
+      ],
+    },
+  ],
+};
+
+/**
+ * `steps` with the `strangeLiquid` `where` the guide reads it relative to the Harbinger's fate:
  * before it in Resolution 1, after it in Resolution 2.
  */
 function withStrangeLiquid(
   steps: readonly ResolutionStep[],
   where: 'beforeHarbinger' | 'afterHarbinger',
 ): ResolutionStep[] {
-  const question: ResolutionStep = byHand(`${resolutionKey}.strangeLiquid`);
   return steps.flatMap((step) => {
     if (!isHarbingersFate(step)) return [step];
-    return where === 'beforeHarbinger' ? [question, step] : [step, question];
+    return where === 'beforeHarbinger' ? [strangeLiquid, step] : [step, strangeLiquid];
   });
 }
 
@@ -79,7 +101,7 @@ export const returnToTheDepthsOfYothResolutions: ScenarioResolutions = {
  * exploration deck with Steps of Yoth; the Harbinger of Valusia is its new version, set aside or in the pursuit area as in The Depths of Yoth;
  * Venomous Hate and the Doomed Expedition replace Yig's Venom and the Expedition; the scenario card
  * waits next to the agenda deck as the reminder of its rule for each new depth's exploration deck,
- * which act 1b's reset follows. Both resolutions ask about the strange liquid by hand, as the Return to campaign guide adds. Chaos
+ * which act 1b's reset follows. Both resolutions ask about the strange liquid when sticky goop is in the log, as the Return to campaign guide adds. Chaos
  * bags, reference card, agendas, act and the rest of the resolutions are The Depths of Yoth's.
  */
 export const returnToTheDepthsOfYoth: ScenarioDefinition = {

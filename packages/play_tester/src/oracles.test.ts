@@ -24,6 +24,7 @@ import {
   newGame,
   PlayTable,
   takeDamage,
+  trait,
   whenRevealed,
   type CardStats,
   type Command,
@@ -672,6 +673,31 @@ describe('moving the hunters', () => {
 
     expect(table.board).toMatchObject({ phase: 'enemy', step: 'huntersMove' });
     expect(table.board.decisions).toMatchObject([{ prompt: 'decision.chooseLeadInvestigator' }]);
+    expect(brokenRule(before, table.board, next)).toBeUndefined();
+  });
+
+  it('accepts a hunter that stays because the only step towards the nearest investigator is a location it cannot enter', () => {
+    const terror = instanceId('terror');
+    const caveShy = blankEnemy('terror', {
+      keywords: [{ name: 'hunter' }],
+      cannotEnter: { trait: trait('Cave') },
+    });
+    const table = afterTurns(
+      newGame()
+        .withLocation(attic, blankLocation('attic'), { revealed: true })
+        .withLocation(hallway, blankLocation('hallway', { traits: [trait('Cave')] }), {
+          revealed: true,
+        })
+        .withLocation(study, blankLocation('study'), { revealed: true })
+        .withConnection(attic, hallway)
+        .withConnection(hallway, study)
+        .withInvestigator(alice, { locationId: study })
+        .withCard(terror, caveShy, { kind: 'atLocation', locationId: attic }),
+    );
+    const before = table.board;
+    table.nextPhase();
+
+    expect(table.board.enemiesAt(attic)).toMatchObject([{ name: 'terror' }]);
     expect(brokenRule(before, table.board, next)).toBeUndefined();
   });
 

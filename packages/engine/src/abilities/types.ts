@@ -549,6 +549,12 @@ export type EachInPlayRef = {
    */
   barriersToward?: { location: RelativeCard } & StatRange;
   /**
+   * Only locations a number of connections in range away from the location `location` names
+   * (`distance`): "a location up to 3 connections away" is `{ location: self(), min: 1, max: 3 }`
+   * (Tomb of the Ancients). None while it names none.
+   */
+  connectionsFrom?: { location: RelativeCard } & StatRange;
+  /**
    * Only the location one card step to `side` of the location `of` names on its map
    * (`cellBeside`): "the connecting location to the east" is `{ of: yourLocation(), side: 'right' }`
    * with `connectedTo`. None while it names none or has no place on a map.
@@ -794,6 +800,7 @@ export type AbilityCommand =
           | 'ReadCodexEntry'
           | 'ReadFlashback'
           | 'RecordCampaignStory'
+          | 'RecordSupply'
           | 'TakeRandomBasicWeakness'
           | 'TakeDamageAndHorror'
           | 'CheckDoomThreshold'
@@ -825,8 +832,10 @@ export type AbilityCommand =
           | 'MoveInvestigator'
           | 'AddMap'
           | 'PutLocationIntoPlay'
+          | 'FinishExploration'
           | 'PutLocationsBeside'
           | 'AddConnection'
+          | 'ConnectUntil'
           | 'RemoveConnection'
           | 'RemoveLocation'
           | 'BecomeActAndAgenda'
@@ -1148,13 +1157,15 @@ export type AbilityCondition =
    * Ghoul Priest is still alive"); a standalone game answers as an empty log. Or the game's
    * difficulty ("2 instead if playing on Hard or Expert difficulty"), or whether a team member
    * has earned a story card (`earnedCard`: "if Alejandro Vela is not already part of an
-   * investigator's deck", Threads of Fate's resolution), or whether the campaign has completed a
+   * investigator's deck", Threads of Fate's resolution) or carries a supply (`supply`: "if any
+   * investigator has sticky goop", Return to The Depths of Yoth's resolution, whether or not they
+   * are still in the game: a check during play names who checks, `EachInvestigatorRef.carrying`), or whether the campaign has completed a
    * scenario (`played`: "If the players have completed The House Always Wins, advance directly to
    * agenda 2b", Extracurricular Activity). The other `LogCondition`, `players`,
    * stays out: during play eliminated investigators no longer count (Rules Reference,
    * "Elimination"), which `countOf(eachInvestigator())` already answers.
    */
-  | Extract<LogCondition, { kind: 'story' | 'difficulty' | 'earnedCard' | 'played' }>;
+  | Extract<LogCondition, { kind: 'story' | 'difficulty' | 'earnedCard' | 'supply' | 'played' }>;
 
 /**
  * A symbol chaos token's value the scenario reference card has the table decide

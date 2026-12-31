@@ -29,6 +29,7 @@ import {
   trait,
   type CardStats,
   type Command,
+  PlayTable,
   type InstanceId,
   type Rejection,
   type Zone,
@@ -184,6 +185,80 @@ describe('AddConnection', () => {
   });
 });
 
+describe('ConnectUntil', () => {
+  const connectStudyAndHall: Command = {
+    type: 'ConnectUntil',
+    from: study,
+    to: hall,
+    until: 'round',
+  };
+
+  it('connects the study and the hall both ways until the round ends', () => {
+    const alice = investigatorId('alice');
+    const played = PlayTable.start(
+      newGame()
+        .withLocation(study, studyCard, { revealed: true })
+        .withLocation(hall, hallCard, { revealed: true })
+        .withInvestigator(alice, { locationId: study })
+        .withTurnOf(alice),
+    );
+
+    played.play(connectStudyAndHall);
+
+    expect(neighbours(played.ctx, played.state, study)).toEqual([hall]);
+    expect(neighbours(played.ctx, played.state, hall)).toEqual([study]);
+    played.endTurn(alice);
+    while (!played.events.some(({ type }) => type === 'RoundEnded')) played.nextPhase();
+    expect(neighbours(played.ctx, played.state, study)).toEqual([]);
+  });
+
+  it.each([
+    { name: 'study', left: study },
+    { name: 'hall', left: hall },
+  ])(
+    'is over once the $name leaves play, also when it comes back in the same round',
+    ({ left }) => {
+      const { context, state } = table.start();
+
+      const back = stateAfter(
+        context,
+        state,
+        connectStudyAndHall,
+        { type: 'MoveCard', cardId: left, to: setAside },
+        { type: 'PutLocationIntoPlay', locationId: left, mapId: main },
+      );
+
+      expect(neighbours(context, back, study)).toEqual([]);
+    },
+  );
+
+  it.each([
+    { name: 'the players connected by hand', printed: [], byHand: true },
+    { name: 'the study prints one way', printed: ['square' as const], byHand: false },
+  ])('is one connection with the one $name', ({ printed, byHand }) => {
+    const unconnected = newGame()
+      .withLocation(study, blankLocation('study', { symbol: 'circle', connectsTo: printed }))
+      .withLocation(hall, blankLocation('hall', { symbol: 'square' }));
+    const connected = byHand ? unconnected.withConnection(study, hall) : unconnected;
+    const { context, state } = connected.start();
+
+    const after = stateAfter(context, state, connectStudyAndHall);
+
+    expect(openConnections(context, after)).toEqual([{ from: study, to: hall, oneWay: false }]);
+  });
+
+  it.each([
+    { to: study, name: 'itself' },
+    { to: attic, name: 'the attic, which is set aside' },
+  ])('does nothing between the study and $name', ({ to }) => {
+    const played = PlayTable.start(table);
+
+    played.play({ ...connectStudyAndHall, to });
+
+    expect(played.state.meta.lastingConnections).toBeUndefined();
+  });
+});
+
 describe('RemoveConnection', () => {
   it('removes an undirected edge given in the opposite direction', () => {
     const { context, state } = table.withConnection(study, hall).start();
@@ -336,6 +411,21 @@ describe('a card that has the players ignore all connections (connections replac
     const { context, state } = ignoring(act);
 
     expect([...neighbours(context, state, hall)].sort()).toEqual(connected);
+  });
+
+  it('ignores a connection an effect made for the round as well', () => {
+    const { context, state } = ignoring(
+      blankAct('lost_ways', { connections: { replacesPrinted: true } }),
+    );
+
+    const after = stateAfter(context, state, {
+      type: 'ConnectUntil',
+      from: study,
+      to: cellar,
+      until: 'round',
+    });
+
+    expect(neighbours(context, after, study)).toEqual([]);
   });
 });
 

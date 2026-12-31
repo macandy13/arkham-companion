@@ -137,6 +137,7 @@ describe('offeredTargets', () => {
         'the-pit-of-despair',
         'the-vanishing-of-elina-harper',
         'in-too-deep',
+        'devil-reef',
       ],
     },
     {
@@ -241,7 +242,12 @@ describe('offeredTargets', () => {
     },
     {
       owned: ['tic'],
-      scenarios: ['the-pit-of-despair', 'the-vanishing-of-elina-harper', 'in-too-deep'],
+      scenarios: [
+        'the-pit-of-despair',
+        'the-vanishing-of-elina-harper',
+        'in-too-deep',
+        'devil-reef',
+      ],
     },
     { owned: ['ptc'], scenarios: [] },
   ])('offers the scenarios of the packs $owned', ({ owned, scenarios }) => {

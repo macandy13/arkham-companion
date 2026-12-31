@@ -23,8 +23,9 @@ import type {
   ResolutionId,
   ScenarioId,
   OptionId,
+  SupplyId,
 } from './ids';
-import type { GridCell, MapPlacement, MapSide, MapSpec } from './map';
+import type { GridCell, LastingConnection, MapPlacement, MapSide, MapSpec } from './map';
 import type { ReminderEnd, ReminderHolder } from './reminders';
 import type { ReminderTrigger } from './reminders_due';
 import type { InvestigatorRestriction, PlayerCardType } from './restrictions';
@@ -59,6 +60,7 @@ export type Command = AskedByCard &
     | MoveCard
     | AddMap
     | PutLocationIntoPlay
+    | FinishExploration
     | PutLocationsBeside
     | MoveLocationOnMap
     | PlaceEmptySpace
@@ -66,6 +68,7 @@ export type Command = AskedByCard &
     | RemoveLocation
     | AddConnection
     | RemoveConnection
+    | ConnectUntil
     | RevealLocation
     | FlipCard
     | SwapCard
@@ -132,6 +135,7 @@ export type Command = AskedByCard &
     | ResolveAtRandom
     | ChangeScenarioCounter
     | RecordCampaignStory
+    | RecordSupply
     | WriteNote
     | RemoveScenarioCounter
     | UseAbility
@@ -343,7 +347,8 @@ export type Adjustment =
  * already occupied by a location"); one holding empty space loses it first (`EmptySpaceRemoved`).
  * A location an Explore found (`CardInstance.exploredBy`) is revealed, its explorer moves to it
  * unless a card keeps them where they are (No Turning Back),
- * and `ExplorationEnded` comes last.
+ * and `ExplorationEnded` comes last. One whose explorer moves later (`CardStats.explorerMovesLater`)
+ * leaves both to `FinishExploration`.
  */
 export interface PutLocationIntoPlay {
   type: 'PutLocationIntoPlay';
@@ -364,6 +369,19 @@ export interface PutLocationIntoPlay {
    * (`CardFlipped`): revealing it as a location would set off its revelation again.
    */
   withClues?: true;
+}
+
+/**
+ * The end of a successful exploration whose location held its explorer back
+ * (`CardStats.explorerMovesLater`, Snake Pit): `investigatorId` moves to `locationId` as
+ * `PutLocationIntoPlay` moves the explorer of any other location, or stays where they are with
+ * `stays`. Produces the move's events, then `ExplorationEnded`.
+ */
+export interface FinishExploration {
+  type: 'FinishExploration';
+  locationId: InstanceId;
+  investigatorId: InvestigatorId;
+  stays?: true;
 }
 
 /**
@@ -482,6 +500,15 @@ export interface AddConnection {
   to: InstanceId;
   /** One-way edges only allow movement from `from` to `to`. Default false. */
   oneWay?: boolean;
+}
+
+/**
+ * "Until the end of the round, [this] is considered to be connected to that location, and vice
+ * versa" (Tomb of the Ancients): a two-way connection that goes by itself (`LastingConnection`).
+ * Nothing unless both are different locations in play. Produces `ConnectedUntil`.
+ */
+export interface ConnectUntil extends LastingConnection {
+  type: 'ConnectUntil';
 }
 
 /**
@@ -1866,6 +1893,19 @@ export interface RecordCampaignStory {
    * earlier memories stay). Written `addToStoryList(key, names)`.
    */
   adds?: true;
+}
+
+/**
+ * "Record 'mysterious scepter' in your supplies" (Return to The Doom of Eztli's Throne Room):
+ * `investigatorId` carries one more `supply` in the game's copy of the campaign log
+ * (`GameState.campaign`), so the cards' supply checks read it from now on, and the resolution writes
+ * it into the campaign log (`GameState.supplyChangesInGame`, `proposeResolution`). Nothing for an
+ * investigator no log lists, as in a standalone game. Produces `SupplyRecorded`.
+ */
+export interface RecordSupply {
+  type: 'RecordSupply';
+  investigatorId: InvestigatorId;
+  supply: SupplyId;
 }
 
 /**

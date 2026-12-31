@@ -95,6 +95,7 @@ export function noticeKindOf(event: Event): NoticeKind | undefined {
     case 'CardFlipped':
     case 'CardCodeChanged':
     case 'ConnectionChanged':
+    case 'ConnectedUntil':
     case 'MapAdded':
     case 'LayoutCellSet':
     case 'EmptySpacePlaced':
@@ -123,6 +124,7 @@ export function noticeKindOf(event: Event): NoticeKind | undefined {
     case 'KeyMoved':
     case 'IncursionResolved':
     case 'CampaignStoryRecorded':
+    case 'SupplyRecorded':
       return 'board';
     case 'InvestigatorMoved':
     case 'DriverChosen':

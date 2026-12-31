@@ -235,6 +235,8 @@ export interface LocationOptions {
   vengeance?: number;
   /** When it counts as in the victory display for vengeance (Underground Ruins, Hall of Heresy). */
   vengeanceInDisplayWhile?: VengeanceInDisplayWhile;
+  /** Its explorer moves to it only once its own ability says so (Snake Pit, `finishExploration`). */
+  explorerMovesLater?: true;
   abilities?: Ability[];
   /** Its action abilities, such as `resignAction()`. */
   actions?: readonly CardAction[];
@@ -273,6 +275,7 @@ function location({
   victory,
   vengeance,
   vengeanceInDisplayWhile,
+  explorerMovesLater,
   abilities,
   actions,
   symbol,
@@ -299,6 +302,7 @@ function location({
     ...(victory === undefined ? {} : { victory }),
     ...(vengeance === undefined ? {} : { vengeance }),
     ...(vengeanceInDisplayWhile === undefined ? {} : { vengeanceInDisplayWhile }),
+    ...(explorerMovesLater === undefined ? {} : { explorerMovesLater }),
     ...(abilities === undefined ? {} : { abilities }),
     ...(actions === undefined ? {} : { actions }),
     ...(symbol === undefined ? {} : { symbol }),
@@ -394,6 +398,11 @@ export interface TreacheryOptions {
   quantity: number;
   /** Its vengeance points (Ancestral Fear), counted once it is in the victory display. */
   vengeance?: number;
+  /**
+   * Its Victory X, as on Night Beyond Void (Victory 0): drawn, it goes to the victory display once
+   * its revelation is done (`goesToVictoryDisplay`).
+   */
+  victory?: number;
   /** Keywords such as peril (Hunting Shadow). */
   keywords?: readonly Keyword[];
   /** Its revelation and forced abilities (Frozen in Fear's end-of-turn test). */
@@ -454,6 +463,7 @@ function treachery({
   traits,
   quantity,
   vengeance,
+  victory,
   keywords,
   abilities,
   limit,
@@ -482,6 +492,7 @@ function treachery({
     encounterCode: set,
     quantity,
     ...(vengeance === undefined ? {} : { vengeance }),
+    ...(victory === undefined ? {} : { victory }),
     ...(keywords ? { keywords } : {}),
     ...(abilities ? { abilities } : {}),
     ...(limit ? { limit } : {}),

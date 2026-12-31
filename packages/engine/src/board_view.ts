@@ -145,6 +145,7 @@ import { CommandRejected } from './rejection';
 import {
   forbiddenFor,
   hostRestrictions,
+  isClosedToEnemy,
   isKeptInPlace,
   isRestricted,
   lastingRestrictionsOf,
@@ -477,7 +478,7 @@ interface LocationViewBase {
  * One map as the screen draws it: its locations in map order, the book layout cell of each one
  * that has a cell (`GameMap.layout`, without cells of locations that have left the map) and its
  * connections between them. An edge to a location on another map is left out, since one map's
- * drawing cannot show it. They are the `openConnections`, printed and declared.
+ * drawing cannot show it. They are the `openConnections`: printed, declared and made for a while.
  */
 export interface MapView {
   id: MapId;
@@ -888,12 +889,14 @@ export interface EncounterCardView {
 /**
  * A location an Explore found that waits set aside (`EncounterPilesView.explored`): the card and
  * the investigator whose Explore found it, who moves to it once the players place it,
- * unless a card keeps them where they are (`explorerStays`, No Turning Back).
+ * unless a card keeps them where they are (`explorerStays`, No Turning Back); the location's own
+ * text comes before that move (`CardStats.explorerMovesLater`, Snake Pit) with `explorerMovesLater`.
  */
 export interface ExploredLocationView {
   card: EncounterCardView;
   explorer: InvestigatorId;
   explorerStays?: true;
+  explorerMovesLater?: true;
 }
 
 /**
@@ -1252,6 +1255,21 @@ export class BoardView {
   }
 
   /**
+   * Whether a card keeps the enemy with id `enemy` from moving into `location` (`isClosedToEnemy`:
+   * its own "cannot enter", The Terror of Devil Reef and Cave locations; Barricade; an enemy that
+   * cannot move). A hunter takes another equally short step or stays, so the play tester's hunter
+   * check reads it to tell a blocked hunter from one that failed to move.
+   */
+  isClosedToEnemy(enemy: InstanceId, location: InstanceId): boolean {
+    return isClosedToEnemy(
+      this.ctx,
+      this.state,
+      requireCard(this.state.cards, enemy),
+      requireCard(this.state.cards, location),
+    );
+  }
+
+  /**
    * Who may pay a group clue cost of `required` that `first` takes the action for (the act's
    * advance, a `CardActionView.groupClues` cost): the active investigators no card forbids to spend
    * clues, in seat order, each with the clues they hold and what the engine's split has them pay
@@ -1435,6 +1453,9 @@ export class BoardView {
             card: encounterCardView(this.ctx, this.state, card),
             explorer: exploredBy,
             ...(stays && { explorerStays: true as const }),
+            ...(cardStats(this.ctx.cards, card.code).explorerMovesLater && {
+              explorerMovesLater: true as const,
+            }),
           },
         ];
       }),

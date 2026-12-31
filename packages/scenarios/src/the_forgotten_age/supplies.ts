@@ -18,6 +18,19 @@ export const FORGOTTEN_AGE_SUPPLIES = {
   pickaxe: supplyId('pickaxe'),
 } as const;
 
+/**
+ * What the cards and campaign guide of Return to The Forgotten Age have an investigator record in
+ * their supplies during the campaign; no shop sells them.
+ */
+export const RETURN_TO_THE_FORGOTTEN_AGE_SUPPLIES = {
+  /** Return to The Doom of Eztli's Throne Room. */
+  mysteriousScepter: supplyId('mysteriousScepter'),
+  /** Return to Heart of the Elders, Part 2's Subterranean Swamp. */
+  stickyGoop: supplyId('stickyGoop'),
+  /** Return to The Depths of Yoth's resolutions. */
+  keyOfEztli: supplyId('keyOfEztli'),
+} as const;
+
 const supplies = FORGOTTEN_AGE_SUPPLIES;
 
 /**

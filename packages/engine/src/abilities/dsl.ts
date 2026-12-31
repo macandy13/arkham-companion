@@ -39,7 +39,7 @@ import {
   optionId,
   type SupplyId,
 } from '../ids';
-import type { GridCell, MapSide } from '../map';
+import type { GridCell, LastingConnection, MapSide } from '../map';
 import type { Key } from '../keys';
 import type { UsageLimit } from '../usage_limits';
 import type { ModifierDuration } from '../lasting_modifiers';
@@ -1667,6 +1667,18 @@ export function setForTheGame(card: RelativeCard, value: CardValue, setTo: numbe
 }
 
 /**
+ * "Until the end of the round, [this] is considered to be connected to that location, and vice
+ * versa" (`ConnectUntil`): `connectUntil(self(), thatCard(), 'round')` (Tomb of the Ancients).
+ */
+export function connectUntil(
+  from: RelativeCard,
+  to: RelativeCard,
+  until: LastingConnection['until'],
+): AbilityEffect {
+  return { type: 'ConnectUntil', from, to, until };
+}
+
+/**
  * "End your turn" (`EndTurn`): does nothing outside the turn of the investigator the window names.
  * What is still resolving goes on after it, as does the action that provoked an attack of opportunity.
  */
@@ -3070,6 +3082,11 @@ export function playingInCampaignMode(): AbilityCondition {
   return { kind: 'campaignMode' };
 }
 
+/** "Record 'sticky goop' in your supplies" (`RecordSupply`), nothing in a standalone game. */
+export function recordInYourSupplies(supply: SupplyId): AbilityEffect {
+  return { type: 'RecordSupply', investigatorId: you(), supply };
+}
+
 /**
  * "Check your supplies. If you have a [`supply`]": the investigator the window names carries it by
  * the game's campaign log, for a choice option's `when` or an action's condition. Never holds in a
@@ -3512,6 +3529,20 @@ export function putIntoPlayConnectedToYourLocation(mapId: MapId): AbilityEffect[
  */
 export function putIntoPlayAsDrawn(mapId: MapId): AbilityEffect[] {
   return [{ type: 'PutLocationIntoPlay', locationId: self(), mapId, withClues: true }];
+}
+
+/**
+ * The explorer who put the location with the ability into play moves to it, or stays where they are
+ * ("you may choose not to move"), and the exploration ends (`FinishExploration`): the last effect of
+ * a location whose explorer waits for it (`CardStats.explorerMovesLater`, Snake Pit).
+ */
+export function finishExploration({ stays }: { stays?: true } = {}): AbilityEffect {
+  return {
+    type: 'FinishExploration',
+    locationId: self(),
+    investigatorId: you(),
+    ...(stays && { stays }),
+  };
 }
 
 /**

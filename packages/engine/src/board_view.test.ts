@@ -1657,6 +1657,31 @@ describe('encounter piles', () => {
     ]);
   });
 
+  it('says that the pit alice found has its own text come before her move', () => {
+    const camp = instanceId('expedition_camp');
+    const alice = investigatorId('alice');
+    const { context, state } = newGame()
+      .withLocation(
+        camp,
+        blankLocation('expedition_camp', { symbol: 'square', connectsTo: ['circle'] }),
+        { revealed: true },
+      )
+      .withInvestigator(alice, { locationId: camp })
+      .withScenarioDecks([explorationDeck])
+      .withCard(
+        instanceId('snake_pit'),
+        blankLocation('snake_pit', { symbol: 'circle', explorerMovesLater: true }),
+        scenarioDeck(explorationDeck),
+      )
+      .start();
+
+    const found = stateAfter(context, state, explore(alice, explorationDeck));
+
+    expect(boardView(context, found).encounter.explored).toMatchObject([
+      { card: { id: 'snake_pit' }, explorer: 'alice', explorerMovesLater: true },
+    ]);
+  });
+
   it('lists a location an Explore set aside with its explorer, until the players place it', () => {
     const camp = instanceId('expedition_camp');
     const alice = investigatorId('alice');

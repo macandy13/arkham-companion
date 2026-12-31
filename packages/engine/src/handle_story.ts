@@ -1,8 +1,8 @@
 import { storyRecordProblem } from './campaign/campaign_invariants';
 import { unique } from '@arkham/util';
 import { handWrittenText, sameStoryValue, type StoryValue } from './campaign/campaign_log';
-import type { AskedByCard, RecordCampaignStory, WriteNote } from './commands';
-import type { CampaignStoryRecorded, NoteWritten } from './events';
+import type { AskedByCard, RecordCampaignStory, RecordSupply, WriteNote } from './commands';
+import type { CampaignStoryRecorded, NoteWritten, SupplyRecorded } from './events';
 import { CommandRejected } from './rejection';
 import type { GameState } from './state';
 
@@ -46,6 +46,16 @@ function withListEntriesAdded(held: StoryValue | undefined, added: StoryValue): 
   if (added.kind !== 'list') return added;
   const entries = held?.kind === 'list' ? held.entries : [];
   return { kind: 'list', entries: unique([...entries, ...added.entries]) };
+}
+
+/** `RecordSupply`: one more of the supply for an investigator the game's campaign log lists. */
+export function handleRecordSupply(
+  { campaign, investigators }: GameState,
+  { investigatorId, supply }: RecordSupply,
+): SupplyRecorded[] {
+  const code = investigators.find(({ id }) => id === investigatorId)?.code;
+  const listed = campaign?.investigators.some((member) => member.code === code);
+  return listed ? [{ type: 'SupplyRecorded', investigatorId, supply }] : [];
 }
 
 /** `WriteNote`: the players' words, trimmed; a blank note is refused, as it would show nothing. */

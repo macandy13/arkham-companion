@@ -16,7 +16,7 @@ import {
 } from '@arkham/engine/test/utils';
 import { VANISHING_OF_ELINA_HARPER_CODES } from '../the_vanishing_of_elina_harper/cards';
 import { describe, expect, it } from 'vitest';
-import { PUZZLE_PIECES, THE_SYZYGY, theInnsmouthConspiracy } from './campaign';
+import { BENEATH_THE_WAVES, PUZZLE_PIECES, THE_SYZYGY, theInnsmouthConspiracy } from './campaign';
 import { INNSMOUTH_MEMORIES, INNSMOUTH_STORY, type InnsmouthMemory } from './story';
 
 /** An Innsmouth campaign of roland and daisy after The Pit of Despair, which recovered `memories`. */
@@ -45,15 +45,16 @@ function afterThePit(memories: readonly InnsmouthMemory[]): CampaignLog {
 }
 
 describe('The Innsmouth Conspiracy campaign definition', () => {
-  it('plays The Pit of Despair, The Vanishing of Elina Harper, then In Too Deep', () => {
+  it('plays The Pit of Despair, The Vanishing of Elina Harper, In Too Deep, then Devil Reef', () => {
     expect(theInnsmouthConspiracy.scenarios).toEqual([
       scenarioId('the-pit-of-despair'),
       scenarioId('the-vanishing-of-elina-harper'),
       scenarioId('in-too-deep'),
+      scenarioId('devil-reef'),
     ]);
   });
 
-  it('notes the mission’s outcome, each Suspect out for blood, the underlined Hideout and how In Too Deep ended', () => {
+  it('notes the mission’s outcome, each Suspect out for blood, the underlined Hideout, how In Too Deep and Devil Reef ended and what was brought to the lighthouse', () => {
     expect(theInnsmouthConspiracy.log.notes).toEqual([
       'theMissionFailed',
       'theMissionWasSuccessful',
@@ -71,6 +72,12 @@ describe('The Innsmouth Conspiracy campaign definition', () => {
       'newChurchGreenIsUnderlined',
       'madeItSafelyToTheirVehicles',
       'innsmouthWasConsumedByTheRisingTide',
+      'theTideHasGrownStronger',
+      'theTerrorOfDevilReefIsStillAlive',
+      'theTerrorOfDevilReefIsDead',
+      'theIdolWasBroughtToTheLighthouse',
+      'theMantleWasBroughtToTheLighthouse',
+      'theHeaddressWasBroughtToTheLighthouse',
     ]);
   });
 
@@ -205,5 +212,108 @@ describe("The Innsmouth Conspiracy's Interlude II, The Syzygy", () => {
       kind: 'changes',
       changes: [spendExperience],
     });
+  });
+});
+
+describe('Interlude III, Beneath the Waves', () => {
+  const yesTheKeyWasThere = 0;
+  const noItWasNot = 1;
+  const log = makeCampaignLog({ investigators: [rolandMember, daisyMember] });
+
+  it('is due after Devil Reef', () => {
+    const afterDevilReef = makeCampaignLog({
+      investigators: [rolandMember, daisyMember],
+      scenarioIds: theInnsmouthConspiracy.scenarios,
+      playedInterludes: [PUZZLE_PIECES.id, THE_SYZYGY.id],
+      playedScenarios: theInnsmouthConspiracy.scenarios.map((scenarioId) => ({
+        scenarioId,
+        outcome: { kind: 'noResolution' as const },
+      })),
+      position: theInnsmouthConspiracy.scenarios.length,
+    });
+
+    expect(campaign.findDueInterlude(theInnsmouthConspiracy, afterDevilReef)).toBe(
+      BENEATH_THE_WAVES,
+    );
+  });
+
+  it('asks first whether the purple key was on the act or held when Devil Reef ended', () => {
+    expect(campaign.proposeInterlude(log, BENEATH_THE_WAVES, [])).toMatchObject({
+      kind: 'question',
+      question: { questionKey: 'story.theInnsmouthConspiracy.beneathTheWaves.purpleKey.question' },
+    });
+  });
+
+  /** The by-hand reminders that end the interlude, whatever the keys. */
+  const reminders = [
+    {
+      kind: 'byHand',
+      textKey: 'story.theInnsmouthConspiracy.beneathTheWaves.returnThomasDawson',
+    },
+    { kind: 'byHand', textKey: 'story.theInnsmouthConspiracy.beneathTheWaves.spendExperience' },
+  ];
+
+  it.each<{ key: string; answers: number[]; token: ChaosToken; record: string }>([
+    {
+      key: 'purple',
+      answers: [yesTheKeyWasThere, noItWasNot, noItWasNot],
+      token: 'cultist',
+      record: INNSMOUTH_STORY.theIdolWasBroughtToTheLighthouse,
+    },
+    {
+      key: 'white',
+      answers: [noItWasNot, yesTheKeyWasThere, noItWasNot],
+      token: 'tablet',
+      record: INNSMOUTH_STORY.theMantleWasBroughtToTheLighthouse,
+    },
+    {
+      key: 'black',
+      answers: [noItWasNot, noItWasNot, yesTheKeyWasThere],
+      token: 'elderThing',
+      record: INNSMOUTH_STORY.theHeaddressWasBroughtToTheLighthouse,
+    },
+  ])(
+    'gives Roland and Daisy 2 experience each, adds the $token and records $record for the $key key alone',
+    ({ answers, token, record }) => {
+      expect(campaign.proposeInterlude(log, BENEATH_THE_WAVES, answers)).toEqual({
+        kind: 'changes',
+        changes: [
+          { kind: 'command', command: { type: 'AwardXp', code: rolandMember.code, amount: 2 } },
+          { kind: 'command', command: { type: 'AwardXp', code: daisyMember.code, amount: 2 } },
+          { kind: 'command', command: { type: 'AddChaosToken', token } },
+          {
+            kind: 'command',
+            command: { type: 'RecordStory', key: record, value: { kind: 'flag', value: true } },
+          },
+          ...reminders,
+        ],
+      });
+    },
+  );
+
+  it('only reminds the players of Thomas Dawson and their experience when no key was there', () => {
+    expect(
+      campaign.proposeInterlude(log, BENEATH_THE_WAVES, [noItWasNot, noItWasNot, noItWasNot]),
+    ).toEqual({ kind: 'changes', changes: reminders });
+  });
+
+  it('gives Roland 6 experience for all three keys', () => {
+    const all = campaign.proposeInterlude(log, BENEATH_THE_WAVES, [
+      yesTheKeyWasThere,
+      yesTheKeyWasThere,
+      yesTheKeyWasThere,
+    ]);
+
+    expect(
+      all.kind === 'changes'
+        ? all.changes.flatMap((change) =>
+            change.kind === 'command' &&
+            change.command.type === 'AwardXp' &&
+            change.command.code === rolandMember.code
+              ? [change.command.amount]
+              : [],
+          )
+        : [],
+    ).toEqual([2, 2, 2]);
   });
 });

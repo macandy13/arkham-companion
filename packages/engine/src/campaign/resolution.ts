@@ -60,7 +60,7 @@ export function resolutionIds(resolutions: ScenarioResolutions): ResolutionId[] 
 
 /**
  * The campaign log changes for an ended game: the story records the players wrote during it
- * (`storyRecordedInGame`), the steps of the resolution it ended with (or of "no resolution"), then, in a campaign game, the chaos bag changes a card
+ * (`storyRecordedInGame`) and the supplies recorded (`supplyChangesInGame`), the steps of the resolution it ended with (or of "no resolution"), then, in a campaign game, the chaos bag changes a card
  * made for the rest of the campaign (`GameState.chaosBagChanges`), then 1 physical trauma for each
  * investigator defeated by damage, 1 mental trauma for each defeated by
  * horror, and the trauma a card effect named for its defeat (Rules
@@ -117,7 +117,7 @@ export function askResolution(
     (change) => change.kind === 'command' && change.command.type === 'ReplayScenario',
   );
   const all: ProposedChange[] = [
-    ...(replays ? [] : storyRecordedInGame(game)),
+    ...(replays ? [] : [...storyRecordedInGame(game), ...suppliesRecordedInGame(game)]),
     // The game's lasting bag changes come before the resolution's steps: they happened first,
     // and a step may take out a token the game put in (Children of Blood's blood tokens).
     ...(game.campaign && !replays ? chaosBagCommands(game.chaosBagChanges) : []),
@@ -176,6 +176,13 @@ function storyRecordedInGame(game: GameState): ProposedChange[] {
   });
 }
 
+/** The supplies recorded during `game` (`RecordSupply`), first for the reason the story records are. */
+function suppliesRecordedInGame(game: GameState): ProposedChange[] {
+  return (game.supplyChangesInGame ?? []).map(({ code, supply }) =>
+    command({ type: 'GainSupplies', code, supply, count: 1 }),
+  );
+}
+
 /**
  * `changes` without those that name an investigator, when the scenario was played by stand-ins
  * (`ScenarioDefinition.standIns`): they play one scenario for the players and leave the campaign
@@ -214,9 +221,10 @@ function codesOf(command: CampaignCommand): InvestigatorCode[] {
  * killed or driven insane by the resolution, or trauma that reaches their health or sanity on
  * the campaign log (Rules Reference, "Trauma"). The campaign rejects any later command for
  * them, so the proposal confirmed unchanged would fail as a whole; and being eliminated
- * outweighs the defeat trauma that follows. A standalone game has no log, so only its
- * resolution's `MarkKilled`/`MarkInsane` eliminate. `proposeInterlude` filters its changes the same
- * way.
+ * outweighs the defeat trauma that follows. A choice keeps the options that name nobody eliminated
+ * ("any one investigator" is one of the others then) and goes once none is left. A standalone game
+ * has no log, so only its resolution's `MarkKilled`/`MarkInsane` eliminate. `proposeInterlude`
+ * filters its changes the same way.
  */
 export function withoutChangesForEliminated(
   log: CampaignLog | undefined,
@@ -224,13 +232,16 @@ export function withoutChangesForEliminated(
 ): ProposedChange[] {
   const team = new Map(log?.investigators.map((investigator) => [investigator.code, investigator]));
   const eliminated = new Set<InvestigatorCode>();
-  return changes.filter((change) => {
-    if (change.kind === 'choice')
-      return !change.options.some((option) => codesOf(option).some((code) => eliminated.has(code)));
-    if (change.kind === 'supplyShop') return !eliminated.has(change.code);
-    if (change.kind !== 'command' || !('code' in change.command)) return true;
+  const spares = (option: CampaignCommand) => !codesOf(option).some((code) => eliminated.has(code));
+  return changes.flatMap((change): ProposedChange[] => {
+    if (change.kind === 'choice') {
+      const options = change.options.filter(spares);
+      return options.length > 0 ? [{ ...change, options }] : [];
+    }
+    if (change.kind === 'supplyShop') return eliminated.has(change.code) ? [] : [change];
+    if (change.kind !== 'command' || !('code' in change.command)) return [change];
     const { command } = change;
-    if (eliminated.has(command.code)) return false;
+    if (eliminated.has(command.code)) return [];
     if (
       command.type === 'MarkKilled' ||
       command.type === 'MarkInsane' ||
@@ -243,7 +254,7 @@ export function withoutChangesForEliminated(
       team.set(command.code, traumatised);
       if (findTraumaFate(traumatised, command.kind) !== undefined) eliminated.add(command.code);
     }
-    return true;
+    return [change];
   });
 }
 

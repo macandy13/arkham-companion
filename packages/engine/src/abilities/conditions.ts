@@ -133,6 +133,7 @@ export function conditionHolds(
     case 'story':
     case 'difficulty':
     case 'earnedCard':
+    case 'supply':
     case 'played':
       return logConditionAnswer(
         {

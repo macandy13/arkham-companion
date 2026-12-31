@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import {
+  supplyId,
   addReminder,
   atLocation,
   blankAgenda,
@@ -52,6 +53,7 @@ import {
   whenRevealed,
   zoneKey,
 } from '@arkham/engine';
+import { campaignMember, makeCampaignLog } from '@arkham/engine/test/utils';
 import type { TFunction } from 'i18next';
 import { initI18n } from '../i18n';
 import {
@@ -703,6 +705,34 @@ describe('gameLog', () => {
     table.play({ type: 'ChangeFloodLevel', locationId: study, change });
 
     expect(lastStepOf(t, table)).toEqual([line]);
+  });
+
+  it('tells that Roland recorded the mysterious scepter in the supplies', () => {
+    const table = PlayTable.start(
+      rolandsTurn.withCampaign(
+        makeCampaignLog({ investigators: [campaignMember('roland', 'Roland Banks', 9, 5)] }),
+      ),
+    );
+
+    table.play({
+      type: 'RecordSupply',
+      investigatorId: roland,
+      supply: supplyId('mysteriousScepter'),
+    });
+
+    expect(lastStepOf(t, table)).toEqual([
+      'Roland Banks records Mysterious scepter in their supplies',
+    ]);
+  });
+
+  it('tells that an effect connected the Study and the Hallway for the round', () => {
+    const table = PlayTable.start(rolandsTurn);
+
+    table.play({ type: 'ConnectUntil', from: study, to: hallway, until: 'round' });
+
+    expect(lastStepOf(t, table)).toEqual([
+      'Study and Hallway are connected until the end of the round',
+    ]);
   });
 
   it.each<{ placed: number; delta: number; line: string }>([
