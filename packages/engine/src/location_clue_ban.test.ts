@@ -388,3 +388,50 @@ describe('an act that bans placing clues on locations without the Altered trait'
     expect(table.board.location(hall).clues).toBe(2);
   });
 });
+
+describe('a location whose clues are discovered only by investigating (the Schoolhouse)', () => {
+  const school = instanceId('school');
+  /** "You cannot discover clues here except by investigating." */
+  const schoolCard = (abilities: CardStats['abilities'] = []) =>
+    blankLocation('school', {
+      restrictions: [{ cannot: 'discoverClues', of: 'self', exceptByInvestigating: true }],
+      abilities,
+    });
+  /** Alice in the hall next to the school, which holds 2 clues and has `abilities`. */
+  const aliceNextToTheSchool = (abilities: CardStats['abilities'] = []) =>
+    PlayTable.start(
+      newGame()
+        .withLocation(school, schoolCard(abilities), { revealed: true, clues: 2 })
+        .withLocation(plain, blankLocation('plain_glade'), { revealed: true })
+        .withConnection(plain, school)
+        .withInvestigator(alice, { locationId: plain }),
+    );
+
+  it('leaves 1 of its 2 clues after alice passes an investigation there', () => {
+    const table = aliceNextToTheSchool();
+    table.moveTo(alice, school);
+
+    table.investigate(alice);
+
+    expect(table.board.location(school).clues).toBe(1);
+  });
+
+  it('leaves its 2 clues when entering it says alice discovers one', () => {
+    const table = aliceNextToTheSchool([afterEntering(discoverClues(1))]);
+
+    table.moveTo(alice, school);
+
+    expect(table.board.location(school).clues).toBe(2);
+  });
+
+  it('refuses alice taking a clue there', () => {
+    const table = aliceNextToTheSchool();
+    table.moveTo(alice, school);
+
+    expect(rejectionOf(() => table.play(takeOneClue(school, alice)))).toEqual({
+      code: 'restricted',
+      cannot: 'discoverClues',
+      locationId: school,
+    });
+  });
+});

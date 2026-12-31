@@ -315,3 +315,35 @@ describe('Museum Entrance', () => {
     expect(table.board.investigator(alice).forbidden).toEqual({ resources: ['gain'] });
   });
 });
+
+describe('the Restricted Hall', () => {
+  const alice = investigatorId('alice');
+  const hall = instanceId('restricted_hall');
+  /** Alice in the Restricted Hall, Hunting Horror there or set aside. */
+  const aliceInTheHallWithTheHorror = (horror: Zone) =>
+    PlayTable.start(
+      newGame()
+        .withLocation(hall, cardIn(theMiskatonicMuseumCards, codes.restrictedHall), {
+          revealed: true,
+        })
+        .withInvestigator(alice, { locationId: hall })
+        .withCard(
+          instanceId('hunting_horror'),
+          cardIn(theMiskatonicMuseumCards, codes.huntingHorror),
+          horror,
+        )
+        .withTurnOf(alice),
+    );
+
+  it('cannot be investigated while Hunting Horror is there', () => {
+    const table = aliceInTheHallWithTheHorror(atLocation(hall));
+
+    expect(table.board.location(hall).forbidden).toEqual(['investigate']);
+  });
+
+  it('can be investigated while Hunting Horror is elsewhere', () => {
+    const table = aliceInTheHallWithTheHorror(setAside);
+
+    expect(table.board.location(hall).forbidden).toBeUndefined();
+  });
+});

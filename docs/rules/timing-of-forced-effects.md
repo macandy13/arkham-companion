@@ -15,10 +15,10 @@
 - Once an ability starts, as much of it as possible resolves, in order, before the next one starts ([Triggered Abilities](https://arkhamdb.com/rules#Triggered_Abilities)).
   Test: [`packages/engine/src/timing.test.ts › a forced effect that asks two questions › asks the second question only once the first is answered`](../../packages/engine/src/timing.test.ts#L274)
   - A choice that is part of an effect is part of that effect, so it comes before "after" triggers on it.
-  - When only one option of a card's choice applies and nothing is asked, its effects resolve in order too: a later pick is made from what the earlier effects left.
-    Test: [`packages/engine/src/triggers.test.ts › a choice whose options are offered only while their condition holds › resolves the effects of the one option left in turn: the second relic is picked from what the first left set aside`](../../packages/engine/src/triggers.test.ts#L4131)
   - The one exception is a skill test: "after you succeed/fail" triggers in step 6, before the results (FAQ v2.5 §1.7).
     Test: [`packages/engine/src/triggers.test.ts › trigger bus › abilities after a basic action's test › fires for the investigated location and its attachment, before the clue`](../../packages/engine/src/triggers.test.ts#L965)
+  - When only one option of a card's choice applies and nothing is asked, its effects resolve in order too: a later pick is made from what the earlier effects left.
+    Test: [`packages/engine/src/triggers.test.ts › a choice whose options are offered only while their condition holds › resolves the effects of the one option left in turn: the second relic is picked from what the first left set aside`](../../packages/engine/src/triggers.test.ts#L4131)
 - A [Revelation](https://arkhamdb.com/rules#Revelation_Abilities) starts as the card is drawn: before an enemy spawns and before a treachery is placed or discarded.
   Test: [`packages/engine/src/encounter.test.ts › revelation before the drawn card is placed › resolves the revelation of $drawn.code before placing it`](../../packages/engine/src/encounter.test.ts#L1492)
   Test: [`packages/engine/src/encounter.test.ts › revelation before the drawn card is placed › keeps the card in the resolving zone while its revelation resolves`](../../packages/engine/src/encounter.test.ts#L1503)

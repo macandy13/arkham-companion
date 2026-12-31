@@ -640,6 +640,24 @@ describe('StepPages', () => {
       fireEvent.click(within(upkeep).getByRole('button', { name: 'Done' }));
       expect(onAnswer).toHaveBeenCalledExactlyOnceWith([]);
     });
+
+    it('tells him to draw no card while a card forbids him to draw in the upkeep', () => {
+      const table = rolandBeforeTheUpkeep();
+      const { rerender } = render(pagesFor(table));
+      table.nextPhase();
+      rerender(
+        pagesFor(table, {
+          skipped: rolandsDraw,
+          board: investigatorWhere(table.board, roland, { forbidden: { cards: ['draw'] } }),
+        }),
+      );
+      const upkeep = screen.getByRole('dialog', { name: 'Upkeep phase' });
+
+      expect(within(upkeep).queryByRole('checkbox', { name: 'Draw 1 card' })).toBeNull();
+      expect(
+        within(upkeep).getByRole('checkbox', { name: 'Draw no card: a card forbids it' }),
+      ).toHaveProperty('disabled', true);
+    });
   });
 
   describe('with a card drawn and a job at the table in the same step', () => {

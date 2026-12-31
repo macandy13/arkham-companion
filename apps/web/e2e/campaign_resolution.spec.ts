@@ -2,7 +2,8 @@ import { expect, test } from './fixtures/test';
 import { stepInvestigatorCounter } from './fixtures/counter_bubble';
 import { startCampaign } from './fixtures/wizard';
 
-// Journey: the players record a line in the campaign log during a campaign's first game, which
+// Journey: mid-game the players look the campaign log up from the menu and come back to the
+// table; they record a line in the campaign log during a campaign's first game, which
 // ends when its only investigator is driven out by horror; the players confirm the resolution the
 // game reached, check what it writes into the campaign log (their line included) and write it,
 // read it there, take it back with Undo and write it again. Back in the game they take its end
@@ -11,6 +12,16 @@ import { startCampaign } from './fixtures/wizard';
 test('write a scenario resolution into the campaign log', async ({ page }) => {
   await test.step('Start a campaign with Fake Seeker alone', async () => {
     await startCampaign(page, 'Fake Seeker');
+  });
+
+  await test.step('The players look the campaign log up from the menu and return to the table', async () => {
+    await page.getByRole('button', { name: 'Menu' }).click();
+    await page.getByRole('link', { name: 'Campaign log' }).click();
+    await expect(page).toHaveURL(/#\/campaign\/.+/);
+    await expect(page.getByRole('region', { name: 'Scenarios' })).toContainText('The Gathering');
+    await page.getByRole('banner').getByRole('link', { name: 'Back' }).click();
+    await expect(page).toHaveURL(/#\/game\/.+/);
+    await expect(page.getByRole('region', { name: 'Scenario' })).toBeVisible();
   });
 
   await test.step('The players record a line in the campaign log on the scenario card', async () => {

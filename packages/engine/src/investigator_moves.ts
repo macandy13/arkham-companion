@@ -53,7 +53,10 @@ export function investigatorMoveEvents(
     barriersBetween(state, investigator.locationId, cmd.to) > 0
   )
     throw new CommandRejected({ code: 'barred', from: investigator.locationId, to: cmd.to });
-  if (!despiteClosure) requireNotRestricted(ctx, state, destination, 'moveInto', investigator.id);
+  // An investigator with no location yet is being placed: a "cannot enter" there would leave them
+  // at no location, so it is ignored (FAQ 1.21, RR "Being at No Location").
+  if (!despiteClosure && investigator.locationId !== undefined)
+    requireNotRestricted(ctx, state, destination, 'moveInto', investigator.id);
 
   const paid = cmd.paidAtTable
     ? []

@@ -103,6 +103,7 @@ const CARD_EVENTS = [
 const INVESTIGATOR_OR_ENEMY_EVENTS = [
   'InvestigatorMoved',
   'VehicleEntered',
+  'DriverChosen',
   'VehicleLeft',
   'InvestigatorDefeated',
   'InvestigatorResigned',
@@ -397,6 +398,11 @@ function investigatorOrEnemyLine(
     case 'VehicleEntered':
     case 'VehicleLeft':
       return t(event.type === 'VehicleEntered' ? 'log.vehicleEntered' : 'log.vehicleLeft', {
+        investigator: names.investigator(event.investigatorId),
+        vehicle: names.card(event.vehicleId),
+      });
+    case 'DriverChosen':
+      return t('log.driverChosen', {
         investigator: names.investigator(event.investigatorId),
         vehicle: names.card(event.vehicleId),
       });

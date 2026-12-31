@@ -21,7 +21,9 @@ import { turnIsTheStep } from '../investigators/turnSteps';
  * round icon buttons for undo, the reminders (`RemindersButton`, MH.4d2), the game log
  * (`GameLogDialog`) and the menu. A phone
  * has room for only Next, undo and the menu at a touch size, so the menu also holds the game log,
- * which the stylesheet shows there only on a phone (game.css), and "End the scenario" with a
+ * which the stylesheet shows there only on a phone (game.css), the campaign log of a game of a
+ * campaign, whose way back returns to the table (`ReturnState`), so the players can look up the
+ * log at any time, and "End the scenario" with a
  * resolution the players pick (`EndScenarioDialog`), for an ending the engine leaves to them. The board's counts change in place
  * through their − / + bubbles (`CounterBubble`, M6.10), so there is no mode for corrections.
  * Next is the row's primary (`data-primary`, the brass pill) unless an investigator's turn is the
@@ -47,6 +49,8 @@ export function GameStatus({
   const scenarioName = open.scenarioNameKey ? t(open.scenarioNameKey) : t('header.thisGame');
   const [logOpen, setLogOpen] = useState(false);
   const [ending, setEnding] = useState(false);
+  const campaignId = open.state.campaign?.campaignId;
+  const here = useReturnHere();
   return (
     <section id="status" aria-labelledby="status-round">
       <h2 id="status-round">
@@ -102,6 +106,13 @@ export function GameStatus({
                     setLogOpen(true);
                   }}
                 />
+              </li>
+            )}
+            {campaignId !== undefined && (
+              <li>
+                <NavLink to={`/campaign/${campaignId}`} state={here} data-icon="campaign-log">
+                  {t('header.campaignLog')}
+                </NavLink>
               </li>
             )}
             <li>

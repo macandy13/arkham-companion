@@ -8,7 +8,7 @@ import {
   newGame,
   PlayTable,
 } from '@arkham/engine';
-import { cardIn } from '@arkham/engine/test/utils';
+import { cardIn, rejectionOf } from '@arkham/engine/test/utils';
 import { BLOOD_ON_THE_ALTAR_CODES, bloodOnTheAltarCards } from './cards';
 
 describe('Strange Signs', () => {
@@ -94,5 +94,44 @@ describe("Osborn's General Store", () => {
     );
 
     expect(table.board.investigator(alice).forbidden).toEqual({ resources: ['gain'] });
+  });
+});
+
+describe("Bishop's Brook", () => {
+  const alice = investigatorId('alice');
+  const bob = investigatorId('bob');
+  const brook = instanceId('brook');
+  const ruins = instanceId('ruins');
+  /** Bob in the ruins next to the brook, with alice at the brook or in the ruins beside him. */
+  const bobNextToTheBrook = (aliceAt: typeof brook) =>
+    PlayTable.start(
+      newGame()
+        .withLocation(
+          brook,
+          cardIn(bloodOnTheAltarCards, BLOOD_ON_THE_ALTAR_CODES.bishopsBrookAlone),
+          { revealed: true },
+        )
+        .withLocation(ruins, blankLocation('ruins'), { revealed: true })
+        .withConnection(ruins, brook)
+        .withInvestigator(alice, { locationId: aliceAt })
+        .withInvestigator(bob, { locationId: ruins })
+        .withTurnOf(bob),
+    );
+
+  it('keeps bob out while alice is there', () => {
+    const table = bobNextToTheBrook(brook);
+
+    expect(rejectionOf(() => table.moveTo(bob, brook))).toMatchObject({
+      code: 'restricted',
+      cannot: 'moveInto',
+    });
+  });
+
+  it('lets bob in while nobody is there', () => {
+    const table = bobNextToTheBrook(ruins);
+
+    table.moveTo(bob, brook);
+
+    expect(table.board.investigator(bob).at).toBe("Bishop's Brook");
   });
 });

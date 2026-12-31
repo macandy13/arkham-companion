@@ -118,3 +118,40 @@ describe('Grappling Horror', () => {
     });
   });
 });
+
+describe('a Train Car’s lock', () => {
+  const alice = investigatorId('alice');
+  const frontCar = instanceId('front_car');
+  const engineCar = instanceId('engine_car');
+  /** Alice in the front car with `clues` clues left there, the unrevealed Engine Car to its right. */
+  const aliceInTheFrontCarWith = (clues: number) =>
+    PlayTable.start(
+      newGame()
+        .withLocation(frontCar, blankLocation('front_car'), {
+          revealed: true,
+          clues,
+          at: { column: 0, row: 0 },
+        })
+        .withLocation(engineCar, cardOf(codes.engineCar), { at: { column: 3, row: 0 } })
+        .withConnection(frontCar, engineCar)
+        .withInvestigator(alice, { locationId: frontCar })
+        .withTurnOf(alice),
+    );
+
+  it('keeps alice out of the Engine Car while a clue is left in the car to its left', () => {
+    const table = aliceInTheFrontCarWith(1);
+
+    expect(rejectionOf(() => table.moveTo(alice, engineCar))).toMatchObject({
+      code: 'restricted',
+      cannot: 'moveInto',
+    });
+  });
+
+  it('lets alice into the Engine Car once the clues in the car to its left are discovered', () => {
+    const table = aliceInTheFrontCarWith(0);
+
+    table.moveTo(alice, engineCar);
+
+    expect(table.board.investigator(alice).at).toBe('Engine Car');
+  });
+});
