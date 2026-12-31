@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures/test';
+import { expect, test, waitUntilSettled } from './fixtures/test';
 import {
   midnightMasksForTwoExport,
   pilesFilledExport,
@@ -52,8 +52,11 @@ test('look at the other investigator over a map that runs on under the controls'
   });
 
   await test.step('Zoomed in, the map runs on under the panel', async () => {
+    // Each zoom and the drag below come to rest first, so every run ends on the same stretch of map.
     await page.getByRole('button', { name: 'Zoom in' }).click();
+    await waitUntilSettled(page);
     await page.getByRole('button', { name: 'Zoom in' }).click();
+    await waitUntilSettled(page);
     const panelTop = (await roland.boundingBox())!.y;
     await expect
       .poll(async () => {
@@ -70,6 +73,9 @@ test('look at the other investigator over a map that runs on under the controls'
     await page.mouse.move(gap.x, gap.y);
     await page.mouse.down();
     await page.mouse.move(gap.x, gap.y - 80, { steps: 5 });
+    // A finger that rests before it lifts, or the map glides on by as much as the last step was fast.
+    await waitUntilSettled(page);
+    await page.mouse.move(gap.x, gap.y - 81);
     await page.mouse.up();
     await expect.poll(async () => (await southside.boundingBox())!.y).toBeLessThan(before - 40);
   });
