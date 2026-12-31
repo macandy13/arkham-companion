@@ -73,18 +73,16 @@ const harbingerGone: Ability = {
 
 /**
  * The set's cards as printed, entered by hand from ArkhamDB, the connection symbols read from the
- * card pictures. Rules are printed values, the stage 1 and 2 acts' clue spends at their location
- * and each act 3 leading to Resolution 1 when it is the last act card in play, act 2's reverse side
+ * card pictures. Rules are printed values, the stage 1 and 2 acts' clue spends at their location,
+ * each act 3 leading to Resolution 1 when it is the last act card in play, act 2's reverse side
  * Sent from Another Time spawning the Harbinger of Valusia, and act 3g advancing as the Harbinger
- * leaves play. By hand, from the
- * cards' details, as in Threads of Fate: the reverse sides that put their set-aside card into
- * play (The Hastings Estate, Merle Garvin at Miskatonic University, Clinton Freeman at Velma's
- * Diner, Loading Docks with 4 resources), the
- * acts that advance with clues on Merle Garvin or Clinton Freeman, Loading Docks' resources, Veda
- * Whitsley passing to the investigator nearest to Clinton Freeman or the Loading Docks (act 3g,
- * Discover the Truth), the Bystanders' Parleys, The Hastings Estate's medicine and Veda Whitsley's
- * ability. The scenario card (53028)
- * only changes the setup, so it isn't entered: it stays in the box.
+ * leaves play. By hand, from the cards' details, as in Threads of Fate: the reverse sides that put
+ * their set-aside card into play (The Hastings Estate, Merle Garvin at Miskatonic University,
+ * Clinton Freeman at Velma's Diner, Loading Docks with 4 resources), the acts that advance with
+ * clues on Merle Garvin or Clinton Freeman, Loading Docks' resources, Veda Whitsley passing to the
+ * investigator nearest to Clinton Freeman or the Loading Docks (act 3g, Discover the Truth), the
+ * Bystanders' Parleys, The Hastings Estate's medicine and Veda Whitsley's ability. The scenario card
+ * (53028) only changes the setup, so it isn't entered: it stays in the box.
  */
 const returnToThreadsOfFateOwnCardDefs: readonly CardStats[] = [
   build.act({
