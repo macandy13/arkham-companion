@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  blankEnemy,
   blankLocation,
   cardDbWith,
   encounterDeck,
@@ -8,6 +9,7 @@ import {
   investigatorId,
   newGame,
   PlayTable,
+  trait,
   type CampaignLog,
   type InvestigatorSeat,
   type ScenarioContext,
@@ -23,6 +25,7 @@ import {
 import {
   BLOOD_ON_THE_ALTAR_CODES,
   BLOOD_ON_THE_ALTAR_SETS,
+  DUNWICH_CODES,
   DUNWICH_STORY,
   RETURN_TO_BLOOD_ON_THE_ALTAR_CODES,
   returnToBloodOnTheAltar,
@@ -74,6 +77,11 @@ function codesBeneathLocations(table: PlayTable): string[] {
     .map(({ code }) => code);
 }
 
+/** The locations in play in the games seeded 1 to 12. */
+const twelveVillages = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((seed) =>
+  locationsInPlay(started(seed)),
+);
+
 describe('Return to Blood on the Altar setup', () => {
   it('puts the new Village Commons into play with the tank in it, and not the original', () => {
     const table = started(1);
@@ -83,24 +91,25 @@ describe('Return to Blood on the Altar setup', () => {
     expect(table.state.cards[table.board.locationOf(tank)!]?.code).toBe(codes.villageCommons);
   });
 
-  it('puts each new village location into play in some games and leaves it out in others, always with 5 around the Commons', () => {
-    const villages = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((seed) =>
-      locationsInPlay(started(seed)),
-    );
-    const newLocations = [
-      codes.bishopsBrook,
-      codes.burnedRuins,
-      codes.osbornsGeneralStore,
-      codes.congregationalChurch,
-      codes.houseInTheReeds,
-      codes.schoolhouse,
-    ];
+  it.each([
+    { location: 'Bishop’s Brook', code: codes.bishopsBrook },
+    { location: 'Burned Ruins', code: codes.burnedRuins },
+    { location: 'Osborn’s General Store', code: codes.osbornsGeneralStore },
+    { location: 'Congregational Church', code: codes.congregationalChurch },
+    { location: 'House in the Reeds', code: codes.houseInTheReeds },
+    { location: 'Schoolhouse', code: codes.schoolhouse },
+  ])(
+    'puts the new $location into play in some of 12 games and leaves it out in others',
+    ({ code }) => {
+      const villages = twelveVillages.map((village) => village.includes(code));
 
-    for (const location of newLocations) {
-      expect(villages.some((village) => village.includes(location))).toBe(true);
-      expect(villages.some((village) => !village.includes(location))).toBe(true);
-    }
-    expect(villages.every((village) => village.length === 6)).toBe(true);
+      expect(villages).toContain(true);
+      expect(villages).toContain(false);
+    },
+  );
+
+  it('puts 5 locations around the Commons in each of 12 games', () => {
+    expect(twelveVillages.map((village) => village.length)).toEqual(Array(12).fill(6));
   });
 
   it('builds the encounter deck from Resurgent Evils in place of Ancient Evils', () => {
@@ -207,14 +216,57 @@ describe('the new village locations', () => {
     expect(table.board.investigator(alice).resources).toBe(before + 2);
   });
 
-  it.each([
-    { location: 'Congregational Church', code: codes.congregationalChurch, drawn: core.kidnapped },
-    { location: 'Schoolhouse', code: codes.schoolhouse, drawn: core.servantOfManyMouths },
-  ])('draws $drawn from the encounter deck for alice at the new $location', ({ code, drawn }) => {
-    const table = aliceNextTo(code);
-    table.moveTo(alice, place);
-    if (code === codes.schoolhouse) table.investigate(alice, { result: 'pass' });
+  it('draws Kidnapped! from the encounter deck for alice as she reveals the new Congregational Church', () => {
+    const table = aliceNextTo(codes.congregationalChurch);
 
-    expect(codesIn(table.state, encounterDeck)).not.toContain(drawn);
+    table.moveTo(alice, place);
+
+    expect(table.state.cards[instanceId('kidnapped')]?.zone).toEqual({ kind: 'resolving' });
+  });
+
+  it('draws Servant of Many Mouths from the encounter deck for alice after she discovers a clue in the new Schoolhouse', () => {
+    const table = aliceNextTo(codes.schoolhouse);
+    table.moveTo(alice, place);
+
+    table.investigate(alice, { result: 'pass' });
+
+    expect(table.state.cards[instanceId('servant')]?.zone.kind).not.toBe('encounterDeck');
+    expect(table.state.cards[instanceId('servant')]?.zone.kind).not.toBe('encounterDiscard');
+  });
+});
+
+describe('the Hired Gun', () => {
+  const alice = investigatorId('alice');
+  const street = instanceId('street');
+  const hiredGun = instanceId('hired_gun');
+  const thug = instanceId('thug');
+  const huntedDown = instanceId('hunted_down');
+  /** A Hired Gun and another Criminal enemy in the street, a Hunted Down being resolved. */
+  const withTheHiredGun = PlayTable.start(
+    newGame()
+      .withLocation(street, blankLocation('street'), { revealed: true })
+      .withInvestigator(alice, { locationId: street })
+      .withCard(hiredGun, cardIn(ctx.cards, codes.hiredGun), {
+        kind: 'atLocation',
+        locationId: street,
+      })
+      .withCard(thug, blankEnemy('thug', { traits: [trait('Criminal')] }), {
+        kind: 'atLocation',
+        locationId: street,
+      })
+      .withCard(huntedDown, cardIn(ctx.cards, DUNWICH_CODES.huntedDown), { kind: 'resolving' }),
+  );
+
+  it.each([
+    { enemy: 'the Hired Gun', id: hiredGun },
+    { enemy: 'another Criminal enemy', id: thug },
+  ])('gives $enemy hunter', ({ id }) => {
+    expect(withTheHiredGun.board.enemyStats(id).keywords).toContainEqual({ name: 'hunter' });
+  });
+
+  it('gives Hunted Down peril and surge', () => {
+    const names = withTheHiredGun.board.resolvingCard(huntedDown).keywords.map(({ name }) => name);
+
+    expect(names).toEqual(expect.arrayContaining(['peril', 'surge']));
   });
 });
