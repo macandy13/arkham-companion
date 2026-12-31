@@ -158,13 +158,12 @@ const parleyWithMerleGarvin: CardAction = parleyAction({
 
 /**
  * Discover the Truth's "Objective - If Loading Docks is in play and there are no clues remaining on
- * it: You must immediately advance.", checked after each clue discovered. The Docks must be
- * revealed: unrevealed they have yet to get their clues, as with Threads of Fate's act 3s.
+ * it: You must immediately advance.", checked after each clue discovered.
  */
 const loadingDocksCleared: Ability = {
   window: { on: 'cluesDiscovered', of: 'currentActOrAgenda' },
   condition: thereAre(
-    eachInPlay({ code: codes.loadingDocks, revealed: true, holding: { token: 'clue', max: 0 } }),
+    eachInPlay({ code: codes.loadingDocks, holding: { token: 'clue', max: 0 } }),
     { min: 1 },
   ),
   effects: [advanceGhDeck],
