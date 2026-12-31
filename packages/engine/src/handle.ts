@@ -148,12 +148,32 @@ export function handleWithCauses(
   }
   const resolution = newResolution(ctx, before, askedBefore(before, command));
   emit(resolution, paid);
-  run(resolution, [{ kind: 'command', command }], newBudget(), { resumesStored: true });
+  // What a question held back as the scenario ended went with it (`finished`), so a
+  // correction made afterwards must not set it off.
+  run(resolution, [{ kind: 'command', command }], newBudget(), {
+    resumesStored: before.meta.ended !== true,
+  });
   if (standing === 'withoutDefeat') assertNoDefeat(before, resolution.events);
   resolution.cause = { kind: 'rule', step: 'enemiesAttack' };
   // These questions stand in player order among the step's others, not ahead of them.
   resolution.waiting = [];
   emit(resolution, attackListEvents(ctx, resolution.state));
+  return finished(resolution);
+}
+
+/**
+ * What the chain comes to. Once the scenario has ended, it takes back every question still open
+ * first: no answer is accepted any more (`assertAccepted`), so one would stand on the screen for
+ * good. Events of their own instead of a part of `ScenarioEnded`'s reducer, so that a game saved
+ * before replays as it was played.
+ */
+function finished(resolution: Resolution): CausedEvents {
+  const { meta, pending } = resolution.state;
+  if (meta.ended === true)
+    emit(
+      resolution,
+      pending.map(({ id }) => ({ type: 'DecisionWithdrawn', decisionId: id })),
+    );
   return { events: resolution.events, causes: resolution.causes };
 }
 
@@ -184,7 +204,7 @@ function payThenProvoke(
     { kind: 'attacksOfOpportunity', command: action },
   ];
   run(resolution, steps, newBudget(), { resumesStored: true });
-  return { events: resolution.events, causes: resolution.causes };
+  return finished(resolution);
 }
 
 /**
