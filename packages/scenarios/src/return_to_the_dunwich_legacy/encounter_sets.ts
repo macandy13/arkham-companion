@@ -68,8 +68,9 @@ const inTheThreatArea = { threatArea: true, location: false };
 
 /**
  * The shared Return to sets' cards as printed, entered by hand from ArkhamDB. The treacheries are
- * marked `byHand` (`docs/tasks/README.md`, the recipe's first pass), and so is Vassal of the
- * Lurker's discard from the top of each deck at its location at the end of the enemy phase.
+ * marked `byHand` (`docs/tasks/README.md`, the recipe's first pass); Vassal of the Lurker's
+ * discard from the top of each deck at its location at the end of the enemy phase is left to the
+ * players.
  */
 export const returnToTheDunwichLegacyEncounterCardDefs: readonly CardStats[] = [
   setBuilders(sets.beyondTheThreshold).treachery({

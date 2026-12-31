@@ -25,7 +25,6 @@ import {
   codesIn,
   deferredCommands,
   makeCampaignLog,
-  namesIn,
   rolandMember,
   standardInvestigatorCards,
 } from '@arkham/engine/test/utils';
@@ -93,11 +92,22 @@ describe('Return to Extracurricular Activity setup', () => {
   );
 
   it('builds the encounter deck from the Return to sets in place of the ones they replace', () => {
-    const deck = namesIn(ctx.cards, started(), encounterDeck);
+    const setsInTheDeck = new Set(
+      codesIn(started(), encounterDeck).map((code) => cardIn(ctx.cards, code).encounterCode),
+    );
 
-    expect(deck).toEqual(expect.arrayContaining(['Resurgent Evils', 'Secret Door']));
-    expect(deck).not.toContain('Ancient Evils');
-    expect(deck).not.toContain('Locked Door');
+    expect([...setsInTheDeck].sort()).toEqual(
+      [
+        'beyond_the_threshold',
+        'bishops_thralls',
+        'resurgent_evils',
+        'return_to_extracurricular_activities',
+        'secret_doors',
+        'sorcery',
+        'whippoorwills',
+        'yog_sothoths_emissaries',
+      ].sort(),
+    );
   });
 
   it('shuffles both Enthralled Security Guards into the encounter deck of a standalone game', () => {
