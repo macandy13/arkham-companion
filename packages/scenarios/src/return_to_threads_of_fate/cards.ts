@@ -20,6 +20,7 @@ import {
   move,
   onlyCopy,
   parleyAction,
+  payWith,
   placeCluesOnSelf,
   placeTokens,
   playAreaOf,
@@ -158,10 +159,8 @@ const searchWithMedicine: CardAction = {
     kind: 'allOf',
     conditions: [mayHave(FORGOTTEN_AGE_SUPPLIES.medicine, 'you'), cluesHere()],
   },
-  effects: [
-    crossOffSupply(FORGOTTEN_AGE_SUPPLIES.medicine),
-    amountForEach(tokensOn(self(), 'clue'), discoverClues(1, self())),
-  ],
+  cost: payWith(crossOffSupply(FORGOTTEN_AGE_SUPPLIES.medicine)),
+  effects: [amountForEach(tokensOn(self(), 'clue'), discoverClues(1, self()))],
 };
 
 /**

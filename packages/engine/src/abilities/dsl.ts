@@ -546,9 +546,15 @@ export function afterYouDefeatOrEvadeHere(
  * An objective of an agenda or act that its current card fulfils when an
  * enemy of code `enemy` is defeated: "If the Ghoul Priest is defeated,
  * advance", written `whenEnemyDefeated(codes.ghoulPriest, advanceAct())`.
+ * A `CardFilter` in place of the code matches any such enemy, such as every
+ * version of a card found by its title.
  */
-export function whenEnemyDefeated(enemy: CardCode, ...effects: AbilityEffect[]): Ability {
-  return { window: { on: 'defeated', of: 'currentActOrAgenda', filter: { code: enemy } }, effects };
+export function whenEnemyDefeated(
+  enemy: CardCode | CardFilter,
+  ...effects: AbilityEffect[]
+): Ability {
+  const filter = typeof enemy === 'string' ? { code: enemy } : enemy;
+  return { window: { on: 'defeated', of: 'currentActOrAgenda', filter }, effects };
 }
 
 /**
@@ -3094,7 +3100,8 @@ export function playingInCampaignMode(): AbilityCondition {
 /**
  * "Cross medicine off from your supplies" (`CrossOffSupply`), or off those of the investigator
  * `who` names; nothing for one who carries none, as in a standalone game. A card that pays with it
- * asks for the supply in its condition, as the cost is not checked here.
+ * (`cost: payWith(crossOffSupply(…))`, The Hastings Estate) asks for the supply in its condition, as
+ * the cost is not checked here.
  */
 export function crossOffSupply(supply: SupplyId, who: RelativeInvestigator = you()): AbilityEffect {
   return { type: 'CrossOffSupply', investigatorId: who, supply };
