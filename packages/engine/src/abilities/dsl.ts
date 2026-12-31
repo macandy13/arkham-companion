@@ -6,6 +6,7 @@ import type {
   CommandSource,
   DefeatEnemy,
   DiscardHandDownTo,
+  DiscardHandWorth,
   DisengageEnemy,
   EndScenario,
   ExhaustCard,
@@ -1475,6 +1476,20 @@ export function discardHandDownTo(
   who: RelativeInvestigator = { ref: 'windowInvestigator' },
 ): AbilityEffect {
   return { type: 'DiscardHandDownTo', investigatorId: who, keep };
+}
+
+/**
+ * "Discard cards with a total combined cost of at least 5 from your hand", of `who`: written
+ * `payWith(discardHandWorth(5, 'cost'))` as an action's cost (Zócalo), with `'skillIcons'` for "a
+ * combined total of at least 4 skill icons" (its Return version). Left to the players
+ * (`DiscardHandWorth`).
+ */
+export function discardHandWorth(
+  atLeast: number,
+  of: DiscardHandWorth['of'],
+  who: RelativeInvestigator = { ref: 'windowInvestigator' },
+): AbilityEffect {
+  return { type: 'DiscardHandWorth', investigatorId: who, atLeast, of };
 }
 
 /**

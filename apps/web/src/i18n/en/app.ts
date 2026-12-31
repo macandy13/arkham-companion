@@ -227,6 +227,11 @@ export const appTexts = {
       discardHandDownTo_other: '{{investigator}} discards down to {{count}} cards in their hand',
       discardHandDownToSkillValue:
         '{{investigator}} discards down to as many cards in their hand as their skill value for the test',
+      discardHandWorth: {
+        cost: '{{investigator}} discards cards with a total cost of at least {{total}} from their hand',
+        skillIcons:
+          '{{investigator}} discards cards with a total of at least {{total}} skill icons from their hand',
+      },
       discardFromDeck_one: '{{investigator}} discards the top card of their deck',
       discardFromDeck_other: '{{investigator}} discards the top {{count}} cards of their deck',
       removeFromDeck_one: '{{investigator}} removes the top card of their deck from the game',
@@ -710,6 +715,10 @@ export const appTexts = {
         'If you have more than {{count}} cards in your hand, choose and discard cards until you have {{count}}',
       discardHandDownToSkillValue:
         'Choose and discard all but X cards from your hand. X is your modified skill value for this test',
+      discardHandWorth: {
+        cost: 'Discard cards with a total cost of at least {{total}} from your hand',
+        skillIcons: 'Discard cards with a total of at least {{total}} skill icons from your hand',
+      },
       discardFromDeck_one: 'Discard the top card of your deck',
       discardFromDeck_other: 'Discard the top {{count}} cards of your deck',
       removeFromDeck_one: 'Remove the top card of your deck from the game',

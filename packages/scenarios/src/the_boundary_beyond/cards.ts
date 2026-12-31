@@ -22,6 +22,7 @@ import {
   discardEncounterCardsUntil,
   discardAtRandom,
   discardHandDownTo,
+  discardHandWorth,
   digForWeakness,
   discardTopOfDeck,
   shuffleWeaknessIntoDeck,
@@ -416,8 +417,7 @@ const boundaryBeyondOwnCardDefs: readonly CardStats[] = [
     cluesPerInvestigator: 0,
     symbol: 'diamond',
     connectsTo: ['heart', 'square', 'star', 'circle'],
-    // "Discard cards with a total combined cost of at least 5 from your hand": by the players.
-    actions: [exploreOnTop()],
+    actions: [{ ...exploreOnTop(), cost: payWith(discardHandWorth(5, 'cost')) }],
   }),
   build.location({
     code: codes.xochimilco,

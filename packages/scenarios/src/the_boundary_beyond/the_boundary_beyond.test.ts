@@ -470,6 +470,21 @@ describe('The Boundary Beyond Explore actions', () => {
       expect(deferredCommands(table.events)).toMatchObject([{ type: 'DrawCards', amount: 2 }]);
     });
 
+    it('has Roland discard cards with a total cost of 5 at the Zócalo before the attack, and explore after it', () => {
+      const table = rolandsTurn(canals);
+      table.play({ type: 'MoveCard', cardId: serpent, to: engagedWith(roland) });
+
+      table.useCardAction(roland, zocalo);
+
+      expect(deferredCommands(table.events)).toMatchObject([
+        { type: 'DiscardHandWorth', investigatorId: roland, atLeast: 5, of: 'cost' },
+      ]);
+      expect(pendingIds(table.state)).toEqual([`attackOfOpportunity:${serpent}`]);
+      expect(table.state.cards[zocalo]?.code).toBe(codes.zocalo);
+      table.play(answer(`attackOfOpportunity:${serpent}`, 'skip'));
+      expect(table.state.cards[zocalo]?.code).toBe(codes.canalsOfTenochtitlanResources);
+    });
+
     it('has Roland take Coyoacán’s 1 damage or 1 horror before the attack, and explore after it', () => {
       const table = rolandWithTheSerpentAt(coyoacan);
 

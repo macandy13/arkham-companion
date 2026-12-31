@@ -365,6 +365,18 @@ describe('pending decisions', () => {
 });
 
 describe('questions still open as the scenario ends', () => {
+  /** A page asking alice to discard a card at the table. */
+  const discardByHand: Command = {
+    type: 'RequestDecision',
+    decision: {
+      id: decisionId('discard_a_card'),
+      kind: 'byHand',
+      prompt: 'Discard a card.',
+      decider: { kind: 'investigator', investigatorId: alice },
+      options: [{ id: optionId('done'), label: 'Done', commands: [] }],
+    },
+  };
+
   it('takes back a page by hand once horror taken on it defeats alice, the last investigator', () => {
     const table = PlayTable.start(
       hallAndCellars.withInvestigator(alice, {
@@ -373,16 +385,7 @@ describe('questions still open as the scenario ends', () => {
         tokens: { horror: 4 },
       }),
     );
-    table.play({
-      type: 'RequestDecision',
-      decision: {
-        id: decisionId('discard_a_card'),
-        kind: 'byHand',
-        prompt: 'Discard a card.',
-        decider: { kind: 'investigator', investigatorId: alice },
-        options: [{ id: optionId('done'), label: 'Done', commands: [] }],
-      },
-    });
+    table.play(discardByHand);
 
     table.play(adjustStat('horror', 1, alice));
 
@@ -408,13 +411,12 @@ describe('questions still open as the scenario ends', () => {
       ],
     });
 
+    const aliceAtTheVault = newGame()
+      .withLocation(vault, vaultCard, { revealed: true })
+      .withInvestigator(alice, { locationId: vault });
     /** The table right after the clue went on the vault. */
     const afterTheClue = () => {
-      const table = PlayTable.start(
-        newGame()
-          .withLocation(vault, vaultCard, { revealed: true })
-          .withInvestigator(alice, { locationId: vault }),
-      );
+      const table = PlayTable.start(aliceAtTheVault);
       table.play(placeTokens(vault, 'clue', 1));
       return table;
     };
@@ -427,6 +429,16 @@ describe('questions still open as the scenario ends', () => {
         type: 'DecisionWithdrawn',
         decisionId: decisionId('open_or_not'),
       });
+      expect(table.state.pending).toEqual([]);
+    });
+
+    it('takes back the page by hand open since before the clue too', () => {
+      const table = PlayTable.start(aliceAtTheVault);
+      table.play(discardByHand);
+
+      table.play(placeTokens(vault, 'clue', 1));
+
+      expect(table.events.filter(({ type }) => type === 'DecisionWithdrawn')).toHaveLength(2);
       expect(table.state.pending).toEqual([]);
     });
 

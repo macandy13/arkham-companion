@@ -354,6 +354,26 @@ describe('gameLog', () => {
     },
     {
       step: (table: PlayTable) =>
+        table.play({
+          type: 'DiscardHandWorth',
+          investigatorId: roland,
+          atLeast: 5,
+          of: 'cost',
+        }),
+      line: 'Roland Banks discards cards with a total cost of at least 5 from their hand',
+    },
+    {
+      step: (table: PlayTable) =>
+        table.play({
+          type: 'DiscardHandWorth',
+          investigatorId: roland,
+          atLeast: 4,
+          of: 'skillIcons',
+        }),
+      line: 'Roland Banks discards cards with a total of at least 4 skill icons from their hand',
+    },
+    {
+      step: (table: PlayTable) =>
         table.play({ type: 'ShuffleAssetIntoDeck', investigatorId: roland, damagedNow: true }),
       line: 'Roland Banks shuffles each asset that took the damage and survived into its owner’s deck',
     },
