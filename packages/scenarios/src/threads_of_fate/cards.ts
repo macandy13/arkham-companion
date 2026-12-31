@@ -193,22 +193,28 @@ const cells = THREADS_OF_FATE_CELLS;
 
 /** "Put the <location> into play": the act's reverse side, a set-aside location of its own. */
 function putsIntoPlay(
-  location: keyof typeof THREADS_OF_FATE_CELLS & keyof typeof THREADS_OF_FATE_CODES,
+  location: Exclude<
+    keyof typeof THREADS_OF_FATE_CELLS & keyof typeof THREADS_OF_FATE_CODES,
+    'townHall'
+  >,
   connectedTo: readonly CardCode[] = [],
 ) {
   return putsOntoTheMap(codes[location], cells[location], connectedTo);
 }
 
 /**
- * "Put <location> into play": an act's reverse side putting the set-aside location `code` on the
- * free place `at` of Arkham's map, also for Return to Threads of Fate's fourth act deck.
+ * "Put <location> into play": an act whose other side is the location `code`, set aside as a card of
+ * its own, puts it on the free place `at` of Arkham's map, also for Return to Threads of Fate's
+ * fourth act deck. The location has no unrevealed side, so it enters revealed with its clues.
  */
 export function putsOntoTheMap(
   code: CardCode,
   at: GridCell,
   connectedTo: readonly CardCode[] = [],
 ): Ability {
-  return whenAdvanced(...putLocationIntoPlay(code, THREADS_OF_FATE_MAP, { at, connectedTo }));
+  return whenAdvanced(
+    ...putLocationIntoPlay(code, THREADS_OF_FATE_MAP, { at, connectedTo, withClues: true }),
+  );
 }
 
 /**
@@ -567,9 +573,14 @@ const townHallSetAside = eachInZone(setAside, { code: codes.townHall });
 
 /**
  * "Put the set-aside Town Hall location into play, if it is not already in play": three act 2s
- * of different decks put it there, so the second and third find it in play and leave it.
+ * of different decks put it there, so the second and third find it in play and leave it. A
+ * location with an unrevealed side, it enters unrevealed.
  */
-const townHallIntoPlay = ifThereAre(townHallSetAside, { min: 1 }, putsIntoPlay('townHall'));
+const townHallIntoPlay = ifThereAre(
+  townHallSetAside,
+  { min: 1 },
+  whenAdvanced(...putLocationIntoPlay(codes.townHall, THREADS_OF_FATE_MAP, { at: cells.townHall })),
+);
 
 /** "Add 1 [per_investigator] clues to the Town Hall", which At the Exhibit does twice over. */
 const cluesOnTownHall = placeCluesOn(onlyCopy(codes.townHall), perInvestigator(1));

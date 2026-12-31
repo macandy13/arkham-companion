@@ -407,16 +407,16 @@ describe('Return to Threads of Fate: finding the root of the problem', () => {
     started('scenario.returnToThreadsOfFate.setup.findTheRoot', seedWithClintonFreeman);
   const advanceFourthDeck = { type: 'Advance', deck: 'act', number: 4 } as const;
 
-  it('puts The Hastings Estate, unrevealed without clues, onto the map below Velma’s Diner as Search for the Meaning advances', () => {
+  it('puts The Hastings Estate, revealed with its 4 clues, onto the map below Velma’s Diner as Search for the Meaning advances', () => {
     const estate = instanceId(`${codes.theHastingsEstate}#1`);
 
     const advanced = stateAfter(ctx, withClintonFreeman(), advanceFourthDeck);
 
     expect(advanced.cards[estate]).toMatchObject({
       zone: { kind: 'location', mapId: THREADS_OF_FATE_MAP },
-      faceUp: false,
+      faceUp: true,
+      tokens: { clue: 4 },
     });
-    expect(advanced.cards[estate]?.tokens.clue ?? 0).toBe(0);
     expect(advanced.board.maps[THREADS_OF_FATE_MAP]?.layout[estate]).toEqual({
       column: 16,
       row: 6,
