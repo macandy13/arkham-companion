@@ -120,6 +120,13 @@ export interface ActionCostModifier {
    * for the round only, so a limit can't span more than a round.
    */
   limit?: UsageLimit & { per: Exclude<UsagePeriod, 'game'> };
+  /**
+   * Only a move from one location this filter matches to another it matches (Devil Reef's agendas:
+   * "As an additional cost for you to move from one [[Ocean]] location to another … you must spend
+   * 2 actions" is `{ actions: ['move'], between: { trait: 'Ocean' }, by: 2 }`). A move with no
+   * destination named yet costs the usual amount.
+   */
+  between?: CardFilter;
   /** The additional actions it costs. */
   by: number;
 }
