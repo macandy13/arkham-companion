@@ -3284,9 +3284,9 @@ describe('MapBoard', () => {
       .withInvestigator(bea, { locationId: study })
       .withCard(boat, blankAsset('boat', { vehicle: {} }), atLocation(study));
 
-    it('names the boat in the study with Alder, whom a card effect put in it', () => {
+    it('names the boat in the study with Alder in it', () => {
       const table = PlayTable.start(boatInStudy);
-      table.play({ type: 'EnterVehicle', investigatorId: alder, vehicleId: boat });
+      table.enterVehicle(alder, boat);
 
       render(
         <PlayingOn table={table}>

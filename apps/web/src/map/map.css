@@ -427,8 +427,11 @@
  * pawns and enemies; the plate is half see-through, so the art shows the vehicle's place.
  */
 #map svg [data-vehicle] {
-  cursor: pointer;
   filter: var(--piece-shadow);
+}
+
+#map svg [data-vehicle][role='button'] {
+  cursor: pointer;
 }
 
 #map svg [data-vehicle] > [data-part='plate'] {

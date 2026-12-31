@@ -346,8 +346,6 @@ export interface EnemyView {
 export interface VehicleView {
   card: CardFaceView;
   passengers: readonly InvestigatorId[];
-  /** The investigators it holds at most ("Limit 1 investigator in this vehicle"); absent without one. */
-  limit?: number;
 }
 
 /**
@@ -1824,13 +1822,7 @@ export class BoardView {
       const passengers = this.state.investigators
         .filter((inv) => inv.status === 'active' && inv.vehicle === id)
         .map((inv) => inv.id);
-      return [
-        {
-          card: cardFaceOf(this.ctx, this.state, card),
-          passengers,
-          ...(vehicle.limit === undefined ? {} : { limit: vehicle.limit }),
-        },
-      ];
+      return [{ card: cardFaceOf(this.ctx, this.state, card), passengers }];
     });
   }
 
