@@ -206,13 +206,11 @@ test('Roland Banks with four treacheries and the Ghoul Priest, scrolled on to th
 
   // A photograph lies turned a little, so a hair of its corner reaches past the strip's edge.
   const wholeButItsCorner = { ratio: 0.95 };
-  const later = roland.getByRole('button', { name: 'Later cards in the threat area' });
-  await later.click();
-  const fourthTreachery = threatArea.getByRole('listitem').nth(3);
-  await expect(fourthTreachery).toBeInViewport(wholeButItsCorner);
-  await later.click();
-
-  await expect(ghoulPriest).toBeInViewport(wholeButItsCorner);
+  // How many cards a press moves on by depends on how many fit beside the panel.
+  await expect(async () => {
+    await roland.getByRole('button', { name: 'Later cards in the threat area' }).click();
+    await expect(ghoulPriest).toBeInViewport({ ...wholeButItsCorner, timeout: 1_000 });
+  }).toPass();
 });
 
 test('the Hallway’s details on Roland Banks’ turn, its upright card beside the page', async ({

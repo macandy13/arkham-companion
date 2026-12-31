@@ -153,7 +153,8 @@ export function LocationCard({
 /**
  * The frame of the location card, in scan units (`LOCATION_CARD_FRAME`): the band and name plate
  * with the pendant, the page under its arched edge (its shaded paper) with the night sky of the
- * Eldritch theme, the discs' settings, the footer and the card's edge. Decoration only; location_card.css colours each part by its name.
+ * Eldritch theme, the discs' settings, the footer and the card's edge. Decoration only;
+ * location_card.css colours each part by its name.
  */
 function LocationCardFrame() {
   const { disc, shroud, clues } = LOCATION_CARD_FACE;

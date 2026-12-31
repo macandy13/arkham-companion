@@ -641,13 +641,17 @@ test('Daisy Walker swiped into view on a phone, Roland Banks beside her', async 
   page,
   isMobile,
 }) => {
+  test.skip(
+    !isMobile,
+    'A tablet shows one investigator and the others as portraits (play_tablet).',
+  );
   await resumeImportedGame(page, 'Clues to share', cluesToShareExport('Clues to share'));
   const daisy = page.getByRole('region', { name: 'Daisy Walker' });
 
-  if (isMobile) await daisy.evaluate((panel) => panel.scrollIntoView({ inline: 'start' }));
+  await daisy.evaluate((panel) => panel.scrollIntoView({ inline: 'start' }));
 
   await expect(daisy).toBeVisible();
-  if (isMobile) await expect(daisy).toHaveAttribute('data-focus', 'true');
+  await expect(daisy).toHaveAttribute('data-focus', 'true');
 });
 
 test('the move-anyway dialog after Roland Banks is dragged from the Attic to the Cellar, which it does not connect to', async ({
