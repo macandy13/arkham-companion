@@ -57,6 +57,7 @@ import {
   type CardStats,
   type Key,
   type MapSide,
+  type LocationSymbol,
   type Modifier,
   type RelativeCard,
   type RelativeInvestigator,
@@ -299,32 +300,37 @@ export const UNFATHOMABLE_DEPTHS_LOCATIONS: readonly Depths[] = [
 
 /** One version of an Unfathomable Depths location as a card. */
 function depthsLocation(depths: Depths, version: DepthsVersion): CardStats {
-  return build.location({
-    code: version.code,
-    name: depths.name,
-    unrevealedName: UNFATHOMABLE_DEPTHS,
-    traits: ['Cave', "Y'ha-nthlei"],
-    shroud: version.shroud,
-    cluesPerInvestigator: version.cluesPerInvestigator,
-    abilities: [
-      whenRevealed(...(depths.floods ? [changeFloodLevel(depths.floods)] : []), {
-        type: 'MoveKey',
-        key: depths.key,
-        to: { kind: 'card', cardId: self() },
-      }),
-    ],
-    actions: [
-      claimTheKey(
-        version.code,
-        version.needs,
-        version.clues,
-        depths.key,
-        depths.flashback,
-        depths.memory,
-        depths.storyAsset,
-      ),
-    ],
-  });
+  return {
+    ...build.location({
+      code: version.code,
+      name: depths.name,
+      unrevealedName: UNFATHOMABLE_DEPTHS,
+      traits: ['Cave', "Y'ha-nthlei"],
+      shroud: version.shroud,
+      cluesPerInvestigator: version.cluesPerInvestigator,
+      abilities: [
+        whenRevealed(...(depths.floods ? [changeFloodLevel(depths.floods)] : []), {
+          type: 'MoveKey',
+          key: depths.key,
+          to: { kind: 'card', cardId: self() },
+        }),
+      ],
+      actions: [
+        claimTheKey(
+          version.code,
+          version.needs,
+          version.clues,
+          depths.key,
+          depths.flashback,
+          depths.memory,
+          depths.storyAsset,
+        ),
+      ],
+    }),
+    // Reef of Mysteries: "Keys can only be claimed from Y'ha-nthlei locations using the [fast]
+    // ability on those locations", so clearing one takes no key.
+    keysOnlyByItsAbilities: true,
+  };
 }
 
 /** "As an additional cost for you to move from one [[Ocean]] location to another while not in a vehicle, you must spend 2 actions." */
@@ -405,8 +411,8 @@ function island(
   code: (typeof codes)[keyof typeof codes],
   name: string,
   shroud: number,
-  symbol: 'square' | 'heart' | 'star' | 'diamond' | 'plus',
-  connectsTo: readonly ('square' | 'heart' | 'star' | 'diamond' | 'plus')[],
+  symbol: LocationSymbol,
+  connectsTo: readonly LocationSymbol[],
   revealed: readonly AbilityEffect[],
   actions?: readonly CardAction[],
 ): CardStats {
@@ -512,8 +518,8 @@ export const DRAGGED_UNDER_DECISION = decisionId('devilReef.draggedUnder');
  * - Hunting Deep One's restrictions and its engagement effect; Shapes in the Water and Horrors
  *   from the Deep with their flood difficulty; Dragged Under in the threat area, out of the
  *   vehicle, with its test to discard it.
- * By hand: "struggle for air" on each agenda, the rule that keys are only claimed by the
- * Y'ha-nthlei abilities, Salt Marshes' look at a revealed side, the story assets' abilities and
+ * - the Unfathomable Depths' keys claimed only by their own ability (`keysOnlyByItsAbilities`).
+ * By hand: "struggle for air" on each agenda, Salt Marshes' look at a revealed side, the story assets' abilities and
  * their keys travelling with them, Deep One Predator's keys and clues, Aquatic Ambush and Stowaway.
  */
 export const devilReefOwnCardDefs: readonly CardStats[] = [
@@ -566,18 +572,16 @@ export const devilReefOwnCardDefs: readonly CardStats[] = [
       whenAdvanced(endScenario(DEVIL_REEF_RESOLUTIONS.backToTheHarbour)),
     ],
   }),
-  {
-    ...build.location({
-      code: codes.churningWaters,
-      name: 'Churning Waters',
-      traits: ['Ocean'],
-      shroud: 6,
-      cluesPerInvestigator: 0,
-      symbol: 'triangle',
-      connectsTo: ['circle', 'square', 'heart', 'star', 'diamond', 'plus'],
-      actions: [sailHome],
-    }),
-  },
+  build.location({
+    code: codes.churningWaters,
+    name: 'Churning Waters',
+    traits: ['Ocean'],
+    shroud: 6,
+    cluesPerInvestigator: 0,
+    symbol: 'triangle',
+    connectsTo: ['circle', 'square', 'heart', 'star', 'diamond', 'plus'],
+    actions: [sailHome],
+  }),
   island(
     codes.lonelyIsle,
     'Lonely Isle',

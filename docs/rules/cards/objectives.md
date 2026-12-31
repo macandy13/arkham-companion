@@ -21,11 +21,11 @@ The cards below add when an objective is checked, what counts towards it, and ac
     Test: [`packages/engine/src/triggers.test.ts › objectives on each investigator being at a location › stays when alice, alone in the game and in the hall, is defeated: the scenario ends instead`](../../../packages/engine/src/triggers.test.ts#L3370)
     Test: [`packages/engine/src/triggers.test.ts › objectives on each investigator being at a location › stays when alice and bob, both in the hall, are defeated by one effect: the scenario ends instead`](../../../packages/engine/src/triggers.test.ts#L3388)
 - "If each surviving investigator is at the Descent to Yoth and there is no doom on it, you may advance" (Descent into Dark, Heart of the Elders, Part 2 act 2) leaves the moment to the players, so the act doesn't advance by itself: it offers a free action while both halves are true. The card prints no timing, so in our reading any investigator may take it in any player window, on anyone's turn.
-  Test: [`packages/scenarios/src/heart_of_the_elders/part_two_cards.test.ts › Descent into Dark › offers alice to advance for free once bob joins her at the Descent, but does not advance by itself`](../../../packages/scenarios/src/heart_of_the_elders/part_two_cards.test.ts#L282)
-  Test: [`packages/scenarios/src/heart_of_the_elders/part_two_cards.test.ts › Descent into Dark › advances the act, which ends the game, when alice takes the offer on bob’s turn`](../../../packages/scenarios/src/heart_of_the_elders/part_two_cards.test.ts#L291)
-  Test: [`packages/scenarios/src/heart_of_the_elders/part_two_cards.test.ts › Descent into Dark › offers nothing while $why`](../../../packages/scenarios/src/heart_of_the_elders/part_two_cards.test.ts#L302)
+  Test: [`packages/scenarios/src/heart_of_the_elders/part_two_cards.test.ts › Descent into Dark › offers alice to advance for free once bob joins her at the Descent, but does not advance by itself`](../../../packages/scenarios/src/heart_of_the_elders/part_two_cards.test.ts#L302)
+  Test: [`packages/scenarios/src/heart_of_the_elders/part_two_cards.test.ts › Descent into Dark › advances the act, which ends the game, when alice takes the offer on bob’s turn`](../../../packages/scenarios/src/heart_of_the_elders/part_two_cards.test.ts#L311)
+  Test: [`packages/scenarios/src/heart_of_the_elders/part_two_cards.test.ts › Descent into Dark › offers nothing while $why`](../../../packages/scenarios/src/heart_of_the_elders/part_two_cards.test.ts#L322)
   - An investigator who resigned or was defeated is no longer waited for ([Elimination](https://arkhamdb.com/rules#Elimination)).
-    Test: [`packages/scenarios/src/heart_of_the_elders/part_two_cards.test.ts › Descent into Dark › offers it once bob, in the tunnel, has $leaves`](../../../packages/scenarios/src/heart_of_the_elders/part_two_cards.test.ts#L312)
+    Test: [`packages/scenarios/src/heart_of_the_elders/part_two_cards.test.ts › Descent into Dark › offers it once bob, in the tunnel, has $leaves`](../../../packages/scenarios/src/heart_of_the_elders/part_two_cards.test.ts#L332)
 - "If there are 6 unique [[Cultist]] enemies in the victory display, advance" (Uncovering the Conspiracy, The Midnight Masks act 1) counts unique (✷) Cultists only, so an Acolyte there doesn't count.
   Test: [`packages/engine/src/triggers.test.ts › objectives on the victory display › with $newcomer defeated, the act is $act`](../../../packages/engine/src/triggers.test.ts#L3714)
   - The app checks it whenever a card enters the victory display, by a defeat or by an effect such as a Parley.
@@ -87,7 +87,7 @@ The cards below add when an objective is checked, what counts towards it, and ac
 ## Doom and clues placed by cards
 
 - Doom "for each [[Ghoul]] enemy in the Hallway or Parlor" (They're Getting Out!, at the end of the round) counts the matching enemies there as the round-end window opens, engaged ones included (an engaged enemy is at its investigator's location).
-  Test: [`packages/engine/src/triggers.test.ts › an effect repeated for each Ghoul enemy in the Hall or Parlor › places 2 doom for the ghoul engaged with alice in the hall and the one in the parlor`](../../../packages/engine/src/triggers.test.ts#L4606)
+  Test: [`packages/engine/src/triggers.test.ts › an effect repeated for each Ghoul enemy in the Hall or Parlor › places 2 doom for the ghoul engaged with alice in the hall and the one in the parlor`](../../../packages/engine/src/triggers.test.ts#L4642)
   - In Return to the Gathering the Hole in the Wall is the Hallway.
     Test: [`packages/scenarios/src/return_to_the_gathering/return_to_the_gathering.test.ts › Return to the Gathering agenda 3, They're Getting Out! › places 1 doom for the Flesh-Eater engaged with tank in the Hole in the Wall as the round ends`](../../../packages/scenarios/src/return_to_the_gathering/return_to_the_gathering.test.ts#L319)
   - Placed outside the mythos phase, it can only advance the agenda at the next threshold check.
@@ -130,7 +130,7 @@ The cards below add when an objective is checked, what counts towards it, and ac
   Test: [`packages/engine/src/flip_back_over.test.ts › FlipBackOver (Journey to the Nexus, The Depths of Yoth) › flips Journey to the Nexus back over each time it advances`](../../../packages/engine/src/flip_back_over.test.ts#L53)
   Test: [`packages/engine/src/flip_back_over.test.ts › Journey to the Nexus: R2 at depth 5+ in Campaign Mode, else back over › $what`](../../../packages/engine/src/flip_back_over.test.ts#L167)
 - Sluice Control's success ("each enemy is defeated and each investigator who has not resigned is killed (→R3)") ends the scenario in R3 and then defeats each enemy, so those with victory reach the victory display for R3's experience. Nothing triggers once the scenario has ended, so Elokoss's defeat does not reach her "(→R1)" objectives (our reading: the card names R3).
-  Test: [`packages/engine/src/triggers.test.ts › a chain after the scenario ended › still defeats the elder, but its objective does not end the scenario a second time`](../../../packages/engine/src/triggers.test.ts#L5073)
+  Test: [`packages/engine/src/triggers.test.ts › a chain after the scenario ended › still defeats the elder, but its objective does not end the scenario a second time`](../../../packages/engine/src/triggers.test.ts#L5109)
 
 ## Agendas that go by the table
 
@@ -142,3 +142,6 @@ The cards below add when an objective is checked, what counts towards it, and ac
     Test: [`packages/engine/src/leftmost_location.test.ts › the leftmost location (a card that goes by where a location lies on the table) › asks alice, the lead, between two locations in the leftmost column, though bob drew the card`](../../../packages/engine/src/leftmost_location.test.ts#L63)
   - A location with no place in the map's layout counts as farthest right (our reading: no rule covers it, and every location in The Essex County Express has one).
     Test: [`packages/engine/src/leftmost_location.test.ts › the leftmost location (a card that goes by where a location lies on the table) › is never a location without a cell in the map, while one with a cell is in play`](../../../packages/engine/src/leftmost_location.test.ts#L83)
+- Devil Reef: agenda 1b's reverse side is The Terror of Devil Reef, which spawns at the Fishing Vessel's location; agenda 2b records that the tide has grown stronger and goes to R1.
+  Test: [`packages/scenarios/src/devil_reef/devil_reef.test.ts › Devil Reef agendas › spawns The Terror of Devil Reef at the Fishing Vessel’s location as agenda 1 advances`](../../../packages/scenarios/src/devil_reef/devil_reef.test.ts#L477)
+  Test: [`packages/scenarios/src/devil_reef/devil_reef.test.ts › Devil Reef agendas › records in the campaign that the tide has grown stronger and ends the game with R1 as agenda 2 advances`](../../../packages/scenarios/src/devil_reef/devil_reef.test.ts#L485)

@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import {
   campaign,
   encounterDeck,
+  encounterDiscard,
+  skillTestSuggestion,
   cardDbWith,
   decisionId,
   gainClues,
@@ -10,11 +12,14 @@ import {
   investigatorId,
   outOfGame,
   PlayTable,
+  removeTokens,
   scenarioDeck,
   setAside,
   victoryDisplay,
   yes,
   type CardCode,
+  type ChaosToken,
+  type Difficulty,
   type Command,
   type GridCell,
   type InstanceId,
@@ -34,6 +39,7 @@ import {
 import {
   CHURNING_WATERS_CELL,
   DEVIL_REEF_CODES,
+  DRAGGED_UNDER_DECISION,
   DEVIL_REEF_MEMORIES,
   DEVIL_REEF_RESOLUTIONS,
   INNSMOUTH_MEMORIES,
@@ -364,6 +370,18 @@ describe('Devil Reef Unfathomable Depths', () => {
     ]);
   });
 
+  it('refuses Roland the black key on the cleared Temple of the Union without its ability', () => {
+    const table = started();
+    table.play({ type: 'MoveCard', cardId: templeA, to: setAside });
+    revealedAt(table, templeA, farBelow);
+    rolandAt(table, templeA);
+    table.play(removeTokens(templeA, 'clue', 'all'));
+
+    expect(rejectionOf(() => table.play({ type: 'TakeKeys', investigatorId: roland }))?.code).toBe(
+      'keysOnlyByItsAbilities',
+    );
+  });
+
   it('refuses Roland the white key at the Cyclopean Ruins (v. II) while he holds the red and yellow keys, not the blue and green', () => {
     const table = started();
     table.play({ type: 'MoveCard', cardId: ruinsB, to: setAside });
@@ -490,25 +508,50 @@ describe('Devil Reef Bootlegger’s Hideaways', () => {
     expect(table.board.location(location).faceDownKeys).toHaveLength(1);
   });
 
-  it('gives Roland, holding the black key at the Hideaway, 5 resources once a game', () => {
+  it('gives Roland, holding the black key at the Hideaway, 5 resources on top of his 5 once a game', () => {
     const table = started();
     table.play({ type: 'MoveCard', cardId: hideawayBlack, to: setAside });
     revealedAt(table, hideawayBlack, farBelow);
     rolandAt(table, hideawayBlack);
     holdKey(table, 'black', roland);
     rolandsTurn(table);
-    const before = table.state.investigators[0]?.tokens.resource ?? 0;
 
     table.useCardAction(roland, hideawayBlack);
 
     expect([
-      (table.state.investigators[0]?.tokens.resource ?? 0) - before,
+      table.board.investigator(roland).resources,
       rejectionOf(() => table.useCardAction(roland, hideawayBlack))?.code,
-    ]).toEqual([5, expect.any(String)]);
+    ]).toEqual([10, 'cardActionLimitReached']);
   });
 });
 
 describe('Devil Reef encounter cards', () => {
+  it('has Roland, out of the vessel, lose 2 resources as the Hunting Deep One engages him', () => {
+    const table = started();
+    rolandsTurn(table);
+    table.leaveVehicle(roland);
+    table.play({ type: 'MoveCard', cardId: huntingDeepOne, to: setAside });
+
+    table.play({ type: 'SpawnEnemy', enemyId: huntingDeepOne, engagedWith: roland });
+
+    expect(table.board.investigator(roland).resources).toBe(3);
+  });
+
+  it('discards Dragged Under from Roland’s threat area once he passes its agility test', () => {
+    const table = started();
+    rolandsTurn(table);
+    table.play({ type: 'MoveCard', cardId: draggedUnder, to: setAside });
+    table.play({ type: 'MoveCard', cardId: draggedUnder, to: encounterDeck, index: 0 });
+    table.drawEncounterCard(roland);
+    table.resolveRevelation(draggedUnder);
+
+    table.useCardAction(roland, draggedUnder);
+    table.answerDecision(DRAGGED_UNDER_DECISION, 'skill.agility');
+    table.resolveTest('pass');
+
+    expect(table.state.cards[draggedUnder]?.zone).toEqual(encounterDiscard);
+  });
+
   it.each([
     { where: 'in the Fishing Vessel', leaves: false, difficulty: 2 },
     { where: 'out of the Fishing Vessel', leaves: true, difficulty: 4 },
@@ -537,7 +580,7 @@ describe('Devil Reef encounter cards', () => {
     table.play({ type: 'MoveCard', cardId: huntingDeepOne, to: setAside });
     table.play({ type: 'SpawnEnemy', enemyId: huntingDeepOne, engagedWith: roland });
 
-    expect(table.state.investigators[0]?.vehicle).toBeUndefined();
+    expect(table.board.investigator(roland).vehicle).toBeUndefined();
   });
 
   it('puts Dragged Under in Roland’s threat area and pulls him out of the vessel', () => {
@@ -549,11 +592,81 @@ describe('Devil Reef encounter cards', () => {
     table.drawEncounterCard(roland);
     table.resolveRevelation(draggedUnder);
 
-    expect([table.state.cards[draggedUnder]?.zone, table.state.investigators[0]?.vehicle]).toEqual([
-      { kind: 'threatArea', investigatorId: roland },
-      undefined,
+    expect([
+      table.state.cards[draggedUnder]?.zone,
+      table.board.investigator(roland).vehicle,
+    ]).toEqual([{ kind: 'threatArea', investigatorId: roland }, undefined]);
+  });
+});
+
+describe('Devil Reef sailing the Fishing Vessel', () => {
+  it('carries Roland and Daisy in the Fishing Vessel from Churning Waters to the revealed Lonely Isle', () => {
+    const table = started();
+    table.play({ type: 'RevealLocation', locationId: lonelyIsle });
+    rolandsTurn(table);
+
+    table.useCardAction(roland, fishingVessel);
+    table.answerOnly('Lonely Isle');
+
+    expect(table.state.investigators.map(({ locationId }) => locationId)).toEqual([
+      lonelyIsle,
+      lonelyIsle,
     ]);
   });
+});
+
+describe('Devil Reef reference card', () => {
+  /** The change `token` makes to Roland's test at Churning Waters on `difficulty`. */
+  function tokenChange(table: PlayTable, token: ChaosToken): number {
+    const suggestion = skillTestSuggestion(
+      ctx,
+      table.state,
+      { investigatorId: roland, skill: 'intellect', difficulty: 3, locationId: churningWaters },
+      { tokens: [token] },
+    );
+    return suggestion.trace.find((step) => step.source.kind === 'chaosToken')?.change ?? 0;
+  }
+
+  it.each<{ difficulty: Difficulty; keys: Key[]; change: number }>([
+    { difficulty: 'standard', keys: [], change: 0 },
+    { difficulty: 'standard', keys: ['red', 'blue'], change: -2 },
+    { difficulty: 'hard', keys: ['red'], change: -2 },
+  ])(
+    'reads the skull as $change on $difficulty while the investigators hold $keys',
+    ({ difficulty, keys, change }) => {
+      const table = withPlayerCardsSorted(
+        PlayTable.setUp(ctx, { seed: 1, investigators, difficulty }),
+      );
+      keys.forEach((key, index) => holdKey(table, key, index === 0 ? roland : daisy));
+
+      expect(tokenChange(table, 'skull')).toBe(change);
+    },
+  );
+
+  it.each([
+    { where: 'out of the Fishing Vessel', leaves: true, asked: true },
+    { where: 'in the Fishing Vessel', leaves: false, asked: false },
+  ])(
+    'asks Roland $where to take 1 damage after failing with the tablet: $asked',
+    ({ leaves, asked }) => {
+      const table = started();
+      if (leaves) table.leaveVehicle(roland);
+      table.play({
+        type: 'TestSkill',
+        investigatorId: roland,
+        cardId: churningWaters,
+        test: { skill: 'intellect', difficulty: 3 },
+        onPass: [],
+        onFail: [],
+      });
+
+      table.resolveTest('fail', { revealed: ['tablet'] });
+
+      expect(
+        table.state.pending.some(({ id }) => id === `wounds:${churningWaters}:${roland}`),
+      ).toBe(asked);
+    },
+  );
 });
 
 describe('Devil Reef resolutions', () => {
