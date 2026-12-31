@@ -2,11 +2,13 @@ import {
   eachInPlay,
   eachInZone,
   lead,
+  not,
   locationFarthestFromAllInvestigators,
   locationOf,
   pursuit,
   setAside,
   spawnEnemyAt,
+  spawnEnemyExhaustedAt,
   thereAre,
   victoryDisplay,
   whenAdvanced,
@@ -14,6 +16,7 @@ import {
   type AbilityCondition,
   type CardCode,
   type CardFilter,
+  type RelativeCard,
   type ResolutionStep,
   type SetupCondition,
   type SetupStep,
@@ -170,20 +173,41 @@ function withLoggedDamage(code: CardCode): SetupStep {
  */
 export function harbingerReturns(furyForLead: number): Ability[] {
   const setAsideHarbinger = eachInZone(setAside, { ...harbinger, typeCode: 'enemy' });
-  const furious: AbilityCondition = {
-    kind: 'story',
-    story: { kind: 'atLeastCount', key: story.yigsFury, count: furyForLead },
-  };
+  const furious = yigsFuryAtLeast(furyForLead);
   return [
     {
       ...whenAdvanced(spawnEnemyAt(setAsideHarbinger, locationFarthestFromAllInvestigators())),
-      condition: { kind: 'allOf', conditions: [stillAlive, { kind: 'not', condition: furious }] },
+      condition: { kind: 'allOf', conditions: [stillAlive, not(furious)] },
     },
     {
       ...whenAdvanced(spawnEnemyAt(setAsideHarbinger, locationOf(lead()))),
       condition: { kind: 'allOf', conditions: [stillAlive, furious] },
     },
   ];
+}
+
+/**
+ * "Search the collection for the Harbinger of Valusia (The Sleeper Returns) and spawn it at
+ * [`location`]. It enters play with damage on it equal to the amount of damage recorded in
+ * parentheses in your Campaign Log. If there are 5 or fewer tally marks under Yig's Fury, it enters
+ * play exhausted" (Return to Threads of Fate's Sent from Another Time): the setup set it aside with
+ * that damage already (`setAsideHarbinger`).
+ */
+export function harbingerSentFromAnotherTime(location: RelativeCard): Ability[] {
+  const setAsideHarbinger = eachInZone(setAside, { ...harbinger, typeCode: 'enemy' });
+  const furious = yigsFuryAtLeast(6);
+  return [
+    { ...whenAdvanced(spawnEnemyAt(setAsideHarbinger, location)), condition: furious },
+    {
+      ...whenAdvanced(spawnEnemyExhaustedAt(setAsideHarbinger, location)),
+      condition: not(furious),
+    },
+  ];
+}
+
+/** "If there are `count` or more tally marks under Yig's Fury", read from the game's log. */
+function yigsFuryAtLeast(count: number): AbilityCondition {
+  return { kind: 'story', story: { kind: 'atLeastCount', key: story.yigsFury, count } };
 }
 
 /**

@@ -1682,7 +1682,8 @@ export type DrawPick = { match: CardFilter; discardSkipped?: true } | { card: In
  * `chooseLocation`, enemy stays put; no such location in play: discarded);
  * the location of `investigatorId` (the investigator who drew it), whom it
  * engages whatever its prey. Elsewhere it engages per `engageEvents`. Produces
- * `CardMoved`, then `EnemyEngaged` or `DecisionRequested` (prey tie). `DrawCard` resolves
+ * `CardMoved`, for an `exhausted` one `ExhaustChanged`, then `EnemyEngaged` or
+ * `DecisionRequested` (prey tie). `DrawCard` resolves
  * a drawn enemy the same way.
  */
 export interface SpawnEnemy {
@@ -1698,6 +1699,11 @@ export interface SpawnEnemy {
    * both are set.
    */
   engagedWith?: InvestigatorId;
+  /**
+   * "It enters play exhausted" (the Harbinger of Valusia, Sent from Another Time): exhausted before
+   * it could engage, so it engages nobody. Exhausting it after the spawn would come too late.
+   */
+  exhausted?: true;
 }
 
 /**

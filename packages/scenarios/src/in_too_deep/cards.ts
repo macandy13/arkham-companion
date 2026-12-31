@@ -25,7 +25,6 @@ import {
   encounterDeck,
   encounterSetCode,
   endScenario,
-  exhaustCard,
   forEachCard,
   gainSurge,
   ifThereAre,
@@ -53,6 +52,7 @@ import {
   skillTest,
   skillTestOfEither,
   spawnEnemyAt,
+  spawnEnemyExhaustedAt,
   takeDamage,
   takeHorror,
   thatCard,
@@ -501,12 +501,7 @@ export const inTooDeepOwnCardDefs: readonly CardStats[] = [
     shroud: 4,
     clues: 1,
     victory: 1,
-    abilities: [
-      whenRevealed(
-        spawnEnemyAt(setAsideCopy(codes.innsmouthShoggoth), self()),
-        exhaustCard(eachInPlay({ code: codes.innsmouthShoggoth })),
-      ),
-    ],
+    abilities: [whenRevealed(spawnEnemyExhaustedAt(setAsideCopy(codes.innsmouthShoggoth), self()))],
     actions: [
       { designator: 'parley', effects: [moveBarrier()] },
       flashbackAction(

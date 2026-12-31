@@ -3525,6 +3525,14 @@ export function spawnEnemyAt(
 }
 
 /**
+ * "Spawn it there. It enters play exhausted" (Innsmouth Square's Innsmouth Shoggoth):
+ * `spawnEnemyAt` for an enemy that engages nobody as it arrives, being exhausted already.
+ */
+export function spawnEnemyExhaustedAt(enemy: RelativeCard, location: RelativeCard): AbilityEffect {
+  return { type: 'SpawnEnemy', enemyId: enemy, at: location, exhausted: true };
+}
+
+/**
  * "Spawn it engaged with you": the enemy spawns at `who`'s location engaged with them, whatever
  * its spawn instruction and prey say and whoever else is there (`SpawnEnemy` `engagedWith`).
  */

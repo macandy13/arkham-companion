@@ -31,8 +31,7 @@ const harbinger = setAsideHarbinger(RETURN_TO_THE_DOOM_OF_EZTLI_CODES.harbingerO
  * the one whose reverse side is a card of its own. So the deck holds that act 3 only and advances
  * in order, and the cards an act's reverse side brings into play wait set aside. The Harbinger of
  * Valusia (The Sleeper Returns), which the Impossible Pursuit versions' act 2 searches the
- * collection for, waits set aside too (`harbinger`), so the players can put it into play from
- * there.
+ * collection for, waits set aside too (`harbinger`).
  */
 const ghActDeck: SetupStep = {
   kind: 'choose',
