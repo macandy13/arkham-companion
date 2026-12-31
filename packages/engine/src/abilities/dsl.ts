@@ -205,6 +205,22 @@ export function timesValueOf(quantity: Quantity, ...effects: AbilityEffect[]): A
 }
 
 /**
+ * `effects` once for each point of the smallest of `quantities`, counted as the ability resolves:
+ * an effect that does as much as it can ("spend those clues" when a card has already taken some of
+ * them) is `timesTheLeastOf([cluesJustDiscovered(), statOf(you(), 'clue')], spendClues(1))`.
+ */
+export function timesTheLeastOf(
+  quantities: readonly Quantity[],
+  ...effects: AbilityEffect[]
+): AbilityEffect {
+  return {
+    type: 'Repeat',
+    repeatCount: { kind: 'least', of: quantities.map((of) => ({ kind: 'sum', of })) },
+    commands: effects,
+  };
+}
+
+/**
  * A forced ability "at the end of your turn" of a card in a threat area,
  * written `atEndOfTurn(skillTest('willpower', 3, { onPass: [discardSelf()] }))`, or "when you end
  * your turn at this location" of a location, for the investigator ending it there:

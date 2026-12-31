@@ -212,6 +212,8 @@ export function tokenX(
       return vengeanceInDisplay(ctx, state);
     case 'total':
       return sum(x.of.map((each) => tokenX(ctx, state, each, opened)));
+    case 'least':
+      return Math.min(...x.of.map((each) => tokenX(ctx, state, each, opened)));
     default:
       return assertNever(x);
   }

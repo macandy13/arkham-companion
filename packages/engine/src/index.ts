@@ -524,6 +524,7 @@ export {
   whenEntersPlay,
   forEachCard,
   timesValueOf,
+  timesTheLeastOf,
   placeResourcesOnSelf,
   removeResourcesFromSelf,
 } from './abilities';

@@ -199,6 +199,19 @@ describe('the new Base of the Hill and Ascending Path', () => {
     expect(pathsIn(table, 'setAside', diverging)).toHaveLength(2);
   });
 
+  it('advances act 1 with the clue the tank discovers at the new Base of the Hill while the seeker holds 3, and still puts a random Diverging Path into play, seed 1', () => {
+    const table = tankTurnAfterSpending(0);
+    table.play({ type: 'AdjustInvestigator', investigatorId: seeker, token: 'clue', delta: 3 });
+
+    table.investigate(tank, { result: 'pass' });
+
+    expect(table.board.act?.name).toBe('Ascending the Hill (v. III)');
+    expect([table.board.investigator(tank).clues, table.board.investigator(seeker).clues]).toEqual([
+      0, 0,
+    ]);
+    expect(pathsInPlay(table, diverging)).toHaveLength(1);
+  });
+
   it('spends the clue the tank discovers at the new Ascending Path and puts a random Altered Path into play next to it, seed 1', () => {
     const table = started();
     table.play(actAdvances);
@@ -254,12 +267,8 @@ describe('Fathomless Lake', () => {
     ({ spent, doom }) => {
       const table = tankTurnAfterSpending(spent);
       const lake = onlyCopyOf(table.state, codes.fathomlessLake);
-      table.play({ type: 'PutLocationIntoPlay', locationId: lake, mapId: SENTINEL_HILL });
-      table.play({
-        type: 'AddConnection',
-        mapId: SENTINEL_HILL,
-        from: onlyCopyOf(table.state, codes.baseOfTheHill),
-        to: lake,
+      table.putLocationIntoPlay(lake, SENTINEL_HILL, {
+        connectedTo: [onlyCopyOf(table.state, codes.baseOfTheHill)],
       });
 
       table.moveTo(tank, lake);

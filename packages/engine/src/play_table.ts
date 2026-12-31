@@ -20,6 +20,7 @@ import {
   decisionId,
   type DecisionId,
   type InstanceId,
+  type MapId,
   type InvestigatorId,
   type OptionId,
 } from './ids';
@@ -349,6 +350,20 @@ export class PlayTable {
       action,
       ...this.payers(spend),
     });
+  }
+
+  /**
+   * The location `location` enters play on map `mapId`, unrevealed, connected from each of
+   * `connectedTo` as a card's "is connected to" adds (`AddConnection`), the way a card effect puts
+   * a set-aside location into play next to another.
+   */
+  putLocationIntoPlay(
+    location: InstanceId,
+    mapId: MapId,
+    { connectedTo = [] }: { connectedTo?: readonly InstanceId[] } = {},
+  ): void {
+    this.play({ type: 'PutLocationIntoPlay', locationId: location, mapId });
+    for (const from of connectedTo) this.play({ type: 'AddConnection', mapId, from, to: location });
   }
 
   /**

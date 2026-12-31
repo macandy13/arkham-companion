@@ -16,7 +16,7 @@ import {
   spendClues,
   statOf,
   thatCard,
-  timesValueOf,
+  timesTheLeastOf,
   trait,
   whenRevealed,
   you,
@@ -60,7 +60,9 @@ const altered = trait('Altered');
  */
 function spendCluesForPaths(from: CardCode, paths: CardFilter): Ability {
   return afterDiscoveringClues(
-    timesValueOf(cluesJustDiscovered(), spendClues(1)),
+    // Act 1's objective may already have spent the clues just discovered; the spend then takes
+    // what is left, and the paths still come for every clue discovered.
+    timesTheLeastOf([cluesJustDiscovered(), statOf(you(), 'clue')], spendClues(1)),
     onChosen(
       randomCards(eachInZone(setAside, { typeCode: 'location', ...paths }), cluesJustDiscovered()),
       ...putLocationIntoPlay(thatCard(), SENTINEL_HILL, { connectedTo: [from] }),
