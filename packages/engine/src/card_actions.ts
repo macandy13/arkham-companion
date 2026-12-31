@@ -81,6 +81,11 @@ export interface CardAction {
    */
   readonly alsoFromConnecting?: true;
   /**
+   * "This ability can be used at any location" (Return to The Doom of Eztli's Entryway), on a
+   * revealed location: investigators at every other location may take the action too.
+   */
+  readonly fromAnyLocation?: true;
+  /**
    * How many actions it costs when more than one ("[action][action]:", Orne Library): the players
    * count them all off (`OfferedCardAction.actions`), as they count one for a plain action.
    * Absent for a one-action or free ability.
@@ -557,7 +562,7 @@ export function parleyAction(action: Omit<CardAction, 'designator'>): CardAction
 
 /**
  * Whether `investigator` may take `action`, an action ability of `card` (Rules Reference, "Abilities"):
- * a revealed location's at that location, an enemy's at its location (engaged with them or not),
+ * a revealed location's at that location or, marked `fromAnyLocation`, at any, an enemy's at its location (engaged with them or not),
  * a card's in a threat area at its owner's location, a card's attached to a location at that
  * location (Locked Door) or, marked `alsoFromConnecting`, at one connecting to it, and the current agenda's and act's anyone.
  * An unrevealed location has only its unrevealed side's text, so it offers none. A card an
@@ -571,7 +576,8 @@ function offersActionsTo(
   {
     whileControlled,
     alsoFromConnecting,
-  }: Pick<CardAction, 'whileControlled' | 'alsoFromConnecting'>,
+    fromAnyLocation,
+  }: Pick<CardAction, 'whileControlled' | 'alsoFromConnecting' | 'fromAnyLocation'>,
   investigator: Investigator,
 ): boolean {
   const { zone } = card;
@@ -581,7 +587,9 @@ function offersActionsTo(
   switch (zone.kind) {
     case 'location':
       return (
-        isLocationInPlay(state, card.id) && hasActiveAbilities(ctx, state, card) && here === card.id
+        isLocationInPlay(state, card.id) &&
+        hasActiveAbilities(ctx, state, card) &&
+        (here === card.id || (fromAnyLocation === true && here !== undefined))
       );
     case 'atLocation':
       return here === zone.locationId;

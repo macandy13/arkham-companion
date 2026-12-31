@@ -205,6 +205,7 @@ Action abilities ("[action]: …") are data too: `CardStats.actions` lists [`Car
 - a threat area's at its owner's location,
 - a card's attached to a location at that location (Locked Door's "Test [combat] (4) or [agility] (4)"),
 - the current agenda's and act's for anyone,
+- a revealed location's marked `fromAnyLocation` for investigators at every other location as well (Return to The Doom of Eztli's Entryway),
 - an attached card's marked `alsoFromConnecting` for investigators at a location connecting to its host as well (No Turning Back),
 - a controlled card's marked `whileControlled` for its controller only, and nowhere else (Alejandro Vela).
 

@@ -66,7 +66,7 @@ import {
 } from '../the_forgotten_age/encounter_sets';
 import { FORGOTTEN_AGE_SUPPLIES } from '../the_forgotten_age/supplies';
 import { mayHave, mayLack } from '../the_forgotten_age/supply_checks';
-import { discardTopTreacheriesWith } from '../the_forgotten_age/treachery_check';
+import { discardFromTheTopTwoWith } from '../the_forgotten_age/treachery_check';
 
 /**
  * ArkhamDB encounter set codes of The Doom of Eztli, The Forgotten Age's second scenario: its own
@@ -124,8 +124,8 @@ export const ENTRYWAY_DECISION = decisionId('theDoomOfEztli.entryway');
 
 const entrywayKey = 'scenario.theDoomOfEztli.entryway';
 
-/** The Entryway's "[action]: Check your supplies. If you have torches, …" (`discardTopTreacheriesWith`). */
-const checkForTorches = discardTopTreacheriesWith('torches', ENTRYWAY_DECISION, entrywayKey);
+/** The Entryway's "[action]: Check your supplies. If you have torches, …" (`discardFromTheTopTwoWith`). */
+const checkForTorches = discardFromTheTopTwoWith('torches', ENTRYWAY_DECISION, entrywayKey);
 
 /**
  * "Forced – After Chamber of Time enters play: Attach the set-aside Relic of Ages asset to Chamber

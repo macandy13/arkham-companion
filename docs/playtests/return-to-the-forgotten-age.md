@@ -22,8 +22,13 @@ Each scenario's own checklist holds for its Return to version too ([The Untamed 
 - [ ] The encounter deck uses Doomed Expedition, Venomous Hate, Temporal Hunters and the Cult of Pnakotus instead of Expedition, Yig's Venom, Temporal Flux and the Dark Cult.
 - [ ] The new Harbinger of Valusia has 2 more fight and 2 less evade from 5 damage per investigator on. It takes 1 resource once a successful attack or evasion attempt has ended; at 2 per investigator it is set aside with all its damage, the last attack's included. Unlike the original one it does not retaliate while exhausted.
 
+**Checks from any location**
+
+- [ ] The Expedition Camp's map (Return to The Untamed Wilds) and the Mouth of K'n-yan's compass and map (both parts of Return to Heart of the Elders) are offered wherever you are, if the campaign log gives you the supply (Part 2's map is offered to everyone). That map discards enemies as well.
+
 **Return to The Doom of Eztli**
 
+- [ ] The Entryway's check is offered wherever you are if you have torches in the campaign log: 1 treachery or enemy of the top 2 exploration cards is discarded, and you pick when both are one (also in Return to Turn Back Time).
 - [ ] Ancient Hall enters play with 1 doom per investigator; its action turns 1 of its doom into a clue. With a compass in the campaign log, its free action turns one more, once per round for the group (also in Return to Turn Back Time).
 - [ ] Mosaic Chamber offers its action to an investigator with a canteen while a location holds doom; you pick the location that loses 1.
 - [ ] The Throne Room counts its Vengeance 1 while it holds doom. Without clues and doom it offers the mysterious scepter once, and a reminder says to write it down.

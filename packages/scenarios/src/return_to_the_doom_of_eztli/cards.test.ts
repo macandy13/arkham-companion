@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
+  blankEnemy,
   blankLocation,
+  blankTreachery,
   effectiveValue,
+  encounterDiscard,
   engagedWith,
   explore,
   explorationDeck,
@@ -368,6 +371,97 @@ describe('Return to Ancient Hall', () => {
 
     expect(refused.code).toBe('cardActionLimitReached');
     expect(table.state.cards[ancientHall]?.tokens.doom).toBe(1);
+  });
+});
+
+describe('Return to Entryway', () => {
+  const alice = investigatorId('alice');
+  const bob = investigatorId('bob');
+  const entryway = instanceId('entryway');
+  const camp = instanceId('camp');
+  const trap = instanceId('trap');
+  const ghoul = instanceId('ghoul');
+  const sidePassage = instanceId('side_passage');
+  const deepPassage = instanceId('deep_passage');
+  const { torches } = FORGOTTEN_AGE_SUPPLIES;
+  const checkForTorches = 1;
+
+  /** Alice on her turn at the camp, the Entryway revealed elsewhere. */
+  const aliceAtTheCamp = () =>
+    newGame()
+      .withLocation(
+        entryway,
+        cardIn(returnToTheDoomOfEztliCards, RETURN_TO_THE_DOOM_OF_EZTLI_CODES.entryway),
+        { revealed: true },
+      )
+      .withLocation(camp, blankLocation('camp'), { revealed: true })
+      .withInvestigator(alice, { locationId: camp })
+      .withScenarioDecks([explorationDeck])
+      .withTurnOf(alice);
+
+  it('has alice at the camp, who has torches, pick between the trap and the ghoul on top, discards the ghoul and shuffles the exploration deck for an action', () => {
+    const table = PlayTable.start(
+      aliceAtTheCamp()
+        .withCard(trap, blankTreachery('trap'), scenarioDeck(explorationDeck))
+        .withCard(ghoul, blankEnemy('ghoul'), scenarioDeck(explorationDeck))
+        .withCampaign(logCarrying({ alice: [torches] })),
+    );
+
+    table.useCardAction(alice, entryway, checkForTorches);
+    expect(table.state.pending).toMatchObject([
+      { decider: { investigatorId: alice }, options: [{ target: trap }, { target: ghoul }] },
+    ]);
+    table.answerOnly('ghoul');
+
+    expect(table.state.cards[ghoul]?.zone).toEqual(encounterDiscard);
+    expect(table.state.cards[trap]?.zone).toEqual(scenarioDeck(explorationDeck));
+    expect(table.events.at(-1)).toMatchObject({
+      type: 'DeckShuffled',
+      zone: scenarioDeck(explorationDeck),
+    });
+    expect(table.board.investigator(alice).actions).toBe(2);
+  });
+
+  it('discards nothing but shuffles the exploration deck when alice, who has torches, finds two locations on top', () => {
+    const table = PlayTable.start(
+      aliceAtTheCamp()
+        .withCard(sidePassage, blankLocation('side_passage'), scenarioDeck(explorationDeck))
+        .withCard(deepPassage, blankLocation('deep_passage'), scenarioDeck(explorationDeck))
+        .withCard(ghoul, blankEnemy('ghoul'), scenarioDeck(explorationDeck))
+        .withCampaign(logCarrying({ alice: [torches] })),
+    );
+
+    table.useCardAction(alice, entryway, checkForTorches);
+
+    expect(table.state.pending).toEqual([]);
+    expect(table.state.cards[ghoul]?.zone).toEqual(scenarioDeck(explorationDeck));
+    expect(table.events.at(-1)).toMatchObject({
+      type: 'DeckShuffled',
+      zone: scenarioDeck(explorationDeck),
+    });
+  });
+
+  it('refuses the check, and with it the shuffle, to alice when only bob has torches', () => {
+    const table = PlayTable.start(
+      aliceAtTheCamp()
+        .withInvestigator(bob, { locationId: camp })
+        .withCard(ghoul, blankEnemy('ghoul'), scenarioDeck(explorationDeck))
+        .withCampaign(logCarrying({ alice: [], bob: [torches] })),
+    );
+
+    expect(rejectionOf(() => table.useCardAction(alice, entryway, checkForTorches)).code).toBe(
+      'cardActionConditionUnmet',
+    );
+  });
+
+  it('offers alice the check in a standalone game that doesn’t know who has torches', () => {
+    const table = PlayTable.start(
+      aliceAtTheCamp().withCard(ghoul, blankEnemy('ghoul'), scenarioDeck(explorationDeck)),
+    );
+
+    table.useCardAction(alice, entryway, checkForTorches);
+
+    expect(table.state.cards[ghoul]?.zone).toEqual(encounterDiscard);
   });
 });
 

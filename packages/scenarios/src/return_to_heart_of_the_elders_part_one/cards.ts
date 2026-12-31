@@ -3,12 +3,14 @@ import {
   afterTokensPlacedOn,
   cardCode,
   cardDbWith,
+  cardStats,
   encounterSetCode,
   exhaustThroughUpkeep,
   explorationDeck,
   fixed,
   onlyCopy,
   removeTokens,
+  resignAction,
   self,
   setAsideCopy,
   shuffleEncounterTopInto,
@@ -22,7 +24,11 @@ import {
 } from '@arkham/engine';
 import { scenarioCard, setBuilders } from '../card_builders';
 import { returnToTheForgottenAgeEncounterCardDefs } from '../return_to_the_forgotten_age/encounter_sets';
-import { HEART_OF_THE_ELDERS_CODES, heartOfTheEldersCards } from '../heart_of_the_elders/cards';
+import {
+  checkForACompass,
+  HEART_OF_THE_ELDERS_CODES,
+  heartOfTheEldersCards,
+} from '../heart_of_the_elders/cards';
 
 /** ArkhamDB encounter set code of Return to Heart of the Elders, Part 1's own set. */
 export const RETURN_TO_PILLARS_OF_JUDGMENT_SET = encounterSetCode('return_to_pillars_of_judgment');
@@ -52,9 +58,8 @@ const healAndExhaust: readonly AbilityEffect[] = [
  * deck." Rules are printed values, keywords, the Feathered Serpent's X fight (the pillar tokens
  * on the Mouth), the new act 1 turning over into the new Winged Serpent at the Mouth of K'n-yan,
  * and that Serpent's "cannot make attacks of opportunity" and its healing and exhaustion after 5
- * damage or a pillar token; with no health it cannot be defeated, as the original. By hand, from
- * the cards' details: the scenario card's other rule (the Mouth's "check your supplies" from any
- * location, which the app offers only to an investigator there), and the Feathered Serpent's alert
+ * damage or a pillar token; with no health it cannot be defeated, as the original. The scenario card's other rule is on the Mouth
+ * (`mouthCheckedFromAnywhere`). By hand, from the cards' details: the Feathered Serpent's alert
  * and hunter from 3 pillar tokens and its Mysterious Scepter evade.
  */
 export const returnToHeartOfTheEldersPartOneCardDefs: readonly CardStats[] = [
@@ -118,10 +123,20 @@ export const returnToHeartOfTheEldersPartOneCardDefs: readonly CardStats[] = [
 ];
 
 /**
- * Card data for Return to Heart of the Elders, Part 1: Part 1's cards, the shared Return to sets
- * and the set's own cards. Put it in the `EngineContext` to play it.
+ * The Mouth of K'n-yan under the scenario card's "The 'check your supplies' ability on the Mouth of
+ * K'n-yan can be used from any location."
+ */
+const mouthCheckedFromAnywhere: CardStats = {
+  ...cardStats(heartOfTheEldersCards, HEART_OF_THE_ELDERS_CODES.mouthOfKnYan),
+  actions: [resignAction(), { ...checkForACompass, fromAnyLocation: true }],
+};
+
+/**
+ * Card data for Return to Heart of the Elders, Part 1: Part 1's cards, the shared Return to sets,
+ * the set's own cards and the Mouth as the scenario card changes it. Put it in the `EngineContext` to play it.
  */
 export const returnToHeartOfTheEldersPartOneCards: CardDb = cardDbWith(heartOfTheEldersCards, [
   ...returnToTheForgottenAgeEncounterCardDefs,
   ...returnToHeartOfTheEldersPartOneCardDefs,
+  mouthCheckedFromAnywhere,
 ]);
