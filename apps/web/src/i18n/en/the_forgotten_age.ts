@@ -366,6 +366,12 @@ export const theForgottenAgeTexts = {
         enough: '10 or more: nothing happens.',
         insane: 'Fewer than 10: you are driven insane.',
       },
+      repossession: {
+        action: 'Draw 2 (1 clue)',
+        prompt: 'Draw 2 cards, then count your hand. Is it more than your maximum hand size?',
+        within: 'No more than your maximum: nothing else.',
+        over: 'More than your maximum: draw 1 additional card.',
+      },
       tasks: {
         foundTheProcess: 'Remember that you have “found the process”.',
         dissectedAnOrgan: 'Remember that you “dissected an organ”.',

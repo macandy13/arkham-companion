@@ -1118,6 +1118,7 @@ describe('an enemy that forbids Parley with Cultists at and next to its location
       cannot: 'parley',
       what: 'actions',
       investigatorId: alice,
+      cardId: brute,
     });
   });
 

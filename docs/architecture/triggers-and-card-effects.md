@@ -199,7 +199,7 @@ whenAdvanced(revealLocation(onlyCopy(codes.parlor)), …)
 
 ## Card actions
 
-Action abilities ("[action]: …") are data too: `CardStats.actions` lists [`CardAction`](../../packages/engine/src/card_actions.ts)s, each a list of effects and an optional designator (`resign`, `parley`, `evade`). An `evade` one is an evade action against the enemy that prints it (the Feathered Serpent's scepter): only an investigator who could evade that enemy is offered it, and it costs what an evade costs them (`cardActionCost`).
+Action abilities ("[action]: …") are data too: `CardStats.actions` lists [`CardAction`](../../packages/engine/src/card_actions.ts)s, each a list of effects and an optional designator (`resign`, `parley`, `evade`, `draw`). An `evade` one is an evade action against the enemy that prints it (the Feathered Serpent's scepter): only an investigator who could evade that enemy is offered it, and it costs what an evade costs them (`cardActionCost`). A `draw` one (Repossession) is a draw action: it costs what a draw costs, a "cannot take draw actions" forbids it, and it provokes attacks of opportunity (`cardActionProvokes`), as the rules don't exempt it.
 
 `UseCardAction` takes one in the investigator's own turn where the card offers it (`offersActionsTo`):
 

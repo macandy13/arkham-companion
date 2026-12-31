@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
+  atLocation,
   boardView,
   campaign,
   cardCode,
   cardDbWith,
   cardStats,
   emptyState,
+  engagedWith,
   execute,
   instanceId,
   investigatorId,
@@ -26,6 +28,7 @@ import {
   daisyMember,
   deferredCommands,
   makeCampaignLog,
+  pendingIds,
   rejectionFrom,
   rejectionOf,
   rememberFact,
@@ -41,6 +44,7 @@ import {
   LOST_HUMANITY_DECISION,
   FORGOTTEN_AGE_STORY,
   PNAKOTUS,
+  REPOSSESSION_DECISION,
   cityOfArchivesCards,
   cityOfArchivesResolutions,
   theCityOfArchives,
@@ -359,6 +363,123 @@ describe('The City of Archives act 3 and agenda 3', () => {
   });
 });
 
+describe('The City of Archives act 3’s Draw action, on Roland’s turn with 2 clues', () => {
+  const repossession = instanceId(`${codes.repossession}#1`);
+  const repossessionKey = 'scenario.theCityOfArchives.repossession';
+
+  /** Act 3 current and Roland's turn begun, 2 clues on him and nobody at his location but Daisy. */
+  function rolandUnderAct3(): PlayTable {
+    const table = startedTable('resist');
+    table.play({ type: 'Advance', deck: 'act' });
+    table.play({ type: 'Advance', deck: 'act' });
+    table.play({
+      type: 'MoveTokens',
+      token: 'clue',
+      amount: 2,
+      from: 'pool',
+      to: { investigator: roland },
+    });
+    table.nextPhase();
+    table.startTurn(roland);
+    return table;
+  }
+
+  it.each<{ hand: string; answer: 'within' | 'over'; draws: readonly number[] }>([
+    { hand: 'no more cards than his hand size', answer: 'within', draws: [2] },
+    { hand: 'more cards than his hand size', answer: 'over', draws: [2, 1] },
+  ])(
+    'has Roland draw $draws for 1 clue and 1 action once he answers that he holds $hand',
+    ({ answer, draws }) => {
+      const table = rolandUnderAct3();
+
+      table.useCardAction(roland, repossession);
+      table.answerDecision(REPOSSESSION_DECISION, `${repossessionKey}.${answer}`);
+
+      expect(deferredCommands(table.events)).toMatchObject(
+        draws.map((amount) => ({ type: 'DrawCards', investigatorId: roland, amount })),
+      );
+      expect(table.board.investigator(roland)).toMatchObject({ clues: 1, actions: 2 });
+      expect(table.state.pending).toEqual([]);
+    },
+  );
+
+  it('isn’t offered to Roland with Cruel Interrogations in his threat area', () => {
+    const table = rolandUnderAct3();
+    expect(table.board.cardAction(roland, repossession, 0)).toMatchObject({ designator: 'draw' });
+
+    table.play({
+      type: 'MoveCard',
+      cardId: instanceId(`${codes.cruelInterrogations}#1`),
+      to: { kind: 'threatArea', investigatorId: roland },
+    });
+
+    expect(table.board.cardAction(roland, repossession, 0)).toBeUndefined();
+  });
+
+  it('has Roland pay the clue before an engaged Yithian Observer attacks him', () => {
+    const table = rolandUnderAct3();
+    table.play({
+      type: 'MoveCard',
+      cardId: yithianObserverInDeck,
+      to: engagedWith(roland),
+    });
+
+    table.useCardAction(roland, repossession);
+
+    expect(pendingIds(table.state)).toEqual([`attackOfOpportunity:${yithianObserverInDeck}`]);
+    expect(table.board.investigator(roland).clues).toBe(1);
+    expect(deferredCommands(table.events)).toEqual([]);
+  });
+});
+
+describe('The City of Archives Arrival Chamber, where Roland and Daisy begin with a Yithian Observer', () => {
+  const drawReaction = `reaction:${arrivalChamber}:0`;
+
+  it('offers Roland to draw 1 card as his turn begins there, Daisy waiting', () => {
+    const table = startedTable('cooperate');
+    table.nextPhase();
+    table.startTurn(roland);
+
+    expect(table.state.pending).toMatchObject([
+      { id: drawReaction, decider: { kind: 'investigator', investigatorId: roland } },
+    ]);
+    table.answerOnly('use reaction');
+
+    expect(deferredCommands(table.events)).toMatchObject([
+      { type: 'DrawCards', investigatorId: roland, amount: 1 },
+    ]);
+  });
+
+  it('offers Roland the card with the Yithian Observer engaged with Daisy beside him', () => {
+    const table = startedTable('cooperate');
+    table.play({ type: 'MoveCard', cardId: yithianObserver, to: engagedWith(daisy) });
+
+    table.nextPhase();
+    table.startTurn(roland);
+
+    expect(pendingIds(table.state)).toEqual([drawReaction]);
+  });
+
+  it('offers Roland nothing with The Custodian there, a Yithian asset and no enemy, and no Yithian Observer', () => {
+    const table = startedTable('cooperate');
+    table.play({
+      type: 'MoveCard',
+      cardId: yithianObserver,
+      to: atLocation(instanceId(`${codes.easternCorridors}#1`)),
+    });
+    table.play({
+      type: 'MoveCard',
+      cardId: instanceId(`${codes.theCustodian}#1`),
+      to: atLocation(arrivalChamber),
+    });
+
+    table.nextPhase();
+    table.startTurn(roland);
+
+    expect(table.state.pending).toEqual([]);
+  });
+});
+
 describe('The City of Archives hand size, Roland and Daisy in the Restraining Chamber', () => {
   const advanceAgenda: Command = { type: 'Advance', deck: 'agenda' };
   const yithianOrrery = instanceId(`${codes.yithianOrrery}#1`);
@@ -453,6 +574,8 @@ describe('The City of Archives Ichor-Filled Chamber, Roland entering it from the
     const table = startedTable('cooperate');
     table.nextPhase();
     table.startTurn(roland);
+    // The Arrival Chamber's draw, with the Yithian Observer there.
+    table.answerOnly('pass reaction');
     table.moveTo(roland, easternCorridors);
     table.moveTo(roland, ichorFilledChamber);
     return table;

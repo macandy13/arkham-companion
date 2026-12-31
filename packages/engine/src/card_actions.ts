@@ -66,9 +66,10 @@ export interface CardAction {
    * attacks of opportunity (Rules Reference, "Attacks of Opportunity"); every other card action
    * does. "[action]: Evade." on an enemy (the Feathered Serpent) is an evade action against it, so
    * only somebody who could evade it is offered it, and it costs what an evade costs
-   * (`cardActionCost`). Absent for a plain action.
+   * (`cardActionCost`). "[action]: Draw." (Repossession) is a draw action: it provokes, costs what
+   * a draw costs, and who cannot take draw actions cannot take it. Absent for a plain action.
    */
-  readonly designator?: 'resign' | 'parley' | 'evade';
+  readonly designator?: 'resign' | 'parley' | 'evade' | 'draw';
   /**
    * A "[free]" ability, taken without spending an action in any player window (Rules Reference,
    * "[free]"): `UseCardAction` takes it outside the taker's turn too and not as an
@@ -196,8 +197,8 @@ export function payWith(...effects: readonly AbilityEffect[]): ActionCost {
 
 /**
  * Whether a card forbids `investigator` the action with `designator` on `card` (Narôgath's
- * "cannot Parley with Cultist enemies", `actions: parley`); a plain action or a Resign is never
- * forbidden this way.
+ * "cannot Parley with Cultist enemies", `actions: parley`; Cruel Interrogations' "cannot take the
+ * draw action", `actions: draw`); a plain action or a Resign is never forbidden this way.
  */
 function isDesignatorRestricted(
   ctx: EngineContext,
@@ -207,7 +208,8 @@ function isDesignatorRestricted(
   card: CardInstance,
 ): boolean {
   return (
-    designator === 'parley' && isRestrictedFor(ctx, state, investigator, 'parley', 'actions', card)
+    (designator === 'parley' || designator === 'draw') &&
+    isRestrictedFor(ctx, state, investigator, designator, 'actions', card)
   );
 }
 
@@ -587,6 +589,17 @@ export function parleyAction(action: Omit<CardAction, 'designator'>): CardAction
 }
 
 /**
+ * Whether taking `action` provokes attacks of opportunity: not a [free] one, nor one whose
+ * designator the rules exempt (Rules Reference, "Attack of Opportunity"), which Draw is not.
+ */
+export function cardActionProvokes({
+  free,
+  designator,
+}: Pick<CardAction, 'free' | 'designator'>): boolean {
+  return free !== true && (designator === undefined || designator === 'draw');
+}
+
+/**
  * Whether `investigator` may take `action`, an action ability of `card` (Rules Reference, "Abilities"):
  * a revealed location's at that location or, marked `fromAnyLocation`, at any, an enemy's at its location (engaged with them or not, unless it is an Evade),
  * a card's in a threat area at its owner's location, a card's attached to a location at that
@@ -855,13 +868,8 @@ export function handleUseCardAction(
       cardId: cmd.cardId,
       investigatorId: investigator.id,
     });
-  if (isDesignatorRestricted(ctx, state, investigator.id, designator, card))
-    throw new CommandRejected({
-      code: 'restrictedFor',
-      cannot: 'parley',
-      what: 'actions',
-      investigatorId: investigator.id,
-    });
+  if (designator === 'parley' || designator === 'draw')
+    requireNotRestrictedFor(ctx, state, investigator.id, designator, 'actions', card);
   if (free !== true)
     requireNotRestrictedFor(ctx, state, investigator.id, 'trigger', 'actions', card);
   if (!actionWithinLimit(state, card, cmd.action, limit, investigator.id))

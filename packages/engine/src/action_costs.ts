@@ -209,7 +209,8 @@ function taken(
 
 /**
  * The actions the card action `printed` costs `investigator`: those its card prints, or for one with
- * the Evade designator what an evade costs them now, as it is one (Rules Reference, "Actions").
+ * the Evade or Draw designator what that basic action costs them now, as it is one (Rules
+ * Reference, "Action Designators").
  */
 export function cardActionCost(
   ctx: EngineContext,
@@ -217,7 +218,9 @@ export function cardActionCost(
   investigator: InvestigatorId,
   { designator, actions = 1 }: Pick<CardAction, 'designator' | 'actions'>,
 ): number {
-  return designator === 'evade' ? actionCost(ctx, state, investigator, 'evade') : actions;
+  return designator === 'evade' || designator === 'draw'
+    ? actionCost(ctx, state, investigator, designator)
+    : actions;
 }
 
 /**
@@ -244,8 +247,8 @@ export function actionPayment(
           investigatorId,
           amount: cardActionCost(ctx, state, investigatorId, printed),
           for:
-            printed.designator === 'evade'
-              ? { kind: 'basic', action: 'evade' }
+            printed.designator === 'evade' || printed.designator === 'draw'
+              ? { kind: 'basic', action: printed.designator }
               : { kind: 'card', cardId, action },
         };
   }

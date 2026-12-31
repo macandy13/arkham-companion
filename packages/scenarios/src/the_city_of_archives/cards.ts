@@ -66,7 +66,12 @@ import {
   youMustEither,
   discardHandDownTo,
   drawCards,
+  eachEnemy,
   eachInvestigator,
+  ifThereAre,
+  reaction,
+  whenTurnBegins,
+  yourLocation,
   youCarry,
 } from '@arkham/engine';
 import { picturesOf, setBuilders, spawn } from '../card_builders';
@@ -147,6 +152,9 @@ export const INTERVIEW_DECISION = decisionId('theCityOfArchives.interview');
 /** Lost Humanity's question to its drawer: fewer than 10 cards left? */
 export const LOST_HUMANITY_DECISION = decisionId('theCityOfArchives.lostHumanity');
 
+/** Act 3's question to whoever drew 2 cards with it: more cards in hand than their hand size? */
+export const REPOSSESSION_DECISION = decisionId('theCityOfArchives.repossession');
+
 const tasks = CITY_OF_ARCHIVES_TASKS;
 
 /**
@@ -212,6 +220,27 @@ const countYourCards = youMustEither(LOST_HUMANITY_DECISION, `${lostHumanityKey}
     effects: [{ type: 'DefeatInvestigator', investigatorId: you() }],
   },
 ]);
+
+const repossessionKey = 'scenario.theCityOfArchives.repossession';
+
+/**
+ * "[action] Spend 1 clue: Draw. Draw 2 cards instead of 1. If your hand exceeds your maximum hand
+ * size, draw 1 additional card", on act 3: a draw action, so Cruel Interrogations forbids it. The
+ * game holds no hands, so the drawer counts theirs after the 2 cards and answers.
+ */
+const repossessionDraw: CardAction = {
+  designator: 'draw',
+  // Named apart from the basic draw, which stands beside it in the turn row.
+  label: `${repossessionKey}.action`,
+  cost: { spend: 'clues', amount: 1 },
+  effects: [
+    drawCards(2),
+    youMustEither(REPOSSESSION_DECISION, `${repossessionKey}.prompt`, [
+      { id: 'within', label: `${repossessionKey}.within`, effects: [] },
+      { id: 'over', label: `${repossessionKey}.over`, effects: [drawCards(1)] },
+    ]),
+  ],
+};
 
 const sets = CITY_OF_ARCHIVES_SETS;
 const codes = CITY_OF_ARCHIVES_CODES;
@@ -334,11 +363,11 @@ const pnakotusLocation = (options: Omit<Parameters<typeof build.location>[0], 't
  * random, its Parley places clues on it and hands it over, and agendas 1 and 2 move it to the
  * location with the most clues as they advance while nobody controls it. Each Halls of Pnakotus moves an
  * investigator to another for a card from their hand (`HALLS_OF_PNAKOTUS_MOVE`). Agenda 2b hands
- * those with a pendant their 2 cards to draw, and agenda 3 leaves their hand size as it is.
+ * those with a pendant their 2 cards to draw, and agenda 3 leaves their hand size as it is. Act 3's
+ * draw action and the Interview Room (Arrival Chamber)'s reaction hand the cards over to draw.
  *
  * By hand, from the cards' details: agenda 1's Item restriction, agenda 1b's search, The
- * Custodian's draw for the investigators with it, the first Interview Room's draw and the Towers' action, act 3's
- * draw action and objective, the Scholar's attack and Parley, Lost Humanity's count of the cards
+ * Custodian's draw for the investigators with it, the Towers' action, act 3's objective, the Scholar's attack and Parley, Lost Humanity's count of the cards
  * left, which its drawer answers, Captive Mind's discard, which its drawer gets as a task and
  * counts by their own skill value, and the two cards Yithian Presence's action discards from
  * the hand, which is its cost and handed over as a task. Out of Body Experience waits set aside
@@ -394,6 +423,7 @@ const cityOfArchivesOwnCardDefs: readonly CardStats[] = [
       name: 'Repossession',
       stage: 3,
       abilities: [whenAdvanced(endScenario(CITY_OF_ARCHIVES_RESOLUTIONS.backToTheFuture))],
+      actions: [repossessionDraw],
     }),
     keywordGrants: [{ gains: 'hunter', of: 'eachEnemy', codes: [codes.yithianObserver] }],
   },
@@ -404,6 +434,15 @@ const cityOfArchivesOwnCardDefs: readonly CardStats[] = [
     cluesPerInvestigator: 0,
     symbol: 'comma',
     connectsTo: ['diamond'],
+    abilities: [
+      reaction(
+        ifThereAre(
+          eachEnemy({ ...yithianEnemy, at: yourLocation() }),
+          { min: 1 },
+          whenTurnBegins(drawCards(1)),
+        ),
+      ),
+    ],
   }),
   {
     ...pnakotusLocation({
