@@ -128,16 +128,17 @@ describe('vengeance of a location that counts as in the victory display while it
   const throneRoom = instanceId('throne_room');
 
   it.each([
-    { doom: 1, vengeance: 1 },
-    { doom: 0, vengeance: 0 },
+    { doom: 1, clues: 1, vengeance: 1 },
+    { doom: 1, clues: 0, vengeance: 1 },
+    { doom: 0, clues: 1, vengeance: 0 },
   ])(
-    'counts $vengeance vengeance during play and at the end with $doom doom and 1 clue on the throne room',
-    ({ doom, vengeance }) => {
+    'counts $vengeance vengeance during play and at the end with $doom doom and $clues clues on the throne room',
+    ({ doom, clues, vengeance }) => {
       const { context, state } = newGame()
         .withLocation(
           throneRoom,
           blankLocation('throne_room', { vengeance: 1, vengeanceInDisplayWhile: 'doomHere' }),
-          { revealed: true, clues: 1, doom },
+          { revealed: true, clues, doom },
         )
         .withInvestigator(alice, { locationId: throneRoom })
         .start();

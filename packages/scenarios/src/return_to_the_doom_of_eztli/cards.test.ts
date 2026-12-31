@@ -342,6 +342,19 @@ describe('Return to Ancient Hall', () => {
     );
   });
 
+  it('offers alice the free flip in a standalone game that doesn’t know who has a compass', () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(ancientHall, ancientHallCard, { revealed: true, clues: 1, doom: 3 })
+        .withInvestigator(alice, { locationId: ancientHall })
+        .withTurnOf(alice),
+    );
+
+    table.useCardAction(alice, ancientHall, compassFlip);
+
+    expect(table.state.cards[ancientHall]?.tokens).toMatchObject({ doom: 2, clue: 2 });
+  });
+
   it('refuses bob the free flip in the round alice took it, and lets him take it in the next', () => {
     const table = withACompass({ alices: true, bobs: true });
     table.useCardAction(alice, ancientHall, compassFlip);
@@ -358,6 +371,18 @@ describe('Return to Ancient Hall', () => {
   });
 });
 
+/** Ends alice's turn and the rest of round 1, bob's turn in it too, and starts bob's turn in round 2. */
+function bobsTurnInRoundTwo(table: PlayTable): void {
+  const alice = investigatorId('alice');
+  const bob = investigatorId('bob');
+  table.endTurn(alice);
+  table.startTurn(bob);
+  table.endTurn(bob);
+  while (table.state.meta.round === 1 || table.state.meta.phase !== 'investigation')
+    table.nextPhase();
+  table.startTurn(bob);
+}
+
 describe('Mosaic Chamber', () => {
   const alice = investigatorId('alice');
   const bob = investigatorId('bob');
@@ -366,7 +391,7 @@ describe('Mosaic Chamber', () => {
   const crypt = instanceId('crypt');
   const { canteen } = FORGOTTEN_AGE_SUPPLIES;
 
-  /** Alice on her turn in Mosaic Chamber with bob; the camp holds `campDoom` doom, the crypt 2. */
+  /** Alice on her turn in Mosaic Chamber with bob; the camp holds `campDoom` doom, the crypt `cryptDoom`. */
   const aliceAtTheBasin = ({
     carrying,
     campDoom = 1,
@@ -441,15 +466,15 @@ describe('Mosaic Chamber', () => {
     expect(table.state.cards[mosaicChamber]?.tokens.doom).toBe(1);
   });
 
-  it('refuses bob, who has a canteen too, its action once alice has taken it', () => {
+  it('refuses bob, who has a canteen too, its action the round after alice has taken it', () => {
     const table = aliceAtTheBasin({
       carrying: { alice: [canteen], bob: [canteen] },
       campDoom: 0,
     });
     table.useCardAction(alice, mosaicChamber);
-    table.endTurn(alice);
-    table.startTurn(bob);
+    bobsTurnInRoundTwo(table);
 
+    expect(table.state.cards[crypt]?.tokens.doom).toBe(1);
     expect(rejectionOf(() => table.useCardAction(bob, mosaicChamber)).code).toBe(
       'cardActionLimitReached',
     );
@@ -458,9 +483,10 @@ describe('Mosaic Chamber', () => {
 
 describe('Throne Room', () => {
   const alice = investigatorId('alice');
+  const bob = investigatorId('bob');
   const throneRoom = instanceId('throne_room');
 
-  /** Alice on her turn in the Throne Room, which holds `clues` and `doom`. */
+  /** Alice on her turn in the Throne Room with bob, which holds `clues` and `doom`. */
   const aliceAtTheThrone = ({ clues, doom }: { clues: number; doom: number }) =>
     PlayTable.start(
       newGame()
@@ -470,6 +496,7 @@ describe('Throne Room', () => {
           { revealed: true, clues, doom },
         )
         .withInvestigator(alice, { locationId: throneRoom })
+        .withInvestigator(bob, { locationId: throneRoom })
         .withTurnOf(alice),
     );
 
@@ -477,7 +504,7 @@ describe('Throne Room', () => {
     expect(aliceAtTheThrone({ clues: 1, doom: 1 }).board.vengeancePoints).toBe(1);
   });
 
-  it('reminds the table of the mysterious scepter once alice takes its action, which nobody can take again', () => {
+  it('reminds the table of the mysterious scepter for alice’s action, and refuses bob the same action the round after', () => {
     const table = aliceAtTheThrone({ clues: 0, doom: 0 });
 
     table.useCardAction(alice, throneRoom);
@@ -485,7 +512,9 @@ describe('Throne Room', () => {
     expect(table.state.meta.reminders).toMatchObject([
       { text: 'scenario.returnToTheDoomOfEztli.mysteriousScepter', ends: 'scenario' },
     ]);
-    expect(rejectionOf(() => table.useCardAction(alice, throneRoom)).code).toBe(
+    expect(table.board.investigator(alice).actions).toBe(2);
+    bobsTurnInRoundTwo(table);
+    expect(rejectionOf(() => table.useCardAction(bob, throneRoom)).code).toBe(
       'cardActionLimitReached',
     );
   });
