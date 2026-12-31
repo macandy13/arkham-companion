@@ -7,6 +7,7 @@ import {
   breachesOnHallwayExport,
   colouredKeysExport,
   floodedHouseExport,
+  inTheFishingVesselExport,
   barriersInHouseExport,
   cosmicGatePickedExport,
   cosmosDrawnExport,
@@ -597,6 +598,47 @@ test('the Hallway fully flooded and the Attic partially, water nearly to the top
   await expect(
     house.getByRole('group', { name: 'Attic' }).getByRole('img', { name: 'Partially flooded' }),
   ).toBeVisible();
+});
+
+test('Roland Banks in the Fishing Vessel at Churning Waters, its plate beside the tile holding his pawn, the map zoomed in', async ({
+  page,
+  pictureOf,
+}) => {
+  pictureOf(page.getByRole('region', { name: 'Map' }));
+  await resumeImportedGame(
+    page,
+    'In the Fishing Vessel',
+    inTheFishingVesselExport('In the Fishing Vessel'),
+  );
+
+  const reef = page.getByRole('figure', { name: 'Devil Reef' });
+  const vessel = reef.getByRole('button', { name: 'Fishing Vessel with Roland Banks in it' });
+
+  // The reef spreads its islands wide for the tunnels and depths beside them, so the whole map
+  // draws each tile at the far level: three presses, as far as the map goes, bring Churning
+  // Waters close enough to read.
+  // Each waits for the zoom to come to rest, as a press mid-animation lands somewhere else.
+  const vesselWidth = async () => Math.round((await vessel.boundingBox())?.width ?? 0);
+  const zoomInAndSettle = async () => {
+    await reef.getByRole('button', { name: 'Zoom in' }).click();
+    let last = -1;
+    await expect
+      .poll(
+        async () => {
+          const width = await vesselWidth();
+          const still = width === last;
+          last = width;
+          return still;
+        },
+        { intervals: [250] },
+      )
+      .toBe(true);
+  };
+  await zoomInAndSettle();
+  await zoomInAndSettle();
+  await zoomInAndSettle();
+
+  await expect(vessel).toBeVisible();
 });
 
 test('2 barriers between the Hallway and the Attic and 1 between the Hallway and the Parlor, each a resource token on a dashed line', async ({
