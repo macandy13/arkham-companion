@@ -243,18 +243,9 @@
   font-size: var(--header-advance-size);
 }
 
-/* The narrow telegrams of a crowded header have room for the count or for what it is for, not both. */
+/* With Advance on its foot the telegram has room for the count, not for what it is for as well. */
 :root:not([data-card-theme='pictures'])
-  #board:has(
-    > header
-      :is(
-        [data-encounter-deck],
-        [data-scenario-deck],
-        [data-pile='pursuit'],
-        [data-slot='act'] ~ [data-slot='act'],
-        [data-slot='agenda'] ~ [data-slot='agenda']
-      )
-  )
+  #board
   > header
   [data-paper]:has(> footer > button)
   > [data-token='clue']
