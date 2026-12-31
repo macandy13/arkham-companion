@@ -820,6 +820,7 @@ export type AbilityCommand =
           | 'RecordCampaignStory'
           | 'RecordSupply'
           | 'CrossOffSupply'
+          | 'SufferTrauma'
           | 'TakeRandomBasicWeakness'
           | 'TakeDamageAndHorror'
           | 'CheckDoomThreshold'

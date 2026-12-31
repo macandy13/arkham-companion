@@ -38,6 +38,7 @@ import {
   handleCrossOffSupply,
   handleRecordCampaignStory,
   handleRecordSupply,
+  handleSufferTrauma,
   handleWriteNote,
 } from './handle_story';
 import { handleChangeScenarioCounter, handleRemoveScenarioCounter } from './handle_counters';
@@ -488,6 +489,7 @@ const COMMAND_SPECS: CommandSpecs = {
     byHand: true,
     handle: (_ctx, state, command) => handleRecordCampaignStory(state, command),
   },
+  SufferTrauma: { handle: (_ctx, state, command) => handleSufferTrauma(state, command) },
   RecordSupply: { handle: (_ctx, state, command) => handleRecordSupply(state, command) },
   CrossOffSupply: { handle: (_ctx, state, command) => handleCrossOffSupply(state, command) },
   WriteNote: {

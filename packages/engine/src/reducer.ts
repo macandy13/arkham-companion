@@ -38,6 +38,7 @@ import type {
   CampaignStoryRecorded,
   SupplyCrossedOff,
   SupplyRecorded,
+  TraumaSuffered,
   InvestigatorRestricted,
   KeyMoved,
   ModifierAdded,
@@ -148,6 +149,8 @@ export function apply(state: GameState, event: Event): GameState {
       return applyKeyMoved(state, event);
     case 'CampaignStoryRecorded':
       return applyCampaignStoryRecorded(state, event);
+    case 'TraumaSuffered':
+      return applyTraumaSuffered(state, event);
     case 'SupplyRecorded':
     case 'SupplyCrossedOff':
       return applySupplyChanged(state, event);
@@ -476,6 +479,19 @@ function applySupplyChanged(
       ...(state.supplyChangesInGame ?? []),
       { code, supply, ...(crossedOff && { crossedOff }) },
     ],
+  };
+}
+
+/** `TraumaSuffered`: the state after it (`apply`). */
+function applyTraumaSuffered(
+  state: GameState,
+  { investigatorId, trauma }: TraumaSuffered,
+): GameState {
+  const code = state.investigators.find(({ id }) => id === investigatorId)?.code;
+  if (code === undefined) return state;
+  return {
+    ...state,
+    traumaSufferedInGame: [...(state.traumaSufferedInGame ?? []), { code, trauma }],
   };
 }
 

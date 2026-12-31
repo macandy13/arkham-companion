@@ -60,7 +60,7 @@ export function resolutionIds(resolutions: ScenarioResolutions): ResolutionId[] 
 
 /**
  * The campaign log changes for an ended game: the story records the players wrote during it
- * (`storyRecordedInGame`) and the supplies recorded or crossed off (`supplyChangesInGame`), the steps of the resolution it ended with (or of "no resolution"), then, in a campaign game, the chaos bag changes a card
+ * (`storyRecordedInGame`), the supplies recorded or crossed off (`supplyChangesInGame`) and the trauma suffered in it without a defeat (`traumaSufferedInGame`), the steps of the resolution it ended with (or of "no resolution"), then, in a campaign game, the chaos bag changes a card
  * made for the rest of the campaign (`GameState.chaosBagChanges`), then 1 physical trauma for each
  * investigator defeated by damage, 1 mental trauma for each defeated by
  * horror, and the trauma a card effect named for its defeat (Rules
@@ -112,12 +112,13 @@ export function askResolution(
   if (proposal.kind === 'question') return proposal;
   const { changes } = proposal;
   // "Do not record anything else in your Campaign Log except for any trauma suffered": a replay
-  // keeps nothing the game wrote, only the resolution's own steps and the defeats' trauma.
+  // keeps nothing else the game wrote, only its trauma and the resolution's own steps.
   const replays = changes.some(
     (change) => change.kind === 'command' && change.command.type === 'ReplayScenario',
   );
   const all: ProposedChange[] = [
     ...(replays ? [] : [...storyRecordedInGame(game), ...suppliesChangedInGame(game)]),
+    ...traumaSufferedInGame(game),
     // The game's lasting bag changes come before the resolution's steps: they happened first,
     // and a step may take out a token the game put in (Children of Blood's blood tokens).
     ...(game.campaign && !replays ? chaosBagCommands(game.chaosBagChanges) : []),
@@ -183,6 +184,13 @@ function storyRecordedInGame(game: GameState): ProposedChange[] {
 function suppliesChangedInGame(game: GameState): ProposedChange[] {
   return (game.supplyChangesInGame ?? []).map(({ code, supply, crossedOff }) =>
     command({ type: crossedOff ? 'UseSupplies' : 'GainSupplies', code, supply, count: 1 }),
+  );
+}
+
+/** The trauma investigators suffered during `game` without a defeat (`SufferTrauma`), in order. */
+function traumaSufferedInGame(game: GameState): ProposedChange[] {
+  return (game.traumaSufferedInGame ?? []).map(({ code, trauma }) =>
+    command({ type: 'AddTrauma', code, kind: trauma, amount: 1 }),
   );
 }
 

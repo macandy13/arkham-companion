@@ -137,6 +137,7 @@ export type Command = AskedByCard &
     | ChangeScenarioCounter
     | RecordCampaignStory
     | RecordSupply
+    | SufferTrauma
     | CrossOffSupply
     | WriteNote
     | RemoveScenarioCounter
@@ -1946,6 +1947,20 @@ export interface CrossOffSupply {
   type: 'CrossOffSupply';
   investigatorId: InvestigatorId;
   supply: SupplyId;
+}
+
+/**
+ * "The performing investigator … suffers 1 physical trauma" without being defeated (The Depths of
+ * Yoth's Endless Caverns): 1 trauma of `trauma` for `investigatorId`, which the resolution writes
+ * into the campaign log (`GameState.traumaSufferedInGame`, `proposeResolution`). It deals nothing
+ * now: trauma is damage or horror at the start of each later scenario (Rules Reference,
+ * "Trauma"). A defeat's own trauma is `DefeatInvestigator.trauma`. Nothing for an investigator no
+ * log lists, as in a standalone game. Produces `TraumaSuffered`.
+ */
+export interface SufferTrauma {
+  type: 'SufferTrauma';
+  investigatorId: InvestigatorId;
+  trauma: TraumaKind;
 }
 
 /**

@@ -244,6 +244,39 @@ describe('proposeResolution', () => {
       },
     ]);
   });
+  it('proposes the 1 physical trauma bob suffered during the game, and the one a card’s defeat gives bob last', () => {
+    const log = makeCampaignLog({
+      investigators: [campaignMember('alice', 'Alice', 8, 6), campaignMember('bob', 'Bob', 8, 6)],
+    });
+    const { context, state } = table.withCampaign(log).start();
+    const awards: ScenarioResolutions = {
+      byId: { [r1]: [{ kind: 'awardXp', to: 'each', amount: 1 }] },
+      none: [],
+    };
+
+    const proposal = campaign.proposeResolution(
+      context,
+      stateAfter(
+        context,
+        state,
+        { type: 'SufferTrauma', investigatorId: bob, trauma: 'physical' },
+        { type: 'DefeatInvestigator', investigatorId: bob, trauma: 'physical' },
+        endWith(r1),
+      ),
+      awards,
+    );
+
+    const traumaOfBob = {
+      kind: 'command',
+      command: { type: 'AddTrauma', code: bobCode, kind: 'physical', amount: 1 },
+    };
+    expect(proposal).toMatchObject([
+      traumaOfBob,
+      { kind: 'command', command: { type: 'AwardXp', code: aliceCode } },
+      { kind: 'command', command: { type: 'AwardXp', code: bobCode } },
+      traumaOfBob,
+    ]);
+  });
   it('proposes crossing off the rope alice used during the game, after the map she recorded before it', () => {
     const [rope, map] = [supplyId('rope'), supplyId('map')];
     const log = makeCampaignLog({
@@ -1107,7 +1140,7 @@ describe('proposeResolution for a resolution that replays the scenario', () => {
     investigators: [campaignMember('alice', 'Alice', 8, 6), campaignMember('bob', 'Bob', 8, 6)],
   });
 
-  it('proposes the replay after the resolution’s own record, leaving out the Doubt the players raised, the rope alice recorded and the elder thing the game added', () => {
+  it('proposes the replay after the resolution’s own record, leaving out the Doubt the players raised, the rope alice recorded and the elder thing the game added, but not alice’s trauma', () => {
     const { context, state } = table.withCampaign(log).start();
 
     const proposal = campaign.proposeResolution(
@@ -1117,6 +1150,7 @@ describe('proposeResolution for a resolution that replays the scenario', () => {
         state,
         { type: 'RecordCampaignStory', key: doubt, value: { kind: 'count', value: 2 } },
         { type: 'RecordSupply', investigatorId: alice, supply: supplyId('rope') },
+        { type: 'SufferTrauma', investigatorId: alice, trauma: 'mental' },
         { type: 'ChangeChaosBag', token: 'elderThing', change: 'add', lasts: 'campaign' },
         endWith(resolutionId('R2')),
       ),
@@ -1124,6 +1158,10 @@ describe('proposeResolution for a resolution that replays the scenario', () => {
     );
 
     expect(proposal).toEqual([
+      {
+        kind: 'command',
+        command: { type: 'AddTrauma', code: aliceCode, kind: 'mental', amount: 1 },
+      },
       {
         kind: 'command',
         command: {

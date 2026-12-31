@@ -746,6 +746,20 @@ describe('gameLog', () => {
   });
 
   it.each([
+    { trauma: 'physical', line: 'Roland Banks suffers 1 physical trauma' },
+    { trauma: 'mental', line: 'Roland Banks suffers 1 mental trauma' },
+  ] as const)('tells that Roland suffers $trauma trauma', ({ trauma, line }) => {
+    const team = [campaignMember('roland', 'Roland Banks', 9, 5)];
+    const table = PlayTable.start(
+      rolandsTurn.withCampaign(makeCampaignLog({ investigators: team })),
+    );
+
+    table.play({ type: 'SufferTrauma', investigatorId: roland, trauma });
+
+    expect(lastStepOf(t, table)).toEqual([line]);
+  });
+
+  it.each([
     { until: 'round', line: 'Study and Hallway are connected until the end of the round' },
     { until: 'act', line: 'Study and Hallway are connected for the remainder of this act' },
   ] as const)(
