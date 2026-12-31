@@ -40,7 +40,7 @@ function returnToStep(step: SetupStep): SetupStep[] {
 /**
  * "Do you remember that you 'collected a strange liquid'? … If any investigator has sticky goop:
  * Record 'Key of Eztli' in any one investigator's supplies" (the Return to campaign guide). The
- * goop is looked up first, so that nobody is asked for a liquid that changes nothing. The liquid is
+ * goop is looked up first, as without it the answer would change nothing. The liquid is
  * asked, as what the players remember is a reminder at their table. The guide crosses nothing off.
  */
 const strangeLiquid: ResolutionStep = {

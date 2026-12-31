@@ -212,9 +212,14 @@ describe('Return to The Depths of Yoth resolutions', () => {
 
   /**
    * The resolution of `outcome` at depth 4 for Roland and `daisyIs`, the Harbinger still alive
-   * with 4 damage, after `answers`.
+   * with 4 damage, after `answers`; `before` happened to them during the game.
    */
-  function resolve(daisyIs: CampaignInvestigator, outcome: ScenarioOutcome, answers: number[]) {
+  function resolve(
+    daisyIs: CampaignInvestigator,
+    outcome: ScenarioOutcome,
+    answers: number[],
+    ...before: Command[]
+  ) {
     const setup = scenario.compileSetup(ctx, {
       seed: 1,
       investigators,
@@ -228,11 +233,8 @@ describe('Return to The Depths of Yoth resolutions', () => {
         scenarioIds: [returnToTheDepthsOfYoth.id],
       }),
     });
-    const begun = stateAfter(ctx, started(setup), {
-      type: 'ChangeScenarioCounter',
-      name: CURRENT_DEPTH,
-      by: 3,
-    });
+    const atDepth4 = { type: 'ChangeScenarioCounter', name: CURRENT_DEPTH, by: 3 } as const;
+    const begun = stateAfter(ctx, started(setup), atDepth4, ...before);
     const ended: GameState = { ...begun, meta: { ...begun.meta, ended: true } };
     return campaign.askResolution(ctx, ended, returnToTheDepthsOfYothResolutions, outcome, answers);
   }
@@ -269,6 +271,21 @@ describe('Return to The Depths of Yoth resolutions', () => {
       ],
     });
     expect(resolutionSummary(changes)).not.toContain('UseSupplies');
+  });
+
+  it('counts the sticky goop of Daisy, who was defeated, and offers the Key of Eztli to both with no resolution', () => {
+    const changes = changesOf(daisyWithGoop, noResolution, [collected], {
+      type: 'DefeatInvestigator',
+      investigatorId: daisy,
+    });
+
+    expect(changes).toContainEqual({
+      kind: 'choice',
+      options: [
+        { type: 'GainSupplies', code: rolandMember.code, supply: keyOfEztli, count: 1 },
+        { type: 'GainSupplies', code: daisyMember.code, supply: keyOfEztli, count: 1 },
+      ],
+    });
   });
 
   it.each([
