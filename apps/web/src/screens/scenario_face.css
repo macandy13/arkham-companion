@@ -483,7 +483,11 @@
 
 /* On the small card of a phone's header the slanted title face fits a long word on one line. */
 @media (orientation: portrait) and (max-width: 40rem) {
-  #board:not([data-view='cards']) > header > section [data-card='scenario'] > :is(h1, h2, span) {
+  #board:not([data-view='cards'])
+    > header
+    > section
+    > [data-card='scenario']:not(dialog *)
+    > :is(h1, h2, span) {
     padding-inline: var(--border-width);
     font-family: var(--font-family-title);
     font-size: var(--header-scenario-font-size);

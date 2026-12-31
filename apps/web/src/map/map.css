@@ -131,6 +131,14 @@
 }
 
 /*
+ * The glow round the current location reaches past the drawing, which ends at the pieces. Only the
+ * map's own drawing: the pictures' windows within it cut their scans.
+ */
+#map svg:not(svg svg) {
+  overflow: visible;
+}
+
+/*
  * A connection (`stringPath`): a red string between the photographs with the light on its twist, and
  * its shadow on the table. One with barriers on it is cut into dashes.
  */
