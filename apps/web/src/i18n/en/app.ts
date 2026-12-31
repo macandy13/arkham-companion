@@ -461,6 +461,8 @@ export const appTexts = {
     foundPrompt: '{{name}} found {{card}}: put it into play on the map, then {{name}} moves there',
     foundPromptOwnText:
       '{{name}} found {{card}}: put it into play on the map, then its own text says whether {{name}} moves there',
+    foundPromptChoice:
+      '{{name}} found {{card}} as one of 2 locations: put it into play on the map. Once both are in play, {{name}} chooses which one to move to',
     foundPromptStays:
       '{{name}} found {{card}}: put it into play on the map. {{name}} can’t move now and stays where they are',
     place: {

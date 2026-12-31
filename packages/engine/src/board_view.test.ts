@@ -61,6 +61,7 @@ import {
   type Zone,
   placeDoomOn,
   placeDoomOnAgenda,
+  self,
   tokensOn,
   yourLocation,
   type ChaosToken,
@@ -1679,6 +1680,41 @@ describe('encounter piles', () => {
 
     expect(boardView(context, found).encounter.explored).toMatchObject([
       { card: { id: 'snake_pit' }, explorer: 'alice', explorerMovesLater: true },
+    ]);
+  });
+
+  it('says that alice chooses between the canyon and the temple she found together', () => {
+    const forkedPath = instanceId('forked_path');
+    const alice = investigatorId('alice');
+    const { context, state } = newGame()
+      .withLocation(
+        forkedPath,
+        blankLocation('forked_path', {
+          symbol: 'square',
+          connectsTo: ['circle'],
+          findsTwoWhile: { kind: 'valueOf', value: tokensOn(self(), 'doom'), max: 0 },
+        }),
+        { revealed: true },
+      )
+      .withInvestigator(alice, { locationId: forkedPath })
+      .withScenarioDecks([explorationDeck])
+      .withCard(
+        instanceId('canyon'),
+        blankLocation('canyon', { symbol: 'circle' }),
+        scenarioDeck(explorationDeck),
+      )
+      .withCard(
+        instanceId('temple'),
+        blankLocation('temple', { symbol: 'circle' }),
+        scenarioDeck(explorationDeck),
+      )
+      .start();
+
+    const found = stateAfter(context, state, explore(alice, explorationDeck));
+
+    expect(boardView(context, found).encounter.explored).toMatchObject([
+      { card: { id: 'canyon' }, explorer: 'alice', explorerChooses: true },
+      { card: { id: 'temple' }, explorer: 'alice', explorerChooses: true },
     ]);
   });
 

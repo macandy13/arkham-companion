@@ -631,6 +631,7 @@ export const depthsOfYothOwnCardDefs: readonly CardStats[] = [
     cluesPerInvestigator: 2,
     symbol: 't',
     connectsTo: ['circle', 'diamond', 'hourglass', 'square', 'triangle'],
+    findsTwoWhile: mayHave(FORGOTTEN_AGE_SUPPLIES.map, 'you'),
   }),
   build.location({
     code: codes.bridgeOverNKai,

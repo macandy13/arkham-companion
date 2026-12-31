@@ -891,12 +891,15 @@ export interface EncounterCardView {
  * the investigator whose Explore found it, who moves to it once the players place it,
  * unless a card keeps them where they are (`explorerStays`, No Turning Back); the location's own
  * text comes before that move (`CardStats.explorerMovesLater`, Snake Pit) with `explorerMovesLater`.
+ * One of two the same Explore found (Forked Path) has `explorerChooses`: once both are placed, the
+ * explorer chooses where to move.
  */
 export interface ExploredLocationView {
   card: EncounterCardView;
   explorer: InvestigatorId;
   explorerStays?: true;
   explorerMovesLater?: true;
+  explorerChooses?: true;
 }
 
 /**
@@ -1456,6 +1459,7 @@ export class BoardView {
             ...(cardStats(this.ctx.cards, card.code).explorerMovesLater && {
               explorerMovesLater: true as const,
             }),
+            ...(card.exploredAlongside !== undefined && { explorerChooses: true as const }),
           },
         ];
       }),

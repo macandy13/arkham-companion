@@ -26,12 +26,14 @@ export function FoundPage({
   busy: boolean;
 }) {
   const { t } = useTranslation();
-  const { card, explorer, explorerStays, explorerMovesLater } = found;
+  const { card, explorer, explorerStays, explorerMovesLater, explorerChooses } = found;
   const prompt = explorerStays
     ? 'encounter.foundPromptStays'
     : explorerMovesLater
       ? 'encounter.foundPromptOwnText'
-      : 'encounter.foundPrompt';
+      : explorerChooses
+        ? 'encounter.foundPromptChoice'
+        : 'encounter.foundPrompt';
   return (
     <CardDialog
       key={`found-${card.id}`}

@@ -255,6 +255,7 @@ export interface LocationOptions {
   /** The clues the investigators spend as a group to enter it while unrevealed (Underground Cistern). */
   enterCost?: GroupClueCost;
   costWhileHere?: CardStats['costWhileHere'];
+  findsTwoWhile?: CardStats['findsTwoWhile'];
   /** The enemies that spawn here instead of at their normal location (Your House, the Ghoul Priest). */
   spawnsHere?: CardFilter;
   /** How tests here change their chaos tokens (Lakeside's additional token, `CardStats.tokenRule`). */
@@ -287,6 +288,7 @@ function location({
   modifiers,
   enterCost,
   costWhileHere,
+  findsTwoWhile,
   spawnsHere,
   tokenRule,
   leaveTest,
@@ -315,6 +317,7 @@ function location({
     ...(modifiers === undefined ? {} : { modifiers }),
     ...(enterCost === undefined ? {} : { enterCost }),
     ...(costWhileHere === undefined ? {} : { costWhileHere }),
+    ...(findsTwoWhile === undefined ? {} : { findsTwoWhile }),
     ...(spawnsHere === undefined ? {} : { spawnsHere }),
     ...(tokenRule === undefined ? {} : { tokenRule }),
     ...(leaveTest === undefined ? {} : { leaveTest }),

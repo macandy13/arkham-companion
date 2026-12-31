@@ -320,6 +320,12 @@ export interface CardStats {
    */
   costWhileHere?: CostWhileHere;
   /**
+   * Only on locations: while this holds, an investigator who explores from it draws until they have
+   * found 2 connecting locations, puts both into play and chooses the one to move to ("If you have a
+   * map: Continue drawing cards …", Forked Path; `Explore`).
+   */
+  findsTwoWhile?: AbilityCondition;
+  /**
    * A test an investigator takes as they would move out of this location, whose fail cancels the
    * move: "Forced – When you move out of this location: Test [intellect] (3). If you fail, cancel
    * the effects of the move" (Arkham Woods, Twisting Paths; `handleMoveInvestigator`). Asked of

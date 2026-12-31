@@ -161,6 +161,11 @@ export interface CardInstance {
    */
   exploredBy?: InvestigatorId;
   /**
+   * The other location the same Explore found (`CardStats.findsTwoWhile`, Forked Path): the explorer
+   * chooses between the two once both are in play. Cleared with `exploredBy`.
+   */
+  exploredAlongside?: InstanceId;
+  /**
    * The flood token on a location in play (Rules Reference, "Flood Tokens"): partially or fully
    * flooded; absent while it is unflooded. Changed by `FloodLevelChanged`; a location leaving play
    * loses it, as it loses its other tokens.
