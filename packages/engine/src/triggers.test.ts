@@ -10,6 +10,8 @@ import {
   plusDifficultyPer,
   tokensOn,
   tokensItCarried,
+  cluesJustDiscovered,
+  randomCards,
   timesValueOf,
   eachInZone,
   encounterDeck,
@@ -221,6 +223,7 @@ import {
 import { cardsInZone } from './lookup';
 import { heldTokens } from './tokens';
 import { dealDamageTo } from './abilities/dsl';
+import type { Quantity } from './abilities/types';
 
 const hall = instanceId('hall');
 const cellar = instanceId('cellar');
@@ -1628,6 +1631,83 @@ describe('trigger bus', () => {
 
       expect(after.cards[shrine]?.tokens).toEqual({ clue: 1, doom: 1 });
     });
+
+    it.each<{ discovered: number; doom: number }>([
+      { discovered: 1, doom: 1 },
+      { discovered: 2, doom: 2 },
+    ])(
+      'spends the $discovered clues alice discovers at the hilltop and places $doom doom on it',
+      ({ discovered, doom }) => {
+        const hilltop = instanceId('hilltop');
+        /** "After you discover 1 or more clues here: spend those clues", 1 doom here per clue. */
+        const hilltopCard = blankLocation('hilltop', {
+          clues: fixed(3),
+          abilities: [
+            afterDiscoveringClues(
+              timesValueOf(cluesJustDiscovered(), spendClues(1), placeDoomOnSelf(1)),
+            ),
+          ],
+        });
+        const { context, state } = newGame()
+          .withLocation(hilltop, hilltopCard, { revealed: true })
+          .withInvestigator(alice, { locationId: hilltop })
+          .start();
+
+        const after = stateAfter(context, state, {
+          type: 'DiscoverClues',
+          investigatorId: alice,
+          locationId: hilltop,
+          amount: discovered,
+        });
+
+        expect(tokensOf(after, alice).clue ?? 0).toBe(0);
+        expect(after.cards[hilltop]?.tokens).toEqual({ clue: 3 - discovered, doom });
+      },
+    );
+
+    it.each<{ discovered: number; count: string; quantity: Quantity; removed: number }>([
+      { discovered: 1, count: 'the clues discovered', quantity: cluesJustDiscovered(), removed: 1 },
+      { discovered: 2, count: 'the clues discovered', quantity: cluesJustDiscovered(), removed: 2 },
+      {
+        discovered: 2,
+        count: 'the doom on the hilltop',
+        quantity: tokensOn(self(), 'doom'),
+        removed: 0,
+      },
+    ])(
+      'removes $removed different set-aside omens at random, as many as $count, after alice discovers $discovered clues at the hilltop',
+      ({ discovered, quantity, removed }) => {
+        const hilltop = instanceId('hilltop');
+        const omenCard = blankTreachery('omen');
+        /** "After you discover clues here: remove that many random set-aside cards from the game." */
+        const hilltopCard = blankLocation('hilltop', {
+          clues: fixed(3),
+          abilities: [
+            afterDiscoveringClues(
+              onChosen(randomCards(eachInZone(setAside), quantity), move(thatCard(), outOfGame)),
+            ),
+          ],
+        });
+        const { context, state } = newGame()
+          .withLocation(hilltop, hilltopCard, { revealed: true })
+          .withInvestigator(alice, { locationId: hilltop })
+          .withCard(instanceId('first_omen'), omenCard, setAside)
+          .withCard(instanceId('second_omen'), omenCard, setAside)
+          .withCard(instanceId('third_omen'), omenCard, setAside)
+          .start();
+
+        const after = stateAfter(context, state, {
+          type: 'DiscoverClues',
+          investigatorId: alice,
+          locationId: hilltop,
+          amount: discovered,
+        });
+
+        expect(
+          Object.values(after.cards).filter(({ zone }) => zone.kind === 'outOfGame'),
+        ).toHaveLength(removed);
+      },
+    );
   });
 
   describe('abilities as an enemy attacks', () => {
