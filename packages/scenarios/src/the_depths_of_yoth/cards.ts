@@ -61,6 +61,8 @@ import {
   rememberedOf,
   rememberThat,
   crossOffSupply,
+  cluesHere,
+  discoverClues,
   resolutionId,
   discardSelf,
   limited,
@@ -96,6 +98,7 @@ import {
   forgottenAgeEncounterCardDefs,
 } from '../the_forgotten_age/encounter_sets';
 import { FORGOTTEN_AGE_SUPPLIES } from '../the_forgotten_age/supplies';
+import { mayHave } from '../the_forgotten_age/supply_checks';
 import { DOOM_OF_EZTLI_CODES, doomOfEztliCardDefs } from '../the_doom_of_eztli/cards';
 
 /** ArkhamDB encounter set code of The Depths of Yoth, The Forgotten Age's seventh scenario. */
@@ -166,6 +169,20 @@ export const CURRENT_DEPTH = counterName('Current Depth');
 const codes = DEPTHS_OF_YOTH_CODES;
 const build = setBuilders(DEPTHS_OF_YOTH_SET);
 const yothCave = ['Ancient', 'Cave', 'Yoth'];
+
+/**
+ * Bright Canyon's "[action]: Check your supplies. If you have binoculars, discover 2 clues on Bright
+ * Canyon. (Group limit once each depth level.)" Every location is set aside as the group goes one
+ * level deeper (`resetTheLevel`), which starts the limit of a location anew.
+ */
+const lookAcrossTheCanyon: CardAction = {
+  limit: { per: 'game', group: true },
+  condition: {
+    kind: 'allOf',
+    conditions: [cluesHere(), mayHave(FORGOTTEN_AGE_SUPPLIES.binoculars, 'you')],
+  },
+  effects: [discoverClues(2)],
+};
 
 /** "[action] If there are no clues on your location: Explore." */
 const exploreWithoutCluesHere: CardAction = {
@@ -475,6 +492,7 @@ const oneLevelDeeper = whenAdvanced(
  *   highest fight engaged with its drawer and testing agility against that fight;
  * - Yig taking no damage while another ready Serpent enemy is at its location, and each other
  *   Serpent enemy there gaining alert and retaliate;
+ * - Bright Canyon's damage to the poisoned and its action with binoculars;
  * - agenda 7 ending the game with R1.
  * By hand (`docs/tasks/README.md`, the recipe's first pass): agenda 3's scout,
  * agenda 7's extra encounter cards for each doom in play, the Eater's spawn at a random set-aside location (spawn text the
@@ -658,6 +676,7 @@ export const depthsOfYothOwnCardDefs: readonly CardStats[] = [
         afterEntering(takeDamage(1)),
       ),
     ],
+    actions: [lookAcrossTheCanyon],
   }),
   build.enemy({
     code: codes.yig,

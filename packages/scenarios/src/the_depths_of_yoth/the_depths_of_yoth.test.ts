@@ -52,6 +52,7 @@ import {
   takeWounds,
   investigatorOf,
   tokensOf,
+  rejectionOf,
 } from '@arkham/engine/test/utils';
 import {
   CURRENT_DEPTH,
@@ -1414,6 +1415,95 @@ describe('The Depths of Yoth Lightless Shadow and Bathophobia, drawn by Roland a
       damage: { roland: wounds.damage, daisy: 0 },
       horror: { roland: wounds.horror, daisy: 0 },
     });
+  });
+});
+
+describe('The Depths of Yoth Bright Canyon’s binoculars', () => {
+  const { binoculars } = FORGOTTEN_AGE_SUPPLIES;
+
+  /**
+   * The campaign game at depth 1, Roland on his turn and Daisy at Bright Canyon with its 4 clues;
+   * by the campaign log those `carriers` names have binoculars.
+   */
+  function atTheCanyon(carriers: readonly ('Roland' | 'Daisy')[]): PlayTable {
+    const having = (name: 'Roland' | 'Daisy') =>
+      carriers.includes(name) ? { supplies: { [binoculars]: 1 } } : {};
+    const log: CampaignLog = {
+      ...logWith({ [story.yigsFury]: count(3) }),
+      investigators: [
+        { ...rolandMember, ...having('Roland') },
+        { ...daisyMember, ...having('Daisy') },
+      ],
+    };
+    const table = PlayTable.from(ctx, campaignSetup(log));
+    for (const key of byHandLines(log)) table.play(answer(`setupByHand:${key}`, 'done'));
+    table.nextPhase();
+    table.startTurn(roland);
+    return table;
+  }
+
+  it('has Roland, who has binoculars, discover 2 of the 4 clues for an action', () => {
+    const table = atTheCanyon(['Roland']);
+
+    table.useCardAction(roland, brightCanyon);
+
+    expect(table.state.cards[brightCanyon]?.tokens.clue).toBe(2);
+    expect(table.board.investigator(roland)).toMatchObject({ clues: 2, actions: 2 });
+  });
+
+  it('refuses Roland the action when only Daisy has binoculars', () => {
+    const table = atTheCanyon(['Daisy']);
+
+    expect(rejectionOf(() => table.useCardAction(roland, brightCanyon))).toMatchObject({
+      code: 'cardActionConditionUnmet',
+    });
+  });
+
+  it('refuses Roland the action with no clue left at Bright Canyon', () => {
+    const table = atTheCanyon(['Roland']);
+    table.play(removeTokens(brightCanyon, 'clue', 4));
+
+    expect(rejectionOf(() => table.useCardAction(roland, brightCanyon))).toMatchObject({
+      code: 'cardActionConditionUnmet',
+    });
+  });
+
+  it('refuses Daisy, who has binoculars too, the action once Roland took it on this depth level', () => {
+    const table = atTheCanyon(['Roland', 'Daisy']);
+    table.useCardAction(roland, brightCanyon);
+    table.endTurn(roland);
+    table.startTurn(daisy);
+
+    expect(rejectionOf(() => table.useCardAction(daisy, brightCanyon))).toMatchObject({
+      code: 'cardActionLimitReached',
+    });
+  });
+
+  it('works again for Roland once Bright Canyon was set aside for the next level and is back in play', () => {
+    const table = atTheCanyon(['Roland']);
+    table.useCardAction(roland, brightCanyon);
+    table.play({ type: 'PutLocationIntoPlay', locationId: stepsOfYoth, mapId: YOTH });
+    for (const investigator of [roland, daisy])
+      table.play({
+        type: 'MoveInvestigator',
+        investigatorId: investigator,
+        to: stepsOfYoth,
+        ignoreConnections: true,
+      });
+    table.play({ type: 'MoveCard', cardId: brightCanyon, to: setAside });
+    table.play({ type: 'PutLocationIntoPlay', locationId: brightCanyon, mapId: YOTH });
+    table.play({ type: 'RevealLocation', locationId: brightCanyon });
+    table.play({
+      type: 'MoveInvestigator',
+      investigatorId: roland,
+      to: brightCanyon,
+      ignoreConnections: true,
+    });
+
+    table.useCardAction(roland, brightCanyon);
+
+    expect(table.state.cards[brightCanyon]?.tokens.clue).toBe(2);
+    expect(table.board.investigator(roland).clues).toBe(4);
   });
 });
 
