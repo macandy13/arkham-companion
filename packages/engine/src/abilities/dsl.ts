@@ -3371,7 +3371,8 @@ export function drawTopEncounterCards(
  * "Search the encounter deck and discard pile for a [[Cultist]] enemy and
  * draw it": the investigator the window names draws the first card that
  * matches, deck first (`DrawCard` with `match`); nothing when none does.
- * The players would pick among the matches; the engine does not ask yet (#346).
+ * The players would pick among the matches; the engine does not ask yet (#346), unless the card uses
+ * `searchForChosenAndDraw`.
  */
 export function searchAndDraw(match: CardFilter): AbilityEffect {
   return {
@@ -3380,6 +3381,20 @@ export function searchAndDraw(match: CardFilter): AbilityEffect {
     from: [encounterDeck, encounterDiscard],
     pick: { match },
   };
+}
+
+/**
+ * The same search with the players' choice: the investigator the window names picks among the
+ * matches in the encounter deck and discard pile and draws that one (From Another Time); a single
+ * match is drawn without a question. Each copy of a card is an option of its own, so a search for
+ * copies of one named card stays with `searchAndDraw`.
+ */
+export function searchForChosenAndDraw(match: CardFilter): AbilityEffect {
+  const piles = [encounterDeck, encounterDiscard];
+  return onChosen(
+    { ref: 'pick', among: eachInZone(piles, match), chooser: 'you' },
+    { type: 'DrawCard', investigatorId: you(), from: piles, pick: { card: thatCard() } },
+  );
 }
 
 /**

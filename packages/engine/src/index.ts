@@ -413,6 +413,7 @@ export {
   searchAndDraw,
   drawTopEncounterCards,
   searchAndDrawCopies,
+  searchForChosenAndDraw,
   reaction,
   limited,
   objective,

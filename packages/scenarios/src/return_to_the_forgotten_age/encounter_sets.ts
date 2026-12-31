@@ -12,7 +12,7 @@ import {
   placeDoomEvenly,
   forEachPoint,
   ifThereAre,
-  searchAndDraw,
+  searchForChosenAndDraw,
   shuffleEncounterDeck,
   shuffleAssetIntoDeck,
   tokensOn,
@@ -508,7 +508,10 @@ export const returnToTheForgottenAgeEncounterCardDefs: readonly CardStats[] = [
         { max: 0 },
         whenRevealed(
           skillTest('intellect', 4, {
-            onFail: [searchAndDraw({ ...cultist, typeCode: 'enemy' }), shuffleEncounterDeck()],
+            onFail: [
+              searchForChosenAndDraw({ ...cultist, typeCode: 'enemy' }),
+              shuffleEncounterDeck(),
+            ],
           }),
         ),
       ),

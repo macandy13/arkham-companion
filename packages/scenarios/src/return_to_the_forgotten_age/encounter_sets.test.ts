@@ -942,6 +942,28 @@ describe('From Another Time', () => {
     );
   });
 
+  it('has bob pick which of the two Cultists to draw, one in the deck and one in the discard pile, then shuffles the deck', () => {
+    const table = PlayTable.start(
+      theSchemeOnTop().withCard(priest, cultistCard('priest'), encounterDiscard),
+    );
+
+    bobDrawsIt(table);
+    table.resolveTest('fail');
+    const eventsBefore = table.events.length;
+    table.answerOnly('priest', { for: bob });
+
+    expect(table.state.cards[priest]?.zone).toEqual(atLocation(camp));
+    expect(table.state.cards[nextCultist]?.zone).toEqual(encounterDeck);
+    expect(table.state.pending).toEqual([]);
+    const drawnAndShuffled = table.events
+      .slice(eventsBefore)
+      .filter(({ type }) => type === 'EncounterCardDrawn' || type === 'DeckShuffled');
+    expect(drawnAndShuffled).toMatchObject([
+      { type: 'EncounterCardDrawn', cardId: priest },
+      { type: 'DeckShuffled', zone: encounterDeck },
+    ]);
+  });
+
   it('has bob draw the Cultist from the encounter discard pile when none is in the deck', () => {
     const table = PlayTable.start(theSchemeOnTop(encounterDiscard));
 
