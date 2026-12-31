@@ -355,7 +355,8 @@ export const theForgottenAgeTexts = {
         prompt:
           'The investigators at Steps of Yoth hold 5 clues per investigator. Does an investigator there cross off rope to go one more level deeper (once per game)?',
         crossOffRope: 'Cross off rope: add 1 more to the current depth level.',
-        noRope: 'No rope.',
+        noRope: 'Keep the rope.',
+        crossedOff: 'The rope at Steps of Yoth was used: it works only once per game.',
       },
       strangeLiquid: {
         prompt: 'You have a canteen. What do you do about the strange liquid?',

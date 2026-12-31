@@ -22,6 +22,7 @@ import {
   type CardCode,
   type Command,
   type GameState,
+  type GameBuilder,
   type InstanceId,
   type ScenarioContext,
   type SkillName,
@@ -33,11 +34,14 @@ import {
   daisyMember,
   makeCampaignLog,
   namesIn,
+  rejectionOf,
+  logCarrying,
   resolutionSummary,
   rolandMember,
   stateAfter,
   withDecisionsAnswered,
 } from '@arkham/engine/test/utils';
+import { FORGOTTEN_AGE_SUPPLIES } from '../the_forgotten_age/supplies';
 import {
   FORGOTTEN_AGE_STORY,
   MIDNIGHT_MASKS_CODES,
@@ -431,6 +435,66 @@ describe('Return to Threads of Fate: finding the root of the problem', () => {
 
     expect(advanced.cards[instanceId(`${codes.clintonFreeman}#1`)]?.zone).toEqual(
       atLocation(instanceId(`${original.velmasDiner}#1`)),
+    );
+  });
+});
+
+describe('Return to Threads of Fate: The Hastings Estate', () => {
+  const alice = investigatorId('alice');
+  const bob = investigatorId('bob');
+  const estate = instanceId('the_hastings_estate');
+  const ghoul = instanceId('ghoul');
+  const { medicine } = FORGOTTEN_AGE_SUPPLIES;
+
+  /** Alice on her turn at The Hastings Estate, which holds `clues`, with bob there too; they carry `supplies`, plus what `more` adds. */
+  const aliceAtTheEstate = (
+    clues: number,
+    supplies: Parameters<typeof logCarrying>[0],
+    more: (game: GameBuilder) => GameBuilder = (game) => game,
+  ) =>
+    PlayTable.start(
+      more(newGame())
+        .withLocation(estate, cardIn(returnToThreadsOfFateCards, codes.theHastingsEstate), {
+          revealed: true,
+          clues,
+        })
+        .withInvestigator(alice, { locationId: estate })
+        .withInvestigator(bob, { locationId: estate })
+        .withCampaign(logCarrying(supplies))
+        .withTurnOf(alice),
+    );
+
+  it('has alice cross her medicine off for an action and discover all 3 clues there', () => {
+    const table = aliceAtTheEstate(3, { alice: [medicine], bob: [] });
+
+    table.useCardAction(alice, estate);
+
+    expect(table.board.investigator(alice)).toMatchObject({ clues: 3, actions: 2 });
+    expect(table.state.campaign?.investigators[0]?.supplies).toEqual({ [medicine]: 0 });
+  });
+
+  it('crosses alice’s medicine off before the attack of the ghoul engaged with her, which defeats her with the 3 clues still there', () => {
+    const table = aliceAtTheEstate(3, { alice: [medicine], bob: [] }, (game) =>
+      game.withCard(ghoul, blankEnemy('ghoul', { damage: 10 }), engagedWith(alice)),
+    );
+
+    table.useCardAction(alice, estate);
+    expect(table.state.campaign?.investigators[0]?.supplies).toEqual({ [medicine]: 0 });
+    table.takeAttackOfOpportunity(ghoul);
+
+    expect(table.board.investigator(alice).status).toBe('defeated');
+    expect(table.state.cards[estate]?.tokens.clue).toBe(3);
+    expect(table.state.campaign?.investigators[0]?.supplies).toEqual({ [medicine]: 0 });
+  });
+
+  it.each([
+    { why: 'only bob has medicine', clues: 3, supplies: { alice: [], bob: [medicine] } },
+    { why: 'no clue is left there', clues: 0, supplies: { alice: [medicine], bob: [] } },
+  ])('refuses alice the action when $why', ({ clues, supplies }) => {
+    const table = aliceAtTheEstate(clues, supplies);
+
+    expect(rejectionOf(() => table.useCardAction(alice, estate)).code).toBe(
+      'cardActionConditionUnmet',
     );
   });
 });

@@ -1,9 +1,26 @@
 import { storyRecordProblem } from './campaign/campaign_invariants';
 import { unique } from '@arkham/util';
-import { handWrittenText, sameStoryValue, type StoryValue } from './campaign/campaign_log';
-import type { AskedByCard, RecordCampaignStory, RecordSupply, WriteNote } from './commands';
-import type { CampaignStoryRecorded, NoteWritten, SupplyRecorded } from './events';
+import {
+  handWrittenText,
+  sameStoryValue,
+  type CampaignInvestigator,
+  type StoryValue,
+} from './campaign/campaign_log';
+import type {
+  AskedByCard,
+  CrossOffSupply,
+  RecordCampaignStory,
+  RecordSupply,
+  WriteNote,
+} from './commands';
+import type {
+  CampaignStoryRecorded,
+  NoteWritten,
+  SupplyCrossedOff,
+  SupplyRecorded,
+} from './events';
 import { CommandRejected } from './rejection';
+import type { InvestigatorId } from './ids';
 import type { GameState } from './state';
 
 /**
@@ -50,12 +67,30 @@ function withListEntriesAdded(held: StoryValue | undefined, added: StoryValue): 
 
 /** `RecordSupply`: one more of the supply for an investigator the game's campaign log lists. */
 export function handleRecordSupply(
-  { campaign, investigators }: GameState,
+  state: GameState,
   { investigatorId, supply }: RecordSupply,
 ): SupplyRecorded[] {
+  return teamMemberOf(state, investigatorId) === undefined
+    ? []
+    : [{ type: 'SupplyRecorded', investigatorId, supply }];
+}
+
+/** `CrossOffSupply`: one fewer of the supply for an investigator who carries it by the game's log. */
+export function handleCrossOffSupply(
+  state: GameState,
+  { investigatorId, supply }: CrossOffSupply,
+): SupplyCrossedOff[] {
+  const carried = teamMemberOf(state, investigatorId)?.supplies?.[supply] ?? 0;
+  return carried > 0 ? [{ type: 'SupplyCrossedOff', investigatorId, supply }] : [];
+}
+
+/** The team member the game's campaign log lists for the investigator, none in a standalone game. */
+function teamMemberOf(
+  { campaign, investigators }: GameState,
+  investigatorId: InvestigatorId,
+): CampaignInvestigator | undefined {
   const code = investigators.find(({ id }) => id === investigatorId)?.code;
-  const listed = campaign?.investigators.some((member) => member.code === code);
-  return listed ? [{ type: 'SupplyRecorded', investigatorId, supply }] : [];
+  return campaign?.investigators.find((member) => member.code === code);
 }
 
 /** `WriteNote`: the players' words, trimmed; a blank note is refused, as it would show nothing. */

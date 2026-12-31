@@ -388,6 +388,7 @@ export {
   ifThereAre,
   thereAre,
   youCarry,
+  crossOffSupply,
   recordInYourSupplies,
   suppliesUnknown,
   ifNoCandidate,

@@ -137,6 +137,7 @@ export type Command = AskedByCard &
     | ChangeScenarioCounter
     | RecordCampaignStory
     | RecordSupply
+    | CrossOffSupply
     | WriteNote
     | RemoveScenarioCounter
     | UseAbility
@@ -1919,6 +1920,18 @@ export interface RecordCampaignStory {
  */
 export interface RecordSupply {
   type: 'RecordSupply';
+  investigatorId: InvestigatorId;
+  supply: SupplyId;
+}
+
+/**
+ * "Cross medicine off from your supplies" (Return to Threads of Fate's The Hastings Estate): the
+ * opposite of `RecordSupply`, one `supply` fewer for `investigatorId` in the game's copy of the
+ * campaign log, which the resolution crosses off in the campaign log too. Nothing for an
+ * investigator who carries none by that log, as in a standalone game. Produces `SupplyCrossedOff`.
+ */
+export interface CrossOffSupply {
+  type: 'CrossOffSupply';
   investigatorId: InvestigatorId;
   supply: SupplyId;
 }

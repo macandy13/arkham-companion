@@ -727,22 +727,22 @@ describe('gameLog', () => {
     expect(lastStepOf(t, table)).toEqual([line]);
   });
 
-  it('tells that Roland recorded the mysterious scepter in the supplies', () => {
+  it.each([
+    { type: 'RecordSupply', line: 'Roland Banks records Mysterious scepter in their supplies' },
+    { type: 'CrossOffSupply', line: 'Roland Banks crosses Mysterious scepter off their supplies' },
+  ] as const)('tells what Roland does with the mysterious scepter: $line', ({ type, line }) => {
+    const mysteriousScepter = supplyId('mysteriousScepter');
+    const rolandWithScepter = {
+      ...campaignMember('roland', 'Roland Banks', 9, 5),
+      supplies: { [mysteriousScepter]: 1 },
+    };
     const table = PlayTable.start(
-      rolandsTurn.withCampaign(
-        makeCampaignLog({ investigators: [campaignMember('roland', 'Roland Banks', 9, 5)] }),
-      ),
+      rolandsTurn.withCampaign(makeCampaignLog({ investigators: [rolandWithScepter] })),
     );
 
-    table.play({
-      type: 'RecordSupply',
-      investigatorId: roland,
-      supply: supplyId('mysteriousScepter'),
-    });
+    table.play({ type, investigatorId: roland, supply: mysteriousScepter });
 
-    expect(lastStepOf(t, table)).toEqual([
-      'Roland Banks records Mysterious scepter in their supplies',
-    ]);
+    expect(lastStepOf(t, table)).toEqual([line]);
   });
 
   it.each([

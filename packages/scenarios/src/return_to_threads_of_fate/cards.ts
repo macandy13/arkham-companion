@@ -1,5 +1,9 @@
 import {
   aLocation,
+  amountForEach,
+  cluesHere,
+  crossOffSupply,
+  discoverClues,
   atEndOfRound,
   atLocation,
   cardCode,
@@ -16,6 +20,7 @@ import {
   move,
   onlyCopy,
   parleyAction,
+  payWith,
   placeCluesOnSelf,
   placeTokens,
   playAreaOf,
@@ -41,6 +46,8 @@ import {
   RETURN_TO_THE_DOOM_OF_EZTLI_CODES,
   returnToTheDoomOfEztliCardDefs,
 } from '../return_to_the_doom_of_eztli/cards';
+import { mayHave } from '../the_forgotten_age/supply_checks';
+import { FORGOTTEN_AGE_SUPPLIES } from '../the_forgotten_age/supplies';
 import { harbingerSentFromAnotherTime } from '../the_forgotten_age/harbinger';
 import { MIDNIGHT_MASKS_CODES } from '../the_midnight_masks/cards';
 import {
@@ -143,6 +150,20 @@ const movesAway = (connections: number): AbilityEffect =>
   );
 
 /**
+ * The Hastings Estate's "[action] Cross medicine off from your supplies: Discover all of the clues on
+ * The Hastings Estate.", offered while there are clues to discover, so that no medicine is crossed
+ * off for nothing.
+ */
+const searchWithMedicine: CardAction = {
+  condition: {
+    kind: 'allOf',
+    conditions: [mayHave(FORGOTTEN_AGE_SUPPLIES.medicine, 'you'), cluesHere()],
+  },
+  cost: payWith(crossOffSupply(FORGOTTEN_AGE_SUPPLIES.medicine)),
+  effects: [amountForEach(tokensOn(self(), 'clue'), discoverClues(1, self()))],
+};
+
+/**
  * Merle Garvin's "[action]: Parley. Test [agility] (2). If you succeed, place 1 clue on Merle
  * Garvin and move him 1 location away from you. If you fail, move him 2 locations away from you.":
  * the act 2s (Seeking Trouble) count his clues.
@@ -179,7 +200,7 @@ const loadingDocksCleared: Ability = {
  * Docks' resources, act 3g (Impossible Pursuit) advancing as the Harbinger leaves play, act 3g
  * (Discover the Truth) handing Veda Whitsley to the investigator nearest to Clinton Freeman or the
  * Loading Docks, and each act 3 leading to Resolution 1 when it is the last act card in play. By
- * hand, from the cards' details: The Hastings Estate's medicine and Veda Whitsley's ability. The
+ * hand, from the card's details: Veda Whitsley's ability. The
  * scenario card (53028) only changes the setup, so it isn't entered: it stays in the box.
  */
 const returnToThreadsOfFateOwnCardDefs: readonly CardStats[] = [
@@ -270,6 +291,7 @@ const returnToThreadsOfFateOwnCardDefs: readonly CardStats[] = [
     victory: 1,
     symbol: 'square',
     connectsTo: ['diamond', 'circle'],
+    actions: [searchWithMedicine],
   }),
   build.location({
     code: codes.loadingDocks,

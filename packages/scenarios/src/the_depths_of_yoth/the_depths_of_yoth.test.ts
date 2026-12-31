@@ -1419,17 +1419,31 @@ describe('The Depths of Yoth Lightless Shadow and Bathophobia, drawn by Roland a
 
 describe('The Depths of Yoth act 1’s objective and Steps of Yoth’s rope', () => {
   /**
-   * The campaign game at depth 3 with Roland at Steps of Yoth holding `clues` clues and Daisy at
+   * The campaign game at depth `depth` (3) with Roland at Steps of Yoth holding `clues` clues and Daisy at
    * Bright Canyon, at the end of round 1, where act 1 asks whether to advance. By the campaign log
-   * only `carrier` has rope.
+   * only `carrier` has rope, 1 unless `ropes` says otherwise; with `both`, Daisy is at Steps of Yoth too,
+   * unless `daisyStays` leaves her at Bright Canyon.
    */
-  function roundEndAtTheSteps(clues: number, carrier: 'Roland' | 'Daisy' = 'Roland'): PlayTable {
-    const rope = { supplies: { [FORGOTTEN_AGE_SUPPLIES.rope]: 1 } };
+  function roundEndAtTheSteps(
+    clues: number,
+    {
+      carrier = 'Roland',
+      ropes = 1,
+      depth = 3,
+      daisyStays = false,
+    }: {
+      carrier?: 'Roland' | 'Daisy' | 'both';
+      ropes?: number;
+      depth?: number;
+      daisyStays?: boolean;
+    } = {},
+  ): PlayTable {
+    const rope = { supplies: { [FORGOTTEN_AGE_SUPPLIES.rope]: ropes } };
     const log: CampaignLog = {
       ...logWith({ [story.yigsFury]: count(3) }),
       investigators: [
-        { ...rolandMember, ...(carrier === 'Roland' ? rope : {}) },
-        { ...daisyMember, ...(carrier === 'Daisy' ? rope : {}) },
+        { ...rolandMember, ...(carrier !== 'Daisy' ? rope : {}) },
+        { ...daisyMember, ...(carrier !== 'Roland' ? rope : {}) },
       ],
     };
     const table = PlayTable.from(ctx, campaignSetup(log));
@@ -1441,8 +1455,16 @@ describe('The Depths of Yoth act 1’s objective and Steps of Yoth’s rope', ()
       to: stepsOfYoth,
       ignoreConnections: true,
     });
+    if (carrier === 'both' && !daisyStays)
+      table.play({
+        type: 'MoveInvestigator',
+        investigatorId: daisy,
+        to: stepsOfYoth,
+        ignoreConnections: true,
+      });
     table.play(gainClues(clues, roland));
-    table.play({ type: 'ChangeScenarioCounter', name: CURRENT_DEPTH, by: 2 });
+    if (depth > 1)
+      table.play({ type: 'ChangeScenarioCounter', name: CURRENT_DEPTH, by: depth - 1 });
     table.nextPhase();
     table.startTurn(roland);
     table.endTurn(roland);
@@ -1467,6 +1489,55 @@ describe('The Depths of Yoth act 1’s objective and Steps of Yoth’s rope', ()
     });
   });
 
+  it('crosses the rope off Roland’s supplies when he uses it', () => {
+    const table = roundEndAtTheSteps(10);
+
+    table.play(answer('journeyToTheNexus', 'advance'));
+    table.play(answer('ropeAtTheSteps', 'crossOffRope'));
+
+    expect(table.state.supplyChangesInGame).toEqual([
+      { code: rolandMember.code, supply: FORGOTTEN_AGE_SUPPLIES.rope, crossedOff: true },
+    ]);
+  });
+
+  it('has Roland, the lead, pick Daisy to cross off her rope when both have one at Steps of Yoth', () => {
+    const table = roundEndAtTheSteps(10, { carrier: 'both', depth: 1 });
+    table.play(answer('journeyToTheNexus', 'advance'));
+    table.play(answer('ropeAtTheSteps', 'crossOffRope'));
+
+    expect(table.state.pending).toMatchObject([{ decider: { kind: 'lead' } }]);
+    table.answerOnly('Daisy Walker');
+
+    expect(table.state.supplyChangesInGame).toEqual([
+      { code: daisyMember.code, supply: FORGOTTEN_AGE_SUPPLIES.rope, crossedOff: true },
+    ]);
+  });
+
+  it('crosses off Roland’s rope without asking whose, when Daisy with hers is still at Bright Canyon', () => {
+    const table = roundEndAtTheSteps(10, { carrier: 'both', daisyStays: true, depth: 1 });
+    table.play(answer('journeyToTheNexus', 'advance'));
+    table.play(answer('ropeAtTheSteps', 'crossOffRope'));
+
+    expect(table.state.supplyChangesInGame).toEqual([
+      { code: rolandMember.code, supply: FORGOTTEN_AGE_SUPPLIES.rope, crossedOff: true },
+    ]);
+  });
+
+  it('asks about rope only once per game, though Roland has a second one', () => {
+    const table = roundEndAtTheSteps(10, { ropes: 2, depth: 1 });
+    table.play(answer('journeyToTheNexus', 'advance'));
+    table.play(answer('ropeAtTheSteps', 'crossOffRope'));
+    expect(counterValue(table.state, CURRENT_DEPTH)).toBe(3);
+
+    table.play({ type: 'PutLocationIntoPlay', locationId: stepsOfYoth, mapId: YOTH });
+    table.moveTo(roland, stepsOfYoth, { free: true });
+    table.play(gainClues(10, roland));
+    table.play({ type: 'Advance', deck: 'act' });
+
+    expect(table.state.pending).toEqual([]);
+    expect(counterValue(table.state, CURRENT_DEPTH)).toBe(4);
+  });
+
   it('goes only one level deeper without asking about rope with Roland’s 9 clues', () => {
     const table = roundEndAtTheSteps(9);
 
@@ -1477,7 +1548,7 @@ describe('The Depths of Yoth act 1’s objective and Steps of Yoth’s rope', ()
   });
 
   it('goes only one level deeper without asking about rope with Roland’s 10 clues when only Daisy, still at Bright Canyon, has rope', () => {
-    const table = roundEndAtTheSteps(10, 'Daisy');
+    const table = roundEndAtTheSteps(10, { carrier: 'Daisy' });
 
     table.play(answer('journeyToTheNexus', 'advance'));
 

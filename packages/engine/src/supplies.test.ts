@@ -9,6 +9,7 @@ import {
   newGame,
   not,
   PlayTable,
+  crossOffSupply,
   recordInYourSupplies,
   suppliesUnknown,
   supplyId,
@@ -137,6 +138,53 @@ describe('RecordSupply', () => {
 
     expect(table.state.campaign).toBeUndefined();
     expect(table.events.map(({ type }) => type)).not.toContain('SupplyRecorded');
+    expect(tokensOf(table.state, alice)).toMatchObject({ damage: 1 });
+  });
+});
+
+describe('CrossOffSupply', () => {
+  const well = instanceId('well');
+  /** Alice, with bob there too, takes the well's "cross off 1 rope" and 1 damage. */
+  const aliceUsesHerRope = (game: GameBuilder) => {
+    const table = PlayTable.start(
+      game
+        .withLocation(
+          well,
+          blankLocation('well', {
+            actions: [{ effects: [crossOffSupply(rope), takeDamage(1, you())] }],
+          }),
+          { revealed: true },
+        )
+        .withInvestigator(alice, { locationId: well })
+        .withInvestigator(bob, { locationId: well })
+        .withTurnOf(alice),
+    );
+    table.useCardAction(alice, well);
+    table.takeWounds(alice, { damage: 1 });
+    return table;
+  };
+
+  it('takes the rope alice carries, not bob’s, out of the game’s copy of the log', () => {
+    const table = aliceUsesHerRope(
+      newGame().withCampaign(logCarrying({ alice: [rope], bob: [rope] })),
+    );
+
+    expect(table.state.campaign?.investigators).toMatchObject([
+      { name: 'alice', supplies: { [rope]: 0 } },
+      { name: 'bob', supplies: { [rope]: 1 } },
+    ]);
+  });
+
+  it.each([
+    {
+      why: 'alice carries no rope',
+      game: newGame().withCampaign(logCarrying({ alice: [], bob: [rope] })),
+    },
+    { why: 'a standalone game has no log', game: newGame() },
+  ])('crosses nothing off when $why, the other effects still resolving', ({ game }) => {
+    const table = aliceUsesHerRope(game);
+
+    expect(table.events.map(({ type }) => type)).not.toContain('SupplyCrossedOff');
     expect(tokensOf(table.state, alice)).toMatchObject({ damage: 1 });
   });
 });

@@ -36,6 +36,7 @@ import type {
   TokensChanged,
   CurrentCardChanged,
   CampaignStoryRecorded,
+  SupplyCrossedOff,
   SupplyRecorded,
   InvestigatorRestricted,
   KeyMoved,
@@ -148,7 +149,8 @@ export function apply(state: GameState, event: Event): GameState {
     case 'CampaignStoryRecorded':
       return applyCampaignStoryRecorded(state, event);
     case 'SupplyRecorded':
-      return applySupplyRecorded(state, event);
+    case 'SupplyCrossedOff':
+      return applySupplyChanged(state, event);
     case 'NoteWritten':
       // A note only speaks in the game log, which reads it from the stored events.
       return state;
@@ -453,22 +455,26 @@ function applyCampaignStoryRecorded(state: GameState, event: CampaignStoryRecord
   };
 }
 
-/** `SupplyRecorded`: the state after it (`apply`). */
-function applySupplyRecorded(
+/** `SupplyRecorded` and `SupplyCrossedOff`: the state after it (`apply`). */
+function applySupplyChanged(
   state: GameState,
-  { investigatorId, supply }: SupplyRecorded,
+  { type, investigatorId, supply }: SupplyRecorded | SupplyCrossedOff,
 ): GameState {
   const code = state.investigators.find(({ id }) => id === investigatorId)?.code;
   if (state.campaign === undefined || code === undefined) return state;
+  const crossedOff = type === 'SupplyCrossedOff';
   return {
     ...state,
     campaign: applyCampaignEvent(state.campaign, {
       type: 'SuppliesChanged',
       code,
       supply,
-      delta: 1,
+      delta: crossedOff ? -1 : 1,
     }),
-    supplyChangesInGame: [...(state.supplyChangesInGame ?? []), { code, supply }],
+    supplyChangesInGame: [
+      ...(state.supplyChangesInGame ?? []),
+      { code, supply, ...(crossedOff && { crossedOff }) },
+    ],
   };
 }
 

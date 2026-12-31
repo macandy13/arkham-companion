@@ -60,7 +60,7 @@ export function resolutionIds(resolutions: ScenarioResolutions): ResolutionId[] 
 
 /**
  * The campaign log changes for an ended game: the story records the players wrote during it
- * (`storyRecordedInGame`) and the supplies recorded (`supplyChangesInGame`), the steps of the resolution it ended with (or of "no resolution"), then, in a campaign game, the chaos bag changes a card
+ * (`storyRecordedInGame`) and the supplies recorded or crossed off (`supplyChangesInGame`), the steps of the resolution it ended with (or of "no resolution"), then, in a campaign game, the chaos bag changes a card
  * made for the rest of the campaign (`GameState.chaosBagChanges`), then 1 physical trauma for each
  * investigator defeated by damage, 1 mental trauma for each defeated by
  * horror, and the trauma a card effect named for its defeat (Rules
@@ -117,7 +117,7 @@ export function askResolution(
     (change) => change.kind === 'command' && change.command.type === 'ReplayScenario',
   );
   const all: ProposedChange[] = [
-    ...(replays ? [] : [...storyRecordedInGame(game), ...suppliesRecordedInGame(game)]),
+    ...(replays ? [] : [...storyRecordedInGame(game), ...suppliesChangedInGame(game)]),
     // The game's lasting bag changes come before the resolution's steps: they happened first,
     // and a step may take out a token the game put in (Children of Blood's blood tokens).
     ...(game.campaign && !replays ? chaosBagCommands(game.chaosBagChanges) : []),
@@ -176,10 +176,13 @@ function storyRecordedInGame(game: GameState): ProposedChange[] {
   });
 }
 
-/** The supplies recorded during `game` (`RecordSupply`), first for the reason the story records are. */
-function suppliesRecordedInGame(game: GameState): ProposedChange[] {
-  return (game.supplyChangesInGame ?? []).map(({ code, supply }) =>
-    command({ type: 'GainSupplies', code, supply, count: 1 }),
+/**
+ * The supplies recorded and crossed off during `game` (`RecordSupply`, `CrossOffSupply`), in order,
+ * first for the reason the story records are.
+ */
+function suppliesChangedInGame(game: GameState): ProposedChange[] {
+  return (game.supplyChangesInGame ?? []).map(({ code, supply, crossedOff }) =>
+    command({ type: crossedOff ? 'UseSupplies' : 'GainSupplies', code, supply, count: 1 }),
   );
 }
 

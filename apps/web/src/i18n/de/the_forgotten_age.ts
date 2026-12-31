@@ -362,7 +362,9 @@ export const theForgottenAgeTexts = {
         prompt:
           'Die Ermittler bei den Stufen von Yoth haben 5 Hinweise pro Ermittler. Streicht ein Ermittler dort ein Seil, um eine Stufe weiter hinabzusteigen (einmal pro Spiel)?',
         crossOffRope: 'Seil streichen: 1 mehr auf die aktuelle Tiefenstufe.',
-        noRope: 'Kein Seil.',
+        noRope: 'Das Seil behalten.',
+        crossedOff:
+          'Das Seil bei den Stufen von Yoth wurde benutzt: Es wirkt nur einmal pro Spiel.',
       },
       strangeLiquid: {
         prompt: 'Du hast eine Feldflasche. Was machst du mit der seltsamen Flüssigkeit?',
