@@ -376,7 +376,13 @@ const COMMAND_SPECS: CommandSpecs = {
   ReadFlashback: { handle: deferToPlayers },
   TakeRandomBasicWeakness: { handle: deferToPlayers },
   SpendCluesAsGroup: { handle: handleSpendCluesAsGroup },
-  PlayCard: { handle: handlePlayCard, inPlayerWindow: true, provokes: asAction },
+  PlayCard: {
+    handle: handlePlayCard,
+    inPlayerWindow: true,
+    provokes: asAction,
+    paysBeforeAttacks: true,
+    continueWith: (command) => [{ kind: 'playByHand', command }],
+  },
   AdjustInvestigator: {
     byHand: true,
     paysWhilePending: true,

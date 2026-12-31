@@ -290,15 +290,16 @@ export function handleDrawCards(ctx: EngineContext, state: GameState, cmd: DrawC
 }
 
 /**
- * `PlayCard`: left to the players like `deferToPlayers`, but rejected for an investigator a card
- * forbids to play every card (`isRestrictedFor`, Dissonant Voices' "assets or events", the only
- * cards played), which the engine can refuse without seeing the card. A named `cost` is spent
- * first (`TokensChanged` on resources), rejected when it is no whole number or more than
- * they hold.
+ * `PlayCard`: the card's resource cost, which is paid before any attacks of opportunity; the card
+ * itself is left to the players after them (`QueuedStep`'s `playByHand`). Rejected for an
+ * investigator a card forbids to play every card (`isRestrictedFor`, Dissonant Voices' "assets or
+ * events", the only cards played), which the engine can refuse without seeing the card, and for a
+ * named `cost` that is no whole number or more than they hold.
  */
 export function handlePlayCard(ctx: EngineContext, state: GameState, cmd: PlayCard): Event[] {
   requireNotRestrictedFor(ctx, state, cmd.investigatorId, 'play', 'cards');
-  return [...costEvents(state, cmd), ...deferToPlayers(ctx, state, cmd)];
+  activeInvestigator(state, cmd.investigatorId);
+  return costEvents(state, cmd);
 }
 
 /** The resources `PlayCard` spends on its `cost`: none when unset or 0. */

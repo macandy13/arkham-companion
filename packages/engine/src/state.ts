@@ -1075,6 +1075,8 @@ type QueuedStepKind =
    * finishes before anyone is asked.
    */
   | { kind: 'newLeadInvestigator'; origin?: CommandType }
+  /** The card of `PlayCard`, its cost paid, is left to the players to resolve (`CommandDeferred`). */
+  | { kind: 'playByHand'; command: PlayCard; origin?: CommandType }
   /** The enemy exhausts after its enemy-phase attack and the abilities it triggered (`exhaustAfterAttack`). */
   | { kind: 'exhaustAfterAttack'; enemyId: InstanceId; origin?: CommandType };
 
