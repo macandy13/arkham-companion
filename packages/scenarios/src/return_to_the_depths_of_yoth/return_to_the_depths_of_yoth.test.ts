@@ -288,6 +288,18 @@ describe('Return to The Depths of Yoth resolutions', () => {
     });
   });
 
+  it('counts the sticky goop of Daisy, whom Resolution 1’s trauma at depth 3 kills, and offers the Key of Eztli only to Roland', () => {
+    const daisyNearDeath = { ...daisyWithGoop, physicalTrauma: daisyWalker.health - 1 };
+    const upToDepth3 = { type: 'ChangeScenarioCounter', name: CURRENT_DEPTH, by: -1 } as const;
+
+    const changes = changesOf(daisyNearDeath, fall, [collected], upToDepth3);
+
+    expect(changes).toContainEqual({
+      kind: 'choice',
+      options: [{ type: 'GainSupplies', code: rolandMember.code, supply: keyOfEztli, count: 1 }],
+    });
+  });
+
   it.each([
     { why: 'they didn’t collect the liquid', daisyIs: daisyWithGoop, answers: [notCollected] },
     { why: 'nobody has sticky goop', daisyIs: daisyMember, answers: [] },
