@@ -1,16 +1,26 @@
 import {
   cardCode,
   cardDbWith,
+  decisionId,
+  eachInPlay,
   encounterSetCode,
   fixed,
+  forEachPoint,
+  GRID_CELLS_PER_CARD,
   investigatorNearestTo,
   itsLocation,
   locationOf,
   move,
   onlyCopy,
+  parleyAction,
+  placeCluesOnSelf,
   playAreaOf,
   setAsideCopy,
+  skillTestOfEither,
+  takeHorror,
   type Ability,
+  type AbilityEffect,
+  type CardAction,
   type CardDb,
   type CardStats,
 } from '@arkham/engine';
@@ -22,7 +32,16 @@ import {
 } from '../return_to_the_doom_of_eztli/cards';
 import { harbingerSentFromAnotherTime } from '../the_forgotten_age/harbinger';
 import { MIDNIGHT_MASKS_CODES } from '../the_midnight_masks/cards';
-import { lastActOfAll, storyAsset, threadsOfFateCards } from '../threads_of_fate/cards';
+import {
+  cluesOnBystander,
+  joinsNearest,
+  lastActOfAll,
+  putsBystanderIn,
+  putsOntoTheMap,
+  storyAsset,
+  THREADS_OF_FATE_CODES,
+  threadsOfFateCards,
+} from '../threads_of_fate/cards';
 
 /** ArkhamDB encounter set code of Return to Threads of Fate's own set. */
 const RETURN_TO_THREADS_OF_FATE_SET = encounterSetCode('return_to_threads_of_fate');
@@ -53,6 +72,32 @@ const set = RETURN_TO_THREADS_OF_FATE_SET;
 const build = setBuilders(set);
 
 /**
+ * Where The Hastings Estate goes on Arkham's map: the free place below Velma's Diner, beside the
+ * row of Threads of Fate's own locations (`THREADS_OF_FATE_CELLS`).
+ */
+const HASTINGS_ESTATE_CELL = { column: 16, row: 2 * GRID_CELLS_PER_CARD };
+
+/** The investigator's pick of the skill to test as they Parley with Clinton Freeman. */
+const CLINTON_FREEMAN_DECISION = decisionId('clintonFreeman');
+
+/** "Advance" on an act of the "g/h" deck, the fourth one (`furtherActDecks`). */
+const advanceGhDeck: AbilityEffect = { type: 'Advance', deck: 'act', number: 4 };
+
+/**
+ * Clinton Freeman's "[action] Parley. Test [willpower] or [intellect] (3). If you succeed, place 1
+ * clue on Clinton Freeman and take 1 horror. If you fail, take 1 horror for each point you failed
+ * by.": Discover the Truth counts his clues.
+ */
+const parleyWithClintonFreeman: CardAction = parleyAction({
+  effects: [
+    skillTestOfEither(CLINTON_FREEMAN_DECISION, ['willpower', 'intellect'], 3, {
+      onPass: [placeCluesOnSelf(1), takeHorror(1)],
+      onFail: [forEachPoint(takeHorror(1))],
+    }),
+  ],
+});
+
+/**
  * Act 3g's "Objective - If the Harbinger of Valusia leaves play, advance.", defeated or vanished,
  * with its reverse side's "The investigator nearest to the Harbinger of Valusia takes control of
  * the set-aside Veda Whitsley.": only as the Harbinger leaves does the game still know where it
@@ -67,21 +112,23 @@ const harbingerGone: Ability = {
   },
   effects: [
     move(setAsideCopy(codes.vedaWhitsley), playAreaOf(investigatorNearestTo(itsLocation()))),
-    { type: 'Advance', deck: 'act', number: 4 },
+    advanceGhDeck,
   ],
 };
 
 /**
  * The set's cards as printed, entered by hand from ArkhamDB, the connection symbols read from the
  * card pictures. Rules are printed values, the stage 1 and 2 acts' clue spends at their location,
- * each act 3 leading to Resolution 1 when it is the last act card in play, act 2's reverse side
- * Sent from Another Time spawning the Harbinger of Valusia, and act 3g advancing as the Harbinger
- * leaves play. By hand, from the cards' details, as in Threads of Fate: the reverse sides that put
- * their set-aside card into play (The Hastings Estate, Merle Garvin at Miskatonic University,
- * Clinton Freeman at Velma's Diner, Loading Docks with 4 resources), the acts that advance with
- * clues on Merle Garvin or Clinton Freeman, Loading Docks' resources, Veda Whitsley passing to the
- * investigator nearest to Clinton Freeman or the Loading Docks (act 3g, Discover the Truth), the
- * Bystanders' Parleys, The Hastings Estate's medicine and Veda Whitsley's ability. The scenario card
+ * Search for the Meaning's reverse side putting The Hastings Estate onto the map and The Overgrown
+ * Estate's putting Clinton Freeman into play at Velma's Diner, his Parley, act 2's reverse side
+ * Sent from Another Time spawning the Harbinger of Valusia, act 3g (Impossible Pursuit) advancing
+ * as the Harbinger leaves play, act 3g (Discover the Truth) advancing with clues on Clinton Freeman and
+ * handing Veda Whitsley to the investigator nearest to him, and each act 3 leading to Resolution 1
+ * when it is the last act card in play. By hand, from the cards' details, as in Threads of Fate:
+ * the reverse sides that put Merle Garvin and the Loading Docks (with 4 resources) into play, the
+ * acts that advance with clues on Merle Garvin, his Parley, Loading Docks' resources, act 3g
+ * advancing with no clues on the Loading Docks and Veda Whitsley passing to the investigator
+ * nearest to them, The Hastings Estate's medicine and Veda Whitsley's ability. The scenario card
  * (53028) only changes the setup, so it isn't entered: it stays in the box.
  */
 const returnToThreadsOfFateOwnCardDefs: readonly CardStats[] = [
@@ -91,6 +138,7 @@ const returnToThreadsOfFateOwnCardDefs: readonly CardStats[] = [
     stage: 1,
     cluesPerInvestigator: 1,
     spentAt: MIDNIGHT_MASKS_CODES.rivertown,
+    abilities: [putsOntoTheMap(codes.theHastingsEstate, HASTINGS_ESTATE_CELL)],
   }),
   build.act({
     code: codes.searchForTheSource,
@@ -113,6 +161,7 @@ const returnToThreadsOfFateOwnCardDefs: readonly CardStats[] = [
     stage: 2,
     cluesPerInvestigator: 2,
     spentAt: codes.theHastingsEstate,
+    abilities: [putsBystanderIn(codes.clintonFreeman, THREADS_OF_FATE_CODES.velmasDiner)],
   }),
   build.act({
     code: codes.seekingTroubleHarbinger,
@@ -125,7 +174,15 @@ const returnToThreadsOfFateOwnCardDefs: readonly CardStats[] = [
     code: codes.discoverTheTruth,
     name: 'Discover the Truth',
     stage: 3,
-    abilities: [lastActOfAll],
+    abilities: [
+      cluesOnBystander(codes.clintonFreeman, advanceGhDeck),
+      joinsNearest(
+        codes.vedaWhitsley,
+        eachInPlay({ code: codes.clintonFreeman }),
+        onlyCopy(codes.clintonFreeman),
+      ),
+      lastActOfAll,
+    ],
   }),
   build.act({
     code: codes.impossiblePursuit,
@@ -156,7 +213,10 @@ const returnToThreadsOfFateOwnCardDefs: readonly CardStats[] = [
     connectsTo: ['circle'],
   }),
   storyAsset(codes.merleGarvin, 'Merle Garvin', ['Bystander', 'Wayfarer'], set),
-  storyAsset(codes.clintonFreeman, 'Clinton Freeman', ['Bystander', 'Wayfarer'], set),
+  {
+    ...storyAsset(codes.clintonFreeman, 'Clinton Freeman', ['Bystander', 'Wayfarer'], set),
+    actions: [parleyWithClintonFreeman],
+  },
   {
     ...storyAsset(codes.vedaWhitsley, 'Veda Whitsley', ['Ally', 'Wayfarer'], set),
     // Her printed sanity (3) isn't entered: no rule reads an ally's sanity yet.

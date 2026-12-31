@@ -80,6 +80,7 @@ import {
   type CardDb,
   type CardStats,
   type EncounterSetCode,
+  type GridCell,
 } from '@arkham/engine';
 import { picturesOf, setBuilders } from '../card_builders';
 import {
@@ -195,12 +196,19 @@ function putsIntoPlay(
   location: keyof typeof THREADS_OF_FATE_CELLS & keyof typeof THREADS_OF_FATE_CODES,
   connectedTo: readonly CardCode[] = [],
 ) {
-  return whenAdvanced(
-    ...putLocationIntoPlay(codes[location], THREADS_OF_FATE_MAP, {
-      at: cells[location],
-      connectedTo,
-    }),
-  );
+  return putsOntoTheMap(codes[location], cells[location], connectedTo);
+}
+
+/**
+ * "Put <location> into play": an act's reverse side putting the set-aside location `code` on the
+ * free place `at` of Arkham's map, also for Return to Threads of Fate's fourth act deck.
+ */
+export function putsOntoTheMap(
+  code: CardCode,
+  at: GridCell,
+  connectedTo: readonly CardCode[] = [],
+): Ability {
+  return whenAdvanced(...putLocationIntoPlay(code, THREADS_OF_FATE_MAP, { at, connectedTo }));
 }
 
 /**
@@ -216,7 +224,7 @@ function parleysForAClue(cost: ActionCost, skill: SkillName, difficulty: number)
 }
 
 /** "Put <Bystander> into play in <location>": the act's reverse side, a set-aside story asset. */
-function putsBystanderIn(bystander: CardCode, location: CardCode) {
+export function putsBystanderIn(bystander: CardCode, location: CardCode) {
   return whenAdvanced(move(setAsideCopy(bystander), atLocation(onlyCopy(location))));
 }
 
@@ -382,15 +390,19 @@ const surgesAtADestination: Ability = {
 };
 
 /**
- * "The investigator nearest to `place` takes control of the set-aside Ichtaca (The Forgotten
- * Guardian)", one of Ichtaca's act 3 backs, read only while `condition` says which of the back's
- * branches the scenario took. Listed before `lastActOfAll`, so she joins before the scenario ends.
+ * "The investigator nearest to `place` takes control of the set-aside `ally`", a branch of an act
+ * 3's reverse side, read only while there are cards `of`, which say that the scenario took that
+ * branch. Listed before `lastActOfAll`, so the ally joins before the scenario ends.
  */
-function ichtacaJoinsNearest(of: Parameters<typeof ifThereAre>[0], place: RelativeCard): Ability {
+export function joinsNearest(
+  ally: CardCode,
+  of: Parameters<typeof ifThereAre>[0],
+  place: RelativeCard,
+): Ability {
   return ifThereAre(
     of,
     { min: 1 },
-    whenAdvanced(move(setAsideCopy(codes.ichtaca), playAreaOf(investigatorNearestTo(place)))),
+    whenAdvanced(move(setAsideCopy(ally), playAreaOf(investigatorNearestTo(place)))),
   );
 }
 
@@ -399,11 +411,13 @@ function ichtacaJoinsNearest(of: Parameters<typeof ifThereAre>[0], place: Relati
  * was her destination, else to the one nearest to Rivertown (Downtown and Rivertown).
  */
 const ichtacaAtHerDestination: readonly Ability[] = [
-  ichtacaJoinsNearest(
+  joinsNearest(
+    codes.ichtaca,
     eachInPlay({ code: codes.townHall, marked: ICHTACAS_DESTINATION }),
     onlyCopy(codes.townHall),
   ),
-  ichtacaJoinsNearest(
+  joinsNearest(
+    codes.ichtaca,
     eachInPlay({ code: MIDNIGHT_MASKS_CODES.rivertown, marked: ICHTACAS_DESTINATION }),
     onlyCopy(MIDNIGHT_MASKS_CODES.rivertown),
   ),
@@ -417,11 +431,13 @@ const ichtacaAtHerDestination: readonly Ability[] = [
  * the lead investigator hands Ichtaca to any of the investigators.
  */
 const ichtacaAfterThePrey: readonly Ability[] = [
-  ichtacaJoinsNearest(
+  joinsNearest(
+    codes.ichtaca,
     eachInZone([outOfGame], { code: codes.strangeRelicsConspirator }),
     onlyCopy(codes.conspiratorMariaDeSilva),
   ),
-  ichtacaJoinsNearest(
+  joinsNearest(
+    codes.ichtaca,
     eachInZone([outOfGame], { code: codes.theCaveOfDarknessPrey }),
     onlyCopy(codes.blackCave),
   ),
@@ -506,7 +522,7 @@ const advanceAlejandrosDeck: AbilityEffect = { type: 'Advance', deck: 'act', num
  * immediately advance", of the act 2 whose Bystander the investigators Parley with for clues
  * (`parleysForAClue`); `advance` advances the act's own deck.
  */
-function cluesOnBystander(bystander: CardCode, advance: AbilityEffect): Ability {
+export function cluesOnBystander(bystander: CardCode, advance: AbilityEffect): Ability {
   return whenTokensOn(
     bystander,
     'clue',

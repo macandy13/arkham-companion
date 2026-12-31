@@ -22,6 +22,7 @@ import {
   type GameState,
   type InstanceId,
   type ScenarioContext,
+  type SkillName,
 } from '@arkham/engine';
 import {
   answer,
@@ -44,6 +45,7 @@ import {
   returnToThreadsOfFateCards,
   returnToThreadsOfFateResolutions,
   THREADS_OF_FATE_CODES,
+  THREADS_OF_FATE_MAP,
 } from '../index';
 import { daisyWalker, rolandBanks, zealotInvestigatorCards } from '../investigators';
 
@@ -59,6 +61,8 @@ const roland = investigatorId('roland');
 const daisy = investigatorId('daisy');
 /** The seed whose setup picks the act 2 that spawns the Harbinger for either expedition, and sets the Harbinger aside. */
 const seedWithHarbinger = 1;
+/** The seed whose setup picks the act 2 that brings Clinton Freeman when finding the root of the problem. */
+const seedWithClintonFreeman = 6;
 const setAside = { kind: 'setAside' } as const;
 const fourthActDeck = { kind: 'actDeck', number: 4 } as const;
 /** The players' answers to the setup's question for the "g/h" deck. */
@@ -393,6 +397,132 @@ describe('Return to Threads of Fate act 3g, Impossible Pursuit', () => {
 
     expect(table.state.cards[act3g]?.zone).toEqual(fourthActDeck);
     expect(table.state.cards[vedaWhitsley]?.zone).toEqual(setAside);
+  });
+});
+
+describe('Return to Threads of Fate: finding the root of the problem', () => {
+  /** The game whose fourth deck is Search for the Meaning, The Overgrown Estate (Clinton Freeman) and Discover the Truth. */
+  const withClintonFreeman = () =>
+    started('scenario.returnToThreadsOfFate.setup.findTheRoot', seedWithClintonFreeman);
+  const advanceFourthDeck = { type: 'Advance', deck: 'act', number: 4 } as const;
+
+  it('puts The Hastings Estate onto the map below Velma’s Diner as Search for the Meaning advances', () => {
+    const estate = instanceId(`${codes.theHastingsEstate}#1`);
+
+    const advanced = stateAfter(ctx, withClintonFreeman(), advanceFourthDeck);
+
+    expect(advanced.cards[estate]?.zone).toEqual({ kind: 'location', mapId: THREADS_OF_FATE_MAP });
+    expect(advanced.board.maps[THREADS_OF_FATE_MAP]?.layout[estate]).toEqual({
+      column: 16,
+      row: 6,
+    });
+  });
+
+  it('puts Clinton Freeman into play at Velma’s Diner as The Overgrown Estate advances', () => {
+    const advanced = stateAfter(ctx, withClintonFreeman(), advanceFourthDeck, advanceFourthDeck);
+
+    expect(advanced.cards[instanceId(`${codes.clintonFreeman}#1`)]?.zone).toEqual(
+      atLocation(instanceId(`${original.velmasDiner}#1`)),
+    );
+  });
+});
+
+describe('Return to Threads of Fate: Clinton Freeman and Discover the Truth', () => {
+  const alice = investigatorId('alice');
+  const bob = investigatorId('bob');
+  const easttown = instanceId('easttown');
+  const velmasDiner = instanceId('velmas_diner');
+  const clintonFreeman = instanceId('clinton_freeman');
+  const vedaWhitsley = instanceId('veda_whitsley');
+  const discoverTheTruth = instanceId('discover_the_truth');
+
+  /**
+   * Bob on his turn at Velma's Diner with Clinton Freeman, who holds `clues`; alice, who leads, is
+   * in Easttown. Discover the Truth is the current act of the fourth deck, and `otherActs` names
+   * the acts in the first.
+   */
+  const bobWithClintonFreeman = ({ clues, otherActs }: { clues: number; otherActs: string[] }) => {
+    const game = newGame()
+      .withLocation(easttown, blankLocation('Easttown'), { revealed: true })
+      .withLocation(velmasDiner, blankLocation('Velma’s Diner'), { revealed: true })
+      .withConnection(easttown, velmasDiner)
+      .withInvestigator(alice, { locationId: easttown })
+      .withInvestigator(bob, { locationId: velmasDiner })
+      .withAct(discoverTheTruth, cardIn(returnToThreadsOfFateCards, codes.discoverTheTruth), 4)
+      .withCard(vedaWhitsley, cardIn(returnToThreadsOfFateCards, codes.vedaWhitsley), setAside)
+      .withCard(
+        clintonFreeman,
+        cardIn(returnToThreadsOfFateCards, codes.clintonFreeman),
+        atLocation(velmasDiner),
+        { tokens: { clue: clues } },
+      )
+      .withTurnOf(bob);
+    return PlayTable.start(
+      otherActs.reduce((built, act) => built.withAct(instanceId(act), blankAct(act)), game),
+    );
+  };
+
+  it.each<{ skill: SkillName }>([{ skill: 'willpower' }, { skill: 'intellect' }])(
+    'tests bob’s $skill (3) as he Parleys with Clinton Freeman, places 1 clue on him and gives bob 1 horror on a success',
+    ({ skill }) => {
+      const table = bobWithClintonFreeman({ clues: 0, otherActs: ['another_act'] });
+
+      table.useCardAction(bob, clintonFreeman);
+      table.answerOnly(`skill.${skill}`);
+      expect(table.state.pending).toMatchObject([{ skillTest: { skill, difficulty: 3 } }]);
+      table.resolveTest('pass');
+      table.takeWounds(bob);
+
+      expect(table.state.cards[clintonFreeman]?.tokens.clue).toBe(1);
+      expect(table.board.investigator(bob).horror).toBe(1);
+      expect(table.board.investigator(bob).actions).toBe(2);
+    },
+  );
+
+  it('gives bob 2 horror and Clinton Freeman no clue when he fails the Parley by 2', () => {
+    const table = bobWithClintonFreeman({ clues: 0, otherActs: ['another_act'] });
+
+    table.useCardAction(bob, clintonFreeman);
+    table.answerOnly('skill.willpower');
+    table.resolveTest({ failedBy: 2 });
+    table.takeWounds(bob);
+
+    expect(table.state.cards[clintonFreeman]?.tokens.clue ?? 0).toBe(0);
+    expect(table.board.investigator(bob).horror).toBe(2);
+  });
+
+  it('advances Discover the Truth with the second clue for alice and bob, removes both and gives Veda Whitsley to bob, the nearest, the game going on beside another act', () => {
+    const table = bobWithClintonFreeman({ clues: 1, otherActs: ['another_act'] });
+
+    table.play(placeTokens(clintonFreeman, 'clue', 1));
+
+    expect(table.state.cards[discoverTheTruth]?.zone).toEqual({ kind: 'outOfGame' });
+    expect(table.state.cards[clintonFreeman]?.tokens.clue ?? 0).toBe(0);
+    expect(table.state.cards[vedaWhitsley]?.zone).toEqual({
+      kind: 'playArea',
+      investigatorId: bob,
+    });
+    expect(table.state.meta.ended).toBeUndefined();
+  });
+
+  it('leaves Discover the Truth current with 1 clue on Clinton Freeman for alice and bob', () => {
+    const table = bobWithClintonFreeman({ clues: 0, otherActs: ['another_act'] });
+
+    table.play(placeTokens(clintonFreeman, 'clue', 1));
+
+    expect(table.state.cards[discoverTheTruth]?.zone).toEqual(fourthActDeck);
+  });
+
+  it('gives Veda Whitsley to bob before Resolution 1 when Discover the Truth is the last act in play', () => {
+    const table = bobWithClintonFreeman({ clues: 1, otherActs: [] });
+
+    table.play(placeTokens(clintonFreeman, 'clue', 1));
+
+    expect(table.state.cards[vedaWhitsley]?.zone).toEqual({
+      kind: 'playArea',
+      investigatorId: bob,
+    });
+    expect(table.state.meta).toMatchObject({ ended: true, resolution: 'R1' });
   });
 });
 

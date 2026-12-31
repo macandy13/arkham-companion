@@ -41,6 +41,7 @@ Each scenario's own checklist holds for its Return to version too ([The Untamed 
 
 - [ ] The setup asks how the investigators follow the Advertiser's story and builds the fourth, "g/h" act deck from the answer.
 - [ ] When act 2's reverse side is Sent from Another Time, the Harbinger of Valusia appears at The Hastings Estate or at Merle Garvin's location with its logged damage; with 5 or fewer marks under Yig's Fury it is exhausted and engages nobody.
+- [ ] Finding the root of the problem: act 1 puts The Hastings Estate onto the map, act 2 may bring Clinton Freeman to Velma's Diner. His Parley asks for willpower or intellect, and Discover the Truth advances by itself with 1 clue per investigator on him and gives Veda Whitsley to the nearest investigator.
 - [ ] Act 3g, Impossible Pursuit, advances by itself when the Harbinger of Valusia leaves play, defeated or vanished, and the investigator nearest to it takes control of Veda Whitsley.
 - [ ] Completing act 3h records that you recruited the help of another expedition, shown on the log, and offers Veda Whitsley.
 - [ ] With the log saying the Harbinger is still alive, the end replaces its damage with the damage on the new Harbinger now, or crosses the sentence out once it is in the victory display (also in Return to The Boundary Beyond and Return to Heart of the Elders Part 2, which set it aside with its logged damage and bring it out on agenda 1's reverse side).
