@@ -695,6 +695,46 @@ describe('DecisionDialog', () => {
       expect(answered).toHaveBeenCalledWith('fail', { margin: 2, revealed: ['tablet'] });
     });
 
+    it('asks how much the test succeeded by when the players answer Passed after a drawn cultist that hurts unless they pass by 1, though the draw suggested a fail', () => {
+      const table = PlayTable.start(
+        newGame()
+          .withReferenceCard({
+            easyStandard: {
+              cultist: {
+                modifier: -4,
+                effectKey: 'cultist',
+                effects: [{ timing: 'failed', unlessPassedBy: 1, effects: [takeDamage(1)] }],
+              },
+            },
+            hardExpert: {},
+          })
+          .withLocation(study, blankLocation('study', { name: 'Study', shroud: 2 }), {
+            revealed: true,
+            clues: 1,
+          })
+          .withInvestigator(alder, {
+            name: 'Alder',
+            locationId: study,
+            skills: { willpower: 1, intellect: 3, combat: 1, agility: 1 },
+          })
+          .withChaosBag(['cultist'])
+          .withTurnOf(alder),
+      );
+      table.investigate(alder, { result: 'open' });
+      const answered = vi.fn(async () => {});
+      renderFirstDecision(table, { ...actionsOn(table), answer: answered });
+
+      fireEvent.click(screen.getByRole('button', { name: 'Draw a token' }));
+      expect(pickedOutcome()).toBe('Failed');
+      for (const name of ['Passed', 'Raise the Margin of success', 'Done']) tap(name);
+
+      expect(answered).toHaveBeenCalledWith('pass', {
+        amounts: { amount: 1 },
+        margin: 1,
+        revealed: ['cultist'],
+      });
+    });
+
     it('returns a bless token drawn to its pool once the test is answered', async () => {
       const table = PlayTable.start(
         newGame()

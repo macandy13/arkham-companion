@@ -447,6 +447,8 @@ export const theForgottenAgeTexts = {
           'The braziers remain unlit: each investigator draws 2 fewer cards for their opening hand.',
         vengeance:
           "For every 10 tally marks under Yig's Fury, place the top card of the lead investigator's deck facedown in the victory display. Each of those cards has Vengeance 1.",
+        poisoned:
+          'Each investigator with a Poisoned weakness in their deck is poisoned from the start: move a set-aside Poisoned into their threat area.',
       },
       creepingDarkness: {
         prompt: '{{card}}: test or check your supplies',

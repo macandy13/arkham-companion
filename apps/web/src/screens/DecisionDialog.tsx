@@ -194,13 +194,12 @@ function AnswerPage({
   const suggested = run?.finished ? run.result : undefined;
   const [counts, setCounts] = useState(() => defaultCounts(decision.counts));
   // An outcome that depends on its margin (a per-point fail, "if you succeed by 2 or more", or a
-  // drawn token's "for each point you fail by") needs it; without a draw in the app that gave
-  // this outcome, the players give it, from 1 for a fail (the engine's own default) and 0 for a
-  // pass.
-  const drawnReadsFailMargin = run?.finished === true && readsFailMargin(board, run.drawn);
+  // drawn token's "for each point you fail by" or "if you do not succeed by at least 1") needs it;
+  // without a draw in the app that gave this outcome, the players give it, from 1 for a fail (the
+  // engine's own default) and 0 for a pass.
   const asksMarginOf = (option: string): option is SkillTestOutcome =>
     (decision.asksMargin?.some((outcome) => outcome === option) === true ||
-      (option === 'fail' && drawnReadsFailMargin)) &&
+      (run?.finished === true && drawnReadsMargin(board, run.drawn, option))) &&
     suggested?.outcome !== option;
   const [margins, setMargins] = useState<Record<SkillTestOutcome, number>>({ pass: 0, fail: 1 });
   // A pick made before the draw worked out another outcome gives way to that outcome: the draw
@@ -479,16 +478,17 @@ function actorOf(board: BoardView, decision: DecisionView) {
 }
 
 /**
- * Whether a token of the app's `drawn` reads how much the test failed by
- * (`ReferenceRowView.failMarginMatters`), as each token resolves (`answeredTokens`: a token
+ * Whether a token of the app's `drawn` reads the margin of the test's `outcome`
+ * (`ReferenceRowView.marginMatters`), as each token resolves (`answeredTokens`: a token
  * treated as another resolves the other's effect).
  */
-function readsFailMargin(board: BoardView, drawn: TestDraw): boolean {
+function drawnReadsMargin(board: BoardView, drawn: TestDraw, outcome: string): boolean {
   const { revealed, resolved } = answeredTokens(drawn);
   const tokens = resolved ?? revealed;
   return (
     board.reference?.rows.some(
-      ({ token, failMarginMatters }) => failMarginMatters === true && tokens.includes(token),
+      ({ token, marginMatters }) =>
+        marginMatters?.some((read) => read === outcome) === true && tokens.includes(token),
     ) === true
   );
 }
