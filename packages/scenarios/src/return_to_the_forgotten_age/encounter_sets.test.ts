@@ -942,6 +942,19 @@ describe('From Another Time', () => {
     );
   });
 
+  it('only shuffles the encounter deck when bob fails with no Cultist in the deck, the discard pile or play', () => {
+    const table = PlayTable.start(theSchemeOnTop(setAside));
+
+    bobDrawsIt(table);
+    table.resolveTest('fail');
+
+    expect(table.state.cards[nextCultist]?.zone).toEqual(setAside);
+    expect(table.state.pending).toEqual([]);
+    expect(table.events).toContainEqual(
+      expect.objectContaining({ type: 'DeckShuffled', zone: encounterDeck }),
+    );
+  });
+
   it('has bob pick which of the two Cultists to draw, one in the deck and one in the discard pile, then shuffles the deck', () => {
     const table = PlayTable.start(
       theSchemeOnTop().withCard(priest, cultistCard('priest'), encounterDiscard),

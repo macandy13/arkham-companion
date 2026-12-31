@@ -31,6 +31,7 @@ Both parts were imported by the recipe of `docs/tasks/README.md` ("Recipe per ne
 - [ ] Entering Stone Altar asks which chaos token you revealed; a symbol costs 1 action, or 1 horror when you have none left.
 - [ ] After an attack of opportunity Apex Strangleweed reads your supplies; without a pocketknife your turn ends, and your action still happens.
 - [ ] Act 2's action at the Mouth spends 1 clue per investigator for a pillar token; the sixth pillar token advances act 2 to Resolution 1.
+- [ ] Pitfall asks its drawer: test Agility (3) for 1 damage per point failed by, or shuffle it into the exploration deck. Found while exploring, it goes straight to the test.
 - [ ] Poisonous Spores attaches to the drawer's location; at the end of the round it deals 2 horror to each poisoned investigator there, gives each one there who isn't poisoned a set-aside Poisoned, and is discarded.
 
 **Part 1 end**

@@ -221,6 +221,11 @@ export const theForgottenAgeTexts = {
         hand: 'Wirf eine zufällige Karte aus deiner Hand ab',
         playArea: 'Wähle eine Karte aus deinem Spielbereich und wirf sie ab',
       },
+      pitfall: {
+        prompt: '{{card}}: Du musst entweder',
+        jump: 'Lege eine Geschicklichkeitsprobe (3) ab, um über die Grube zu springen. Nimm für jeden Punkt, um den sie misslingt, 1 Schaden',
+        shuffle: 'Mische diese Karte in das Erkundungsdeck',
+      },
       mouthOfKnYan: {
         prompt: '{{card}}: Prüfe deine Vorräte',
         compass:

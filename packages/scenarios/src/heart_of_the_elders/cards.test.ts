@@ -1,13 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import {
   blankLocation,
+  blankTreachery,
   byName,
   encounterDeck,
+  encounterDiscard,
   engagedWith,
+  explorationDeck,
+  explore,
   instanceId,
   investigatorId,
   newGame,
   PlayTable,
+  scenarioDeck,
+  type Zone,
 } from '@arkham/engine';
 import {
   answer,
@@ -21,6 +27,7 @@ import {
   ANTS_DECISION,
   HEART_OF_THE_ELDERS_CODES,
   heartOfTheEldersCards,
+  PITFALL_DECISION,
   STONE_ALTAR_DECISION,
 } from './cards';
 import { FORGOTTEN_AGE_SUPPLIES } from '../the_forgotten_age/supplies';
@@ -50,6 +57,64 @@ describe('Ants!', () => {
 
     expect(asked).toEqual([ANTS_DECISION]);
     expect(deferred).toEqual(['DiscardFromHand', 'DiscardAsset']);
+  });
+});
+
+describe('Pitfall', () => {
+  const alice = investigatorId('alice');
+  const jungle = instanceId('jungle');
+  const pitfall = instanceId('pitfall');
+  const pitfallKey = 'scenario.heartOfTheEldersPartOne.pitfall';
+  const exploration = scenarioDeck(explorationDeck);
+  const agility3 = [{ skillTest: { skill: 'agility', difficulty: 3 } }];
+
+  /** Alice in the jungle, Pitfall on top of `deck`, with a spare card under it in each deck. */
+  const pitfallOnTopOf = (deck: Zone) =>
+    PlayTable.start(
+      newGame()
+        .withLocation(jungle, blankLocation('jungle'), { revealed: true })
+        .withInvestigator(alice, { locationId: jungle })
+        .withScenarioDecks([explorationDeck])
+        .withCard(pitfall, cardIn(heartOfTheEldersCards, HEART_OF_THE_ELDERS_CODES.pitfall), deck)
+        .withCard(instanceId('spare'), blankTreachery('spare'), encounterDeck)
+        .withCard(instanceId('other_spare'), blankTreachery('other_spare'), exploration),
+    );
+
+  it('deals alice, who jumps and fails by 2, 2 damage and is discarded', () => {
+    const table = pitfallOnTopOf(encounterDeck);
+
+    table.drawEncounterCard(alice);
+    table.resolveRevelation(pitfall);
+    table.answerDecision(PITFALL_DECISION, `${pitfallKey}.jump`);
+    expect(table.state.pending).toMatchObject(agility3);
+    table.resolveTest({ failedBy: 2 });
+    table.takeWounds(alice);
+
+    expect(table.board.investigator(alice)).toMatchObject({ damage: 2, horror: 0 });
+    expect(table.state.cards[pitfall]?.zone).toEqual(encounterDiscard);
+  });
+
+  it('is shuffled into the exploration deck without a test when alice picks that', () => {
+    const table = pitfallOnTopOf(encounterDeck);
+
+    table.drawEncounterCard(alice);
+    table.resolveRevelation(pitfall);
+    table.answerDecision(PITFALL_DECISION, `${pitfallKey}.shuffle`);
+
+    expect(table.state.cards[pitfall]?.zone).toEqual(exploration);
+    expect(table.events).toContainEqual(
+      expect.objectContaining({ type: 'DeckShuffled', zone: exploration }),
+    );
+    expect(table.state.pending).toEqual([]);
+  });
+
+  it('has alice test without a choice when her exploration drew it', () => {
+    const table = pitfallOnTopOf(exploration);
+
+    table.play(explore(alice, explorationDeck));
+    table.resolveRevelation(pitfall);
+
+    expect(table.state.pending).toMatchObject(agility3);
   });
 });
 

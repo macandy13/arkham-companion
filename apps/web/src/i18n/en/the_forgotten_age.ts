@@ -215,6 +215,11 @@ export const theForgottenAgeTexts = {
         hand: 'Discard a random card from your hand',
         playArea: 'Choose and discard a card from your play area',
       },
+      pitfall: {
+        prompt: '{{card}}: you must either',
+        jump: 'Test agility (3) to attempt to jump the gap. Take 1 damage for each point you fail by',
+        shuffle: 'Shuffle this card into the exploration deck',
+      },
       mouthOfKnYan: {
         prompt: '{{card}}: check your supplies',
         compass:
