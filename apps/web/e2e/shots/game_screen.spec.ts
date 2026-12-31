@@ -585,7 +585,9 @@ test('the Hallway fully flooded and the Attic partially, water nearly to the top
 test('Roland Banks in the Fishing Vessel at Churning Waters, its plate beside the tile holding his pawn, the map zoomed in', async ({
   page,
   pictureOf,
+  isMobile,
 }) => {
+  test.skip(isMobile, SAME_ON_A_PHONE);
   pictureOf(page.getByRole('region', { name: 'Map' }));
   await resumeImportedGame(
     page,
