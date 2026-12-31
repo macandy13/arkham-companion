@@ -101,6 +101,11 @@ export const UNTAMED_WILDS_RESOLUTIONS = {
   foughtIchtaca: resolutionId('R2'),
 } as const;
 
+/** Whether the investigators away from the Expedition Camp spend act 1's clues as the round ends. */
+export const EXPLORING_THE_RAINFOREST_DECISION = decisionId(
+  'theUntamedWilds.exploringTheRainforest',
+);
+
 /**
  * The i18n keys of what act 2's reverse side has the players remember ("Remember that
  * 'Ichtaca is leading the way'"), a reminder on the table until the scenario ends. Its objectives
@@ -128,14 +133,12 @@ const build = setBuilders(sets.wilds);
  * read from the card pictures. Rules are printed values, keywords, the agendas' Explore action,
  * the Expedition Camp's Resign and map check, the reverse sides of agenda 1 (the Agents of Yig,
  * the willpower tests), agenda 2 (the Poisoned weaknesses, everyone defeated) and act 1 (Ichtaca
- * entering play), Ichtaca's Parley, act 2's two objectives with their
- * reverse side (each adds its chaos token for the campaign and leads to its act 3a, of which The
- * Guarded Ruins waits set aside), and acts 3a's advancing: their clues spent at the Ruins of
- * Eztli, each ending the scenario with its resolution, with what they do to the Eztli Guardians
- * and Arrows from the Trees. By hand:
- * - act 1's objective, as only investigators at non-Campsite locations may spend its clues when
- *   the round ends, and the engine can't yet leave out the camp's (follow-up MC6.6c, #2085);
- * - advancing act 2 by hand: its chaos token, its reminder, Alejandro Vela and The Guarded Ruins.
+ * entering play), act 1's clues spent as the round ends by those away from the camp, Ichtaca's
+ * Parley, act 2's two objectives with their reverse side (each adds its chaos token for the
+ * campaign and leads to its act 3a, of which The Guarded Ruins waits set aside), and acts 3a's
+ * advancing: their clues spent at the Ruins of Eztli, each ending the scenario with its
+ * resolution, with what they do to the Eztli Guardians and Arrows from the Trees. Advancing act 2
+ * by hand leaves the players its chaos token, its reminder, Alejandro Vela and The Guarded Ruins.
  */
 const untamedWildsOwnCardDefs: readonly CardStats[] = [
   build.agenda({
@@ -191,6 +194,12 @@ const untamedWildsOwnCardDefs: readonly CardStats[] = [
     code: codes.exploringTheRainforest,
     name: 'Exploring the Rainforest',
     stage: 1,
+    advance: {
+      kind: 'spendCluesAtRoundEnd',
+      decision: EXPLORING_THE_RAINFOREST_DECISION,
+      clues: perInvestigator(3),
+      locationWith: { withoutTrait: trait('Campsite') },
+    },
     abilities: [
       whenAdvanced(
         spawnEnemyAt(setAsideCopy(codes.ichtaca), locationOf(lead())),

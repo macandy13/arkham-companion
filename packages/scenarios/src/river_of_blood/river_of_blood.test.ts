@@ -4,13 +4,16 @@ import {
   campaign,
   cardDbWith,
   cardStats,
+  decisionId,
   emptyState,
   execute,
   instanceId,
   investigatorCode,
   investigatorId,
+  PlayTable,
   scenario,
   skillTestSuggestion,
+  threatAreaOf,
   zoneKey,
   type CardCode,
   type ChaosToken,
@@ -28,7 +31,6 @@ import {
   answer,
   runFrom,
   startScenario,
-  stateAfter,
 } from '@arkham/engine/test/utils';
 import {
   BLOOD_STORY,
@@ -82,20 +84,17 @@ describe('River of Blood’s set-aside The Blood Blight', () => {
     const tank = investigatorId('tank');
     const tanksBloodBlight = instanceId(`${CHILDREN_OF_BLOOD_CODES.theBloodBlight}#1`);
 
-    const after = stateAfter(
-      ctx,
-      started('standard', 2),
-      answer('setupByHand:scenario.riverOfBlood.setup.beneathTheLairs', 'done'),
-      {
-        type: 'MoveCard',
-        cardId: tanksBloodBlight,
-        to: { kind: 'threatArea', investigatorId: tank },
-      },
-      { type: 'DefeatInvestigator', investigatorId: tank },
+    const table = PlayTable.setUp(ctx, { seed: 1, investigators: investigatorSeats(2) });
+    table.answerDecision(
+      decisionId('setupByHand:scenario.riverOfBlood.setup.beneathTheLairs'),
+      'setup by hand done',
     );
+    table.play({ type: 'MoveCard', cardId: tanksBloodBlight, to: threatAreaOf(tank) });
 
-    expect(after.cards[tanksBloodBlight]?.zone).toEqual({ kind: 'outOfGame' });
-    expect(namesIn(after, { kind: 'encounterDiscard' })).toEqual([]);
+    table.play({ type: 'DefeatInvestigator', investigatorId: tank });
+
+    expect(table.state.cards[tanksBloodBlight]?.zone).toEqual({ kind: 'outOfGame' });
+    expect(namesIn(table.state, { kind: 'encounterDiscard' })).toEqual([]);
   });
 });
 

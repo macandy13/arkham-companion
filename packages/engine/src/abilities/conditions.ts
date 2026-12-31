@@ -265,7 +265,7 @@ export function quantities(
       return quantity.together ? [sum(counts)] : counts;
     }
     case 'groupClues':
-      return [cluesHeldForObjective(ctx, state, quantity.location)];
+      return [cluesHeldForObjective(ctx, state, quantity.location, quantity.locationWith)];
     case 'counter':
       return [counterValue(state, quantity.name) ?? 0];
     case 'vengeance':

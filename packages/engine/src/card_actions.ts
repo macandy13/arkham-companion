@@ -29,7 +29,12 @@ import { locationOf } from './enemies';
 import type { CardActionUsed, CommandDeferred, ExhaustChanged, TokensChanged } from './events';
 import { exhaustChange } from './exhaustion';
 import { decisionId, type CardCode, type InstanceId, type InvestigatorId } from './ids';
-import { activeInvestigator, cluePaymentsAt, findInvestigator } from './investigators';
+import {
+  activeInvestigator,
+  cluePaymentsAt,
+  findInvestigator,
+  type ClueSpendPlace,
+} from './investigators';
 import { currentCardIds, requireCard } from './lookup';
 import {
   cluesHeldForObjective,
@@ -234,15 +239,21 @@ function canPay(
 }
 
 /**
- * The location whose investigators alone pay `cardId`'s group clue cost (`ActionCost`'s `at`, the
- * act's advance included): its only copy, or none when the cost lets anyone pay.
+ * Where investigators must be to pay `cardId`'s group clue cost (`ActionCost`'s `at`, the act's
+ * advance included) or its round-end objective: the only copy of the location named, the filter of
+ * an objective that names several, or none when anyone may pay.
  */
-export function groupCostLocation(
+export function groupCostPlace(
   ctx: EngineContext,
   state: GameState,
   cardId: InstanceId,
-): InstanceId | undefined {
-  const actions = withAdvance(cardStats(ctx.cards, requireCard(state.cards, cardId).code)).actions;
+): ClueSpendPlace | undefined {
+  const stats = cardStats(ctx.cards, requireCard(state.cards, cardId).code);
+  if (stats.advance?.kind === 'spendCluesAtRoundEnd') {
+    const { location, locationWith } = stats.advance;
+    return locationWith ?? (location && objectiveLocationId(state, location));
+  }
+  const { actions } = withAdvance(stats);
   const at = actions?.find(({ cost }) => cost?.spend === 'groupClues' && cost.at)?.cost;
   return at?.spend === 'groupClues' && at.at !== undefined
     ? objectiveLocationId(state, at.at)
@@ -435,10 +446,10 @@ export function withAdvance(stats: CardStats): CardStats {
         }),
       };
     case 'spendCluesAtRoundEnd': {
-      const { decision, clues, location } = advance;
+      const { decision, clues, location, locationWith } = advance;
       // One question per card the location is printed as; the ones out of play hold no clues.
       const asked = objectiveLocations(location).map((at) =>
-        advanceBySpendingCluesAtRoundEnd(decision, clues, at),
+        advanceBySpendingCluesAtRoundEnd(decision, clues, at ?? locationWith),
       );
       return { ...stats, abilities: [...(stats.abilities ?? []), ...asked] };
     }

@@ -20,6 +20,7 @@ import {
   investigatorId,
   newGame,
   threatAreaOf,
+  trait,
   PlayTable,
   byMargin,
   forEachPoint,
@@ -474,6 +475,67 @@ describe('DecisionDialog', () => {
         table.board.investigator(alder).clues,
         table.board.investigator(bea).clues,
       ]).toEqual(['second_act', 1, 0]);
+    });
+  });
+
+  describe('an act the investigators away from the camp may advance as the round ends', () => {
+    const jungle = instanceId('jungle');
+    const camp = instanceId('camp');
+    const bea = investigatorId('bea');
+    const cleo = investigatorId('cleo');
+    const spendAwayFromCamp = decisionId('spend_away_from_camp');
+    /**
+     * An act that asks for 3 clues from outside the camp as the round ends; Alder and Bea hold 2
+     * each in the jungle, Cleo 3 in the camp. The round has ended, so the lead is asked.
+     */
+    const roundEndedWithCleoInTheCamp = () => {
+      const table = PlayTable.start(
+        newGame()
+          .withLocation(jungle, blankLocation('jungle', { name: 'Jungle' }), { revealed: true })
+          .withLocation(
+            camp,
+            blankLocation('camp', { name: 'Camp', traits: [trait('Campsite')] }),
+            {
+              revealed: true,
+            },
+          )
+          .withAct(
+            instanceId('first_act'),
+            blankAct('first_act', {
+              advance: {
+                kind: 'spendCluesAtRoundEnd',
+                decision: spendAwayFromCamp,
+                clues: fixed(3),
+                locationWith: { withoutTrait: trait('Campsite') },
+              },
+            }),
+          )
+          .withAct(instanceId('second_act'), blankAct('second_act'))
+          .withInvestigator(alder, { name: 'Alder', locationId: jungle, tokens: { clue: 2 } })
+          .withInvestigator(bea, { name: 'Bea', locationId: jungle, tokens: { clue: 2 } })
+          .withInvestigator(cleo, { name: 'Cleo', locationId: camp, tokens: { clue: 3 } })
+          .withTurnOf(alder),
+      );
+      table.endTurn(alder);
+      table.startTurn(bea);
+      table.endTurn(bea);
+      table.startTurn(cleo);
+      table.endTurn(cleo);
+      table.nextPhase();
+      table.nextPhase();
+      return table;
+    };
+
+    it('asks only Alder and Bea who pays the 3 clues, not Cleo in the camp', () => {
+      renderFirstDecision(roundEndedWithCleoInTheCamp());
+
+      fireEvent.click(screen.getByRole('button', { name: 'Spend the clues and advance' }));
+
+      const payers = screen.getAllByRole('list', { name: /^clues / });
+      expect(payers.map((list) => list.getAttribute('aria-label'))).toEqual([
+        'clues Alder holds',
+        'clues Bea holds',
+      ]);
     });
   });
 

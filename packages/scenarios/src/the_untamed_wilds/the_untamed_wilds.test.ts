@@ -20,8 +20,10 @@ import {
   zoneKey,
   type CardCode,
   type ChaosToken,
+  type Command,
   type Difficulty,
   type GameState,
+  type InvestigatorId,
   type InvestigatorSeat,
   type ScenarioContext,
   type ScenarioOutcome,
@@ -37,6 +39,7 @@ import {
   rejectionOf,
 } from '@arkham/engine/test/utils';
 import {
+  EXPLORING_THE_RAINFOREST_DECISION,
   FORGOTTEN_AGE_CODES,
   FORGOTTEN_AGE_STORY,
   RAINFOREST,
@@ -378,6 +381,44 @@ describe('The Untamed Wilds agenda 2, Intruders', () => {
       kind: 'byHand',
       textKey: 'scenario.theUntamedWilds.resolution.poisoned',
     });
+  });
+});
+
+describe('The Untamed Wilds act 1, Exploring the Rainforest, its 6 clues for two as the round ends', () => {
+  const riverCanyon = instanceId(`${FORGOTTEN_AGE_CODES.riverCanyon}#1`);
+
+  const cluesFor = (investigatorId: InvestigatorId, delta: number): Command => ({
+    type: 'AdjustInvestigator',
+    investigatorId,
+    token: 'clue',
+    delta,
+  });
+
+  /** Round 1 ended with the tank at the Expedition Camp and the seeker at River Canyon, holding the clues given. */
+  function roundEnded({ campClues, canyonClues }: { campClues: number; canyonClues: number }) {
+    const table = PlayTable.setUp(ctx, { seed: 1, investigators: tankAndSeeker });
+    table.play({ type: 'PutLocationIntoPlay', locationId: riverCanyon, mapId: RAINFOREST });
+    table.moveTo(seeker, riverCanyon, { free: true });
+    table.play(cluesFor(tank, campClues));
+    table.play(cluesFor(seeker, canyonClues));
+    table.nextPhase();
+    table.startTurn(tank);
+    table.endTurn(tank);
+    table.startTurn(seeker);
+    table.endTurn(seeker);
+    table.nextPhase();
+    table.nextPhase();
+    return table;
+  }
+
+  it('advances with the seeker’s 6 clues at River Canyon spent, the tank’s clue at the camp kept', () => {
+    const table = roundEnded({ campClues: 1, canyonClues: 6 });
+    const { act } = table.board;
+    table.answerDecision(EXPLORING_THE_RAINFOREST_DECISION, 'spend clues');
+
+    expect(act?.advance).toEqual({ kind: 'spendCluesAtRoundEnd', held: 6, threshold: 6 });
+    expect(table.board.act?.name).toBe('Huntress of the Eztli');
+    expect(table.board.perInvestigator('clues')).toEqual({ tank: 1, seeker: 0 });
   });
 });
 

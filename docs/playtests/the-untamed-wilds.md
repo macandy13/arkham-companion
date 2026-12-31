@@ -46,7 +46,7 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 
 **Act 1, Exploring the Rainforest**
 
-- [ ] When the round ends with 3 clues per investigator held, the lead is asked whether to spend them. Only investigators away from the camp may spend: the app counts the camp's too, so answer "spend" only if the others hold enough (follow-up #2085).
+- [ ] When the round ends and the investigators away from the Expedition Camp hold 3 clues per investigator, the lead is asked whether to spend them and advance. Clues held at the camp neither count nor pay.
 - [ ] As it advances, Ichtaca enters play at the lead investigator's location, engaging someone there, and the encounter discard pile is shuffled back.
 
 **Act 2, Huntress of the Eztli**

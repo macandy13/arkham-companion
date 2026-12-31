@@ -27,7 +27,7 @@ import {
 import {
   advanceActionOf,
   cardActionsOfferedTo,
-  groupCostLocation,
+  groupCostPlace,
   printedActions,
   type OfferedCardAction,
   type PrintedActionView,
@@ -769,8 +769,8 @@ export interface DecisionView extends ChoiceView {
   asksMargin?: readonly SkillTestOutcome[];
   /**
    * By option name, the clues an option spends as a group whose split the players choose
-   * (`DecisionOption.splitsClues`; In the Clutches of Chaos's acts 1, spent as soon as held): the
-   * screen asks who pays (`BoardView.cluePayers`) and answers with that `spend`.
+   * (`DecisionOption.splitsClues`; In the Clutches of Chaos's acts 1, spent as soon as held, and
+   * The Untamed Wilds' act 1, spent as the round ends): the screen asks who pays (`BoardView.cluePayers`) and answers with that `spend`.
    */
   splitsClues?: Readonly<Record<string, number>>;
   /**
@@ -1235,8 +1235,9 @@ export class BoardView {
    * advance, a `CardActionView.groupClues` cost): the active investigators no card forbids to spend
    * clues, in seat order, each with the clues they hold and what the engine's split has them pay
    * when the players name no payers (`first` all they can, then the others). With `payingFor`, the
-   * card whose cost it is, only those at the location its group cost names (`ActionCost`'s `at`,
-   * Mysterious Gateway's Guest Hall; a location's cost to enter, Walter Gilman's Room's Moldy Halls). The players change the split and send it as
+   * card whose cost it is, only those where its group cost or round-end objective asks them to be
+   * (`groupCostPlace`: Mysterious Gateway's Guest Hall, Exploring the Rainforest's non-[[Campsite]]
+   * locations; a location's cost to enter, Walter Gilman's Room's Moldy Halls). The players change the split and send it as
    * `UseCardAction.spend`.
    */
   cluePayers(
@@ -1250,7 +1251,7 @@ export class BoardView {
         ? undefined
         : enterCost(this.ctx, this.state, card) !== undefined
           ? enterCostPayersAt(this.ctx, this.state, card)
-          : groupCostLocation(this.ctx, this.state, card.id);
+          : groupCostPlace(this.ctx, this.state, card.id);
     const among = clueSpendersAt(this.ctx, this.state, at);
     const split = defaultCluePayments(this.ctx, this.state, first, required, among);
     return among.map((inv) => {
@@ -2402,7 +2403,9 @@ function actAdvance(
       return {
         kind: 'spendCluesAtRoundEnd',
         held: sum(
-          objectiveLocations(advance.location).map((at) => cluesHeldForObjective(ctx, state, at)),
+          objectiveLocations(advance.location).map((at) =>
+            cluesHeldForObjective(ctx, state, at, advance.locationWith),
+          ),
         ),
         threshold,
       };

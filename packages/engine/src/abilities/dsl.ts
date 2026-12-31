@@ -1935,33 +1935,44 @@ export function removeChaosToken(
 /**
  * "Investigators in the Hallway may, as a group, spend the requisite number of clues" (The
  * Barrier): those at `location` pay `amount` together, written
- * `spendCluesAsGroup(perInvestigator(3), onlyCopy(codes.hallway))`; without a location, the
- * investigators anywhere do.
+ * `spendCluesAsGroup(perInvestigator(3), codes.hallway)`, or those at any location a filter
+ * matches; without a location, the investigators anywhere do.
  */
-function spendCluesAsGroup(amount: ScaledValue, location?: RelativeCard): AbilityEffect {
-  return { type: 'SpendCluesAsGroup', amount, ...(location && { locationId: location }) };
+function spendCluesAsGroup(amount: ScaledValue, at?: CardCode | CardFilter): AbilityEffect {
+  const spend = { type: 'SpendCluesAsGroup', amount } as const;
+  if (at === undefined) return spend;
+  return typeof at === 'string'
+    ? { ...spend, locationId: onlyCopy(at) }
+    : { ...spend, locationWith: at };
 }
 
 /**
  * "When the round ends, investigators in the Hallway may, as a group, spend the requisite number
- * of clues to advance" (The Barrier): at the end of each round, once those at `location` hold
+ * of clues to advance" (The Barrier): at the end of each round, once those at `at` hold
  * `clues`, the lead decides for the group (`decision`) whether they spend them and advance the act.
- * Without a location ("Where There's Smoke…") every investigator's clues count.
+ * Holding more than that, they choose who pays how many (`splitsClues`).
+ * `at` is a location or a filter ("investigators at any non-[[Campsite]] locations", Exploring the
+ * Rainforest); without it ("Where There's Smoke…") every investigator's clues count.
  */
 export function advanceBySpendingCluesAtRoundEnd(
   decision: DecisionId,
   clues: ScaledValue,
-  location?: CardCode,
+  at?: CardCode | CardFilter,
 ): Ability {
+  const held: Quantity =
+    typeof at === 'object'
+      ? { kind: 'groupClues', locationWith: at }
+      : { kind: 'groupClues', ...(at === undefined ? {} : { location: at }) };
   return {
     window: { on: 'roundEnds' },
-    condition: { kind: 'valueOf', value: { kind: 'groupClues', location }, min: clues },
+    condition: { kind: 'valueOf', value: held, min: clues },
     effects: [
       leadDecides(decision, 'decision.spendCluesAtRoundEnd', [
         {
           id: 'spend',
           label: 'decision.spendClues',
-          effects: [spendCluesAsGroup(clues, location && onlyCopy(location)), advanceAct()],
+          splitsClues: true,
+          effects: [spendCluesAsGroup(clues, at), advanceAct()],
         },
         { id: 'keep', label: 'decision.keepClues', effects: [] },
       ]),

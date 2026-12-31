@@ -806,6 +806,8 @@ export const appTexts = {
     barred: 'Zwischen {{from}} und {{to}} liegt eine Barriere.',
     alreadyAtLocation: '{{investigator}} ist bereits an {{location}}.',
     investigatorNotAtLocation: '{{investigator}} ist nicht an {{location}}.',
+    cannotPayCluesFromHere:
+      '{{investigator}} darf von seinem aktuellen Ort aus dafür keine Hinweise ausgeben.',
     enterCostUnpaid:
       '{{location}} zu betreten kostet {{requiredClues}}, mehr als ausgegeben werden kann.',
     locationUnrevealed: '{{card}} ist noch nicht aufgedeckt.',

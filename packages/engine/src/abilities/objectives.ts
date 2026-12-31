@@ -1,20 +1,22 @@
 import type { EngineContext } from '../cards';
 import type { CardCode, InstanceId } from '../ids';
 import { cluesHeldAt, cluesHeldByGroup } from '../investigators';
-import { theOnlyCopy } from '../lookup';
+import { theOnlyCopy, type CardFilter } from '../lookup';
 import type { GameState } from '../state';
 
 /**
  * The clues an objective can count on: those of the investigators at the only copy of `location`
  * (none while it is out of play), or of every investigator who may spend clues when the objective
  * names no location. A location printed as several cards names them all, and counts the one in
- * play (`objectiveLocationId`).
+ * play (`objectiveLocationId`). With `locationWith`, those at any location it matches count instead.
  */
 export function cluesHeldForObjective(
   ctx: EngineContext,
   state: GameState,
   location: CardCode | readonly CardCode[] | undefined,
+  locationWith?: CardFilter,
 ): number {
+  if (locationWith !== undefined) return cluesHeldAt(ctx, state, locationWith);
   if (location === undefined) return cluesHeldByGroup(ctx, state);
   const locationId = objectiveLocationId(state, location);
   return locationId === undefined ? 0 : cluesHeldAt(ctx, state, locationId);

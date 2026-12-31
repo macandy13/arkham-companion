@@ -26,6 +26,7 @@ import {
   maySpendClues,
 } from '../investigators';
 import {
+  isAtLocationWith,
   cardsIn,
   cardsInZone,
   cardsInZones,
@@ -562,18 +563,6 @@ export function eachId(
     default:
       return assertNever(each);
   }
-}
-
-/** Whether `investigator` is at a location `filter` matches. */
-function isAtLocationWith(
-  ctx: EngineContext,
-  state: GameState,
-  investigator: Investigator,
-  filter: CardFilter,
-): boolean {
-  const location =
-    investigator.locationId === undefined ? undefined : state.cards[investigator.locationId];
-  return location !== undefined && matchesCard(ctx, state, location, filter);
 }
 
 /** Whether an enemy `filter` matches is at `investigator`'s location, engaged or not. */

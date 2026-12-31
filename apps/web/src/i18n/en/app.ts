@@ -798,6 +798,7 @@ export const appTexts = {
     barred: 'A barrier stands between {{from}} and {{to}}.',
     alreadyAtLocation: '{{investigator}} is already at {{location}}.',
     investigatorNotAtLocation: '{{investigator}} is not at {{location}}.',
+    cannotPayCluesFromHere: '{{investigator}} may not spend clues on this from their location.',
     enterCostUnpaid: 'Entering {{location}} costs {{requiredClues}}, more than can be spent.',
     locationUnrevealed: '{{card}} is not revealed yet.',
     alreadyRevealed: '{{card}} is already revealed.',
