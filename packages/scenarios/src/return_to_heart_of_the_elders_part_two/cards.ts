@@ -211,7 +211,7 @@ const clearWithAPickaxe: CardAction = {
  * card as a reminder; the setup keeps it next to the agenda deck instead, as the board has no
  * place on the reference card, for its rule "Forced - After a successful exploration ends: Shuffle
  * the top card of the encounter deck into the exploration deck." The new locations' "check your
- * supplies" abilities ask the players. By hand, from the card's details: the scenario card's other
+ * supplies" abilities read the campaign log. By hand, from the card's details: the scenario card's other
  * rule (the Mouth's "check your supplies" from any location, discarding enemies as well).
  */
 export const returnToHeartOfTheEldersPartTwoCardDefs: readonly CardStats[] = [

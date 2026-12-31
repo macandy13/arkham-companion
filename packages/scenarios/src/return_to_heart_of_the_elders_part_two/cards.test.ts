@@ -193,6 +193,7 @@ describe('Subterranean Swamp', () => {
 
       table.investigate(alice, { result: 'fail' });
 
+      expect(table.state.pending).toEqual([]);
       expect(table.board.investigator(alice).actions).toBe(actions);
       expect(table.board.turn === alice).toBe(stillHerTurn);
     },
@@ -217,6 +218,7 @@ describe('Chthonian Depths', () => {
 
       table.investigate(alice, { result: 'pass' });
 
+      expect(table.state.pending).toEqual([]);
       expect(table.state.cards[depths]?.tokens.doom ?? 0).toBe(doom);
     },
   );
@@ -230,6 +232,7 @@ describe('Chthonian Depths', () => {
 
     table.investigate(alice, { result: 'pass' });
 
+    expect(table.state.pending).toEqual([]);
     expect(table.state.cards[depths]?.tokens.doom ?? 0).toBe(0);
   });
 });

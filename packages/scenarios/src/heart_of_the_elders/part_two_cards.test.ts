@@ -118,6 +118,7 @@ describe('Dark Hollow', () => {
       table.play({ type: 'Explore', investigatorId: bob, deck: explorationDeck });
       table.play({ type: 'PutLocationIntoPlay', locationId: darkHollow, mapId: mapId('main') });
 
+      expect(table.state.pending).toEqual([]);
       expect(table.state.cards[darkHollow]?.tokens.clue).toBe(clues);
     },
   );
@@ -160,6 +161,7 @@ describe('Perilous Gulch', () => {
     ({ bobAt, bobCarries, doom }) => {
       const table = aliceInvestigates('fail', { bobAt, bobCarries });
 
+      expect(table.state.pending).toEqual([]);
       expect(table.state.cards[gulch]?.tokens.doom ?? 0).toBe(doom);
     },
   );
@@ -167,6 +169,7 @@ describe('Perilous Gulch', () => {
   it('has no doom after alice investigated it successfully, though nobody has rope', () => {
     const table = aliceInvestigates('pass', { bobAt: gulch, bobCarries: [] });
 
+    expect(table.state.pending).toEqual([]);
     expect(table.state.cards[gulch]?.tokens.doom ?? 0).toBe(0);
   });
 });
@@ -482,6 +485,7 @@ describe('Cavern of the Forgotten Age', () => {
   it('does nothing to bob, the scout, who has chalk', () => {
     const table = actAdvances(bob, bob);
 
+    expect(table.state.pending).toEqual([]);
     expect(cluesOn(table, mouth, nearTunnel, farTunnel, cave)).toEqual([0, 0, 0, 0]);
     expect(table.board.locationOf(bob)).toBe(cave);
   });

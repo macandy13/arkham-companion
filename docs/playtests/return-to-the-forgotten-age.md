@@ -38,7 +38,7 @@ Each scenario's own checklist holds for its Return to version too ([The Untamed 
 **Return to Heart of the Elders, Part 2**
 
 - [ ] Ruins of K'n-yan's and Treacherous Descent's actions and Subterranean Swamp's free one are offered only to whoever has a compass, a pickaxe and a canteen in the campaign log; the pickaxe lowers the shroud for the rest of the game.
-- [ ] Failing to investigate Subterranean Swamp asks for a pocketknife, and discovering Chthonian Depths' last clue asks for torches.
+- [ ] Failing to investigate Subterranean Swamp without a pocketknife ends your turn, and discovering Chthonian Depths' last clue with no torches there places 1 doom on it; the app reads both from the campaign log.
 
 **Return to The City of Archives**
 

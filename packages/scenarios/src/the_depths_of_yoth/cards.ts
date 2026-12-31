@@ -313,8 +313,8 @@ const journeyOnward = objective(
  * Yoth possess 5 [per_investigator] clues as a group, an investigator at Steps of Yoth crosses rope
  * off from his or her supplies: Add 1 additional resource to the current depth level. (Max once
  * per game.)", offered to the lead while the clues are there and the campaign log lists rope for
- * someone there. Being "when" adding, it comes before
- * act 1b reads the depth. Crossing it off and the once per game the players keep.
+ * someone there. Being "when" adding, it comes before act 1b reads the depth. Crossing it off and the
+ * once per game the players keep.
  */
 const ropeAtTheSteps = leadDecides(
   decisionId('ropeAtTheSteps'),

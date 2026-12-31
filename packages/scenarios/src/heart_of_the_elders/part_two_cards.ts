@@ -111,12 +111,12 @@ const atVastPassages: AbilityCondition = thereAre(
 /**
  * Both agendas' "[action] If there are no clues on your location: Explore." with Vast Passages' "As
  * an additional cost for you to explore while at Vast Passages, check your supplies. If no
- * investigator at this location has binoculars, you must spend 1 additional action." There
- * the action costs 1 action with binoculars at the location and 2 with none; where the game can't
- * tell (`mayHave`), it is offered both ways. The Rules Reference has the additional action paid after the attacks
- * of opportunity, as the exploration would resolve ("Additional Costs"); counting it off with the
- * first one shows the whole cost before the players choose, and keeps an exploration they can't
- * afford from being taken at all.
+ * investigator at this location has binoculars, you must spend 1 additional action." There the
+ * action costs 1 action with binoculars at the location and 2 with none; where the game can't tell
+ * (`mayHave`), it is offered both ways. The Rules Reference has the additional action paid after the
+ * attacks of opportunity, as the exploration would resolve ("Additional Costs"); counting it off
+ * with the first one shows the whole cost before the players choose, and keeps an exploration they
+ * can't afford from being taken at all.
  */
 const exploreWithoutCluesHere: readonly CardAction[] = [
   { ...exploreAction(), condition: noCluesHereAnd(not(atVastPassages)) },
