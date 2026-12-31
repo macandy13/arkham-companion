@@ -484,9 +484,9 @@
 /* On the small card of a phone's header the slanted title face fits a long word on one line. */
 @media (orientation: portrait) and (max-width: 40rem) {
   #board:not([data-view='cards']) > header > section [data-card='scenario'] > :is(h1, h2, span) {
-    padding-inline: 1px;
+    padding-inline: var(--border-width);
     font-family: var(--font-family-title);
-    font-size: calc(var(--font-size-caption) * 0.88);
+    font-size: var(--header-scenario-font-size);
     font-style: italic;
   }
 }

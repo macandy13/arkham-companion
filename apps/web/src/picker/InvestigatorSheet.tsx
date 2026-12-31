@@ -25,7 +25,7 @@ interface InvestigatorSheetProps {
  * the investigator's card over the page (it is printed sideways; a tap opens it whole and turns it
  * to its back), the class and chapter as the kicker, health and sanity, the skills, the card's
  * traits and ability text as a notebook page (ArkhamDB markup, its symbols as icons; readable when
- * the pictures don't load), and the actions in the page's foot: Select, the brass primary, or
+ * the pictures don't load), and the actions in the page's foot: Select, the primary, or
  * for a picked investigator their seat with the actions to make them lead or remove them. The
  * dialog stays open while it turns to the other chapter's version.
  */

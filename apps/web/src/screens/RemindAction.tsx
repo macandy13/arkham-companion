@@ -200,7 +200,7 @@ interface RemindFormProps {
  * or lasts until removed for a constant ability or the players' own words. `children`
  * come first, rows for what else the reminder needs: where it goes when it isn't a card's
  * (`RemindersDialog`). A plain form, not a question before something is
- * removed (`ConfirmDialog`), so Remind is the brass primary. Its title is the dialog's or the
+ * removed (`ConfirmDialog`), so Remind is the primary. Its title is the dialog's or the
  * turned page's (`RemindDialog`, `CardRemind`).
  */
 function RemindForm({

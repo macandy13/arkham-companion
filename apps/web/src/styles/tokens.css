@@ -33,12 +33,11 @@
   --color-accent: #c9a45c;
   --color-accent-text: #1b1408;
   /*
-   * The accent's light and deep shades, for the table's own primary button (`--table-button`); a
-   * table skin tints them, while the paper's brass buttons stay brass on every table.
+   * The accent's light and deep shades: what is lit on the table (the current phase, Next, the
+   * card-action words) and a tab's underline. A table skin tints them.
    */
   --color-accent-light: var(--color-brass-light);
   --color-accent-deep: var(--color-brass-deep);
-  --table-button: linear-gradient(var(--color-accent-light), var(--color-accent-deep));
   /* Resources stay gold on every table, whatever the skin's accent; darker on parchment. */
   --color-resource: #c9a45c;
   /*
@@ -610,12 +609,13 @@
   --stamp-frame: 3px;
   --stamp-outline: 1.5px;
   --stamp-radius: 7px;
+  /* The scenario's name on its small card in a phone's header. */
+  --header-scenario-font-size: calc(var(--font-size-caption) * 0.88);
   /* A decision's choice row (MD.2c), at least this tall, its key in a column this wide. */
   --decision-row-height: 3.25rem;
   --decision-key-width: 1.375rem;
   /* A card of the tray of cards drawn from the Cosmos: wide enough for its "Cosmos –" line. */
   --cosmos-tray-card: 15rem;
-  /* The room the × keeps free in a dialog's top corner, and how far it sits from the edge. */
   /*
    * The bronze tentacle that grips a card dialog's paper at its top right corner, reaching a little
    * over both edges, and the × in the hollow of its curl, clear of it.
@@ -647,8 +647,10 @@
   --layout-neighbour-side-width: 2.75rem;
   /* A neighbour's connection symbol in the location mode. */
   --layout-neighbour-symbol: 1.5rem;
-  /* Connection lines on the map, in its SVG user units (mapLayout.ts TILE). */
-  /* The red string between the pinned photographs, and the light on its twist. */
+  /*
+   * The red string between the pinned photographs, and the light on its twist, in the map's SVG user
+   * units (mapLayout.ts TILE).
+   */
   --string-width: 6px;
   --string-twist-width: 1.8px;
   --string-twist-dash: 5px 4px;
@@ -1070,13 +1072,16 @@
   /*
    * The cards in an investigator's threat and play areas (ThreatArea, PlayArea): small photographs
    * with their name written on the foot, this many side by side before the threat area's row
-   * scrolls (`THREAT_CARDS_SHOWN`), each turned a little.
+   * scrolls, each turned a little. `THREAT_CARDS_SHOWN` is the fewest any layout shows; the
+   * stylesheet hides the arrows where more fit. The column at the side of a tall map is narrower.
    */
   --threat-card-width: 6.75rem;
+  --threat-card-width-side: 6.375rem;
   --threat-card-height: 5.25rem;
   --threat-cards-shown: 3;
   --threat-card-border: 0.3rem;
   --threat-card-turn: 1.2deg;
+  --action-lit: brightness(1.3);
   --threat-enemy-rim-width: 2px;
   --threat-card-shadow: 2px 5px 8px rgb(0 0 0 / 60%);
   --font-size-photo-name: 0.9375rem;
@@ -1180,7 +1185,7 @@
     var(--color-paper);
   --guide-paper-shadow: 0 var(--space-1) var(--space-4) rgb(0 0 0 / 45%);
   /*
-   * Buttons on the paper (MD.1b): the one primary of a view is a brass pill, a destructive confirm
+   * Buttons on the paper (MD.1b): the one primary of a view is an amber gem, a destructive confirm
    * a red one in the stamp's colour, a disabled primary fades.
    */
   --color-brass-light: #d9b86e;
@@ -1362,6 +1367,10 @@
   --menu-shadow: 0 var(--space-2) var(--space-4) rgb(40 30 15 / 30%);
   --playmat: var(--playmat-parchment);
   --header-shade: linear-gradient(to bottom, rgb(250 245 232 / 90%), rgb(250 245 232 / 35%));
+  --controls-shade-foot: linear-gradient(to bottom, transparent, rgb(250 245 232 / 78%) 45%);
+  --controls-shade-side: linear-gradient(to right, transparent, rgb(250 245 232 / 78%) 30%);
+  /* On a light table what is lit is darker, not lighter. */
+  --color-accent-light: #6b4f1c;
 }
 
 /*

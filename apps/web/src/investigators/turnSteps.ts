@@ -24,7 +24,7 @@ export function isLastTurnOfRound(board: BoardView, ending: InvestigatorView): b
 
 /**
  * Whether an investigator's turn is the step at hand (MI.13): one runs, or one may start. Then
- * its Start turn or End is the play screen's one brass step and Next stays an outlined pill; once
+ * its Start turn or End is the play screen's one gem and Next stays a plain word; once
  * every turn is over, Next is the brass step again.
  */
 export function turnIsTheStep(board: BoardView): boolean {

@@ -103,6 +103,8 @@
 }
 
 #board > #turn [role='group'] > ul::before {
+  /* The plain line is for browsers that don't know a content's text for screen readers. */
+  content: attr(aria-label);
   content: attr(aria-label) / '';
 }
 

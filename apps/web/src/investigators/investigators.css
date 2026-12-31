@@ -407,7 +407,7 @@
 
 /* Lit under the pointer, dark while the action can't be taken. */
 :is(#investigators, #turn) [role='group'] > button[data-icon]:hover:enabled {
-  filter: brightness(1.3);
+  filter: var(--action-lit);
 }
 
 :is(#investigators, #turn) button[data-icon='investigate']::before {
@@ -456,6 +456,11 @@
 /* The arrows are there for a row of two (below); a row that shows every card has no use for them. */
 #board > #investigators > section > [data-strip]:not(:has(li:nth-child(4))) > button {
   display: none;
+}
+
+/* Three photographs fit the column at the side of a tall map too, a little narrower. */
+#board[data-controls='side'] > #investigators {
+  --threat-card-width: var(--threat-card-width-side);
 }
 
 /*
