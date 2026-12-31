@@ -1,6 +1,7 @@
 import { stripTrailingDot } from '@arkham/util';
 import type { Ability, AbilityCondition } from './abilities';
 import type { CardAction, GroupClueCost } from './card_actions';
+import type { CostWhileHere } from './costs_while_here';
 import type { CosmosInstruction } from './cosmos';
 import type { Modifier } from './modifiers';
 import type { CardRestriction } from './restrictions';
@@ -313,6 +314,11 @@ export interface CardStats {
    * revealed side yet, so it holds only until the location is revealed.
    */
   enterCost?: GroupClueCost;
+  /**
+   * Only on locations: what an investigator there pays on top of the action for each investigation
+   * and exploration (Circuitous Trail; `costWhileHere`).
+   */
+  costWhileHere?: CostWhileHere;
   /**
    * A test an investigator takes as they would move out of this location, whose fail cancels the
    * move: "Forced – When you move out of this location: Test [intellect] (3). If you fail, cancel

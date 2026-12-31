@@ -1478,6 +1478,8 @@ export interface Explore {
    * command with it set.
    */
   begun?: true;
+  /** The cost of the explorer's location for it is paid or waived (`CardStats.costWhileHere`). */
+  costSettled?: true;
 }
 
 /**
@@ -2735,6 +2737,8 @@ export interface Investigate extends ActionCommand {
    * one to use; the answer is this command again with the choice made.
    */
   usesOptional?: boolean;
+  /** The cost of the investigator's location for it is paid or waived (`CardStats.costWhileHere`). */
+  costSettled?: true;
 }
 
 /**

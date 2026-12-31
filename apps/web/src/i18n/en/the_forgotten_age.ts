@@ -56,6 +56,11 @@ export const theForgottenAgeTexts = {
         binoculars: 'An investigator here has binoculars: nothing happens',
         none: 'Nobody here has binoculars: take 1 horror',
       },
+      circuitousTrail: {
+        prompt: '{{card}}: check your supplies',
+        compass: 'An investigator here has a compass: no additional cost',
+        none: 'Nobody here has a compass: spend 3 resources',
+      },
       arrowsFromTheTrees: {
         prompt: '{{card}}: how many Ally assets do you control?',
         allies0: 'None: take 1 damage',

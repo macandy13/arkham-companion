@@ -28,6 +28,8 @@ import {
   isRestrictedFor,
   requireNotRestrictedFor,
 } from './restrictions';
+import { replay } from './reducer';
+import { costWhileHere } from './costs_while_here';
 import { withSuggestion } from './skill_modifiers';
 import type {
   AmountRange,
@@ -86,11 +88,7 @@ function investigationSkill(
  * without clues makes the count not adjustable. Rejected at a location a card forbids
  * investigating (`isRestricted`, Locked Door).
  */
-export function handleInvestigate(
-  ctx: EngineContext,
-  state: GameState,
-  cmd: Investigate,
-): DecisionRequested[] {
+export function handleInvestigate(ctx: EngineContext, state: GameState, cmd: Investigate): Event[] {
   const investigator = activeInvestigator(state, cmd.investigatorId);
   const location =
     cmd.locationId === undefined
@@ -110,6 +108,12 @@ export function handleInvestigate(
     });
   if (location.id === investigator.locationId)
     requireNotRestrictedFor(ctx, state, investigator.id, 'investigate', 'self');
+  const owed = costWhileHere(ctx, state, investigator, cmd);
+  if (owed !== undefined) {
+    if ('question' in owed) return owed.question;
+    const paid = replay([owed.payment], state);
+    return [owed.payment, ...handleInvestigate(ctx, paid, { ...cmd, costSettled: true })];
+  }
   // Rules Reference, "Triggered Abilities": the reaction is theirs only at its location.
   const reaction =
     cmd.usesOptional === undefined &&

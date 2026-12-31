@@ -15,6 +15,7 @@ export * from './restrictions';
 export type { Reminder, ReminderEnd, ReminderHolder, WordedReminder } from './reminders';
 export type { ReminderTrigger } from './reminders_due';
 export * from './action_costs';
+export type { CostWhileHere } from './costs_while_here';
 export * from './enter_costs';
 export * from './blank_cards';
 export * from './game_builder';
