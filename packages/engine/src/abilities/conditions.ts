@@ -4,7 +4,8 @@ import { cardStats, type EngineContext } from '../cards';
 import { doomGatheredOn, doomInPlay } from '../doom';
 import { keyPlace, keysControlledBy } from '../keys';
 import { barrierCountAround } from '../barriers';
-import { driverOf } from '../vehicles';
+import { driverOf, floodLevelFor } from '../vehicles';
+import { FLOOD_LEVELS } from '../flood';
 import { type InstanceId, type InvestigatorId } from '../ids';
 import { effectiveValue, investigatorMeasure } from '../modifiers';
 import { discoverableClues } from '../restrictions';
@@ -312,6 +313,10 @@ export function quantities(
     case 'barriers':
       return namedIds(ctx, state, quantity.around, refs).map((id) =>
         barrierCountAround(state, id as InstanceId),
+      );
+    case 'floodLevel':
+      return namedIds(ctx, state, quantity.who, refs).map((id) =>
+        FLOOD_LEVELS.indexOf(floodLevelFor(ctx, state, id as InvestigatorId)),
       );
     default:
       return assertNever(quantity);

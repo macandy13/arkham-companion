@@ -2,7 +2,8 @@ import { cardStats, type EngineContext } from './cards';
 import type { ChooseDriver, EnterVehicle, LeaveVehicle, MoveInvestigator } from './commands';
 import type { DriverChosen, Event, VehicleLeft } from './events';
 import type { InstanceId, InvestigatorId } from './ids';
-import { activeInvestigator, activeInvestigators } from './investigators';
+import { floodLevelOf, type FloodLevel } from './flood';
+import { activeInvestigator, activeInvestigators, findInvestigator } from './investigators';
 import { requireCard } from './lookup';
 import { CommandRejected } from './rejection';
 import { requireNotRestrictedFor } from './restrictions';
@@ -183,4 +184,24 @@ export function passengersLeave(state: GameState, vehicle: CardInstance): Vehicl
     investigatorId: inv.id,
     vehicleId: vehicle.id,
   }));
+}
+
+/**
+ * The flood level of `investigatorId`'s location as it counts for them: unflooded while they sit in
+ * a vehicle that keeps them dry (the Fishing Vessel's "While you are in this vehicle, treat your
+ * location as if it were unflooded", `CardStats.vehicle.keepsDry`), else the location's own level.
+ * Unflooded for an investigator at no location.
+ */
+export function floodLevelFor(
+  ctx: EngineContext,
+  state: GameState,
+  investigatorId: InvestigatorId,
+): FloodLevel {
+  const investigator = findInvestigator(state, investigatorId);
+  const vehicle =
+    investigator?.vehicle === undefined ? undefined : state.cards[investigator.vehicle];
+  if (vehicle && cardStats(ctx.cards, vehicle.code).vehicle?.keepsDry) return 'unflooded';
+  const location =
+    investigator?.locationId === undefined ? undefined : state.cards[investigator.locationId];
+  return location ? floodLevelOf(location) : 'unflooded';
 }
