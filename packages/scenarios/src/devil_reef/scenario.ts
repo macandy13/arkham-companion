@@ -120,7 +120,7 @@ const tablet = (timing: 'failed' | 'revealed'): TokenEffect => ({
  * Devil Reef, The Innsmouth Conspiracy's fourth scenario, set up as the campaign guide describes:
  * the purple, white and black keys set aside face up, the other four face down; Churning Waters in
  * play fully flooded, the Fishing Vessel there with every investigator in it; the five islands
- * unrevealed in a row below it, in random order; the three story assets set aside; one version of
+ * unrevealed around it in random order, three above and two below; the three story assets set aside; one version of
  * each Unfathomable Depths in a shuffled deck of their own; the Tidal Tunnel deck of the eight
  * Tidal Tunnels; agenda 1's version by Memories Recovered; the encounter deck. Locations side by
  * side are connected (`connectsAdjacent`) and they flood (`floods`). The campaign's chaos bag is

@@ -87,7 +87,7 @@ const shapesInTheWater = instanceId(`${codes.shapesInTheWater}#1`);
 const draggedUnder = instanceId(`${codes.draggedUnder}#1`);
 const setupKey = 'scenario.devilReef.setup';
 const advanceAgenda: Command = { type: 'Advance', deck: 'agenda' };
-/** A free place far below the islands, for a location the tests bring into play by hand. */
+/** A free place far below the islands (the bottom row's reach ends at card row 8), for a location the tests bring into play by hand. */
 const farBelow: GridCell = { column: 0, row: 12 * GRID_CELLS_PER_CARD };
 
 /** Answers the by-hand setup steps for Elina Harper and Thomas Dawson as done. */
