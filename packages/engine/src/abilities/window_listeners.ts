@@ -31,6 +31,8 @@ export interface OpenedWindow {
   thatCardId?: InstanceId;
   /** The tokens the defeated enemy it is about carried as it left play (`EnemyDefeated.carried`). */
   carried?: Partial<Record<TokenKind, number>>;
+  /** The clues the discovery that opened it took (`CluesDiscovered.amount`). */
+  discovered?: number;
 }
 
 /** One event as the windows see it, before it is opened for each listening card (`openFor`). */
@@ -43,6 +45,7 @@ export interface Occurrence {
   placed?: { token: TokenKind; amount: number };
   revealed?: readonly ChaosToken[];
   carried?: Partial<Record<TokenKind, number>>;
+  discovered?: number;
   /** The card the effect calls "that enemy" (`thatCard`) when it isn't the subject. */
   thatCardId?: InstanceId;
   /** The `self` listeners when more than the subject: a tested card and its attachments. */
@@ -66,6 +69,7 @@ export function openFor(
     revealed,
     thatCardId,
     carried,
+    discovered,
   } = occurrence;
   const named = {
     ...(subjectId && { subjectId }),
@@ -76,6 +80,7 @@ export function openFor(
     ...(placed === undefined ? {} : { placed }),
     ...(revealed === undefined ? {} : { revealed }),
     ...(carried === undefined ? {} : { carried }),
+    ...(discovered === undefined ? {} : { discovered }),
   };
   return scopes.flatMap((scope) =>
     listeners(ctx, state, occurrence, scope).map((cardId) => ({ window, scope, cardId, ...named })),

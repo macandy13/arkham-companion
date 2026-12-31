@@ -676,8 +676,12 @@ interface Selector<Among> {
   best?: { measure: PickMeasure; extreme: 'most' | 'fewest' };
   openFor?: RelativeCard;
   chooser: 'lead' | 'you' | 'random' | 'driver';
-  /** How many different candidates a `random` chooser picks; one when absent. */
-  count?: TokenAmount;
+  /**
+   * How many different candidates a `random` chooser picks; one when absent. A `Quantity` is
+   * counted as the effect resolves: "put that many random set-aside Diverging Path locations into
+   * play" (Return to Where Doom Awaits), none at 0.
+   */
+  count?: TokenAmount | Quantity;
 }
 
 /**
@@ -1245,6 +1249,10 @@ export type TokenX =
  *   (`EnemyDefeated.carried`), which went back to the pool as it left play: "If you defeat a
  *   [[Suspect]] enemy …: Take control of each clue on that enemy" (The Vanishing of Elina
  *   Harper's agendas); 0 in any other window.
+ * - `discovered`: the clues the discovery a `cluesDiscovered` window is about took
+ *   (`CluesDiscovered.amount`): "After you discover 1 or more clues from Base of the Hill: Spend
+ *   those clues and put that many random set-aside Diverging Path locations into play" (Return to
+ *   Where Doom Awaits); 0 in any other window.
  * - `barriers`: the barriers between each location `around` names and all its connecting
  *   locations (`barrierCountAround`): "X is the number of barriers between your location and all
  *   connecting locations" (In Too Deep's elder thing).
@@ -1265,6 +1273,7 @@ export type Quantity =
   | { kind: 'keys'; who: RelativeInvestigator; key?: Key; together?: true }
   | { kind: 'chaosTokens'; token: ChaosToken }
   | { kind: 'carried'; token: TokenKind }
+  | { kind: 'discovered' }
   | { kind: 'barriers'; around: RelativeCard }
   | { kind: 'floodLevel'; who: RelativeInvestigator };
 

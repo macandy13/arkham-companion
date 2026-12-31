@@ -493,6 +493,7 @@ const oneLevelDeeper = whenAdvanced(
  *   highest fight engaged with its drawer and testing agility against that fight;
  * - Yig taking no damage while another ready Serpent enemy is at its location, and each other
  *   Serpent enemy there gaining alert and retaliate;
+ * - Bright Canyon's damage to the poisoned and its action with binoculars;
  * - agenda 7 ending the game with R1.
  * By hand (`docs/tasks/README.md`, the recipe's first pass): agenda 3's scout,
  * agenda 7's extra encounter cards for each doom in play, the Eater's spawn at a random set-aside location (spawn text the
