@@ -297,11 +297,19 @@ describe('Return to Ancient Hall', () => {
     );
   });
 
-  /** Alice in Ancient Hall with bob in round 1, 3 doom on it; who has a compass is given. */
-  const withACompass = ({ alices, bobs }: { alices: boolean; bobs: boolean }) =>
+  /** Alice in Ancient Hall with bob in round 1, 3 doom on it unless told otherwise; who has a compass is given. */
+  const withACompass = ({
+    alices,
+    bobs,
+    doom = 3,
+  }: {
+    alices: boolean;
+    bobs: boolean;
+    doom?: number;
+  }) =>
     PlayTable.start(
       newGame()
-        .withLocation(ancientHall, ancientHallCard, { revealed: true, clues: 1, doom: 3 })
+        .withLocation(ancientHall, ancientHallCard, { revealed: true, clues: 1, doom })
         .withInvestigator(alice, { locationId: ancientHall })
         .withInvestigator(bob, { locationId: ancientHall })
         .withCampaign(logCarrying({ alice: alices ? [compass] : [], bob: bobs ? [compass] : [] }))
@@ -318,8 +326,16 @@ describe('Return to Ancient Hall', () => {
     expect(table.board.investigator(alice).actions).toBe(3);
   });
 
-  it('refuses alice the free flip when only bob has a compass', () => {
-    const table = withACompass({ alices: false, bobs: true });
+  it.each([
+    { reason: 'when only bob has a compass', alices: false, bobs: true, doom: 3 },
+    {
+      reason: 'without doom to turn, though she has a compass',
+      alices: true,
+      bobs: false,
+      doom: 0,
+    },
+  ])('refuses alice the free flip $reason', ({ alices, bobs, doom }) => {
+    const table = withACompass({ alices, bobs, doom });
 
     expect(rejectionOf(() => table.useCardAction(alice, ancientHall, compassFlip)).code).toBe(
       'cardActionConditionUnmet',
@@ -406,6 +422,23 @@ describe('Mosaic Chamber', () => {
     expect(rejectionOf(() => table.useCardAction(alice, mosaicChamber)).code).toBe(
       'cardActionConditionUnmet',
     );
+  });
+
+  it('offers alice its action in a standalone game that doesn’t know who has a canteen', () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(
+          mosaicChamber,
+          cardIn(returnToTheDoomOfEztliCards, RETURN_TO_THE_DOOM_OF_EZTLI_CODES.mosaicChamber),
+          { revealed: true, clues: 1, doom: 2 },
+        )
+        .withInvestigator(alice, { locationId: mosaicChamber })
+        .withTurnOf(alice),
+    );
+
+    table.useCardAction(alice, mosaicChamber);
+
+    expect(table.state.cards[mosaicChamber]?.tokens.doom).toBe(1);
   });
 
   it('refuses bob, who has a canteen too, its action once alice has taken it', () => {
