@@ -235,8 +235,8 @@
 }
 
 /*
- * The control of a dialog that can be lowered: it lowers the dialog to a strip along the bottom of
- * the screen and raises it again. Lowered, the dialog is no modal (CardDialog), so the board takes
+ * The control of a dialog that can be lowered: it lowers the dialog to a strip at the foot of the
+ * map and raises it again. Lowered, the dialog is no modal (CardDialog), so the board takes
  * taps; only the page's control and title show, without its card. Where the page is no sheet it is
  * a round button in the page's upper right corner, where the × of other windows stands (a decision
  * has none), clear of the card at the page's left, its sign a sheet laid down at the table's edge
@@ -274,37 +274,32 @@
 }
 
 /*
- * Lowered to reach the board, a dialog on the board or opened from the map lies at the foot of the
- * map's own cell, clear of the investigator's panel and the turn dock the players lowered it for.
- * Not a pick, which is lowered for the map itself and keeps clear of that instead.
+ * Lowered to reach the board, a dialog on the board lies at the foot of the map's own cell, clear of
+ * the investigator's panel and the turn dock the players lowered it for. Not a pick, which is
+ * lowered for the map itself and keeps clear of that instead.
  */
-#app
-  :is(#board, #board:not([data-view]) > #map figure)
-  > dialog[data-shell][data-lowered][open]:not([data-dialog='pick']) {
+#app #board > dialog[data-shell][data-lowered][open]:not([data-dialog='pick']) {
   position: relative;
+  grid-area: map;
   inset: auto;
   align-self: end;
   justify-self: center;
 }
 
-#app #board > dialog[data-shell][data-lowered][open]:not([data-dialog='pick']) {
-  grid-area: map;
+/*
+ * The agenda's and the act's details stay in the header, whose cards they draw, so their strip is
+ * put over the controls by anchor, and at the screen's foot in a browser without anchors.
+ */
+#board > #investigators {
+  anchor-name: --controls;
 }
 
 #app
-  #board:not([data-view])
-  > #map
-  figure
-  > dialog[data-shell][data-lowered][open]:not([data-dialog='pick']) {
-  grid-area: 1 / 1 / 2 / -1;
-}
-
-#app
-  #board[data-controls='side']
-  > #map
-  figure
-  > dialog[data-shell][data-lowered][open]:not([data-dialog='pick']) {
-  grid-area: 1 / 1 / -1 / 2;
+  #board:not([data-view], [data-controls='side'])
+  > header
+  dialog[data-shell][data-lowered][open]:not([data-dialog='pick']) {
+  position-anchor: --controls;
+  inset-block-end: anchor(top, 0);
 }
 
 #app dialog[data-shell][data-lowered] > :is(figure[data-part='cards'], picture) {

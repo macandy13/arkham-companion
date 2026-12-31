@@ -6,6 +6,7 @@ import {
   type ComponentProps,
   type ReactNode,
 } from 'react';
+import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import type { BoardView, CardFaceView, DecisionId, DecisionView } from '@arkham/engine';
 import { CardDialog } from './CardDialog';
@@ -88,8 +89,20 @@ export function useDecisionHost(): HostedDecision {
  * for each decision. The details' card stays beside it, unless the decision is about another card
  * (another enemy's attack of opportunity), which then stands there. Once the decisions are
  * answered the details' page comes back, read fresh from the board.
+ *
+ * It lies on the board itself, wherever the card stands that opened it: a small photograph in the
+ * threat area is turned and cuts off what sticks out, which a lowered dialog inside it would be.
+ * The agenda's and the act's stay in the header, whose styles draw their cards.
  */
-export function DetailsDialog({
+export function DetailsDialog(props: ComponentProps<typeof DetailsOnShell>) {
+  // Outside the play screen (a component test) there is no board, so it stays where it is.
+  const board = props.name === 'book' ? null : document.getElementById('board');
+  const dialog = <DetailsOnShell {...props} />;
+  return board ? createPortal(dialog, board) : dialog;
+}
+
+/** The dialog of `DetailsDialog`, without its place in the page. */
+function DetailsOnShell({
   board,
   hosted,
   name,
@@ -108,7 +121,7 @@ export function DetailsDialog({
   /**
    * Whether the details' own page shows the actor's counters (`CardDialog`'s `board`): a held
    * card, whose abilities spend its owner's resources. An enemy's engaged investigator stays a
-   * name only. A hosted decision always shows its decider's.
+   * name only. A hosted decision shows none, as lowering it frees the panel's.
    */
   showsActorCounters?: boolean;
   /** The card in play the details are about, whose decisions keep it beside the page. */
