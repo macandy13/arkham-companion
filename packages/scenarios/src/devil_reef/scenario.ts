@@ -30,16 +30,22 @@ const codes = DEVIL_REEF_CODES;
 /** The waters off Innsmouth: Churning Waters, the five islands and what comes up beside them. */
 export const THE_REEF = mapId('devilReef');
 
-/** Churning Waters' place: above the middle island, a row apart, so nothing lies beside it. */
-export const CHURNING_WATERS_CELL = cardSteps(9, 0);
+/** Churning Waters' place: between the two rows of islands, below the middle one of the top row. */
+export const CHURNING_WATERS_CELL = cardSteps(5, 4);
 
 /**
- * The five islands' places, shuffled into them: a row below Churning Waters, four card steps
- * apart, so the Tidal Tunnels and Unfathomable Depths each island's reveal puts to its left, its
- * right and up to two below it never lie beside another island's, nor beside Churning Waters.
- * The guide spreads them round Churning Waters instead and lets the players find room.
+ * The five islands' places, shuffled into them: three in a row above Churning Waters and two in a
+ * row below it, set between the top ones, so the reef is about as wide as it is tall. Each island
+ * keeps room for the Tidal Tunnels and Unfathomable Depths its reveal puts to its left, its right
+ * and up to two below it: islands in a row stand four card steps apart and the rows leave a free
+ * row on either side of Churning Waters, so none of them ever lies beside another island's, nor
+ * beside Churning Waters. The guide spreads them round Churning Waters and lets the players find
+ * room.
  */
-export const ISLAND_CELLS = [1, 5, 9, 13, 17].map((column) => cardSteps(column, 2));
+export const ISLAND_CELLS = [
+  ...[1, 5, 9].map((column) => cardSteps(column, 0)),
+  ...[3, 7].map((column) => cardSteps(column, 6)),
+];
 
 /**
  * "First, remove 1 of each of the following locations from the game without looking at them:

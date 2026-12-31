@@ -88,7 +88,7 @@ const draggedUnder = instanceId(`${codes.draggedUnder}#1`);
 const setupKey = 'scenario.devilReef.setup';
 const advanceAgenda: Command = { type: 'Advance', deck: 'agenda' };
 /** A free place far below the islands, for a location the tests bring into play by hand. */
-const farBelow: GridCell = { column: 0, row: 8 * GRID_CELLS_PER_CARD };
+const farBelow: GridCell = { column: 0, row: 12 * GRID_CELLS_PER_CARD };
 
 /** Answers the by-hand setup steps for Elina Harper and Thomas Dawson as done. */
 function withPlayerCardsSorted(table: PlayTable): PlayTable {
@@ -191,7 +191,7 @@ describe('Devil Reef setup', () => {
     ]);
   });
 
-  it('puts the five islands unrevealed in the row of island places below Churning Waters', () => {
+  it('puts the five islands unrevealed in the island places above and below Churning Waters', () => {
     const table = started();
     const islands = [lonelyIsle, hiddenCove, waveWornIsland, saltMarshes, blackReef];
 
@@ -199,7 +199,7 @@ describe('Devil Reef setup', () => {
       islands.map((island) => table.board.location(island).revealed),
       islands
         .map((island) => cellOf(table, island))
-        .sort((one, other) => one.column - other.column),
+        .sort((one, other) => one.row - other.row || one.column - other.column),
     ]).toEqual([[false, false, false, false, false], ISLAND_CELLS]);
   });
 
