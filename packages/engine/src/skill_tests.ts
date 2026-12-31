@@ -245,6 +245,8 @@ export function handleEvade(ctx: EngineContext, state: GameState, cmd: Evade): D
       throw new CommandRejected({ code: 'enemyNotInPlay', cardId: enemy.id });
   } else if (!isEngagedWith(enemy, investigator) && !massiveHere)
     throw new CommandRejected({ code: 'notEngaged', cardId: enemy.id });
+  if (isEnemyRestricted(ctx, state, enemy, 'beEvaded'))
+    throw new CommandRejected({ code: 'enemyCannotBeEvaded', cardId: enemy.id });
   return skillTest(ctx, state, {
     investigator,
     id: `evade:${investigator.id}:${enemy.id}`,

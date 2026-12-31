@@ -7,6 +7,7 @@ import {
   investigatorId,
   newGame,
   PlayTable,
+  takeOneClue,
 } from '@arkham/engine';
 import { cardIn, rejectionOf } from '@arkham/engine/test/utils';
 import { BLOOD_ON_THE_ALTAR_CODES, bloodOnTheAltarCards } from './cards';
@@ -133,5 +134,28 @@ describe("Bishop's Brook", () => {
     table.moveTo(bob, brook);
 
     expect(table.board.investigator(bob).at).toBe("Bishop's Brook");
+  });
+});
+
+describe('the Schoolhouse whose clues are discovered only by investigating', () => {
+  const alice = investigatorId('alice');
+  const school = instanceId('school');
+
+  it('refuses alice taking a clue there', () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(
+          school,
+          cardIn(bloodOnTheAltarCards, BLOOD_ON_THE_ALTAR_CODES.schoolhouseInvestigateOnly),
+          { revealed: true, clues: 1 },
+        )
+        .withInvestigator(alice, { locationId: school })
+        .withTurnOf(alice),
+    );
+
+    expect(rejectionOf(() => table.play(takeOneClue(school, alice)))).toMatchObject({
+      code: 'restricted',
+      cannot: 'discoverClues',
+    });
   });
 });

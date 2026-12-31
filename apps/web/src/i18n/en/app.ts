@@ -826,6 +826,7 @@ export const appTexts = {
     massiveNotEngageable: '{{card}} is massive and cannot be engaged.',
     enemyCannotBeEngaged: '{{card}} cannot be engaged now.',
     enemyCannotBeAttacked: '{{card}} cannot be attacked now.',
+    enemyCannotBeEvaded: '{{card}} cannot be evaded.',
     enemyCannotMove: '{{card}} cannot move to {{to}}.',
     enemyNotInPlay: '{{card}} is not in play.',
     cardNotInPlay: '{{card}} is not in play.',

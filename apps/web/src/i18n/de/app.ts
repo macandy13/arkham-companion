@@ -839,6 +839,7 @@ export const appTexts = {
       '{{card}} ist massiv, mit ihm kann man sich nicht in einen Kampf verwickeln.',
     enemyCannotBeEngaged: 'Mit {{card}} kann man sich gerade nicht in einen Kampf verwickeln.',
     enemyCannotBeAttacked: '{{card}} kann gerade nicht angegriffen werden.',
+    enemyCannotBeEvaded: 'Man kann {{card}} nicht entkommen.',
     enemyCannotMove: '{{card}} kann sich nicht nach {{to}} bewegen.',
     enemyNotInPlay: '{{card}} ist nicht im Spiel.',
     cardNotInPlay: '{{card}} ist nicht im Spiel.',

@@ -335,6 +335,7 @@ const dimensionalDoorway = decisionTextKey(DIMENSIONAL_DOORWAY_DECISION);
 /**
  * Lost in Time and Space's own cards as printed, entered by hand from ArkhamDB, with the locations'
  * connection symbols read from their pictures. Rules are printed values, keywords and:
+ * - The Edge of the Universe's ban on the upkeep draw there and Yog-Sothoth's "cannot be evaded";
  * - the acts' action (discard the top 3 encounter cards, resolve a discarded location's
  *   revelation); act 1's reverse side putting The Edge of the Universe into play, act 2 advancing
  *   as an investigator enters it, act 3's clues spent there and its reverse side removing it (whoever
@@ -352,12 +353,11 @@ const dimensionalDoorway = decisionTextKey(DIMENSIONAL_DOORWAY_DECISION);
  *   at the end of your turn there; Tear Through Time's resign for 2 clues;
  * - Collapsing Reality, Wormhole and Vast Expanse.
  *
- * By hand, from the cards' details: the agendas' horror after an encounter card moves you, The
- * Edge of the Universe's 2 clues to move there and its upkeep draws, Prismatic Cascade discarded
- * after its last clue, Endless Bridge's doom or discard after an investigator leaves, Steps of
- * Y'hagharl's Madness draw and its willpower test to leave, Yog-Sothoth's "cannot be evaded" and
- * its reaction, Interstellar Traveler's doom as it enters a location, and Yithian Starseeker's
- * doom against a large discard pile.
+ * By hand, from the cards' details: the agendas' horror after an encounter card moves you, The Edge
+ * of the Universe's 2 clues to move there, Prismatic Cascade discarded after its last clue, Endless
+ * Bridge's doom or discard after an investigator leaves, Steps of Y'hagharl's Madness draw and its
+ * willpower test to leave, Yog-Sothoth's reaction, Interstellar Traveler's doom as it enters a
+ * location, and Yithian Starseeker's doom against a large discard pile.
  */
 const lostInTimeAndSpaceOwnCardDefs: readonly CardStats[] = [
   build.agenda({
@@ -479,6 +479,15 @@ const lostInTimeAndSpaceOwnCardDefs: readonly CardStats[] = [
     traits: ['Otherworld'],
     symbol: 'moon',
     connectsTo: ['plus', 'tilde'],
+    // "Investigators at The Edge of the Universe cannot draw cards during the upkeep phase."
+    restrictions: [
+      {
+        cannot: ['draw'],
+        what: 'cards',
+        of: 'investigatorsHere',
+        while: { kind: 'phase', phase: 'upkeep' },
+      },
+    ],
   }),
   build.location({
     code: codes.tearThroughTime,
@@ -592,7 +601,10 @@ const lostInTimeAndSpaceOwnCardDefs: readonly CardStats[] = [
     damage: 1,
     horror: 5,
     keywords: [{ name: 'massive' }, { name: 'hunter' }, { name: 'retaliate' }],
-    restrictions: [{ cannot: 'attackOfOpportunity', of: 'self' }],
+    restrictions: [
+      { cannot: 'beEvaded', of: 'self' },
+      { cannot: 'attackOfOpportunity', of: 'self' },
+    ],
     abilities: [whenDefeated(endScenario(resolutions.yogSothothFled))],
   }),
   build.enemy({

@@ -10,7 +10,7 @@ import {
   PlayTable,
   type LocationSymbol,
 } from '@arkham/engine';
-import { cardIn } from '@arkham/engine/test/utils';
+import { cardIn, deferredCommands } from '@arkham/engine/test/utils';
 import { HOUSE_ALWAYS_WINS_CODES, theHouseAlwaysWinsCards } from './cards';
 import { DUNWICH_CODES } from '../the_dunwich_legacy/encounter_sets';
 import { handcuffs } from '../player_cards';
@@ -117,4 +117,35 @@ describe('The House Always Wins Arousing Suspicions, drawn by alice with 3 resou
       expect(table.board.investigator(alice).resources).toBe(resources);
     },
   );
+});
+
+describe('the VIP Area', () => {
+  const alice = investigatorId('alice');
+  const bob = investigatorId('bob');
+  const vip = instanceId('vip_area');
+  const bar = instanceId('bar');
+
+  it('gives alice there no upkeep card or resource, and bob in the bar both', () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(vip, cardIn(theHouseAlwaysWinsCards, HOUSE_ALWAYS_WINS_CODES.vipArea), {
+          revealed: true,
+        })
+        .withLocation(bar, blankLocation('bar'), { revealed: true })
+        .withInvestigator(alice, { locationId: vip, tokens: { resource: 2 } })
+        .withInvestigator(bob, { locationId: bar, tokens: { resource: 2 } })
+        .withTurnOf(alice),
+    );
+    table.endTurn(alice);
+    table.startTurn(bob);
+    table.endTurn(bob);
+
+    table.nextPhase();
+    table.nextPhase();
+
+    expect([deferredCommands(table.events), table.board.perInvestigator('resources')]).toEqual([
+      [{ type: 'DrawCards', investigatorId: bob, amount: 1 }],
+      { alice: 2, bob: 3 },
+    ]);
+  });
 });
