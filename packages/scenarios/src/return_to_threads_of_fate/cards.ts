@@ -3,6 +3,12 @@ import {
   cardDbWith,
   encounterSetCode,
   fixed,
+  investigatorNearestTo,
+  itsLocation,
+  move,
+  playAreaOf,
+  setAsideCopy,
+  type Ability,
   type CardDb,
   type CardStats,
 } from '@arkham/engine';
@@ -44,16 +50,37 @@ const set = RETURN_TO_THREADS_OF_FATE_SET;
 const build = setBuilders(set);
 
 /**
+ * Act 3g's "Objective - If the Harbinger of Valusia leaves play, advance.", defeated or vanished,
+ * with its reverse side's "The investigator nearest to the Harbinger of Valusia takes control of
+ * the set-aside Veda Whitsley.": only as the Harbinger leaves does the game still know where it
+ * was, so Veda is handed over here, just before the act advances. An act advanced by hand leaves
+ * her to the players.
+ */
+const harbingerGone: Ability = {
+  window: {
+    on: 'leftPlay',
+    of: 'currentActOrAgenda',
+    filter: { code: RETURN_TO_THE_DOOM_OF_EZTLI_CODES.harbingerOfValusia },
+  },
+  effects: [
+    move(setAsideCopy(codes.vedaWhitsley), playAreaOf(investigatorNearestTo(itsLocation()))),
+    { type: 'Advance', deck: 'act', number: 4 },
+  ],
+};
+
+/**
  * The set's cards as printed, entered by hand from ArkhamDB, the connection symbols read from the
  * card pictures. Rules are printed values, the stage 1 and 2 acts' clue spends at their location
- * and each act 3 leading to Resolution 1 when it is the last act card in play. By hand, from the
+ * and each act 3 leading to Resolution 1 when it is the last act card in play, and act 3g advancing
+ * as the Harbinger of Valusia leaves play. By hand, from the
  * cards' details, as in Threads of Fate: the reverse sides that put their set-aside card into
  * play (The Hastings Estate, Merle Garvin at Miskatonic University, Clinton Freeman at Velma's
  * Diner, Loading Docks with 4 resources) and "Advance to Act 3g", the Harbinger of Valusia (The
  * Sleeper Returns, set aside) spawned with the damage the log records, the
- * acts that advance with clues on Merle Garvin or Clinton Freeman, Loading Docks' resources, the
- * Harbinger leaving play, Veda Whitsley passing to the nearest investigator, the Bystanders'
- * Parleys, The Hastings Estate's medicine and Veda Whitsley's ability. The scenario card (53028)
+ * acts that advance with clues on Merle Garvin or Clinton Freeman, Loading Docks' resources, Veda
+ * Whitsley passing to the investigator nearest to Clinton Freeman or the Loading Docks (act 3g,
+ * Discover the Truth), the Bystanders' Parleys, The Hastings Estate's medicine and Veda Whitsley's
+ * ability. The scenario card (53028)
  * only changes the setup, so it isn't entered: it stays in the box.
  */
 const returnToThreadsOfFateOwnCardDefs: readonly CardStats[] = [
@@ -97,7 +124,7 @@ const returnToThreadsOfFateOwnCardDefs: readonly CardStats[] = [
     code: codes.impossiblePursuit,
     name: 'Impossible Pursuit',
     stage: 3,
-    abilities: [lastActOfAll],
+    abilities: [harbingerGone, lastActOfAll],
   }),
   build.location({
     code: codes.theHastingsEstate,
