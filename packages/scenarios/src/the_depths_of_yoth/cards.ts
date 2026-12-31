@@ -527,8 +527,9 @@ const oneLevelDeeper = whenAdvanced(
  * - Yig taking no damage while another ready Serpent enemy is at its location, and each other
  *   Serpent enemy there gaining alert and retaliate;
  * - Bright Canyon's damage to the poisoned and its action with binoculars;
- * - agenda 7 ending the game with R1.
- * By hand (`docs/tasks/README.md`, the recipe's first pass): agenda 7's extra encounter cards for each doom in play, the Eater's spawn at a random set-aside location (spawn text the
+ * - agenda 7 having the investigators draw 1 more encounter card for each doom in play each mythos
+ *   phase, and ending the game with R1.
+ * By hand (`docs/tasks/README.md`, the recipe's first pass): the Eater's spawn at a random set-aside location (spawn text the
  * engine can't read: the players set it aside and place it, or pick a location in play), the other locations' forced abilities, costs and supply checks, the Relic's action,
  * and the other treacheries.
  */
@@ -579,15 +580,18 @@ export const depthsOfYothOwnCardDefs: readonly CardStats[] = [
     abilities: [...afterDoomSpawning, ...whenAdvancedSpawning((at) => [spawnFromPursuit(at)])],
   }),
   // Its objective, "If each investigator is defeated, advance this agenda", reads (→R1).
-  build.agenda({
-    code: codes.vengeance,
-    name: 'VENGEANCE',
-    stage: 7,
-    abilities: [
-      ...afterDoomSpawning,
-      whenAdvanced(endScenario(DEPTHS_OF_YOTH_RESOLUTIONS.fellIntoTheDepths)),
-    ],
-  }),
+  {
+    ...build.agenda({
+      code: codes.vengeance,
+      name: 'VENGEANCE',
+      stage: 7,
+      abilities: [
+        ...afterDoomSpawning,
+        whenAdvanced(endScenario(DEPTHS_OF_YOTH_RESOLUTIONS.fellIntoTheDepths)),
+      ],
+    }),
+    additionalDrawPerDoom: true,
+  },
   build.act({
     code: codes.journeyToTheNexus,
     name: 'Journey to the Nexus',
