@@ -128,7 +128,14 @@ describe('A Tear in Reality (v. II), agenda 1', () => {
   it('removes the leftmost car from the game and discards the clues the tank holds as it advances', () => {
     const table = started(1);
     const leftmost = table.board.locationOf(tank)!;
+    const anotherCar = table.board.locations.find(({ id }) => id !== leftmost)!.id;
     table.play({ type: 'Advance', deck: 'agenda' });
+    table.play({
+      type: 'MoveInvestigator',
+      investigatorId: tank,
+      to: anotherCar,
+      ignoreConnections: true,
+    });
     table.play({
       type: 'MoveTokens',
       token: 'clue',
@@ -141,6 +148,7 @@ describe('A Tear in Reality (v. II), agenda 1', () => {
 
     expect(table.state.cards[leftmost]?.zone.kind).not.toBe('location');
     expect(table.state.investigators[0]?.tokens.clue ?? 0).toBe(0);
+    expect(table.board.locationOf(tank)).toBe(anotherCar);
   });
 });
 
