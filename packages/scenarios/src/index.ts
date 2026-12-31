@@ -404,11 +404,12 @@ export { FORGOTTEN_AGE_SUPPLIES, PROLOGUE_SHOP } from './the_forgotten_age/suppl
 export {
   DOOM_OF_EZTLI_CODES,
   DOOM_OF_EZTLI_RESOLUTIONS,
+  TEMPLE_RUINS,
   doomOfEztliCardDefs,
   doomOfEztliCards,
 } from './the_doom_of_eztli/cards';
 export { doomOfEztliResolutions } from './the_doom_of_eztli/resolutions';
-export { TEMPLE_RUINS, theDoomOfEztli } from './the_doom_of_eztli/scenario';
+export { theDoomOfEztli } from './the_doom_of_eztli/scenario';
 export {
   ICHTACAS_DESTINATION,
   ICHTACAS_PREY,

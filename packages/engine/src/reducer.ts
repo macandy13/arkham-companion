@@ -46,6 +46,7 @@ import type {
 import type { CardCode, InstanceId, InvestigatorId } from './ids';
 import { activeInvestigators } from './investigators';
 import { seedRng } from './rng';
+import { withoutConnectionsEndingAt } from './map';
 import { withTokenDelta } from './tokens';
 import {
   emptyState,
@@ -291,7 +292,11 @@ export function apply(state: GameState, event: Event): GameState {
         state.meta.flippingBack === event.cardId
           ? withoutKey(state.meta, 'flippingBack')
           : state.meta;
-      return { ...state, meta, [event.deck]: withCurrentCard(state[event.deck], event) };
+      return {
+        ...state,
+        meta: event.deck === 'act' ? withoutConnectionsEndingAt(meta, 'act') : meta,
+        [event.deck]: withCurrentCard(state[event.deck], event),
+      };
     }
     case 'ScenarioEnded':
       return applyScenarioEnded(state, event);

@@ -26,6 +26,7 @@ import {
   encounterSetCode,
   exploreAction,
   explorationDeck,
+  mapId,
   move,
   onlyCopy,
   atEndOfRound,
@@ -108,6 +109,13 @@ export const DOOM_OF_EZTLI_RESOLUTIONS = {
   alejandroRecovered: resolutionId('R2'),
   escapedWithoutTheRelic: resolutionId('R3'),
 } as const;
+
+/**
+ * The temple ruins the investigators explore, entered through the Entryway. Here, not with the
+ * setup, for Return to The Doom of Eztli's Sealed Passage, which puts a location onto it: its cards
+ * can't import the scenario, whose resolutions read those cards.
+ */
+export const TEMPLE_RUINS = mapId('temple-ruins');
 
 /** Id of the choice Burial Pit asks the investigator who put it into play. */
 export const BURIAL_PIT_DECISION = decisionId('theDoomOfEztli.burialPit');

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   atLocation,
+  blankAct,
   blankEnemy,
   blankLocation,
   blankTreachery,
@@ -14,12 +15,16 @@ import {
   instanceId,
   investigatorId,
   mapId,
+  move,
+  neighbours,
   newGame,
   placeLocation,
   PlayTable,
   scenarioDeck,
+  self,
   setAside,
   victoryDisplay,
+  whenAdvanced,
   type InstanceId,
   type InvestigatorId,
   type Zone,
@@ -32,7 +37,11 @@ import {
   resolutionSummary,
   stateAfter,
 } from '@arkham/engine/test/utils';
-import { DOOM_OF_EZTLI_CODES, DOOM_OF_EZTLI_RESOLUTIONS } from '../the_doom_of_eztli/cards';
+import {
+  DOOM_OF_EZTLI_CODES,
+  DOOM_OF_EZTLI_RESOLUTIONS,
+  TEMPLE_RUINS,
+} from '../the_doom_of_eztli/cards';
 import { doomOfEztliResolutions } from '../the_doom_of_eztli/resolutions';
 import {
   FORGOTTEN_AGE_CODES,
@@ -968,6 +977,146 @@ describe('Throne Room', () => {
 
     expect(rejectionOf(() => table.useCardAction(alice, throneRoom)).code).toBe(
       'cardActionConditionUnmet',
+    );
+  });
+});
+
+describe('Sealed Passage', () => {
+  const alice = investigatorId('alice');
+  const bob = investigatorId('bob');
+  const passage = instanceId('sealed_passage');
+  const chamber = instanceId('chamber_of_time');
+  const actOne = instanceId('act_one');
+  const actTwo = instanceId('act_two');
+  const actThree = instanceId('act_three');
+  const exploration = scenarioDeck(explorationDeck);
+  const { keyOfEztli } = RETURN_TO_THE_FORGOTTEN_AGE_SUPPLIES;
+
+  /**
+   * Alice on her turn with bob in the Sealed Passage in act 1, whose reverse side would put a
+   * vengeful act 1 into the victory display; the Chamber of Time is in `chamberIn`.
+   */
+  const passageTable = (chamberIn: Zone) =>
+    newGame()
+      .withScenarioDecks([explorationDeck])
+      .withLocation(
+        passage,
+        cardIn(returnToTheDoomOfEztliCards, RETURN_TO_THE_DOOM_OF_EZTLI_CODES.sealedPassage),
+        { revealed: true, map: TEMPLE_RUINS },
+      )
+      .withCard(
+        chamber,
+        cardIn(returnToTheDoomOfEztliCards, RETURN_TO_THE_DOOM_OF_EZTLI_CODES.chamberOfTime),
+        chamberIn,
+      )
+      .withAct(
+        actOne,
+        blankAct('act_one', {
+          stage: { number: 1 },
+          abilities: [whenAdvanced(move(self(), victoryDisplay))],
+        }),
+      )
+      .withAct(actTwo, blankAct('act_two', { stage: { number: 2 } }))
+      .withAct(actThree, blankAct('act_three', { stage: { number: 3 } }))
+      .withInvestigator(alice, { locationId: passage })
+      .withInvestigator(bob, { locationId: passage })
+      .withTurnOf(alice);
+  const aliceHasTheKey = logCarrying({ alice: [keyOfEztli], bob: [] });
+
+  it.each([
+    { chamberIn: setAside, where: 'set aside' },
+    { chamberIn: exploration, where: 'in the exploration deck' },
+  ])(
+    'puts the Chamber of Time, $where, into play with its 4 clues and 1 doom and skips to act 2 for alice’s action',
+    ({ chamberIn }) => {
+      const table = PlayTable.start(passageTable(chamberIn).withCampaign(aliceHasTheKey));
+
+      table.useCardAction(alice, passage);
+
+      expect(table.state.cards[chamber]).toMatchObject({
+        zone: { kind: 'location', mapId: TEMPLE_RUINS },
+        faceUp: true,
+        tokens: { clue: 4, doom: 1 },
+      });
+      expect(table.state.act.current).toBe(actTwo);
+      expect(table.state.cards[actOne]?.zone).toEqual({ kind: 'outOfGame' });
+      expect(table.board.investigator(alice).actions).toBe(2);
+    },
+  );
+
+  it('connects the passage and the chamber both ways until act 2 is over', () => {
+    const table = PlayTable.start(passageTable(setAside).withCampaign(aliceHasTheKey));
+
+    table.useCardAction(alice, passage);
+    table.moveTo(alice, chamber);
+    table.moveTo(alice, passage);
+    bobsTurnInRoundTwo(table);
+    expect(neighbours(table.ctx, table.state, passage)).toEqual([chamber]);
+    table.play({ type: 'Advance', deck: 'act' });
+
+    expect(neighbours(table.ctx, table.state, passage)).toEqual([]);
+  });
+
+  it('stays in act 2 when alice takes its action there, and still finds the chamber', () => {
+    const table = PlayTable.start(passageTable(exploration).withCampaign(aliceHasTheKey));
+    table.play({ type: 'Advance', deck: 'act' });
+
+    table.useCardAction(alice, passage);
+
+    expect(table.state.act.current).toBe(actTwo);
+    expect(neighbours(table.ctx, table.state, passage)).toEqual([chamber]);
+  });
+
+  it('shuffles the exploration deck it searched', () => {
+    const table = PlayTable.start(
+      passageTable(setAside)
+        .withCard(instanceId('snake_pit'), blankLocation('snake_pit'), exploration)
+        .withCard(instanceId('throne_room'), blankLocation('throne_room'), exploration)
+        .withCampaign(aliceHasTheKey),
+    );
+
+    table.useCardAction(alice, passage);
+
+    expect(table.events).toContainEqual(
+      expect.objectContaining({ type: 'DeckShuffled', zone: exploration }),
+    );
+  });
+
+  it('connects the passage to a chamber already in play', () => {
+    const chamberOnTheMap: Zone = { kind: 'location', mapId: TEMPLE_RUINS };
+    const table = PlayTable.start(passageTable(chamberOnTheMap).withCampaign(aliceHasTheKey));
+
+    table.useCardAction(alice, passage);
+
+    expect(neighbours(table.ctx, table.state, passage)).toEqual([chamber]);
+  });
+
+  it('lets alice take its action in a standalone game that doesn’t know who has the key', () => {
+    const table = PlayTable.start(passageTable(setAside));
+
+    table.useCardAction(alice, passage);
+
+    expect(neighbours(table.ctx, table.state, passage)).toEqual([chamber]);
+  });
+
+  it('refuses alice its action when only bob has the Key of Eztli', () => {
+    const bobHasTheKey = logCarrying({ alice: [], bob: [keyOfEztli] });
+    const table = PlayTable.start(passageTable(setAside).withCampaign(bobHasTheKey));
+
+    expect(rejectionOf(() => table.useCardAction(alice, passage)).code).toBe(
+      'cardActionConditionUnmet',
+    );
+  });
+
+  it('refuses bob, who has the key too, its action the round after alice took it', () => {
+    const bothHaveTheKey = logCarrying({ alice: [keyOfEztli], bob: [keyOfEztli] });
+    const table = PlayTable.start(passageTable(setAside).withCampaign(bothHaveTheKey));
+
+    table.useCardAction(alice, passage);
+    bobsTurnInRoundTwo(table);
+
+    expect(rejectionOf(() => table.useCardAction(bob, passage)).code).toBe(
+      'cardActionLimitReached',
     );
   });
 });

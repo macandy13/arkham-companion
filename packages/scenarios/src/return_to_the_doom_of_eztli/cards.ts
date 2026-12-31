@@ -19,17 +19,21 @@ import {
   noCluesHere,
   not,
   onChosen,
+  onlyCopy,
   perInvestigator,
   placeDoomOnSelf,
   placeResourcesOnSelf,
+  putLocationIntoPlay,
   recordInYourSupplies,
   removeDoomFrom,
   resignAction,
+  scenarioDeck,
   self,
   setAside,
   setAsideKeeping,
   shuffleEncounterTopInto,
   shuffleScenarioDeck,
+  skipToStage,
   spawnEnemyAt,
   thereAre,
   thatCard,
@@ -52,7 +56,12 @@ import {
 } from '../the_forgotten_age/supplies';
 import { mayHave } from '../the_forgotten_age/supply_checks';
 import { eachTreacheryAndEnemyOnTop } from '../the_forgotten_age/treachery_check';
-import { chamberOfTimeEntersPlay, doomOfEztliCards, templeActs } from '../the_doom_of_eztli/cards';
+import {
+  TEMPLE_RUINS,
+  chamberOfTimeEntersPlay,
+  doomOfEztliCards,
+  templeActs,
+} from '../the_doom_of_eztli/cards';
 
 /** ArkhamDB encounter set code of Return to The Doom of Eztli's own set. */
 const RETURN_TO_THE_DOOM_OF_EZTLI_SET = encounterSetCode('return_to_the_doom_of_eztli');
@@ -200,14 +209,37 @@ const takeTheScepter: CardAction = {
   effects: [recordInYourSupplies(RETURN_TO_THE_FORGOTTEN_AGE_SUPPLIES.mysteriousScepter)],
 };
 
+const { chamberOfTime } = codes;
+
+/**
+ * Sealed Passage's "[action] Check your supplies. If you have the Key of Eztli: Search the
+ * exploration deck and all set-aside cards for Chamber of Time and put it into play. If it is act
+ * 1a, skip directly to act 2a. For the remainder of this act, Sealed Passage is connected to Chamber
+ * of Time and vice versa. (Group limit once per game.)" In play already, the Chamber is not found
+ * there, and the rest happens all the same. The deck was searched, so it is shuffled. "This act" is act 2 by then, which the connection comes after.
+ */
+const unlockTheChamber: CardAction = {
+  limit: { per: 'game', group: true },
+  condition: mayHave(RETURN_TO_THE_FORGOTTEN_AGE_SUPPLIES.keyOfEztli, 'you'),
+  effects: [
+    ...putLocationIntoPlay(
+      eachInZone([scenarioDeck(explorationDeck), setAside], { code: chamberOfTime }),
+      TEMPLE_RUINS,
+      { withClues: true },
+    ),
+    shuffleScenarioDeck(explorationDeck),
+    skipToStage('act', 2),
+    connectUntil(self(), onlyCopy(chamberOfTime), 'act'),
+  ],
+};
+
 /**
  * The set's cards as printed, entered by hand from ArkhamDB, the connection symbols read from the
  * card pictures. The Chamber of Time prints the tilde (Your House's squiggle, which no other
- * location here has), the triangle and the T. Every rule not listed below as by hand runs
- * in the app. The scenario card asks to be attached to the scenario reference card as a reminder; the
+ * location here has), the triangle and the T. Every rule runs in the app. The scenario card asks to be attached to the scenario reference card as a reminder; the
  * setup keeps it next to the agenda deck instead, as the board has no place on the reference card,
  * for its rule "Forced - After a successful exploration ends: Shuffle the top card of the
- * encounter deck into the exploration deck." By hand, from the card's details: Sealed Passage's Key of Eztli.
+ * encounter deck into the exploration deck."
  */
 const returnToTheDoomOfEztliOwnCardDefs: readonly CardStats[] = [
   scenarioCard({
@@ -259,6 +291,7 @@ const returnToTheDoomOfEztliOwnCardDefs: readonly CardStats[] = [
     cluesPerInvestigator: 0,
     symbol: 'diamond',
     connectsTo: ['circle', 'square', 'star'],
+    actions: [unlockTheChamber],
   }),
   build.location({
     code: codes.mosaicChamber,
