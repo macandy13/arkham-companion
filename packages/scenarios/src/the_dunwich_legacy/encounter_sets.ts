@@ -38,6 +38,7 @@ import {
   SKILL_NAMES,
   skillTest,
   statOf,
+  takeDamage,
   takeHorror,
   whenRevealed,
   you,
@@ -97,10 +98,24 @@ export const DUNWICH_DECISIONS = {
   terrorFromBeyond: decisionId('theDunwichLegacy.terrorFromBeyond'),
   /** Terror from Beyond, a later copy drawn this phase: which two card types each player discards. */
   terrorFromBeyondTwoTypes: decisionId('theDunwichLegacy.terrorFromBeyondTwoTypes'),
+  /** Twist of Fate: which kind of chaos token did the drawer reveal? */
+  twistOfFate: decisionId('theDunwichLegacy.twistOfFate'),
 } as const;
 const pushedIntoTheBeyond = decisionTextKey(DUNWICH_DECISIONS.pushedIntoTheBeyond);
 const terrorFromBeyond = decisionTextKey(DUNWICH_DECISIONS.terrorFromBeyond);
 const terrorFromBeyondTwoTypes = decisionTextKey(DUNWICH_DECISIONS.terrorFromBeyondTwoTypes);
+const twistOfFateKey = decisionTextKey(DUNWICH_DECISIONS.twistOfFate);
+
+/**
+ * Twist of Fate's "Reveal a random token from the chaos bag", then its effect by the token. The
+ * token comes out of the players' own bag or the app's (its chaos bag pulls tokens outside a
+ * test), so the app asks the drawer which kind it was, as for Stone Altar.
+ */
+const revealTwistOfFate = youMustEither(DUNWICH_DECISIONS.twistOfFate, `${twistOfFateKey}.prompt`, [
+  { id: 'elderSignOrPositive', label: `${twistOfFateKey}.elderSignOrPositive`, effects: [] },
+  { id: 'otherNumber', label: `${twistOfFateKey}.otherNumber`, effects: [takeDamage(1)] },
+  { id: 'symbol', label: `${twistOfFateKey}.symbol`, effects: [takeHorror(2)] },
+]);
 
 /**
  * "If this is not the first copy of Terror from Beyond drawn this phase": the copies drawn from the
@@ -152,7 +167,9 @@ const thrallTraits = ['Creature', 'Monster', 'Abomination'];
  * or heal and attach to an Abomination) and Pushed into the Beyond's shuffled asset and discards,
  * with the drawer saying whether a copy was discarded, and Cursed Luck's -1 during the skill tests
  * of the investigator who holds it until they succeed by 1 or more, and Hunted Down's step of each
- * unengaged Criminal toward its drawer, attacking them if it engages them. The other
+ * unengaged Criminal toward its drawer, attacking them if it engages them, Light of Aforgomon's
+ * direct wounds, Terror from Beyond's discards by card type, Arcane Barrier's test to move into
+ * or out of its location and Twist of Fate's damage or horror for the token its drawer names. The other
  * treacheries are marked `byHand`, and the enemies' other forced and constant texts (the Wizard's
  * attack on a drawn Hex or Pact, the Avian Thrall's -3 fight against Ranged, Firearm and Spell
  * assets, O'Bannion's Thug's ban on gaining resources and the Conglomeration's discarded Melee
@@ -286,7 +303,7 @@ export const dunwichEncounterCardDefs: readonly CardStats[] = [
     set: sets.badLuck,
     traits: ['Omen'],
     quantity: 3,
-    byHand: true,
+    abilities: [whenRevealed(revealTwistOfFate)],
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [],
     revelationWounds: [

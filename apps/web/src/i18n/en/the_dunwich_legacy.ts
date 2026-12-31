@@ -24,6 +24,12 @@ export const theDunwichLegacyTexts = {
         assetSkill: 'Assets and skills',
         eventSkill: 'Events and skills',
       },
+      twistOfFate: {
+        prompt: '{{card}}: reveal a random token from the chaos bag. Which did you reveal?',
+        elderSignOrPositive: 'Elder sign or a positive number: nothing happens',
+        otherNumber: 'Any other number: take 1 damage',
+        symbol: 'Skull, cultist, tablet, elder thing or auto-fail: take 2 horror',
+      },
     },
     theHouseAlwaysWins: {
       resolution: {
