@@ -160,8 +160,8 @@ export const whereDoomAwaits: ScenarioDefinition = {
     hardExpert: {
       skull: alteredHere(-2, -5),
       cultist: { value: null, revealsAnother: revealAnother() },
-      // "-3. If it is Agenda 2, you automatically fail instead": no value can say that, so the
-      // players read the card (follow-up for a conditional automatic fail).
+      // "-3. If it is Agenda 2, you automatically fail instead": the players read the card until
+      // it takes a `failsWhile` condition (follow-up #3221).
       tablet: null,
       elderThing: null,
     },
