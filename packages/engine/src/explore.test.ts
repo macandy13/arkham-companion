@@ -297,7 +297,7 @@ describe('PutLocationIntoPlay of an explored location', () => {
 describe('After a successful exploration ends', () => {
   /** The Return to scenario card's rule, beside the agenda deck: it is in play, so its ability fires. */
   const returnToCard = blankScenarioCard('return_to_the_untamed_wilds', {
-    abilities: [afterSuccessfulExploration(shuffleEncounterTopInto(explorationDeck, 1))],
+    abilities: [afterSuccessfulExploration(...shuffleEncounterTopInto(explorationDeck, 1))],
   });
   const aliceFindsTheRiverCanyon = aliceAtCamp
     .withCard(instanceId('return_to_card'), returnToCard, nextToDeck('agenda'))
@@ -335,6 +335,25 @@ describe('After a successful exploration ends', () => {
     );
 
     expect(idsIn(after, exploration)).toEqual(['encounter_top']);
+  });
+
+  it('turns the discarded snake bite into the encounter deck once the last encounter card went into the exploration deck', () => {
+    const { context, state } = aliceAtCamp
+      .withCard(instanceId('return_to_card'), returnToCard, nextToDeck('agenda'))
+      .withCard(instanceId('river_canyon'), riverCanyon, exploration)
+      .withCard(instanceId('encounter_last'), overgrowth, encounterDeck)
+      .withCard(instanceId('snake_bite'), blankTreachery('snake_bite'), encounterDiscard)
+      .start();
+
+    const after = stateAfter(
+      context,
+      state,
+      aliceExplores,
+      placeLocation(instanceId('river_canyon'), mapId('main'), { column: 4, row: 2 }),
+    );
+
+    expect(idsIn(after, exploration)).toEqual(['encounter_last']);
+    expect(idsIn(after, encounterDeck)).toEqual(['snake_bite']);
   });
 
   it('waits while the found River Canyon is still set aside', () => {
@@ -381,7 +400,7 @@ describe('“Shuffle an equal number of cards” after clues are discovered', ()
         temple,
         blankLocation('temple', {
           abilities: [
-            afterDiscoveringClues(shuffleEncounterTopInto(explorationDeck, 'cluesDiscovered')),
+            afterDiscoveringClues(...shuffleEncounterTopInto(explorationDeck, 'cluesDiscovered')),
           ],
         }),
         { revealed: true, clues },
@@ -390,8 +409,7 @@ describe('“Shuffle an equal number of cards” after clues are discovered', ()
       .withScenarioDecks([explorationDeck])
       .withCard(instanceId('snake'), blankTreachery('snake'), encounterDeck)
       .withCard(instanceId('vines'), blankTreachery('vines'), encounterDeck)
-      .withCard(instanceId('mist'), blankTreachery('mist'), encounterDeck)
-      .start();
+      .withCard(instanceId('mist'), blankTreachery('mist'), encounterDeck);
 
   it.each([
     { clues: 5, discovers: 2, shuffled: ['snake', 'vines'] },
@@ -400,7 +418,7 @@ describe('“Shuffle an equal number of cards” after clues are discovered', ()
   ])(
     'shuffles $shuffled in when alice discovers up to $discovers of $clues clues',
     ({ clues, discovers, shuffled }) => {
-      const { context, state } = aliceAtTheTemple(clues);
+      const { context, state } = aliceAtTheTemple(clues).start();
 
       const after = stateAfter(context, state, {
         type: 'DiscoverClues',
@@ -414,6 +432,27 @@ describe('“Shuffle an equal number of cards” after clues are discovered', ()
       expect(new Set(idsIn(after, exploration))).toEqual(new Set(shuffled));
     },
   );
+
+  it('turns the discard into the encounter deck once the 3 clues alice discovers have emptied it, the next clue shuffling in 1 more', () => {
+    const { context, state } = aliceAtTheTemple(5)
+      .withCard(instanceId('fever'), blankTreachery('fever'), encounterDiscard)
+      .withCard(instanceId('rats'), blankTreachery('rats'), encounterDiscard)
+      .start();
+    const threeClues = {
+      type: 'DiscoverClues',
+      investigatorId: alice,
+      locationId: temple,
+      amount: 3,
+      investigation: true,
+    } as const;
+
+    const emptied = stateAfter(context, state, threeClues);
+    const oneMore = stateAfter(context, emptied, { ...threeClues, amount: 1 });
+
+    expect(new Set(idsIn(emptied, encounterDeck))).toEqual(new Set(['fever', 'rats']));
+    expect(idsIn(emptied, encounterDiscard)).toEqual([]);
+    expect(idsIn(oneMore, exploration)).toHaveLength(4);
+  });
 });
 
 describe('An explored location whose explorer moves later', () => {
@@ -421,7 +460,7 @@ describe('An explored location whose explorer moves later', () => {
   const snake = instanceId('snake');
   /** Shuffles the encounter deck's top card into the exploration deck as an exploration ends. */
   const returnToCard = blankScenarioCard('return_to_the_doom_of_eztli', {
-    abilities: [afterSuccessfulExploration(shuffleEncounterTopInto(explorationDeck, 1))],
+    abilities: [afterSuccessfulExploration(...shuffleEncounterTopInto(explorationDeck, 1))],
   });
   /** Alice explores the River Canyon from the camp, where a snake spawns before `ending`. */
   const aliceFindsTheSnake = (ending: AbilityEffect) =>

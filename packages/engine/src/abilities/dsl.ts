@@ -470,7 +470,7 @@ export function thisIsReady(): AbilityCondition {
 
 /**
  * A forced ability "after a successful exploration ends" (`ExplorationEnded`), written
- * `afterSuccessfulExploration(shuffleEncounterTopInto(explorationDeck, 1))` on a Return to The
+ * `afterSuccessfulExploration(...shuffleEncounterTopInto(explorationDeck, 1))` on a Return to The
  * Forgotten Age scenario card.
  */
 export function afterSuccessfulExploration(...effects: AbilityEffect[]): Ability {
@@ -2767,16 +2767,20 @@ export function discardEncounterTop(count: number): AbilityEffect {
  * the scenario deck `deck` and that deck is shuffled, fewer when the encounter deck holds fewer.
  * An empty exploration deck takes the card too: the rule against shuffling a single card into an
  * empty deck names only the player and encounter decks (`MoveCard.shuffled`). After a discovery,
- * `'cluesDiscovered'` is "an equal number of cards" (Riverside Temple).
+ * `'cluesDiscovered'` is "an equal number of cards" (Riverside Temple). An encounter deck it emptied
+ * takes its discard back as the last step (`refillEncounterDeck`).
  */
 export function shuffleEncounterTopInto(
   deck: ScenarioDeck,
   count: number | 'cluesDiscovered',
-): AbilityEffect {
-  return forEachCard(
-    eachInZone(encounterDeck, { top: count }),
-    move(thatCard(), scenarioDeck(deck), 'shuffled'),
-  );
+): AbilityEffect[] {
+  return [
+    forEachCard(
+      eachInZone(encounterDeck, { top: count }),
+      move(thatCard(), scenarioDeck(deck), 'shuffled'),
+    ),
+    refillEncounterDeck(),
+  ];
 }
 
 /**
