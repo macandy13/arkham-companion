@@ -5,13 +5,16 @@ import {
   cardDbWith,
   encounterSetCode,
   explorationDeck,
+  flipDoomToClues,
   perInvestigator,
+  placeDoomOnSelf,
   placeResourcesOnSelf,
   resignAction,
   self,
   setAsideKeeping,
   shuffleEncounterTopInto,
   tokensOn,
+  whenEntersPlay,
   whenTokensOnSelf,
   type AbilityCondition,
   type CardDb,
@@ -61,7 +64,7 @@ const badlyDamaged: AbilityCondition = {
  * supplies" ability (the Entryway's torches, Sealed Passage's Key of Eztli, Mosaic Chamber's
  * canteen, Tomb of the Ancients' rope, Ancient Hall's compass, Grand Chamber's map), the Throne
  * Room's Mysterious Scepter (the players record it in their supplies) and its vengeance while it
- * has doom, Snake Pit's Pit Vipers, and Ancient Hall's doom as it enters play and its flips.
+ * has doom, and Snake Pit's Pit Vipers.
  */
 const returnToTheDoomOfEztliOwnCardDefs: readonly CardStats[] = [
   scenarioCard({
@@ -165,6 +168,13 @@ const returnToTheDoomOfEztliOwnCardDefs: readonly CardStats[] = [
     cluesPerInvestigator: 1,
     symbol: 'square',
     connectsTo: ['circle', 'diamond', 'heart'],
+    abilities: [whenEntersPlay(placeDoomOnSelf(perInvestigator(1)))],
+    actions: [
+      {
+        condition: { kind: 'valueOf', value: tokensOn(self(), 'doom'), min: 1 },
+        effects: [flipDoomToClues(self(), 1)],
+      },
+    ],
   }),
   build.location({
     code: codes.grandChamber,

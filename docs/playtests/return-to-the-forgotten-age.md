@@ -22,10 +22,14 @@ Each scenario's own checklist holds for its Return to version too ([The Untamed 
 - [ ] The encounter deck uses Doomed Expedition, Venomous Hate, Temporal Hunters and the Cult of Pnakotus instead of Expedition, Yig's Venom, Temporal Flux and the Dark Cult.
 - [ ] The new Harbinger of Valusia has 2 more fight and 2 less evade from 5 damage per investigator on. It takes 1 resource once a successful attack or evasion attempt has ended; at 2 per investigator it is set aside with all its damage, the last attack's included. Unlike the original one it does not retaliate while exhausted.
 
+**Return to The Doom of Eztli**
+
+- [ ] Ancient Hall enters play with 1 doom per investigator; its action turns 1 of its doom into a clue. The compass flips one more by hand.
+
 **Return to Threads of Fate**
 
-- [ ] When the Harbinger of Valusia leaves play, vanishing included, advance act 3g by hand.
 - [ ] The setup asks how the investigators follow the Advertiser's story and builds the fourth, "g/h" act deck from the answer.
+- [ ] With act 3g, Impossible Pursuit, in play, advance it by hand when the Harbinger of Valusia leaves play, vanishing included.
 - [ ] Completing act 3h records that you recruited the help of another expedition, shown on the log, and offers Veda Whitsley.
 - [ ] With the log saying the Harbinger is still alive, the end replaces its damage with the damage on the new Harbinger now, or crosses the sentence out once it is in the victory display (also in Return to The Boundary Beyond and Return to Heart of the Elders Part 2, which set it aside with its logged damage and bring it out on agenda 1's reverse side).
 - [ ] The resolution reminds you that the act experience can't buy cards and goes to the Resupply Point first, where up to 10 experience buy supply points.

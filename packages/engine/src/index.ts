@@ -258,6 +258,7 @@ export {
   afterYouFail,
   whenInvestigatedWithoutSucceedingBy,
   flipCluesToDoom,
+  flipDoomToClues,
   flipYourCluesToDoom,
   afterEnemyDefeatedHere,
   afterYouDefeatOrEvadeHere,
