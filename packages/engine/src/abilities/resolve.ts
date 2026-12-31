@@ -344,12 +344,10 @@ export function resolveEffect(
   if (effect.type === 'Advance' && effect.by !== undefined)
     return advanceBy(ctx, state, effect, opened);
   const offered = withOfferedOptions(ctx, state, effect, opened);
-  if (Array.isArray(offered)) {
-    // Several effects wait for each other, as the ones of an answered option do: the second pick
-    // of "place 1 on the bottom, order the other 2" reads the deck the first one left.
-    if (offered.length > 1) return deferred(offered, opened);
-    return offered.flatMap((inner) => resolveEffect(ctx, state, inner, opened));
-  }
+  if (Array.isArray(offered))
+    return offered.flatMap((inner) =>
+      waitsItsTurn(inner) ? deferred([inner], opened) : resolveEffect(ctx, state, inner, opened),
+    );
   const refs = windowRefs(ctx, state, opened);
   const ready = withDeferredOutcomes(
     withDifficultyChanges(ctx, state, onDrawersDeck(ctx, state, offered, refs), opened),
@@ -521,7 +519,8 @@ function repeatsOf(
 /**
  * A choice with only the options whose `when` holds as `opened` resolves, before its references
  * become IDs (they would turn the condition's `you()` into an ID too); the effects of the one
- * option left, as there is nothing to ask; none when no option is left. Any other effect as it is.
+ * option left, as there is nothing to ask, resolved as an answer's are; none when no option is
+ * left. Any other effect as it is.
  */
 function withOfferedOptions(
   ctx: EngineContext,
@@ -637,9 +636,7 @@ function withDeferredOutcomes(effect: AbilityEffect, opened: OpenedWindow): unkn
       commands: option.commands.map((inner) => {
         // A test the option asks for ("test [willpower] or [intellect]") defers its own outcomes.
         if (inner.type === 'TestSkill') return withDeferredOutcomes(inner, opened);
-        return repeatedRef(inner) === undefined && pickedRef(inner) === undefined
-          ? inner
-          : deferred([inner], opened)[0];
+        return waitsItsTurn(inner) ? deferred([inner], opened)[0] : inner;
       }),
     }));
     return { ...effect, decision: { ...effect.decision, options } };
@@ -655,6 +652,17 @@ function withDeferredOutcomes(effect: AbilityEffect, opened: OpenedWindow): unkn
     onPass: deferredOutcomes(effect.onPass, opened),
     onFail: deferredOutcomes(effect.onFail, opened),
   };
+}
+
+/**
+ * Whether an effect of a choice's option reads its cards or investigators only when its turn comes:
+ * one on each of several or on a picked one, which the option's earlier effects may have changed
+ * (The Depths of Yoth's act 1b draws the next start from the locations it just set aside). The
+ * others name their card as the choice is raised, so that a card the option turns over is still
+ * found by its front's code (the Angry Mob on Finding Agent Harper's back).
+ */
+function waitsItsTurn(effect: AbilityEffect): boolean {
+  return repeatedRef(effect) !== undefined || pickedRef(effect) !== undefined;
 }
 
 /** The first reference in `effect` with candidates (`Selector`), if it holds one. */

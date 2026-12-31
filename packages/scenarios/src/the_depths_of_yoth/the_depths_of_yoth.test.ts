@@ -39,6 +39,7 @@ import {
   type ScenarioContext,
   type ScenarioOutcome,
   type Zone,
+  victoryDisplay,
 } from '@arkham/engine';
 import {
   answer,
@@ -858,20 +859,17 @@ describe('The Depths of Yoth act 1b resetting the level, Roland at Steps of Yoth
       codes.crumblingPrecipice,
       codes.forkedPath,
       codes.hallOfHeresy,
-    ];
+    ].map((code) => instanceId(`${code}#1`));
     const state = stateAfter(
       ctx,
       levelOne(),
-      ...otherCaves.map((code) => ({
-        type: 'MoveCard' as const,
-        cardId: instanceId(`${code}#1`),
-        to: { kind: 'victoryDisplay' as const },
-      })),
+      ...otherCaves.map((cardId): Command => ({ type: 'MoveCard', cardId, to: victoryDisplay })),
       advanceAct,
     );
 
     expect(namesIn(state, { kind: 'location', mapId: YOTH })).toEqual(['Bright Canyon']);
-    expect(state.cards[brightCanyon]).toMatchObject({ faceUp: true, tokens: { clue: 4 } });
+    expect(state.cards[brightCanyon]?.faceUp).toBe(true);
+    expect(state.cards[brightCanyon]?.tokens).toEqual({ clue: 4 });
   });
 
   it('builds the exploration deck of Steps of Yoth and 4 of the other locations, the last 4 set aside', () => {
