@@ -6,7 +6,9 @@ import {
   type InterludeStep,
   type LogCondition,
   logSays,
+  record,
 } from '@arkham/engine';
+import { devilReef } from '../devil_reef/scenario';
 import { inTooDeep } from '../in_too_deep/scenario';
 import { thePitOfDespair } from '../the_pit_of_despair/scenario';
 import {
@@ -103,6 +105,58 @@ export const THE_SYZYGY: InterludeDefinition = {
       ],
     },
     { kind: 'byHand', textKey: `${syzygyTexts}.spendExperience` },
+  ],
+};
+
+/** The translation keys of Beneath the Waves' texts, below the campaign's story key. */
+const beneathTheWavesTexts = 'story.theInnsmouthConspiracy.beneathTheWaves';
+
+/**
+ * One of Beneath the Waves' sections: "Was the [`key`] key on the current act or controlled by an
+ * investigator when the scenario ended?" The game doesn't carry where the keys ended into the
+ * campaign, so the players answer (Devil Reef's resolution tells them to leave the keys where they
+ * are until now). Yes: "The conspiracy deepens. Every investigator records 2 additional experience
+ * under 'Unspent Experience'", its chaos token joins the bag for the rest of the campaign, and the
+ * log records that its story asset was brought to the lighthouse.
+ */
+function keySection(
+  key: 'purple' | 'white' | 'black',
+  token: 'cultist' | 'tablet' | 'elderThing',
+  brought: string,
+): InterludeStep {
+  return {
+    kind: 'decide',
+    questionKey: `${beneathTheWavesTexts}.${key}Key.question`,
+    options: [
+      {
+        labelKey: `${beneathTheWavesTexts}.${key}Key.yes`,
+        steps: [
+          { kind: 'awardXp', to: 'each', amount: 2 },
+          { kind: 'addChaosToken', token },
+          record(brought),
+        ],
+      },
+      { labelKey: `${beneathTheWavesTexts}.${key}Key.no`, steps: [] },
+    ],
+  };
+}
+
+/**
+ * Interlude III, Beneath the Waves, after Devil Reef: a section for each of the purple, white and
+ * black keys, then "Return Thomas Dawson to the collection. If an investigator earned Elina Harper
+ * … they may add her back to their deck", and "each investigator may now spend the experience
+ * recorded under 'Unspent Experience'": both by hand, as the app keeps no player decks and the log
+ * no separate unspent amount. The section for no keys is story only.
+ */
+export const BENEATH_THE_WAVES: InterludeDefinition = {
+  id: interludeId('beneath-the-waves'),
+  afterScenario: devilReef.id,
+  steps: [
+    keySection('purple', 'cultist', INNSMOUTH_STORY.theIdolWasBroughtToTheLighthouse),
+    keySection('white', 'tablet', INNSMOUTH_STORY.theMantleWasBroughtToTheLighthouse),
+    keySection('black', 'elderThing', INNSMOUTH_STORY.theHeaddressWasBroughtToTheLighthouse),
+    { kind: 'byHand', textKey: `${beneathTheWavesTexts}.returnThomasDawson` },
+    { kind: 'byHand', textKey: `${beneathTheWavesTexts}.spendExperience` },
   ],
 };
 
