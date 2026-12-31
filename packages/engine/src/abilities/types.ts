@@ -1252,7 +1252,8 @@ export type Quantity =
   | { kind: 'keys'; who: RelativeInvestigator; key?: Key; together?: true }
   | { kind: 'chaosTokens'; token: ChaosToken }
   | { kind: 'carried'; token: TokenKind }
-  | { kind: 'barriers'; around: RelativeCard };
+  | { kind: 'barriers'; around: RelativeCard }
+  | { kind: 'floodLevel'; who: RelativeInvestigator };
 
 /**
  * What the table adds to a card's skill test difficulty (`TestSkill.difficultyChanges`):

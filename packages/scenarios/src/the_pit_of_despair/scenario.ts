@@ -1,21 +1,19 @@
 import {
-  eachInPlay,
   GRID_CELLS_PER_CARD,
   keysControlled,
   mapId,
   scenarioId,
   takeDamage,
   takeHorror,
-  thereAre,
   you,
-  yourLocation,
   type AbilityCondition,
   type AbilityEffect,
   type CountedToken,
-  type FloodedFilter,
   type GridCell,
   type ScenarioDefinition,
   type TokenEffect,
+  yourFloodLevel,
+  yourLocationIsFlooded,
 } from '@arkham/engine';
 import { referenceCard } from '../reference_card';
 import { DEVOURER_BELOW_SETS } from '../the_devourer_below/cards';
@@ -60,10 +58,6 @@ const firstTunnels = [
   INNSMOUTH_CODES.undergroundRiver,
 ];
 
-/** "Your location is flooded" (`'any'`) or at that level. */
-const yourLocationIs = (flooded: FloodedFilter): AbilityCondition =>
-  thereAre(eachInPlay({ typeCode: 'location', at: yourLocation(), flooded }), { min: 1 });
-
 /**
  * The skull: "-1 (-2 instead if your location is partially flooded; -3 instead if your location is
  * fully flooded)", `base` the unflooded value: one more for a flooded location, one more again for
@@ -71,19 +65,7 @@ const yourLocationIs = (flooded: FloodedFilter): AbilityCondition =>
  */
 const skull = (base: number): CountedToken => ({
   kind: 'minusX',
-  x: {
-    kind: 'total',
-    of: [
-      {
-        kind: 'count',
-        of: eachInPlay({ typeCode: 'location', at: yourLocation(), flooded: 'any' }),
-      },
-      {
-        kind: 'count',
-        of: eachInPlay({ typeCode: 'location', at: yourLocation(), flooded: 'full' }),
-      },
-    ],
-  },
+  x: { kind: 'sum', of: yourFloodLevel() },
   plus: base,
 });
 
@@ -99,7 +81,10 @@ const youControlAKey: AbilityCondition = { kind: 'valueOf', value: keysControlle
 /** One side of the reference card, its effects on a failed test or as the token is revealed. */
 const referenceSide = (skullBase: number, timing: 'failed' | 'revealed') => ({
   skull: skull(skullBase),
-  cultist: { value: -2, effects: [tokenEffect(timing, takeDamage(1), yourLocationIs('any'))] },
+  cultist: {
+    value: -2,
+    effects: [tokenEffect(timing, takeDamage(1), yourLocationIsFlooded('any'))],
+  },
   tablet: { value: -2, effects: [tokenEffect(timing, takeHorror(1), youControlAKey)] },
   elderThing: { value: -3, effects: [tokenEffect(timing, amalgamRisesEngagedWithYou)] },
 });

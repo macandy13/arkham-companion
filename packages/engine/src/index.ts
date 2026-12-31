@@ -365,6 +365,8 @@ export {
   vengeancePoints,
   tokensItCarried,
   barriersAround,
+  yourFloodLevel,
+  yourLocationIsFlooded,
   changeBarriers,
   removeBarrier,
   placeBarrier,
