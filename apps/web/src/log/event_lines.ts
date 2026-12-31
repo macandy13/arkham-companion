@@ -592,6 +592,12 @@ function playerCardLine(t: TFunction, names: Names, command: PlayerCardCommand):
         investigator,
         cards: cardTypeList(t, command.types),
       });
+    case 'DiscardEachNonWeakness':
+      return t('log.playerCards.discardEachNonWeakness', { investigator });
+    case 'DiscardAndRedraw':
+      return t('log.playerCards.discardAndRedraw', { investigator, count: command.extra });
+    case 'DrawHandUpTo':
+      return t('log.playerCards.drawHandUpTo', { investigator, count: command.cards });
     case 'DiscardFromDeck':
       return t(
         command.removedFromGame === true

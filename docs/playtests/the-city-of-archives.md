@@ -39,6 +39,7 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 - [ ] Each investigator card shows hand size 6 under agenda 2 and 4 under agenda 3, and 2 more while in the Yithian Orrery. As agenda 2 advances, each investigator with a pendant is handed 2 cards to draw, and under agenda 3 theirs stays 8 (10 in the Yithian Orrery).
 - [ ] Entering the Interview Room (Ichor-Filled Chamber) tests willpower (3) and deals 1 horror for each point it fails by.
 - [ ] At the end of each round the Great Library gets clues up to 4 again.
+- [ ] The Towers of Pnakotus offer an action once per turn that hands you one task: discard any number of cards, shuffle your discard pile into your deck and draw 1 more than you discarded. In the Return box, Cyclopean Vaults offers its three actions by name: discard each non-weakness card, remember that you read about Earth, and, for two actions, draw up to 5 cards.
 - [ ] In a Halls of Pnakotus, during your turn, the location offers a move to another Halls of Pnakotus that costs no action: pick which one, then discard a card from your hand at the table. Each copy offers it once per turn.
 
 **End**

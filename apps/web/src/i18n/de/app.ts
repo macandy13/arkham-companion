@@ -232,6 +232,10 @@ export const appTexts = {
         skillIcons:
           '{{investigator}} wirft Handkarten mit insgesamt mindestens {{total}} Fertigkeitssymbolen ab',
       },
+      discardEachNonWeakness: '{{investigator}} wirft alle Handkarten außer Schwächen ab',
+      discardAndRedraw:
+        '{{investigator}} wirft beliebig viele Handkarten ab, mischt den eigenen Ablagestapel ins Deck und zieht {{count}} mehr als abgeworfen',
+      drawHandUpTo: '{{investigator}} zieht bis auf {{count}} Handkarten nach',
       discardFromDeck_one: '{{investigator}} wirft die oberste Karte des eigenen Decks ab',
       discardFromDeck_other:
         '{{investigator}} wirft die obersten {{count}} Karten des eigenen Decks ab',
@@ -724,6 +728,11 @@ export const appTexts = {
         skillIcons:
           'Wirf Karten mit insgesamt mindestens {{total}} Fertigkeitssymbolen aus deiner Hand ab',
       },
+      discardEachNonWeakness: 'Wirf jede Karte auf deiner Hand ab, die keine Schwäche ist',
+      discardAndRedraw:
+        'Wirf beliebig viele Karten von deiner Hand ab. Mische deinen Ablagestapel in dein Deck und ziehe dann {{count}} mehr, als du abgeworfen hast',
+      drawHandUpTo:
+        'Wenn du weniger als {{count}} Karten auf der Hand hast, ziehe Karten, bis du genau {{count}} hast',
       discardFromDeck_one: 'Wirf die oberste Karte deines Decks ab',
       discardFromDeck_other: 'Wirf die obersten {{count}} Karten deines Decks ab',
       removeFromDeck_one: 'Entferne die oberste Karte deines Decks aus dem Spiel',

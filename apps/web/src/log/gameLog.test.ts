@@ -378,6 +378,21 @@ describe('gameLog', () => {
       line: 'Roland Banks shuffles each asset that took the damage and survived into its owner’s deck',
     },
     {
+      step: (table: PlayTable) =>
+        table.play({ type: 'DiscardEachNonWeakness', investigatorId: roland }),
+      line: 'Roland Banks discards each non-weakness card in their hand',
+    },
+    {
+      step: (table: PlayTable) =>
+        table.play({ type: 'DiscardAndRedraw', investigatorId: roland, extra: 1 }),
+      line: 'Roland Banks discards any number of cards, shuffles their discard pile into their deck and draws 1 more than they discarded',
+    },
+    {
+      step: (table: PlayTable) =>
+        table.play({ type: 'DrawHandUpTo', investigatorId: roland, cards: 5 }),
+      line: 'Roland Banks draws up to 5 cards in hand',
+    },
+    {
       step: (table: PlayTable) => table.play({ type: 'DigForWeakness', investigatorId: roland }),
       line: 'Roland Banks discards from their deck until they draw a weakness',
     },

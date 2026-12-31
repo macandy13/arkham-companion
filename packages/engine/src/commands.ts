@@ -85,6 +85,9 @@ export type Command = AskedByCard &
     | DiscardHandDownTo
     | DiscardHandWorth
     | DiscardEachCardOfType
+    | DiscardEachNonWeakness
+    | DiscardAndRedraw
+    | DrawHandUpTo
     | DiscardAsset
     | HealAsset
     | DamageAsset
@@ -812,6 +815,39 @@ export interface DiscardEachCardOfType {
 }
 
 /**
+ * "Discard each non-weakness card in your hand" (Cyclopean Vaults): the investigator keeps only
+ * the weaknesses they hold. The game holds no hands, so the players do it, like
+ * `DiscardFromHand`.
+ */
+export interface DiscardEachNonWeakness {
+  type: 'DiscardEachNonWeakness';
+  investigatorId: InvestigatorId;
+}
+
+/**
+ * "Discard any number of cards from your hand. Shuffle your discard pile into your deck and draw
+ * cards equal to 1 more than the number of cards you discarded" (Towers of Pnakotus): one task,
+ * since only the players know how many cards they chose to discard, which the draw counts.
+ */
+export interface DiscardAndRedraw {
+  type: 'DiscardAndRedraw';
+  investigatorId: InvestigatorId;
+  /** How many cards are drawn beyond one for each discarded. */
+  extra: number;
+}
+
+/**
+ * "If you have fewer than 5 cards in your hand: Draw cards until you have exactly 5 cards in your
+ * hand" (Cyclopean Vaults): the investigator draws up to `cards` in hand. The game doesn't know how
+ * many they hold, so the players check and draw, like `DiscardHandDownTo` the other way round.
+ */
+export interface DrawHandUpTo {
+  type: 'DrawHandUpTo';
+  investigatorId: InvestigatorId;
+  cards: number;
+}
+
+/**
  * "If you have 4 or more cards in your hand: Choose and discard cards from your hand until you have
  * 3 cards in your hand" (Town Hall): the investigator keeps `keep` cards. The game doesn't know how
  * many they hold, so the players check and discard, like `DiscardFromHand`.
@@ -982,6 +1018,9 @@ export type PlayerCardCommand = AskedByCard &
     | DiscardHandDownTo
     | DiscardHandWorth
     | DiscardEachCardOfType
+    | DiscardEachNonWeakness
+    | DiscardAndRedraw
+    | DrawHandUpTo
     | DiscardAsset
     | HealAsset
     | DamageAsset
@@ -1008,6 +1047,9 @@ export function takenAsAction(command: PlayerCardCommand): boolean {
     case 'DiscardHandDownTo':
     case 'DiscardHandWorth':
     case 'DiscardEachCardOfType':
+    case 'DiscardEachNonWeakness':
+    case 'DiscardAndRedraw':
+    case 'DrawHandUpTo':
     case 'DiscardAsset':
     case 'HealAsset':
     case 'DamageAsset':

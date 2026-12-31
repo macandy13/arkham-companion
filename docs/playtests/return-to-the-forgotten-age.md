@@ -66,7 +66,7 @@ Each scenario's own checklist holds for its Return to version too ([The Untamed 
 
 **Return to The City of Archives**
 
-- [ ] Cyclopean Vaults offers an action that puts "read about Earth" on the table as a reminder; take it only with an empty hand, which the app can't see.
+- [ ] Cyclopean Vaults offers three actions: the first tells you to discard each non-weakness card in your hand; the second puts "read about Earth" on the table as a reminder, take it only with an empty hand; the third costs two actions and tells you to draw until you have 5 cards, take it only with fewer. The app can't see your hand.
 - [ ] The Alien Conservatory's action asks for a willpower (1) test, then agility (2), then intellect (3), stops at the first that fails, and puts "saw a familiar specimen" on the table after the third; your hand size shows 2 less while you are there.
 - [ ] The Captive Subjects hunt, and are no longer aloof, once either of the two is on the table.
 - [ ] Act 2, Unrestricted Access, advances by itself with any three of its eight lines true.
@@ -79,5 +79,4 @@ Each scenario's own checklist holds for its Return to version too ([The Untamed 
 ## Left to the players
 
 - Turning act experience into supply points at the Resupply Point: the shop offers its usual points only, so add the bought points by hand (#2459).
-- Return to The City of Archives: Cyclopean Vaults' discard of each non-weakness card and its draw up to exactly 5 cards.
 - Everything each scenario's own checklist leaves to the players.

@@ -232,6 +232,10 @@ export const appTexts = {
         skillIcons:
           '{{investigator}} discards cards with a total of at least {{total}} skill icons from their hand',
       },
+      discardEachNonWeakness: '{{investigator}} discards each non-weakness card in their hand',
+      discardAndRedraw:
+        '{{investigator}} discards any number of cards, shuffles their discard pile into their deck and draws {{count}} more than they discarded',
+      drawHandUpTo: '{{investigator}} draws up to {{count}} cards in hand',
       discardFromDeck_one: '{{investigator}} discards the top card of their deck',
       discardFromDeck_other: '{{investigator}} discards the top {{count}} cards of their deck',
       removeFromDeck_one: '{{investigator}} removes the top card of their deck from the game',
@@ -719,6 +723,11 @@ export const appTexts = {
         cost: 'Discard cards with a total cost of at least {{total}} from your hand',
         skillIcons: 'Discard cards with a total of at least {{total}} skill icons from your hand',
       },
+      discardEachNonWeakness: 'Discard each non-weakness card in your hand',
+      discardAndRedraw:
+        'Discard any number of cards from your hand. Shuffle your discard pile into your deck, then draw {{count}} more than you discarded',
+      drawHandUpTo:
+        'If you have fewer than {{count}} cards in your hand, draw cards until you have exactly {{count}}',
       discardFromDeck_one: 'Discard the top card of your deck',
       discardFromDeck_other: 'Discard the top {{count}} cards of your deck',
       removeFromDeck_one: 'Remove the top card of your deck from the game',

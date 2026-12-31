@@ -372,6 +372,11 @@ export const theForgottenAgeTexts = {
         within: 'No more than your maximum: nothing else.',
         over: 'More than your maximum: draw 1 additional card.',
       },
+      cyclopeanVaults: {
+        discard: 'Discard non-weakness hand',
+        readAboutEarth: 'Remember (no cards in hand)',
+        draw: 'Draw up to 5',
+      },
       tasks: {
         foundTheProcess: 'Remember that you have “found the process”.',
         dissectedAnOrgan: 'Remember that you “dissected an organ”.',

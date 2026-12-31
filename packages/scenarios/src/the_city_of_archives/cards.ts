@@ -74,6 +74,7 @@ import {
   whenPhaseBegins,
   whenAttacking,
   discardAtRandom,
+  discardAndRedraw,
   parleyAction,
   thereAre,
   evadeAutomatically,
@@ -374,10 +375,10 @@ const pnakotusLocation = (options: Omit<Parameters<typeof build.location>[0], 't
  * investigator to another for a card from their hand (`HALLS_OF_PNAKOTUS_MOVE`). Agenda 2b hands
  * those with a pendant their 2 cards to draw, and agenda 3 leaves their hand size as it is. Act 3's
  * draw action and the reactions of the Interview Room (Arrival Chamber) and The Custodian hand the
- * cards over to draw, as the Scholar's attack does the 2 to discard and its Parley the 1 to draw.
+ * cards over to draw, as the Scholar's attack does the 2 to discard and its Parley the 1 to draw, and the Towers' action
+ * its discard and redraw.
  *
- * By hand, from the cards' details: agenda 1's Item restriction, agenda 1b's search, the
- * Towers' action, act 3's objective, Lost Humanity's count of the cards left, which its drawer answers, Captive Mind's discard, which its drawer gets as a task and
+ * By hand, from the cards' details: agenda 1's Item restriction, agenda 1b's search, act 3's objective, Lost Humanity's count of the cards left, which its drawer answers, Captive Mind's discard, which its drawer gets as a task and
  * counts by their own skill value, and the two cards Yithian Presence's action discards from
  * the hand, which is its cost and handed over as a task. Out of Body Experience waits set aside
  * for the interlude after the scenario; its `byHand` page serves games set up before it did, whose
@@ -604,15 +605,18 @@ const cityOfArchivesOwnCardDefs: readonly CardStats[] = [
       },
     ],
   },
-  pnakotusLocation({
-    code: codes.towersOfPnakotus,
-    name: 'Towers of Pnakotus',
-    shroud: 2,
-    cluesPerInvestigator: 2,
-    victory: 2,
-    symbol: 'star',
-    connectsTo: ['square'],
-  }),
+  {
+    ...pnakotusLocation({
+      code: codes.towersOfPnakotus,
+      name: 'Towers of Pnakotus',
+      shroud: 2,
+      cluesPerInvestigator: 2,
+      victory: 2,
+      symbol: 'star',
+      connectsTo: ['square'],
+    }),
+    actions: [{ limit: { per: 'turn' }, effects: [discardAndRedraw({ extra: 1 })] }],
+  },
   {
     code: codes.theCustodian,
     name: 'The Custodian',
