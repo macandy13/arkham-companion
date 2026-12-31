@@ -57,6 +57,7 @@ export type Event =
   | KeyMoved
   | CampaignStoryRecorded
   | SupplyRecorded
+  | SupplyCrossedOff
   | NoteWritten
   | CardMoved
   | TokensChanged
@@ -222,6 +223,13 @@ export interface CampaignStoryRecorded {
 /** An investigator recorded one more `supply` during a campaign game. Produced by `RecordSupply`. */
 export interface SupplyRecorded {
   type: 'SupplyRecorded';
+  investigatorId: InvestigatorId;
+  supply: SupplyId;
+}
+
+/** An investigator crossed off one `supply` during a campaign game. Produced by `CrossOffSupply`. */
+export interface SupplyCrossedOff {
+  type: 'SupplyCrossedOff';
   investigatorId: InvestigatorId;
   supply: SupplyId;
 }

@@ -1145,10 +1145,12 @@ export interface StageDeckState {
   more?: Partial<Record<DeckNumber, InstanceId>>;
 }
 
-/** A supply a team member gained during the game (`GameState.supplyChangesInGame`). */
+/** One supply a team member gained or crossed off during the game (`GameState.supplyChangesInGame`). */
 export interface SupplyChange {
   code: InvestigatorCode;
   supply: SupplyId;
+  /** Crossed off (`SupplyCrossedOff`); a supply gained when absent, as in games saved before it. */
+  crossedOff?: true;
 }
 
 /**
@@ -1203,7 +1205,7 @@ export interface GameState {
    */
   storyRecordedInGame?: readonly string[];
   /**
-   * The supplies recorded during this game (`SupplyRecorded`), in order; `campaign` holds them
+   * The supplies recorded and crossed off during this game (`SupplyRecorded`, `SupplyCrossedOff`), in order; `campaign` holds them
    * already. The resolution writes them into the campaign log (`proposeResolution`). None when
    * absent.
    */

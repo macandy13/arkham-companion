@@ -244,6 +244,36 @@ describe('proposeResolution', () => {
       },
     ]);
   });
+  it('proposes crossing off the rope alice used during the game, after the map she recorded before it', () => {
+    const [rope, map] = [supplyId('rope'), supplyId('map')];
+    const log = makeCampaignLog({
+      investigators: [{ ...campaignMember('alice', 'Alice', 8, 6), supplies: { [rope]: 1 } }],
+    });
+    const { context, state } = table.withCampaign(log).start();
+
+    const proposal = campaign.proposeResolution(
+      context,
+      stateAfter(
+        context,
+        state,
+        { type: 'RecordSupply', investigatorId: alice, supply: map },
+        { type: 'CrossOffSupply', investigatorId: alice, supply: rope },
+        endWith(r1),
+      ),
+      { byId: { [r1]: [] }, none: [] },
+    );
+
+    expect(proposal).toEqual([
+      {
+        kind: 'command',
+        command: { type: 'GainSupplies', code: aliceCode, supply: map, count: 1 },
+      },
+      {
+        kind: 'command',
+        command: { type: 'UseSupplies', code: aliceCode, supply: rope, count: 1 },
+      },
+    ]);
+  });
 
   describe('a game that put an elder thing token into the bag for the campaign and a cultist for the scenario', () => {
     const resolutions: ScenarioResolutions = {

@@ -58,7 +58,9 @@ import {
   playingInCampaignMode,
   pursuit,
   plusDifficultyPer,
+  rememberedOf,
   rememberThat,
+  crossOffSupply,
   resolutionId,
   discardSelf,
   limited,
@@ -93,7 +95,6 @@ import {
   FORGOTTEN_AGE_CODES,
   forgottenAgeEncounterCardDefs,
 } from '../the_forgotten_age/encounter_sets';
-import { mayHave } from '../the_forgotten_age/supply_checks';
 import { FORGOTTEN_AGE_SUPPLIES } from '../the_forgotten_age/supplies';
 import { DOOM_OF_EZTLI_CODES, doomOfEztliCardDefs } from '../the_doom_of_eztli/cards';
 
@@ -308,13 +309,23 @@ const journeyOnward = objective(
   ),
 );
 
+/** What the table remembers once Steps of Yoth's rope was used (`ropeAtTheSteps`). */
+const ROPE_CROSSED_OFF = 'scenario.theDepthsOfYoth.ropeAtTheSteps.crossedOff';
+
+/** The investigators at Steps of Yoth who have rope by the campaign log. */
+const ropeCarriersAtTheSteps = eachInvestigator({
+  at: onlyCopy(codes.stepsOfYoth),
+  carrying: FORGOTTEN_AGE_SUPPLIES.rope,
+});
+
 /**
  * Steps of Yoth's reaction, "When adding to the current depth level, if investigators at Steps of
  * Yoth possess 5 [per_investigator] clues as a group, an investigator at Steps of Yoth crosses rope
  * off from his or her supplies: Add 1 additional resource to the current depth level. (Max once
  * per game.)", offered to the lead while the clues are there and the campaign log lists rope for
- * someone there. Being "when" adding, it comes before act 1b reads the depth. Crossing it off and the
- * once per game the players keep.
+ * someone there. The lead picks who crosses it off when several there have rope (our reading). Being
+ * "when" adding, it comes before act 1b reads the depth. The table remembers that it was used
+ * (`rememberThat`), as a second rope could pay for it again.
  */
 const ropeAtTheSteps = leadDecides(
   decisionId('ropeAtTheSteps'),
@@ -331,10 +342,19 @@ const ropeAtTheSteps = leadDecides(
             value: { kind: 'groupClues', location: codes.stepsOfYoth },
             min: perInvestigator(5),
           },
-          mayHave(FORGOTTEN_AGE_SUPPLIES.rope, { at: onlyCopy(codes.stepsOfYoth) }),
+          thereAre(ropeCarriersAtTheSteps, { min: 1 }),
+          { kind: 'valueOf', value: rememberedOf(ROPE_CROSSED_OFF), max: 0 },
         ],
       },
-      effects: [changeCounter(CURRENT_DEPTH, 1)],
+      effects: [
+        crossOffSupply(FORGOTTEN_AGE_SUPPLIES.rope, {
+          ref: 'pick',
+          among: ropeCarriersAtTheSteps,
+          chooser: 'lead',
+        }),
+        rememberThat(ROPE_CROSSED_OFF),
+        changeCounter(CURRENT_DEPTH, 1),
+      ],
     },
     { id: 'noRope', label: 'scenario.theDepthsOfYoth.ropeAtTheSteps.noRope', effects: [] },
   ],

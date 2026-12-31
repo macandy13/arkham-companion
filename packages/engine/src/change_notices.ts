@@ -125,6 +125,7 @@ export function noticeKindOf(event: Event): NoticeKind | undefined {
     case 'IncursionResolved':
     case 'CampaignStoryRecorded':
     case 'SupplyRecorded':
+    case 'SupplyCrossedOff':
       return 'board';
     case 'InvestigatorMoved':
     case 'DriverChosen':

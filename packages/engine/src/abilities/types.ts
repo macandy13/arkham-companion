@@ -801,6 +801,7 @@ export type AbilityCommand =
           | 'ReadFlashback'
           | 'RecordCampaignStory'
           | 'RecordSupply'
+          | 'CrossOffSupply'
           | 'TakeRandomBasicWeakness'
           | 'TakeDamageAndHorror'
           | 'CheckDoomThreshold'
