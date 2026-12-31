@@ -366,6 +366,8 @@ export {
   chaosTokensInBagOrSealed,
   vengeancePoints,
   tokensItCarried,
+  cluesJustDiscovered,
+  randomCards,
   barriersAround,
   yourFloodLevel,
   yourLocationIsFlooded,

@@ -115,12 +115,13 @@ export function windowsOpenedBy(
     case 'EnemyEvaded':
       return enemyActionWindows(ctx, state, event);
     case 'CluesDiscovered': {
-      const { locationId, investigatorId } = event;
+      const { locationId, investigatorId, amount } = event;
       const discovered = {
         window: { on: 'cluesDiscovered' },
         subjectId: locationId,
         locationId,
         investigatorId,
+        discovered: amount,
       } as const;
       return openFor(ctx, state, discovered, 'self', 'currentActOrAgenda', 'inPlay');
     }
