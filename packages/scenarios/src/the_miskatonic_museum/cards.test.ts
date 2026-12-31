@@ -299,3 +299,19 @@ describe('the Hunting Horror treacheries', () => {
     });
   });
 });
+
+describe('Museum Entrance', () => {
+  it('keeps alice, there, from gaining resources', () => {
+    const alice = investigatorId('alice');
+    const entrance = instanceId('entrance');
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(entrance, cardIn(theMiskatonicMuseumCards, codes.museumEntrance), {
+          revealed: true,
+        })
+        .withInvestigator(alice, { locationId: entrance }),
+    );
+
+    expect(table.board.investigator(alice).forbidden).toEqual({ resources: ['gain'] });
+  });
+});

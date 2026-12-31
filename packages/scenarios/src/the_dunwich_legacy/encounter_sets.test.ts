@@ -145,6 +145,34 @@ describe('The Dunwich Legacy shared treacheries', () => {
     });
   });
 
+  describe('Unhallowed Country', () => {
+    it('goes into alice’s threat area and is discarded when she passes its willpower (3) test at the end of her turn', () => {
+      const table = aliceDraws(DUNWICH_CODES.unhallowedCountry);
+      const placed = table.state.cards[instanceId('drawn_card')]?.zone;
+      table.nextPhase();
+      table.startTurn(alice);
+
+      table.endTurn(alice);
+      table.resolveTest('pass');
+
+      expect(placed).toEqual(threatAreaOf(alice));
+      expect(table.state.cards[instanceId('drawn_card')]?.zone).toEqual(encounterDiscard);
+    });
+  });
+
+  describe("O'Bannion's Thug", () => {
+    it('keeps alice from gaining resources while it is engaged with her', () => {
+      const table = PlayTable.start(
+        newGame()
+          .withLocation(field, blankLocation('field'), { revealed: true })
+          .withInvestigator(alice, { locationId: field })
+          .withCard(instanceId('thug'), cardOf(DUNWICH_CODES.oBannionsThug), engagedWith(alice)),
+      );
+
+      expect(table.board.investigator(alice).forbidden).toEqual({ resources: ['gain'] });
+    });
+  });
+
   describe('Twist of Fate', () => {
     it('asks alice which kind of chaos token she revealed', () => {
       const table = aliceDraws(DUNWICH_CODES.twistOfFate);

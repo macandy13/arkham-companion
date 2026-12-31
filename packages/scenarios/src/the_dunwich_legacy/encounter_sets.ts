@@ -17,6 +17,7 @@ import {
   trait,
   youMustEither,
   atEndOfRound,
+  atEndOfTurn,
   attachTo,
   attachToLocation,
   attachToTheCurrentAgendaOrAct,
@@ -164,19 +165,20 @@ const thrallTraits = ['Creature', 'Monster', 'Abomination'];
  * The shared sets' cards as printed, entered by hand from ArkhamDB. Rules are the printed values
  * and keywords, Visions of Futures Past's discards per point failed by, Whippoorwill's -1 to each
  * skill, Eager for Death's test, Sordid and Silent's horror at round end until the agenda advances,
- * the Mobster's lost resource after it attacks and the Servant of
- * the Lurker's two cards discarded from the deck as it attacks, Altered Beast's revelation (surge,
- * or heal and attach to an Abomination) and Pushed into the Beyond's shuffled asset and discards,
- * with the drawer saying whether a copy was discarded, and Cursed Luck's -1 during the skill tests
- * of the investigator who holds it until they succeed by 1 or more, and Hunted Down's step of each
- * unengaged Criminal toward its drawer, attacking them if it engages them, Light of Aforgomon's
- * direct wounds, Terror from Beyond's discards by card type, Arcane Barrier's test to move into
- * or out of its location and Twist of Fate's damage or horror for the token its drawer names. The other
- * treacheries are marked `byHand`, and the enemies' other forced and constant texts (the Wizard's
- * attack on a drawn Hex or Pact, the Avian Thrall's -3 fight against Ranged, Firearm and Spell
- * assets, O'Bannion's Thug's ban on gaining resources and the Conglomeration's discarded Melee
- * card) are played from the cards' details
- * (`docs/tasks/README.md`, the recipe's first pass).
+ * the Mobster's lost resource after it attacks and the Servant of the Lurker's two cards discarded
+ * from the deck as it attacks, Altered Beast's revelation (surge, or heal and attach to an
+ * Abomination) and Pushed into the Beyond's shuffled asset and discards, with the drawer saying
+ * whether a copy was discarded, and Cursed Luck's -1 during the skill tests of the investigator who
+ * holds it until they succeed by 1 or more, and Hunted Down's step of each unengaged Criminal
+ * toward its drawer, attacking them if it engages them, Light of Aforgomon's direct wounds, Terror
+ * from Beyond's discards by card type, Arcane Barrier's test to move into or out of its location,
+ * Twist of Fate's damage or horror for the token its drawer names, O'Bannion's Thug's ban on
+ * gaining resources while engaged and Unhallowed Country's ban on playing Ally assets, discarded
+ * after a willpower (3) test at the end of its holder's turn (the Ally assets' blank text boxes are
+ * the players'). The other treacheries are marked `byHand`, and the enemies' other forced and
+ * constant texts (the Wizard's attack on a drawn Hex or Pact, the Avian Thrall's -3 fight against
+ * Ranged, Firearm and Spell assets and the Conglomeration's discarded Melee card) are played from
+ * the cards' details (`docs/tasks/README.md`, the recipe's first pass).
  */
 export const dunwichEncounterCardDefs: readonly CardStats[] = [
   build.treachery({
@@ -243,11 +245,18 @@ export const dunwichEncounterCardDefs: readonly CardStats[] = [
     set: sets.dunwich,
     traits: ['Terror'],
     quantity: 2,
-    byHand: true,
-    usualPlaces: { threatArea: true, location: false },
-    revelationTests: [],
-    revelationWounds: [],
-    revelationDoom: [],
+    abilities: [
+      whenRevealed(putIntoThreatArea()),
+      atEndOfTurn(skillTest('willpower', 3, { onPass: [discardSelf()] })),
+    ],
+    restrictions: [
+      {
+        cannot: ['play'],
+        what: 'cards',
+        cards: { types: ['asset'], traits: [trait('Ally')] },
+        of: 'threatArea',
+      },
+    ],
   }),
   build.treachery({
     code: codes.sordidAndSilent,
@@ -361,6 +370,7 @@ export const dunwichEncounterCardDefs: readonly CardStats[] = [
     health: fixed(2),
     damage: 2,
     horror: 0,
+    restrictions: [{ cannot: ['gain'], what: 'resources', of: 'threatArea' }],
   }),
   build.enemy({
     code: codes.mobster,

@@ -3,6 +3,7 @@ import {
   blankLocation,
   byName,
   encounterDeck,
+  engagedWith,
   instanceId,
   investigatorId,
   newGame,
@@ -93,4 +94,27 @@ describe('The Essex County Express treacheries', () => {
       expect(discarded).toHaveLength(discards);
     },
   );
+});
+
+describe('Grappling Horror', () => {
+  const alice = investigatorId('alice');
+  const frontCar = instanceId('front_car');
+  const backCar = instanceId('back_car');
+
+  it('keeps alice, engaged with it, from moving to the back car', () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(frontCar, blankLocation('front_car'), { revealed: true })
+        .withLocation(backCar, blankLocation('back_car'), { revealed: true })
+        .withConnection(frontCar, backCar)
+        .withInvestigator(alice, { locationId: frontCar })
+        .withCard(instanceId('grappling_horror'), cardOf(codes.grapplingHorror), engagedWith(alice))
+        .withTurnOf(alice),
+    );
+
+    expect(rejectionOf(() => table.moveTo(alice, backCar))).toMatchObject({
+      cannot: 'move',
+      what: 'self',
+    });
+  });
 });

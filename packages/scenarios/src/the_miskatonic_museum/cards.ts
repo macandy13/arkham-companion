@@ -205,12 +205,12 @@ const doomOnTheHuntingHorror = ifCondition(
 
 /**
  * The scenario's own cards as printed, entered by hand from ArkhamDB, the connection symbols read
- * from the card pictures. Rules are printed values, keywords, the Museum Entrance's Resign, the
- * Museum Halls' barrier while unrevealed, agenda 1's and 2's doom on Hunting Horror in play, agenda
- * 3 defeating each investigator still in play with 1 physical trauma, act 1's clues revealing the
- * Museum Halls, the acts 2 advancing as an investigator enters the Restricted Hall, act 3 advancing
- * as its last clue is discovered and its reverse side's choice of resolution. By hand, from the
- * cards' details:
+ * from the card pictures. Rules are printed values, keywords, the Museum Entrance's Resign and its
+ * ban on gaining resources, the Museum Halls' barrier while unrevealed, agenda 1's and 2's doom on
+ * Hunting Horror in play, agenda 3 defeating each investigator still in play with 1 physical
+ * trauma, act 1's clues revealing the Museum Halls, the acts 2 advancing as an investigator enters
+ * the Restricted Hall, act 3 advancing as its last clue is discovered and its reverse side's choice
+ * of resolution. By hand, from the cards' details:
  * - the void: Hunting Horror leaving play waits set aside ("place it in the void"), and every
  *   search for it (the cultist token, agenda 1's and 2's reverse sides when it is not in play, the
  *   acts 2's reverse sides); the agendas' Shadow-spawned on it;
@@ -299,6 +299,7 @@ const theMiskatonicMuseumOwnCardDefs: readonly CardStats[] = [
       symbol: 'circle',
       connectsTo: ['square'],
       actions: [resignAction()],
+      restrictions: [{ cannot: ['gain'], what: 'resources', of: 'investigatorsHere' }],
     }),
     clues: fixed(2),
   },
