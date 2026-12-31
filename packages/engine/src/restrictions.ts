@@ -215,7 +215,7 @@ export type LocationCardRestriction = {
   /**
    * A `discoverClues` that leaves an investigation's discovery alone: the Schoolhouse's "You cannot
    * discover clues here except by investigating" refuses a card's discovery and taking a clue, not
-   * the clue a passed investigation finds.
+   * the clue a passed investigation finds. Only `discoverClues` reads it.
    */
   exceptByInvestigating?: true;
   /** Printed on an enemy: it holds only while that enemy is ready ("While Padma Amrita is ready"). */

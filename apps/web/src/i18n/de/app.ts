@@ -747,6 +747,7 @@ export const appTexts = {
     ready: 'Mache deine erschöpften Karten spielbereit',
     resource: 'Nimm 1 Ressource',
     noResource: 'Nimm keine Ressource: Eine Karte verbietet es',
+    noDraw: 'Ziehe keine Karte: Eine Karte verbietet es',
     handSize: 'Wirf bis auf dein Handkartenlimit von {{count}} Karten ab',
     cardText: 'Handelt ihren Text am Tisch ab',
     cardTextNote: 'mit euren Karten und auf dem Spielplan',

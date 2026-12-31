@@ -741,6 +741,7 @@ export const appTexts = {
     ready: 'Ready your exhausted cards',
     resource: 'Gain 1 resource',
     noResource: 'Gain no resource: a card forbids it',
+    noDraw: 'Draw no card: a card forbids it',
     handSize: 'Discard down to your hand size of {{count}} cards',
     cardText: 'Do its text at the table',
     cardTextNote: 'with your cards and on the board',
