@@ -65,7 +65,8 @@ export const LOCATION_RESTRICTIONS = [
  * and the basic actions stay). Hand of the Brotherhood's "[action] and [reaction] abilities on
  * [these locations] cannot be triggered" adds `reactions: trigger`, which leaves a reaction
  * unasked (`reactionOffer`). Xochimilco's "you cannot gain resources" is `resources: gain`: the
- * resource action is refused, while the upkeep's resource and a card effect give none. A new
+ * resource action is refused, while the upkeep's resource and a card effect give none. Dragged
+ * Under's "You cannot enter vehicles" is `vehicles: enter` (`EnterVehicle`). A new
  * "cannot" (healing horror) adds its verb, or its noun and verbs, here and a check in the handler that does it.
  */
 const RESTRICTED_VERBS = {
@@ -76,6 +77,7 @@ const RESTRICTED_VERBS = {
   reactions: ['trigger'],
   self: ['move', 'explore', 'disengage', 'investigate'],
   enemies: ['damage'],
+  vehicles: ['enter'],
 } as const;
 
 /** The verbs a restriction can forbid for each noun (`RESTRICTED_VERBS`). */
@@ -255,7 +257,8 @@ export type InvestigatorRestriction =
   | { cannot: readonly RestrictedVerbs['actions'][]; what: 'actions'; with?: CardFilter }
   | { cannot: readonly RestrictedVerbs['reactions'][]; what: 'reactions'; with?: CardFilter }
   | { cannot: readonly RestrictedVerbs['self'][]; what: 'self' }
-  | { cannot: readonly RestrictedVerbs['enemies'][]; what: 'enemies' };
+  | { cannot: readonly RestrictedVerbs['enemies'][]; what: 'enemies' }
+  | { cannot: readonly RestrictedVerbs['vehicles'][]; what: 'vehicles' };
 
 /**
  * A "cannot" about an investigator on a card, binding those `of` names: The Masked Hunter's is
@@ -819,6 +822,7 @@ export function forbiddenFor(
     reactions: verbs('reactions'),
     self: verbs('self'),
     enemies: verbs('enemies'),
+    vehicles: verbs('vehicles'),
   };
   return withoutEmptyLists(byNoun);
 }

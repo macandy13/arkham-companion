@@ -244,6 +244,8 @@ export interface InvestigatorView {
   name: CardName;
   status: InvestigatorStatus;
   at?: CardName;
+  /** The printed name of the vehicle they are in (`Investigator.vehicle`), left out while in none. */
+  vehicle?: CardName;
   clues: number;
   resources: number;
   /** The health `damage` counts down from: the printed one, changed by the cards in play (`withModifiedLimits`). */
@@ -333,6 +335,17 @@ export interface EnemyView {
   keys?: Key[];
   /** Those of `keys` that lie face down (`KeyView.faceDown`); left out while none. */
   faceDownKeys?: Key[];
+}
+
+/**
+ * A vehicle at a location (Devil Reef, Horror in High Gear: `CardStats.vehicle`) and the active
+ * investigators in it (`Investigator.vehicle`), in seat order, as `BoardView.vehiclesAt` lists it:
+ * the map draws it as a plate carrying their pawns, and its details offer each investigator at the
+ * location the [fast] ability to get in or out.
+ */
+export interface VehicleView {
+  card: CardFaceView;
+  passengers: readonly InvestigatorId[];
 }
 
 /**
@@ -1800,6 +1813,19 @@ export class BoardView {
       .map((inv) => investigatorView(this.ctx, this.state, inv));
   }
 
+  /** The vehicles at `location`, in card order, each with who is in it. */
+  vehiclesAt(location: InstanceId): readonly VehicleView[] {
+    return cardsInZone(this.state, { kind: 'atLocation', locationId: location }).flatMap((id) => {
+      const card = requireCard(this.state.cards, id);
+      const vehicle = cardStats(this.ctx.cards, card.code).vehicle;
+      if (!vehicle) return [];
+      const passengers = this.state.investigators
+        .filter((inv) => inv.status === 'active' && inv.vehicle === id)
+        .map((inv) => inv.id);
+      return [{ card: cardFaceOf(this.ctx, this.state, card), passengers }];
+    });
+  }
+
   /** The investigators at `location`, in seat order, as its `LocationView.investigators` lists them. */
   investigatorsAt(location: InstanceId): readonly InvestigatorView[] {
     return this.state.investigators
@@ -2123,6 +2149,7 @@ function freshInvestigatorView(
   investigator: Investigator,
 ): InvestigatorView {
   const at = nameOfId(ctx, state, investigator.locationId);
+  const vehicle = nameOfId(ctx, state, investigator.vehicle);
   const limits = withModifiedLimits(ctx, state, investigator);
   const hand = handSize(ctx, state, investigator);
   const costChange = cardCostChange(ctx, state, investigator);
@@ -2133,6 +2160,7 @@ function freshInvestigatorView(
     name: cardName(investigator.name),
     status: investigator.status,
     ...(at === undefined ? {} : { at }),
+    ...(vehicle === undefined ? {} : { vehicle }),
     clues: heldTokens(investigator, 'clue'),
     resources: heldTokens(investigator, 'resource'),
     health: limits.health,

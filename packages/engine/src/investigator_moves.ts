@@ -4,13 +4,13 @@ import type { EngineContext } from './cards';
 import type { MoveInvestigator } from './commands';
 import { arrivalEngagements, engageEvents } from './engagement';
 import { enterCostPayment } from './enter_costs';
-import type { Event, InvestigatorMoved } from './events';
+import type { Event, InvestigatorMoved, VehicleLeft } from './events';
 import { activeInvestigator } from './investigators';
 import { cardsInZone, requireCard } from './lookup';
 import { replay } from './reducer';
 import { CommandRejected } from './rejection';
 import { isClosedToEnemy, isRestrictedFor, requireNotRestricted } from './restrictions';
-import type { GameState } from './state';
+import type { GameState, Investigator } from './state';
 
 /**
  * The events of a `MoveInvestigator`, shared by its handler and by the commands that move an
@@ -36,6 +36,7 @@ export function investigatorMoveEvents(
       investigatorId: investigator.id,
       locationId: cmd.to,
     });
+  const vehicleLeft = leftVehicle(investigator, cmd, despiteClosure);
   // An investigator without a location is being placed on the map, not moving along it.
   if (
     investigator.locationId !== undefined &&
@@ -80,9 +81,10 @@ export function investigatorMoveEvents(
     ...(from !== undefined && { from }),
     to: cmd.to,
     ...(cmd.explored && { explored: true as const }),
+    ...(cmd.inVehicle !== undefined && { inVehicle: cmd.inVehicle }),
   };
   const reveal = destination.faceUp ? [] : revealEvents(ctx, state, cmd.to);
-  const arrived = [...paid, ...leftBehind, moved, ...reveal];
+  const arrived = [...vehicleLeft, ...paid, ...leftBehind, moved, ...reveal];
   const afterMove = replay(arrived, state);
   // Left behind ready and unengaged, it engages whoever is still there (RR "Enemy Engagement").
   const staying = leftBehind.flatMap((event) =>
@@ -91,4 +93,27 @@ export function investigatorMoveEvents(
   const settled = [...arrived, ...staying];
   if (cmd.avoidEngagement) return settled;
   return [...settled, ...arrivalEngagements(ctx, replay(settled, state), cmd.to)];
+}
+
+/**
+ * The Vehicles rule: "While an investigator is in a vehicle, that investigator cannot move
+ * independently of the vehicle", so any move the vehicle doesn't make is refused, a card effect's
+ * too, as "cannot" is absolute (cards that want them out say "leave your vehicle" first). Only a
+ * move `despiteClosure`, off a location leaving play, takes them out of it (`VehicleLeft`), as an
+ * effect never leaves an investigator at no location (RR "Being at No Location").
+ */
+function leftVehicle(
+  investigator: Investigator,
+  cmd: MoveInvestigator,
+  despiteClosure: boolean,
+): VehicleLeft[] {
+  const { vehicle } = investigator;
+  if (vehicle === undefined || cmd.inVehicle === vehicle) return [];
+  if (!despiteClosure)
+    throw new CommandRejected({
+      code: 'movesInVehicle',
+      investigatorId: investigator.id,
+      vehicleId: vehicle,
+    });
+  return [{ type: 'VehicleLeft', investigatorId: investigator.id, vehicleId: vehicle }];
 }

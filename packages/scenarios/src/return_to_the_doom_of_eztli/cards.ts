@@ -1,12 +1,22 @@
 import {
   afterSuccessfulExploration,
+  afterTestEnds,
   cardCode,
   cardDbWith,
   encounterSetCode,
   explorationDeck,
+  flipDoomToClues,
   perInvestigator,
+  placeDoomOnSelf,
+  placeResourcesOnSelf,
   resignAction,
+  self,
+  setAsideKeeping,
   shuffleEncounterTopInto,
+  tokensOn,
+  whenEntersPlay,
+  whenTokensOnSelf,
+  type AbilityCondition,
   type CardDb,
   type CardStats,
 } from '@arkham/engine';
@@ -36,6 +46,13 @@ const codes = RETURN_TO_THE_DOOM_OF_EZTLI_CODES;
 const build = setBuilders(RETURN_TO_THE_DOOM_OF_EZTLI_SET);
 const ancientRuins = ['Ancient', 'Ruins'];
 
+/** "While this enemy has 5 [per_investigator] or more damage on it" (Harbinger of Valusia). */
+const badlyDamaged: AbilityCondition = {
+  kind: 'valueOf',
+  value: tokensOn(self(), 'damage'),
+  min: perInvestigator(5),
+};
+
 /**
  * The set's cards as printed, entered by hand from ArkhamDB, the connection symbols read from the
  * card pictures. The Chamber of Time prints the tilde (Your House's squiggle, which no other
@@ -47,8 +64,7 @@ const ancientRuins = ['Ancient', 'Ruins'];
  * supplies" ability (the Entryway's torches, Sealed Passage's Key of Eztli, Mosaic Chamber's
  * canteen, Tomb of the Ancients' rope, Ancient Hall's compass, Grand Chamber's map), the Throne
  * Room's Mysterious Scepter (the players record it in their supplies) and its vengeance while it
- * has doom, Snake Pit's Pit Vipers, Ancient Hall's doom as it enters play and its flips, and the Harbinger's +2 fight, resources and
- * vanishing.
+ * has doom, and Snake Pit's Pit Vipers.
  */
 const returnToTheDoomOfEztliOwnCardDefs: readonly CardStats[] = [
   scenarioCard({
@@ -69,6 +85,17 @@ const returnToTheDoomOfEztliOwnCardDefs: readonly CardStats[] = [
     horror: 2,
     vengeance: 5,
     keywords: [{ name: 'alert' }, { name: 'hunter' }, { name: 'retaliate' }],
+    modifiers: [
+      { value: 'fight', of: 'self', by: 2, while: badlyDamaged },
+      { value: 'evade', of: 'self', by: -2, while: badlyDamaged },
+    ],
+    abilities: [
+      // Unlike the original's, once the attack "ends": its damage is dealt first, so it stays on a
+      // Harbinger that vanishes, and one the attack defeats takes no resource.
+      afterTestEnds('fight', 'pass', placeResourcesOnSelf(1)),
+      afterTestEnds('evade', 'pass', placeResourcesOnSelf(1)),
+      whenTokensOnSelf('resource', perInvestigator(2), setAsideKeeping(self(), ['damage'])),
+    ],
   }),
   build.location({
     code: codes.entryway,
@@ -141,6 +168,13 @@ const returnToTheDoomOfEztliOwnCardDefs: readonly CardStats[] = [
     cluesPerInvestigator: 1,
     symbol: 'square',
     connectsTo: ['circle', 'diamond', 'heart'],
+    abilities: [whenEntersPlay(placeDoomOnSelf(perInvestigator(1)))],
+    actions: [
+      {
+        condition: { kind: 'valueOf', value: tokensOn(self(), 'doom'), min: 1 },
+        effects: [flipDoomToClues(self(), 1)],
+      },
+    ],
   }),
   build.location({
     code: codes.grandChamber,

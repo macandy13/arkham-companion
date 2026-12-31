@@ -205,6 +205,18 @@ export interface Investigator {
   name: string;
   seat: number;
   locationId?: InstanceId;
+  /**
+   * The vehicle they are in (`CardStats.vehicle`), at their location; absent while they are not in
+   * one. Set by `VehicleEntered`, cleared by `VehicleLeft` and by any move of theirs the vehicle
+   * doesn't make (`InvestigatorMoved.inVehicle`).
+   */
+  vehicle?: InstanceId;
+  /**
+   * The round in which they last used the [fast] ability to enter or leave a vehicle, which "each
+   * investigator may perform only once each round" (`EnterVehicle.ability`). Comparing it with
+   * `meta.round` needs no reset at the round's end.
+   */
+  vehicleAbilityRound?: number;
   /** Their printed health, before the cards in play change it (`withModifiedLimits`). */
   health: number;
   /** Their printed sanity, before the cards in play change it. */
@@ -1075,6 +1087,8 @@ type QueuedStepKind =
    * finishes before anyone is asked.
    */
   | { kind: 'newLeadInvestigator'; origin?: CommandType }
+  /** The card of `PlayCard`, its cost paid, is left to the players to resolve (`CommandDeferred`). */
+  | { kind: 'playByHand'; command: PlayCard; origin?: CommandType }
   /** The enemy exhausts after its enemy-phase attack and the abilities it triggered (`exhaustAfterAttack`). */
   | { kind: 'exhaustAfterAttack'; enemyId: InstanceId; origin?: CommandType };
 

@@ -1,0 +1,122 @@
+import { cardStats, type EngineContext } from './cards';
+import type { EnterVehicle, LeaveVehicle, MoveInvestigator } from './commands';
+import type { Event, VehicleLeft } from './events';
+import type { InstanceId } from './ids';
+import { activeInvestigator, activeInvestigators } from './investigators';
+import { requireCard } from './lookup';
+import { CommandRejected } from './rejection';
+import { requireNotRestrictedFor } from './restrictions';
+import type { CardInstance, GameState, Investigator } from './state';
+
+/** The active investigators in the vehicle `vehicleId`, in seat order. */
+function passengersOf(state: GameState, vehicleId: InstanceId): Investigator[] {
+  return activeInvestigators(state).filter((inv) => inv.vehicle === vehicleId);
+}
+
+/**
+ * `EnterVehicle`: the investigator gets into a vehicle at their location, a card effect taking them
+ * out of the one they are in first. See the command for what it rejects.
+ */
+export function handleEnterVehicle(
+  ctx: EngineContext,
+  state: GameState,
+  cmd: EnterVehicle,
+): Event[] {
+  const investigator = activeInvestigator(state, cmd.investigatorId);
+  const vehicle = requireCard(state.cards, cmd.vehicleId);
+  const stats = cardStats(ctx.cards, vehicle.code).vehicle;
+  if (stats === undefined || vehicle.zone.kind !== 'atLocation')
+    throw new CommandRejected({ code: 'notAVehicle', cardId: vehicle.id });
+  if (vehicle.zone.locationId !== investigator.locationId)
+    throw new CommandRejected({
+      code: 'vehicleElsewhere',
+      investigatorId: investigator.id,
+      vehicleId: vehicle.id,
+    });
+  if (investigator.vehicle === vehicle.id)
+    throw new CommandRejected({
+      code: 'alreadyInVehicle',
+      investigatorId: investigator.id,
+      vehicleId: vehicle.id,
+    });
+  requireNotRestrictedFor(ctx, state, investigator.id, 'enter', 'vehicles');
+  if (stats.limit !== undefined && passengersOf(state, vehicle.id).length >= stats.limit)
+    throw new CommandRejected({ code: 'vehicleFull', vehicleId: vehicle.id, limit: stats.limit });
+  if (cmd.ability) {
+    requireAbilityUnused(state, investigator);
+    if (investigator.vehicle !== undefined)
+      throw new CommandRejected({
+        code: 'inAnotherVehicle',
+        investigatorId: investigator.id,
+        vehicleId: investigator.vehicle,
+      });
+  }
+  const ability = cmd.ability ? { ability: true as const } : {};
+  const left: VehicleLeft[] =
+    investigator.vehicle === undefined
+      ? []
+      : [{ type: 'VehicleLeft', investigatorId: investigator.id, vehicleId: investigator.vehicle }];
+  return [
+    ...left,
+    { type: 'VehicleEntered', investigatorId: investigator.id, vehicleId: vehicle.id, ...ability },
+  ];
+}
+
+/**
+ * `LeaveVehicle`: the investigator gets out of their vehicle; a card effect's leave of one in no
+ * vehicle does nothing, the [fast] ability's is rejected.
+ */
+export function handleLeaveVehicle(state: GameState, cmd: LeaveVehicle): VehicleLeft[] {
+  const investigator = activeInvestigator(state, cmd.investigatorId);
+  if (investigator.vehicle === undefined) {
+    if (!cmd.ability) return [];
+    throw new CommandRejected({ code: 'notInVehicle', investigatorId: investigator.id });
+  }
+  if (cmd.ability) requireAbilityUnused(state, investigator);
+  return [
+    {
+      type: 'VehicleLeft',
+      investigatorId: investigator.id,
+      vehicleId: investigator.vehicle,
+      ...(cmd.ability && { ability: true as const }),
+    },
+  ];
+}
+
+/** The Vehicles rule: "Each investigator may perform this ability only once each round." */
+function requireAbilityUnused(state: GameState, investigator: Investigator): void {
+  if (investigator.vehicleAbilityRound === state.meta.round)
+    throw new CommandRejected({ code: 'vehicleAbilityUsed', investigatorId: investigator.id });
+}
+
+/**
+ * The moves of the investigators in `vehicle` as it moves to `to`: "As a vehicle moves from one
+ * location to another, all investigators in the vehicle also move with the vehicle". Each is a
+ * move of its own (`MoveInvestigator.inVehicle`), so it reveals the location and opens "after you
+ * enter" like any move. Ignoring connections, as the vehicle's own move already went along one.
+ */
+export function passengerMoves(
+  state: GameState,
+  vehicle: CardInstance,
+  to: InstanceId,
+): MoveInvestigator[] {
+  return passengersOf(state, vehicle.id).map((inv) => ({
+    type: 'MoveInvestigator',
+    investigatorId: inv.id,
+    to,
+    ignoreConnections: true,
+    inVehicle: vehicle.id,
+  }));
+}
+
+/**
+ * Each investigator in `vehicle` gets out as it leaves its location for anything but another
+ * location (`MoveCard` out of play, into a play area): they stay where they are.
+ */
+export function passengersLeave(state: GameState, vehicle: CardInstance): VehicleLeft[] {
+  return passengersOf(state, vehicle.id).map((inv) => ({
+    type: 'VehicleLeft',
+    investigatorId: inv.id,
+    vehicleId: vehicle.id,
+  }));
+}

@@ -142,6 +142,8 @@ export type Command = AskedByCard &
     | ExhaustCard
     | ChangeFloodLevel
     | ChangeBarriers
+    | EnterVehicle
+    | LeaveVehicle
     | MarkCard
     | ResolveHauntedAbilities
     | RetreatEnemy
@@ -611,6 +613,12 @@ export interface MoveInvestigator extends ActionCommand, AskedByCard {
    * its `InvestigatorMoved`, for a location's "do not take horror … when moving via this effect".
    */
   explored?: true;
+  /**
+   * The vehicle that makes the move, carrying the investigator in it (`passengerMoves`): they stay
+   * in it. Any other move of an investigator in a vehicle is refused ("cannot move independently
+   * of the vehicle"), unless their location leaves play.
+   */
+  inVehicle?: InstanceId;
 }
 
 /**
@@ -720,8 +728,8 @@ export interface SearchDeck {
  * The investigator plays a card from their hand: the basic play action when `asAction`, which
  * provokes attacks of opportunity even though the engine never sees the card. The game holds no
  * player cards, so the card is left to the players like `DrawCards`; its `cost`, when the players
- * name it, is spent from the investigator's resources in the same step, so paying and playing
- * stay one undo step.
+ * name it, is spent from the investigator's resources before those attacks, and the card is left to
+ * the players after them.
  */
 export interface PlayCard extends ActionCommand {
   type: 'PlayCard';
@@ -1983,6 +1991,37 @@ export interface ChangeBarriers {
   type: 'ChangeBarriers';
   between: readonly [InstanceId, InstanceId];
   delta: number;
+}
+
+/**
+ * The investigator gets into the vehicle `vehicleId` at their location (The Innsmouth Conspiracy's
+ * Vehicles rule, `CardStats.vehicle`). With `ability` it is the rule's own "[fast] ability" to
+ * "enter or leave a vehicle at their location", which "each investigator may perform only once
+ * each round" (`Investigator.vehicleAbilityRound`); without it a card effect or the setup puts them
+ * in ("Each investigator begins play in the Fishing Vessel"). Rejected for a card that is no
+ * vehicle at their location, a vehicle already holding its limit, an investigator already in it or
+ * one a card forbids to enter vehicles (`vehicles: enter`, Dragged Under). A card effect takes them
+ * out of another vehicle first; the ability is refused then, as it enters from the location
+ * ("onto the vehicle or off of the vehicle and onto their location"). Produces `VehicleLeft`
+ * (from another one), then `VehicleEntered`.
+ */
+export interface EnterVehicle {
+  type: 'EnterVehicle';
+  investigatorId: InvestigatorId;
+  vehicleId: InstanceId;
+  ability?: true;
+}
+
+/**
+ * The investigator gets out of their vehicle onto its location; with `ability` as the Vehicles
+ * rule's once-a-round [fast] ability (see `EnterVehicle`), without it as a card effect says ("If
+ * you are in a vehicle, leave it", Dragged Under). Nothing for one in no vehicle, unless the
+ * ability asks it, which is rejected. Produces `VehicleLeft`.
+ */
+export interface LeaveVehicle {
+  type: 'LeaveVehicle';
+  investigatorId: InvestigatorId;
+  ability?: true;
 }
 
 /**

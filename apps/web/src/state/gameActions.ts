@@ -169,7 +169,7 @@ export interface GameActions {
   drawCard(): Promise<void>;
   /**
    * The play action; the card is played at the table, its `cost` spent from the turn
-   * investigator's resources in the same step (`PlayCard.cost`), else paid by hand.
+   * investigator's resources before any attacks of opportunity (`PlayCard.cost`), else paid by hand.
    */
   playCard(cost?: number): Promise<void>;
   /**
@@ -200,6 +200,13 @@ export interface GameActions {
    * Between turns it is refused with `noTurnInProgress`.
    */
   advanceAct(spend?: readonly ClueSpend[], actId?: InstanceId): Promise<void>;
+  /**
+   * `investigator` gets into the vehicle `vehicle` at their location, or out of the one they are
+   * in, by the vehicle's [fast] ability (Devil Reef, Horror in High Gear), once each round
+   * (`EnterVehicle`, `LeaveVehicle` with `ability`), whoever's turn it is.
+   */
+  enterVehicle(investigator: InvestigatorId, vehicle: InstanceId): Promise<void>;
+  leaveVehicle(investigator: InvestigatorId): Promise<void>;
   /** The players carry out `effects` from card text, in order, as one step. */
   perform(...effects: readonly PlayerEffect[]): Promise<void>;
   /** The players fix a mistake with `adjustments`, in order, as one step (`ManualAdjust`). */
@@ -312,6 +319,19 @@ export function gameActions(
           actId,
         );
       }),
+    enterVehicle: (investigator, vehicle) =>
+      play((table) =>
+        table.play({
+          type: 'EnterVehicle',
+          investigatorId: investigator,
+          vehicleId: vehicle,
+          ability: true,
+        }),
+      ),
+    leaveVehicle: (investigator) =>
+      play((table) =>
+        table.play({ type: 'LeaveVehicle', investigatorId: investigator, ability: true }),
+      ),
     perform: (...effects) =>
       play((table) => {
         for (const effect of effects) table.play(effect);

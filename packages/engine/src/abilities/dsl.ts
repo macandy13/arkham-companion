@@ -256,6 +256,20 @@ export function afterTest(
 }
 
 /**
+ * A forced ability once a basic action's test against the card has ended, its results applied:
+ * "After a successful attack … against this enemy ends" is `afterTestEnds('fight', 'pass', …)`
+ * (Harbinger of Valusia, The Sleeper Returns), after the attack's damage, where `afterTest` comes
+ * before it. A card that left play by then, as an enemy the attack defeated, no longer has it.
+ */
+export function afterTestEnds(
+  action: TestedAction,
+  outcome: SkillTestOutcome,
+  ...effects: AbilityEffect[]
+): Ability {
+  return { window: { on: 'testEnded', action, outcome }, effects };
+}
+
+/**
  * A forced ability "after you reveal one of `tokens` while [taking `action`] [against this card]",
  * whatever the test's outcome: "Forced – After you reveal a [skull] … symbol while investigating
  * the Bathroom: Lose all remaining actions and end your turn" is
@@ -1831,6 +1845,7 @@ export function eachInvestigator(
     | 'atLocationWith'
     | 'withEnemy'
     | 'others'
+    | 'inVehicle'
   > = {},
 ): Extract<RelativeInvestigator, { ref: 'eachInvestigator' }> {
   return { ref: 'eachInvestigator', ...filter };
@@ -1910,6 +1925,28 @@ export function moveTo(
     to: location,
     ignoreConnections: true,
   };
+}
+
+/**
+ * "Each investigator begins play in the Fishing Vessel": `who` (the investigator the window names
+ * by default) gets into `vehicle` at their location as a card effect (`EnterVehicle`), not by the
+ * once-a-round ability of the Vehicles rule.
+ */
+export function enterVehicle(
+  vehicle: RelativeCard,
+  who: RelativeInvestigator = { ref: 'windowInvestigator' },
+): AbilityEffect {
+  return { type: 'EnterVehicle', investigatorId: who, vehicleId: vehicle };
+}
+
+/**
+ * "If you are in a vehicle, leave it" (Dragged Under, Hunting Deep One): `who` (the investigator the
+ * window names by default) gets out of their vehicle, and nothing happens to one in none.
+ */
+export function leaveYourVehicle(
+  who: RelativeInvestigator = { ref: 'windowInvestigator' },
+): AbilityEffect {
+  return { type: 'LeaveVehicle', investigatorId: who };
 }
 
 /**
@@ -2119,6 +2156,14 @@ export function flipCluesToDoom(card: RelativeCard, amount: number): AbilityEffe
 }
 
 /**
+ * "Flip 1 doom on Ancient Hall to its clue side" (Return to The Doom of Eztli): `amount` doom on
+ * `card` turns into clues on the same card, as `flipCluesToDoom` turns them the other way.
+ */
+export function flipDoomToClues(card: RelativeCard, amount: number): AbilityEffect {
+  return { ...tokenMove('doom', amount, { card }, { card }), as: 'clue' };
+}
+
+/**
  * "Flip N of your clues to its doom side" (Padma Amrita): clues of the window's investigator turn
  * into doom they hold, which counts as doom in play like the doom on their player cards.
  */
@@ -2141,9 +2186,9 @@ export function checkDoomThreshold(): AbilityEffect {
 }
 
 /** "Place N doom on [card]", such as `placeDoomOn(nearestEnemy({ trait: trait('Cultist') }), 2)`. */
-export function placeDoomOn(card: InstanceId, amount: number): MoveTokens;
-export function placeDoomOn(card: RelativeCard, amount: number): AbilityEffect;
-export function placeDoomOn(card: InstanceId | RelativeCard, amount: number): TokenMove {
+export function placeDoomOn(card: InstanceId, amount: TokenAmount): MoveTokens;
+export function placeDoomOn(card: RelativeCard, amount: TokenAmount): AbilityEffect;
+export function placeDoomOn(card: InstanceId | RelativeCard, amount: TokenAmount): TokenMove {
   return tokenMove('doom', amount, 'pool', { card });
 }
 
@@ -2262,7 +2307,7 @@ export function placeDoomOnYourAsset(amount: number): AbilityEffect {
 }
 
 /** "Place N doom on it": doom on the card with the ability. */
-export function placeDoomOnSelf(amount: number): AbilityEffect {
+export function placeDoomOnSelf(amount: TokenAmount): AbilityEffect {
   return placeDoomOn({ ref: 'self' }, amount);
 }
 

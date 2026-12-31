@@ -28,6 +28,7 @@ import {
 } from './index';
 import {
   answer,
+  deferredCommands,
   investigatorOf,
   pendingIds,
   rejectionFrom,
@@ -395,6 +396,49 @@ describe('attacks of opportunity', () => {
 
     expect(investigatorOf(after, alice).locationId).toBe(cellar);
     expect(after.pending).toEqual([]);
+  });
+});
+
+describe('the play action of alice, at 3 resources with the ghoul engaged with her', () => {
+  /** She has played a card for 2 resources; the ghoul deals `ghoulDamage` to her 5 health. */
+  function playedForTwo(ghoulDamage: number): PlayTable {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(hall, blankLocation('hall'), { revealed: true })
+        .withInvestigator(alice, { locationId: hall, health: 5, tokens: { resource: 3 } })
+        .withCard(
+          ghoul,
+          blankEnemy('ghoul', { damage: ghoulDamage, horror: 0 }),
+          engagedWith(alice),
+        )
+        .withTurnOf(alice),
+    );
+    table.playCard(alice, 2);
+    return table;
+  }
+
+  it('pays the card’s 2 resources before the attack, and leaves the card to the players after it', () => {
+    const table = playedForTwo(1);
+
+    expect(pendingIds(table.state)).toEqual([ghoulAttack]);
+    expect(table.board.investigator(alice).resources).toBe(1);
+    expect(deferredCommands(table.events)).toEqual([]);
+
+    table.answerDecision(ghoulAttack, 'attack');
+
+    expect(table.board.investigator(alice)).toMatchObject({ resources: 1, damage: 1 });
+    expect(deferredCommands(table.events)).toEqual([
+      { type: 'PlayCard', investigatorId: alice, asAction: true, cost: 2 },
+    ]);
+  });
+
+  it('leaves no card to play when the attack defeats her, the 2 resources staying paid', () => {
+    const table = playedForTwo(5);
+
+    table.answerDecision(ghoulAttack, 'attack');
+
+    expect(table.board.investigator(alice)).toMatchObject({ status: 'defeated', resources: 1 });
+    expect(deferredCommands(table.events)).toEqual([]);
   });
 });
 

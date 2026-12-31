@@ -609,6 +609,12 @@ export type EachInvestigatorRef = {
    */
   withEnemy?: CardFilter;
   /**
+   * Only those in a vehicle (`true`) or in none (`false`), by The Innsmouth Conspiracy's Vehicles
+   * rule (`Investigator.vehicle`): "each investigator in a vehicle" (Stowaway), "if you are not in
+   * a vehicle" (Devil Reef's tablet).
+   */
+  inVehicle?: boolean;
+  /**
    * "Each other investigator": all but the one the window names (the drawer), as Arrows from the
    * Trees' "Each other investigator at an [[Ancient]] location must also resolve that effect".
    */
@@ -801,6 +807,8 @@ export type AbilityCommand =
           | 'ExhaustCard'
           | 'ChangeFloodLevel'
           | 'ChangeBarriers'
+          | 'EnterVehicle'
+          | 'LeaveVehicle'
           | 'MarkCard'
           | 'AddReminder'
           | 'ResolveHauntedAbilities'
