@@ -274,6 +274,21 @@ export interface CardStats {
    */
   vehicle?: { limit?: number; driven?: true; running?: true; keepsDry?: true };
   /**
+   * Only on enemies: the locations it cannot enter ("The Terror of Devil Reef cannot enter [[Cave]]
+   * locations"), closed to it as a Barricade's location is (`isClosedToEnemy`): a hunter counts
+   * its way through them but steps around, and a card's move leaves it where it is.
+   */
+  cannotEnter?: CardFilter;
+  /**
+   * Only on enemies: what happens instead of its defeat, when damage reaches its health or a card
+   * defeats it. `'exhaustForTheRound'` is The Terror of Devil Reef's (v. II) "When [it] would be
+   * defeated: Instead, remove all damage from it and exhaust it. It cannot ready for the remainder
+   * of the round (including the upkeep phase)": its damage is removed and it is exhausted, and
+   * nothing readies it until the round ends (`ExhaustChanged.throughRound`), instead
+   * (`enemyDefeatOrAverted`).
+   */
+  defeatAverted?: 'exhaustForTheRound';
+  /**
    * Only on hunter enemies: "When [it] moves via its hunter keyword, it ignores all barriers"
    * (Innsmouth Shoggoth, In Too Deep), where other hunters go around them (`stepsAroundBarriers`).
    */

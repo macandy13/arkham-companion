@@ -10,7 +10,7 @@ import { woundEvents } from './elimination';
 import { assetWoundEvents } from './assets';
 import type { AssetWounds } from './commands';
 import { effectiveValue } from './modifiers';
-import type { EnemyAttacked, EnemyDefeated, Event } from './events';
+import type { EnemyAttacked, EnemyDefeated, Event, ExhaustChanged, TokensChanged } from './events';
 import type { InstanceId, InvestigatorId } from './ids';
 import { cardsInZone, matchesCard, requireCard, traitsOf, type CardFilter } from './lookup';
 import { playerOrder, findInvestigator } from './investigators';
@@ -18,6 +18,7 @@ import { cardHasKeyword } from './card_keywords';
 import { CommandRejected } from './rejection';
 import { pursuit, victoryDisplay } from './zone';
 import { isEnemyRestricted } from './restrictions';
+import { isBlank } from './doom';
 import { discardPileOf } from './player_cards';
 import type { CardInstance, GameState, Investigator, TokenKind } from './state';
 
@@ -274,9 +275,9 @@ export function isEnemyCardOnTable(ctx: EngineContext, card: CardInstance): bool
 }
 
 /**
- * The enemy's defeat once `added` damage gives it as much as its health, whether dealt
- * or moved onto it (`MoveTokens`), by the investigator `by` when known (`EnemyDefeated.by`); nothing
- * for an enemy without health.
+ * The enemy's defeat, or the events its own text puts in its place (`enemyDefeatOrAverted`), once
+ * `added` damage gives it as much as its health, whether dealt or moved onto it (`MoveTokens`), by
+ * the investigator `by` when known (`EnemyDefeated.by`); nothing for an enemy without health.
  */
 export function defeatedByDamage(
   ctx: EngineContext,
@@ -284,12 +285,42 @@ export function defeatedByDamage(
   enemy: CardInstance,
   added: number,
   by?: InvestigatorId,
-): EnemyDefeated[] {
+): DefeatOrAverted[] {
   const stats = cardStats(ctx.cards, enemy.code);
   const health = enemyHealth(ctx, state, enemy);
   if (health === undefined || (enemy.tokens.damage ?? 0) + added < health) return [];
-  const defeated = enemyDefeatedEvent(ctx, state, enemy, stats);
-  return [by === undefined ? defeated : { ...defeated, by }];
+  return enemyDefeatOrAverted(ctx, state, enemy, stats, added).map((event) =>
+    by === undefined || event.type !== 'EnemyDefeated' ? event : { ...event, by },
+  );
+}
+
+/** An enemy's defeat, or the events that replace it (`enemyDefeatOrAverted`). */
+export type DefeatOrAverted = EnemyDefeated | TokensChanged | ExhaustChanged;
+
+/**
+ * The defeat of `enemy` (`enemyDefeatedEvent`), or what its own text does instead
+ * (`CardStats.defeatAverted`) while its text box isn't blank: all its damage, with the `added`
+ * damage that would have defeated it, removed, and the enemy exhausted for the rest of the round,
+ * the upkeep phase included (`ExhaustChanged.throughRound`). It stays where it is.
+ */
+export function enemyDefeatOrAverted(
+  ctx: EngineContext,
+  state: GameState,
+  enemy: CardInstance,
+  stats: CardStats,
+  added = 0,
+): DefeatOrAverted[] {
+  if (stats.defeatAverted === undefined || isBlank(ctx, state, enemy))
+    return [enemyDefeatedEvent(ctx, state, enemy, stats)];
+  const damage = (enemy.tokens.damage ?? 0) + added;
+  const healed: TokensChanged[] =
+    damage === 0
+      ? []
+      : [{ type: 'TokensChanged', cardId: enemy.id, token: 'damage', delta: -damage }];
+  return [
+    ...healed,
+    { type: 'ExhaustChanged', cardId: enemy.id, exhausted: true, throughRound: true },
+  ];
 }
 
 /**
@@ -300,7 +331,7 @@ export function defeatedByDamage(
  * Reference, "Health and Damage"). The chain asks for it after every batch of events it emits
  * (`emitWithDefeatChecks` in `handle.ts`), as for investigators (`limitDefeatEvents`).
  */
-export function healthDefeatEvents(ctx: EngineContext, state: GameState): EnemyDefeated[] {
+export function healthDefeatEvents(ctx: EngineContext, state: GameState): DefeatOrAverted[] {
   return enemiesOnTable(ctx, state).flatMap((enemy) => defeatedByDamage(ctx, state, enemy, 0));
 }
 
@@ -312,7 +343,7 @@ export function healthDefeatEvents(ctx: EngineContext, state: GameState): EnemyD
  * Reference, "Victory Display"; FAQ v2.5 §1.12: an encounter-type weakness in play counts as an
  * encounter card).
  */
-export function enemyDefeatedEvent(
+function enemyDefeatedEvent(
   ctx: EngineContext,
   state: GameState,
   enemy: CardInstance,
