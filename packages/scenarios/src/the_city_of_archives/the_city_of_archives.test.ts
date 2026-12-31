@@ -11,6 +11,7 @@ import {
   execute,
   instanceId,
   investigatorId,
+  playAreaOf,
   scenario,
   PlayTable,
   PRINTED_HAND_SIZE,
@@ -18,6 +19,7 @@ import {
   type Command,
   type GameState,
   type InstanceId,
+  type InvestigatorId,
   type ScenarioContext,
   type ScenarioOutcome,
   type Zone,
@@ -475,6 +477,52 @@ describe('The City of Archives Arrival Chamber, where Roland and Daisy begin wit
 
     table.nextPhase();
     table.startTurn(roland);
+
+    expect(table.state.pending).toEqual([]);
+  });
+});
+
+describe('The City of Archives’ Custodian as the investigation phase begins', () => {
+  const custodian = instanceId(`${codes.theCustodian}#1`);
+  const easternCorridors = instanceId(`${codes.easternCorridors}#1`);
+  const custodiansDraw = `reaction:${custodian}:0`;
+
+  /** Round 1's investigation phase begins, Roland and Daisy in the Interview Room, The Custodian in `zone`. */
+  function investigationBegins(zone: Zone, { daisyAt }: { daisyAt?: InstanceId } = {}): PlayTable {
+    const table = startedTable('resist');
+    table.play({ type: 'MoveCard', cardId: custodian, to: zone });
+    if (daisyAt !== undefined)
+      table.play({
+        type: 'MoveInvestigator',
+        investigatorId: daisy,
+        to: daisyAt,
+        ignoreConnections: true,
+      });
+    table.nextPhase();
+    return table;
+  }
+
+  it.each<{ where: string; daisyAt?: InstanceId; draw: readonly InvestigatorId[] }>([
+    { where: 'beside him', draw: [roland, daisy] },
+    { where: 'in the Eastern Corridors', daisyAt: easternCorridors, draw: [roland] },
+  ])(
+    'has $draw draw 1 card each when Roland, who controls it, uses it with Daisy $where',
+    ({ daisyAt, draw }) => {
+      const table = investigationBegins(playAreaOf(roland), { daisyAt });
+      expect(table.state.pending).toMatchObject([
+        { id: custodiansDraw, decider: { kind: 'investigator', investigatorId: roland } },
+      ]);
+
+      table.answerOnly('use reaction');
+
+      expect(deferredCommands(table.events)).toMatchObject(
+        draw.map((investigatorId) => ({ type: 'DrawCards', investigatorId, amount: 1 })),
+      );
+    },
+  );
+
+  it('asks nobody while it stands in the Interview Room, controlled by nobody', () => {
+    const table = investigationBegins(atLocation(restrainingChamber));
 
     expect(table.state.pending).toEqual([]);
   });

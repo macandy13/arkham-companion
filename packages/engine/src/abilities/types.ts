@@ -76,6 +76,12 @@ export type WindowEvent =
    */
   | { on: 'phaseEnds'; phase: EndingPhase }
   /**
+   * "When the [mythos / investigation / enemy] phase begins" (The Custodian), for every card in
+   * play, naming no investigator: opened by the `PhaseChanged` that enters the phase, after the
+   * `phaseEnds` of the one before and ahead of the phase's own steps.
+   */
+  | { on: 'phaseBegins'; phase: EndingPhase }
+  /**
    * "When enemies attack during the enemy phase" (Eztli Guardian): step 3.3 is reached, before its
    * attacks are listed and whether any enemy is engaged (FAQ on Eztli Guardian), for every card in
    * play; names no investigator.
@@ -388,6 +394,7 @@ export function defaultScope(on: WindowEvent['on']): ListenerScope {
     case 'failed':
       return 'yours';
     case 'phaseEnds':
+    case 'phaseBegins':
     case 'enemiesAttack':
     case 'whenRoundEnds':
     case 'roundEnds':
@@ -410,10 +417,10 @@ export function defaultScope(on: WindowEvent['on']): ListenerScope {
   }
 }
 
-/** The phases whose end opens `phaseEnds`: all but setup and upkeep. */
+/** The phases whose end opens `phaseEnds` and whose start `phaseBegins`: all but setup and upkeep. */
 export type EndingPhase = Exclude<Phase, 'setup' | 'upkeep'>;
 
-/** Whether the end of `phase` opens a `phaseEnds` window (`EndingPhase`). */
+/** Whether `phase` opens a `phaseEnds` and a `phaseBegins` window (`EndingPhase`). */
 export function isEndingPhase(phase: Phase): phase is EndingPhase {
   return phase !== 'setup' && phase !== 'upkeep';
 }
