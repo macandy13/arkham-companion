@@ -289,6 +289,8 @@ export const appTexts = {
     restricted: {
       actions: {
         draw: '{{investigator}} cannot take draw actions this round',
+        resource: '{{investigator}} cannot take resource actions this round',
+        draw_resource: '{{investigator}} cannot take draw or resource actions this round',
         parley: '{{investigator}} cannot parley this round',
       },
       cards: {
@@ -787,6 +789,7 @@ export const appTexts = {
       play: '{{investigator}} cannot play cards.',
       commit: '{{investigator}} cannot commit cards.',
       draw: '{{investigator}} cannot take draw actions.',
+      resource: '{{investigator}} cannot take resource actions.',
       parley: '{{investigator}} cannot parley.',
       move: '{{investigator}} cannot move.',
       explore: '{{investigator}} cannot explore.',

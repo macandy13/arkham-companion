@@ -132,6 +132,7 @@ import { returnToTheDunwichLegacyEncounterCardDefs } from './return_to_the_dunwi
 import { returnToExtracurricularActivityCardDefs } from './return_to_extracurricular_activity/cards';
 import { returnToTheHouseAlwaysWinsCardDefs } from './return_to_the_house_always_wins/cards';
 import { returnToTheMiskatonicMuseumCardDefs } from './return_to_the_miskatonic_museum/cards';
+import { returnToBloodOnTheAltarCardDefs } from './return_to_blood_on_the_altar/cards';
 import {
   RETURN_TO_THE_ESSEX_COUNTY_EXPRESS_CODES,
   returnToTheEssexCountyExpressCardDefs,
@@ -668,6 +669,7 @@ describe.each<{ campaign: string; pack: CheckedPack; cards: readonly CardStats[]
       ...returnToTheHouseAlwaysWinsCardDefs,
       ...returnToTheMiskatonicMuseumCardDefs,
       ...returnToTheEssexCountyExpressCardDefs,
+      ...returnToBloodOnTheAltarCardDefs,
     ],
   },
   {

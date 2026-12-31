@@ -435,6 +435,26 @@ describe('gameLog', () => {
         table.play({
           type: 'RestrictInvestigator',
           investigatorId: roland,
+          restriction: { cannot: ['resource'], what: 'actions' },
+          until: 'round',
+        }),
+      line: 'Roland Banks cannot take resource actions this round',
+    },
+    {
+      step: (table: PlayTable) =>
+        table.play({
+          type: 'RestrictInvestigator',
+          investigatorId: roland,
+          restriction: { cannot: ['resource', 'draw'], what: 'actions' },
+          until: 'round',
+        }),
+      line: 'Roland Banks cannot take draw or resource actions this round',
+    },
+    {
+      step: (table: PlayTable) =>
+        table.play({
+          type: 'RestrictInvestigator',
+          investigatorId: roland,
           restriction: { cannot: ['parley'], what: 'actions' },
           until: 'round',
         }),

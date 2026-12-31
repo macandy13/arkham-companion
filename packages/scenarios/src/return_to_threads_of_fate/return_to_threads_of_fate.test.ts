@@ -413,16 +413,16 @@ describe('Return to Threads of Fate: finding the root of the problem', () => {
     started('scenario.returnToThreadsOfFate.setup.findTheRoot', seedWithClintonFreeman);
   const advanceFourthDeck = { type: 'Advance', deck: 'act', number: 4 } as const;
 
-  it('puts The Hastings Estate, unrevealed without clues, onto the map below Velma’s Diner as Search for the Meaning advances', () => {
+  it('puts The Hastings Estate, revealed with its 4 clues, onto the map below Velma’s Diner as Search for the Meaning advances', () => {
     const estate = instanceId(`${codes.theHastingsEstate}#1`);
 
     const advanced = stateAfter(ctx, withClintonFreeman(), advanceFourthDeck);
 
     expect(advanced.cards[estate]).toMatchObject({
       zone: { kind: 'location', mapId: THREADS_OF_FATE_MAP },
-      faceUp: false,
+      faceUp: true,
+      tokens: { clue: 4 },
     });
-    expect(advanced.cards[estate]?.tokens.clue ?? 0).toBe(0);
     expect(advanced.board.maps[THREADS_OF_FATE_MAP]?.layout[estate]).toEqual({
       column: 16,
       row: 6,
@@ -620,18 +620,37 @@ describe('Return to Threads of Fate: finding the source', () => {
     );
   });
 
-  it('puts the Loading Docks, unrevealed without clues, onto the map below Velma’s Diner with 4 resources as Seeking Trouble advances', () => {
+  it('puts the Loading Docks, revealed with their 4 clues, onto the map below Velma’s Diner with 4 resources as Seeking Trouble advances', () => {
     const docks = instanceId(`${codes.loadingDocks}#1`);
 
     const advanced = stateAfter(ctx, withLoadingDocks(), advanceFourthDeck, advanceFourthDeck);
 
     expect(advanced.cards[docks]).toMatchObject({
       zone: { kind: 'location', mapId: THREADS_OF_FATE_MAP },
-      faceUp: false,
-      tokens: { resource: 4 },
+      faceUp: true,
+      tokens: { clue: 4, resource: 4 },
     });
-    expect(advanced.cards[docks]?.tokens.clue ?? 0).toBe(0);
     expect(advanced.board.maps[THREADS_OF_FATE_MAP]?.layout[docks]).toEqual({ column: 16, row: 6 });
+  });
+
+  it('removes 1 of the Loading Docks’ 4 resources as the round they enter play in ends, though nobody has been there', () => {
+    const docksInPlay = stateAfter(ctx, withLoadingDocks(), advanceFourthDeck, advanceFourthDeck);
+
+    const roundEnded = stateAfter(
+      ctx,
+      docksInPlay,
+      { type: 'NextPhase' },
+      { type: 'StartTurn', investigatorId: roland },
+      { type: 'EndTurn', investigatorId: roland },
+      { type: 'StartTurn', investigatorId: daisy },
+      { type: 'EndTurn', investigatorId: daisy },
+      { type: 'NextPhase' },
+      { type: 'NextPhase' },
+      { type: 'NextPhase' },
+    );
+
+    expect(roundEnded.meta.round).toBe(2);
+    expect(roundEnded.cards[instanceId(`${codes.loadingDocks}#1`)]?.tokens.resource).toBe(3);
   });
 });
 
@@ -801,22 +820,6 @@ describe('Return to Threads of Fate: the Loading Docks and Discover the Truth', 
     table.investigate(bob);
 
     expect(table.state.cards[loadingDocks]?.tokens.clue).toBe(1);
-    expect(table.state.cards[discoverTheTruth]?.zone).toEqual(fourthActDeck);
-  });
-
-  it('stays while the Loading Docks are in play unrevealed, with their clues still to come', () => {
-    const table = PlayTable.start(
-      newGame()
-        .withLocation(rivertown, blankLocation('Rivertown'), { revealed: true, clues: 1 })
-        .withLocation(loadingDocks, cardIn(returnToThreadsOfFateCards, codes.loadingDocks))
-        .withInvestigator(bob, { locationId: rivertown })
-        .withAct(discoverTheTruth, cardIn(returnToThreadsOfFateCards, codes.discoverTheTruth), 4)
-        .withTurnOf(bob),
-    );
-
-    table.investigate(bob);
-
-    expect(table.board.investigator(bob).clues).toBe(1);
     expect(table.state.cards[discoverTheTruth]?.zone).toEqual(fourthActDeck);
   });
 
