@@ -12,6 +12,7 @@ import {
   execute,
   blankAgenda,
   blankEnemy,
+  blankAsset,
   blankLocation,
   blankTreachery,
   cardCode,
@@ -388,6 +389,39 @@ describe('compileSetup', () => {
 
     expect(command.investigators.map((inv) => inv.locationId)).toEqual(['start#1', 'start#1']);
     expect(command.cards[0]).toMatchObject({ faceUp: true, tokens: { clue: 2 } });
+  });
+
+  it('puts the Fishing Vessel into play at the dock with every investigator in it', () => {
+    const ctx = {
+      cards: cardDbFrom([
+        blankLocation('dock'),
+        blankAsset('fishing_vessel', { vehicle: {} }),
+        ...standardInvestigatorCards,
+      ]),
+    };
+    const def = makeDefinition({
+      setup: [
+        mainMap('dock'),
+        { kind: 'spawn', code: cardCode('fishing_vessel'), at: cardCode('dock') },
+        { kind: 'moveInvestigators', to: cardCode('dock'), inVehicle: cardCode('fishing_vessel') },
+      ],
+    });
+
+    const command = scenario.compileSetup(
+      { ...ctx, scenario: def },
+      makeSetupOptions({ investigators: investigatorSeats(2) }),
+    );
+
+    expect(command.cards.find((card) => card.code === 'fishing_vessel')?.zone).toEqual({
+      kind: 'atLocation',
+      locationId: 'dock#1',
+    });
+    expect(
+      command.investigators.map(({ locationId, vehicle }) => ({ locationId, vehicle })),
+    ).toEqual([
+      { locationId: 'dock#1', vehicle: 'fishing_vessel#1' },
+      { locationId: 'dock#1', vehicle: 'fishing_vessel#1' },
+    ]);
   });
 
   it('places investigators at the location drawn at random in a cell, and reveals it', () => {
