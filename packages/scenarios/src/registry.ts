@@ -302,7 +302,6 @@ export const SCENARIOS: readonly PlayableScenario[] = [
     textKey: 'returnToLostInTimeAndSpace',
     packCodes: ['rtdwl'],
   },
-
   { definition: theUntamedWilds, cards: untamedWildsCards, textKey: 'theUntamedWilds' },
   { definition: theDoomOfEztli, cards: doomOfEztliCards, textKey: 'theDoomOfEztli' },
   { definition: threadsOfFate, cards: threadsOfFateCards, textKey: 'threadsOfFate' },

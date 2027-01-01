@@ -12,7 +12,9 @@ import {
 } from '@arkham/engine';
 import { BLOOD_ON_THE_ALTAR_CODES } from '../blood_on_the_altar/cards';
 import { bloodOnTheAltar } from '../blood_on_the_altar/scenario';
+import { completedTheHouseAlwaysWins } from '../extracurricular_activity/cards';
 import { extracurricularActivity } from '../extracurricular_activity/scenario';
+import { completedExtracurricularActivity } from '../the_house_always_wins/cards';
 import { theHouseAlwaysWins } from '../the_house_always_wins/scenario';
 import { theMiskatonicMuseum } from '../the_miskatonic_museum/scenario';
 import { theEssexCountyExpress } from '../the_essex_county_express/scenario';
@@ -74,17 +76,6 @@ function dunwichPrologue(
   };
 }
 
-/** "Once the players have completed" a scenario, in its original or its Return to version. */
-function playedEither(original: ScenarioId, returnTo: ScenarioId): LogCondition {
-  return {
-    kind: 'anyOf',
-    conditions: [
-      { kind: 'played', scenario: original },
-      { kind: 'played', scenario: returnTo },
-    ],
-  };
-}
-
 /**
  * Interlude I, Armitage's Fate, read once both opening scenarios are played, after whichever came
  * second. Investigators who were "unconscious for several hours" (an R4 of either) find Armitage
@@ -97,10 +88,7 @@ export const ARMITAGES_FATE: InterludeDefinition = {
   // Either version of each opener counts, so Return to The Dunwich Legacy reads it too.
   when: {
     kind: 'allOf',
-    conditions: [
-      playedEither(extracurricularActivity.id, RETURN_TO_DUNWICH_IDS.extracurricularActivity),
-      playedEither(theHouseAlwaysWins.id, RETURN_TO_DUNWICH_IDS.theHouseAlwaysWins),
-    ],
+    conditions: [completedExtracurricularActivity, completedTheHouseAlwaysWins],
   },
   steps: [
     {
@@ -300,14 +288,14 @@ export const theDunwichLegacy: CampaignDefinition = {
 export const returnToTheDunwichLegacy: CampaignDefinition = returnToCampaign(
   {
     ...theDunwichLegacy,
-    interludes: [
-      dunwichPrologue(
-        RETURN_TO_DUNWICH_IDS.extracurricularActivity,
-        RETURN_TO_DUNWICH_IDS.theHouseAlwaysWins,
-      ),
-      ARMITAGES_FATE,
-      THE_SURVIVORS,
-    ],
+    interludes: (theDunwichLegacy.interludes ?? []).map((interlude) =>
+      interlude === DUNWICH_PROLOGUE
+        ? dunwichPrologue(
+            RETURN_TO_DUNWICH_IDS.extracurricularActivity,
+            RETURN_TO_DUNWICH_IDS.theHouseAlwaysWins,
+          )
+        : interlude,
+    ),
   },
   campaignDefinitionId('return-to-the-dunwich-legacy'),
   new Map([
