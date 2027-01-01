@@ -863,6 +863,7 @@ export type AbilityCommand =
           | 'PutLocationIntoPlay'
           | 'FinishExploration'
           | 'PutLocationsBeside'
+          | 'PutColumnAhead'
           | 'AddConnection'
           | 'ConnectUntil'
           | 'RemoveConnection'

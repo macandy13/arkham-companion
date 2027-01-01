@@ -52,6 +52,7 @@ import {
   handleFinishExploration,
   handlePutLocationIntoPlay,
   handlePutLocationsBeside,
+  handlePutColumnAhead,
   handleMoveLocationOnMap,
   handlePlaceEmptySpace,
   handleRemoveEmptySpace,
@@ -376,6 +377,7 @@ const COMMAND_SPECS: CommandSpecs = {
   PutLocationIntoPlay: { handle: handlePutLocationIntoPlay, byHand: true },
   FinishExploration: { handle: handleFinishExploration },
   PutLocationsBeside: { handle: handlePutLocationsBeside },
+  PutColumnAhead: { handle: handlePutColumnAhead },
   // The map's layout and connections are the players' to fix whenever they are wrong, as a card
   // says or a misread one needs, also while the game asks them something (an enemy phase attack).
   MoveLocationOnMap: {
