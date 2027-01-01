@@ -135,12 +135,15 @@ function stepWords(t: TFunction, log: CampaignLog, step: SetupStep): string[] {
         }),
       ];
     case 'spawn':
-      return [
-        t('nextScenario.steps.spawn', {
-          card: scenarioCardName(step.code),
-          location: scenarioCardName(step.at),
-        }),
-      ];
+      // As for `moveInvestigators`: a map cell's location is drawn at random, so it goes unnamed.
+      return typeof step.at === 'string'
+        ? [
+            t('nextScenario.steps.spawn', {
+              card: scenarioCardName(step.code),
+              location: scenarioCardName(step.at),
+            }),
+          ]
+        : [];
     case 'removeChaosTokens':
       return [
         t('nextScenario.steps.chaosTokensRemoved', {
@@ -162,14 +165,19 @@ function stepWords(t: TFunction, log: CampaignLog, step: SetupStep): string[] {
           count: resolveAmount(step.clues, log.investigators.length),
         }),
       ];
-    case 'spawnAtRandom':
+    case 'spawnAtRandom': {
+      const named = step.at.filter((at): at is CardCode => typeof at === 'string');
+      // A map cell's location is drawn at random, as for `spawn`: naming only the other places
+      // would tell the players the wrong ones.
+      if (named.length < step.at.length) return [];
       return [
         t('nextScenario.steps.spawnAtRandom', {
           count: resolveAmount(step.count, log.investigators.length),
           cards: cardNames(unique(step.codes)),
-          locations: cardNames(step.at),
+          locations: cardNames(named),
         }),
       ];
+    }
     case 'setAsideKeys': {
       const keys = step.keys.map((key) => keyWord(key, t)).join(', ');
       if (step.faceDown) return [t('nextScenario.steps.keysSetAsideFaceDown', { keys })];

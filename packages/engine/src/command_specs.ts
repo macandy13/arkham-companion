@@ -162,7 +162,8 @@ export interface CommandSpec<C extends Command> {
   /**
    * Set for corrections and setup, which are not game events: a location
    * set up revealed has no revelation to resolve, and fixing the board must
-   * not resolve a card's forced effect again.
+   * not resolve a card's forced effect again. Its `followUps` still run, as commands of their
+   * own that do (a location setup reveals in play, `StartScenario.revealInPlay`).
    */
   firesNoTriggers?: true;
   /**
@@ -366,7 +367,13 @@ type CommandSpecs = { readonly [K in Command['type']]: CommandSpec<Extract<Comma
 
 /** The commands, in the order of the `Command` union; see `CommandSpec` for what each field means. */
 const COMMAND_SPECS: CommandSpecs = {
-  StartScenario: { handle: handleStartScenario, firesNoTriggers: true },
+  StartScenario: {
+    handle: handleStartScenario,
+    firesNoTriggers: true,
+    // Revealed as in play, so the location's "when revealed" effects resolve.
+    followUps: (command) =>
+      (command.revealInPlay ?? []).map((locationId) => ({ type: 'RevealLocation', locationId })),
+  },
   ManualAdjust: {
     handle: handleManualAdjust,
     firesNoTriggers: true,

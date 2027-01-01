@@ -4,6 +4,7 @@ import {
   campaign,
   cardCode,
   investigatorCode,
+  mapId,
   type CampaignLog,
   type Key,
   type StoryRead,
@@ -43,6 +44,8 @@ const twoInvestigators: CampaignLog = {
 };
 const ghoulPriest = cardCode('01116');
 const theArkhamWoods = cardCode('01143');
+/** A map cell whose location a shuffled deck deals, so the setup cannot name it beforehand. */
+const dealtRoadCell = { mapId: mapId('road'), at: { column: 0, row: 0 } };
 const rivertown = cardCode('01125');
 const easttown = cardCode('01132');
 const linesOf = (reads: readonly StoryRead[]) =>
@@ -183,6 +186,34 @@ describe('storyReadLines', () => {
           },
         ]),
       ).toEqual([{ entry: 'The Ghoul Priest is still out there.', effects: [effect] }]);
+    },
+  );
+
+  it.each([
+    { step: 'spawn', steps: [{ kind: 'spawn', code: ghoulPriest, at: dealtRoadCell }] },
+    {
+      step: 'spawnAtRandom',
+      steps: [
+        {
+          kind: 'spawnAtRandom',
+          codes: [ghoulPriest, ghoulPriest],
+          count: 2,
+          at: [dealtRoadCell, theArkhamWoods],
+        },
+      ],
+    },
+  ] as { step: string; steps: StoryRead['steps'] }[])(
+    'leaves out a read whose $step goes to a map cell, whose location is drawn at random',
+    ({ steps }) => {
+      expect(
+        linesOf([
+          {
+            condition: { kind: 'flag', key: 'ghoulPriestStillAlive', value: true },
+            holds: true,
+            steps,
+          },
+        ]),
+      ).toEqual([]);
     },
   );
 

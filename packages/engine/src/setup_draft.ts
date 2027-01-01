@@ -1,5 +1,5 @@
 import type { Key } from './keys';
-import { drawWithoutReplacement } from '@arkham/util';
+import { drawWithoutReplacement, groupBy, withoutKey } from '@arkham/util';
 import {
   cardStats,
   resolveAmount,
@@ -47,6 +47,7 @@ import {
   type DealInFrontStep,
   type MapCell,
   type MapConnection,
+  type MoveInvestigatorsStep,
   type PlacedTokensStep,
   type PlacingStep,
   type ReplaceDeckCardStep,
@@ -64,8 +65,8 @@ export interface SetupDraft {
   readonly cards: readonly DraftCard[];
   /** Where each investigator begins, once a step has placed them. */
   readonly investigatorLocations: Readonly<Partial<Record<InvestigatorId, InstanceId>>>;
-  /** The vehicle every investigator begins in (`MoveInvestigatorsStep.inVehicle`); none when absent. */
-  readonly investigatorVehicle?: InstanceId;
+  /** The vehicle each investigator begins in (`MoveInvestigatorsStep.inVehicle`); none when absent. */
+  readonly investigatorVehicles?: Readonly<Partial<Record<InvestigatorId, InstanceId>>>;
   /** Tokens `addChaosTokens` steps add to the bag for the scenario. */
   readonly chaosTokens: readonly ChaosToken[];
   /** Tokens `addChaosTokens` steps add for the rest of the campaign (`lasts: 'campaign'`). */
@@ -82,6 +83,8 @@ export interface SetupDraft {
   readonly faceDownKeys: readonly Key[];
   /** The keys that start on a location (`SetAsideKeysStep.oneOn` face down, `on` face up). */
   readonly keysOn: readonly KeyOnLocationCode[];
+  /** Locations revealed once the game has started (`MoveInvestigatorsStep.revealsInPlay`). */
+  readonly revealedInPlay: readonly InstanceId[];
   /** The barriers `placeBarriers` steps place, between locations named by code. */
   readonly barriers: readonly BarriersByCode[];
   /** The counters `startCounter` steps start, in setup order. */
@@ -177,22 +180,28 @@ export function applyStep(draft: SetupDraft, step: PlacingStep, env: SetupEnv): 
       return withCard(
         draft,
         step.code,
-        spawnZone(targetId(draft.cards, step.at)),
+        spawnZone(
+          typeof step.at === 'string'
+            ? targetId(draft.cards, step.at)
+            : cellTargetId(draft, step.at),
+        ),
         true,
         step.tokens && { tokens: step.tokens },
       );
     case 'nextToDeck':
       return withCard(draft, step.code, nextToDeck(step.deck), true);
     case 'moveInvestigators':
-      return withVehicle(
+      return withVehicles(
         moveInvestigators(
           draft,
           typeof step.to === 'string'
             ? targetId(draft.cards, step.to)
             : cellTargetId(draft, step.to),
           env.investigators,
+          step.revealsInPlay === true,
         ),
         step.inVehicle,
+        env,
       );
     case 'dealInFront':
       return dealtInFront(draft, step, env);
@@ -558,18 +567,45 @@ function moveInvestigators(
   draft: SetupDraft,
   locationId: InstanceId,
   investigators: readonly InvestigatorId[],
+  revealsInPlay: boolean,
 ): SetupDraft {
   return {
-    ...revealed(draft, locationId),
+    ...(revealsInPlay
+      ? { ...draft, revealedInPlay: [...draft.revealedInPlay, locationId] }
+      : revealed(draft, locationId)),
     investigatorLocations: Object.fromEntries(investigators.map((id) => [id, locationId])),
   };
 }
 
-/** The draft with every investigator in the vehicle of code `vehicle`, when one is named. */
-function withVehicle(draft: SetupDraft, vehicle: CardCode | undefined): SetupDraft {
-  return vehicle === undefined
-    ? draft
-    : { ...draft, investigatorVehicle: targetId(draft.cards, vehicle) };
+/**
+ * The draft with each investigator boarding `vehicles`: all the one vehicle, or each the one its
+ * seat names (`bySeat`, in player order; a seat past the list boards none). None when the step
+ * names no vehicle. Rejects seating more in a vehicle than its `limit`.
+ */
+function withVehicles(
+  draft: SetupDraft,
+  vehicles: MoveInvestigatorsStep['inVehicle'],
+  env: SetupEnv,
+): SetupDraft {
+  if (vehicles === undefined) {
+    // A later move out of the vehicle's location leaves them in none.
+    return withoutKey(draft, 'investigatorVehicles');
+  }
+  const seats = env.investigators.flatMap((investigator, seat) => {
+    const code = typeof vehicles === 'string' ? vehicles : vehicles.bySeat[seat];
+    return code === undefined ? [] : [{ investigator, code }];
+  });
+  for (const { key: code, items: boarding } of groupBy(seats, ({ code }) => code)) {
+    const limit = cardStats(env.ctx.cards, code).vehicle?.limit;
+    if (limit !== undefined && boarding.length > limit)
+      throw new CommandRejected({ code: 'setupVehicleFull', cardCode: code, limit });
+  }
+  return {
+    ...draft,
+    investigatorVehicles: Object.fromEntries(
+      seats.map(({ investigator, code }) => [investigator, targetId(draft.cards, code)]),
+    ),
+  };
 }
 
 /** The draft with `locationId` revealed, as an investigator entering an unrevealed location reveals it. */

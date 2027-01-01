@@ -753,7 +753,7 @@ function resolveCommand(
   );
   if (spec.firesNoTriggers) {
     emit(resolution, own);
-    return continuation;
+    return [...(spec.followUps?.(command, own) ?? []).map(followUpStep), ...continuation];
   }
   const revealedEffects = tokenEffectCommands(resolution.ctx, before, command, 'revealed');
   const failedEffects = tokenEffectCommands(resolution.ctx, before, command, 'failed');

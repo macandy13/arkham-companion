@@ -107,6 +107,7 @@ const REFUSAL_KINDS: Readonly<Record<RejectionCode, RefusalKind>> = {
   setupTargetAmbiguous: 'never',
   setupDealMismatch: 'never',
   setupSpawnMismatch: 'never',
+  setupVehicleFull: 'never',
   setupChoiceMissing: 'never',
   setupDeckTooSmall: 'never',
   setupCellTaken: 'never',

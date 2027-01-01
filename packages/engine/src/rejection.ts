@@ -84,6 +84,8 @@ export type Rejection =
   /** A `dealBeneath` setup step deals `cards` cards beneath `locations` locations, one each. */
   | { code: 'setupDealMismatch'; cards: number; locations: number }
   | { code: 'setupSpawnMismatch'; count: number; cards: number; locations: number }
+  /** A `moveInvestigators` setup step seats more investigators in `cardCode` than its `limit`. */
+  | { code: 'setupVehicleFull'; cardCode: CardCode; limit: number }
   /** The players picked none of `options` for the setup question `question` (`ChooseStep`). */
   | { code: 'setupChoiceMissing'; question: string; options: readonly string[] }
   /** An `addMap` setup step puts `needed` cards from the top of `deck` into play, which holds only `cards`. */
@@ -569,6 +571,8 @@ function describe(r: Rejection): string {
       return `setup lays empty space in cell ${r.at.column}, ${r.at.row}, where a location is`;
     case 'setupDealMismatch':
       return `setup deals ${r.cards} cards beneath ${r.locations} locations, one each`;
+    case 'setupVehicleFull':
+      return `setup seats more than ${r.limit} investigators in ${r.cardCode}`;
     case 'setupSpawnMismatch':
       return `setup spawns ${r.count} of ${r.cards} cards, each at a different one of ${r.locations} locations`;
     case 'setupDealInFrontMismatch':
