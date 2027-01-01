@@ -475,6 +475,17 @@ describe('SecondEncounterPiles', () => {
     ).toBe('1');
   });
 
+  it('lays the Spectral deck and its pile to turn over under the Spectral back', () => {
+    const { container } = showPiles(spectralTable());
+    fireEvent.click(
+      screen.getByRole('button', { name: '2 cards left in the Spectral encounter deck' }),
+    );
+
+    // The deck in the header, then the pile on its dialog's Draw tab.
+    const backs = [...container.querySelectorAll<HTMLElement>('[data-face="encounter-back"]')];
+    expect(backs.map((back) => back.dataset.deck)).toEqual(['spectral', 'spectral']);
+  });
+
   it('draws Spectral Mist for Alder off the Spectral deck, leaving the encounter deck alone', async () => {
     const table = spectralTable();
     showPiles(table);

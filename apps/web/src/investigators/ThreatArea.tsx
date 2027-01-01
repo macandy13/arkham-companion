@@ -14,9 +14,9 @@ import { HeldTokens } from '../tokens/HeldTokens';
 import { TokenBubble } from '../tokens/TokenBubble';
 import { EnemyDetails } from '../enemies/EnemyDetails';
 import { healthLeft } from '../enemies/enemyHealth';
+import { PointsLeft } from './PointsLeft';
 import { enemyConditions } from '../map/EnemyToken';
 import { CardStrip } from '../screens/CardStrip';
-import { deltaText, useCountChange } from '../screens/countChange';
 import { CardDetails, type HeldIn } from './CardDetails';
 
 /**
@@ -141,10 +141,10 @@ export function SmallCard({
 }
 
 /**
- * An engaged enemy as a small card face, like the treacheries' (`SmallCardArt`): its name and the health it has left of its health
- * (`EnemyView.health` less `damage`), named for screen readers with that, its damage and whether
- * it is exhausted, as on the map; damage dealt plays its effect on the health left
- * (`useCountChange`). A tap on the card opens its details (`EnemyDetails`), with what
+ * An engaged enemy as a small card face, like the treacheries' (`SmallCardArt`): its name and the
+ * health it has left (`EnemyView.health` less `damage`) on the printed heart (`PointsLeft`), which
+ * plays the effect of damage dealt, named for screen readers with that, its damage and whether it
+ * is exhausted, as on the map. A tap on the card opens its details (`EnemyDetails`), with what
  * the players can do to it; the button lies over the whole card, which is too small for more. A
  * double tap opens the bubble of its tokens instead (`EnemyBubble`, M6.10), so a
  * single tap opens the details only once no second one came (`useDoubleTap`).
@@ -155,7 +155,6 @@ function EnemyCard({ board, enemy }: { board: BoardView; enemy: MapEnemyView }) 
   const [bubbleAnchor, setBubbleAnchor] = useState<Element>();
   const tap = useDoubleTap<HTMLElement>(setBubbleAnchor, () => setDetailsOpen(true));
   const left = healthLeft(enemy);
-  const change = useCountChange(left ?? 0);
   return (
     <li
       data-card="enemy"
@@ -172,11 +171,7 @@ function EnemyCard({ board, enemy }: { board: BoardView; enemy: MapEnemyView }) 
         {enemy.name}
         <RemindersMark count={board.remindersOn({ card: enemy.id }).length} />
       </p>
-      {left !== undefined && (
-        <data key={change?.key} value={left} data-delta={deltaText(change)}>
-          {t('investigators.left', { left, max: enemy.health })}
-        </data>
-      )}
+      {left !== undefined && <PointsLeft kind="health" left={left} max={enemy.health ?? left} />}
       <button
         type="button"
         aria-haspopup="dialog"

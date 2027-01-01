@@ -70,6 +70,7 @@ export function useSavedItemActions({
         kicker={t('home.shelf')}
         title={t('games.deleteTitle', { title })}
         confirmLabel={t('games.delete')}
+        removes
         onConfirm={onDelete}
         onCancel={() => setConfirmingDelete(false)}
       >

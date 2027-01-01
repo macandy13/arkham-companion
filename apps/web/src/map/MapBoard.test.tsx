@@ -115,7 +115,8 @@ describe('MapBoard', () => {
         .queryAllByRole('img')
         .map((token) => [token.getAttribute('aria-label'), token.textContent]);
     expect(tokensOf('study')).toEqual([
-      ['Shroud 4, printed 2', '4+2'],
+      // The printed 2 struck beside the 4 that counts now.
+      ['Shroud 4, printed 2', '24'],
       ['Clues 2', '2'],
       ['Doom 1', '1'],
     ]);
@@ -146,12 +147,12 @@ describe('MapBoard', () => {
 
   // The Study prints a shroud of 2.
   it.each([
-    { shroud: 2, label: 'Shroud 2', badge: null },
-    { shroud: 4, label: 'Shroud 4, printed 2', badge: '+2' },
-    { shroud: 1, label: 'Shroud 1, printed 2', badge: '−1' },
+    { shroud: 2, label: 'Shroud 2', struck: undefined, change: undefined },
+    { shroud: 4, label: 'Shroud 4, printed 2', struck: '2', change: 'hurts' },
+    { shroud: 1, label: 'Shroud 1, printed 2', struck: '2', change: 'helps' },
   ])(
-    "marks the Study's shroud of $shroud with the change from its printed one: $badge",
-    ({ shroud, label, badge }) => {
+    "marks the Study's shroud of $shroud with its printed one struck: $struck, the change $change",
+    ({ shroud, label, struck, change }) => {
       const table = PlayTable.start(house);
       const board = locationWhere(table.board, study, { shroud });
 
@@ -162,7 +163,8 @@ describe('MapBoard', () => {
       );
 
       const disc = within(tile('study')).getByRole('img', { name: label });
-      expect(disc.querySelector('[data-part="change"]')?.textContent ?? null).toBe(badge);
+      expect(disc.querySelector('[data-part="printed"]')?.textContent).toBe(struck);
+      expect(disc.querySelector('[data-change]')?.getAttribute('data-change')).toBe(change);
     },
   );
 
