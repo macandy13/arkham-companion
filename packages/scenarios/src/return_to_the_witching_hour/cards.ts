@@ -66,7 +66,7 @@ const pathsIntoTwilightToBothActs: CardStats = {
  * Return to The Witching Hour's own cards as printed, entered by hand from ArkhamDB, the symbols
  * read from the pictures. The scenario card's rules are all setup. The new act 4's objective (more
  * than 1 exhausted [[Witch]] enemy per investigator at the Witches' Circle, then clues spent there
- * as a group, to R5) is played by hand like the original act 4's. The Woods' abilities are played
+ * as a group, to R5) is played by hand, beside the original act 4, whose objectives the app runs. The Woods' abilities are played
  * from the cards' details like the original ones'. ArkhamDB's picture of the Arkham Woods'
  * unrevealed sides shows a Witch-Haunted Woods; their flavour text is the Core Set Arkham Woods',
  * which they share.

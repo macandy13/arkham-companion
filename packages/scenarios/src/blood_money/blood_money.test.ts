@@ -270,18 +270,96 @@ describe('Blood Money agendas and acts', () => {
     expect(state.meta.resolution).toBeUndefined();
   });
 
+  it('puts the Master Bedroom and, on Standard, the Balcony into play as Deal or No Deal advances, and shuffles the Cultists and Sanguine Rebirth in', () => {
+    const state = runFrom(ctx, started('standard', 1), [advance('act')]).state;
+
+    expect(namesIn(ctx.cards, state, { kind: 'location', mapId: PENTHOUSE })).toEqual(
+      expect.arrayContaining(['Master Bedroom', 'Balcony']),
+    );
+    expect(namesIn(ctx.cards, state, { kind: 'setAside' })).not.toContain('Sanguine Rebirth');
+    expect(codesIn(state, { kind: 'encounterDeck' })).toEqual(
+      expect.arrayContaining([codes.sanguineCultist, codes.bloodCrazedZealot]),
+    );
+  });
+
+  it('advances Deal or No Deal as the round ends once Priscilla Thomas is out of play', () => {
+    const state = started('standard', 1);
+    const priscilla = onlyCopyOf(state, codes.priscillaThomas);
+
+    const tank = state.investigators[0]!.id;
+    let advanced = runFrom(ctx, state, [
+      { type: 'DefeatEnemy', enemyId: priscilla },
+      { type: 'NextPhase' },
+      { type: 'StartTurn', investigatorId: tank },
+      { type: 'EndTurn', investigatorId: tank },
+    ]).state;
+    const firstRound = advanced.meta.round;
+    // The enemy and upkeep phases, up to the end of the first round.
+    for (let phase = 0; phase < 3 && advanced.meta.round === firstRound; phase++)
+      advanced = runFrom(ctx, advanced, [{ type: 'NextPhase' }]).state;
+
+    expect(advanced.act.current).not.toBe(onlyCopyOf(state, codes.dealOrNoDeal));
+  });
+
+  it('spawns the Howard Wilkes the difficulty set aside at the Master Bedroom as Where Is Wilkes? advances, and advances agenda 1a', () => {
+    const state = runFrom(ctx, started('standard', 1), [advance('act'), advance('act')]).state;
+
+    expect(enemiesAt(state, codes.masterBedroom)).toEqual(['Howard Wilkes']);
+    expect(namesIn(ctx.cards, state, { kind: 'agendaDeck' })[0]).toBe('Feeding Frenzy (v. I)');
+  });
+
+  it('leaves the Balcony out on Hard, where it is not set aside, as Deal or No Deal advances', () => {
+    const state = runFrom(ctx, started('hard', 1), [advance('act')]).state;
+
+    expect(namesIn(ctx.cards, state, { kind: 'location', mapId: PENTHOUSE })).not.toContain(
+      'Balcony',
+    );
+  });
+
+  it('advances Where Is Wilkes? as an investigator enters the Master Bedroom', () => {
+    const atAct2 = runFrom(ctx, started('standard', 1), [advance('act')]).state;
+    const tank = atAct2.investigators[0]!.id;
+
+    const state = runFrom(ctx, atAct2, [
+      {
+        type: 'MoveInvestigator',
+        investigatorId: tank,
+        to: onlyCopyOf(atAct2, codes.masterBedroom),
+        ignoreConnections: true,
+      },
+    ]).state;
+
+    expect(state.act.current).toBe(onlyCopyOf(atAct2, codes.bloodbath));
+  });
+
+  it('leaves agenda 2 alone as Where Is Wilkes? advances once agenda 1 is gone', () => {
+    const state = runFrom(ctx, started('standard', 1), [
+      advance('agenda'),
+      advance('act'),
+      advance('act'),
+    ]).state;
+
+    expect(namesIn(ctx.cards, state, { kind: 'agendaDeck' })[0]).toBe('Feeding Frenzy (v. I)');
+  });
+
   it('ends the game in R1 as Bloodbath advances once Howard Wilkes is defeated', () => {
     const atAct3 = runFrom(ctx, started('standard', 1), [advance('act'), advance('act')]).state;
     const howard = onlyCopyOf(atAct3, codes.howardWilkesTooFarGone);
-    const tank = atAct3.investigators[0]!.id;
 
-    // Howard comes from act 2's back by hand; here he spawns engaged with the tank.
-    const state = runFrom(ctx, atAct3, [
-      { type: 'SpawnEnemy', enemyId: howard, investigatorId: tank },
-      { type: 'DefeatEnemy', enemyId: howard },
-    ]).state;
+    const state = runFrom(ctx, atAct3, [{ type: 'DefeatEnemy', enemyId: howard }]).state;
 
     expect(state.meta.resolution).toBe(BLOOD_MONEY_RESOLUTIONS.wilkesDefeated);
+  });
+
+  it('ends the game in R2 as Bloodbath advances once each surviving investigator has resigned', () => {
+    const atAct3 = runFrom(ctx, started('standard', 1), [advance('act'), advance('act')]).state;
+    const tank = atAct3.investigators[0]!.id;
+
+    const state = runFrom(ctx, atAct3, [
+      { type: 'Resign', investigatorId: tank, immediately: true },
+    ]).state;
+
+    expect(state.meta.resolution).toBe(BLOOD_MONEY_RESOLUTIONS.escapedTheParty);
   });
 });
 

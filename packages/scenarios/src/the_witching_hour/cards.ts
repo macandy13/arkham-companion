@@ -1,6 +1,22 @@
 import {
+  advanceAct,
+  afterTheLastClueIsDiscovered,
+  atEndOfRound,
   cardCode,
   cardDbFrom,
+  eachEnemy,
+  forEachCard,
+  mapId,
+  moveEnemyTowards,
+  onlyCopy,
+  placeDoomOnSelf,
+  putLocationIntoPlay,
+  setAsideCopy,
+  spawnEnemyAt,
+  thatCard,
+  trait,
+  whenEnemyDefeated,
+  whenPhaseBegins,
   decisionId,
   defeatEachInvestigator,
   encounterSetCode,
@@ -95,6 +111,13 @@ export const WITCHING_HOUR_RESOLUTIONS = {
 /** Id of Lost in the Woods' question as the round ends: spend the clues as a group to advance? */
 export const LOST_IN_THE_WOODS_DECISION = decisionId('theWitchingHour.lostInTheWoods');
 
+/**
+ * The woods south of Arkham, the scenario's only map. It starts empty: setup deals the
+ * Witch-Haunted Woods in front of the investigators (`dealInFront`), which the screen draws in
+ * each one's lane, and the Witches' Circle comes into play in the middle, in front of no one.
+ */
+export const WITCHING_HOUR_WOODS = mapId('witching_hour_woods');
+
 const sets = WITCHING_HOUR_SETS;
 const codes = WITCHING_HOUR_CODES;
 const build = setBuilders(sets.theWitchingHour);
@@ -139,19 +162,30 @@ export const pathsIntoTwilight: CardStats = {
     name: 'Paths into Twilight',
     stage: 3,
     cluesPerInvestigator: 3,
+    // Its back is the Witches' Circle: "Revelation – Put the Witches' Circle into play in the
+    // center of the play area, in front of none of the investigators. The lead investigator spawns
+    // the set-aside Anette Mason at the Witches' Circle." Its printed symbols connect it to each
+    // Witch-Haunted Woods.
+    abilities: [
+      whenAdvanced(
+        ...putLocationIntoPlay(codes.witchesCircle, WITCHING_HOUR_WOODS, { withClues: true }),
+        spawnEnemyAt(setAsideCopy(codes.anetteMason), onlyCopy(codes.witchesCircle)),
+      ),
+    ],
   }),
   ...connectsInFront,
 };
 
 /**
- * The Witching Hour's cards as printed, entered by hand from ArkhamDB. Only what a round needs is
- * rules: printed values, keywords, the agendas' doom, act 1's clues spent as the round ends and act
- * 3's at any time, and the acts' "in
- * front of you" connections and act 1's and 2's "cannot enter" (`connectsInFront`,
- * `inFrontOfOthers`). Every treachery is marked `byHand`; the agendas' and acts' backs, the
- * Woods' abilities, Anette Mason's and the Witches' Circle's are played from the cards' details:
- * the recipe's first pass (`docs/tasks/README.md`), automated later. The seven Woods share their
- * name, so `WITCHING_HOUR_CODES` keys them by the subtitle each prints.
+ * The Witching Hour's cards as printed, entered by hand from ArkhamDB. Rules: printed values,
+ * keywords, the agendas' doom, act 1's clues spent as the round ends and act 3's at any time, the
+ * acts' "in front of you" connections and act 1's and 2's "cannot enter" (`connectsInFront`,
+ * `inFrontOfOthers`), act 3's back (the Witches' Circle comes into play with Anette Mason), act
+ * 4's two objectives with their resolutions, the Witches' Circle's pull on the witches and The
+ * Night Howls' doom for each witch there. Every treachery is marked `byHand`; act 1's and 2's
+ * backs, act 2's single-investigator spend, agenda 1's back, the Woods' abilities and Anette
+ * Mason's are played from the cards' details. The seven Woods share their name, so
+ * `WITCHING_HOUR_CODES` keys them by the subtitle each prints.
  */
 export const witchingHourCardDefs: readonly CardStats[] = [
   build.agenda({ code: codes.temperance, name: 'TEMPERANCE • XIV', stage: 1, doom: 8 }),
@@ -163,7 +197,17 @@ export const witchingHourCardDefs: readonly CardStats[] = [
     // "Each surviving investigator is defeated", so the game ends without a resolution and the
     // act in play picks R3 or R4. The random Omen or Curse weakness (or 1 mental trauma for an
     // investigator without one) is added at the table.
-    abilities: [whenAdvanced(defeatEachInvestigator())],
+    abilities: [
+      // "Forced – At the end of the round: Place 1 doom on this agenda for each Witch enemy at the
+      // Witches' Circle."
+      atEndOfRound(
+        forEachCard(
+          eachEnemy({ trait: trait('Witch'), at: onlyCopy(codes.witchesCircle) }),
+          placeDoomOnSelf(1),
+        ),
+      ),
+      whenAdvanced(defeatEachInvestigator()),
+    ],
   }),
   {
     ...build.act({
@@ -188,7 +232,24 @@ export const witchingHourCardDefs: readonly CardStats[] = [
   },
   pathsIntoTwilight,
   {
-    ...build.act({ code: codes.aCircleUnbroken, name: 'A Circle Unbroken', stage: 4 }),
+    ...build.act({
+      code: codes.aCircleUnbroken,
+      name: 'A Circle Unbroken',
+      stage: 4,
+      // "Objective – If Anette Mason is defeated, advance. Objective – If there are no clues on
+      // the Witches' Circle, advance." Its back names the resolution by the objective met: R1 for
+      // Anette Mason, R2 for the circle's clues, all discovered.
+      abilities: [
+        whenEnemyDefeated(codes.anetteMason, {
+          ...advanceAct(),
+          resolution: WITCHING_HOUR_RESOLUTIONS.anetteDefeated,
+        }),
+        afterTheLastClueIsDiscovered(
+          { code: codes.witchesCircle },
+          { ...advanceAct(), resolution: WITCHING_HOUR_RESOLUTIONS.circleBroken },
+        ),
+      ],
+    }),
     ...connectsInFront,
   },
   build.enemy({
@@ -220,6 +281,17 @@ export const witchingHourCardDefs: readonly CardStats[] = [
     victory: 2,
     symbol: 'plus',
     connectsTo: ['tilde'],
+    abilities: [
+      // "Forced – After the enemy phase begins: Move each ready, unengaged Witch enemy once toward
+      // the Witches' Circle."
+      whenPhaseBegins(
+        'enemy',
+        forEachCard(
+          eachEnemy({ trait: trait('Witch'), ready: true, unengaged: true }),
+          moveEnemyTowards(thatCard(), onlyCopy(codes.witchesCircle), { forced: true }),
+        ),
+      ),
+    ],
   }),
   build.enemy({
     code: codes.piperOfAzathoth,
