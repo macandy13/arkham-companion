@@ -52,6 +52,12 @@ describe('settings storage', () => {
     expect(loadSettings()).toEqual(DEFAULT_SETTINGS);
   });
 
+  it('moves a device from the former resin tokens to the enamel ones', () => {
+    localStorage.setItem(KEY, JSON.stringify({ tokenSet: 'resin' }));
+
+    expect(loadSettings().tokenSet).toBe('enamel');
+  });
+
   it('replaces invalid fields but keeps valid ones', () => {
     localStorage.setItem(
       KEY,

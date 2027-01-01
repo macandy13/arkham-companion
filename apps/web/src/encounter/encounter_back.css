@@ -5,3 +5,25 @@
   border-radius: inherit;
   background: var(--ornament-deck) center / cover no-repeat;
 }
+
+/* The decks of a scenario with a back of their own; the cultists' also lies on the sacrifices. */
+#board
+  [data-face='encounter-back']:is(
+    [data-deck='cultist'],
+    [data-deck='potentialSacrifices'],
+    [data-deck='sacrificed']
+  ) {
+  background-image: var(--ornament-deck-cultist);
+}
+
+#board [data-face='encounter-back'][data-deck='exploration'] {
+  background-image: var(--ornament-deck-exploration);
+}
+
+#board [data-face='encounter-back'][data-deck='heretics'] {
+  background-image: var(--ornament-deck-heretics);
+}
+
+#board [data-face='encounter-back'][data-deck='spectral'] {
+  background-image: var(--ornament-deck-spectral);
+}

@@ -19,11 +19,12 @@ import { DetailsDialog, useDecisionHost } from '../screens/DetailsDialog';
 import { useBackCloses } from '../screens/useBackCloses';
 import { EnemyBubble } from './EnemyBubble';
 import { EnemyCard } from './EnemyCard';
+import { PointsLeft } from '../investigators/PointsLeft';
 import { healthLeft } from './enemyHealth';
 import './enemies.css';
 import { type How } from '../state/gameActions';
 import { usePlay } from '../screens/PlayContext';
-import { CardStats, HealthMoons } from '../screens/CardStats';
+import { CardStats } from '../screens/CardStats';
 
 /**
  * One enemy in full, opened by a tap on its card or its map token, on the card shell
@@ -124,11 +125,9 @@ export function EnemyDetails({
               left === undefined || enemy.health === undefined ? (
                 '–'
               ) : (
-                <HealthMoons
-                  left={left}
-                  max={enemy.health}
-                  name={t('enemy.healthLeft', { left, max: enemy.health })}
-                />
+                <span role="img" aria-label={t('enemy.healthLeft', { left, max: enemy.health })}>
+                  <PointsLeft kind="health" left={left} max={enemy.health} />
+                </span>
               ),
           },
           { symbol: 'evade', label: t('enemy.evade'), value: stats.evade },
