@@ -206,6 +206,7 @@ const loadingDocksCleared: Ability = {
 const returnToThreadsOfFateOwnCardDefs: readonly CardStats[] = [
   build.act({
     code: codes.searchForTheMeaning,
+    reverseCard: codes.theHastingsEstate,
     name: 'Search for the Meaning',
     stage: 1,
     cluesPerInvestigator: 1,
@@ -214,6 +215,7 @@ const returnToThreadsOfFateOwnCardDefs: readonly CardStats[] = [
   }),
   build.act({
     code: codes.searchForTheSource,
+    reverseCard: codes.merleGarvin,
     name: 'Search for the Source',
     stage: 1,
     cluesPerInvestigator: 1,
@@ -230,6 +232,7 @@ const returnToThreadsOfFateOwnCardDefs: readonly CardStats[] = [
   }),
   build.act({
     code: codes.theOvergrownEstateFreeman,
+    reverseCard: codes.clintonFreeman,
     name: 'The Overgrown Estate',
     stage: 2,
     cluesPerInvestigator: 2,
@@ -247,6 +250,7 @@ const returnToThreadsOfFateOwnCardDefs: readonly CardStats[] = [
   }),
   build.act({
     code: codes.seekingTroubleDocks,
+    reverseCard: codes.loadingDocks,
     name: 'Seeking Trouble',
     stage: 2,
     abilities: [

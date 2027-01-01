@@ -4,6 +4,7 @@ import { sideTextOf } from '@arkham/carddata';
 import type { CardFaceView, LocationView } from '@arkham/engine';
 import { printedLength, printedText } from '../catalog/cardText';
 import { useCardTexts } from '../catalog/cardTexts';
+import { sideInPlay } from './LocationCard';
 
 /**
  * What a location's card prints under its art, in the order the printed card has it: its traits,
@@ -24,7 +25,7 @@ export function LocationCardText({
 }) {
   const { t } = useTranslation();
   const texts = useCardTexts(card.code);
-  const text = sideTextOf(texts, location.revealed ? 'front' : 'back');
+  const text = sideTextOf(texts, sideInPlay(location));
   const victory = location.revealed ? location.victory : undefined;
   return (
     <section data-part="card-text" aria-label={t('map.cardText')}>

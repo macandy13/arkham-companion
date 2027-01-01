@@ -201,12 +201,14 @@ export type TokenRuleEffect =
  *   its map's layout, however far apart the players laid them: "each location is connected to each
  *   location to its left and right" (The Doom of Eztli's act 2 back, once the locations lie in a
  *   straight line); our reading, as the line would change nothing if every location reached every
- *   other one.
+ *   other one;
+ * - `wholeRow`: every two locations in the same row of its map's layout, however far apart: "Locations
+ *   on the same row are connected to one another" (A Light in the Fog's agendas).
  * With `replacesPrinted`, neither the printed connections nor those the maps declare hold, only
  * those cards make: "Ignore all location connections. Instead, …" (Magic and Science).
  */
 export interface ConnectionRule {
-  readonly link?: 'inFront' | 'adjacent' | 'sameRow';
+  readonly link?: 'inFront' | 'adjacent' | 'sameRow' | 'wholeRow';
   readonly replacesPrinted?: true;
 }
 
@@ -253,11 +255,12 @@ export interface CardStats {
   stage?: CardStage;
   shroud?: number;
   /**
-   * Only on locations: the highest flood level it can reach ("Underground River cannot be fully
-   * flooded", The Innsmouth Conspiracy): a change that would take it higher leaves it at this
-   * level (`handleChangeFloodLevel`).
+   * Only on locations: the highest flood level it can reach, `partial` for "Underground River
+   * cannot be fully flooded" and `unflooded` for "Lantern Room cannot be flooded" (The Innsmouth
+   * Conspiracy): a change that would take it higher leaves it at this level
+   * (`handleChangeFloodLevel`).
    */
-  floodsAtMost?: 'partial';
+  floodsAtMost?: 'unflooded' | 'partial';
   /**
    * Only on locations: its keys are taken only by its own abilities, not by the [free] ability the
    * Rules Reference ("Keys") gives every cleared location (`TakeKeys`). Devil Reef's act: "Keys can
@@ -570,6 +573,15 @@ export interface CardStats {
   imageSrc?: CardImagePath;
   /** The picture of its back on ArkhamDB, for the views only: a location's unrevealed side. */
   backImageSrc?: CardImagePath;
+  /**
+   * Only on agendas and acts: the card its reverse side is printed as, where that is a card of its
+   * own with its own type (Threads of Fate's act 1s, printed with a location or a Bystander on
+   * their backs; The Midnight Masks' agenda 1, with The Masked Hunter). For the views only, which
+   * show that card's picture, text and upright shape as the reverse side; no rule reads it, as the
+   * act's `whenAdvanced` abilities put that card into play. Unlike `back`, the card never turns
+   * over into it.
+   */
+  reverseCard?: CardCode;
   /**
    * The card printed on its back, where the back is a card of its own with its own type and
    * stats: a Bystander's story side, the Organist's other side, a location's day or night side.

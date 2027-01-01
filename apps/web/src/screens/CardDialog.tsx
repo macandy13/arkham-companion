@@ -12,11 +12,12 @@ import {
 import { useTranslation } from 'react-i18next';
 import type { CardSide } from '@arkham/carddata';
 import type { BoardView, CardFaceView, CardType, InvestigatorView } from '@arkham/engine';
-import type { ShownCard } from '../catalog/cardFace';
+import { printedSideOf, type ShownCard } from '../catalog/cardFace';
 import { useCardPicture } from '../catalog/cardImages';
 import { ActorCounters } from '../investigators/ActorCounters';
 import { InvestigatorArt } from '../investigators/InvestigatorArt';
 import { CardZoom } from './CardZoom';
+import { TurnCorner, useCardTurn } from './useCardTurn';
 import { useDoubleTap } from './useDoubleTap';
 import { PageTurnContext, type PageTurner, type TurnedPageHeading } from './TurnedPage';
 import './card_dialog.css';
@@ -46,7 +47,8 @@ const LANDSCAPE: ReadonlySet<CardType> = new Set<CardType>(['agenda', 'act', 'in
  * a dialog that shows its card whole already (`whole`: the details of a location, an agenda or an
  * act, which open only on a tablet or desktop, as a phone shows those in its location mode and
  * detail view) opens no second view: its card shows the card's picture over the drawing once
- * loaded, in every theme, and a tap turns a card with a back over in place.
+ * loaded, in every theme, and the arrow in its lower right corner (`TurnCorner`) turns a card with a back over
+ * in place, asking first where its other side would spoil the story (`useCardTurn`).
  * The cards of the decisions that wait after this one (`waiting`, the next enemies to attack) fan
  * out behind it, and a card just drawn (`justDrawn`) deals in.
  * Opening and closing stay the caller's: the shell opens as a modal when it mounts and passes on
@@ -84,8 +86,9 @@ export function CardDialog({
   name: string;
   card?: ShownCard;
   /**
-   * The side of `card` it shows, and the card zoom opens on: the back for an advancing agenda's or
-   * act's reverse side (`ReverseSidePage`), whose picture and text the players read.
+   * The side `card` is in play on, which it shows and the card zoom opens on: the back for an
+   * advancing agenda's or act's reverse side (`ReverseSidePage`), whose picture and text the
+   * players read, and for an unrevealed location.
    */
   side?: CardSide;
   /**
@@ -94,8 +97,8 @@ export function CardDialog({
    */
   drawn?: ReactNode;
   /**
-   * Whether the dialog shows `card` whole, as its picture over `drawn`, so a tap on it turns it
-   * over in place rather than opening the card zoom.
+   * Whether the dialog shows `card` whole, as its picture over `drawn`, with an arrow in its
+   * corner to turn it over in place rather than opening the card zoom.
    */
   whole?: boolean;
   /** Whether `card` was just drawn, so it deals in (card_dialog.css) rather than standing there. */
@@ -144,10 +147,12 @@ export function CardDialog({
   }, [lowered]);
   const [zoomed, setZoomed] = useState(false);
   const [tucked, setTucked] = useState<HTMLElement | null>(null);
-  const layout = card === undefined ? (actor ? 'portrait' : 'page') : orientationOf(card);
+  const layout = card === undefined ? (actor ? 'portrait' : 'page') : orientationOf(card, side);
   const [page, setPage] = useState<TurnedPageHeading>();
   const [slot, setSlot] = useState<HTMLElement | null>(null);
   const turner = useMemo<PageTurner>(() => ({ slot, turn: setPage }), [slot]);
+  const turning = useCardTurn(card, side);
+  const turnable = whole && card?.backImage !== undefined && !page;
 
   return (
     <dialog
@@ -180,10 +185,11 @@ export function CardDialog({
             </ul>
           )}
           {whole ? (
-            <WholeCard card={card} side={side} drawn={drawn} />
+            <WholeCard card={card} firstSide={side} side={turning.side} drawn={drawn} />
           ) : (
             <SubjectCard card={card} side={side} drawn={drawn} onOpen={() => setZoomed(true)} />
           )}
+          {turnable && <TurnCorner turned={turning.side !== side} onTurn={turning.turn} />}
           {caption !== undefined && <figcaption>{caption}</figcaption>}
         </figure>
       )}
@@ -230,13 +236,17 @@ export function CardDialog({
       </article>
       <div data-part="tucked" ref={setTucked} />
       {zoomed && card && <CardZoom card={card} side={side} onClose={() => setZoomed(false)} />}
+      {turning.question}
     </dialog>
   );
 }
 
-/** Whether `card` stands beside the page or, sideways, lies over it. */
-function orientationOf(card: ShownCard): 'beside' | 'above' {
-  return LANDSCAPE.has(card.type) ? 'above' : 'beside';
+/**
+ * Whether `side` of `card` stands beside the page or, sideways, lies over it: an act's back printed
+ * as a Bystander of its own stands upright (`printedSideOf`).
+ */
+function orientationOf(card: ShownCard, side: CardSide): 'beside' | 'above' {
+  return LANDSCAPE.has(printedSideOf(card, side).type) ? 'above' : 'beside';
 }
 
 /** A card waiting behind the subject: its picture once it has loaded, else its name. */
@@ -281,67 +291,43 @@ function SubjectCard({
 }
 
 /**
- * The card a dialog shows whole (`whole`): its drawing (`drawn`), which lays the picture over
- * itself once loaded, else its picture, or its name on its pattern until that has loaded. A card
- * with a back is a button that turns it over in place, its back as its picture, once no second tap
- * came; one without is no button, as there is nothing more to see.
+ * The card a dialog shows whole (`whole`), on the `side` the arrow in its corner shows
+ * (`useCardTurn`): its drawing (`drawn`) on the side it is in play on (`firstSide`), which lays the
+ * picture over itself once loaded, else the side's picture, or its name on its pattern until that
+ * has loaded. A tap on it does nothing, so no slip of the finger turns it over.
  */
 function WholeCard({
   card,
-  side: firstSide,
+  firstSide,
+  side,
   drawn,
 }: {
   card: ShownCard;
+  firstSide: CardSide;
   side: CardSide;
   drawn: ReactNode;
 }) {
-  const { t } = useTranslation();
-  const [side, setSide] = useState<CardSide>(firstSide);
-  const back = card.backImage;
-  const turned = side === 'back' && back !== undefined;
-  const showsDrawing = drawn !== undefined && !turned;
-  const picture = useCardPicture(showsDrawing ? undefined : turned ? back : card.image);
-  // A double tap on a drawing opens the bubble of its tokens (a location's), so a tap turns the
-  // card only once no second tap came.
-  const turn = useDoubleTap<HTMLButtonElement>(ignoreDoubleTap, () =>
-    setSide((current) => (current === 'front' ? 'back' : 'front')),
+  const showsDrawing = drawn !== undefined && side === firstSide;
+  const picture = useCardPicture(
+    showsDrawing ? undefined : side === 'back' ? (card.backImage ?? card.image) : card.image,
   );
-  const content = showsDrawing ? (
-    drawn
-  ) : (
-    <>
-      {picture && (
-        <img src={picture.url} alt="" onLoad={picture.onLoad} onError={picture.onError} />
-      )}
-      <span>{card.name}</span>
-    </>
-  );
-  const shown = picture?.shown ? 'shown' : undefined;
-  if (back === undefined)
-    return (
-      <div data-part="subject" data-picture={shown}>
-        {content}
-      </div>
-    );
-  const label = t(side === 'front' ? 'cardZoom.showBack' : 'cardZoom.showFront');
   return (
-    <button
-      type="button"
-      data-part="subject"
-      data-picture={shown}
-      aria-label={label}
-      title={label}
-      onClick={withinCard(turn)}
-    >
-      {content}
-    </button>
+    <div data-part="subject" data-picture={picture?.shown ? 'shown' : undefined}>
+      {showsDrawing ? (
+        drawn
+      ) : (
+        <>
+          {picture && (
+            <img src={picture.url} alt="" onLoad={picture.onLoad} onError={picture.onError} />
+          )}
+          <span>{card.name}</span>
+        </>
+      )}
+    </div>
   );
 }
 
-/**
- * A double tap on a dialog's card belongs to its drawing (`WholeCard`, `SubjectCard`), so the card
- * ignores it.
- */
+/** A double tap on a dialog's card belongs to its drawing (`SubjectCard`), so the card ignores it. */
 function ignoreDoubleTap(): void {}
 
 /**

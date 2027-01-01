@@ -134,6 +134,14 @@
     "back_text": "Mock instructions for the screenshots, not the printed card's.\nEach investigator lights a lantern.\nPlace 1 mock token on the scenario card.\nRead the next page of the mock story aloud."
   },
   {
+    "code": "01121b",
+    "name": "The Masked Hunter",
+    "type_code": "enemy",
+    "pack_code": "core",
+    "encounter_code": "the_midnight_masks",
+    "text": "<b>Hunter.</b>\nMock text of The Masked Hunter for the screenshots, not the printed card's."
+  },
+  {
     "code": "05336",
     "name": "Dancer's Mist",
     "type_code": "location",

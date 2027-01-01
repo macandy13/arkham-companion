@@ -14,6 +14,7 @@ import { type AutomaticChanges } from '../log/gameLog';
 import { LineText } from '../log/LineText';
 import { DrawnCardPage } from '../encounter/DrawnCardPage';
 import type { DrawnCard } from '../encounter/drawnCards';
+import { sideInPlay } from '../map/LocationCard';
 import { NewLocationPage } from '../map/NewLocationPage';
 import type { NewLocation } from '../map/newLocations';
 import { CardDialog } from './CardDialog';
@@ -353,7 +354,7 @@ export function StepPages({
         key={`${told}-${index}`}
         name="step"
         card={board.cardFace(id)}
-        side={location.revealed ? 'front' : 'back'}
+        side={sideInPlay(location)}
         justDrawn
         above={pips}
         kicker={t(`stepPages.location.${came}`, { phase: phaseOf(board, t) })}

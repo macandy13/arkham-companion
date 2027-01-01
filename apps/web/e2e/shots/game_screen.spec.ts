@@ -7,6 +7,7 @@ import {
   breachesOnHallwayExport,
   colouredKeysExport,
   floodedHouseExport,
+  frozenInFearOnAgendaExport,
   inTheFishingVesselExport,
   litaInTheParlorExport,
   barriersInHouseExport,
@@ -26,6 +27,7 @@ import {
   dissonantVoicesReminderExport,
   rolandThreatenedExport,
   rolandWithAlliesExport,
+  rolandWithOneAllyExport,
   rolandWithAlliesEngagedExport,
   houseOpenedExport,
   pathOfThornsFoundExport,
@@ -41,6 +43,7 @@ import {
   twoDecksExport,
   victoryEarnedExport,
   studyCluesTakenExport,
+  maskedHunterTurnedExport,
   resumeImportedGame,
   roomsInFrontExport,
 } from '../fixtures/saved_games';
@@ -130,6 +133,22 @@ test('Roland Banks with two allies in slim rows side by side, the Fake Hound one
   await expect(
     allies.getByRole('button', { name: 'Put an ally or asset into play' }),
   ).toBeVisible();
+});
+
+test('Roland Banks with one ally, its name and health and sanity in full beside the portrait', async ({
+  page,
+  pictureOf,
+}) => {
+  await resumeImportedGame(page, 'One ally', rolandWithOneAllyExport('One ally'));
+
+  const roland = page.getByRole('region', { name: 'Roland Banks' });
+  pictureOf(roland);
+  const allies = roland.getByRole('list', { name: 'Allies and assets' });
+  const name = allies.getByRole('button', { name: 'Read Fake Hound' });
+  await expect(name).toHaveText('Fake Hound');
+  // A name cut short to an ellipsis would scroll wider than its box.
+  expect(await name.evaluate((button) => button.scrollWidth <= button.clientWidth)).toBe(true);
+  await expect(allies.getByRole('img', { name: '2 of 3 health left' })).toBeVisible();
 });
 
 test('the allies to put into play, opened from the + after Roland Banks’ allies', async ({
@@ -302,10 +321,7 @@ test('Trapped’s full card offline, its story printed on its page above its obj
 
   await page.getByRole('region', { name: 'Act' }).getByRole('button', { name: 'Trapped' }).click();
 
-  // The card is the button that turns it over, so its text is no part of the button's name.
-  const card = page
-    .getByRole('dialog', { name: 'Trapped' })
-    .getByRole('button', { name: 'Turn it over' });
+  const card = page.getByRole('dialog', { name: 'Trapped' }).locator('[data-part="subject"]');
   pictureOf(card);
   await expect(card.locator('blockquote')).toHaveText(
     "A mock story for the screenshots, not the printed card's, told above its objective.",
@@ -1205,6 +1221,31 @@ test('Frozen in Fear moved next to the agenda deck, fanned beside the agenda as 
   await expect(pile).toBeVisible();
 });
 
+test('Frozen in Fear attached to the agenda, fanned at its corner and tucked under the details it opens', async ({
+  page,
+  isMobile,
+  pictureOf,
+}) => {
+  test.skip(isMobile, SAME_ON_A_PHONE);
+  pictureOf(headerSlots(page));
+  await resumeImportedGame(
+    page,
+    'Frozen in Fear on the agenda',
+    frozenInFearOnAgendaExport('Frozen in Fear on the agenda'),
+  );
+
+  await page
+    .getByRole('region', { name: 'Agenda' })
+    .getByRole('button', { name: /^1 card attached to / })
+    .click();
+
+  await expect(
+    page
+      .getByRole('dialog', { name: "What's Going On?!" })
+      .getByRole('button', { name: 'Read Frozen in Fear' }),
+  ).toBeVisible();
+});
+
 test('the header with its piles fanned: seven cards discarded, the set-aside cards on the scenario card, the Ghoul Priest in the victory display, the token pool beside it', async ({
   page,
   isMobile,
@@ -1545,6 +1586,18 @@ test('Trapped’s back to read as it turns over, before the game runs it', async
   await expect(back.getByRole('button', { name: 'Continue' })).toBeVisible();
 });
 
+test('The Masked Hunter on the back of Predator or Prey? stands upright beside the page with its text', async ({
+  page,
+  pictureOf,
+}) => {
+  await resumeImportedGame(page, 'Masked Hunter', maskedHunterTurnedExport('Masked Hunter'));
+
+  const back = page.getByRole('dialog', { name: 'The agenda Predator or Prey? advances' });
+  pictureOf(back);
+  await expect(back).toHaveAttribute('data-shell', 'beside');
+  await expect(back.getByText('Mock text of The Masked Hunter for the screenshots')).toBeVisible();
+});
+
 test('On a phone the expanded Barrier opens full screen to read from a tap', async ({
   page,
   isMobile,
@@ -1563,7 +1616,7 @@ test('On a phone the expanded Barrier opens full screen to read from a tap', asy
   await expect(face).toHaveAttribute('data-picture', 'shown');
 });
 
-test('The Barrier’s details show its picture whole, and a tap turns it over in place', async ({
+test('The Barrier’s details show its picture whole, and its button asks before it turns it over', async ({
   page,
   pictureOf,
   isMobile,
@@ -1580,9 +1633,40 @@ test('The Barrier’s details show its picture whole, and a tap turns it over in
   const details = page.getByRole('dialog', { name: 'The Barrier' });
   await expect(details.locator('[data-card="act"][data-picture]')).toBeVisible();
 
-  await details.getByRole('button', { name: 'Turn it over' }).click();
+  // A tap on the card itself turns nothing, so no slip of the finger spoils the act's back.
+  await details.locator('[data-part="subject"]').click();
+  await details.getByRole('button', { name: 'Look at the other side' }).click();
 
-  const back = details.getByRole('button', { name: 'Turn it back' });
+  const question = page.getByRole('alertdialog', {
+    name: 'Look at the other side of The Barrier?',
+  });
+  pictureOf(question);
+  await expect(question).toContainText('Its back tells what happens when it advances.');
+});
+
+test('The Barrier’s back shows in place once the players said yes', async ({
+  page,
+  pictureOf,
+  isMobile,
+}) => {
+  test.skip(
+    isMobile,
+    'On a phone the expanded header shows the act in full, with no dialog to read it from.',
+  );
+  await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
+  await page
+    .getByRole('region', { name: 'Act' })
+    .getByRole('button', { name: 'The Barrier' })
+    .click();
+  const details = page.getByRole('dialog', { name: 'The Barrier' });
+  await details.getByRole('button', { name: 'Look at the other side' }).click();
+  await page
+    .getByRole('alertdialog', { name: 'Look at the other side of The Barrier?' })
+    .getByRole('button', { name: 'Look at the other side' })
+    .click();
+
+  await expect(details.getByRole('button', { name: 'Back to the side in play' })).toBeVisible();
+  const back = details.locator('[data-part="subject"]');
   pictureOf(back);
   await expect(back).toHaveAttribute('data-picture', 'shown');
   // The details stay the one dialog: no card zoom opens over them.

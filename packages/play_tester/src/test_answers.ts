@@ -52,6 +52,49 @@ export function drawnTestAnswer(table: PlayTable, random: SeededRandom): Step | 
   return { verb: 'resolveTest', investigator: name, tokens: drawn.tokens, result: drawn.result };
 }
 
+/**
+ * The answer of a superman investigator (the `superman` play style) to `decision`, an open test
+ * the bot answers by drawing (`answersByDraw`): the tokens drawn as the players draw them, then a
+ * pass whatever they show, with the most a pass can confirm (`supermanAmount`). Its step replays
+ * like any other, as the result is part of it. None for a test the bot doesn't draw for.
+ */
+export function supermanAnswer(
+  table: PlayTable,
+  decision: Decision,
+  random: SeededRandom,
+): Step | undefined {
+  const drawn = drawnResult(table, decision, random);
+  if (!drawn) return undefined;
+  const { name } = table.board.investigator(drawn.investigator);
+  const amount = supermanAmount(table, decision);
+  return {
+    verb: 'resolveTest',
+    investigator: name,
+    tokens: drawn.tokens,
+    result: 'pass',
+    ...(amount !== undefined && { amount }),
+  };
+}
+
+/**
+ * What a superman's pass of `decision` confirms: every clue the investigation may take, or the
+ * damage that defeats the attacked enemy in one hit, within the range the table offers (an enemy
+ * that takes only 1 damage an attack still takes 1). None when the pass has no count to set.
+ */
+function supermanAmount(table: PlayTable, decision: Decision): number | undefined {
+  const range = decision.options.find(({ id }) => id === 'pass')?.amounts?.amount;
+  if (!range) return undefined;
+  const enemy =
+    decision.skillTest?.action === 'fight' && decision.subject !== undefined
+      ? table.board.enemy(decision.subject)
+      : undefined;
+  const wanted =
+    enemy?.health === undefined
+      ? (range.max ?? range.default)
+      : Math.max(enemy.health - (enemy.damage ?? 0), range.default);
+  return Math.min(wanted, range.max ?? wanted);
+}
+
 /** The first open skill test the bot answers by drawing (`answersByDraw`), if any. */
 export function openDrawnTest(table: PlayTable): Decision | undefined {
   return table.state.pending.find((pending) => answersByDraw(table, pending));

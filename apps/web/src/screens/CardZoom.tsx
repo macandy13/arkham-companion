@@ -1,8 +1,8 @@
-import { useId, useState, type ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { sentences } from '@arkham/util';
-import type { ShownCard } from '../catalog/cardFace';
+import { printedSideOf, type ShownCard } from '../catalog/cardFace';
 import { useCardPicture } from '../catalog/cardImages';
 import { printedLength, printedText } from '../catalog/cardText';
 import { useCardTexts } from '../catalog/cardTexts';
@@ -11,11 +11,13 @@ import { loadSettings } from '../settings/settings';
 import { useBackCloses } from './useBackCloses';
 import './card_zoom.css';
 import { ModalDialog } from './ModalDialog';
+import { TurnCorner, useCardTurn } from './useCardTurn';
 
 /**
  * One card picked up to read (`ShownCard`), as an information screen like ArkhamDB's card page:
  * the picture of the side shown, upright as big as a zoomed card (a hatched frame until it has
- * loaded, and for good without one), a button that turns a card with a back over, and under it
+ * loaded, and for good without one), the arrow in its corner that turns a card with a back over (`TurnCorner`), asking first
+ * where that side would spoil the story (`useCardTurn`), and under it
  * what that side prints as plain text from the card catalog (`useCardTexts`): its name, type and
  * traits, its game and flavour text, and a link to the card's ArkhamDB page in the card language
  * (`arkhamDbCardPage`) for its FAQ and reviews. Upright also on a phone, whose screen may turn
@@ -35,7 +37,10 @@ export function CardZoom({
   children,
 }: {
   card: ShownCard;
-  /** The side it opens on: the back for an advancing agenda's or act's (`ReverseSidePage`). */
+  /**
+   * The side the card is in play on, which it opens on: the back for an advancing agenda's or
+   * act's (`ReverseSidePage`) and an unrevealed location's.
+   */
   side?: CardSide;
   onClose: () => void;
   /** What the players can do with the card, under it (Discard for an attached card). */
@@ -44,17 +49,17 @@ export function CardZoom({
   const { t } = useTranslation();
   const titleId = useId();
   const close = useBackCloses(onClose);
-  const [side, setSide] = useState<CardSide>(firstSide);
+  const { side, turn, question } = useCardTurn(card, firstSide);
   const picture = useCardPicture(side === 'front' ? card.image : card.backImage);
-  const texts = useCardTexts(card.code);
-  const text = sideTextOf(texts, side);
+  const printed = printedSideOf(card, side);
+  const text = sideTextOf(useCardTexts(printed.code), printed.side);
 
   const page = card.code && arkhamDbCardPage(card.code, loadSettings().cardLanguage);
 
   const zoom = (
     <ModalDialog aria-labelledby={titleId} onCancel={close} data-dialog="card-zoom">
       <button type="button" data-icon="close" aria-label={t('cardZoom.close')} onClick={close} />
-      <figure data-card={card.type} data-picture={picture?.shown ? 'shown' : undefined}>
+      <figure data-card={printed.type} data-picture={picture?.shown ? 'shown' : undefined}>
         {picture && (
           <img
             src={picture.url}
@@ -63,22 +68,25 @@ export function CardZoom({
             onError={picture.onError}
           />
         )}
+        {card.backImage !== undefined && <TurnCorner turned={side !== firstSide} onTurn={turn} />}
       </figure>
-      {card.backImage !== undefined && (
-        <button type="button" onClick={() => setSide(side === 'front' ? 'back' : 'front')}>
-          {t(side === 'front' ? 'cardZoom.showBack' : 'cardZoom.showFront')}
-        </button>
-      )}
       <article>
         <hgroup>
-          <h2 id={titleId}>{card.name}</h2>
+          <h2 id={titleId}>{printed.name}</h2>
           <p>
-            {[t(`cardZoom.type.${card.type}`), sentences(card.traits)].filter(Boolean).join(' · ')}
+            {[
+              t(`cardZoom.type.${printed.type}`),
+              printed.code === card.code && sentences(card.traits),
+            ]
+              .filter(Boolean)
+              .join(' · ')}
           </p>
         </hgroup>
         {printedLength(text) > 0 && (
           <div data-part="text">
-            {printedText(text, { flavorFirst: card.type === 'agenda' || card.type === 'act' })}
+            {printedText(text, {
+              flavorFirst: printed.type === 'agenda' || printed.type === 'act',
+            })}
           </div>
         )}
         {page && (
@@ -88,6 +96,7 @@ export function CardZoom({
         )}
       </article>
       {children}
+      {question}
     </ModalDialog>
   );
   // Outside the play screen (a component test) there is no board, so it stays where it is.

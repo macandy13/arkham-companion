@@ -39,7 +39,7 @@ import { CardReminders } from '../screens/CardReminders';
 import { useDismiss } from '../screens/useDismiss';
 import type { ClueSpend, GameActions } from '../state/gameActions';
 import { CardPatterns } from './CardPatterns';
-import { LocationCard } from './LocationCard';
+import { LocationCard, sideInPlay } from './LocationCard';
 import { LocationBubble } from './LocationBubble';
 import { attachedStripCount, LocationTile, type StripActions } from './LocationTile';
 import { drawingBox, viewBoxOf } from './mapLayout';
@@ -71,6 +71,7 @@ export function LocationDetails({
       hosted={hosted}
       name="location"
       card={board.cardFace(location.id)}
+      side={sideInPlay(location)}
       drawn={<LocationDetailsCard board={board} location={location} />}
       whole
       title={location.name}
@@ -753,7 +754,13 @@ function InteractiveLocationCard({
           onDoubleTap={bubble.onDoubleTap}
         />
       </svg>
-      {read && <CardZoom card={board.cardFace(location.id)} onClose={() => setRead(false)} />}
+      {read && (
+        <CardZoom
+          card={board.cardFace(location.id)}
+          side={sideInPlay(location)}
+          onClose={() => setRead(false)}
+        />
+      )}
       {bubble.view}
       {zoomed && (
         <AttachedCardZoom board={board} card={zoomed} onClose={() => setZoomed(undefined)} />

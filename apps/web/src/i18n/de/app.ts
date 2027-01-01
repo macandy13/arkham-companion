@@ -450,6 +450,8 @@ export const appTexts = {
     beneathAct_other: 'Unter dem Akt, {{count}} Karten',
     nextToAct_one: 'Neben dem Aktdeck, {{count}} Karte',
     nextToAct_other: 'Neben dem Aktdeck, {{count}} Karten',
+    attachedToCard_one: '{{count}} Karte an {{card}} angehängt',
+    attachedToCard_other: '{{count}} Karten an {{card}} angehängt',
     nextToAgenda_one: 'Neben dem Agendadeck, {{count}} Karte',
     nextToAgenda_other: 'Neben dem Agendadeck, {{count}} Karten',
     pursuitArea: 'Verfolgung',
@@ -1631,8 +1633,14 @@ export const appTexts = {
   cardZoom: {
     open: '{{name}} lesen',
     close: 'Schließen',
-    showBack: 'Umdrehen',
-    showFront: 'Zurückdrehen',
+    showBack: 'Andere Seite ansehen',
+    showFront: 'Zurück zur Seite im Spiel',
+    spoiler: {
+      title: 'Die andere Seite von {{name}} ansehen?',
+      back: 'Die Rückseite verrät, was passiert, wenn die Karte vorrückt. Sieh sie dir nur an, wenn das Spiel es verlangt oder dir Spoiler nichts ausmachen.',
+      revealed:
+        'Die aufgedeckte Seite bleibt verborgen, bis ein Ermittler den Ort betritt. Sieh sie dir nur an, wenn das Spiel es verlangt oder dir Spoiler nichts ausmachen.',
+    },
     arkhamDb: 'Auf ArkhamDB öffnen',
     picture: { front: 'Die Vorderseite von {{name}}', back: 'Die Rückseite von {{name}}' },
     type: {

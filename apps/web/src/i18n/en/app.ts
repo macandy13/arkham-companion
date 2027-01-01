@@ -444,6 +444,8 @@ export const appTexts = {
     beneathAct_other: 'Beneath the act, {{count}} cards',
     nextToAct_one: 'Next to the act deck, {{count}} card',
     nextToAct_other: 'Next to the act deck, {{count}} cards',
+    attachedToCard_one: '{{count}} card attached to {{card}}',
+    attachedToCard_other: '{{count}} cards attached to {{card}}',
     nextToAgenda_one: 'Next to the agenda deck, {{count}} card',
     nextToAgenda_other: 'Next to the agenda deck, {{count}} cards',
     pursuitArea: 'Pursuit',
@@ -1605,8 +1607,14 @@ export const appTexts = {
   cardZoom: {
     open: 'Read {{name}}',
     close: 'Close',
-    showBack: 'Turn it over',
-    showFront: 'Turn it back',
+    showBack: 'Look at the other side',
+    showFront: 'Back to the side in play',
+    spoiler: {
+      title: 'Look at the other side of {{name}}?',
+      back: 'Its back tells what happens when it advances. Look only if the game tells you to, or if you do not mind spoilers.',
+      revealed:
+        'Its revealed side stays hidden until an investigator enters it. Look only if the game tells you to, or if you do not mind spoilers.',
+    },
     arkhamDb: 'Open on ArkhamDB',
     picture: { front: 'The front of {{name}}', back: 'The back of {{name}}' },
     type: {

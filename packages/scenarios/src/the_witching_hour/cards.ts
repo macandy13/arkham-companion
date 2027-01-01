@@ -135,6 +135,7 @@ export const witchHauntedWoods = (
 export const pathsIntoTwilight: CardStats = {
   ...build.act({
     code: codes.pathsIntoTwilight,
+    reverseCard: codes.witchesCircle,
     name: 'Paths into Twilight',
     stage: 3,
     cluesPerInvestigator: 3,

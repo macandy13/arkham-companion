@@ -1,6 +1,14 @@
 import { useId, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { CardFaceView, CardTokens, EncounterSetCode } from '@arkham/engine';
+import type { CardSide } from '@arkham/carddata';
+import type {
+  CardCode,
+  CardFaceView,
+  CardName,
+  CardTokens,
+  CardType,
+  EncounterSetCode,
+} from '@arkham/engine';
 import type { Point } from '../map/mapLayout';
 import { heldTokens, type GameTokenKind } from '../tokens/GameToken';
 import { SvgGameToken } from '../tokens/SvgGameToken';
@@ -17,6 +25,34 @@ import './card_face.css';
  * look its text up by either (the reference card's texts come with its rows).
  */
 export type ShownCard = Omit<CardFaceView, 'id' | 'code'> & Partial<Pick<CardFaceView, 'code'>>;
+
+/** The card printed on one side of a `ShownCard` (`printedSideOf`), and which side of it that is. */
+export interface PrintedSide {
+  /** The code to look its text up by in the card catalog, with `side`; absent as on `ShownCard`. */
+  code?: CardCode;
+  side: CardSide;
+  name: CardName;
+  /** Its type, which says whether it is printed sideways. */
+  type: CardType;
+}
+
+/**
+ * What `side` of `card` is printed as: that side of the card itself, or, for the back of an agenda
+ * or act printed as a card of its own (`CardFaceView.reverseCard`: Threads of Fate's act 1s, with
+ * a Bystander or a location on their backs), that card's front, with its name, type and text, so
+ * the screen shows it upright and reads it like that card.
+ */
+export function printedSideOf(card: ShownCard, side: CardSide): PrintedSide {
+  const reverse = side === 'back' ? card.reverseCard : undefined;
+  if (reverse === undefined)
+    return { ...(card.code && { code: card.code }), side, name: card.name, type: card.type };
+  return {
+    code: reverse.code,
+    side: 'front',
+    name: reverse.name ?? card.name,
+    type: reverse.type ?? card.type,
+  };
+}
 
 /**
  * How many SVG user units of a drawing a unit of a card scan is: card faces are drawn in scan
