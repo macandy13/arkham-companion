@@ -219,18 +219,20 @@ function drivesVehicle(table: PlayTable, step: Step & { verb: 'useCardAction' })
 /**
  * Whether `step` is a free card action the investigator may take now at no cost ("[fast] If there
  * are no clues here: Draw the encounter card underneath", Blood on the Altar's locations): as it
- * costs neither an action nor clues, taking it when offered is how the group finds what such cards
- * hide, which the scenario's objectives often need.
+ * costs neither an action nor anything printed before its colon, taking it when offered is how the
+ * group finds what such cards hide, which the scenario's objectives often need. A price written
+ * as the action's own damage or horror (In the Clutches of Chaos's Shrouded locations, "[fast]
+ * Take 1 horror: Move 1 breach") counts as a cost too.
  */
 function costsNothing(table: PlayTable, step: Step & { verb: 'useCardAction' }): boolean {
-  const turn = table.board.turn;
-  const offered =
-    turn === undefined ? undefined : table.board.cardAction(turn, step.card, step.action);
+  const code = table.state.cards[step.card]?.code;
+  const printed =
+    code === undefined ? undefined : table.ctx.cards.get(code)?.actions?.[step.action];
   return (
-    offered?.free === true &&
-    offered.designator !== 'resign' &&
-    offered.clues === undefined &&
-    offered.groupClues === undefined
+    printed?.free === true &&
+    printed.designator !== 'resign' &&
+    printed.cost === undefined &&
+    printed.effects.every((effect) => effect.type !== 'TakeDamageAndHorror')
   );
 }
 
