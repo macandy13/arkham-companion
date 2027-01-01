@@ -158,6 +158,32 @@ describe('CardDialog', () => {
       expect(screen.queryByRole('button', { name: /Read|other side/ })).toBeNull();
     });
 
+    it('starts over on the revealed side when the Study is revealed with its details open', () => {
+      const card = {
+        ...board().cardFace(study),
+        backImage: cardImagePath('/bundles/cards/study_back.png'),
+      };
+      const details = (side: 'front' | 'back') => (
+        <CardDialog
+          name="location"
+          card={card}
+          side={side}
+          drawn={<svg aria-label={`the Study's ${side} drawn`} />}
+          whole
+          title="Study"
+          onCancel={() => {}}
+        >
+          <p>The page</p>
+        </CardDialog>
+      );
+      const { rerender } = render(details('back'));
+
+      rerender(details('front'));
+
+      expect(screen.getByLabelText("the Study's front drawn")).toBeDefined();
+      expect(screen.getByRole('button', { name: 'Look at the other side' })).toBeDefined();
+    });
+
     it('asks before it shows the back of the agenda, whose back would spoil what comes next', () => {
       const card = {
         ...board().cardFace(instanceId('agenda')),
