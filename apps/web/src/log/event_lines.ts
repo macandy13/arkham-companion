@@ -398,6 +398,8 @@ function cardLine(
             key,
             investigator: names.investigator(event.to.investigatorId),
           });
+        case 'spent':
+          return t('log.keySpent', { key });
       }
       return assertNever(event.to);
     }

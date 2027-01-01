@@ -17,7 +17,8 @@ import { SplitAction, type ActionWay } from './SplitAction';
 /**
  * The scenario's keys (MC8.12b, `BoardView.keys`) on the scenario page (`ScenarioDetails`), in a
  * section of their own under the chaos token rows: each key a ruled row with its token, its name
- * and where it is now (set aside, on a card or with the investigator who controls it), and its own
+ * and where it is now (set aside, on a card, with the investigator who controls it or spent onto
+ * the scenario reference card), and its own
  * Move to… pill, whose menu lists every other place it can go, each a `MoveKey` the players carry
  * out by hand, as a card's "place the [skull] key on …" or a correction asks. The heading and the
  * rows' rules keep a key from reading as one more token modifier, and the pill sits on the key it moves.
@@ -40,6 +41,8 @@ export function ScenarioKeys({ board }: { board: BoardView }) {
         return t('keys.controlledBy', {
           investigator: board.investigator(place.investigatorId).name,
         });
+      case 'spent':
+        return t('keys.spent');
       default:
         return assertNever(place);
     }
@@ -88,7 +91,8 @@ function keyFaceAttribute(
 
 /**
  * The places `key`, now at `now`, can be moved to by hand: every one but where it is, set aside,
- * each location followed by the enemies and story assets at it, then each active investigator.
+ * each location followed by the enemies and story assets at it, each active investigator, then,
+ * for a coloured key, spent onto the scenario reference card (The Lair of Dagon).
  */
 function keyDestinations(
   board: BoardView,
@@ -124,5 +128,7 @@ function keyDestinations(
           t('keys.toInvestigator', { investigator: name }),
         ),
       ),
+    // Only the coloured keys of The Innsmouth Conspiracy and later are ever spent.
+    ...(isKeyColour(key) ? way({ kind: 'spent' }, 'spent', t('keys.toSpent')) : []),
   ];
 }

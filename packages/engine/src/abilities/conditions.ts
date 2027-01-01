@@ -2,7 +2,7 @@ import { vengeanceInDisplay } from '../victory';
 import { assertNever, sum } from '@arkham/util';
 import { cardStats, type EngineContext } from '../cards';
 import { doomGatheredOn, doomInPlay } from '../doom';
-import { keyPlace, keysControlledBy } from '../keys';
+import { keyPlace, keysControlledBy, spentKeys } from '../keys';
 import { barrierCountAround } from '../barriers';
 import { driverOf, floodLevelFor } from '../vehicles';
 import { FLOOD_LEVELS } from '../flood';
@@ -286,6 +286,8 @@ export function quantities(
       );
       return quantity.together ? [sum(counts)] : counts;
     }
+    case 'spentKeys':
+      return [spentKeys(state).length];
     case 'groupClues':
       return [cluesHeldForObjective(ctx, state, quantity.location, quantity.locationWith)];
     case 'counter':
