@@ -35,8 +35,11 @@ export function checkInvariants(log: CampaignLog): string[] {
 }
 
 /**
- * Whether a story value is well-formed: a count is a non-negative integer
- * and a list names each entry once, none of them blank. Shared by the
+ * Whether a story value is well-formed: a count is a non-negative integer, a list names no blank
+ * entry and a crossable list names each entry once. A plain list may name one card twice, once per
+ * copy: "the jungle watches" (Heart of the Elders, Part 1) lists each card worth vengeance in the
+ * victory display, and Part 2 puts each entry's card back into it (`SetupStep` `listedIn`). A
+ * crossable list's entries are crossed out by name, so each must be its own. Shared by the
  * invariants and `RecordStory` validation.
  */
 export function isValidStoryValue(value: StoryValue): boolean {
@@ -46,7 +49,7 @@ export function isValidStoryValue(value: StoryValue): boolean {
     case 'count':
       return isNonNegativeInteger(value.value);
     case 'list':
-      return namesAreValid(value.entries);
+      return value.entries.every((name) => name.trim() !== '');
     case 'crossableList':
       return namesAreValid(value.entries.map((entry) => entry.name));
   }

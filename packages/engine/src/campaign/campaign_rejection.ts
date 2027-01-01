@@ -50,7 +50,7 @@ export type CampaignRejection =
     }
   /** A story key that is empty or only whitespace. */
   | { code: 'invalidStoryKey'; key: string }
-  /** A count that is not a non-negative integer, or a list with an empty or repeated name. */
+  /** A count that is not a non-negative integer, a list with an empty name, or a crossable list with a repeated one. */
   | { code: 'invalidStoryValue'; key: string }
   /** `RecordStory` with a kind other than the one the record already has. */
   | { code: 'storyKindMismatch'; key: string; recorded: StoryKind; given: StoryKind }

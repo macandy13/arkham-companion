@@ -439,8 +439,9 @@ function Sheet({
         <section data-sheet={sheet.kind} aria-labelledby={titleId}>
           <h2 id={titleId}>{t(`${storyKey}.${sheet.record}`)}</h2>
           <ul>
-            {listedNames(log.story[sheet.record]).map(({ name, crossedOut }) => (
-              <li key={name}>{crossedOut ? <del>{name}</del> : name}</li>
+            {/* A list may name one card twice, once per copy (the jungle watches). */}
+            {listedNames(log.story[sheet.record]).map(({ name, crossedOut }, index) => (
+              <li key={`${index}:${name}`}>{crossedOut ? <del>{name}</del> : name}</li>
             ))}
           </ul>
         </section>
