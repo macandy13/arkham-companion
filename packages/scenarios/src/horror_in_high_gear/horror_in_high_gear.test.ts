@@ -333,6 +333,30 @@ describe('Horror in High Gear endings', () => {
     expect(table.state.meta.resolution).toBe(HORROR_IN_HIGH_GEAR_RESOLUTIONS.safeAtLast);
   });
 
+  it("ends with R1 once Thomas Dawson's Car drives Roland and Daisy to Falcon Point Approach together", () => {
+    const table = PlayTable.setUp(ctx, {
+      seed: 1,
+      investigators: rolandAndDaisy,
+      choices: seated(`${vehiclesKey}.thomas`),
+    });
+    table.doSetupByHand();
+    const falconPoint = instanceId(`${codes.falconPointApproach}#1`);
+    table.play({
+      type: 'PutLocationIntoPlay',
+      locationId: falconPoint,
+      mapId: THE_ROAD,
+      at: { column: 12, row: 0 },
+    });
+
+    table.play({
+      type: 'MoveCard',
+      cardId: thomasDawsonsCar,
+      to: { kind: 'atLocation', locationId: falconPoint },
+    });
+
+    expect(table.state.meta.resolution).toBe(HORROR_IN_HIGH_GEAR_RESOLUTIONS.safeAtLast);
+  });
+
   it.each<{ name: string; outcome: ScenarioOutcome; recorded: string }>([
     {
       name: 'R1',

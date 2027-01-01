@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { rejectionOf } from '../test/utils';
 import {
+  advanceAct,
+  blankAct,
+  whenAnInvestigatorEnters,
   aLocation,
   aLocationOfTheDriversChoice,
   cardCode,
@@ -297,6 +300,27 @@ describe('moving with a vehicle', () => {
       { at: 'salt_marshes', vehicle: 'fishing_vessel' },
     ]);
     expect(table.events.filter(({ type }) => type === 'InvestigatorMoved')).toHaveLength(2);
+  });
+
+  it('advances the act once, to the second act, as the Fishing Vessel carries Alice and Bob into the Salt Marshes its objective names', () => {
+    const firstAct = instanceId('first_act');
+    const secondAct = instanceId('second_act');
+    /** "If an investigator enters the Salt Marshes, advance." */
+    const saltMarshesObjective = blankAct('salt_marshes_objective', {
+      abilities: [whenAnInvestigatorEnters(cardCode('salt_marshes'), advanceAct())],
+    });
+    const table = onAlicesTurn(
+      harbour()
+        .withAct(firstAct, saltMarshesObjective)
+        .withAct(secondAct, blankAct('second_act', { stage: { number: 2 } }))
+        .withAct(instanceId('third_act'), blankAct('third_act', { stage: { number: 3 } })),
+    );
+    table.play(putInTheVessel(alice));
+    table.play(putInTheVessel(bob));
+
+    table.useCardAction(alice, fishingVessel);
+
+    expect(table.state.act.current).toBe(secondAct);
   });
 
   it('leaves Bob, who stayed out of the Fishing Vessel, at the Dock as it sails off with Alice', () => {
