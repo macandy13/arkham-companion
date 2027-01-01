@@ -17,6 +17,8 @@ import {
   blankTreachery,
   cardCode,
   counterName,
+  decisionId,
+  PlayTable,
   cardDbFrom,
   cardDbWith,
   encounterSetCode,
@@ -2718,6 +2720,56 @@ describe('compileSetup when at least some of several log entries hold', () => {
     });
 
     expect([...(command.keys ?? [])].sort()).toEqual([...keys].sort());
+  });
+});
+
+describe('compileSetup setAsideKeys taken by an investigator of the players’ choice', () => {
+  /** "Choose an investigator to take control of the blue key", and of the red key (Into the Maelstrom). */
+  const def = makeDefinition({
+    setup: [{ kind: 'setAsideKeys', keys: ['blue', 'red'], takenByChoice: true }],
+  });
+  const ctx = { cards: investigatorCards, scenario: def };
+  const twoInvestigators = makeSetupOptions({ investigators: investigatorSeats(2) });
+
+  it('asks the group who takes the blue key and who the red key, naming tank and seeker, with both set aside face up until then', () => {
+    const { state } = execute(ctx, emptyState(), scenario.compileSetup(ctx, twoInvestigators));
+
+    expect(state.keys).toEqual({ blue: { kind: 'setAside' }, red: { kind: 'setAside' } });
+    expect(state.faceDownKeys ?? []).toEqual([]);
+    expect(
+      state.pending.map(({ id, prompt, decider, options }) => ({
+        id,
+        prompt,
+        decider,
+        names: options.map((option) => option.label),
+      })),
+    ).toEqual([
+      {
+        id: decisionId('setupKeyTaker:blue'),
+        prompt: 'keys.takeAtSetup.blue',
+        decider: { kind: 'group' },
+        names: ['tank', 'seeker'],
+      },
+      {
+        id: decisionId('setupKeyTaker:red'),
+        prompt: 'keys.takeAtSetup.red',
+        decider: { kind: 'group' },
+        names: ['tank', 'seeker'],
+      },
+    ]);
+  });
+
+  it('gives the blue key to seeker and the red key to tank as the group picks them', () => {
+    const table = PlayTable.from(ctx, scenario.compileSetup(ctx, twoInvestigators));
+
+    table.answerDecision(decisionId('setupKeyTaker:blue'), 'seeker');
+    table.answerDecision(decisionId('setupKeyTaker:red'), 'tank');
+
+    expect(table.state.keys).toEqual({
+      blue: { kind: 'investigator', investigatorId: investigatorId('seeker') },
+      red: { kind: 'investigator', investigatorId: investigatorId('tank') },
+    });
+    expect(table.state.pending).toEqual([]);
   });
 });
 

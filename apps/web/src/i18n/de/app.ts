@@ -1372,6 +1372,15 @@ export const appTexts = {
     toInvestigator: 'Zu {{investigator}}',
     spent: 'ausgegeben, auf der Szenariokarte',
     toSpent: 'Ausgegeben, auf die Szenariokarte',
+    takeAtSetup: {
+      red: 'Wer übernimmt die Kontrolle über den roten Schlüssel?',
+      blue: 'Wer übernimmt die Kontrolle über den blauen Schlüssel?',
+      green: 'Wer übernimmt die Kontrolle über den grünen Schlüssel?',
+      yellow: 'Wer übernimmt die Kontrolle über den gelben Schlüssel?',
+      purple: 'Wer übernimmt die Kontrolle über den lila Schlüssel?',
+      black: 'Wer übernimmt die Kontrolle über den schwarzen Schlüssel?',
+      white: 'Wer übernimmt die Kontrolle über den weißen Schlüssel?',
+    },
     spend: {
       red: 'Den roten Schlüssel ausgeben',
       blue: 'Den blauen Schlüssel ausgeben',
@@ -2244,6 +2253,8 @@ export const appTexts = {
       chaosTokensRemoved: 'Alle Marker {{tokens}} verlassen den Chaosbeutel für die Kampagne',
       keysSetAside: 'Marker {{keys}} aus der Sammlung werden als Schlüssel beiseitegelegt',
       colouredKeysSetAside: 'Die Schlüssel {{keys}} werden offen beiseitegelegt',
+      keysTakenByChoice:
+        'Ein Ermittler eurer Wahl übernimmt die Kontrolle über den Schlüssel {{keys}}',
       keysSetAsideFaceDown:
         'Die Schlüssel {{keys}} werden verdeckt beiseitegelegt und gemischt, sodass niemand weiß, welcher welcher ist',
       startClues_one: 'Jeder Ermittler beginnt mit {{count}} Hinweis',
