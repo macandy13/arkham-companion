@@ -23,6 +23,7 @@ import {
   scenarioDeck,
   self,
   setAside,
+  threatAreaOf,
   victoryDisplay,
   whenAdvanced,
   type InstanceId,
@@ -765,6 +766,36 @@ describe('Tomb of the Ancients', () => {
     expect(whereIs(table, alice)).toBe(bridge);
     bobsTurnInRoundTwo(table);
     expect(rejectionOf(() => table.moveTo(bob, bridge)).code).toBe('notConnected');
+  });
+
+  it('leaves an Entombed alice in the tomb but still connects the bridge, as she cannot move', () => {
+    const entombed = instanceId('entombed');
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(
+          tomb,
+          cardIn(returnToTheDoomOfEztliCards, RETURN_TO_THE_DOOM_OF_EZTLI_CODES.tombOfTheAncients),
+          { revealed: true },
+        )
+        .withLocation(stairs, blankLocation('stairs'), { revealed: true })
+        .withLocation(bridge, blankLocation('bridge'), { revealed: true })
+        .withConnection(tomb, stairs)
+        .withConnection(stairs, bridge)
+        .withInvestigator(alice, { locationId: tomb })
+        .withCard(
+          entombed,
+          cardIn(cardDbFrom(forgottenAgeEncounterCardDefs), FORGOTTEN_AGE_CODES.entombed),
+          threatAreaOf(alice),
+        )
+        .withCampaign(logCarrying({ alice: [rope] }))
+        .withTurnOf(alice),
+    );
+
+    table.useCardAction(alice, tomb);
+    table.answerOnly('bridge');
+
+    expect(whereIs(table, alice)).toBe(tomb);
+    expect(neighbours(table.ctx, table.state, tomb)).toContain(bridge);
   });
 
   it('refuses bob the action in the round alice took it, and lets him take it in the next', () => {
