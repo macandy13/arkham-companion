@@ -1,0 +1,25 @@
+{
+  "head": "dc2b6d0805be4c695a8f1c086e2ea4a69e1f4657",
+  "behaviours": [
+    {
+      "texts": [],
+      "test": "campaign_adjust.spec.ts › correct Yig s Fury on The Forgotten Age s campaign log page",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-flow-picture_campaign_adjust.spec.ts_correct-Yig-s-Fury-on-The-Forgotten-Age-s-campaign-log-page.png",
+        "after": "after-golden-flow-picture_campaign_adjust.spec.ts_correct-Yig-s-Fury-on-The-Forgotten-Age-s-campaign-log-page.png"
+      },
+      "phone": {}
+    },
+    {
+      "texts": [],
+      "test": "lifecycle.spec.ts › a game is started resumed managed and backed up",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-flow-picture_lifecycle.spec.ts_a-game-is-started-resumed-managed-and-backed-up.png",
+        "after": "after-golden-flow-picture_lifecycle.spec.ts_a-game-is-started-resumed-managed-and-backed-up.png"
+      },
+      "phone": {}
+    }
+  ]
+}
