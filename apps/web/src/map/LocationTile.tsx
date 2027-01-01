@@ -788,6 +788,7 @@ function DetailsButton({ location, onOpen }: { location: LocationView; onOpen: (
     <g
       role="button"
       tabIndex={0}
+      data-part="details"
       aria-label={t('map.details', { location: location.name })}
       onKeyDown={onKeyDown}
       onClick={onClick}

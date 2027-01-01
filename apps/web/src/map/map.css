@@ -503,11 +503,11 @@
 
 /*
  * A story asset lying at a location (`StoryAssetToken`, a Bystander): a token like an enemy's, ringed in
- * the asset colour rather than the doom colour, so it reads as a person there, not a threat.
+ * pale paper rather than the doom colour, so it reads as a person there, not a threat.
  */
 #map svg [data-story-card] > circle {
   fill: var(--color-card-face);
-  stroke: var(--color-card-asset);
+  stroke: var(--color-story-asset-rim);
   stroke-width: var(--piece-ring-width);
 }
 
@@ -892,18 +892,18 @@
   cursor: pointer;
 }
 
-#map svg g[role='button'] circle {
+#map svg g[data-part='details'] circle {
   fill: var(--color-parchment);
   stroke: var(--color-ink);
   stroke-width: var(--border-width);
 }
 
-#map svg g[role='button'] circle + text {
+#map svg g[data-part='details'] circle + text {
   fill: var(--color-ink);
 }
 
 /* A tap on the photograph opens the same details, so the button shows only when it is reached for. */
-#map svg [data-card='location'] > g[role='button']:not(:hover, :focus-visible) {
+#map svg [data-card='location'] > g[data-part='details']:not(:hover, :focus-visible) {
   opacity: 0;
 }
 
@@ -1384,7 +1384,7 @@
 }
 
 #map svg[data-level='far'] [data-story-card] > circle {
-  fill: var(--color-card-asset);
+  fill: var(--color-story-asset-rim);
 }
 
 /* A pawn's dot takes its investigator's class colour, so the players tell whose is whose. */

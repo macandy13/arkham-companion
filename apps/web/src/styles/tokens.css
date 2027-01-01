@@ -688,6 +688,8 @@
   --here-glow: drop-shadow(0 0 16px rgb(255 178 80 / 85%));
   --color-pawn-rim: #d9a950;
   --color-enemy-rim: #b3241a;
+  /* A story asset lying at a location (a Bystander): pale as paper, apart from the gold pawns and red enemies. */
+  --color-story-asset-rim: #ebdfc2;
   /* A connection with barriers on it (In Too Deep) is dashed: closed to investigators. */
   --map-barred-dash: 6px 5px;
   /*
