@@ -116,7 +116,7 @@ export function handleAdvance(
   const cleared =
     cmd.deck === 'agenda'
       ? doomRemoval(ctx, state, requireCurrentCard(state, 'agenda', cmd.number))
-      : actTokensRemoval(ctx, requireCurrentCard(state, 'act', cmd.number));
+      : advancingTokensRemoval(ctx, requireCurrentCard(state, 'act', cmd.number));
   const advanced = reverseSide(state, cmd);
   const card = requireCurrentCard(state, cmd.deck, cmd.number);
   // On a last card that names no resolution, the back's abilities are what decide the outcome,
@@ -134,13 +134,14 @@ export function handleAdvance(
 }
 
 /**
- * The tokens an advancing act loses at once: all but those it hands on to the next act
- * (`OnAdvance.passesOn`), which wait on it until that act is current (`passedTokens`).
+ * The tokens an advancing act, or an agenda an effect skips (`SkipToStage`), loses at once: all
+ * but those it hands on to the next card (`OnAdvance.passesOn`), which wait on it until that card
+ * is current (`passedTokens`).
  */
-function actTokensRemoval(ctx: EngineContext, act: CardInstance): TokensChanged[] {
-  const handedOn = cardStats(ctx.cards, act.code).onAdvance?.passesOn ?? [];
+function advancingTokensRemoval(ctx: EngineContext, card: CardInstance): TokensChanged[] {
+  const handedOn = cardStats(ctx.cards, card.code).onAdvance?.passesOn ?? [];
   return clearTokensEvents(
-    act,
+    card,
     TOKEN_KINDS.filter((token) => !handedOn.includes(token)),
   );
 }
@@ -266,7 +267,8 @@ export function handleReplaceStageDeck(
  * The skipped card still advances, so the tokens it hands on (`OnAdvance.passesOn`) go onto the
  * new current card rather than back to the pool: "Forced – When this agenda advances: Move all doom
  * on it to the next agenda" holds as A Light in the Fog's act 1b advances the agenda directly to
- * 2a.
+ * 2a. An agenda skipped this way also takes the doom off every other card in play, as any agenda
+ * advancing does.
  */
 export function handleSkipToStage(
   ctx: EngineContext,
@@ -279,13 +281,18 @@ export function handleSkipToStage(
     (id) => cardStats(ctx.cards, requireCard(state.cards, id).code).stage?.number === cmd.stage,
   );
   if (target === undefined || deck.indexOf(target) <= deck.indexOf(current.id)) return [];
-  const handedOn = cardStats(ctx.cards, current.code).onAdvance?.passesOn ?? [];
+  // An agenda deck advancing removes all doom from each card in play (Rules Reference, "Act Deck
+  // and Agenda Deck"); the skipped agenda's own tokens are cleared or handed on just above.
+  const doomElsewhere =
+    cmd.deck === 'agenda'
+      ? doomRemoval(ctx, state, current).filter(
+          (event) => !('cardId' in event) || event.cardId !== current.id,
+        )
+      : [];
   return [
     ...passedTokens(ctx, current, target),
-    ...clearTokensEvents(
-      current,
-      TOKEN_KINDS.filter((token) => !handedOn.includes(token)),
-    ),
+    ...advancingTokensRemoval(ctx, current),
+    ...doomElsewhere,
     ...deck
       .slice(0, deck.indexOf(target))
       .map((id) => moveCardEvent(requireCard(state.cards, id), { kind: 'outOfGame' })),

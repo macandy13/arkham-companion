@@ -203,7 +203,7 @@ describe('SkipToStage', () => {
   });
 });
 
-describe('SkipToStage for an agenda that hands its doom on (OnAdvance.passesOn)', () => {
+describe('an agenda that hands its doom on (OnAdvance.passesOn), advanced or skipped (SkipToStage)', () => {
   const fogOnTheBay = instanceId('fog_on_the_bay');
   const unchanging = instanceId('unchanging_as_the_sea');
   /**
@@ -235,6 +235,24 @@ describe('SkipToStage for an agenda that hands its doom on (OnAdvance.passesOn)'
     expect(after.agenda.current).toBe(unchanging);
     expect(after.cards[unchanging]?.tokens.doom).toBe(2);
     expect(after.cards[fogOnTheBay]?.tokens.doom ?? 0).toBe(0);
+  });
+
+  it('takes the 1 doom off the Gatehouse as Fog on the Bay skips to agenda 2, its own 2 doom moving on', () => {
+    const gatehouse = instanceId('gatehouse');
+    const { context, state } = fogAndSea
+      .withLocation(gatehouse, blankLocation('gatehouse'), { revealed: true })
+      .start();
+
+    const after = stateAfter(
+      context,
+      state,
+      placeTokens(gatehouse, 'doom', 1),
+      placeTokens(fogOnTheBay, 'doom', 2),
+      { type: 'SkipToStage', deck: 'agenda', stage: 2 },
+    );
+
+    expect(after.cards[gatehouse]?.tokens.doom ?? 0).toBe(0);
+    expect(after.cards[unchanging]?.tokens.doom).toBe(2);
   });
 
   it('moves the 4 doom on Fog on the Bay onto Unchanging as the Sea as it advances by its doom', () => {
