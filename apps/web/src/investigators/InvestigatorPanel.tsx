@@ -240,8 +240,8 @@ export function InvestigatorPanel({
             </h3>
             {compact && whereabouts}
           </header>
-          <Skills board={board} investigator={investigator} />
-          <Counters board={board} investigator={investigator} look="tokens" />
+          <Skills board={board} investigator={investigator} look="bare" />
+          <Counters board={board} investigator={investigator} look="bare" />
         </article>
       )}
       {zoomed && (

@@ -7,8 +7,9 @@ interface ConfirmDialogProps {
   readonly kicker: string;
   readonly title: string;
   readonly children: ReactNode;
-  /** Label of the confirming (destructive) button. */
   readonly confirmLabel: string;
+  /** Confirming removes something for good, so the button is the red gem instead of the amber one. */
+  readonly removes?: boolean;
   readonly onConfirm: () => void;
   readonly onCancel: () => void;
 }
@@ -25,6 +26,7 @@ export function ConfirmDialog({
   title,
   children,
   confirmLabel,
+  removes = false,
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
@@ -47,7 +49,9 @@ export function ConfirmDialog({
           <button type="button" onClick={onCancel}>
             {t('games.cancel')}
           </button>
-          <button type="submit">{confirmLabel}</button>
+          <button type="submit" data-danger={removes || undefined}>
+            {confirmLabel}
+          </button>
         </footer>
       </form>
     </ModalDialog>

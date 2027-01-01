@@ -65,11 +65,7 @@ describe('text contrast', () => {
         ['--color-text-muted', '--color-background'],
         ['--color-accent', '--color-background'],
         ['--color-accent-light', '--color-background'],
-        ['--color-text', '--color-menu'],
-        ['--color-text-muted', '--color-menu'],
-        ['--color-accent', '--color-menu'],
         ['--color-accent-text', '--color-accent'],
-        ['--color-menu-danger', '--color-menu'],
       ].map(([text, ground]) => ({ skin, text: text!, ground: ground! })),
     ),
   )('on the $skin table, $text on $ground reaches 4.5', ({ skin, text, ground }) => {

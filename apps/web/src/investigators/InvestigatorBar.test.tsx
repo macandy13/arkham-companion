@@ -172,7 +172,7 @@ describe('InvestigatorBar', () => {
     rerender(bar());
 
     const health = within(panel('alder')).getByRole('img', { name: '3/7' });
-    expect(health.getAttribute('data-delta')).toBe('−1');
+    expect(health.querySelector('data')?.dataset.delta).toBe('−1');
   });
 
   it('shows the four skills in the printed order, each named for screen readers', () => {
@@ -202,7 +202,7 @@ describe('InvestigatorBar', () => {
     ]);
   });
 
-  it('shows a boosted skill with its boost beside it, the printed value told apart', () => {
+  it('shows a boosted skill in green beside its printed value, struck', () => {
     const table = PlayTable.start(
       newGame()
         .withLocation(study, blankLocation('study'))
@@ -223,12 +223,10 @@ describe('InvestigatorBar', () => {
     );
 
     const combat = within(panel('alder')).getByRole('button', { name: 'Combat 3, boosted +2' });
-    expect(
-      [...combat.querySelectorAll('data')].map((data) => [data.value, data.textContent]),
-    ).toEqual([
-      ['3', '3'],
-      ['2', '+2'],
-    ]);
+    expect(combat.querySelector('s')?.textContent).toBe('1');
+    const now = combat.querySelector('data');
+    expect(now?.textContent).toBe('3');
+    expect(now?.dataset.change).toBe('helps');
   });
 
   it('shows the card picture once it has loaded, landscape like the card', async () => {
@@ -1977,10 +1975,7 @@ describe('InvestigatorBar', () => {
 
       const threatArea = within(panel('alder')).getByRole('list', { name: 'Threat area' });
       const cards = within(threatArea).getAllByRole('listitem');
-      expect(cards.map((card) => card.textContent)).toEqual([
-        'dissonant_voices',
-        'ghoul_minion1/3',
-      ]);
+      expect(cards.map((card) => card.textContent)).toEqual(['dissonant_voices', 'ghoul_minion1']);
       expect(cards[1]?.getAttribute('aria-label')).toBe(
         'ghoul_minion, 1 of 3 health left, 2 damage',
       );
@@ -2049,7 +2044,7 @@ describe('InvestigatorBar', () => {
 
       const threatArea = within(panel('alder')).getByRole('list', { name: 'Threat area' });
       const healthLeft = within(threatArea).getByRole('listitem').querySelector('data');
-      expect(healthLeft?.textContent).toBe('2/3');
+      expect(healthLeft?.textContent).toBe('2');
       expect(healthLeft?.dataset.delta).toBe('−1');
     });
 

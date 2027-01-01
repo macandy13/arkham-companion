@@ -7,8 +7,10 @@ import {
   SKILL_NAMES,
   type SkillName,
 } from '@arkham/engine';
+import type { CounterLook } from './Counters';
 import { SkillTestDialog } from './SkillTestDialog';
 import { signed } from '../tokens/tokenValue';
+import { ChangedNumber } from '../screens/ChangedNumber';
 import { CounterBubble } from '../screens/CounterBubble';
 import { useDoubleTapOn } from '../screens/useDoubleTap';
 import { usePlay } from '../screens/PlayContext';
@@ -25,9 +27,12 @@ import { usePlay } from '../screens/PlayContext';
 export function Skills({
   board,
   investigator,
+  look = 'card',
 }: {
   board: BoardView;
   investigator: InvestigatorView;
+  /** On the drawn card the boost stands beside its printed value; on the table it is a `ChangedNumber`. */
+  look?: CounterLook;
 }) {
   const { actions, busy } = usePlay();
   const { t } = useTranslation();
@@ -67,8 +72,14 @@ export function Skills({
                     : setTesting(skill)
                 }
               >
-                <data value={value}>{value}</data>
-                {boost !== 0 && <data value={boost}>{signed(boost)}</data>}
+                {look === 'bare' ? (
+                  <ChangedNumber printed={value - boost} value={value} helps={boost > 0} />
+                ) : (
+                  <>
+                    <data value={value}>{value}</data>
+                    {boost !== 0 && <data value={boost}>{signed(boost)}</data>}
+                  </>
+                )}
               </button>
             </li>
           );

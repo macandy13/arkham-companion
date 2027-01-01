@@ -298,6 +298,11 @@
   width: var(--stat-token-size);
 }
 
+/* What is left of health and sanity, as wide as the tokens beside it with its ring round them. */
+:is(#investigators, [data-counters]) dd > [role='img'] > [data-points] {
+  --points-size: var(--points-size-panel);
+}
+
 /*
  * Health and sanity as the card prints them: the anatomical heart or brain (card_face.css colours
  * it) with what is left on it in white, in a ring of pips.
@@ -614,14 +619,15 @@
   min-width: 0;
   height: var(--ally-row-height);
   padding: 0 var(--space-2) 0 0;
-  border: var(--border-width) solid var(--color-face-pill-rim);
-  border-radius: var(--radius-pill);
-  background: var(--color-face-pill);
-  color: var(--color-face-pill-text);
+  border: var(--border-width) solid var(--color-paper-rim);
+  border-radius: var(--slip-round);
+  background: var(--guide-paper);
+  color: var(--color-ink);
+  text-shadow: none;
 }
 
 #app #board > #investigators > section > ul[data-allies] > li[data-near-defeat] {
-  border-color: var(--color-doom);
+  border: var(--pencil-mark);
 }
 
 #board > #investigators > section > ul[data-allies] > li[data-exhausted] {
@@ -655,27 +661,22 @@
   font-variant-numeric: lining-nums;
 }
 
-#board > #investigators > section > ul[data-allies] > li > [data-left] > [data-game-token] {
-  width: var(--ally-token-size);
+#board > #investigators > section > ul[data-allies] > li > [data-left] > [data-points] {
+  --points-size: var(--points-size-row);
 }
 
-#board > #investigators > section > ul[data-allies] > li > [data-left] > span {
-  color: var(--color-text-muted);
-  font-size: var(--font-size-note);
-}
-
-#board > #investigators > section > ul[data-allies] > li > [data-left][data-low] > data {
-  color: var(--color-menu-danger);
+#board > #investigators > section > ul[data-allies] > li > [data-left][data-low] data {
+  color: var(--color-ink-doom);
 }
 
 #board > #investigators > section > ul[data-allies] > li > button[data-icon] {
   width: var(--ally-row-height);
   height: var(--ally-row-height);
   padding: 0;
-  border: var(--border-width) solid var(--color-face-pill-rim);
-  border-radius: 50%;
-  background: var(--color-face-pill);
-  color: var(--color-face-pill-text);
+  border: var(--pen-line);
+  border-radius: var(--pen-ring);
+  background: none;
+  color: var(--color-accent-light);
 }
 
 #board > #investigators > section > ul[data-allies] > li > button[data-icon='add']::before {
@@ -705,17 +706,11 @@
 }
 
 /* An enemy's health left stands on the corner of its art, as a token on the card. */
-#board > #investigators > section li[data-card] > data {
+#board > #investigators > section li[data-card] > [data-points] {
+  --points-size: var(--points-size-card);
   position: absolute;
   inset-block-start: var(--space-1);
   inset-inline-end: var(--space-1);
-  padding-inline: var(--space-1);
-  border-radius: var(--radius-pill);
-  background: var(--color-token-count);
-  color: var(--color-count-rim);
-  font-family: var(--font-family);
-  font-weight: bold;
-  font-size: var(--font-size-note);
 }
 
 /* The tokens a card put on it (HeldTokens) stand on the art's other corner, across from the health. */

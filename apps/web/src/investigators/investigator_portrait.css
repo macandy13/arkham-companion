@@ -69,12 +69,15 @@
 }
 
 #investigators [data-shape='portrait'] h3 > button {
+  /* Not the buttons' flex box, whose centred text would be cut at both ends instead of an ellipsis. */
+  display: block;
   max-width: 100%;
   min-height: 0;
   padding: 0;
   border: none;
   background: none;
   color: inherit;
+  text-align: start;
   text-shadow: inherit;
 }
 
@@ -121,20 +124,6 @@
   height: var(--portrait-icon-size);
   background: currentcolor;
   mask: var(--skill-icon) center / contain no-repeat;
-}
-
-/* A lasting boost, small over the sign's corner in the accent colour. */
-#investigators [data-shape='portrait'] > ul > li > button:first-child > data + data {
-  position: absolute;
-  inset-block-start: 0;
-  inset-inline-end: 0;
-  z-index: 1;
-  translate: 40% -10%;
-  padding-inline: var(--space-1);
-  border-radius: var(--radius-pill);
-  background: var(--color-token-count);
-  color: var(--color-count-rim);
-  font-size: var(--font-size-note);
 }
 
 /* The counters: each token with its count beside it rather than in the token's disc. */

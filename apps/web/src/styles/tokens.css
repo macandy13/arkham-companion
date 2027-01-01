@@ -41,22 +41,14 @@
   /* Resources stay gold on every table, whatever the skin's accent; darker on parchment. */
   --color-resource: #c9a45c;
   /*
-   * The table's own colours, captured here where no paper has redefined the colour tokens, so a
-   * menu opened over paper takes them back (MD.5a). `var()` resolves on the root element, on every
+   * The table's own colours, captured here where no paper has redefined the colour tokens, for
+   * what lies on the table inside a page of paper. `var()` resolves on the root element, on every
    * table, and the captured values are inherited as they are.
    */
   --table-background: var(--color-background);
   --table-text: var(--color-text);
-  --table-text-muted: var(--color-text-muted);
   --table-border: var(--color-border);
   --table-surface: var(--color-surface);
-  --table-accent: var(--color-accent);
-  --table-accent-text: var(--color-accent-text);
-  /* A menu's panel: a raised piece of the table, a row under the pointer, a destructive entry. */
-  --color-menu: #14241f;
-  --color-menu-hover: rgb(201 164 92 / 16%);
-  --color-menu-danger: #e0645a;
-  --menu-shadow: 0 var(--space-2) var(--space-4) rgb(0 0 0 / 45%);
   --menu-min-width: 15rem;
   /* The tray of an action row's rarer pills (MoreActions): about four pills to a line. */
   --more-actions-tray-width: 20rem;
@@ -179,8 +171,6 @@
   --color-face-type-plate: #e8e0cc;
   --color-face-type-plate-line: #8a7a60;
   --color-face-shroud: #16181a;
-  /* A location's shroud number while a card changes it, lit like the badge's warning. */
-  --color-face-shroud-modified: #ffd9a0;
   /*
    * A location's ability pills over its art (`LocationPills`): dark glass rimmed in brass with
    * bone words and a warm forced mark, and a reminder's brass label in dark ink, the same on every
@@ -260,12 +250,17 @@
   --ornament-gem-red: url('./ornaments/red_gem.webp');
   --ornament-grip: url('./ornaments/tentacle_grip.webp');
   --ornament-rule: url('./ornaments/tentacle_rule.webp');
+  --ink-circle: url('./ornaments/ink_circle.svg');
   --ornament-page: url('./ornaments/torn_page.webp');
   /* A long sheet's torn edge, and the same sheet's foot alone for what stays pinned at it. */
   --sheet-edge: var(--ornament-page) 80 fill / 2.5rem stretch;
   --sheet-foot: var(--ornament-page) 760 80 80 fill / 0 2.5rem 2.5rem stretch;
   --ornament-paper-clip: url('./ornaments/paper_clip.webp');
   --ornament-deck: url('./ornaments/deck_back.webp');
+  --ornament-deck-cultist: url('./ornaments/deck_back_cultist.webp');
+  --ornament-deck-exploration: url('./ornaments/deck_back_exploration.webp');
+  --ornament-deck-heretics: url('./ornaments/deck_back_heretics.webp');
+  --ornament-deck-spectral: url('./ornaments/deck_back_spectral.webp');
   --ornament-clipping: url('./ornaments/newspaper_clipping.webp');
   --ornament-telegram: url('./ornaments/telegram.webp');
   --ornament-case-folder: url('./ornaments/case_folder.webp');
@@ -563,17 +558,10 @@
   /* A value's printed symbol on a card's page (CardStats): its disc and the glyph cut out of it. */
   --card-stat-size: 2.25rem;
   --card-stat-glyph-size: 2rem;
-  /* An enemy's health as moons (HealthMoons): one line of them, or two when it has more. */
-  --moon-line-height: 1.75rem;
-  --color-moon: #a3170f;
-  --color-moon-light: #ff7a55;
-  --color-moon-ring: #7a5a34;
-  --moon-ring-width: 0.7;
-  --moon-glow: drop-shadow(0 0 5px rgb(200 40 20 / 45%));
   /*
    * A chaos token (`ChaosTokenFace`, MD.8c): its size where nothing else sets it, its numbers' and
-   * symbol's size as a share of it per set (each kept inside the resin star's diamond or the
-   * cardboard's black disc), and the ivory ink with a shadow that keeps it readable on the resin.
+   * symbol's size as a share of it per set (each kept inside the set's rim), and the ink
+   * per set, aged ivory on the enamel, with a shadow that keeps it readable on the lighter colours.
    */
   --chaos-token-size: 2rem;
   --chaos-bag-token-size: 2.5rem;
@@ -590,14 +578,15 @@
   --tray-picked-ring:
     0 0 0 3px var(--color-accent),
     0 0 12px 2px color-mix(in srgb, var(--color-accent) 60%, transparent);
-  --chaos-resin-numeral-share: 0.32;
+  --chaos-enamel-numeral-share: 0.42;
   --chaos-cardboard-numeral-share: 0.34;
   /* A drawn token a card cancelled or ignored (ME.24b): faded, still there to change back. */
   --drawn-token-set-aside-opacity: 0.4;
   --chaos-numeral-spacing: -0.04em;
-  --chaos-resin-symbol-share: 58%;
+  --chaos-enamel-symbol-share: 60%;
   --chaos-cardboard-symbol-share: 48%;
   --color-chaos-ink: #f4efe2;
+  --color-chaos-ink-enamel: #e6d8b4;
   --chaos-numeral-shadow: 0 1px 1px rgb(0 0 0 / 60%);
   --test-token-size: 4rem;
   /* The drawn tokens' size from the fourth and from the sixth on, so they keep to one line. */
@@ -688,6 +677,8 @@
   --photo-shadow: drop-shadow(2px 6px 6px rgb(0 0 0 / 60%));
   --photo-name-size: 60px;
   --photo-number-size: 46px;
+  /* A changed shroud's printed number, struck beside the one that counts. */
+  --photo-printed-number-size: 34px;
   --photo-count-size: 24px;
   --unrevealed-mark-opacity: 0.55;
   --color-here: #d9a04a;
@@ -722,6 +713,7 @@
   --face-type-size: 10px;
   --face-type-spacing: 1.4px;
   --face-number-size: 28px;
+  --face-printed-number-size: 20px;
   --face-count-size: 14px;
   /* The art of an unrevealed location on its tile: greyed and darkened, as if in fog. */
   --unrevealed-art-filter: grayscale(0.85) brightness(0.7);
@@ -1001,6 +993,39 @@
   --stat-pip-width: 2.5px;
   --color-pip-taken: color-mix(in srgb, var(--color-face-ink) 35%, transparent);
   --stat-number-shadow: 0 0 2px var(--color-face-setting), 0 0 1px var(--color-face-setting);
+  /*
+   * A number a card changes (ChangedNumber): the printed one struck, smaller and fainter, and the
+   * one now in the colour of a change that helps or hurts, light on the dark table, dark on paper.
+   */
+  --change-printed-size: 0.8em;
+  --change-printed-opacity: 0.85;
+  --change-strike-width: 2px;
+  --color-change-helps-dark: #7fd29a;
+  --color-change-hurts-dark: #ff7d6b;
+  --color-change-helps-paper: #1f6a3a;
+  --color-change-hurts-paper: #a3231c;
+  --color-change-helps: var(--color-change-helps-dark);
+  --color-change-hurts: var(--color-change-hurts-dark);
+  /*
+   * What is left of health or sanity (PointsLeft): its size where nothing else sets it, on a card's
+   * page, on an investigator's panel and in a dialog, on an ally's row and on an engaged enemy's photograph; the room its ring takes round the
+   * symbol, the number as a share of the whole with the dark edge that lifts it off the symbol, and
+   * the ring's colours (`--color-points-*`, darker on paper, card_dialog.css).
+   */
+  --points-size: 2.25rem;
+  --points-size-page: 3.5rem;
+  --points-size-panel: 2.25rem;
+  --points-size-row: 1.75rem;
+  --points-size-card: 1.875rem;
+  --points-ring-room: 9%;
+  --points-number-size: 54cqi;
+  --points-number-shadow: 0 0 2px #000, 0 0 2px #000, 0 0 3px #000, 0 1px 3px #000;
+  --color-points-health: #d8483c;
+  --color-points-sanity: #4f86dd;
+  --color-points-taken: rgb(236 228 205 / 22%);
+  --color-points-health-paper: #a3231c;
+  --color-points-sanity-paper: #27519b;
+  --color-points-taken-paper: rgb(70 50 25 / 30%);
   /* An empty header pile's symbol: a small card outline this tall. */
   --layout-pile-symbol-height: 2rem;
   --pile-empty-opacity: 0.45;
@@ -1059,7 +1084,16 @@
   --pen-inset: 0.3125rem;
   --pen-padding: 0.75rem;
   --pen-ring-inset: 0.4375rem;
+  /* A plain button's outline and face on the table; the paper sets its own (base.css). */
+  --button-line: var(--border-width) solid var(--color-border);
+  --button-face: var(--color-surface);
   --pencil-line: 1.5px dashed var(--color-pencil-line);
+  /* A long row chosen: outlined in red pencil, as a ring round it would only touch its corners. */
+  --pencil-mark: 2px solid var(--color-pencil);
+  /* The answer the app expects, washed over in the primary gem's amber. */
+  --amber-wash:
+    radial-gradient(ellipse at 30% 40%, rgb(226 150 38 / 42%), transparent 75%),
+    linear-gradient(95deg, rgb(214 138 32 / 34%), rgb(226 160 60 / 22%) 70%, rgb(200 120 24 / 34%));
   /* An action already spent on the turn row: its arrow stays, faded. */
   --action-spent-opacity: 0.3;
   /* The icon before the name of an investigator's counter. */
@@ -1131,14 +1165,15 @@
   --free-place-dash: 12 8;
 
   /* Empty space in the Cosmos: a facedown card in a tile's place. */
-  --empty-space-radius: 10px;
+  --empty-space-radius: 6px;
   --empty-space-caption: 18px;
+  --empty-space-caption-halo: 5px;
 
   /*
    * A lane of locations in front of one investigator (The Witching Hour): a faint table-coloured
    * frame, dashed while the investigator whose turn it is can't enter it, its tiles then greyed.
    */
-  --lane-fill: rgb(255 255 255 / 4%);
+  --lane-fill: rgb(0 0 0 / 24%);
   --lane-stroke: 2px;
   --lane-radius: var(--space-3);
   --lane-caption-size: 15px;
@@ -1167,7 +1202,6 @@
   --color-script-ink: #2a5d93;
   --color-stamp: #a3261f;
   --color-highlight: rgb(201 150 40 / 28%);
-  --color-space: #070b1f;
   /*
    * The paper every screen outside play and every dialog is printed on (MD.1): a campaign guide's
    * page, the same in both themes, with ink for text and rules and a deep brass for accents. Its
@@ -1180,6 +1214,8 @@
   --color-paper-surface: rgb(255 248 230 / 30%);
   /* A button's face on the paper (a decision's answer), lighter than a framed surface. */
   --color-paper-tile: rgb(255 250 236 / 55%);
+  /* The row of a slip's menu under the pointer. */
+  --color-menu-hover: rgb(138 106 44 / 14%);
   --color-paper-rule: rgb(44 34 22 / 30%);
   --color-ink: #2c2216;
   --color-ink-muted: #5c4b33;
@@ -1190,7 +1226,9 @@
   --color-ink-sanity: #34558a;
   --guide-paper:
     radial-gradient(ellipse at 50% 40%, transparent 55%, rgb(120 90 40 / 22%) 130%),
-    var(--color-paper);
+    var(--ornament-page) center / 150% 150%, var(--color-paper);
+  /* A slip's corners, cut by hand. */
+  --slip-round: 3px 6px 4px 7px / 6px 3px 7px 4px;
   --guide-paper-shadow: 0 var(--space-1) var(--space-4) rgb(0 0 0 / 45%);
   /*
    * Buttons on the paper (MD.1b): the one primary of a view is an amber gem, a destructive confirm
@@ -1199,13 +1237,12 @@
   --color-brass-light: #d9b86e;
   --color-brass-deep: #a9843f;
   --brass-button: linear-gradient(var(--color-brass-light), var(--color-brass-deep));
+  /* How crooked a label stuck on a cover lies. */
+  --label-turn: 2deg;
   --button-lift: 0 1px var(--space-1) rgb(44 34 22 / 35%);
   --color-danger: var(--color-stamp);
   --radius-pill: 999px;
   --disabled-opacity: 0.5;
-  --space-glow:
-    radial-gradient(ellipse at 20% 30%, rgb(70 90 170 / 45%), transparent 55%),
-    radial-gradient(ellipse at 85% 75%, rgb(40 60 140 / 50%), transparent 50%);
   /* The index card: cream, browner towards its edges; and the napkin: off-white with a weave. */
   --index-card-paper:
     radial-gradient(ellipse at 50% 45%, transparent 55%, rgb(120 90 40 / 35%) 120%),
@@ -1350,6 +1387,11 @@
 }
 
 :root[data-theme='light'] {
+  --color-points-health: var(--color-points-health-paper);
+  --color-points-sanity: var(--color-points-sanity-paper);
+  --color-points-taken: var(--color-points-taken-paper);
+  --color-change-helps: var(--color-change-helps-paper);
+  --color-change-hurts: var(--color-change-hurts-paper);
   color-scheme: light;
 
   /*
@@ -1369,10 +1411,6 @@
   --color-health: #a8413b;
   --color-sanity: #3d63a0;
   --color-scrim: rgb(40 30 15 / 45%);
-  --color-menu: #f3ead3;
-  --color-menu-hover: rgb(138 106 44 / 14%);
-  --color-menu-danger: #a8413b;
-  --menu-shadow: 0 var(--space-2) var(--space-4) rgb(40 30 15 / 30%);
   --playmat: var(--playmat-parchment);
   --header-shade: linear-gradient(to bottom, rgb(250 245 232 / 90%), rgb(250 245 232 / 35%));
   --controls-shade-foot: linear-gradient(
@@ -1399,8 +1437,6 @@
   --color-accent: #e0ae5c;
   --color-accent-text: #1a1005;
   --color-scrim: rgb(1 7 7 / 78%);
-  --color-menu: #08201f;
-  --color-menu-hover: rgb(224 174 92 / 16%);
   --header-shade: linear-gradient(to bottom, rgb(2 10 10 / 55%), transparent);
   --playmat: var(--playmat-deep);
   --color-accent-light: #f0c987;
@@ -1417,8 +1453,6 @@
   --color-accent: #b9b3e6;
   --color-accent-text: #0a0820;
   --color-scrim: rgb(4 3 14 / 78%);
-  --color-menu: #14122e;
-  --color-menu-hover: rgb(185 179 230 / 16%);
   --header-shade: linear-gradient(to bottom, rgb(8 7 22 / 90%), rgb(8 7 22 / 35%));
   --playmat: var(--playmat-stars);
   --color-accent-light: #dcd8f7;
@@ -1435,8 +1469,6 @@
   --color-accent: #5fc4b0;
   --color-accent-text: #031416;
   --color-scrim: rgb(1 10 11 / 78%);
-  --color-menu: #051e20;
-  --color-menu-hover: rgb(95 196 176 / 16%);
   --header-shade: linear-gradient(to bottom, rgb(2 14 16 / 90%), rgb(2 14 16 / 35%));
   --playmat: var(--playmat-rlyeh);
   --color-accent-light: #93e3d2;
@@ -1579,7 +1611,6 @@
     --dialog-question-size: 1.375rem;
     --gem-end: 1.75rem;
     --gem-padding: 1.125rem;
-    --moon-line-height: 1.375rem;
     --card-stat-size: 1.875rem;
     --card-stat-glyph-size: 1.625rem;
     --dialog-grip-size: 7rem;

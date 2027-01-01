@@ -363,7 +363,7 @@ function DrawTab({
         disabled={next === undefined}
         onClick={() => next && setLookedAt([...turned.map((card) => card.id), next.id])}
       >
-        <EncounterBack />
+        <EncounterBack deck={deck.name} />
         <Token kind="cards" count={left} label={t('encounter.cardsLeft', { count: left })} />
       </button>
     </li>
@@ -728,6 +728,8 @@ function ClearedLocations({ locations }: { locations: readonly EncounterCardView
  */
 interface OpenDeck {
   zone: Zone;
+  /** Which deck beside the encounter deck it is, for its card back (`EncounterBack`). */
+  name?: ScenarioDeck | EncounterDeckName;
   title: string;
   /** "5 cards left in the Cultist deck". */
   countLabel: string;
@@ -783,6 +785,7 @@ function openDeck(board: BoardView, start: EncounterPile, t: TFunction): OpenDec
     const title = t(`encounterDecks.${name}.deck`);
     return {
       zone: namedEncounterDeck(name),
+      name,
       title,
       countLabel: t('header.scenarioDeckCount', { count: cards.length, deck: title }),
       cards,
@@ -802,6 +805,7 @@ function openDeck(board: BoardView, start: EncounterPile, t: TFunction): OpenDec
   const title = t(`scenarioDecks.${name}`);
   return {
     zone: scenarioDeck(name),
+    name,
     title,
     countLabel: t('header.scenarioDeckCount', { count: cards.length, deck: title }),
     cards,

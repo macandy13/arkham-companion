@@ -825,7 +825,6 @@
 
 #status > button:not([data-icon]) {
   min-height: var(--button-compact);
-  border-radius: var(--radius-pill);
 }
 
 /*
@@ -993,11 +992,12 @@
 
 /*
  * The answers (MD.2c): each a button, which answers the decision and closes it, so each wears the
- * button's face, a raised tile lifted off the paper like the footer's pills (a frame always means a
+ * button's pen outline (an outline always means a
  * button; picks that close nothing are ruled lines, base.css). Its key (✓, ✗ or its number) stands
  * in a narrow column before what it does, "from the game" right after it when the game set its
- * counts or choice, then the steppers. The answer the draw works out is the likely one and takes the
- * brass of the view's primary; the row Done answers (`aria-pressed`) is outlined in ink.
+ * counts or choice, then the steppers. The answer the draw works out is the likely one and is
+ * washed in the amber of the view's primary; the row Done answers (`aria-pressed`) is outlined in
+ * red pencil, the sign of what is chosen.
  */
 #board dialog[data-dialog='decision'] > article > form > ul > li {
   display: grid;
@@ -1006,22 +1006,16 @@
   align-items: center;
   min-height: var(--decision-row-height);
   padding: var(--space-1) var(--space-3);
-  border: var(--border-width) solid var(--color-paper-rim);
-  border-radius: var(--radius);
-  background: var(--color-paper-tile);
-  box-shadow: var(--button-lift);
+  border: var(--pen-line);
+  border-radius: var(--pen-round);
 }
 
 #board dialog[data-dialog='decision'] form > ul > li:has(> button[aria-pressed='true']) {
-  border-color: var(--color-ink);
-  box-shadow:
-    inset 0 0 0 var(--border-width) var(--color-ink),
-    var(--button-lift);
+  border: var(--pencil-mark);
 }
 
 #board dialog[data-dialog='decision'] form > ul > li:has(> button[data-suggested]) {
-  border-color: var(--color-brass-deep);
-  background: var(--brass-button);
+  background: var(--amber-wash);
 }
 
 #board dialog[data-dialog='decision'] > article > form > ul > li > button {
@@ -1072,7 +1066,6 @@
   padding: var(--space-2) 0;
   border: 0;
   background: none;
-  box-shadow: none;
 }
 
 #board dialog[data-dialog='decision'] > article > form > ul[data-outcomes] > li > * {
@@ -1181,7 +1174,7 @@
 
 /*
  * The cards drawn from the Cosmos as a tray (MC8.3c4): a card each, side by side, its name, then
- * the text it prints, then a chip saying whether it connects; one that goes back reads muted.
+ * the text it prints, then a line saying whether it connects; one that goes back reads muted.
  */
 #board dialog[data-dialog='decision'] > article > form > ul[data-tray] {
   grid-template-columns: repeat(auto-fill, minmax(var(--cosmos-tray-card), 1fr));
@@ -1203,10 +1196,7 @@
 
 #board dialog[data-dialog='decision'] > article > form > ul[data-tray] > li > p[data-connects] {
   align-self: flex-start;
-  padding: var(--space-1) var(--space-2);
-  border-radius: var(--radius-pill);
-  background: var(--color-card-encounter);
-  color: var(--color-token-text);
+  color: var(--color-ink-clue);
   font-style: normal;
 }
 
@@ -1217,7 +1207,7 @@
   > ul[data-tray]
   > li
   > p[data-connects='false'] {
-  background: var(--color-doom-token);
+  color: var(--color-ink-doom);
 }
 
 /* Each count on its own line in the right column, its label before its stepper. */
@@ -1246,7 +1236,8 @@
 
 /*
  * The choice a picked row asks next (a fail's "you must either …"), under it: its answers as
- * pills in one line after the key column, the chosen one filled, each with its counts' steppers.
+ * choices side by side after the key column, in pencil dashes until one is taken and ringed in red
+ * pencil (as base.css's `data-segmented`), each with its counts' steppers.
  */
 #board dialog[data-dialog='decision'] > article > form > ul > li > ul {
   display: flex;
@@ -1266,8 +1257,9 @@
 }
 
 #board dialog[data-dialog='decision'] > article > form > ul > li > ul > li > button {
-  border-color: var(--color-paper-rim);
-  border-radius: var(--radius-pill);
+  position: relative;
+  border: var(--pencil-line);
+  color: var(--color-text-muted);
 }
 
 #board
@@ -1279,9 +1271,25 @@
   > ul
   > li
   > button[aria-pressed='true'] {
-  border-color: var(--color-accent);
-  background: var(--color-accent);
-  color: var(--color-accent-text);
+  border-color: transparent;
+  color: var(--color-text);
+}
+
+#board
+  dialog[data-dialog='decision']
+  > article
+  > form
+  > ul
+  > li
+  > ul
+  > li
+  > button[aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  inset: var(--pencil-reach);
+  background: var(--color-pencil);
+  mask: var(--ink-circle) center / 100% 100% no-repeat;
+  pointer-events: none;
 }
 
 #board dialog[data-dialog='decision'] > article > form {

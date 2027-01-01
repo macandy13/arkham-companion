@@ -53,10 +53,14 @@ button {
   box-sizing: border-box;
 }
 
+/*
+ * Every plain button is outlined by pen, a little uneven. On the table it has a faint face, so it
+ * stands off the playmat; on paper (below) it is the pen's line alone.
+ */
 button {
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius);
-  background: var(--color-surface);
+  border: var(--button-line);
+  border-radius: var(--pen-round);
+  background: var(--button-face);
   color: var(--color-text);
   font: inherit;
 }
@@ -65,9 +69,9 @@ button {
 select {
   min-height: var(--touch-target);
   box-sizing: border-box;
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius);
-  background: var(--color-surface);
+  border: var(--button-line);
+  border-radius: var(--pen-round);
+  background: var(--button-face);
   color: var(--color-text);
   font: inherit;
 }
@@ -85,8 +89,8 @@ select {
 
 /*
  * A round icon button that opens a menu (the app bar's ⋮, the play screen's ☰, a cover's ⋮, the
- * picker's filters) and the menu it opens (MD.5a): a panel of the table under the button, over
- * what lies below, even where it opens over paper, so it takes back the table's colours. Its
+ * picker's filters) and the menu it opens (MD.5a): a slip of paper under the button, over what lies
+ * below (its paper comes with every other slip's, below). Its
  * sections are headed in the display face's small caps and parted by rules; each entry is a row
  * with its line icon (`data-icon`), a check mark on the current page or the chosen setting, and a
  * destructive one (`data-danger`) in red. The button's parent is positioned, so the menu lines up
@@ -102,14 +106,6 @@ button[data-icon][aria-expanded] {
 }
 
 #app button:is([data-icon], [data-menu])[aria-expanded] + * {
-  --color-background: var(--table-background);
-  --color-text: var(--table-text);
-  --color-text-muted: var(--table-text-muted);
-  --color-border: var(--table-border);
-  --color-surface: var(--table-surface);
-  --color-accent: var(--table-accent);
-  --color-accent-text: var(--table-accent-text);
-
   position: absolute;
   z-index: var(--layer-menu);
   top: 100%;
@@ -123,11 +119,6 @@ button[data-icon][aria-expanded] {
   padding: var(--space-2);
   box-sizing: border-box;
   list-style: none;
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius);
-  background: var(--color-menu);
-  box-shadow: var(--menu-shadow);
-  color: var(--color-text);
   font-family: var(--font-family);
   text-align: start;
 }
@@ -208,7 +199,7 @@ button[data-icon][aria-expanded] {
 }
 
 #app button:is([data-icon], [data-menu])[aria-expanded] + * li > button[data-danger] {
-  color: var(--color-menu-danger);
+  color: var(--color-doom);
 }
 
 #app button:is([data-icon], [data-menu])[aria-expanded] + * li > button[data-danger]::before {
@@ -253,11 +244,6 @@ aside[data-notice] > footer {
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: var(--space-2);
-}
-
-aside[data-notice] > footer > button {
-  border-radius: var(--radius-pill);
-  background: none;
 }
 
 /*
@@ -349,16 +335,17 @@ button:not(:disabled):hover {
 
 /*
  * The one search field (MI.17b): the wizard's investigator picker, the replacement picker and
- * Draw a weakness all search in a pill of the surface with a rule round it; the brass ring is the
+ * Draw a weakness all search on a line to write on, like the forms' own; the brass ring is the
  * focus ring above, so it shows only while the players type. Screens set only its width and place.
  */
 input[type='search'] {
   box-sizing: border-box;
   min-height: var(--button-compact);
-  padding-inline: var(--space-3);
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius-pill);
-  background: var(--color-surface);
+  padding-inline: var(--space-1);
+  border: 0;
+  border-bottom: var(--border-width-line) solid var(--color-border);
+  border-radius: 0;
+  background: none;
   color: var(--color-text);
   font: inherit;
 }
@@ -367,7 +354,7 @@ input[type='search'] {
  * Every screen outside play and every dialog is printed on campaign-guide paper (MD.1), the same in
  * both themes. The table's colour tokens are redefined on the paper, so what lies on it (text,
  * buttons, fields, lines, the game's clue and doom colours) turns to ink without rules of its own.
- * The campaign log brings its own papers on a starfield, so it keeps the table's tokens, and home
+ * The campaign log lays its own papers on the table, so it keeps the table's tokens, and home
  * lays its title straight on the table, with each game a cover of its own paper (`#shelf`); its
  * welcome page lies under the same title as a page of paper of its own (`#welcome`).
  */
@@ -376,6 +363,7 @@ input[type='search'] {
 #welcome,
 dialog,
 section[data-mode='location'] > [data-part='sheet'],
+#app button:is([data-icon], [data-menu])[aria-expanded] + *,
 [data-bubble],
 aside[data-notice] {
   --color-background: var(--color-paper);
@@ -391,6 +379,8 @@ aside[data-notice] {
   --color-doom: var(--color-ink-doom);
   --color-health: var(--color-ink-health);
   --color-sanity: var(--color-ink-sanity);
+  --button-line: var(--pen-line);
+  --button-face: none;
   /* A dialog opened from the investigators' area stands in it, whose words are shaded on the table. */
   text-shadow: none;
 }
@@ -402,10 +392,11 @@ aside[data-notice] {
 dialog:where(:not([data-shell])),
 dialog[data-shell] > article,
 section[data-mode='location'] > [data-part='sheet'],
+#app button:is([data-icon], [data-menu])[aria-expanded] + *,
 [data-bubble],
 aside[data-notice] {
   border: var(--border-width) solid var(--color-paper-rim);
-  border-radius: var(--radius);
+  border-radius: var(--slip-round);
   background: var(--guide-paper);
   color: var(--color-text);
   box-shadow: var(--guide-paper-shadow);
@@ -413,7 +404,8 @@ aside[data-notice] {
 
 /*
  * A dialog's page and a whole screen's are a sheet torn from the case file. The small slips (a
- * bubble, a notice) stay plain paper, since a torn edge on them would look like a mistake.
+ * menu, a bubble, a notice) are cut from the same sheet without its edge, since a torn edge on
+ * them would look like a mistake.
  */
 #app > main:not(:has(#board, #campaign-log, #home-title)),
 #welcome,
@@ -441,7 +433,7 @@ section[data-mode='location'] > [data-part='sheet'] {
  * Buttons on the paper (MD.1b). A footer's buttons stand in one row at its end, words in the title
  * face in a pen outline, the sign of everything the players can press on paper beside the one step on;
  * the button that submits the form is the view's one primary, an amber
- * gem held by roots, and in a question before something is removed (`alertdialog`) a red one. A
+ * gem held by roots, and in a question before something is removed (`ConfirmDialog`'s `removes`) a red one. A
  * view's central action that submits nothing (the skill test's draw, home's new campaign link) is
  * marked `data-primary` and takes the same gem. The gem is a border image, so its roots keep their
  * shape at any width while the stone between them stretches.
@@ -480,6 +472,14 @@ section[data-mode='location'] > [data-part='sheet'] {
   pointer-events: none;
 }
 
+/* The pen's outline takes the pointer's colour, not the button's own invisible border round it. */
+:where(#app > main:not(:has(#board)), dialog)
+  footer
+  > button:not([type='submit'], [data-primary], [data-icon], :disabled):hover {
+  border-color: transparent;
+  color: var(--color-accent);
+}
+
 :where(#app > main:not(:has(#board)), dialog) :is(button[type='submit'], [data-primary]) {
   padding-inline: var(--gem-padding);
   border: var(--border-width) solid transparent;
@@ -492,7 +492,7 @@ section[data-mode='location'] > [data-part='sheet'] {
   text-shadow: var(--gem-text-shadow);
 }
 
-dialog[role='alertdialog'] button[type='submit'] {
+dialog button[type='submit'][data-danger] {
   border-image-source: var(--ornament-gem-red);
 }
 
@@ -502,28 +502,17 @@ dialog[role='alertdialog'] button[type='submit'] {
 }
 
 /*
- * One of a few, side by side (MD.3c): the choices as pills, the chosen one inked, the radios
- * themselves hidden. Without a legend the pills share one outline; with one, the legend stands
- * over them like a form's label and each pill has its own.
+ * One of a few, side by side (MD.3c): each choice in pencil dashes until it is taken, then ringed
+ * in red pencil like the skill in a test (test_calculation.css), the radios themselves hidden. A
+ * legend stands over them like a form's label.
  */
 fieldset[data-segmented] {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: var(--space-1);
-  margin: 0;
-  padding: var(--space-1);
-  border: var(--border-width) solid var(--color-border);
-  /* Round like a pill on one line, a rounded box once the pills wrap: a pill radius would stretch
-     the outline into an oval. */
-  border-radius: calc(var(--segment-height) / 2 + var(--space-1) + var(--border-width));
-}
-
-fieldset[data-segmented]:has(> legend) {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--space-2);
+  margin: 0;
   padding: 0;
   border: 0;
-  border-radius: 0;
 }
 
 fieldset[data-segmented] > legend {
@@ -533,22 +522,20 @@ fieldset[data-segmented] > legend {
 }
 
 fieldset[data-segmented] > label {
+  position: relative;
   display: flex;
   align-items: center;
   min-height: var(--segment-height);
   padding-inline: var(--space-3);
-  border-radius: var(--radius-pill);
-  color: var(--color-text);
+  border: var(--pencil-line);
+  border-radius: var(--pen-round);
+  color: var(--color-text-muted);
   font-size: inherit;
   cursor: pointer;
 }
 
-fieldset[data-segmented]:has(> legend) > label {
-  border: var(--border-width) solid var(--color-border);
-}
-
-/* The rest of a long choice as a menu at the pills' end, drawn like one more pill (the ⋯ of
-   the Remind dialog's moments), so the row holds only a few pills. */
+/* The rest of a long choice as a menu at their end, drawn like one more of them (the ⋯ of
+   the Remind dialog's moments), so the row holds only a few. */
 fieldset[data-segmented] > select {
   width: var(--segment-height);
   min-height: var(--segment-height);
@@ -557,20 +544,27 @@ fieldset[data-segmented] > select {
   appearance: none;
   text-align: center;
   text-align-last: center;
-  border-radius: var(--radius-pill);
   background: none;
   cursor: pointer;
 }
 
-/* With a menu at their end the pills stand closer, so the row stays one line in a dialog. */
+/* With a menu at their end the choices stand closer, so the row stays one line in a dialog. */
 fieldset[data-segmented]:has(> select) > label {
   padding-inline: var(--space-2);
 }
 
 fieldset[data-segmented] > label:has(:checked) {
-  border-color: var(--color-text);
-  background: var(--color-text);
-  color: var(--color-background);
+  border-color: transparent;
+  color: var(--color-text);
+}
+
+fieldset[data-segmented] > label:has(:checked)::after {
+  content: '';
+  position: absolute;
+  inset: var(--pencil-reach);
+  background: var(--color-pencil);
+  mask: var(--ink-circle) center / 100% 100% no-repeat;
+  pointer-events: none;
 }
 
 fieldset[data-segmented] > label:has(:focus-visible) {
@@ -618,7 +612,7 @@ fieldset[data-choices] > :is(label, div) {
   cursor: pointer;
 }
 
-fieldset[data-choices] > :is(label, div):has(:focus-visible) {
+fieldset[data-choices] > :is(label, div):has(input[type='radio']:focus-visible) {
   outline: var(--focus-ring-width) solid var(--color-accent);
 }
 
@@ -671,6 +665,14 @@ dialog[role='alertdialog'] label > input[type='text'] {
   background: none;
   color: var(--color-text);
   font: inherit;
+}
+
+/* A line being written on is drawn over in brass; a frame round it would make it a box again. */
+:is(fieldset[data-choices], dialog[role='alertdialog'] label, dialog[data-dialog='log'] form)
+  input[type='text']:focus-visible {
+  outline: none;
+  border-bottom-color: var(--color-accent);
+  box-shadow: 0 var(--border-width-line) var(--color-accent);
 }
 
 /* A question that asks for a name: the line to write it on under its label. */
@@ -797,6 +799,42 @@ fieldset[data-ruled] > label:last-child {
   background: radial-gradient(var(--color-ink) 45%, transparent 50%);
 }
 
+/*
+ * Every other radio and tick box is drawn by hand as well: a ring with a dot, a box with the
+ * players' tick. The fieldsets that hide their inputs (above, task_rows.css) outweigh this.
+ */
+input:where([type='radio'], [type='checkbox']) {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--form-mark-size);
+  height: var(--form-mark-size);
+  margin: 0;
+  border: var(--border-width-line) solid currentcolor;
+  background: none;
+  color: inherit;
+  appearance: none;
+}
+
+input:where([type='radio']) {
+  border-radius: var(--radius-round);
+}
+
+input:where([type='radio']):checked {
+  background: radial-gradient(currentcolor 45%, transparent 50%);
+}
+
+input:where([type='checkbox']) {
+  border-radius: var(--tick-box-radius);
+}
+
+input:where([type='checkbox']):checked::before {
+  content: '✓';
+  font-family: var(--font-family-hand);
+  font-size: var(--font-size-subtitle);
+  line-height: var(--tick-box-line-height);
+}
+
 fieldset[data-ruled] input[type='radio']:focus-visible {
   outline: var(--focus-ring-width) solid var(--color-accent);
 }
@@ -878,15 +916,14 @@ section[data-mode='location'] > button[data-icon='close'] {
   top: var(--dialog-close-inset);
   right: var(--dialog-close-inset);
   padding: 0;
-  border-radius: var(--radius-round);
+  border: none;
+  background: none;
 }
 
-/* A card dialog's stands bare in the hollow of the tentacle that grips the page (card_dialog.css). */
+/* A card dialog's stands in the hollow of the tentacle that grips the page (card_dialog.css). */
 dialog[data-shell] > article > button[data-icon='close'] {
   top: var(--dialog-close-top);
   right: var(--dialog-close-side);
-  border: none;
-  background: none;
 }
 
 dialog > button[data-icon='close']::before,
