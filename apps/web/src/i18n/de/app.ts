@@ -617,6 +617,7 @@ export const appTexts = {
     confirm: 'Durch einen Karteneffekt bewegen',
   },
   smallPages: { leaveBoardFree: 'Als Benachrichtigung zeigen' },
+  pinnedNotes: { open: 'Die ganze Seite öffnen' },
   moveNotice: {
     label: 'Bewegen',
     moved_one: '{{name}} hat sich nach {{location}} bewegt, für {{count}} Aktion.',
@@ -1798,6 +1799,10 @@ export const appTexts = {
     reliance: 'Hilfen',
     relianceNote:
       'Neue Spiele und Kampagnen beginnen damit. Der Spielverlauf eines Spiels ändert es nur für dieses Spiel.',
+    changesShown: 'Was das Spiel tat',
+    changesShownModes: { pinned: 'Am Tisch angeheftet', page: 'Auf einer Seite' },
+    changesShownNote:
+      'Angeheftet zeigt sich jede Änderung einige Sekunden auf einem Zettel neben der Karte oder dem Ermittler, den sie änderte; ein Tipp auf den Zettel öffnet die ganze Seite. Auf einer Seite wartet sie auf Fertig.',
     pagesClose: 'Was das Spiel tat, schließt von selbst',
     pageClosings: { never: 'Nie', after10: 'Nach 10 s', after30: 'Nach 30 s' },
     pagesCloseNote:

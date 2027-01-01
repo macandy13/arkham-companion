@@ -8,6 +8,7 @@ import type {
   InvestigatorId,
   LoggedEvent,
   EventType,
+  NoticePlace,
   Phase,
   PhaseStepId,
   Reliance,
@@ -15,6 +16,7 @@ import type {
 import {
   DEFAULT_RELIANCE,
   noticeKindOf,
+  noticePlaceOf,
   PHASE_OF_STEP,
   pursuitAreaOf,
   showsNotice,
@@ -45,6 +47,11 @@ export interface LogLine {
    * draw, MO.3c) and names a page of one step's moves after that step (MO.3b: Enemies move).
    */
   readonly step?: PhaseStepId;
+  /**
+   * Where on the table the change happened (`noticePlaceOf`), so the play screen can pin it
+   * beside that place (MT.1); absent for what has no place there.
+   */
+  readonly place?: NoticePlace;
 }
 
 /**
@@ -177,6 +184,7 @@ function eventLines(
     const told =
       cause === undefined || (cause.kind === 'rule' && PHASE_OF_STEP[cause.step] === headingPhase);
     const why = told ? undefined : causeOf(t, names, cause);
+    const place = noticePlaceOf(event);
     return [
       {
         event: event.type,
@@ -184,6 +192,7 @@ function eventLines(
         text,
         ...(why === undefined ? {} : { cause: why }),
         ...(cause?.kind === 'rule' && { step: cause.step }),
+        ...(place && { place }),
       },
     ];
   });

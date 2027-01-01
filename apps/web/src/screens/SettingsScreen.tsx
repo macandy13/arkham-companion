@@ -9,6 +9,7 @@ import {
   CARD_THEMES,
   CHAOS_DRAWS,
   ENEMY_TOKEN_FACES,
+  CHANGES_SHOWN,
   PAGE_CLOSINGS,
   SMALL_PAGES,
   SCREEN_MODES,
@@ -33,7 +34,8 @@ interface SettingsScreenProps {
  * that opens its own page (`CollectionScreen`); the table is picked by its playmat, the token set
  * by a row of its tokens, who draws the chaos tokens is a segmented choice, and what the app tells
  * the players (`Settings.reliance`, the level new games start with) is a ruled list, with whether
- * the pages telling what the game did close by themselves (`Settings.pagesClose`) as a segmented
+ * how a step that only changed things is told (`Settings.changesShown`: pinned notes or its page),
+ * whether the pages telling what the game did close by themselves (`Settings.pagesClose`) as a segmented
  * choice under it, and whether the small pages keep the board free (`Settings.smallPages`) as
  * another; whether the screen stays on while nobody touches it is another segmented choice. Every change is saved at once (`useSettings`).
  */
@@ -171,6 +173,20 @@ export function SettingsScreen({ packs = [] }: SettingsScreenProps) {
           ))}
         </fieldset>
         <p>{t('settings.relianceNote')}</p>
+        <fieldset aria-label={t('settings.changesShown')} data-segmented>
+          {CHANGES_SHOWN.map((changesShown) => (
+            <label key={changesShown}>
+              <input
+                type="radio"
+                name="changesShown"
+                checked={settings.changesShown === changesShown}
+                onChange={() => update({ changesShown })}
+              />
+              {t(`settings.changesShownModes.${changesShown}`)}
+            </label>
+          ))}
+        </fieldset>
+        <p>{t('settings.changesShownNote')}</p>
         <fieldset aria-label={t('settings.pagesClose')} data-segmented>
           {PAGE_CLOSINGS.map((pagesClose) => (
             <label key={pagesClose}>

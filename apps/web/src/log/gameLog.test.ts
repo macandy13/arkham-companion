@@ -1046,10 +1046,32 @@ describe('gameLog', () => {
 
     table.moveTo(byName('Roland Banks'), byName('Hallway'));
 
-    expect(logOf(t, table).at(-1)?.lines).toEqual([
+    const lines = logOf(t, table).at(-1)?.lines ?? [];
+    expect(lines.map(({ event, actor, text }) => ({ event, actor, text }))).toEqual([
       { event: 'InvestigatorMoved', actor: 'Roland Banks', text: 'Roland Banks moves to Hallway' },
       { event: 'CardFlipped', text: 'Hallway is revealed' },
       { event: 'TokensChanged', text: '1 clue on Hallway' },
+    ]);
+  });
+
+  it('names where on the table each line happened', () => {
+    const table = PlayTable.start(rolandsTurn);
+    const roland = table.board.investigators[0]?.id;
+    const hallway = table.board.locations.find(({ name }) => name === 'Hallway')?.id;
+
+    table.moveTo(byName('Roland Banks'), byName('Hallway'));
+
+    expect(
+      logOf(t, table)
+        .at(-1)
+        ?.lines.map(({ text, place }) => ({ text, place })),
+    ).toEqual([
+      {
+        text: 'Roland Banks moves to Hallway',
+        place: { kind: 'investigator', investigatorId: roland },
+      },
+      { text: 'Hallway is revealed', place: { kind: 'card', cardId: hallway } },
+      { text: '1 clue on Hallway', place: { kind: 'card', cardId: hallway } },
     ]);
   });
 

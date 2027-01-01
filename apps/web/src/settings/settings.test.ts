@@ -28,6 +28,7 @@ describe('settings storage', () => {
       screen: 'deviceTimeout',
       pagesClose: 'after30',
       smallPages: 'leaveBoardFree',
+      changesShown: 'page',
     } as const;
 
     saveSettings(settings);
@@ -50,6 +51,12 @@ describe('settings storage', () => {
     localStorage.setItem(KEY, '42');
 
     expect(loadSettings()).toEqual(DEFAULT_SETTINGS);
+  });
+
+  it('pins what the game did to the table on a device whose settings predate the choice', () => {
+    localStorage.setItem(KEY, JSON.stringify({ pagesClose: 'after10' }));
+
+    expect(loadSettings().changesShown).toBe('pinned');
   });
 
   it('moves a device from the former resin tokens to the enamel ones', () => {
