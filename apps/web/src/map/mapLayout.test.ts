@@ -502,10 +502,11 @@ describe('piecesOnTile', () => {
       table.board.investigatorsAt(study),
       table.board.maps[0]?.enemies[study] ?? [],
       table.board.vehiclesAt(study),
-      { near },
+      { near, cards: table.board.cardsLyingAt(study) },
     ).map((piece) => {
       const { x, y } = piece.centre;
       if ('investigator' in piece) return `${piece.investigator.name} (${x}, ${y})`;
+      if ('card' in piece) return `${piece.card.name} (${x}, ${y})`;
       if ('vehicle' in piece)
         return `${piece.vehicle.card.name} (${x}, ${y}) to (${piece.hullEnd.x}, ${piece.hullEnd.y})`;
       return `${piece.enemy.name}${piece.engaged ? ' engaged' : ''} (${x}, ${y})`;
@@ -523,6 +524,21 @@ describe('piecesOnTile', () => {
       'alder (8, 48)',
       'ghoul engaged (54, 48)',
       'aloof_rats (232, 48)',
+    ]);
+  });
+
+  it('stands a story asset lying in the study under the loose enemy on the right', () => {
+    const table = PlayTable.start(
+      inStudy
+        .withInvestigator(alder, { locationId: study })
+        .withCard(rats, aloofRats, atLocation(study))
+        .withCard(instanceId('maria'), blankAsset('Maria DeSilva'), atLocation(study)),
+    );
+
+    expect(studyPieces(table)).toEqual([
+      'alder (8, 48)',
+      'aloof_rats (232, 48)',
+      'Maria DeSilva (232, 94)',
     ]);
   });
 

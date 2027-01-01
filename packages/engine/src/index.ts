@@ -429,6 +429,7 @@ export {
   placeRandomKey,
   placeRandomFaceDownKey,
   changeFloodLevel,
+  raiseBottommostFloods,
   placeBreachesOn,
   placeBreachesAtRandom,
   resolveIncursion,

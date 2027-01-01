@@ -18,10 +18,10 @@ import { CardReminders } from './CardReminders';
 import { CardZoom } from './CardZoom';
 import { usePlay } from './PlayContext';
 import { CardPickDialog } from './CardPickDialog';
+import { PileFan } from '../encounter/PileFan';
 
 /**
- * The cards attached to a location or an enemy (`host`), and those lying at a location such as a
- * story asset an act put into play there (`BoardView.cardsOnLocation`), fanned as small cards across the bottom
+ * The cards attached to a location, an enemy, the agenda or the act (`host`), fanned as small cards across the bottom
  * edge of its details, half outside the page, like cards tucked under it (ME.31b): in a card
  * dialog they go to its `TuckedCardsContext` slot, since the scrolling page would cut them off;
  * in the phone's location mode they stay in place. A card opens large to read, its picture saying
@@ -38,10 +38,7 @@ export function AttachedCards({ board, host }: { board: BoardView; host: Instanc
   const tucked = useContext(TuckedCardsContext);
   const [zoomed, setZoomed] = useState<CardFaceView>();
   const attach = useAttachCard(board, host);
-  const cards =
-    board.cardFace(host).type === 'location'
-      ? board.cardsOnLocation(host)
-      : board.cardsIn({ kind: 'attachedTo', hostId: host });
+  const cards = board.cardsIn({ kind: 'attachedTo', hostId: host });
   if (cards.length === 0 && !attach.open) return null;
   const fan = (
     <section aria-labelledby={titleId} data-part="attached">
@@ -75,10 +72,40 @@ export function AttachedCards({ board, host }: { board: BoardView; host: Instanc
 }
 
 /**
- * An attached card opened large to read (`CardZoom`), with its reminders (`CardReminders`), the
- * actions it offers the investigator whose turn it is (`cardActionsOn`: a Bystander's Parley) and
- * what the players do to it by hand under it (`CardAdjustments`); shared by the fan and the slips on the location's card in the
- * phone's location mode (`InteractiveLocationCard`).
+ * The cards attached to the agenda or act `host` (Conspiracy of Blood, Hunted by Corsairs), fanned
+ * at the corner of its header card like the piles beside it (`PileFan`), so the players see they
+ * are in play; nothing while there are none. A tap calls `onOpen`, which opens the card's
+ * details, where the same cards lie tucked under the page to read and act on (`AttachedCards`).
+ */
+export function AttachedPile({
+  board,
+  host,
+  onOpen,
+}: {
+  board: BoardView;
+  host: InstanceId;
+  onOpen: () => void;
+}) {
+  const { t } = useTranslation();
+  const cards = board.cardsIn({ kind: 'attachedTo', hostId: host });
+  if (cards.length === 0) return null;
+  return (
+    <PileFan
+      pile="attached"
+      cards={cards}
+      value={cards.length}
+      label={t('header.attachedToCard', { count: cards.length, card: board.cardFace(host).name })}
+      onOpen={onOpen}
+    />
+  );
+}
+
+/**
+ * An attached card, or a story asset lying at a location (`StoryAssetToken`), opened large to read
+ * (`CardZoom`), with its reminders (`CardReminders`), the actions it offers the investigator whose
+ * turn it is (`cardActionsOn`: a Bystander's Parley) and what the players do to it by hand under it
+ * (`CardAdjustments`); shared by the fan, the slips on the location's card in the phone's location
+ * mode (`InteractiveLocationCard`) and the map's card tokens.
  */
 export function AttachedCardZoom({
   board,

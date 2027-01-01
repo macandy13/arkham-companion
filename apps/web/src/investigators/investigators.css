@@ -496,6 +496,21 @@
   #board[data-controls='foot'] > #investigators > section > [data-strip] > ul {
     min-width: 0;
   }
+
+  /*
+   * Beside the portrait the cards' column is only as wide as what lies in it, so half of it would
+   * shrink an ally's row to its values and hide its name: each row takes a width of its own, and a
+   * second one goes under the first where the turn dock leaves no room for both.
+   */
+  #app
+    #board[data-controls='foot']
+    > #investigators
+    > section
+    > ul[data-allies]
+    > li[data-token-card] {
+    flex: none;
+    width: var(--ally-row-width);
+  }
 }
 
 /*

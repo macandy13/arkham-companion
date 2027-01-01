@@ -734,7 +734,10 @@ function InteractiveLocationCard({
     ...(attach.open ? { onAttach: attach.open } : {}),
     disabled: busy,
   };
-  const strips = attachedStripCount(board.cardsOnLocation(location.id).length, stripActions);
+  const strips = attachedStripCount(
+    board.cardsIn({ kind: 'attachedTo', hostId: location.id }).length,
+    stripActions,
+  );
   // The dialogs follow the drawing: HTML inside an SVG needs a foreignObject.
   return (
     <>
@@ -792,9 +795,13 @@ function LocationDrawing({
       </defs>
       <LocationTile
         location={location}
-        attached={board.cardsOnLocation(location.id)}
+        attached={board.cardsIn({ kind: 'attachedTo', hostId: location.id })}
         remindersOn={(holder) => board.remindersOn(holder)}
         {...(stripActions ? { stripActions } : {})}
+        {...(stripActions &&
+          !stripActions.disabled && { onTapLying: (card) => stripActions.onOpen(card) })}
+        lying={board.cardsLyingAt(location.id)}
+        tokensOn={(card) => board.tokensOn(card)}
         enemies={board.enemiesAt(location.id)}
         investigators={board.investigatorsAt(location.id)}
         turnOrder={board}

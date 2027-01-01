@@ -3,6 +3,7 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import {
   blankAgenda,
+  blankEnemy,
   blankLocation,
   cardCode,
   fixed,
@@ -209,5 +210,63 @@ describe('ReadReverseSidePage', () => {
 
     expect(table.state.cards[instanceId('cellar')]?.faceUp).toBe(true);
     expect(table.board.decisions.map(({ kind }) => kind)).toEqual(['reverseSide']);
+  });
+});
+
+describe('the back of an agenda printed as a card of its own', () => {
+  beforeAll(async () => {
+    await initI18n('en');
+  });
+  afterEach(cleanup);
+
+  const predatorOrPrey = instanceId('predator_or_prey');
+  const maskedHunterCode = cardCode('The Masked Hunter');
+  const maskedHunterText = { text: 'Hunter. The Masked Hunter gets +1 health per investigator.' };
+
+  /** Alder in the study as Predator or Prey? advances, its back printed as The Masked Hunter. */
+  const predatorOrPreyAdvanced = () => {
+    const table = PlayTable.start(
+      newGame()
+        .atTable()
+        .withLocation(study, blankLocation('Study'), { revealed: true })
+        .withInvestigator(investigatorId('alder'), { locationId: study })
+        .withCardData(blankEnemy('The Masked Hunter'))
+        .withAgenda(
+          predatorOrPrey,
+          blankAgenda('Predator or Prey?', fixed(3), { reverseCard: maskedHunterCode }),
+        )
+        .withAgenda(theyAreComing, blankAgenda('They Are Coming', fixed(5))),
+    );
+    table.play({ type: 'Advance', deck: 'agenda' });
+    return table;
+  };
+
+  /** The page of that back, the catalog printing The Masked Hunter's text. */
+  const renderAdvanced = () => {
+    const table = predatorOrPreyAdvanced();
+    const [decision] = table.board.decisions;
+    if (!decision) throw new Error('a decision is open');
+    render(
+      <CardTextsContext.Provider
+        value={(code) => (code === maskedHunterCode ? maskedHunterText : undefined)}
+      >
+        <PlayingOn table={table}>
+          <DecisionDialog board={table.board} decision={decision} />
+        </PlayingOn>
+      </CardTextsContext.Provider>,
+    );
+  };
+
+  it('prints the text of The Masked Hunter as the instructions to do at the table', () => {
+    renderAdvanced();
+    const atTheTable = within(screen.getByRole('group', { name: 'At the table' }));
+
+    expect(atTheTable.getByText(maskedHunterText.text)).toBeDefined();
+  });
+
+  it('stands The Masked Hunter upright beside the page, not sideways over it like an agenda', () => {
+    renderAdvanced();
+
+    expect(screen.getByRole('dialog').dataset.shell).toBe('beside');
   });
 });

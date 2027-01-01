@@ -2762,8 +2762,8 @@ describe('cardsIn', () => {
   });
 });
 
-describe('cardsOnLocation', () => {
-  it('lists the cards attached to a location, then the story assets at it, not its enemies or vehicles', () => {
+describe('cardsLyingAt', () => {
+  it('lists the story assets at a location, not the cards attached to it, its enemies or vehicles', () => {
     const { context, state } = newGame()
       .withLocation(study, blankLocation('study'))
       .withInvestigator(alice, { locationId: study })
@@ -2773,12 +2773,9 @@ describe('cardsOnLocation', () => {
       .withCard(instanceId('car'), blankAsset('car', { vehicle: {} }), atLocation(study))
       .start();
 
-    const cards = boardView(context, state).cardsOnLocation(study);
+    const cards = boardView(context, state).cardsLyingAt(study);
 
-    expect(cards.map((card) => card.id)).toEqual([
-      instanceId('locked_door'),
-      instanceId('bystander'),
-    ]);
+    expect(cards.map((card) => card.id)).toEqual([instanceId('bystander')]);
   });
 });
 
@@ -2805,6 +2802,41 @@ describe('cardFace', () => {
       traits: ['Ghoul'],
       image: '/cards/ghoul.png',
     });
+  });
+
+  it("names the card an act is printed with on its back, with that card's name and type", () => {
+    const { context, state } = newGame()
+      .withLocation(study, blankLocation('study'))
+      .withInvestigator(alice, { locationId: study })
+      .withCardData(blankAsset('harlan_earnstone'))
+      .withAct(
+        instanceId('harlan_is_in_danger'),
+        blankAct('harlan_is_in_danger', { reverseCard: cardCode('harlan_earnstone') }),
+      )
+      .start();
+
+    const act = boardView(context, state).cardFace(instanceId('harlan_is_in_danger'));
+
+    expect(act.reverseCard).toEqual({
+      code: 'harlan_earnstone',
+      name: 'harlan_earnstone',
+      type: 'asset',
+    });
+  });
+
+  it("names only the code of the card on an act's back that the game's card data lacks", () => {
+    const { context, state } = newGame()
+      .withLocation(study, blankLocation('study'))
+      .withInvestigator(alice, { locationId: study })
+      .withAct(
+        instanceId('missing_persons'),
+        blankAct('missing_persons', { reverseCard: cardCode('police_station') }),
+      )
+      .start();
+
+    const act = boardView(context, state).cardFace(instanceId('missing_persons'));
+
+    expect(act.reverseCard).toEqual({ code: 'police_station' });
   });
 });
 

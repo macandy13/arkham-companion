@@ -53,6 +53,26 @@ describe('SCENARIOS', () => {
     },
   );
 
+  it.each(SCENARIOS.map(({ definition, cards }) => ({ id: definition.id, definition, cards })))(
+    'holds the card each agenda or act of $id is printed with on its back',
+    ({ definition, cards }) => {
+      const stageCards = [
+        definition.agendaDeck,
+        definition.actDeck,
+        ...(definition.furtherAgendaDecks ?? []),
+        ...(definition.furtherActDecks ?? []),
+      ].flat();
+      const missing = stageCards.flatMap((code) => {
+        const reverseCard = cards.get(code)?.reverseCard;
+        return reverseCard === undefined || cards.get(reverseCard)
+          ? []
+          : [`${code} → ${reverseCard}`];
+      });
+
+      expect(missing).toEqual([]);
+    },
+  );
+
   it('lists each scenario once', () => {
     const ids = SCENARIOS.map(({ definition }) => definition.id);
 

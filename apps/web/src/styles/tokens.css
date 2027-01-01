@@ -688,6 +688,8 @@
   --here-glow: drop-shadow(0 0 16px rgb(255 178 80 / 85%));
   --color-pawn-rim: #d9a950;
   --color-enemy-rim: #b3241a;
+  /* A story asset lying at a location (a Bystander): pale as paper, apart from the gold pawns and red enemies. */
+  --color-story-asset-rim: #ebdfc2;
   /* A connection with barriers on it (In Too Deep) is dashed: closed to investigators. */
   --map-barred-dash: 6px 5px;
   /*
@@ -1104,6 +1106,11 @@
   --icon-size: 1.25rem;
   /* An ally's slim row under the investigator's card (AllyRows) and the token faces in it. */
   --ally-row-height: 2.25rem;
+  /*
+   * Its width beside the portrait at the foot of a wide table, where the row has no width to share:
+   * room for a name like "Fake Constable" and both values.
+   */
+  --ally-row-width: 13rem;
   --ally-token-size: 1.375rem;
   /* One − token count + stepper in the wound placement dialog's rows (PlaceWoundsDialog). */
   --wound-stepper-width: calc(
