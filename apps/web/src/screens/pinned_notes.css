@@ -1,12 +1,11 @@
 /*
  * The notes pinned where a step changed something (MT.1, PinnedNotes): small paper bubbles
  * (paper_bubble.css places them and draws their point) that leave the board free, each with a
- * ring lighting its place and a line draining along its foot until they close. Held by a press or
- * the pointer (`data-held`), the lines stop draining.
+ * ring lighting its place and a pocket watch running down until they close. Held by a press or
+ * the pointer (`data-held`), the watch stops.
  */
 [data-bubble='note'] {
   max-inline-size: var(--pinned-note-width);
-  padding-block-end: var(--space-3);
 }
 
 [data-bubble='note'] > h2 {
@@ -26,13 +25,37 @@
   cursor: pointer;
 }
 
+/*
+ * The note's time as a small brass pocket watch in its top corner: a brass rim and crown around a
+ * paper face, the time left a brass wedge sweeping back to twelve, like the watches of the 1920s
+ * the game is set in.
+ */
+@property --pinned-clock-left {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 360deg;
+}
+
 [data-bubble='note']::before {
   content: '';
   position: absolute;
-  inset: auto var(--space-3) var(--space-1);
-  block-size: var(--step-pages-countdown-height);
-  background: var(--color-brass-deep);
-  transform-origin: left;
+  inset-block-start: var(--space-2);
+  inset-inline-end: var(--space-2);
+  inline-size: var(--pinned-clock-size);
+  block-size: var(--pinned-clock-size);
+  border: var(--pinned-clock-rim) solid var(--color-brass-deep);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, var(--color-ink) 0 12%, transparent 14%),
+    conic-gradient(var(--color-brass-deep) var(--pinned-clock-left), var(--color-paper) 0);
+  box-shadow:
+    0 calc(-1 * var(--pinned-clock-rim) - var(--pinned-clock-crown)) 0
+      calc(-1 * var(--pinned-clock-crown)) var(--color-brass-deep),
+    inset 0 0 0 var(--border-width) var(--color-brass-light);
+}
+
+[data-bubble='note'] > h2 {
+  padding-inline-end: calc(var(--pinned-clock-size) + var(--space-2));
 }
 
 [data-part='pinned-ring'] {
@@ -94,7 +117,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
   [data-bubble='note']::before {
-    animation: pinned-notes-drain var(--pinned-notes-closes) linear forwards;
+    animation: pinned-notes-run-down var(--pinned-notes-closes) linear forwards;
   }
 
   [data-part='pinned-notes'][data-held] [data-bubble='note']::before {
@@ -102,12 +125,8 @@
   }
 }
 
-@keyframes pinned-notes-drain {
-  from {
-    transform: scaleX(1);
-  }
-
+@keyframes pinned-notes-run-down {
   to {
-    transform: scaleX(0);
+    --pinned-clock-left: 0deg;
   }
 }
