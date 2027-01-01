@@ -14,6 +14,7 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 - [ ] The Nexus of N'kai is in play with everyone there; the exploration deck holds the three Otherworld locations, one Wracked by Time, Between Worlds and Ancient Evils.
 - [ ] The encounter deck takes the Dark Cult with more cultist than tablet tokens in the bag, Agents of Yig with more tablet tokens, both with as many of each.
 - [ ] With the braziers unlit, a by-hand line says each investigator draws 2 fewer cards; with 10 or more marks under Yig's Fury, one says to put cards of the lead's deck into the victory display.
+- [ ] Four Poisoned weaknesses wait set aside, and a by-hand line has whoever brings one in their deck move a set-aside copy into their threat area.
 
 **Play**
 
@@ -35,6 +36,7 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 - [ ] When an investigator is eliminated while others play on, the lead is asked whether they had the Relic of Ages, and "Yes" ends the game with Resolution 4. With the relic missing in the log the game knows: it ends without asking once the investigator who took the relic leaves, and asks nothing while nobody has it.
 - [ ] Act 3 spawns Ichtaca in the Nexus or Alejandro in A Pocket in Time when the log sets them against you.
 - [ ] The skull reads -4 (-5) with the encounter relic at your location; with a relic from your deck there, adjust it when you confirm the test.
+- [ ] With tokens drawn in the app: the cultist puts 1 doom on the nearest Cultist enemy (Hard and Expert: on each) unless you succeed by at least 1; the tablet fails your test while you are poisoned, and on Hard and Expert poisons you when you fail; the elder thing shuffles the topmost Hex treachery of the discard pile into the exploration deck when you fail (Hard and Expert: always).
 - [ ] At a Shattered location with no clues, act 4's action tests your willpower or intellect (3); on a success the location goes beneath the act (the app's place for what is attached to the relic) and everyone there moves to A Pocket in Time.
 - [ ] Mend the Shatter advances with 1 more location attached than investigators who started; Paradise Lost ends the game with Valusia attached, Timelock with Pnakotus.
 - [ ] If the relic from A Pocket in Time leaves play, the game shuffles the locations beneath the act into the exploration deck and goes back to act 3. For a relic from your own deck, do both by hand.

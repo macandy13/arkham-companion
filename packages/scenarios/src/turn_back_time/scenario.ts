@@ -33,7 +33,7 @@ const byHandStep = (textKey: string): SetupStep => byHand(`scenario.turnBackTime
  * one elder thing token added to the bag for the rest of the campaign. By hand: crossing off every
  * campaign log entry after the first three (the app's log has no crossing off), taking the relic
  * out of its owner's deck and removing the other Relic of Ages (…A Device, of Some Sort) from the
- * game, and leaving out the set-aside copy of a Poisoned weakness already in a deck. Yig is
+ * game, and moving a set-aside Poisoned into the threat area of whoever has one in their deck. Yig is
  * searched for in the collection when act 2 flips; setting it aside lets the act spawn it. The
  * game opens with the introduction the log chooses, which is story only. The bag is the
  * campaign's.

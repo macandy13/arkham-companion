@@ -1,7 +1,7 @@
 # Playtest: Threads of Fate
 
 A checklist for playing _Threads of Fate_ (the third scenario of _The Forgotten Age_) at the table with the app, from Expedition's End to Resupply Point.
-The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario"): the app runs the map, the three act decks, the agendas, the enemies and the rounds; every treachery and most card texts are done by hand. Note what felt fiddly, so the automation picks the right cards first.
+The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario"): the app runs the map, the three act decks, the agendas, the enemies and the rounds; some card texts are done by hand. Note what felt fiddly, so the automation picks the right cards first.
 
 ## Before the game
 
@@ -43,7 +43,7 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 - [ ] An act 2 whose back is Harlan Earnstone, Henry Deveau or Maria DeSilva as an enemy puts that enemy where the Bystander was and removes the Bystander from the game; the Relic of Ages goes onto Harlan, Alejandro Vela onto Henry.
 - [ ] At the Exhibit (cultist) and At the Station (Nightgaunt) spawn a Brotherhood Cultist or a Hunting Nightgaunt at the location farthest from all investigators (the lead picks between equally far ones), heal every copy in play, and attach the Relic of Ages (with 1 doom when 2 or fewer act decks are left) or Alejandro Vela to the copy farthest from everyone.
 - [ ] Strange Relics with Maria DeSilva as an enemy remembers her as Ichtaca's prey, and The Cave of Darkness (tunnels) and Strange Relics (destinations) remember the Town Hall or Downtown and Rivertown as Ichtaca's destinations: the game log says so. Defeating Maria then completes The Brotherhood Is Revealed, which gives her and every other prey +1 fight, +1 health per investigator and +1 evade while at a location with no clues; discovering the last clue on Ichtaca's revealed destinations completes Strange Occurrences (at once if they are clear as it turns up). While Strange Occurrences is current, the first treachery each investigator draws from the encounter deck in a round surges if they are at one of the destinations.
-- [ ] Completing Strange Occurrences or The Brotherhood Is Revealed puts the set-aside Ichtaca into the play area of the investigator nearest to the Town Hall, Rivertown, the Black Cave or Maria DeSilva (whichever the back names); the lead picks between equally near investigators, and among all of them once Maria is defeated.
+- [ ] Completing Strange Occurrences or The Brotherhood Is Revealed puts the set-aside Ichtaca into the play area of the investigator nearest to the Town Hall, Rivertown, the Black Cave or Maria DeSilva (whichever the back names); the lead picks between equally near investigators. A defeated Maria counts at the location she was defeated at.
 - [ ] The Cave of Darkness (tunnels) and Strange Relics (destinations) have each investigator in turn discard the top encounter card and draw it if it is a treachery. The Cave of Darkness (prey) shuffles the discard pile into the deck, then discards until 1 Cultist enemy is found (2 with 2 or fewer act decks), spawns them in the Black Cave and remembers them as Ichtaca's prey. Harlan's Curse (Relic in safekeeping) with 2 or fewer act decks spawns 1 Acolyte from the encounter deck in the Curiositie Shoppe (2 with 3 or 4 investigators) and shuffles the deck.
 - [ ] Find the Relic and Alejandro's Prison give the location holding the Relic or Alejandro +2 shroud and complete their deck once its last clue is discovered (at once if it is already clear as the act turns up); Recover the Relic and Alejandro's Plight give the enemy holding them +2 health per investigator and complete their deck when it is defeated.
 - [ ] Completing an act 3 removes that deck; the game goes on while another act deck is in play.
@@ -51,6 +51,8 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 
 **Treacheries**
 
+- [ ] The Secret Must Be Kept tests willpower (3), +1 for each act deck completed, and a fail deals 1 damage and 1 horror, +1 of each for each act deck completed.
+- [ ] Nobody's Home attaches to the drawer's location; investigating there costs 2 actions. It goes to the discard pile once the last clue there is gone. Drawn at a location without clues, it is discarded at once and surges.
 - [ ] Shadowed: with no Cultist enemy in play the drawer takes 1 horror and draws again; otherwise the nearest Cultist (the lead picks among equally near ones) gets 1 doom and the drawer tests willpower against its fight counting that doom, taking 2 horror on a fail. A Brotherhood Cultist shows +1 fight and evade for each doom on it.
 
 **The end**

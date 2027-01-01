@@ -42,6 +42,7 @@ const QUESTIONS: Readonly<Record<string, (subject: string) => string>> = {
     `Which card does ${subject} put on top of the deck?`,
   'decision.chooseCardForDeckBottom': (subject) =>
     `Which card does ${subject} put on the bottom of the deck?`,
+  'decision.chooseMoreDoom': (subject) => `Which enemy gets 1 more doom from ${subject}?`,
   'decision.chooseLocationToMove': (subject) => `Where do you move for ${subject}?`,
   'decision.chooseLocationToAttach': (subject) => `Where does ${subject} attach?`,
   'decision.chooseSpawnLocation': (subject) => `Where does ${subject} spawn?`,

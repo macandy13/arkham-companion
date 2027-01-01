@@ -89,7 +89,7 @@ import { theGatheringCards } from './the_gathering/cards';
 import { theGathering } from './the_gathering/scenario';
 import { theMidnightMasksCards } from './the_midnight_masks/cards';
 import { theMidnightMasks } from './the_midnight_masks/scenario';
-import { theDunwichLegacy } from './the_dunwich_legacy/campaign';
+import { returnToTheDunwichLegacy, theDunwichLegacy } from './the_dunwich_legacy/campaign';
 import { extracurricularActivityCards } from './extracurricular_activity/cards';
 import { extracurricularActivity } from './extracurricular_activity/scenario';
 import { theHouseAlwaysWinsCards } from './the_house_always_wins/cards';
@@ -106,6 +106,22 @@ import { whereDoomAwaitsCards } from './where_doom_awaits/cards';
 import { whereDoomAwaits } from './where_doom_awaits/scenario';
 import { lostInTimeAndSpaceCards } from './lost_in_time_and_space/cards';
 import { lostInTimeAndSpace } from './lost_in_time_and_space/scenario';
+import { returnToExtracurricularActivityCards } from './return_to_extracurricular_activity/cards';
+import { returnToExtracurricularActivity } from './return_to_extracurricular_activity/scenario';
+import { returnToTheHouseAlwaysWinsCards } from './return_to_the_house_always_wins/cards';
+import { returnToTheHouseAlwaysWins } from './return_to_the_house_always_wins/scenario';
+import { returnToTheMiskatonicMuseumCards } from './return_to_the_miskatonic_museum/cards';
+import { returnToTheMiskatonicMuseum } from './return_to_the_miskatonic_museum/scenario';
+import { returnToTheEssexCountyExpressCards } from './return_to_the_essex_county_express/cards';
+import { returnToTheEssexCountyExpress } from './return_to_the_essex_county_express/scenario';
+import { returnToBloodOnTheAltarCards } from './return_to_blood_on_the_altar/cards';
+import { returnToBloodOnTheAltar } from './return_to_blood_on_the_altar/scenario';
+import { returnToUndimensionedAndUnseenCards } from './return_to_undimensioned_and_unseen/cards';
+import { returnToUndimensionedAndUnseen } from './return_to_undimensioned_and_unseen/scenario';
+import { returnToWhereDoomAwaitsCards } from './return_to_where_doom_awaits/cards';
+import { returnToWhereDoomAwaits } from './return_to_where_doom_awaits/scenario';
+import { returnToLostInTimeAndSpaceCards } from './return_to_lost_in_time_and_space/cards';
+import { returnToLostInTimeAndSpace } from './return_to_lost_in_time_and_space/scenario';
 import { returnToTheForgottenAge, theForgottenAge } from './the_forgotten_age/campaign';
 import { doomOfEztliCards } from './the_doom_of_eztli/cards';
 import { theDoomOfEztli } from './the_doom_of_eztli/scenario';
@@ -237,6 +253,54 @@ export const SCENARIOS: readonly PlayableScenario[] = [
     definition: lostInTimeAndSpace,
     cards: lostInTimeAndSpaceCards,
     textKey: 'lostInTimeAndSpace',
+  },
+  {
+    definition: returnToExtracurricularActivity,
+    cards: returnToExtracurricularActivityCards,
+    textKey: 'returnToExtracurricularActivity',
+    packCodes: ['rtdwl'],
+  },
+  {
+    definition: returnToTheHouseAlwaysWins,
+    cards: returnToTheHouseAlwaysWinsCards,
+    textKey: 'returnToTheHouseAlwaysWins',
+    packCodes: ['rtdwl'],
+  },
+  {
+    definition: returnToTheMiskatonicMuseum,
+    cards: returnToTheMiskatonicMuseumCards,
+    textKey: 'returnToTheMiskatonicMuseum',
+    packCodes: ['rtdwl'],
+  },
+  {
+    definition: returnToTheEssexCountyExpress,
+    cards: returnToTheEssexCountyExpressCards,
+    textKey: 'returnToTheEssexCountyExpress',
+    packCodes: ['rtdwl'],
+  },
+  {
+    definition: returnToBloodOnTheAltar,
+    cards: returnToBloodOnTheAltarCards,
+    textKey: 'returnToBloodOnTheAltar',
+    packCodes: ['rtdwl'],
+  },
+  {
+    definition: returnToUndimensionedAndUnseen,
+    cards: returnToUndimensionedAndUnseenCards,
+    textKey: 'returnToUndimensionedAndUnseen',
+    packCodes: ['rtdwl'],
+  },
+  {
+    definition: returnToWhereDoomAwaits,
+    cards: returnToWhereDoomAwaitsCards,
+    textKey: 'returnToWhereDoomAwaits',
+    packCodes: ['rtdwl'],
+  },
+  {
+    definition: returnToLostInTimeAndSpace,
+    cards: returnToLostInTimeAndSpaceCards,
+    textKey: 'returnToLostInTimeAndSpace',
+    packCodes: ['rtdwl'],
   },
   { definition: theUntamedWilds, cards: untamedWildsCards, textKey: 'theUntamedWilds' },
   { definition: theDoomOfEztli, cards: doomOfEztliCards, textKey: 'theDoomOfEztli' },
@@ -427,7 +491,13 @@ export const CAMPAIGNS: readonly PlayableCampaign[] = [
     definition: theDunwichLegacy,
     textKey: 'theDunwichLegacy',
     // The Dunwich Legacy's deluxe box and its six Mythos packs; its campaign expansion reprints them.
-    packCodes: ['dwl', 'tmm', 'tece', 'bota', 'uau', 'wda', 'litas', 'dwlc'],
+    // The Return to box is listed too, as with Night of the Zealot.
+    packCodes: ['dwl', 'tmm', 'tece', 'bota', 'uau', 'wda', 'litas', 'dwlc', 'rtdwl'],
+    returnTo: {
+      definition: returnToTheDunwichLegacy,
+      textKey: 'returnToTheDunwichLegacy',
+      packCodes: ['rtdwl'],
+    },
   },
   {
     definition: theForgottenAge,

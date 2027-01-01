@@ -114,6 +114,16 @@ describe('TableTaskGroups', () => {
       text: 'Search the top 6 cards of your deck for a card with the trait Tome or Spell, add it to your hand and shuffle your deck',
     },
     {
+      command: {
+        type: 'SearchDeck',
+        investigatorId: roland,
+        traits: [trait('Item')],
+        top: 9,
+        upToAssets: 2,
+      },
+      text: 'Search the top 9 cards of your deck for up to 2 assets with the trait Item, draw them and shuffle your deck',
+    },
+    {
       command: { type: 'SearchDeck', investigatorId: roland, traits: [trait('Ally')], play: true },
       text: 'Search your deck for a card with the trait Ally, play it (paying its cost) and shuffle your deck',
     },
@@ -132,6 +142,14 @@ describe('TableTaskGroups', () => {
     {
       command: { type: 'DiscardHandDownTo', investigatorId: roland, keep: 'testedSkillValue' },
       text: 'Choose and discard all but X cards from your hand. X is your modified skill value for this test',
+    },
+    {
+      command: { type: 'DiscardHandWorth', investigatorId: roland, atLeast: 5, of: 'cost' },
+      text: 'Discard cards with a total cost of at least 5 from your hand',
+    },
+    {
+      command: { type: 'DiscardHandWorth', investigatorId: roland, atLeast: 4, of: 'skillIcons' },
+      text: 'Discard cards with a total of at least 4 skill icons from your hand',
     },
     {
       command: { type: 'DiscardEachCardOfType', investigatorId: roland, types: ['asset', 'event'] },
@@ -153,6 +171,18 @@ describe('TableTaskGroups', () => {
         removedFromGame: true,
       },
       text: 'Remove the top 2 cards of your deck from the game',
+    },
+    {
+      command: { type: 'DiscardEachNonWeakness', investigatorId: roland },
+      text: 'Discard each non-weakness card in your hand',
+    },
+    {
+      command: { type: 'DiscardAndRedraw', investigatorId: roland, extra: 1 },
+      text: 'Discard any number of cards from your hand. Shuffle your discard pile into your deck, then draw 1 more than you discarded',
+    },
+    {
+      command: { type: 'DrawHandUpTo', investigatorId: roland, cards: 5 },
+      text: 'If you have fewer than 5 cards in your hand, draw cards until you have exactly 5',
     },
     {
       command: { type: 'DigForWeakness', investigatorId: roland },

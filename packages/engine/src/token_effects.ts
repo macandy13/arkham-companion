@@ -23,7 +23,8 @@ import type { ChaosToken, Decision, GameState, SkillTestOutcome } from './state'
  * `revealed` ones before the abilities that wait for the test's outcome, as the chaos symbol
  * effects are applied before the result is determined (Rules Reference, Appendix I, ST.4), and
  * the `failed` ones ("If you fail, …") after those abilities, with the test's results (ST.7), as
- * they depend on the outcome, and the `afterFailedTest` ones once the test has ended (ST.8). Each
+ * they depend on the outcome, and the `afterFailedTest` ones once the test has ended (ST.8). Those
+ * with `unlessPassedBy` resolve for a narrow pass too, a pass without a margin counting as by 0. Each
  * is the test's: the window names the tested card, the tester ("you") and their location ("your
  * location"). Nothing for an answer that is not to one investigator's test, or that lists no
  * revealed tokens. A token treated as another resolves the other's effects
@@ -72,6 +73,13 @@ export function revealedEffectCommands(
   return symbolEffects(ctx, state, tokens, 'revealed', { outcome: 'pass', opened, margin: 0 });
 }
 
+/** How the test ended, as its token effects read it: the outcome, its margin and its window. */
+interface AnsweredTest {
+  outcome: SkillTestOutcome;
+  opened: OpenedWindow;
+  margin: number;
+}
+
 /**
  * The effects with `timing` of the symbol `tokens` on the reference card side for the game's
  * difficulty, in the order the tokens came out and each token's sentences in printed order, each
@@ -82,17 +90,15 @@ function symbolEffects(
   state: GameState,
   tokens: readonly ChaosToken[],
   timing: TokenEffect['timing'],
-  answered: { outcome: SkillTestOutcome; opened: OpenedWindow; margin: number },
+  answered: AnsweredTest,
 ): Command[] {
-  const { outcome, opened, margin } = answered;
+  const { opened, margin } = answered;
   const side = ctx.scenario?.reference[pickReferenceSide(state.meta.difficulty)];
   return tokens
     .filter(isSymbolToken)
     .flatMap((token) =>
       (side?.[token]?.effects ?? [])
-        .filter(
-          (effect) => effect.timing === timing && applies(ctx, state, effect, outcome, opened),
-        )
+        .filter((effect) => effect.timing === timing && applies(ctx, state, effect, answered))
         .flatMap((effect) => applyMargin(deferredOutcomes(effect.effects, opened), margin)),
     );
 }
@@ -120,15 +126,15 @@ function testWindow(
   };
 }
 
-/** Whether `effect` applies to a test answered with `outcome`: its timing and its condition. */
+/** Whether `effect` applies to the answered test: its timing and its condition. */
 function applies(
   ctx: EngineContext,
   state: GameState,
   effect: TokenEffect,
-  outcome: SkillTestOutcome,
-  opened: OpenedWindow,
+  { outcome, opened, margin }: AnsweredTest,
 ): boolean {
-  if (!timingFits(effect.timing, outcome)) return false;
+  const narrowPass = outcome === 'pass' && margin < (effect.unlessPassedBy ?? 0);
+  if (!narrowPass && !timingFits(effect.timing, outcome)) return false;
   return effect.condition === undefined || conditionHolds(ctx, state, effect.condition, opened);
 }
 

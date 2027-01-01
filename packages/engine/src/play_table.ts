@@ -18,8 +18,10 @@ import type { Event } from './events';
 import { formatBoard } from './format_board';
 import {
   decisionId,
+  type CardCode,
   type DecisionId,
   type InstanceId,
+  type MapId,
   type InvestigatorId,
   type OptionId,
 } from './ids';
@@ -349,6 +351,20 @@ export class PlayTable {
       action,
       ...this.payers(spend),
     });
+  }
+
+  /**
+   * The location `location` enters play on map `mapId`, unrevealed, connected from each of
+   * `connectedTo` as a card's "is connected to" adds (`AddConnection`), the way a card effect puts
+   * a set-aside location into play next to another.
+   */
+  putLocationIntoPlay(
+    location: InstanceId,
+    mapId: MapId,
+    { connectedTo = [] }: { connectedTo?: readonly InstanceId[] } = {},
+  ): void {
+    this.play({ type: 'PutLocationIntoPlay', locationId: location, mapId });
+    for (const from of connectedTo) this.play({ type: 'AddConnection', mapId, from, to: location });
   }
 
   /**
@@ -827,6 +843,29 @@ export class PlayTable {
    */
   drawEncounterCard(investigator: InvestigatorRef): void {
     this.play(encounterDraw(this.seat(investigator)));
+  }
+
+  /**
+   * Puts a copy of `code` still in the encounter deck on its top, as a test stacks the deck for the
+   * next draw, and returns that copy. Throws when no copy is left in the deck.
+   */
+  putOnTopOfEncounterDeck(code: CardCode): InstanceId {
+    const card = Object.values(this.state.cards).find(
+      (each) => each.code === code && each.zone.kind === 'encounterDeck',
+    );
+    if (!card) throw new Error(`no ${code} left in the encounter deck`);
+    this.play({ type: 'MoveCard', cardId: card.id, to: { kind: 'encounterDeck' }, index: 0 });
+    return card.id;
+  }
+
+  /**
+   * The investigator draws a copy of `code` from the encounter deck (`putOnTopOfEncounterDeck`, then
+   * `drawEncounterCard`), and the drawn copy is returned.
+   */
+  drawEncounterCardOf(investigator: InvestigatorRef, code: CardCode): InstanceId {
+    const card = this.putOnTopOfEncounterDeck(code);
+    this.drawEncounterCard(investigator);
+    return card;
   }
 
   /** Doom from a card effect (e.g. Ancient Evils) on the current agenda. */

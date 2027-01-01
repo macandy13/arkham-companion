@@ -26,8 +26,9 @@ import {
   reverseSideDecision,
 } from './handle_scenario';
 import { limitDefeatEvents, newLeadInvestigatorEvents } from './elimination';
-import { engagementsOnceGrantsChange } from './engagement';
+import { engagementsOnceGrantsChange, engagementsOnceVengeanceChanges } from './engagement';
 import { healthDefeatEvents } from './enemies';
+import { selfDiscardEvents } from './self_discard';
 import { attackListEvents, exhaustAfterAttack, nextStepPlan } from './phases';
 import { apply } from './reducer';
 import { handleSpendActions } from './turns';
@@ -44,7 +45,13 @@ import {
 } from './state';
 import { cardsInZone } from './lookup';
 import { drawnZone } from './zone';
-import { afterDrawSteps, followUpStep, MAX_TRIGGERED_COMMANDS, triggeredSteps } from './triggers';
+import {
+  afterDrawSteps,
+  afterExplorationSteps,
+  followUpStep,
+  MAX_TRIGGERED_COMMANDS,
+  triggeredSteps,
+} from './triggers';
 
 /**
  * Validates a command against the current state and returns the resulting events.
@@ -141,12 +148,32 @@ export function handleWithCauses(
   }
   const resolution = newResolution(ctx, before, askedBefore(before, command));
   emit(resolution, paid);
-  run(resolution, [{ kind: 'command', command }], newBudget(), { resumesStored: true });
+  // What a question held back as the scenario ended went with it (`finished`), so a
+  // correction made afterwards must not set it off.
+  run(resolution, [{ kind: 'command', command }], newBudget(), {
+    resumesStored: before.meta.ended !== true,
+  });
   if (standing === 'withoutDefeat') assertNoDefeat(before, resolution.events);
   resolution.cause = { kind: 'rule', step: 'enemiesAttack' };
   // These questions stand in player order among the step's others, not ahead of them.
   resolution.waiting = [];
   emit(resolution, attackListEvents(ctx, resolution.state));
+  return finished(resolution);
+}
+
+/**
+ * What the chain comes to. Once the scenario has ended, it takes back every question still open
+ * first: no answer is accepted any more (`assertAccepted`), so one would stand on the screen for
+ * good. Events of their own instead of a part of `ScenarioEnded`'s reducer, so that a game saved
+ * before replays as it was played.
+ */
+function finished(resolution: Resolution): CausedEvents {
+  const { meta, pending } = resolution.state;
+  if (meta.ended === true)
+    emit(
+      resolution,
+      pending.map(({ id }) => ({ type: 'DecisionWithdrawn', decisionId: id })),
+    );
   return { events: resolution.events, causes: resolution.causes };
 }
 
@@ -177,7 +204,7 @@ function payThenProvoke(
     { kind: 'attacksOfOpportunity', command: action },
   ];
   run(resolution, steps, newBudget(), { resumesStored: true });
-  return { events: resolution.events, causes: resolution.causes };
+  return finished(resolution);
 }
 
 /**
@@ -646,6 +673,8 @@ function resolveQueuedStep(
       return resolveSurge(resolution, step.draw);
     case 'drawResolved':
       return afterDrawSteps(ctx, state, step.drawn);
+    case 'explorationOver':
+      return afterExplorationSteps(ctx, state, step);
     case 'newLeadInvestigator':
       return emitWithEffects(resolution, newLeadInvestigatorEvents(state));
     case 'playByHand':
@@ -788,11 +817,11 @@ function resolveAtOnce(
     );
     if (resolution.state.pending.length > before.pending.length) {
       const rest = commands.slice(index + 1).map(followUpStep);
-      const emitted = [...events, ...emitWithDefeatChecks(resolution, [])];
+      const emitted = [...events, ...emitWithDefeatChecks(resolution, [], before)];
       return [...triggeredSteps(resolution.ctx, before, emitted), ...continuations, ...rest];
     }
   }
-  const emitted = [...events, ...emitWithDefeatChecks(resolution, [])];
+  const emitted = [...events, ...emitWithDefeatChecks(resolution, [], before)];
   return [...triggeredSteps(resolution.ctx, before, emitted), ...continuations];
 }
 
@@ -807,12 +836,19 @@ function emitWithEffects(resolution: Resolution, events: readonly Event[]): Step
  * `events`, then the defeats they cause by changing an investigator's health or sanity
  * (`limitDefeatEvents`), an enemy's health (`healthDefeatEvents`) or an asset's wounds
  * (`assetDefeatEvents`), as defeat is checked
- * constantly, then the tokens sealed on cards that have left play back into the bag
+ * constantly, then the cards that discard themselves in what is left (`selfDiscardEvents`), then the
+ * tokens sealed on cards that have left play back into the bag
  * (`releasedFromCardsOutOfPlay`), then the keys of the cards that have left play (`keysLeftPlayEvents`):
  * an enemy's to the investigator the group names as its cause, or to its location, another card's
- * to its location; returns all of them, for their triggers.
+ * to its location, then the enemies that lose aloof as vengeance reaches the victory display and
+ * engage (`engagementsOnceVengeanceChanges`); returns all of them, for their triggers. A batch that
+ * emitted its events already (`resolveAtOnce`) passes the state `before` them.
  */
-function emitWithDefeatChecks(resolution: Resolution, events: readonly Event[]): Event[] {
+function emitWithDefeatChecks(
+  resolution: Resolution,
+  events: readonly Event[],
+  before = resolution.state,
+): Event[] {
   emit(resolution, events);
   const defeats = limitDefeatEvents(resolution.ctx, resolution.state);
   emit(resolution, defeats);
@@ -820,12 +856,25 @@ function emitWithDefeatChecks(resolution: Resolution, events: readonly Event[]):
   emit(resolution, enemyDefeats);
   const assetDefeats = assetDefeatEvents(resolution.ctx, resolution.state);
   emit(resolution, assetDefeats);
+  const selfDiscards = selfDiscardEvents(resolution.ctx, resolution.state);
+  emit(resolution, selfDiscards);
   const released = releasedFromCardsOutOfPlay(resolution.state);
   emit(resolution, released);
   const left = resolution.keysLeavingPlay.splice(0);
   const keyTakers = left.flatMap((card) => keysLeftPlayEvents(resolution.state, card));
   emit(resolution, keyTakers);
-  return [...events, ...defeats, ...enemyDefeats, ...assetDefeats, ...released, ...keyTakers];
+  const engagements = engagementsOnceVengeanceChanges(resolution.ctx, before, resolution.state);
+  emit(resolution, engagements);
+  return [
+    ...events,
+    ...defeats,
+    ...enemyDefeats,
+    ...assetDefeats,
+    ...selfDiscards,
+    ...released,
+    ...keyTakers,
+    ...engagements,
+  ];
 }
 
 /** Continuation steps of a follow-up belong to it, so a rejection names it. */

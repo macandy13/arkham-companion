@@ -95,6 +95,11 @@ export function windowsOpenedBy(
       const { investigatorId } = event;
       return openFor(ctx, state, { window: { on: 'turnEnds' }, investigatorId }, 'yours', 'inPlay');
     }
+    case 'ExplorationBegan': {
+      const { locationId, investigatorId } = event;
+      const began = { window: { on: 'explores' }, subjectId: locationId, investigatorId } as const;
+      return openFor(ctx, state, began, 'self');
+    }
     case 'ExplorationEnded':
       return explorationEndedWindows(ctx, state, event);
     case 'TurnStarted':
@@ -105,9 +110,15 @@ export function windowsOpenedBy(
         'yours',
       );
     case 'PhaseChanged': {
-      const phase = event.ended;
-      if (!isEndingPhase(phase)) return [];
-      return openFor(ctx, state, { window: { on: 'phaseEnds', phase } }, 'inPlay');
+      const { ended, phase } = event;
+      return [
+        ...(isEndingPhase(ended)
+          ? openFor(ctx, state, { window: { on: 'phaseEnds', phase: ended } }, 'inPlay')
+          : []),
+        ...(isEndingPhase(phase)
+          ? openFor(ctx, state, { window: { on: 'phaseBegins', phase } }, 'inPlay')
+          : []),
+      ];
     }
     case 'EnemyEngaged':
     case 'EnemyAttackBegan':
@@ -264,15 +275,42 @@ function explorationEndedWindows(
   event: Extract<Event, { type: 'ExplorationEnded' }>,
 ): OpenedWindow[] {
   const explored = { on: 'explored' } as const;
-  const { cardId, investigatorId } = event;
+  const { cardId, investigatorId, from } = event;
   // A card in the explorer's threat area hears it as theirs ("if you did not successfully
   // explore this turn", Voice of the Jungle).
+  return [
+    ...openFor(
+      ctx,
+      state,
+      { window: explored, subjectId: cardId, investigatorId },
+      'inPlay',
+      'yours',
+    ),
+    // A card at the location the exploration began at hears it as done there ("after you
+    // successfully explore at attached location", Resentful Wilds). A location found on top of the
+    // explorer's own is that same place, still holding its attachments.
+    ...openFor(
+      ctx,
+      state,
+      { window: explored, subjectId: cardId, investigatorId, locationId: from ?? cardId },
+      'here',
+    ),
+    ...(from === undefined ? [] : exploredFromWindows(ctx, state, from, investigatorId)),
+  ];
+}
+
+/** The `exploredFrom` window of the location `from`, once `investigatorId`'s exploration from it is over. */
+export function exploredFromWindows(
+  ctx: EngineContext,
+  state: GameState,
+  from: InstanceId,
+  investigatorId: InvestigatorId,
+): OpenedWindow[] {
   return openFor(
     ctx,
     state,
-    { window: explored, subjectId: cardId, investigatorId },
-    'inPlay',
-    'yours',
+    { window: { on: 'exploredFrom' }, subjectId: from, investigatorId },
+    'self',
   );
 }
 
@@ -481,7 +519,7 @@ export function drawResolvedWindows(
   { cardId, investigatorId }: EncounterCardDrawn,
 ): OpenedWindow[] {
   const window = { on: 'drawResolved' } as const;
-  return openFor(ctx, state, { window, subjectId: cardId, investigatorId }, 'yours');
+  return openFor(ctx, state, { window, subjectId: cardId, investigatorId }, 'self', 'yours');
 }
 
 /** The `defeatedOrEvaded` window of an enemy at `locationId` for the cards there, naming `by`. */

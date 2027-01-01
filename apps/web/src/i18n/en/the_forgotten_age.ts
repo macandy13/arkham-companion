@@ -36,6 +36,52 @@ export const theForgottenAgeTexts = {
         ally: 'Deal 5 damage to an Ally asset you control',
         direct: 'Take 1 direct damage',
       },
+      riverCanyon: {
+        prompt: '{{card}}: check your supplies',
+        canteen: 'You have a canteen: heal 3 damage from an investigator here',
+        none: 'You have no canteen: heal 1 damage from an investigator here',
+      },
+      bestLaidPlans: {
+        prompt: '{{card}}: you must either',
+        actions: 'Lose 2 actions',
+        shuffle: 'Shuffle the top card of the encounter deck into the exploration deck',
+      },
+      mergingTimelines: {
+        prompt:
+          '{{card}}: discard the top 5 cards of your deck. Then discard each card in your hand with the same title as one of them. Shuffle each weakness you discarded this way into your deck. How many cards did you discard from your hand?',
+        none: 'None',
+        matching1: '1 card: lose 1 action',
+        matching2: '2 cards: lose 2 actions',
+        matching3: '3 cards: lose 3 actions',
+        matching4: '4 cards: lose 4 actions',
+        matching5: '5 or more: lose all actions',
+      },
+      wrathOfYig: {
+        prompt: '{{card}}: you failed the test',
+        poisoned: 'Put a set-aside Poisoned weakness into play in your threat area',
+        damage: 'Take 2 damage',
+      },
+      riversideTemple: {
+        prompt: '{{card}}: check your supplies',
+        chalk: 'An investigator here has chalk: nothing happens',
+        none: 'Nobody here has chalk: shuffle as many cards from the top of the encounter deck as you discovered clues into the exploration deck',
+      },
+      waterfall: {
+        prompt: '{{card}}: use a rope to investigate here?',
+        rope: 'An investigator here has rope: reduce the shroud by 3 for this investigation',
+        none: 'Investigate without a rope',
+      },
+      trailOfTheDead: {
+        prompt: '{{card}}: check your supplies',
+        binoculars: 'An investigator here has binoculars: nothing happens',
+        none: 'Nobody here has binoculars: take 1 horror',
+      },
+      circuitousTrail: {
+        prompt: '{{card}}: check your supplies',
+        compass: 'An investigator here has a compass: no additional cost',
+        none: 'Nobody here has a compass: spend 3 resources',
+        cannotPay: 'Nobody here has a compass: without 3 resources, nothing happens',
+      },
       arrowsFromTheTrees: {
         prompt: '{{card}}: how many Ally assets do you control?',
         allies0: 'None: take 1 damage',
@@ -95,7 +141,7 @@ export const theForgottenAgeTexts = {
       },
       setup: {
         fromTheLog:
-          "Read the first introduction if you had to wait for more supplies, otherwise the second. An investigator Low on Rations begins with 3 fewer resources. A Poisoned weakness already in an investigator's deck stays there: take that copy out of the set-aside ones. After a replay (Resolution 4), place 1 doom on the Entryway for each time it was reached.",
+          'Read the first introduction if you had to wait for more supplies, otherwise the second. An investigator Low on Rations begins with 3 fewer resources. Each investigator with a Poisoned weakness in their deck is poisoned from the start: move a set-aside Poisoned into their threat area. After a replay (Resolution 4), place 1 doom on the Entryway for each time it was reached.',
       },
       resolution: {
         poisoned:
@@ -145,6 +191,8 @@ export const theForgottenAgeTexts = {
           'You ran out of gas: when drawing opening hands, investigators cannot take a mulligan.',
         zocaloOrCoyoacan:
           'Each investigator begins in either the Zócalo or Coyoacán, their choice: move yours to Coyoacán if you want to start there.',
+        poisoned:
+          'Each investigator with a Poisoned weakness in their deck is poisoned from the start: move a set-aside Poisoned into their threat area.',
       },
       coyoacan: {
         prompt: '{{card}}: you must either',
@@ -168,6 +216,11 @@ export const theForgottenAgeTexts = {
         prompt: '{{card}}: for this point you failed by',
         hand: 'Discard a random card from your hand',
         playArea: 'Choose and discard a card from your play area',
+      },
+      pitfall: {
+        prompt: '{{card}}: you must either',
+        jump: 'Test agility (3) to attempt to jump the gap. Take 1 damage for each point you fail by',
+        shuffle: 'Shuffle this card into the exploration deck',
       },
       mouthOfKnYan: {
         prompt: '{{card}}: check your supplies',
@@ -198,7 +251,7 @@ export const theForgottenAgeTexts = {
         consult:
           'Read the introduction. If you are replaying this scenario, consult the same one as before. Who do you consult? Ichtaca (if an investigator has her in their deck), Alejandro Vela (if an investigator has him in their deck) or the Expedition Journal (if an investigator has it in their deck), or nobody: the investigator with that card begins the scenario with that card in play.',
         fromTheLog:
-          "A Poisoned weakness already in an investigator's deck stays there: take that copy out of the set-aside ones. An investigator Low on Rations begins with 3 fewer resources.",
+          'Each investigator with a Poisoned weakness in their deck is poisoned from the start: move a set-aside Poisoned into their threat area. An investigator Low on Rations begins with 3 fewer resources.',
         noMulligan:
           'You ran out of gas on the way back to the jungle: when drawing opening hands, investigators cannot take a mulligan.',
         canteenClue:
@@ -253,7 +306,7 @@ export const theForgottenAgeTexts = {
       },
       setup: {
         fromTheLog:
-          "A Poisoned weakness already in an investigator's deck stays there: take that copy out of the set-aside ones.",
+          'Each investigator with a Poisoned weakness in their deck is poisoned from the start: move a set-aside Poisoned into their threat area.',
       },
       resolution: {
         harbinger:
@@ -315,6 +368,17 @@ export const theForgottenAgeTexts = {
         enough: '10 or more: nothing happens.',
         insane: 'Fewer than 10: you are driven insane.',
       },
+      repossession: {
+        action: 'Draw 2 (1 clue)',
+        prompt: 'Draw 2 cards, then count your hand. Is it more than your maximum hand size?',
+        within: 'No more than your maximum: nothing else.',
+        over: 'More than your maximum: draw 1 additional card.',
+      },
+      cyclopeanVaults: {
+        discard: 'Discard non-weakness hand',
+        readAboutEarth: 'Remember (no cards in hand)',
+        draw: 'Draw up to 5',
+      },
       tasks: {
         foundTheProcess: 'Remember that you have “found the process”.',
         dissectedAnOrgan: 'Remember that you “dissected an organ”.',
@@ -341,7 +405,7 @@ export const theForgottenAgeTexts = {
         removeRelic:
           'Ichtaca took the relic: remove Relic of Ages (Forestalling the Future) from the deck it is in for the rest of the campaign.',
         poisoned:
-          "A Poisoned weakness already in an investigator's deck stays there: take that copy out of the set-aside ones.",
+          'Each investigator with a Poisoned weakness in their deck is poisoned from the start: move a set-aside Poisoned into their threat area.',
         noMulligan:
           'The way is shut: when drawing opening hands, investigators cannot take a mulligan.',
       },
@@ -385,6 +449,8 @@ export const theForgottenAgeTexts = {
           'The braziers remain unlit: each investigator draws 2 fewer cards for their opening hand.',
         vengeance:
           "For every 10 tally marks under Yig's Fury, place the top card of the lead investigator's deck facedown in the victory display. Each of those cards has Vengeance 1.",
+        poisoned:
+          'Each investigator with a Poisoned weakness in their deck is poisoned from the start: move a set-aside Poisoned into their threat area.',
       },
       creepingDarkness: {
         prompt: '{{card}}: test or check your supplies',
@@ -436,7 +502,7 @@ export const theForgottenAgeTexts = {
         relics:
           'Take Relic of Ages (Repossess the Past) out of its owner’s deck: the app has set it aside. Remove Relic of Ages (…A Device, of Some Sort) from the game.',
         poisoned:
-          "A Poisoned weakness already in an investigator's deck stays there: take that copy out of the set-aside ones.",
+          'Each investigator with a Poisoned weakness in their deck is poisoned from the start: move a set-aside Poisoned into their threat area.',
       },
     },
     returnToThreadsOfFate: {
@@ -453,7 +519,31 @@ export const theForgottenAgeTexts = {
           'The 1 experience each investigator earned for every act completed can’t buy cards: it may only remove poison or cure trauma, or become supply points at the Resupply Point, where it is spent first. There each investigator may convert up to 10 experience into supply points, 1 point for every 2 experience: add those points to the shop by hand.',
       },
     },
+    returnToShatteredAeons: {
+      unknowablePast: {
+        prompt: '{{card}}: you must either',
+        reveal:
+          'Reveal 4 chaos tokens and take 1 damage and 1 horror for each symbol among them but the elder sign',
+        discard:
+          'Choose and discard 1 card from your hand and shuffle this card into the exploration deck',
+      },
+      unknowablePastSymbols: {
+        prompt:
+          '{{card}}: reveal 4 chaos tokens from the chaos bag, your own or the app’s (lower this page to reach it). How many skull, cultist, tablet, elder thing and auto-fail symbols are among them?',
+        none: 'None: nothing happens',
+        symbols1: '1: take 1 damage and 1 horror',
+        symbols2: '2: take 2 damage and 2 horror',
+        symbols3: '3: take 3 damage and 3 horror',
+        symbols4: '4: take 4 damage and 4 horror',
+      },
+    },
     returnToTheDepthsOfYoth: {
+      perilsOfYoth: {
+        prompt: '{{card}}: you must either',
+        fail: 'Set it aside: this exploration fails',
+        horror: 'Set it aside, take horror equal to the current depth level and continue exploring',
+        damage: 'Set it aside, take damage equal to the current depth level and continue exploring',
+      },
       resolution: {
         strangeLiquid: {
           question: 'Do you remember that you “collected a strange liquid”?',

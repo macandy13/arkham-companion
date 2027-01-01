@@ -29,6 +29,11 @@
   font-size: var(--font-size-note);
 }
 
+/* Its longest choice is wider than a phone's page: cut there, not the page. */
+:is(#board, #campaign-log) dialog[data-dialog='log'] > article > label > select {
+  max-inline-size: 100%;
+}
+
 /* The sections scroll on their own, under the title. */
 :is(#board, #campaign-log) dialog[data-dialog='log'] > article > ol {
   flex: 1;
@@ -147,7 +152,7 @@
   :is(#board, #campaign-log) dialog[data-shell][data-dialog='log'] > article {
     block-size: 100%;
     max-block-size: none;
-    padding-block-start: calc(var(--space-3) + var(--safe-top));
+    padding-block-start: calc(var(--space-4) + var(--safe-top));
     border: none;
     border-radius: 0;
   }

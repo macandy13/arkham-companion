@@ -34,8 +34,6 @@ import { NextScenarioDialog } from './NextScenarioDialog';
 import { ResolutionUndo } from './ResolutionUndo';
 import { Tally } from './Tally';
 import '@fontsource/felipa/latin-400.css';
-import '@fontsource/caveat/latin-500.css';
-import '@fontsource/caveat/latin-700.css';
 import '@fontsource/libre-caslon-text/latin-700.css';
 import './campaign_log.css';
 import { Spinner } from '../brand/AppMark';

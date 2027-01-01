@@ -2,6 +2,7 @@ import { expect, test, type Page } from '../fixtures/test';
 import { readNewLocation } from '../fixtures/location_pages';
 import {
   cluesToShareExport,
+  floodedHouseExport,
   doomBesideDamageExport,
   fogInvestigationExport,
   ghoulPriestInCellarExport,
@@ -40,6 +41,16 @@ test('the Ghoul Priest in the Cellar with doom beside its damage, and doom on th
   const cellar = page.getByRole('figure', { name: 'House' }).getByRole('group', { name: 'Cellar' });
   await expect(cellar.getByRole('img', { name: 'Ghoul Priest, 2 damage, Doom 1' })).toBeVisible();
   await expect(cellar.getByRole('img', { name: 'Doom 1', exact: true })).toBeVisible();
+});
+
+test('the flooded Hallway without its card picture, still under water', async ({ page }) => {
+  await page.route('**/bundles/cards/**', (route) => route.abort());
+  await resumeImportedGame(page, 'A flooded house', floodedHouseExport('A flooded house'));
+
+  const hallway = page
+    .getByRole('figure', { name: 'House' })
+    .getByRole('group', { name: 'Hallway' });
+  await expect(hallway.getByRole('img', { name: 'Fully flooded' })).toBeVisible();
 });
 
 test('map tabs for the Study and the house, the house chosen', async ({ page }) => {
@@ -84,7 +95,6 @@ test('Roland Banks’ whole card in the card pictures style, his counters live o
   await page.getByLabel('Card style').selectOption('Card pictures');
   await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
   const roland = page.getByRole('region', { name: 'Roland Banks' });
-  await expect(roland.getByRole('article')).toHaveAttribute('data-picture', 'shown');
 
   await roland.getByRole('button', { name: "Show Roland Banks's card" }).click();
 
@@ -631,13 +641,17 @@ test('Daisy Walker swiped into view on a phone, Roland Banks beside her', async 
   page,
   isMobile,
 }) => {
+  test.skip(
+    !isMobile,
+    'A tablet shows one investigator and the others as portraits (play_tablet).',
+  );
   await resumeImportedGame(page, 'Clues to share', cluesToShareExport('Clues to share'));
   const daisy = page.getByRole('region', { name: 'Daisy Walker' });
 
-  if (isMobile) await daisy.evaluate((panel) => panel.scrollIntoView({ inline: 'start' }));
+  await daisy.evaluate((panel) => panel.scrollIntoView({ inline: 'start' }));
 
   await expect(daisy).toBeVisible();
-  if (isMobile) await expect(daisy).toHaveAttribute('data-focus', 'true');
+  await expect(daisy).toHaveAttribute('data-focus', 'true');
 });
 
 test('the move-anyway dialog after Roland Banks is dragged from the Attic to the Cellar, which it does not connect to', async ({

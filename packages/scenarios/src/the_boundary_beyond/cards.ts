@@ -22,6 +22,7 @@ import {
   discardEncounterCardsUntil,
   discardAtRandom,
   discardHandDownTo,
+  discardHandWorth,
   digForWeakness,
   discardTopOfDeck,
   shuffleWeaknessIntoDeck,
@@ -286,8 +287,8 @@ const sixTenochtitlanCleared: readonly Ability[] = (() => {
 /**
  * The scenario's own cards as printed, entered by hand from ArkhamDB, the connection symbols read
  * from the card pictures (both sides of a Present-Day location print the same). Rules are printed
- * values, keywords, the Present-Day locations' Explore actions (their costs where the game tracks
- * them), Chapultepec Park's horror after a failed [willpower] test there, the Cathedral's "take 1 horror: draw 2 cards" (the drawing left to the players), act 1's reverse side's [willpower] test (its weakness left to the players), act and agenda 2's reverse sides, agenda 1's reverse side bringing back the Harbinger of Valusia while the log says it is still alive (`harbingerReturns`), act 3's Padma Amrita objective, the agendas' and act
+ * values, keywords, the Present-Day locations' Explore actions (their costs too, the Zócalo's
+ * discards left to the players), Chapultepec Park's horror after a failed [willpower] test there, the Cathedral's "take 1 horror: draw 2 cards" (the drawing left to the players), act 1's reverse side's [willpower] test (its weakness left to the players), act and agenda 2's reverse sides, agenda 1's reverse side bringing back the Harbinger of Valusia while the log says it is still alive (`harbingerReturns`), act 3's Padma Amrita objective, the agendas' and act
  * 3's resolutions, the acts' objectives (act 1's first Tenochtitlán location explored, act 2's 6
  * cleared Tenochtitlán locations, act 3's clue spend in either Templo Mayor), Window to Another
  * Time, Timeline Destabilization and the Ancient locations' "after it enters play" effects on the
@@ -299,8 +300,7 @@ const sixTenochtitlanCleared: readonly Ability[] = (() => {
  * lock on the Ancient locations' clues and what follows her attack, the Hand of the
  * Brotherhood's doom and its lock on the abilities of the locations around it, Xochimilco's
  * ban on gaining resources, and Sacred Woods' higher card costs. By hand:
- * - the Present-Day locations' costs on player cards (6 cards in hand at the Cathedral, discards
- *   at the Zócalo);
+ * - the 6 cards in hand the Cathedral's Explore asks for;
  * - Sacred Woods' -1 shroud for each asset its investigator controls. The
  *   actions of Templo Mayor ("Shuffle a weakness from your discard pile into your deck"),
  *   Chapultepec Hill ("Discard your hand of at least 3 cards") and Sacred Woods ("If you
@@ -416,8 +416,7 @@ const boundaryBeyondOwnCardDefs: readonly CardStats[] = [
     cluesPerInvestigator: 0,
     symbol: 'diamond',
     connectsTo: ['heart', 'square', 'star', 'circle'],
-    // "Discard cards with a total combined cost of at least 5 from your hand": by the players.
-    actions: [exploreOnTop()],
+    actions: [{ ...exploreOnTop(), cost: payWith(discardHandWorth(5, 'cost')) }],
   }),
   build.location({
     code: codes.xochimilco,

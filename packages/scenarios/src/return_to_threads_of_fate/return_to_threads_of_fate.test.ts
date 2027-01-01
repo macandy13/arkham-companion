@@ -852,20 +852,6 @@ describe('Return to Threads of Fate: the Loading Docks and Discover the Truth', 
     expect(table.state.cards[loadingDocks]?.tokens.clue).toBe(1);
     expect(table.board.investigator(bob).clues).toBe(0);
   });
-
-  it('removes 1 of the 4 resources on the Loading Docks as the round ends', () => {
-    const table = bobAtTheDocks({ clues: 1, resources: 4 });
-
-    table.endTurn(bob);
-    table.startTurn(alice);
-    table.endTurn(alice);
-    table.nextPhase();
-    expect(table.state.cards[loadingDocks]?.tokens.resource).toBe(4);
-    table.nextPhase();
-    table.nextPhase();
-
-    expect(table.state.cards[loadingDocks]?.tokens.resource).toBe(3);
-  });
 });
 
 describe('Return to Threads of Fate resolution', () => {

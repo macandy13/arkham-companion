@@ -3,13 +3,21 @@ import {
   atEndOfPhase,
   cardCode,
   cardDbWith,
+  decisionId,
+  discardFromHand,
   encounterSetCode,
   explorationDeck,
   fixed,
+  move,
+  not,
   placeDoomOnSelf,
+  scenarioDeck,
   self,
   shuffleEncounterTopInto,
+  takeDamageAndHorror,
   tokensOn,
+  whenRevealed,
+  youMustEither,
   type CardCode,
   type CardDb,
   type CardStats,
@@ -36,6 +44,30 @@ export const RETURN_TO_SHATTERED_AEONS_CODES = {
 
 const codes = RETURN_TO_SHATTERED_AEONS_CODES;
 const build = setBuilders(RETURN_TO_SHATTERED_AEONS_SET);
+
+/** Ids of the choices Unknowable Past asks its drawer. */
+export const UNKNOWABLE_PAST_DECISIONS = {
+  either: decisionId('returnToShatteredAeons.unknowablePast'),
+  symbols: decisionId('returnToShatteredAeons.unknowablePastSymbols'),
+} as const;
+
+const eitherKey = 'scenario.returnToShatteredAeons.unknowablePast';
+const symbolsKey = 'scenario.returnToShatteredAeons.unknowablePastSymbols';
+
+/**
+ * Unknowable Past's "Reveal 4 chaos tokens. For each [skull], [cultist], [tablet], [elder_thing], or
+ * [auto_fail] symbol revealed, take 1 damage and 1 horror." The tokens come out of the players' own
+ * bag or the app's, as for Stone Altar, so the app asks how many of them were such symbols and deals
+ * the damage and horror at once.
+ */
+const revealFourTokens = youMustEither(UNKNOWABLE_PAST_DECISIONS.symbols, `${symbolsKey}.prompt`, [
+  { id: 'none', label: `${symbolsKey}.none`, effects: [] },
+  ...([1, 2, 3, 4] as const).map((symbols) => ({
+    id: `symbols${symbols}`,
+    label: `${symbolsKey}.symbols${symbols}`,
+    effects: [takeDamageAndHorror({ damage: symbols, horror: symbols })],
+  })),
+]);
 
 /** Shattered Aeons' six [[Shattered]] locations and the set's two new ones, all set aside. */
 export const RETURN_TO_SHATTERED_LOCATIONS: readonly CardCode[] = [
@@ -86,7 +118,7 @@ const returnToShatteredAeonsOwnCardDefs: readonly CardStats[] = [
     code: codes.scenarioCard,
     name: 'Return to Shattered Aeons',
     set: RETURN_TO_SHATTERED_AEONS_SET,
-    abilities: [afterSuccessfulExploration(shuffleEncounterTopInto(explorationDeck, 1))],
+    abilities: [afterSuccessfulExploration(...shuffleEncounterTopInto(explorationDeck, 1))],
   }),
   {
     ...build.location({
@@ -118,11 +150,19 @@ const returnToShatteredAeonsOwnCardDefs: readonly CardStats[] = [
     traits: ['Hex'],
     quantity: 2,
     keywords: [{ name: 'peril' }],
-    byHand: true,
-    usualPlaces: { threatArea: false, location: false },
-    revelationTests: [],
-    revelationWounds: [{ damage: 1, horror: 1 }],
-    revelationDoom: [],
+    abilities: [
+      whenRevealed(
+        youMustEither(UNKNOWABLE_PAST_DECISIONS.either, `${eitherKey}.prompt`, [
+          { id: 'reveal', label: `${eitherKey}.reveal`, effects: [revealFourTokens] },
+          {
+            id: 'discard',
+            label: `${eitherKey}.discard`,
+            when: not({ kind: 'drawnFrom', deck: explorationDeck }),
+            effects: [discardFromHand(1), move(self(), scenarioDeck(explorationDeck), 'shuffled')],
+          },
+        ]),
+      ),
+    ],
   }),
 ];
 

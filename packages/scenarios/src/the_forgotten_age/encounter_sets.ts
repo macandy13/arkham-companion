@@ -60,8 +60,12 @@ import {
   nearestEnemy,
   onChosen,
   thatCard,
+  heal,
+  type CardAction,
 } from '@arkham/engine';
 import { picturesOf, prey, setBuilders, spawn } from '../card_builders';
+import { FORGOTTEN_AGE_SUPPLIES } from './supplies';
+import { mayHave, mayLack } from './supply_checks';
 
 /**
  * ArkhamDB encounter set codes of The Forgotten Age's sets that several of its scenarios shuffle
@@ -119,7 +123,7 @@ export const FORGOTTEN_AGE_CODES = {
   wordsOfPower: cardCode('04097'),
 } as const;
 
-/** Ids of the choices the shared sets' treacheries ask their drawer. */
+/** Ids of the choices the shared sets' cards ask: a treachery its drawer, a location's action its taker. */
 export const FORGOTTEN_AGE_DECISIONS = {
   lowOnSupplies: decisionId('theForgottenAge.lowOnSupplies'),
   ancestralFear: decisionId('theForgottenAge.ancestralFear'),
@@ -130,9 +134,44 @@ export const FORGOTTEN_AGE_DECISIONS = {
   arrowsFromTheTrees: decisionId('theForgottenAge.arrowsFromTheTrees'),
   lostInTime: decisionId('theForgottenAge.lostInTime'),
   aTearInTime: decisionId('theForgottenAge.aTearInTime'),
+  riverCanyon: decisionId('theForgottenAge.riverCanyon'),
+  circuitousTrail: decisionId('theForgottenAge.circuitousTrail'),
 } as const;
 
 const choiceKey = 'scenario.theForgottenAge';
+
+/** The investigators at River Canyon with damage to heal. */
+const woundedAtTheCanyon = eachInvestigator({ at: self(), holding: { token: 'damage', min: 1 } });
+
+/** Heals `amount` damage from one of them, whom the investigator taking the action picks. */
+const healAtTheCanyon = (amount: number): AbilityEffect =>
+  onChosen({ ref: 'pick', among: woundedAtTheCanyon, chooser: 'you' }, heal('damage', amount));
+
+/**
+ * River Canyon's "[action]: Heal 1 damage from an investigator at River Canyon. Check your supplies.
+ * If you have a canteen, heal 2 additional damage. (Limit once per game.)" The canteen is the
+ * taker's, so it is checked before `onChosen` makes the healed investigator the "you".
+ */
+const restAtTheCanyon: CardAction = {
+  limit: { per: 'game' },
+  condition: thereAre(woundedAtTheCanyon, { min: 1 }),
+  effects: [
+    youMustEither(FORGOTTEN_AGE_DECISIONS.riverCanyon, `${choiceKey}.riverCanyon.prompt`, [
+      {
+        id: 'canteen',
+        label: `${choiceKey}.riverCanyon.canteen`,
+        when: mayHave(FORGOTTEN_AGE_SUPPLIES.canteen, 'you'),
+        effects: [healAtTheCanyon(3)],
+      },
+      {
+        id: 'none',
+        label: `${choiceKey}.riverCanyon.none`,
+        when: mayLack(FORGOTTEN_AGE_SUPPLIES.canteen, 'you'),
+        effects: [healAtTheCanyon(1)],
+      },
+    ]),
+  ],
+};
 
 /** Every [[Cultist]] enemy in play, for Shadowed's "If there are no [[Cultist]] enemies in play". */
 const cultistEnemies = eachInPlay({ typeCode: 'enemy', trait: trait('Cultist') });
@@ -187,7 +226,7 @@ export const poisonsWithItsAttack: Ability = afterDealingAttackDamage(...becomeP
  * A Tear in Time, whose choices the drawer makes, Final Mistake's test, Words of Power, which keeps its investigator from damaging enemies with doom at their location and discovering clues there until two actions discard it, Creeping Poison's damage to each poisoned investigator, and Overgrowth, which
  * keeps everyone at its location from exploring until a combat or intellect (4) test discards it,
  * and Lost in the Wilds, whose failed test costs 1 horror per point and keeps its drawer from
- * moving or exploring until the end of their turn, Pit Viper's poison (`poisonsWithItsAttack`), Shadowed's doom and test on the nearest Cultist, and the Brotherhood Cultist's +1 fight and evade per doom; every other treachery is marked `byHand`; the locations' forced abilities and costs ("check
+ * moving or exploring until the end of their turn, Pit Viper's poison (`poisonsWithItsAttack`), Shadowed's doom and test on the nearest Cultist, and the Brotherhood Cultist's +1 fight and evade per doom; River Canyon's action; every other treachery is marked `byHand`; the other locations' forced abilities and costs ("check
  * your supplies"), the Agents of Yig's vengeance-scaled values and
  * the doom the Brotherhood Cultist gains as it is attacked are played from the cards' details (`docs/tasks/README.md`, the recipe's first pass).
  */
@@ -211,6 +250,7 @@ export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
     cluesPerInvestigator: 1,
     symbol: 'diamond',
     connectsTo: ['circle', 'moon', 'heart', 'triangle', 'square'],
+    actions: [restAtTheCanyon],
   }),
   build.location({
     code: codes.ropeBridge,
@@ -243,6 +283,18 @@ export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
     victory: 1,
     symbol: 'heart',
     connectsTo: ['hourglass', 'diamond', 'moon', 't'],
+    costWhileHere: {
+      resources: 3,
+      owed: mayLack(FORGOTTEN_AGE_SUPPLIES.compass, { at: self() }),
+      waived: mayHave(FORGOTTEN_AGE_SUPPLIES.compass, { at: self() }),
+      question: {
+        id: FORGOTTEN_AGE_DECISIONS.circuitousTrail,
+        prompt: 'scenario.theForgottenAge.circuitousTrail.prompt',
+        pay: 'scenario.theForgottenAge.circuitousTrail.none',
+        cannotPay: 'scenario.theForgottenAge.circuitousTrail.cannotPay',
+        waive: 'scenario.theForgottenAge.circuitousTrail.compass',
+      },
+    },
   }),
   build.location({
     code: codes.templeOfTheFang,

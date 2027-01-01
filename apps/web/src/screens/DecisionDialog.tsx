@@ -41,6 +41,7 @@ import { ReminderDuePage } from './ReminderDuePage';
 import { phaseOf } from './StepPages';
 import { triggerKey } from './reminderTriggers';
 import { usePlay } from './PlayContext';
+import { photoCaption } from './photo_caption';
 import { usePhone } from './usePhone';
 
 /**
@@ -52,8 +53,8 @@ import { usePhone } from './usePhone';
  * question before its revelation the Hand over pill (`HandOverAction`), a drawn enemy's page before
  * it spawns (`DrawnEnemyPage`), the test of a skill test, and
  * one button per option, answered through `GameActions.answer` with the default
- * counts. A skill test's outcomes are no buttons but ruled radio lines (Passed, Failed), answered
- * with Done. A skill test one investigator takes also brings the test block of the skill test
+ * counts. A skill test's outcomes are no buttons but two rubber stamps to pick from (Passed, Failed; a
+ * radio each), answered with Done. A skill test one investigator takes also brings the test block of the skill test
  * dialog (`SkillTestBlock`): the players keep the test's skill, switch to another or add one (a
  * card can test a different one), set their modifier and let the app draw, and the calculation
  * (`BoardView.skillTest`) picks the outcome it works out, which then answers with its margin; the
@@ -97,13 +98,12 @@ export function DecisionDialog({
   return (
     <CardDialog
       name="decision"
-      {...(card ? { card } : {})}
+      {...(card ? { card, caption: photoCaption(t, board, card) } : {})}
       side={reverseSide ? 'back' : 'front'}
       // On a phone only the card's top peeks out beside the sheet, so a tap opens it to read.
       whole={reverseSide && !phone}
       justDrawn={justDrawn}
       {...decisionHeading(t, board, decision)}
-      board={board}
       onCancel={(event) => event.preventDefault()}
       lowered={lowered || picking}
       onLower={lower}
@@ -194,13 +194,12 @@ function AnswerPage({
   const suggested = run?.finished ? run.result : undefined;
   const [counts, setCounts] = useState(() => defaultCounts(decision.counts));
   // An outcome that depends on its margin (a per-point fail, "if you succeed by 2 or more", or a
-  // drawn token's "for each point you fail by") needs it; without a draw in the app that gave
-  // this outcome, the players give it, from 1 for a fail (the engine's own default) and 0 for a
-  // pass.
-  const drawnReadsFailMargin = run?.finished === true && readsFailMargin(board, run.drawn);
+  // drawn token's "for each point you fail by" or "if you do not succeed by at least 1") needs it;
+  // without a draw in the app that gave this outcome, the players give it, from 1 for a fail (the
+  // engine's own default) and 0 for a pass.
   const asksMarginOf = (option: string): option is SkillTestOutcome =>
     (decision.asksMargin?.some((outcome) => outcome === option) === true ||
-      (option === 'fail' && drawnReadsFailMargin)) &&
+      (run?.finished === true && drawnReadsMargin(board, run.drawn, option))) &&
     suggested?.outcome !== option;
   const [margins, setMargins] = useState<Record<SkillTestOutcome, number>>({ pass: 0, fail: 1 });
   // A pick made before the draw worked out another outcome gives way to that outcome: the draw
@@ -479,16 +478,17 @@ function actorOf(board: BoardView, decision: DecisionView) {
 }
 
 /**
- * Whether a token of the app's `drawn` reads how much the test failed by
- * (`ReferenceRowView.failMarginMatters`), as each token resolves (`answeredTokens`: a token
+ * Whether a token of the app's `drawn` reads the margin of the test's `outcome`
+ * (`ReferenceRowView.marginMatters`), as each token resolves (`answeredTokens`: a token
  * treated as another resolves the other's effect).
  */
-function readsFailMargin(board: BoardView, drawn: TestDraw): boolean {
+function drawnReadsMargin(board: BoardView, drawn: TestDraw, outcome: string): boolean {
   const { revealed, resolved } = answeredTokens(drawn);
   const tokens = resolved ?? revealed;
   return (
     board.reference?.rows.some(
-      ({ token, failMarginMatters }) => failMarginMatters === true && tokens.includes(token),
+      ({ token, marginMatters }) =>
+        marginMatters?.some((read) => read === outcome) === true && tokens.includes(token),
     ) === true
   );
 }

@@ -7,11 +7,12 @@ type UiLanguage = (typeof UI_LANGUAGES)[number];
 
 /**
  * The table the app lies on (MD.7, product.md "Design language"): a playmat with its own table
- * colours. `nightAndBrass` is the sea-green table with brass, `stars` a dark star chart with a
- * nebula, `rlyeh` a drowned city, `parchment` the one light table, for a bright room. Paper, cards
- * and the game's colours stay the same on every table.
+ * colours. `deep` is the drowned deep the app opens on, tentacles coiling out of the dark water,
+ * `nightAndBrass` the sea-green table with brass, `stars` a dark star chart with a nebula, `rlyeh` a
+ * drowned city, `parchment` the one light table, for a bright room. Paper, cards and the game's
+ * colours stay the same on every table.
  */
-export const TABLE_SKINS = ['nightAndBrass', 'stars', 'rlyeh', 'parchment'] as const;
+export const TABLE_SKINS = ['deep', 'nightAndBrass', 'stars', 'rlyeh', 'parchment'] as const;
 export type TableSkin = (typeof TABLE_SKINS)[number];
 
 /** Whether `skin` is a light table, which the stylesheets' light colours (`data-theme`) go with. */
@@ -115,7 +116,7 @@ export interface Settings {
 export const DEFAULT_SETTINGS: Settings = {
   ownedPacks: [],
   cardLanguage: 'en',
-  tableSkin: 'nightAndBrass',
+  tableSkin: 'deep',
   tokenSet: 'resin',
   cardTheme: 'exact',
   enemyTokens: 'art',
@@ -132,8 +133,21 @@ export const DEFAULT_SETTINGS: Settings = {
  */
 export const SETTINGS_STORAGE_KEY = 'arkham-companion.settings';
 
+/** Saved beside the settings by every version that knows the `deep` table (`isFormerDefaultSkin`). */
+const DEEP_TABLE_MARK = 'deepTable';
+
 function oneOf<T extends string>(options: readonly T[], value: unknown): T | undefined {
   return options.find((option) => option === value);
+}
+
+/**
+ * Whether the saved table skin is the night and brass table from before `deep` became the default.
+ * Every save wrote the whole settings, so a device that never picked a table has it saved as well;
+ * it opens on the new default once, and a night and brass table picked since carries
+ * `DEEP_TABLE_MARK` and stays.
+ */
+function isFormerDefaultSkin(raw: Record<string, unknown>): boolean {
+  return raw.tableSkin === 'nightAndBrass' && raw[DEEP_TABLE_MARK] !== true;
 }
 
 function parseSettings(value: unknown): Settings {
@@ -151,7 +165,7 @@ function parseSettings(value: unknown): Settings {
     // goes on the next save, which no longer writes it.
     tableSkin:
       (raw.theme === 'light' ? 'parchment' : undefined) ??
-      oneOf(TABLE_SKINS, raw.tableSkin) ??
+      (isFormerDefaultSkin(raw) ? undefined : oneOf(TABLE_SKINS, raw.tableSkin)) ??
       DEFAULT_SETTINGS.tableSkin,
     tokenSet: oneOf(TOKEN_SETS, raw.tokenSet) ?? DEFAULT_SETTINGS.tokenSet,
     cardTheme:
@@ -185,7 +199,10 @@ export function loadSettings(): Settings {
 /** Persists the settings; failures are logged but not thrown because losing a preference beats crashing. */
 export function saveSettings(settings: Settings): void {
   try {
-    localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(settings));
+    localStorage.setItem(
+      SETTINGS_STORAGE_KEY,
+      JSON.stringify({ ...settings, [DEEP_TABLE_MARK]: true }),
+    );
   } catch (error) {
     // Quota exceeded or storage unavailable: the in-memory settings still apply this session.
     console.warn('Could not save settings; they apply for this session only.', error);

@@ -38,6 +38,7 @@ import type {
   CampaignStoryRecorded,
   SupplyCrossedOff,
   SupplyRecorded,
+  TraumaSuffered,
   InvestigatorRestricted,
   KeyMoved,
   ModifierAdded,
@@ -148,6 +149,8 @@ export function apply(state: GameState, event: Event): GameState {
       return applyKeyMoved(state, event);
     case 'CampaignStoryRecorded':
       return applyCampaignStoryRecorded(state, event);
+    case 'TraumaSuffered':
+      return applyTraumaSuffered(state, event);
     case 'SupplyRecorded':
     case 'SupplyCrossedOff':
       return applySupplyChanged(state, event);
@@ -317,6 +320,7 @@ export function apply(state: GameState, event: Event): GameState {
     case 'CommandDeferred':
     case 'SkillTestResolved':
     case 'EnemyAttackBegan':
+    case 'ExplorationBegan':
     case 'HauntedResolved':
     case 'EnemyAttacked':
     case 'EnemyEvaded':
@@ -478,6 +482,19 @@ function applySupplyChanged(
   };
 }
 
+/** `TraumaSuffered`: the state after it (`apply`). */
+function applyTraumaSuffered(
+  state: GameState,
+  { investigatorId, trauma }: TraumaSuffered,
+): GameState {
+  const code = state.investigators.find(({ id }) => id === investigatorId)?.code;
+  if (code === undefined) return state;
+  return {
+    ...state,
+    traumaSufferedInGame: [...(state.traumaSufferedInGame ?? []), { code, trauma }],
+  };
+}
+
 /** `ModifierAdded`: the state after it (`apply`). */
 function applyModifierAdded(state: GameState, event: ModifierAdded): GameState {
   return {
@@ -609,10 +626,14 @@ function moveCard(state: GameState, cardId: InstanceId, to: Zone, index?: number
   order = withZoneOrder(order, toKey, insertedAt(order[toKey] ?? [], cardId, index));
   // A gained surge belongs to one draw of the card, wherever its revelation puts it; drawing it again starts afresh.
   const drawn = to.kind === 'resolving' ? withoutKey(card, 'gainedSurge') : card;
+  const sourced: CardInstance =
+    to.kind === 'resolving' && card.zone.kind === 'scenarioDeck'
+      ? { ...drawn, drawnFrom: card.zone.deck }
+      : withoutKey(drawn, 'drawnFrom');
   // A location leaving play is in front of no one any more, wherever it comes back.
-  const placed = to.kind === 'location' ? drawn : withoutKey(drawn, 'inFrontOf');
+  const placed = to.kind === 'location' ? sourced : withoutKey(sourced, 'inFrontOf');
   // An explored location waits for the players to place it; once it moves, it has been.
-  const kept = withoutKey(placed, 'exploredBy');
+  const kept = withoutKey(withoutKey(placed, 'exploredBy'), 'exploredAlongside');
   // A location leaving play loses its flood token with its other tokens.
   const dried = to.kind === 'location' ? kept : withoutKey(kept, 'flood');
   // Barriers stand between two locations in play, so one leaving play takes those around it away.

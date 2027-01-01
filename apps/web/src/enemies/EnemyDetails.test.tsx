@@ -82,7 +82,11 @@ describe('EnemyDetails', () => {
     const texts = (role: 'term' | 'definition') =>
       screen.getAllByRole(role, { hidden: true }).map((value) => value.textContent);
     expect(texts('term')).toEqual(['Fight', 'Health', 'Evade']);
-    expect(texts('definition')).toEqual(['3', '2 / 3', '2']);
+    expect(texts('definition')).toEqual(['3', '', '2']);
+    // Its health is drawn, a moon for each of its 3 points, the damaged one empty.
+    const moons = screen.getByRole('img', { name: '2 / 3', hidden: true });
+    expect(moons.querySelectorAll('circle')).toHaveLength(3);
+    expect(moons.querySelectorAll('circle[data-empty]')).toHaveLength(1);
   });
 
   it("writes the ghoul's traits, keywords and victory points on its card", () => {
@@ -222,6 +226,8 @@ describe('EnemyDetails', () => {
       expect(screen.getByRole('dialog', { hidden: true, name: 'Fight ghoul' })).toBe(details);
       expect(within(details).getByRole('img', { hidden: true, name: 'Fight 3' })).toBeDefined();
       expect(within(details).queryByRole('button', { hidden: true, name: 'Close' })).toBeNull();
+      // The question can be lowered to reach the table, which has alder's counters.
+      expect(within(details).queryByText('Resources')).toBeNull();
     });
 
     it('leaves a decision that was open before it opened to the screen', () => {

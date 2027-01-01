@@ -470,7 +470,7 @@ const followALead: CardAction = {
             },
           ),
           shuffleScenarioDeck(leadsDeck),
-          shuffleEncounterTopInto(leadsDeck, 1),
+          ...shuffleEncounterTopInto(leadsDeck, 1),
         ],
       })),
     ),
@@ -845,7 +845,7 @@ export const vanishingOfElinaHarperOwnCardDefs: readonly CardStats[] = [
     connectsTo: ['diamond', 'star', 'tilde', 'plus'],
     shroud: 2,
     cluesPerInvestigator: 2,
-    abilities: [afterTest('investigate', 'fail', shuffleEncounterTopInto(leadsDeck, 1))],
+    abilities: [afterTest('investigate', 'fail', ...shuffleEncounterTopInto(leadsDeck, 1))],
   }),
   hideout('esotericOrderOfDagon', {
     code: codes.esotericOrderOfDagon,

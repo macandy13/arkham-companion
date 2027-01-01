@@ -24,7 +24,6 @@ import {
   CountCircle,
   RisingDelta,
   SCAN_TO_TILE,
-  SetMedallion,
   TILE_PER_SCAN,
   ArtWindow,
 } from '../catalog/cardFace';
@@ -38,7 +37,7 @@ import { heldTokens, type GameTokenKind } from '../tokens/GameToken';
 import { keyName } from '../tokens/keyName';
 import { SvgKey } from '../tokens/SvgKey';
 import { FloodWater } from './FloodWater';
-import { LOCATION_FACE, LocationOrnament } from './cardOrnament';
+import { LOCATION_FACE, PhotoCaption, Pin } from './cardOrnament';
 import { HostChanges, TriggerChip } from './HostChanges';
 import { connectionGlyph } from './connectionSymbol';
 import {
@@ -79,24 +78,26 @@ export type TilePiece =
   | { enemyDamage: MapEnemyView };
 
 /**
- * One location as a landscape tile at (`x`, `y`) (ML.1), drawn in layers after the printed
- * location card: a face for the side the location shows (revealed or not), the art area filling
- * the tile with that side's pattern, and over it the face in face units (`data-face`,
- * `LOCATION_FACE`): the frame (`LocationOrnament`), the name on the name plate along the top and
- * the type under the set medallion at the foot. When the side has a picture
+ * One location as an instant photograph at (`x`, `y`) (ML.1), pinned to the table a little askew
+ * (`turn`, in degrees): its white paper, the art area with the pattern of the side the location
+ * shows (revealed or not), and over it the face in face units (`data-face`, `LOCATION_FACE`): the
+ * strip of paper at the foot (`PhotoCaption`) with the name written on it by hand, and the pin
+ * (`Pin`). When the side has a picture
  * (`LocationView.image`), its art shows once it has loaded (`data-picture`), cut out of the card
  * into the art window (`ART_WINDOW`, the nested `svg`) in every card theme, since the tile has no
  * room for the whole portrait card. On the face lies what the game tracks: once revealed the
  * shroud (with what attachments add, and a badge with the change from the printed one) in the
  * lower left corner and a clue token with the clues left in the lower right one (`CountCircle`),
+ * before that a question mark in the shroud's place (`Unrevealed`),
  * and its doom and any other token a
- * card placed on it (horror from Curtain Call: `otherTokens`, MH.1a) on either side of the
- * medallion, then its keys as the chaos tokens they are (`LocationView.keys`, MC8.12b); over the face its actions, forced effects and reminders as pills under the name
- * plate (`LocationPills`, ML.3); a strip per attached card tucked under its foot (`AttachedStrips`,
+ * card placed on it (horror from Curtain Call: `otherTokens`, MH.1a) along the art's foot,
+ * then its keys as the chaos tokens they are (`LocationView.keys`, MC8.12b); over the face its actions, forced effects and reminders as pills at the art's
+ * top (`LocationPills`, ML.3); a strip per attached card tucked under its foot (`AttachedStrips`,
  * ML.4); then each vehicle there as a plate down the left edge carrying the pawns of those in it
  * (`VehicleToken`, MC7.10b), and a pawn per other investigator there, each with the enemies
  * engaged with them beside it, and a round token per other enemy at it down the right edge, clear
  * of the shroud and clue discs (`piecesOnTile`).
+ * The tile `here`, where the investigator whose turn it is stands, is framed in gold and glows.
  * `enemies` and `investigators` are the open game's pieces at this location, and `turnOrder`
  * says whose pawns carry the lead and turn markers; `dragOf` gives the drag handlers of each
  * piece that can be dragged now. A tap on the tile, or its details button in
@@ -124,6 +125,8 @@ export function LocationTile({
   onRead,
   onDoubleTap,
   pickable = false,
+  here = false,
+  turn = 0,
   x,
   y,
 }: {
@@ -157,12 +160,15 @@ export function LocationTile({
   onDoubleTap?: (tile: SVGGElement) => void;
   /** Lit as a location the players may pick now (`MapBoard`'s `pickable`). */
   pickable?: boolean;
+  /** Whether the investigator whose turn it is stands here. */
+  here?: boolean;
+  /** How far the photograph is turned, in degrees (`tileTurn`). */
+  turn?: number;
   x: number;
   y: number;
 }) {
   const { t } = useTranslation();
   const picture = useCardPicture(location.image);
-  const pieces = piecesOnTile(investigators, enemies, vehicles);
   const footTokens: { kind: GameTokenKind; count: number }[] = [
     ...(location.doom ? [{ kind: 'doom' as const, count: location.doom }] : []),
     ...heldTokens(location.otherTokens).map(([kind, count]) => ({ kind, count })),
@@ -172,9 +178,10 @@ export function LocationTile({
   const level = useContext(TileLevelContext);
   const far = level === 'far';
   // On the map the near level's page can't hang below the tile, where the next row lies, so the
-  // tile lays itself out like the card within its own size: the foot rises onto the page.
+  // tile lays itself out like the card within its own size: the caption rises onto the page.
   const near = level === 'near';
-  const raised = near ? `translate(0 ${-NEAR_TILE.footLift})` : undefined;
+  const pieces = piecesOnTile(investigators, enemies, vehicles, { near });
+  const raised = near ? `translate(0 ${-NEAR_TILE.captionLift})` : undefined;
   const grown = (centre: Point) =>
     far ? shrinkAround(centre, LOCATION_FACE.farDiscScale) : undefined;
   const pressedAt = useRef<Point>(undefined);
@@ -200,7 +207,8 @@ export function LocationTile({
       data-side={location.revealed ? 'revealed' : 'unrevealed'}
       data-picture={picture?.shown ? 'shown' : undefined}
       data-pickable={pickable || undefined}
-      transform={`translate(${x} ${y})`}
+      data-here={here || undefined}
+      transform={`translate(${x} ${y})${turn === 0 ? '' : ` rotate(${turn} ${TILE.width / 2} ${TILE.height / 2})`}`}
       onPointerDown={onTap || onDoubleTap ? onPointerDown : undefined}
       onClick={onTap || onDoubleTap ? onClick : undefined}
     >
@@ -210,9 +218,35 @@ export function LocationTile({
       {picture && <ArtWindow picture={picture} area={LOCATION_ART} box={ART_WINDOW} />}
       {location.flood && <FloodWater level={location.flood} />}
       {page && <NearPage card={page} location={location} />}
-      <g data-face="" transform={SCAN_TO_TILE} clipPath="url(#location-face-corners)">
-        <LocationOrnament footLift={near ? NEAR_TILE.footLift : 0} />
-        <NameBand location={location} raised={raised} />
+      <g data-face="" transform={SCAN_TO_TILE}>
+        <PhotoCaption captionLift={near ? NEAR_TILE.captionLift : 0} />
+        <g transform={raised}>
+          <NameBand location={location} />
+        </g>
+        <Pin />
+      </g>
+      {/* Under the discs, which lie on a plate that passes them at the near level (`piecesOnTile`). */}
+      {pieces.map(
+        (piece) =>
+          'vehicle' in piece && (
+            <VehicleToken
+              key={piece.vehicle.card.id}
+              vehicle={piece.vehicle}
+              investigators={investigators}
+              centre={piece.centre}
+              hullEnd={piece.hullEnd}
+              onOpen={onOpenVehicle && (() => onOpenVehicle(piece.vehicle))}
+            />
+          ),
+      )}
+      <g data-face="" transform={SCAN_TO_TILE}>
+        {!location.revealed && (
+          <g transform={raised}>
+            <g transform={grown(LOCATION_FACE.shroud)}>
+              <Unrevealed />
+            </g>
+          </g>
+        )}
         {location.revealed && (
           <g transform={raised}>
             <g transform={grown(LOCATION_FACE.shroud)}>
@@ -220,6 +254,7 @@ export function LocationTile({
                 value={location.shroud}
                 printed={location.printedShroud}
                 centre={LOCATION_FACE.shroud}
+                radius={LOCATION_FACE.disc.radius}
               />
             </g>
             <g transform={grown(LOCATION_FACE.clues)}>
@@ -249,7 +284,7 @@ export function LocationTile({
                         : t(`tokens.${kind}.count`, { count })
                     }
                     centre={centre}
-                    radius={LOCATION_FACE.disc.radius}
+                    radius={LOCATION_FACE.tokens.radius}
                   />
                 </Grip>
               </g>
@@ -269,7 +304,7 @@ export function LocationTile({
                   token={key}
                   faceDown={faceDown}
                   centre={centre}
-                  radius={LOCATION_FACE.disc.radius}
+                  radius={LOCATION_FACE.tokens.radius}
                 />
               </g>
             );
@@ -279,19 +314,6 @@ export function LocationTile({
       {location.symbol && <ConnectionSymbol symbol={location.symbol} />}
       {onOpen && <DetailsButton location={location} onOpen={onOpen} />}
       <LocationPills location={location} reminders={remindersOn({ card: location.id })} />
-      {pieces.map(
-        (piece) =>
-          'vehicle' in piece && (
-            <VehicleToken
-              key={piece.vehicle.card.id}
-              vehicle={piece.vehicle}
-              investigators={investigators}
-              centre={piece.centre}
-              hullEnd={piece.hullEnd}
-              onOpen={onOpenVehicle && (() => onOpenVehicle(piece.vehicle))}
-            />
-          ),
-      )}
       {pieces.map((piece) =>
         'vehicle' in piece ? null : 'investigator' in piece ? (
           <Pawn
@@ -321,42 +343,37 @@ export function LocationTile({
 }
 
 /**
- * The face's name and type, in face units: the location's name on the name plate, centred like
- * the printed name and shrunk to fit its width when it is long, so it never reaches the
- * connection symbol or the details button, and on the plate under the set medallion "Location",
- * or on an unrevealed tile "Unrevealed", since that side shows no shroud or clues.
+ * The location's name, in face units, written by hand on the strip at the photograph's foot and
+ * shrunk to fit it when it is long, so it never reaches the shroud and clue discs.
  */
-function NameBand({
-  location,
-  raised,
-}: {
-  location: LocationView;
-  /** The near level's lift of the foot plate, which carries the medallion (`NEAR_TILE`). */
-  raised: string | undefined;
-}) {
-  const { t } = useTranslation();
+function NameBand({ location }: { location: LocationView }) {
   const name = useRef<SVGTextElement>(null);
   const { x, y, width } = LOCATION_FACE.name;
   const far = useContext(TileLevelContext) === 'far';
   const { farName } = LOCATION_FACE;
   const grow = far ? farName.scale : 1;
   const scale = grow * useShrinkToFit(name, far ? farName.width / grow : width, location.name);
-  const { medallion } = LOCATION_FACE;
   return (
-    <>
-      <text ref={name} x={x} y={y} transform={shrinkAround({ x, y }, scale)}>
-        {location.name}
+    <text ref={name} data-part="name" x={x} y={y} transform={shrinkAround({ x, y }, scale)}>
+      {location.name}
+    </text>
+  );
+}
+
+/**
+ * The mark of a location nobody has entered yet, in the shroud's place, which that side of the card
+ * doesn't print: a question mark on a faint disc.
+ */
+function Unrevealed() {
+  const { t } = useTranslation();
+  const { x, y } = LOCATION_FACE.shroud;
+  return (
+    <g role="img" aria-label={t('map.unrevealed')} data-token="unrevealed">
+      <circle cx={x} cy={y} r={LOCATION_FACE.disc.radius} />
+      <text x={x} y={y}>
+        ?
       </text>
-      <g transform={raised}>
-        <SetMedallion
-          centre={medallion}
-          radius={medallion.radius}
-          plateWidth={medallion.plateWidth}
-          type={t(location.revealed ? 'map.location' : 'map.unrevealed')}
-          set={location.encounterSet}
-        />
-      </g>
-    </>
+    </g>
   );
 }
 
@@ -410,7 +427,7 @@ function Grip({
 
 /**
  * The location's shroud, a disc with its number on the face, centred on `centre`, in face units
- * on the tile and in scan units on the portrait card (`LocationCard`), whose discs are as large.
+ * on the tile and in scan units on the portrait card (`LocationCard`), `radius` large.
  * When the cards in play change it from the `printed` one (Obscuring Fog: +2), the number shows
  * the shroud now and a red badge on the disc's upper right the change, so the players see at a
  * glance that a card raised it; assistive technology reads both. A change of the value plays its
@@ -420,16 +437,17 @@ export function Shroud({
   value,
   printed,
   centre: { x, y },
+  radius,
 }: {
   value: number;
   printed: number;
   centre: Point;
+  radius: number;
 }) {
   const { t } = useTranslation();
   const change = useCountChange(value);
-  const { radius } = LOCATION_FACE.disc;
   const modified = value - printed;
-  const badge = shroudBadgeCentre({ x, y });
+  const badge = shroudBadgeCentre({ x, y }, radius);
   return (
     <g
       key={change?.key}
@@ -449,7 +467,7 @@ export function Shroud({
       </text>
       {modified !== 0 && (
         <g data-part="change">
-          <circle cx={badge.x} cy={badge.y} r={SHROUD_BADGE_RADIUS} />
+          <circle cx={badge.x} cy={badge.y} r={radius * SHROUD_BADGE_SHARE} />
           <text x={badge.x} y={badge.y}>
             {signed(modified)}
           </text>
@@ -460,21 +478,20 @@ export function Shroud({
   );
 }
 
-/** The red badge with a shroud's change: a little under half the disc, so "+2" stays readable. */
-const SHROUD_BADGE_RADIUS = 11;
+/** The red badge with a shroud's change: half as large as the disc, so "+2" stays readable. */
+const SHROUD_BADGE_SHARE = 0.5;
 
 /**
- * Where the badge of a changed shroud sits on the disc centred on `disc`: on its rim at the upper
+ * Where the badge of a changed shroud sits on the disc of `radius` centred on `disc`: on its rim at the upper
  * right, towards the art, so it never leaves the tile at its lower left corner.
  */
-function shroudBadgeCentre(disc: Point): Point {
-  const reach = LOCATION_FACE.disc.radius * Math.SQRT1_2;
+function shroudBadgeCentre(disc: Point, radius: number): Point {
+  const reach = radius * Math.SQRT1_2;
   return { x: disc.x + reach, y: disc.y - reach };
 }
 
 /**
- * The location's abilities as pills hanging under the name plate on the right, over the art, one
- * line each, so the players see on the map what a location offers or does to them before they move
+ * The location's abilities as pills at the top of the art on the right, one line each, so the players see on the map what a location offers or does to them before they move
  * there: each action it prints (`LocationView.printedActions`) as the action symbol for each action
  * it costs, or the free symbol, and its name ("Resign."); each forced or reaction ability a pill can
  * say whole (`LocationView.triggers`) as its glyph chain (`TriggerChip`, the Cellar's forced
@@ -664,7 +681,7 @@ function AttachedStrips({
 
 /**
  * The page in the tile's lower part on the map at the near level (`NEAR_TILE`, ML.6b), under the
- * risen foot plate, as the printed card's lower half: what the card prints (`LocationCardText`).
+ * risen caption, as the printed card's lower half: what the card prints (`LocationCardText`).
  */
 function NearPage({ card, location }: { card: CardFaceView; location: LocationView }) {
   return (
@@ -706,13 +723,12 @@ export function ConnectionSymbol({
 
 /**
  * Where a tile's top left corner disc sits, the connection symbol, and its details button mirrored
- * in the top right one: on the name plate's left end, half its height down, with a radius of 13.5
- * face units, as the card prints the symbol beside its name.
+ * in the top right one: on the corner of the art, half over the photograph's border.
  */
-const CORNER_DISC: Point = { x: 26 * TILE_PER_SCAN, y: CONTENT.band / 2 };
+const CORNER_DISC: Point = { x: 16, y: 16 };
 
-/** The symbol's disc, as large as the printed one beside the name. */
-export const CONNECTION_RADIUS = 13.5 * TILE_PER_SCAN;
+/** The symbol's disc, larger than the printed one, as it has no name plate round it. */
+export const CONNECTION_RADIUS = 9;
 
 /** The glyph's reach from the disc's centre: a third of the disc, like the printed one. */
 const CONNECTION_GLYPH_SIZE = CONNECTION_RADIUS / 3;
@@ -720,7 +736,8 @@ const CONNECTION_GLYPH_SIZE = CONNECTION_RADIUS / 3;
 /**
  * The tile's details button, a round button with an "i" in its top right corner, across the name
  * from the connection symbol, named after the location. It is the keyboard's way to the
- * details, which a tap on the tile also opens. It is an SVG group rather than an HTML button,
+ * details, which a tap on the tile also opens, so it shows only under the pointer or the keyboard's
+ * focus and leaves the photograph clear. It is an SVG group rather than an HTML button,
  * since it sits inside the drawing, so it takes the keyboard (Enter, Space) itself; its click is
  * the tile's, which opens the details.
  */

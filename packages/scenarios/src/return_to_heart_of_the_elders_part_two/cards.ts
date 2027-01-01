@@ -233,7 +233,7 @@ export const returnToHeartOfTheEldersPartTwoCardDefs: readonly CardStats[] = [
     code: codes.scenarioCard,
     name: 'Return to Heart of the Elders, Part 2',
     set: RETURN_TO_KNYAN_SET,
-    abilities: [afterSuccessfulExploration(shuffleEncounterTopInto(explorationDeck, 1))],
+    abilities: [afterSuccessfulExploration(...shuffleEncounterTopInto(explorationDeck, 1))],
   }),
   build.location({
     code: codes.ruinsOfKnYan,

@@ -8,7 +8,7 @@ import {
   type TokenAmount,
 } from './cards';
 import { cardsInPlay, hasActiveAbilities } from './doom';
-import type { InvestigatorId } from './ids';
+import type { DecisionId, InvestigatorId } from './ids';
 import type { UsageLimit, UsagePeriod } from './usage_limits';
 import { lastingChanges, setValueOf } from './lasting_modifiers';
 import {
@@ -177,7 +177,7 @@ export type Modifier = ModifierChange & { while?: AbilityCondition };
 type ModifierChange =
   | {
       value: LocationValue;
-      of: Extract<CardScope, 'self' | 'host' | 'eachLocation'>;
+      of: Extract<CardScope, 'self' | 'host' | 'itsLocation' | 'eachLocation'>;
       by: ModifierAmount;
       /**
        * Only the locations of the scope this matches ("while Relic of Ages is attached to a
@@ -191,10 +191,17 @@ type ModifierChange =
        * investigator is the `you()` of `by` and `while` (`ModifiedSubject.investigatedBy`).
        */
       whileInvestigating?: true;
+      /**
+       * "[reaction] When you investigate Waterfall: … reduce [its] shroud by 3 for this
+       * investigation": the investigator is asked as they investigate (`Investigate.usesOptional`),
+       * since a lower shroud can also be unwelcome (Look what I found! wants a failed test). It
+       * needs `whileInvestigating`.
+       */
+      optional?: OptionalUse;
     }
   | {
       value: EnemyValue;
-      of: Exclude<CardScope, 'eachTreachery' | 'eachLocation' | 'currentAgenda'>;
+      of: Exclude<CardScope, 'eachTreachery' | 'itsLocation' | 'eachLocation' | 'currentAgenda'>;
       by: ModifierAmount;
       /**
        * Only the enemies of the scope this matches ("each [[Serpent]] enemy gets +1 evade",
@@ -208,7 +215,7 @@ type ModifierChange =
        */
       whileAtLocationWithout?: TokenKind;
     }
-  | { value: AgendaValue; of: 'self' | 'currentAgenda'; by: ModifierAmount }
+  | { value: AgendaValue; of: 'self' | 'currentAgenda' | 'host'; by: ModifierAmount }
   | { value: SkillName; of: InvestigatorScope; by: ModifierAmount }
   | { value: InvestigatorLimit; of: InvestigatorScope; by: ModifierAmount }
   | { value: InvestigatorValue; of: InvestigatorScope; by: ModifierAmount }
@@ -216,6 +223,14 @@ type ModifierChange =
   | TestedSkillModifier
   | ActionCostModifier
   | LocationActionCostModifier;
+
+/** The question whether to use a modifier that is a reaction: its id and the i18n keys of its words. */
+export interface OptionalUse {
+  id: DecisionId;
+  prompt: string;
+  use: string;
+  decline: string;
+}
 
 /**
  * How much a value modifier changes: a number, one per investigator ("+1 health per investigator",
@@ -236,6 +251,8 @@ export type ModifiedSubject =
       card: CardInstance;
       /** The investigator investigating the location `card` now, whom `whileInvestigating` reads. */
       investigatedBy?: InvestigatorId;
+      /** They use the `optional` modifiers of that investigation; without it those don't count. */
+      usesOptional?: boolean;
     }
   | { kind: 'investigator'; investigatorId: InvestigatorId };
 
@@ -255,13 +272,15 @@ export function modifiersOn(
   state: GameState,
   subject: ModifiedSubject,
 ): readonly ActiveModifier[] {
-  const you = subject.kind === 'card' ? subject.investigatedBy : undefined;
+  const { investigatedBy: you, usesOptional = false } =
+    subject.kind === 'card' ? subject : { investigatedBy: undefined };
   return cardsInPlay(state)
     .filter((source) => hasActiveAbilities(ctx, state, source))
     .flatMap((source) =>
       (cardStats(ctx.cards, source.code).modifiers ?? [])
         .filter((modifier) => names(ctx, state, source, modifier, subject))
         .filter((modifier) => !('whileInvestigating' in modifier) || you !== undefined)
+        .filter((modifier) => optionalUse(modifier) === undefined || usesOptional)
         // After `names`, so a condition that reads an investigator's modified limits never asks
         // for the modifier it decides.
         .filter(
@@ -275,6 +294,32 @@ export function modifiersOn(
           by: amountOf(ctx, state, source, modifier.by, you),
         })),
     );
+}
+
+/** The question `modifier` asks before it counts, if it is a reaction. */
+function optionalUse(modifier: Modifier): OptionalUse | undefined {
+  return 'optional' in modifier ? modifier.optional : undefined;
+}
+
+/**
+ * The question whether to use a modifier of `location` that is a reaction to `investigator`
+ * investigating it, while its condition holds; undefined when there is none to use.
+ */
+export function optionalUseWhenInvestigating(
+  ctx: EngineContext,
+  state: GameState,
+  location: CardInstance,
+  investigator: InvestigatorId,
+): OptionalUse | undefined {
+  const subject = {
+    kind: 'card',
+    card: location,
+    investigatedBy: investigator,
+    usesOptional: true,
+  } as const;
+  return modifiersOn(ctx, state, subject)
+    .map(({ modifier }) => optionalUse(modifier))
+    .find((use) => use !== undefined);
 }
 
 /** What `amount` of a modifier on `source` comes to now (`ModifierAmount`), `you()` being `you`. */
@@ -297,6 +342,8 @@ function amountOf(
  */
 export interface ReadFor {
   investigatedBy?: InvestigatorId | undefined;
+  /** They use the reactions that change it (`Modifier`'s `optional`). */
+  usesOptional?: boolean;
 }
 
 /**
@@ -310,9 +357,9 @@ export function effectiveValue(
   state: GameState,
   card: CardInstance,
   value: CardValue,
-  { investigatedBy }: ReadFor = {},
+  readFor: ReadFor = {},
 ): number {
-  const { printed, changes } = modifiedValue(ctx, state, card, value, { investigatedBy });
+  const { printed, changes } = modifiedValue(ctx, state, card, value, readFor);
   return Math.max(
     0,
     changes.reduce((total, { by }) => total + by, printed),
@@ -332,13 +379,13 @@ export function modifiedValue(
   state: GameState,
   card: CardInstance,
   value: CardValue,
-  { investigatedBy }: ReadFor = {},
+  { investigatedBy, usesOptional = false }: ReadFor = {},
 ): { printed: number; changes: CardChange[] } {
   const printed = printedValue(ctx, state, card, value);
   const set = setValueOf(state, card.id, value);
   if (set !== undefined)
     return { printed, changes: [{ cardId: set.sourceId, by: set.setTo - printed }] };
-  const changes = modifiersOn(ctx, state, { kind: 'card', card, investigatedBy })
+  const changes = modifiersOn(ctx, state, { kind: 'card', card, investigatedBy, usesOptional })
     .filter(({ modifier }) => modifier.value === value)
     .map(({ source, by }) => ({ cardId: source.id, by }));
   return {
@@ -465,11 +512,21 @@ export function withModifiedLimits(
 /**
  * The hand size `investigator` discards down to in the upkeep phase: the printed 8
  * (`PRINTED_HAND_SIZE`) plus every active hand size modifier and the players' own change
- * (`Investigator.handSizeChange`), never below 0. The players keep
+ * (`Investigator.handSizeChange`), never below 0. Modifiers that lower it are left out for an
+ * investigator who ignores them (`CardStats.handSizeNotReducedIf`). The players keep
  * their hands, so only the investigator's view shows it (`InvestigatorView.handSize`).
  */
 export function handSize(ctx: EngineContext, state: GameState, investigator: Investigator): number {
-  const change = changeOf(ctx, state, investigator, 'handSize');
+  const ignoresReductions = cardsInPlay(state).some((source) => {
+    const { handSizeNotReducedIf: condition } = cardStats(ctx.cards, source.code);
+    return (
+      condition !== undefined &&
+      hasActiveAbilities(ctx, state, source) &&
+      constantConditionHolds(ctx, state, condition, source, investigator.id)
+    );
+  });
+  const changes = changesOf(ctx, state, investigator, 'handSize');
+  const change = sum(ignoresReductions ? changes.filter((by) => by > 0) : changes);
   return Math.max(0, PRINTED_HAND_SIZE + (investigator.handSizeChange ?? 0) + change);
 }
 
@@ -483,21 +540,19 @@ export function cardCostChange(
   state: GameState,
   investigator: Investigator,
 ): number {
-  return changeOf(ctx, state, investigator, 'cardCost');
+  return sum(changesOf(ctx, state, investigator, 'cardCost'));
 }
 
-/** What every active modifier of `value` changes for `investigator` together. */
-function changeOf(
+/** What each active modifier of `value` changes for `investigator`. */
+function changesOf(
   ctx: EngineContext,
   state: GameState,
   investigator: Investigator,
   value: InvestigatorValue,
-): number {
-  return sum(
-    modifiersOn(ctx, state, { kind: 'investigator', investigatorId: investigator.id })
-      .filter(({ modifier }) => modifier.value === value)
-      .map(({ by }) => by),
-  );
+): number[] {
+  return modifiersOn(ctx, state, { kind: 'investigator', investigatorId: investigator.id })
+    .filter(({ modifier }) => modifier.value === value)
+    .map(({ by }) => by);
 }
 
 /**

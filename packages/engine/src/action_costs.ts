@@ -1,5 +1,5 @@
 import { assertNever, sum } from '@arkham/util';
-import { cardActionOf } from './card_actions';
+import { cardActionOf, type CardAction } from './card_actions';
 import type { EngineContext } from './cards';
 import type { ActionCommand, Command, SpendActions } from './commands';
 import type { InstanceId, InvestigatorId } from './ids';
@@ -208,11 +208,27 @@ function taken(
 }
 
 /**
+ * The actions the card action `printed` costs `investigator`: those its card prints, or for one with
+ * the Evade or Draw designator what that basic action costs them now, as it is one (Rules
+ * Reference, "Action Designators").
+ */
+export function cardActionCost(
+  ctx: EngineContext,
+  state: GameState,
+  investigator: InvestigatorId,
+  { designator, actions = 1 }: Pick<CardAction, 'designator' | 'actions'>,
+): number {
+  return designator === 'evade' || designator === 'draw'
+    ? actionCost(ctx, state, investigator, designator)
+    : actions;
+}
+
+/**
  * The `SpendActions` that pays what the player command `command` costs as an action, which
  * `handle` resolves before the command itself (and before the attacks of opportunity it provokes):
  * a basic action at its current `actionCost`, named so a raise of the round's first is paid once;
  * a card ability with the action symbol one action, or two for "[action][action]:"
- * (`CardAction.actions`), a "[free]" one none. None for a command that is no action. The
+ * (`cardActionCost`), a "[free]" one none. None for a command that is no action. The
  * players still correct the count by hand (`AdjustActions`, `ManualAdjust`), which the log keeps
  * apart from a payment.
  */
@@ -223,14 +239,17 @@ export function actionPayment(
 ): SpendActions | undefined {
   if (command.type === 'UseCardAction') {
     const { investigatorId, cardId, action } = command;
-    const { free, actions = 1 } = cardActionOf(ctx, state, command);
-    return free
+    const printed = cardActionOf(ctx, state, command);
+    return printed.free
       ? undefined
       : {
           type: 'SpendActions',
           investigatorId,
-          amount: actions,
-          for: { kind: 'card', cardId, action },
+          amount: cardActionCost(ctx, state, investigatorId, printed),
+          for:
+            printed.designator === 'evade' || printed.designator === 'draw'
+              ? { kind: 'basic', action: printed.designator }
+              : { kind: 'card', cardId, action },
         };
   }
   if (command.type === 'GiveKeys') {

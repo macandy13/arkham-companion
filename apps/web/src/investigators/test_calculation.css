@@ -11,7 +11,10 @@
   background: none;
 }
 
-/* The four skills in one row, each its glyph from the investigator card and its value. */
+/*
+ * The four skills in one row as they stand on the investigator, each its value and its glyph in
+ * muted ink in pencil dashes, a choice not taken; the one tested (and one a card adds) in full ink with a red pencil line round it.
+ */
 #board dialog[data-shell] section[data-part='skills'] {
   display: block;
 }
@@ -23,12 +26,19 @@
   margin: 0;
   padding: 0;
   list-style: none;
+  justify-items: center;
 }
 
 #board dialog[data-shell] button[data-skill] {
-  width: 100%;
+  position: relative;
+  flex-direction: row-reverse;
   gap: var(--space-2);
-  border-color: var(--color-paper-rim);
+  min-height: var(--touch-target);
+  padding-inline: var(--space-3);
+  border: var(--pencil-line);
+  border-radius: var(--pen-round);
+  background: none;
+  color: var(--color-text-muted);
 }
 
 #board dialog[data-shell] button[data-skill]::before {
@@ -41,15 +51,24 @@
 }
 
 #board dialog[data-shell] button[data-skill] > data {
-  font-family: var(--font-family-print);
+  font-family: var(--font-family);
   font-size: var(--font-size-title);
   font-variant-numeric: lining-nums tabular-nums;
 }
 
 #board dialog[data-shell] button[data-skill][aria-pressed='true'] {
-  border-color: var(--color-accent);
-  background: var(--color-accent);
-  color: var(--color-accent-text);
+  border-color: transparent;
+  background: none;
+  color: var(--color-text);
+}
+
+#board dialog[data-shell] button[data-skill][aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  inset: var(--pencil-reach);
+  background: var(--color-pencil);
+  mask: url('../styles/ornaments/ink_circle.svg') center / 100% 100% no-repeat;
+  pointer-events: none;
 }
 
 /*
@@ -74,28 +93,43 @@
 }
 
 :is(#board dialog[data-shell], #interlude) section[data-part='stepper'] > button {
-  border-radius: var(--radius-round);
+  position: relative;
+  border-color: transparent;
+  background: none;
+  font-size: var(--font-size-title);
+}
+
+/* The pen ring that marks − and + as buttons, smaller than the finger's target round it. */
+:is(#board dialog[data-shell], #interlude) section[data-part='stepper'] > button::after {
+  content: '';
+  position: absolute;
+  inset: var(--pen-ring-inset);
+  border: var(--pen-line);
+  border-radius: var(--pen-ring);
+  pointer-events: none;
 }
 
 :is(#board dialog[data-shell], #interlude) section[data-part='stepper'] > data {
   min-width: var(--button-compact);
-  font-family: var(--font-family-print);
+  font-family: var(--font-family);
   font-size: var(--font-size-title);
   font-variant-numeric: lining-nums tabular-nums;
   text-align: center;
 }
 
 /*
- * The result strip between two rules: the skill value's terms and their sum in a narrow column,
- * the tokens drawn in the middle, the outcome on the right.
+ * The test itself: the skill value on the left, the tokens drawn in the middle, the difficulty on
+ * the right, both numbers in big print with their name in italics under them; the chances, or the
+ * outcome's stamp, in a line under the three.
  */
 #board dialog[data-shell] section[data-part='strip'] {
   display: grid;
-  grid-template-columns: var(--test-calculation-width) minmax(0, 1fr) auto;
-  gap: var(--space-3);
+  grid-template-columns:
+    minmax(0, var(--test-calculation-width)) minmax(0, 1fr)
+    minmax(0, var(--test-calculation-width));
+  gap: var(--space-3) var(--space-2);
   align-items: center;
   padding-block: var(--space-2);
-  border-block: var(--border-width) solid var(--color-paper-rim);
 }
 
 #board dialog[data-shell] section[data-part='strip'] ol {
@@ -104,34 +138,125 @@
   list-style: none;
 }
 
-#board dialog[data-shell] section[data-part='strip'] > ol {
-  color: var(--color-text-muted);
-  font-size: var(--font-size-note);
+#board dialog[data-shell] section[data-part='strip'] > [data-part='value'] {
+  display: grid;
+  justify-items: center;
 }
 
-#board dialog[data-shell] section[data-part='strip'] > ol > li {
+#board dialog[data-shell] section[data-part='strip'] > [data-part='value'] > ol {
   display: flex;
-  justify-content: space-between;
-  gap: var(--space-2);
+  flex-direction: column;
+  align-items: center;
+  font-family: var(--font-family-title);
+  font-size: var(--font-size-field);
+  font-style: italic;
+  text-align: center;
 }
 
-#board dialog[data-shell] section[data-part='strip'] > ol > li:last-child {
-  justify-content: flex-end;
-  border-block-start: var(--border-width) solid var(--color-paper-rim);
-  color: var(--color-text);
-  font-family: var(--font-family-print);
-  font-size: var(--font-size-subtitle);
+/* The sum first and big, what makes it under it; a skill nothing changes needs its number once. */
+#board dialog[data-shell] section[data-part='strip'] > [data-part='value'] > ol > li:last-child,
+#board dialog[data-shell] section[data-part='strip'] > [data-part='against'] data {
+  font-family: var(--font-family);
+  font-size: var(--test-number-size);
+  font-style: normal;
+  font-variant-numeric: lining-nums;
+  line-height: 1;
 }
 
-/* Before the draw, the chance to pass in the outcome's place, as quiet as the skill value's terms. */
+#board dialog[data-shell] section[data-part='strip'] > [data-part='value'] > ol > li:last-child {
+  order: -1;
+}
+
+#board
+  dialog[data-shell]
+  section[data-part='strip']
+  > [data-part='value']
+  > ol
+  > li:first-child:nth-last-child(2)
+  > data {
+  display: none;
+}
+
+/* The modifier under the skill value reads as one line; its name and hint stay for screen readers. */
+#board
+  dialog[data-shell]
+  section[data-part='strip']
+  > [data-part='value']
+  > [data-part='stepper']
+  > p {
+  position: absolute;
+  width: var(--hidden-size);
+  height: var(--hidden-size);
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+#board dialog[data-shell] section[data-part='strip'] > [data-part='value'] > [data-part='stepper'] {
+  position: relative;
+  gap: 0;
+}
+
+#board
+  dialog[data-shell]
+  section[data-part='strip']
+  > [data-part='value']
+  > [data-part='stepper']
+  > data {
+  /* "nothing added" stands on two short lines, or it would run into the token beside it. */
+  max-width: min-content;
+  font-size: var(--font-size-body);
+  line-height: 1.1;
+}
+
+/* The difficulty: a number, or where the players set it, the number between its − and +. */
+#board dialog[data-shell] section[data-part='strip'] > [data-part='against'] {
+  display: grid;
+  justify-items: center;
+  font-family: var(--font-family-title);
+  font-size: var(--font-size-field);
+  font-style: italic;
+}
+
+#board dialog[data-shell] section[data-part='strip'] > [data-part='against'] > p {
+  display: grid;
+  justify-items: center;
+  margin: 0;
+}
+
+#board
+  dialog[data-shell]
+  section[data-part='strip']
+  > [data-part='against']
+  > [data-part='stepper'] {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  gap: 0;
+  justify-items: center;
+}
+
+#board
+  dialog[data-shell]
+  section[data-part='strip']
+  > [data-part='against']
+  > [data-part='stepper']
+  > p {
+  grid-row: 2;
+  grid-column: 1 / -1;
+}
+
+/* Before the draw, the chance to pass under the three columns, as quiet as the skill value's terms. */
 #board dialog[data-shell] section[data-part='strip'] > ul[data-part='odds'] {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  justify-content: center;
   margin: 0;
   padding: 0;
   list-style: none;
   color: var(--color-text-muted);
   font-size: var(--font-size-note);
-  font-variant-numeric: tabular-nums;
-  text-align: end;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
 #board dialog[data-shell] section[data-part='strip'] > ul[data-part='odds'] > li:first-child {
@@ -139,8 +264,8 @@
 }
 
 /*
- * The tokens drawn on one line with the + beside them and their sum under them; while the test
- * waits for one, the draw button where they go. More tokens shrink, so the line still fits.
+ * The tokens drawn on one line, "Reveal another" and their sum under them; while the test waits for
+ * one, the draw button where they go. More tokens shrink, so the line still fits.
  */
 #board dialog[data-shell] section[data-part='strip'] > figure {
   display: grid;
@@ -150,9 +275,24 @@
   margin: 0;
 }
 
-/* The + takes a column of its own beside the tokens, so a lone draw button stays centred. */
-#board dialog[data-shell] section[data-part='strip'] > figure:has(> button[aria-controls]) {
-  grid-template-columns: auto auto;
+/* The draw keeps to one line, over its column's edges where that is narrow (a phone). */
+#board dialog[data-shell] section[data-part='strip'] > figure > button[data-primary] {
+  justify-self: center;
+  padding-inline: var(--gem-padding);
+  white-space: nowrap;
+}
+
+/* A lone token lies in the ring of roots, as the investigator's portrait does. */
+#board
+  dialog[data-shell]
+  section[data-part='strip']
+  > figure:has(> ol > li:only-child)
+  > ol
+  > li
+  > button {
+  width: calc(var(--test-token-size) * var(--test-ring-scale));
+  height: calc(var(--test-token-size) * var(--test-ring-scale));
+  background: var(--ornament-ring) center / contain no-repeat;
 }
 
 #board dialog[data-shell] section[data-part='strip'] > figure:has(> ol > li:nth-child(4)) {
@@ -200,7 +340,7 @@
 }
 
 #board dialog[data-shell] section[data-part='strip'] > figure > ol > li > data {
-  font-family: var(--font-family-print);
+  font-family: var(--font-family);
   font-size: var(--font-size-note);
   font-variant-numeric: lining-nums tabular-nums;
 }
@@ -224,13 +364,25 @@
   opacity: var(--drawn-token-set-aside-opacity);
 }
 
-/* The + that reveals one more token, a round button the size of a token beside them. */
+/* What reveals one more token, in words under those drawn, in the pen outline of the footer's Undo. */
 #board dialog[data-shell] section[data-part='strip'] > figure > button[aria-controls] {
-  width: var(--chaos-token-size);
-  height: var(--chaos-token-size);
-  padding: 0;
-  border-radius: var(--radius-round);
-  font-size: var(--font-size-title);
+  justify-self: center;
+  position: relative;
+  padding: 0 var(--space-3);
+  border: none;
+  background: none;
+  font-family: var(--font-family-title);
+  font-style: italic;
+  white-space: nowrap;
+}
+
+#board dialog[data-shell] section[data-part='strip'] > figure > button[aria-controls]::before {
+  content: '';
+  position: absolute;
+  inset: var(--pen-inset) 0;
+  border: var(--pen-line);
+  border-radius: var(--pen-round);
+  pointer-events: none;
 }
 
 /* What a card does to a drawn token (DrawnTokenList): one row of pills, or the tokens to pick. */
@@ -255,34 +407,57 @@
   --chaos-token-size: var(--test-token-size);
 }
 
-/* The outcome: PASS or FAIL, the total against the difficulty, and by how much. */
+/*
+ * The outcome, stamped on the page in red, or in dark ink when it failed, with the total against
+ * the difficulty and by how much noted before it. A decision's outcomes are the stamps themselves
+ * (`ul[data-outcomes]`, game.css), so its line only notes the numbers.
+ */
 #board dialog[data-shell] section[data-part='strip'] > output {
-  display: grid;
-  justify-items: center;
-  font-family: var(--font-family-print);
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-family-title);
   font-size: var(--font-size-subtitle);
-  line-height: var(--test-outcome-line-height);
-  text-align: center;
+  font-style: italic;
 }
 
-#board dialog[data-shell] section[data-part='strip'] > output > span:first-child {
-  font-size: var(--font-size-title);
-  letter-spacing: var(--test-outcome-letter-spacing);
-  text-transform: uppercase;
+#board dialog[data-shell] section[data-part='strip'] > output[data-outcome] > span:first-child {
+  order: 1;
+  margin: var(--space-2);
+  padding: 0 var(--space-2);
+  rotate: var(--stamp-turn);
+  border: var(--stamp-frame) solid currentcolor;
+  border-radius: var(--stamp-radius);
+  outline: var(--stamp-outline) solid currentcolor;
+  outline-offset: var(--stamp-frame);
+  color: var(--color-stamp);
+  font-family: var(--font-family-newspaper);
+  font-size: var(--stamp-size);
+  font-style: normal;
+  mix-blend-mode: multiply;
 }
 
-#board dialog[data-shell] section[data-part='strip'] > output > span:last-child {
-  color: var(--color-text-muted);
-  font-family: var(--font-family);
-  font-size: var(--font-size-note);
+#board
+  dialog[data-shell]
+  section[data-part='strip']
+  > output[data-outcome='fail']
+  > span:first-child {
+  color: var(--color-stamp-fail);
 }
 
-#board dialog[data-shell] section[data-part='strip'] > output[data-outcome='pass'] {
-  color: var(--color-clue);
-}
-
-#board dialog[data-shell] section[data-part='strip'] > output[data-outcome='fail'] {
-  color: var(--color-doom);
+#board
+  dialog:has(ul[data-outcomes])
+  section[data-part='strip']
+  > output[data-outcome]
+  > span:first-child {
+  position: absolute;
+  width: var(--hidden-size);
+  height: var(--hidden-size);
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
 #board dialog[data-shell] section[data-part='strip'] > p {
@@ -306,6 +481,29 @@
   min-width: var(--touch-target);
   min-height: var(--touch-target);
   font-size: var(--font-size-body);
+}
+
+/*
+ * On a phone the sheet is as wide as three columns can be: the steppers' buttons are narrower than
+ * tall there, and the draw takes a line of its own under the numbers.
+ */
+@media (orientation: portrait) and (max-width: 40rem) {
+  #board dialog[data-shell] section[data-part='strip'] [data-part='stepper'] > button {
+    min-width: var(--test-step-width);
+    padding: 0;
+  }
+
+  #board dialog[data-shell] section[data-part='strip'] > figure:has(> button[data-primary]) {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+
+  #board
+    dialog[data-shell]
+    section[data-part='strip']:has(> figure > button[data-primary])
+    > [data-part='against'] {
+    grid-column: 3;
+  }
 }
 
 /*

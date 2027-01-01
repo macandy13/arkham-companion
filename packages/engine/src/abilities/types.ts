@@ -30,7 +30,7 @@ import type {
   TokenKind,
   InvestigatorStatus,
 } from '../state';
-import type { Zone } from '../zone';
+import type { ScenarioDeck, Zone } from '../zone';
 import type { LogCondition } from '../campaign/campaign_log';
 import type { FloodedFilter } from '../flood';
 
@@ -75,6 +75,12 @@ export type WindowEvent =
    * the phase. The upkeep phase ends with the round, so its end is `roundEnds`.
    */
   | { on: 'phaseEnds'; phase: EndingPhase }
+  /**
+   * "When the [mythos / investigation / enemy] phase begins" (The Custodian), for every card in
+   * play, naming no investigator: opened by the `PhaseChanged` that enters the phase, after the
+   * `phaseEnds` of the one before and ahead of the phase's own steps.
+   */
+  | { on: 'phaseBegins'; phase: EndingPhase }
   /**
    * "When enemies attack during the enemy phase" (Eztli Guardian): step 3.3 is reached, before its
    * attacks are listed and whether any enemy is engaged (FAQ on Eztli Guardian), for every card in
@@ -203,7 +209,8 @@ export type WindowEvent =
    * "After you draw a [[Hex]] card" (Chapultepec Hill): the draw is over, the card's revelation
    * resolved, the card placed, spawned or discarded, and its surge, the cards drawn together with
    * it and any "Then" of the draw resolved (Rules Reference, "After", "Effects" and "Then").
-   * Heard by the drawer's own cards (`yours`), naming the drawer and the card. No event marks that
+   * Heard by the drawn card itself (`self`, "After you draw Vengeful Serpent") and by the drawer's own
+   * cards (`yours`, as when no scope is named), naming the drawer and the card. No event marks that
    * moment: the queued step of the same name opens it (`afterDrawSteps`).
    */
   | { on: 'drawResolved' }
@@ -231,9 +238,23 @@ export type WindowEvent =
    * play and its explorer, whom the window names, has moved to it. Every card in play hears it, as
    * the Return to The Forgotten Age scenario cards next to the agenda deck do, and with `of:
    * 'yours'` the explorer's own cards (their threat area, then their location): Voice of the
-   * Jungle's "if you did not successfully explore this turn".
+   * Jungle's "if you did not successfully explore this turn". With `of: 'here'` the cards at the
+   * location the exploration began at: Resentful Wilds' "after you successfully explore at attached
+   * location".
    */
   | { on: 'explored' }
+  /**
+   * "When you explore while at [this location]" (`ExplorationBegan`): before the first card of the
+   * exploration deck is drawn, for the explorer's location.
+   */
+  | { on: 'explores' }
+  /**
+   * "After you explore while at [this location]", whether or not a location was found: opened for
+   * the location the exploration began at, by `ExplorationEnded` once the explorer has moved to
+   * what they found, or by the queued step `explorationOver` once a treachery drawn instead has
+   * resolved or the deck has run out.
+   */
+  | { on: 'exploredFrom' }
   /**
    * The agenda or act advanced: its reverse side, opened by `AgendaAdvanced`
    * or `ActAdvanced` for that card while it is still current (`completeAdvance`
@@ -373,6 +394,7 @@ export function defaultScope(on: WindowEvent['on']): ListenerScope {
     case 'failed':
       return 'yours';
     case 'phaseEnds':
+    case 'phaseBegins':
     case 'enemiesAttack':
     case 'whenRoundEnds':
     case 'roundEnds':
@@ -395,10 +417,10 @@ export function defaultScope(on: WindowEvent['on']): ListenerScope {
   }
 }
 
-/** The phases whose end opens `phaseEnds`: all but setup and upkeep. */
+/** The phases whose end opens `phaseEnds` and whose start `phaseBegins`: all but setup and upkeep. */
 export type EndingPhase = Exclude<Phase, 'setup' | 'upkeep'>;
 
-/** Whether the end of `phase` opens a `phaseEnds` window (`EndingPhase`). */
+/** Whether `phase` opens a `phaseEnds` and a `phaseBegins` window (`EndingPhase`). */
 export function isEndingPhase(phase: Phase): phase is EndingPhase {
   return phase !== 'setup' && phase !== 'upkeep';
 }
@@ -475,12 +497,14 @@ type EachEnemyRef = { ref: 'eachEnemy' } & EachEnemyFilter;
  * victory display", "[[Elite]] enemies in the victory display and beneath this act"
  * (`cardsInZones`). The command repeats once per card, zone by zone in zone order, and none
  * when no card matches. With `top`, only the top `top` cards of each zone count: "the top 3
- * cards of the encounter deck", fewer when the zone holds fewer.
+ * cards of the encounter deck", fewer when the zone holds fewer; `'cluesDiscovered'` is as many as
+ * the discovery a `cluesDiscovered` window is about took ("an equal number of cards", Riverside
+ * Temple), none in any other window.
  */
 type EachInZoneRef = {
   ref: 'eachInZone';
   zone: Templated<Zone> | readonly Templated<Zone>[];
-  top?: number;
+  top?: number | 'cluesDiscovered';
   /** At most this many in all, the first ones in zone order ("1 [per_investigator] copies"). */
   first?: ScaledValue;
 } & CardFilter;
@@ -697,6 +721,8 @@ interface Selector<Among> {
  *   enemy heads for the one nearer to it. With `from: 'investigators'` it counts to the nearest
  *   active investigator (RR "Farthest from all investigators": the candidate whose shortest
  *   distance to any investigator is the highest is farthest from them all).
+ * - `enemies`: the enemies `of` matches at a location, engaged ones at their investigator's: "the
+ *   location with the most [[Cultist]] enemies".
  * - `stat`: an investigator's counter, remaining health or sanity, or skill with its lasting
  *   boosts (`InvestigatorMeasure`): "Highest [combat]", "Most clues".
  * - `distanceToOther`: the connections from an investigator's location to the nearest enemy `of`
@@ -717,6 +743,7 @@ interface Selector<Among> {
 export type PickMeasure =
   | { kind: 'tokens'; token: TokenKind }
   | { kind: 'enemyValue'; value: 'fight' | 'evade' }
+  | { kind: 'enemies'; of: EnemyFilter }
   | { kind: 'column' }
   | { kind: 'distance'; from?: 'self' | 'investigators' }
   | { kind: 'stat'; stat: InvestigatorMeasure }
@@ -742,11 +769,16 @@ export interface LocationFilter extends CardFilter {
  * (engaged ones are at their investigator's location), and only those engaged with `engagedWith`
  * (none when it names nobody). A single `at` location out of play skips the effect, as any
  * missing `onlyCopy` does; one of a list does not, so "each [[Ghoul]] enemy in the Hallway or
- * Parlor" still finds the ghouls in the one that is there.
+ * Parlor" still finds the ghouls in the one that is there. With `except`, not that one: "each other
+ * [[Cultist]] enemy at its location" is `{ at: thisLocation(), except: self() }`. With `itself`, only
+ * the enemy with the ability: "if Scholar from Yith is ready and engaged with you" is
+ * `{ itself: true, ready: true, engagedWith: you() }`.
  */
 export interface EachEnemyFilter extends EnemyFilter {
   at?: RelativeCard | readonly RelativeCard[];
   engagedWith?: RelativeInvestigator;
+  except?: RelativeCard;
+  itself?: true;
 }
 
 /**
@@ -796,7 +828,11 @@ export type AbilityCommand =
           | 'DigForWeakness'
           | 'ShuffleWeaknessIntoDeck'
           | 'DiscardHandDownTo'
+          | 'DiscardHandWorth'
           | 'DiscardEachCardOfType'
+          | 'DiscardEachNonWeakness'
+          | 'DiscardAndRedraw'
+          | 'DrawHandUpTo'
           | 'DiscardAsset'
           | 'HealAsset'
           | 'DamageAsset'
@@ -806,6 +842,7 @@ export type AbilityCommand =
           | 'RecordCampaignStory'
           | 'RecordSupply'
           | 'CrossOffSupply'
+          | 'SufferTrauma'
           | 'TakeRandomBasicWeakness'
           | 'TakeDamageAndHorror'
           | 'CheckDoomThreshold'
@@ -820,6 +857,7 @@ export type AbilityCommand =
           | 'MoveEnemy'
           | 'DisengageEnemy'
           | 'EnemyAttacks'
+          | 'EvadeEnemy'
           | 'EngageEnemy'
           | 'EngageReadyEnemies'
           | 'ReadyCard'
@@ -858,6 +896,7 @@ export type AbilityCommand =
           | 'ChangeScenarioCounter'
           | 'DrawCard'
           | 'Explore'
+          | 'PlaceDoomEvenly'
           | 'DrawFromCosmos'
           | 'CoverLocation'
           | 'UncoverLocation'
@@ -918,11 +957,14 @@ interface AbilityRepeat {
  * Pnakotus and draw that many cards": `effects`, each with its amount multiplied by `per`
  * (`amountForEach`). `per` is counted once as the ability resolves, before any of the effects
  * changes it; nothing happens at a count of 0. An `AbilityRepeat` would deal, discover and draw
- * each point by itself. Only card data has it.
+ * each point by itself. `plus` is what the count starts at instead of 0, for an amount the card
+ * raises: "take 1 damage and 1 horror …, +1 damage and +1 horror for each act deck completed"
+ * (`amountOnceAndForEach`). Only card data has it.
  */
 interface AbilityAmountPer {
   type: 'AmountPer';
   per: TokenX;
+  plus?: number;
   effects: readonly Extract<AbilityCommand, { readonly type: MultipliedType }>[];
 }
 
@@ -1132,6 +1174,12 @@ export type AbilityCondition =
    */
   | { kind: 'keySetAside'; key: Key }
   /**
+   * The card with the ability was drawn from the scenario deck `deck` and is still resolving
+   * (`CardInstance.drawnFrom`): "you cannot choose this option if Unknowable Past was drawn from the
+   * exploration deck", with `not`.
+   */
+  | { kind: 'drawnFrom'; deck: ScenarioDeck }
+  /**
    * The investigator the window names ("you") drives the card with the ability, a vehicle
    * (`driverOf`): "If you are this vehicle's driver" (Horror in High Gear's cars).
    */
@@ -1197,7 +1245,9 @@ export type CountedToken =
  *   more than the number of [blood] tokens sealed on your investigator", Blood Money);
  * - `vengeance`: the vengeance points in the victory display (The Forgotten Age);
  * - `total`: the Xs of `of` added up, for an X that counts things of different kinds ("X is the
- *   total amount of doom and breaches on your location", In the Clutches of Chaos).
+ *   total amount of doom and breaches on your location", In the Clutches of Chaos);
+ * - `least`: the smallest of the Xs of `of`, for an effect that does as much as it can ("spend
+ *   those clues" once a card took some of them, Return to Where Doom Awaits' Base of the Hill).
  */
 export type TokenX =
   | { kind: 'count'; of: RepeatedRef }
@@ -1206,7 +1256,8 @@ export type TokenX =
   | { kind: 'actNumber' | 'agendaNumber' }
   | { kind: 'sealedOnYou'; token: ChaosToken }
   | { kind: 'vengeance' }
-  | { kind: 'total'; of: readonly TokenX[] };
+  | { kind: 'total'; of: readonly TokenX[] }
+  | { kind: 'least'; of: readonly TokenX[] };
 
 /**
  * A number on the table a `valueOf` condition reads:
@@ -1225,10 +1276,12 @@ export type TokenX =
  *   the game keeps none ("X is the current depth level", The Depths of Yoth).
  * - `vengeance`: the vengeance points in the victory display (`vengeanceInDisplay`): "+1
  *   difficulty for each vengeance point in the victory display" (Curse of Yig).
- * - `enemyValue`: the fight or evade of each enemy `of` names, with its modifiers
+ * - `enemyValue`: the fight, evade or damage of each enemy `of` names, with its modifiers
  *   (`effectiveValue`): "test [willpower] (X), where X is that enemy's fight value" (Shadowed).
  * - `actDecks`: the act decks still in play, those holding a card (`actDecksInPlay`): "if there
  *   are only 2 act decks in play" (Threads of Fate, whose acts run in three decks side by side).
+ * - `cards`: how many cards `of` names ("for each act deck the investigators have completed", whose
+ *   act 3 has left the game).
  * - `drawnThisRound`: the cards `filter` matches that each investigator `who` names drew from an
  *   encounter deck this round (its top, or a card searched out of it) (`GameMeta.encounterDraws`), the one just drawn included:
  *   "the first treachery you draw from the encounter deck each round" is at most 1.
@@ -1265,8 +1318,9 @@ export type Quantity =
   | { kind: 'groupClues'; location?: never; locationWith: CardFilter }
   | { kind: 'counter'; name: CounterName }
   | { kind: 'vengeance' }
-  | { kind: 'enemyValue'; value: 'fight' | 'evade'; of: RelativeCard }
+  | { kind: 'enemyValue'; value: 'fight' | 'evade' | 'damage'; of: RelativeCard }
   | { kind: 'actDecks' }
+  | { kind: 'cards'; of: Extract<RepeatedRef, RelativeCard> }
   | { kind: 'drawnThisRound'; who: RelativeInvestigator; filter: CardFilter }
   | { kind: 'drawnThisPhase'; filter: CardFilter }
   | { kind: 'remembered'; facts: readonly string[] }

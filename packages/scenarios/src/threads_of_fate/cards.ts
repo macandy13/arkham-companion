@@ -1,6 +1,20 @@
 import {
+  alsoIf,
   actDecksInPlay,
+  amountOnceAndForEach,
+  anEnemy,
+  attachToLocation,
+  attachToTheCurrentAgenda,
+  discardSelf,
+  gainSurge,
+  host,
+  howMany,
+  plusDifficultyPer,
+  takeDamageAndHorror,
+  tokensOn,
+  whenRevealed,
   investigatorNearestTo,
+  itsLocation,
   playAreaOf,
   refillEncounterDeck,
   you,
@@ -116,6 +130,9 @@ export const THREADS_OF_FATE_SETS = {
  */
 export const THREADS_OF_FATE_CODES = {
   reference: cardCode('04113'),
+  theSecretMustBeKept: cardCode('04144'),
+  nobodysHome: cardCode('04145'),
+  conspiracyOfBlood: cardCode('04146'),
   threeFates: cardCode('04114'),
   behindTheCurtain: cardCode('04115'),
   hiddenEntanglements: cardCode('04116'),
@@ -430,17 +447,34 @@ const ichtacaAtHerDestination: readonly Ability[] = [
 ];
 
 /**
- * The Brotherhood Is Revealed's back: Ichtaca goes to the investigator nearest to Maria DeSilva
- * when she was the prey, else to the one nearest to the Black Cave (Cultist prey). Every prey is
- * out of play by then, so the branch is read off the act 2 that named the prey: Strange Relics
- * (conspirator) for Maria, out of the game once advanced. A defeated Maria is at no location, so
- * the lead investigator hands Ichtaca to any of the investigators.
+ * The Brotherhood Is Revealed's back, "The investigator nearest to Maria DeSilva takes control of
+ * the set-aside Ichtaca", when Maria was the prey: only as she is defeated does the game still know
+ * where she was, so Ichtaca is handed over then, just before `preyGone` advances the act.
+ */
+const ichtacaJoinsWhereMariaFell: Ability = {
+  window: {
+    on: 'defeated',
+    of: 'currentActOrAgenda',
+    filter: { code: codes.conspiratorMariaDeSilva, marked: ICHTACAS_PREY },
+  },
+  effects: [move(setAsideCopy(codes.ichtaca), playAreaOf(investigatorNearestTo(itsLocation())))],
+};
+
+/**
+ * The Brotherhood Is Revealed's back: Ichtaca goes to the investigator nearest to the Black Cave
+ * when the prey were Cultists, else to the one nearest to Maria DeSilva
+ * (`ichtacaJoinsWhereMariaFell`). Every prey is out of play by then, so the branch is read off the
+ * act 2 that named the prey: Strange Relics (conspirator) for Maria, out of the game once advanced.
+ * Maria's branch is for an act the players advance by hand, which finds Ichtaca still set aside.
  */
 const ichtacaAfterThePrey: readonly Ability[] = [
-  joinsNearest(
-    codes.ichtaca,
-    eachInZone([outOfGame], { code: codes.strangeRelicsConspirator }),
-    onlyCopy(codes.conspiratorMariaDeSilva),
+  alsoIf(
+    thereAre(eachInZone([setAside], { code: codes.ichtaca }), { min: 1 }),
+    joinsNearest(
+      codes.ichtaca,
+      eachInZone([outOfGame], { code: codes.strangeRelicsConspirator }),
+      onlyCopy(codes.conspiratorMariaDeSilva),
+    ),
   ),
   joinsNearest(
     codes.ichtaca,
@@ -589,6 +623,15 @@ const cluesOnTownHall = placeCluesOn(onlyCopy(codes.townHall), perInvestigator(1
 function attaches(asset: CardCode, location: CardCode) {
   return whenAdvanced(move(setAsideCopy(asset), attachedTo(onlyCopy(location))));
 }
+/** A [[Cultist]] enemy at the location of the investigator who parleys (Conspiracy of Blood). */
+const cultistHere = { at: yourLocation(), trait: trait('Cultist') };
+
+/**
+ * "For each act deck the investigators have completed": its act 3 left the game as it advanced (the
+ * version setup didn't choose is no card of the game, `actDeckCompleted`).
+ */
+const completedActDecks = howMany(eachInZone(outOfGame, { typeCode: 'act', stage: 3 }));
+
 const build = setBuilders(sets.threadsOfFate);
 const brotherhoodCultist = 'Brotherhood Cultist';
 const huntingNightgaunt = 'Hunting Nightgaunt';
@@ -960,7 +1003,7 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
       code: codes.theBrotherhoodIsRevealed,
       name: 'The Brotherhood Is Revealed',
       stage: 3,
-      abilities: [preyGone, ...ichtacaAfterThePrey, lastActOfAll],
+      abilities: [ichtacaJoinsWhereMariaFell, preyGone, ...ichtacaAfterThePrey, lastActOfAll],
     }),
     modifiers: preyBonuses,
   },
@@ -1092,38 +1135,57 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
     keywords: [{ name: 'retaliate' }],
   }),
   build.treachery({
-    code: '04144',
+    code: codes.theSecretMustBeKept,
     name: 'The Secret Must Be Kept',
     traits: ['Scheme'],
     quantity: 3,
     keywords: [{ name: 'peril' }],
-    byHand: true,
-    usualPlaces: { threatArea: false, location: false },
-    revelationTests: [{ skill: 'willpower', difficulty: 3 }],
-    revelationWounds: [{ damage: 1, horror: 1 }],
-    revelationDoom: [],
+    abilities: [
+      whenRevealed(
+        skillTest('willpower', 3, {
+          difficultyChanges: [plusDifficultyPer(completedActDecks)],
+          onFail: [
+            amountOnceAndForEach(completedActDecks, takeDamageAndHorror({ damage: 1, horror: 1 })),
+          ],
+        }),
+      ),
+    ],
   }),
   build.treachery({
-    code: '04145',
+    code: codes.nobodysHome,
     name: "Nobody's Home",
     traits: ['Mystery'],
     quantity: 2,
-    byHand: true,
-    usualPlaces: { threatArea: false, location: true },
-    revelationTests: [],
-    revelationWounds: [],
-    revelationDoom: [],
+    abilities: [
+      whenRevealed(attachToLocation()),
+      ifValue(tokensOn(yourLocation(), 'clue'), { max: 0 }, whenRevealed(gainSurge())),
+    ],
+    modifiers: [{ value: 'actionCost', of: 'host', actions: ['investigate'], by: 1 }],
+    discardedIf: { kind: 'valueOf', value: tokensOn(host(), 'clue'), max: 0 },
   }),
   build.treachery({
-    code: '04146',
+    code: codes.conspiracyOfBlood,
     name: 'Conspiracy of Blood',
     traits: ['Hex'],
     quantity: 2,
-    byHand: true,
-    usualPlaces: { threatArea: false, location: false },
-    revelationTests: [],
-    revelationWounds: [],
-    revelationDoom: [],
+    abilities: [whenRevealed(attachToTheCurrentAgenda())],
+    modifiers: [{ value: 'doomThreshold', of: 'host', by: -1 }],
+    // The Parley each Cultist enemy gains is this card's own action beside one: either way a pass
+    // discards 1 copy, and with 2 copies in play the enemies have the Parley twice.
+    actions: [
+      parleyAction({
+        condition: thereAre(eachEnemy(cultistHere), { min: 1 }),
+        effects: [
+          onChosen(
+            anEnemy(cultistHere),
+            skillTest('willpower', 4, {
+              onPass: [discardSelf()],
+              onFail: [placeDoomOn(thatCard(), 1)],
+            }),
+          ),
+        ],
+      }),
+    ],
   }),
   {
     ...storyAsset(codes.ichtaca, 'Ichtaca', ['Ally', 'Eztli', 'Wayfarer']),

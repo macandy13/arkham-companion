@@ -17,7 +17,7 @@ Both parts were imported by the recipe of `docs/tasks/README.md` ("Recipe per ne
 
 **Part 1 setup**
 
-- [ ] The by-hand lines: whom to consult (that story asset starts in play), the Poisoned weaknesses already in decks, Low on Rations, a canteen's clue, no mulligan when out of gas.
+- [ ] The by-hand lines: whom to consult (that story asset starts in play), a set-aside Poisoned for whoever has one in their deck, Low on Rations, a canteen's clue, no mulligan when out of gas.
 - [ ] The Mouth of K'n-yan holds one resource (pillar token) per path known.
 - [ ] Having mapped out the way forward puts one Ruins location into play below the Mouth; otherwise one is shuffled into the exploration deck.
 - [ ] After a replay that reached act 2, the line asks to advance act 1 at once.
@@ -27,10 +27,12 @@ Both parts were imported by the recipe of `docs/tasks/README.md` ("Recipe per ne
 - [ ] The agendas offer Explore; agenda 1 advancing shuffles the encounter discard pile back and has the lead choose a lookout, whose supplies the app reads: without binoculars, cards are discarded until an enemy is, and it spawns at the lookout's location. Agenda 2 makes everyone resign.
 - [ ] The Mouth's second action is offered only to an investigator whose campaign log lists a compass. It shows the top 3 cards of the exploration deck and asks which goes on the bottom, then which of the other 2 goes on top.
 - [ ] Act 1 advancing puts The Winged Serpent into play at the Mouth; it makes no attacks of opportunity. A pillar token exhausts it, and it stays exhausted through that round's upkeep phase (the new one of Return to Heart of the Elders, Part 1 also heals, and does both with 5 damage on it).
+- [ ] A pillar token also shuffles one Basilisk in play into the encounter deck, once per round; with two in play the lead picks.
 - [ ] Time-Wracked Woods' action puts a non-Elite card worth vengeance back into the encounter discard pile, once per game for the group.
 - [ ] Entering Stone Altar asks which chaos token you revealed; a symbol costs 1 action, or 1 horror when you have none left.
 - [ ] After an attack of opportunity Apex Strangleweed reads your supplies; without a pocketknife your turn ends, and your action still happens.
 - [ ] Act 2's action at the Mouth spends 1 clue per investigator for a pillar token; the sixth pillar token advances act 2 to Resolution 1.
+- [ ] Pitfall asks its drawer: test Agility (3) for 1 damage per point failed by, or shuffle it into the exploration deck. Found while exploring, it goes straight to the test.
 - [ ] Poisonous Spores attaches to the drawer's location; at the end of the round it deals 2 horror to each poisoned investigator there, gives each one there who isn't poisoned a set-aside Poisoned, and is discarded.
 
 **Part 1 end**

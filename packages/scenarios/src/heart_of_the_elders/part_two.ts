@@ -44,8 +44,8 @@ const jungleWatchesCards = heartOfTheEldersCardDefs
  * its other side, The Depths Beneath, where everyone begins; the cards listed next to "the
  * jungle watches" in the victory display; Descent to Yoth, the Harbinger of Valusia (with its logged damage while alive) and the four Poisoned weaknesses set
  * aside; the exploration deck of the other five K'n-yan locations and one copy each of Pitfall, No
- * Turning Back, Deep Dark and Final Mistake. By hand: returning a Poisoned weakness already in a
- * deck to the box. The reference card is Part 1's, the bag the campaign's.
+ * Turning Back, Deep Dark and Final Mistake. By hand: moving a set-aside Poisoned into the
+ * threat area of whoever has one in their deck. The reference card is Part 1's, the bag the campaign's.
  */
 export const heartOfTheEldersPartTwo: ScenarioDefinition = {
   id: scenarioId('heart-of-the-elders-part-2'),

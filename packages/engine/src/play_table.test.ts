@@ -4,6 +4,7 @@ import {
   blankAgenda,
   blankEnemy,
   blankLocation,
+  blankTreachery,
   byAny,
   byName,
   cardCode,
@@ -29,6 +30,7 @@ import {
   type AbilityEffect,
   takeHorror,
 } from './index';
+import { cardsInZone } from './lookup';
 import {
   campaignMember,
   makeCampaignLog,
@@ -352,6 +354,18 @@ describe('turns, actions and tokens', () => {
     expect(table.board.investigator(alice).actions).toBe(0);
     table.adjustActions(alice, 1);
     expect(table.board.investigator(alice).actions).toBe(1);
+  });
+
+  it('puts the set-aside hallway into play connected from the study, where alice can move', () => {
+    const table = PlayTable.start(
+      game.withCard(hallway, blankLocation('hallway'), { kind: 'setAside' }),
+    );
+
+    table.putLocationIntoPlay(hallway, mapId('main'), { connectedTo: [study] });
+    table.moveTo(alice, hallway);
+
+    expect(table.board.connectedTo(study)).toEqual([hallway]);
+    expect(table.board.investigatorsAt(hallway).map(({ id }) => id)).toEqual([alice]);
   });
 
   it('shows whose turn it is until they end it', () => {
@@ -1099,5 +1113,42 @@ describe('resuming a stored log', () => {
     resumed.undo();
 
     expect(resumed.state).toEqual(beforeResume);
+  });
+});
+
+describe('stacking the encounter deck', () => {
+  const bottomTreachery = instanceId('bottom_treachery');
+  const topTreachery = instanceId('top_treachery');
+  /** Alice in the study over an encounter deck of a blank top_treachery above a blank bottom_treachery. */
+  const game = newGame()
+    .withLocation(study, blankLocation('study'), { revealed: true })
+    .withInvestigator(alice, { locationId: study })
+    .withCard(topTreachery, blankTreachery('top_treachery'), { kind: 'encounterDeck' })
+    .withCard(bottomTreachery, blankTreachery('bottom_treachery'), { kind: 'encounterDeck' });
+
+  it('puts the bottom_treachery on top of the encounter deck', () => {
+    const table = PlayTable.start(game);
+
+    expect(table.putOnTopOfEncounterDeck(cardCode('bottom_treachery'))).toBe(bottomTreachery);
+    expect(cardsInZone(table.state, { kind: 'encounterDeck' })).toEqual([
+      bottomTreachery,
+      topTreachery,
+    ]);
+  });
+
+  it('has alice draw the bottom_treachery from below the top_treachery', () => {
+    const table = PlayTable.start(game);
+
+    table.drawEncounterCardOf(alice, cardCode('bottom_treachery'));
+
+    expect(cardsInZone(table.state, { kind: 'encounterDeck' })).toEqual([topTreachery]);
+  });
+
+  it('fails when no copy of the card is left in the encounter deck', () => {
+    const table = PlayTable.start(game);
+
+    expect(() => table.putOnTopOfEncounterDeck(cardCode('study'))).toThrow(
+      'no study left in the encounter deck',
+    );
   });
 });

@@ -155,7 +155,7 @@ export const BEYOND_CELLS = {
 } as const satisfies Record<string, GridCell>;
 
 /** Another Dimension, where everyone at a location that leaves play goes. */
-const anotherDimension = onlyCopy(codes.anotherDimension);
+export const anotherDimension = onlyCopy(codes.anotherDimension);
 
 /**
  * "Discard it" or "shuffle it into the encounter deck" for a location that came from the encounter
@@ -163,7 +163,7 @@ const anotherDimension = onlyCopy(codes.anotherDimension);
  * Another Dimension's "Forced – When a location leaves play: Move each investigator and unengaged
  * enemy at that location to Another Dimension" moves whoever stood there.
  */
-function discardLocation(
+export function discardLocation(
   location: RelativeCard,
   { shuffled }: { shuffled?: true } = {},
 ): AbilityEffect {
@@ -198,7 +198,7 @@ function resolveItsRevelation(who: 'lead' | 'you'): AbilityEffect {
  * effect and resolve its 'revelation' ability." (every act): of the locations among the 3
  * discarded cards, now the top of the discard pile, the taker picks one.
  */
-const throughTheRift: CardAction = {
+export const throughTheRift: CardAction = {
   effects: [
     discardEncounterTop(3),
     onChosen(
@@ -287,7 +287,7 @@ const atAnExtradimensionalLocation = eachInPlay({
 });
 
 /** The printed values of one of the scenario's single-sided locations from the encounter deck. */
-interface RiftLocation {
+export interface RiftLocation {
   code: CardCode;
   name: string;
   quantity?: number;
@@ -306,7 +306,7 @@ interface RiftLocation {
  * An [[Otherworld]] [[Extradimensional]] location shuffled into the encounter deck, single-sided:
  * "Revelation – Put [it] into play", face up with its clues, then the rest of its revelation.
  */
-function riftLocation(card: RiftLocation): CardStats {
+export function riftLocation(card: RiftLocation): CardStats {
   const stats = build.location({
     code: card.code,
     name: card.name,

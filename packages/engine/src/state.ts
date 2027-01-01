@@ -8,7 +8,7 @@ import type { TakenAction } from './action_costs';
 import type { LastingRestriction } from './restrictions';
 import type { Reminder } from './reminders';
 import type { AbilityEffect, OpenedWindow } from './abilities';
-import type { CampaignLog } from './campaign/campaign_log';
+import type { CampaignLog, TraumaKind } from './campaign/campaign_log';
 import type { ChangeCause } from './change_cause';
 import type {
   Advance,
@@ -44,7 +44,7 @@ import {
 import type { Defeat, EncounterCardDrawn } from './events';
 import type { GameMap, GridCell, LastingConnection } from './map';
 import type { RngState } from './rng';
-import type { Zone, ZoneKey } from './zone';
+import type { ScenarioDeck, Zone, ZoneKey } from './zone';
 
 /**
  * One named counter on the scenario card (`GameState.counters`, `BoardView.scenarioCounters`):
@@ -160,6 +160,16 @@ export interface CardInstance {
    * (`PutLocationIntoPlay`). Any move of the card clears it.
    */
   exploredBy?: InvestigatorId;
+  /**
+   * The other location the same Explore found (`CardStats.findsTwoWhile`, Forked Path): the explorer
+   * chooses between the two once both are in play. Cleared with `exploredBy`.
+   */
+  exploredAlongside?: InstanceId;
+  /**
+   * The scenario deck (the exploration deck) a card being drawn came from, for a card that asks
+   * (`drawnFrom`). Set as it starts to resolve and cleared as it goes on (`moveCard`).
+   */
+  drawnFrom?: ScenarioDeck;
   /**
    * The flood token on a location in play (Rules Reference, "Flood Tokens"): partially or fully
    * flooded; absent while it is unflooded. Changed by `FloodLevelChanged`; a location leaving play
@@ -1093,6 +1103,17 @@ type QueuedStepKind =
    */
   | { kind: 'drawResolved'; drawn: EncounterCardDrawn; origin?: CommandType }
   /**
+   * An exploration from `locationId` that found nothing is over, a treachery it drew included: the
+   * location's abilities "after you explore while at" it open now (`afterExplorationSteps`). One
+   * that found a location opens them with its `ExplorationEnded`.
+   */
+  | {
+      kind: 'explorationOver';
+      locationId: InstanceId;
+      investigatorId: InvestigatorId;
+      origin?: CommandType;
+    }
+  /**
    * One effect of a card ability, resolved into its command when its turn
    * comes (`resolveEffect`), so it sees what the effects before it did. `afterForced` marks a
    * reaction's or an objective's, which waits for the forced abilities on its timing point.
@@ -1153,6 +1174,12 @@ export interface SupplyChange {
   crossedOff?: true;
 }
 
+/** One trauma a team member suffered during the game (`GameState.traumaSufferedInGame`). */
+export interface SufferedTrauma {
+  code: InvestigatorCode;
+  trauma: TraumaKind;
+}
+
 /**
  * Complete state of one scenario in play. Only ever produced by the reducer
  * (`apply`/`replay`) from events; never mutated directly.
@@ -1210,6 +1237,12 @@ export interface GameState {
    * absent.
    */
   supplyChangesInGame?: readonly SupplyChange[];
+  /**
+   * The trauma investigators suffered during this game without a defeat (`TraumaSuffered`), 1 each,
+   * in order. The resolution writes it into the campaign log (`proposeResolution`); `campaign` doesn't
+   * hold it, as the proposal starts from that copy and would count it twice. None when absent.
+   */
+  traumaSufferedInGame?: readonly SufferedTrauma[];
   pending: Decision[];
 }
 

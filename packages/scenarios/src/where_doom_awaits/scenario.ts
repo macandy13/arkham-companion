@@ -8,6 +8,7 @@ import {
   type ScenarioDefinition,
   type SetupStep,
 } from '@arkham/engine';
+import { combinations } from '@arkham/util';
 import { extracurricularActivity } from '../extracurricular_activity/scenario';
 import { revealAnother, referenceCard } from '../reference_card';
 import { DUNWICH_STORY } from '../the_dunwich_legacy/story';
@@ -31,14 +32,15 @@ const setupKey = 'scenario.whereDoomAwaits.setup';
 
 /**
  * "Remove 1 copy of Diverging Path from the game, at random. Set the other 3 copies of Diverging
- * Path aside, out of play" (and the same for the Altered Paths).
+ * Path aside, out of play" (and the same for the Altered Paths), or `removed` copies of the
+ * `paths`: every set of `removed` paths is equally likely to be the one removed.
  */
-function oneRemovedAtRandom(paths: readonly CardCode[]): SetupStep[] {
+function removedAtRandom(paths: readonly CardCode[], removed: number): SetupStep[] {
   return [
     { kind: 'setAside', codes: paths },
     {
       kind: 'oneAtRandom',
-      options: paths.map((removed) => [{ kind: 'removeFromGame', codes: [removed] }]),
+      options: combinations(paths, removed).map((codes) => [{ kind: 'removeFromGame', codes }]),
     },
   ];
 }
@@ -98,19 +100,87 @@ const actTwoByTheLog: SetupStep = {
 /**
  * "The investigators put Silas Bishop out of his misery" (the guide's "killed Silas Bishop"):
  * "Put 1 Conglomeration of Spheres enemy from the Hideous Abominations encounter set into play at
- * Ascending Path. Shuffle the rest of that set into the encounter deck."
+ * Ascending Path", the copy of code `ascendingPath`. "Shuffle the rest of that set into the
+ * encounter deck."
  */
-const silasRemnants: SetupStep = {
-  kind: 'when',
-  condition: logSays(story.putSilasBishopOutOfHisMisery),
-  then: [
-    { kind: 'spawn', code: codes.conglomerationOfSpheres, at: codes.ascendingPath },
+function silasRemnants(ascendingPath: CardCode): SetupStep {
+  return {
+    kind: 'when',
+    condition: logSays(story.putSilasBishopOutOfHisMisery),
+    then: [
+      { kind: 'spawn', code: codes.conglomerationOfSpheres, at: ascendingPath },
+      {
+        kind: 'shuffleIntoEncounterDeck',
+        codes: [codes.conglomerationOfSpheres, codes.servantOfTheLurker],
+      },
+    ],
+  };
+}
+
+/**
+ * The cards Where Doom Awaits' setup puts on Sentinel Hill, which Return to Where Doom Awaits
+ * replaces: the Base of the Hill and Ascending Path in play, the Diverging and Altered Paths of
+ * which `removedOfEach` of each kind leave the game at random, and what "Naomi has the
+ * investigators' back" gives them.
+ */
+export interface SentinelHillSetup {
+  baseOfTheHill: CardCode;
+  ascendingPath: CardCode;
+  divergingPaths: readonly CardCode[];
+  alteredPaths: readonly CardCode[];
+  removedOfEach: number;
+  naomi: readonly SetupStep[];
+}
+
+/**
+ * Where Doom Awaits' setup with `hill`'s cards: Naomi's help, the three Sentinel Hill locations in
+ * play with everyone at the Base, the paths set aside but those removed, Seth Bishop set aside, the
+ * campaign's token, act 2 by the log, the brood's doom, Silas's remnants and the encounter deck.
+ */
+export function whereDoomAwaitsSetup(hill: SentinelHillSetup): SetupStep[] {
+  return [
+    ...hill.naomi,
     {
-      kind: 'shuffleIntoEncounterDeck',
-      codes: [codes.conglomerationOfSpheres, codes.servantOfTheLurker],
+      kind: 'addMap',
+      mapId: SENTINEL_HILL,
+      name: 'Sentinel Hill',
+      locations: [
+        { code: hill.baseOfTheHill, at: SENTINEL_HILL_CELLS.baseOfTheHill },
+        { code: hill.ascendingPath, at: SENTINEL_HILL_CELLS.ascendingPath },
+        { code: codes.sentinelPeak, at: SENTINEL_HILL_CELLS.sentinelPeak },
+      ],
     },
-  ],
-};
+    { kind: 'moveInvestigators', to: hill.baseOfTheHill },
+    ...removedAtRandom(hill.divergingPaths, hill.removedOfEach),
+    ...removedAtRandom(hill.alteredPaths, hill.removedOfEach),
+    { kind: 'setAside', codes: [codes.sethBishop] },
+    {
+      kind: 'addChaosTokens',
+      tokens: { easy: ['-3'], standard: ['-5'], hard: ['-6'], expert: ['-7'] },
+      lasts: 'campaign',
+    },
+    actTwoByTheLog,
+    {
+      kind: 'placeTokens',
+      target: codes.callingForthTheOldOnes,
+      token: 'doom',
+      amount: { loggedCount: story.broodEscapedIntoTheWild },
+    },
+    silasRemnants(hill.ascendingPath),
+    {
+      kind: 'buildEncounterDeck',
+      sets: [
+        sets.whereDoomAwaits,
+        sets.beastThralls,
+        sets.sorcery,
+        sets.bishopsThralls,
+        sets.strikingFear,
+        sets.ancientEvils,
+        sets.chillingCold,
+      ],
+    },
+  ];
+}
 
 /** "-1 (-3 instead if you are at an [[Altered]] location)", or -2 and -5 on Hard and Expert. */
 function alteredHere(otherwise: number, atAltered: number): CountedToken {
@@ -168,47 +238,13 @@ export const whereDoomAwaits: ScenarioDefinition = {
   }),
   agendaDeck: [codes.callingForthTheOldOnes, codes.beckoningForPower],
   actDeck: [codes.thePathToTheHill, codes.ascendingTheHillV3, codes.theGateOpens],
-  setup: [
-    naomisCrew,
-    {
-      kind: 'addMap',
-      mapId: SENTINEL_HILL,
-      name: 'Sentinel Hill',
-      locations: [
-        { code: codes.baseOfTheHill, at: SENTINEL_HILL_CELLS.baseOfTheHill },
-        { code: codes.ascendingPath, at: SENTINEL_HILL_CELLS.ascendingPath },
-        { code: codes.sentinelPeak, at: SENTINEL_HILL_CELLS.sentinelPeak },
-      ],
-    },
-    { kind: 'moveInvestigators', to: codes.baseOfTheHill },
-    ...oneRemovedAtRandom(DIVERGING_PATHS),
-    ...oneRemovedAtRandom(ALTERED_PATHS),
-    { kind: 'setAside', codes: [codes.sethBishop] },
-    {
-      kind: 'addChaosTokens',
-      tokens: { easy: ['-3'], standard: ['-5'], hard: ['-6'], expert: ['-7'] },
-      lasts: 'campaign',
-    },
-    actTwoByTheLog,
-    {
-      kind: 'placeTokens',
-      target: codes.callingForthTheOldOnes,
-      token: 'doom',
-      amount: { loggedCount: story.broodEscapedIntoTheWild },
-    },
-    silasRemnants,
-    {
-      kind: 'buildEncounterDeck',
-      sets: [
-        sets.whereDoomAwaits,
-        sets.beastThralls,
-        sets.sorcery,
-        sets.bishopsThralls,
-        sets.strikingFear,
-        sets.ancientEvils,
-        sets.chillingCold,
-      ],
-    },
-  ],
+  setup: whereDoomAwaitsSetup({
+    baseOfTheHill: codes.baseOfTheHill,
+    ascendingPath: codes.ascendingPath,
+    divergingPaths: DIVERGING_PATHS,
+    alteredPaths: ALTERED_PATHS,
+    removedOfEach: 1,
+    naomi: [naomisCrew],
+  }),
   resolutions: whereDoomAwaitsResolutions,
 };

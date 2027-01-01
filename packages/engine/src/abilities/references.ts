@@ -187,6 +187,10 @@ function measureOf(
           : locationOfCard(state, card);
       return from === undefined || to === undefined ? Infinity : distance(ctx, state, from, to);
     }
+    case 'enemies':
+      return enemiesMatching(ctx, state, measure.of).filter(
+        (enemy) => locationOfCard(state, enemy) === id,
+      ).length;
     case 'column': {
       const zone = card?.zone;
       const at =
@@ -328,6 +332,8 @@ export interface ResolvedRefs {
   thatCard: InstanceId | undefined;
   /** The card the card with the ability is attached to (`host`). */
   host: InstanceId | undefined;
+  /** The clues the discovery the window is about took (`EachInZoneRef.top`); absent in any other window. */
+  cluesDiscovered?: number;
   onlyCopy: (code: CardCode) => InstanceId | undefined;
   /** Where the card `card` is (`locationOf`). */
   locationOf: (card: InstanceId | InvestigatorId) => InstanceId | undefined;
@@ -468,14 +474,17 @@ export function eachId(
             engagedWith === undefined ||
             (card.zone.kind === 'engaged' && card.zone.investigatorId === engagedWith),
         )
-        .map((card) => card.id);
+        .map((card) => card.id)
+        .filter((id) => each.except === undefined || id !== resolveRefs(each.except, refs))
+        .filter((id) => each.itself === undefined || id === resolveRefs({ ref: 'self' }, refs));
     }
     case 'eachInZone': {
       const zones = [each.zone].flat().flatMap((zone) => {
         const resolved = resolveRefs(zone, refs) as Zone | undefined;
         return resolved === undefined ? [] : [resolved];
       });
-      const found = cardsInZones(ctx, state, zones, each, each.top).map((card) => card.id);
+      const top = each.top === 'cluesDiscovered' ? (refs.cluesDiscovered ?? 0) : each.top;
+      const found = cardsInZones(ctx, state, zones, each, top).map((card) => card.id);
       return each.first === undefined
         ? found
         : found.slice(0, resolveAmount(each.first, state.meta.playerCount));
@@ -712,6 +721,7 @@ export function windowRefs(
         ? undefined
         : locationOfCard(state, requireCard(state.cards, opened.cardId)),
     thatCard: opened.thatCardId,
+    ...(opened.discovered === undefined ? {} : { cluesDiscovered: opened.discovered }),
     host: opened.cardId === undefined ? undefined : attachedHostOf(state, opened.cardId),
     onlyCopy: (code) => theOnlyCopy(state, code),
     locationOf: (card) => locationOfInstance(state, card),

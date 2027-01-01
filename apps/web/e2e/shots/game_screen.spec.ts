@@ -204,9 +204,13 @@ test('Roland Banks with four treacheries and the Ghoul Priest, scrolled on to th
   await expect(threatArea.getByRole('listitem')).toHaveCount(5);
   await expect(ghoulPriest).not.toBeInViewport({ ratio: 1 });
 
-  await roland.getByRole('button', { name: 'Later cards in the threat area' }).click();
-
-  await expect(ghoulPriest).toBeInViewport({ ratio: 1 });
+  // A photograph lies turned a little, so a hair of its corner reaches past the strip's edge.
+  const wholeButItsCorner = { ratio: 0.95 };
+  // How many cards a press moves on by depends on how many fit beside the panel.
+  await expect(async () => {
+    await roland.getByRole('button', { name: 'Later cards in the threat area' }).click();
+    await expect(ghoulPriest).toBeInViewport({ ...wholeButItsCorner, timeout: 1_000 });
+  }).toPass();
 });
 
 test('the Hallway’s details on Roland Banks’ turn, its upright card beside the page', async ({
@@ -223,6 +227,46 @@ test('the Hallway’s details on Roland Banks’ turn, its upright card beside t
   // An upright card in the dialog; on the phone the map's tile, a group, since its strips are buttons.
   await expect(details.getByLabel('The card of Hallway')).toBeVisible();
   await expect(details.getByRole('button', { name: 'Investigate · 1 action' })).toBeVisible();
+});
+
+test('the Hallway’s upright card without its picture, Obscuring Fog raising its shroud by 2', async ({
+  page,
+  pictureOf,
+  isMobile,
+}) => {
+  test.skip(
+    isMobile,
+    'A phone opens the location in its location mode, whose card is the map’s tile.',
+  );
+  // Without its picture the details show our drawing of the card.
+  await page.route('**/bundles/cards/**', (route) => route.abort());
+  await resumeImportedGame(page, 'Fog in the Hallway', fogOnHallwayExport('Fog in the Hallway'));
+
+  await page.getByRole('figure', { name: 'House' }).getByRole('group', { name: 'Hallway' }).click();
+
+  const card = page.getByRole('dialog', { name: 'Hallway' }).getByLabel('The card of Hallway');
+  pictureOf(card);
+  await expect(card.getByLabel('Shroud 3, printed 1')).toBeVisible();
+});
+
+test('the unrevealed Parlor’s upright card without its picture', async ({
+  page,
+  pictureOf,
+  isMobile,
+}) => {
+  test.skip(
+    isMobile,
+    'A phone opens the location in its location mode, whose card is the map’s tile.',
+  );
+  // Without its picture the details show our drawing of the card.
+  await page.route('**/bundles/cards/**', (route) => route.abort());
+  await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
+
+  await page.getByRole('figure', { name: 'House' }).getByRole('group', { name: 'Parlor' }).click();
+
+  const card = page.getByRole('dialog', { name: 'Parlor' }).getByLabel('The card of Parlor');
+  pictureOf(card);
+  await expect(card.getByText('Unrevealed')).toBeVisible();
 });
 
 test('the Attic revealed as Roland Banks enters it, its card beside the page with what it prints', async ({
@@ -271,13 +315,13 @@ test('Trapped’s full card offline, its story printed on its page above its obj
 test.describe('each table with its own playmat', () => {
   test.use({ realPlaymats: true });
 
-  test('the house map on the Night and brass table', async ({ page, pictureOf, isMobile }) => {
+  test('the house map on the From the deep table', async ({ page, pictureOf, isMobile }) => {
     test.skip(isMobile, ONE_PICTURE_PER_LOOK);
     pictureOf(page.getByRole('region', { name: 'Map' }));
     await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
 
     await expect(page.getByRole('region', { name: 'Roland Banks', exact: true })).toBeVisible();
-    await expect(page.locator('html')).toHaveAttribute('data-skin', 'nightAndBrass');
+    await expect(page.locator('html')).toHaveAttribute('data-skin', 'deep');
   });
 
   test('the house map on the parchment table', async ({ page, pictureOf, isMobile }) => {
@@ -292,6 +336,7 @@ test.describe('each table with its own playmat', () => {
   });
 
   for (const { skin, code } of [
+    { skin: 'Night and brass', code: 'nightAndBrass' },
     { skin: 'The Stars Are Right', code: 'stars' },
     { skin: 'Sunken R’lyeh', code: 'rlyeh' },
   ]) {
@@ -332,9 +377,10 @@ test('Roland Banks’ boosted skills on his card picture, the printed skill icon
   pictureOf,
   isMobile,
 }) => {
-  test.skip(isMobile, 'The phone draws its own strip in every card style, not the card picture.');
+  test.skip(isMobile, ONE_PICTURE_PER_LOOK);
   const roland = page.getByRole('region', { name: 'Roland Banks', exact: true });
-  pictureOf(roland.getByRole('article'));
+  const card = page.getByRole('dialog', { name: 'Roland Banks' }).getByRole('article');
+  pictureOf(card);
   await page.goto('/#/settings');
   await page.getByLabel('Card style').selectOption('Card pictures');
   await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
@@ -345,8 +391,10 @@ test('Roland Banks’ boosted skills on his card picture, the printed skill icon
   await bubble.getByRole('button', { name: 'Raise the Combat boost' }).click();
   await page.keyboard.press('Escape');
 
-  await expect(roland.getByRole('button', { name: 'Combat 6, boosted +2' })).toBeVisible();
-  await expect(roland.getByRole('article')).toHaveAttribute('data-picture', 'shown');
+  await roland.getByRole('button', { name: "Show Roland Banks's card" }).click();
+
+  await expect(card.getByRole('button', { name: 'Combat 6, boosted +2' })).toBeVisible();
+  await expect(card).toHaveAttribute('data-picture', 'shown');
 });
 
 test('the house map in the Eldritch card style', async ({ page, pictureOf, isMobile }) => {
@@ -859,14 +907,16 @@ test('the decision dialog asking for the result of an investigation, a token dra
   await expect(decision.getByRole('status')).toBeVisible();
 });
 
-test('Roland Banks spending a resource from the investigation decision, his resource bubble opened on its page', async ({
+test('Roland Banks spending a resource while the investigation decision is lowered, his resource bubble on the table', async ({
   page,
 }) => {
   await resumeImportedGame(page, 'Investigating', investigationOpenExport('Investigating'));
   const decision = page.getByRole('dialog', { name: 'Investigate Hallway' });
+  const roland = page.getByRole('region', { name: 'Roland Banks' });
 
-  await decision.locator('[data-counters] [data-stat="resources"] dd > *').dblclick();
-  const bubble = decision.getByRole('complementary', { name: 'Roland Banks · Resources' });
+  await decision.getByRole('button', { name: 'Lower to reach the board' }).click();
+  await roland.locator('[data-stat="resources"] dd > *').dblclick();
+  const bubble = page.getByRole('complementary', { name: 'Roland Banks · Resources' });
   await bubble.getByRole('button', { name: 'Spend a resource' }).click();
 
   await expect(bubble.getByText('4', { exact: true })).toBeVisible();

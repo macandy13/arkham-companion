@@ -35,9 +35,14 @@
   font-size: var(--font-size-note);
 }
 
-#map figure [role='toolbar'] > button {
+/* The zoom buttons lie bare on the table like the status row's, without a frame. */
+#map figure [role='toolbar'] > button,
+#map > button[data-detail='expand'] {
   padding: 0;
-  border-radius: 50%;
+  border-color: transparent;
+  background: none;
+  color: var(--color-accent-light);
+  filter: var(--piece-shadow);
 }
 
 #map button[data-icon='zoom_in']::before {
@@ -97,6 +102,77 @@
   justify-content: center;
 }
 
+/*
+ * The map runs on under the investigators and the turn dock, but not in the phone's detail view
+ * (`data-view`), which shows one of them at a time: the area, the viewport and what it moves all span
+ * the board's rows and columns there (subgrids of them), while the drawing itself is fitted into the
+ * map's own cell, clear of the controls. Only a map the players drag or zoom reaches under them,
+ * dimmed by their shade (game.css). The selectors go by child, as the dialogs the map opens lie in
+ * its figure and have figures and drawings of their own.
+ */
+#board:not([data-view]) > #map,
+#board:not([data-view]) > #map > [role='tabpanel'],
+#board:not([data-view]) > #map > figure,
+#board:not([data-view]) > #map > [role='tabpanel'] > figure,
+#board:not([data-view]) > #map .react-transform-wrapper,
+#board:not([data-view]) > #map .react-transform-component {
+  display: grid;
+  grid-area: 1 / 1 / -1 / -1;
+  grid-template: subgrid / subgrid;
+  align-items: stretch;
+  gap: 0;
+}
+
+#board:not([data-view]) > #map {
+  grid-row-start: map;
+  padding: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+#board:not([data-view]) > #map > :not([role='tabpanel'], figure),
+#board:not([data-view]) > #map > figure > *,
+#board:not([data-view]) > #map > [role='tabpanel'] > figure > * {
+  pointer-events: auto;
+}
+
+/* Their boxes hold the buttons and let everything else through to the drawing below them. */
+#board:not([data-view]) > #map > [role='tabpanel'],
+#board:not([data-view]) > #map > figure,
+#board:not([data-view]) > #map > [role='tabpanel'] > figure {
+  position: relative;
+  pointer-events: none;
+}
+
+#board:not([data-view]) > #map .react-transform-wrapper {
+  z-index: var(--layer-map-drawing);
+  height: auto;
+}
+
+#board:not([data-view]) > #map .react-transform-component {
+  width: auto;
+  height: auto;
+}
+
+/* The map's own cell: the row over the controls at the foot, the column beside them at the side. */
+#board:not([data-view], [data-controls='side'])
+  > #map
+  :is(.react-transform-component > svg, [role='toolbar'], [data-detail='expand']) {
+  grid-area: 1 / 1 / 2 / -1;
+}
+
+#board[data-controls='side'] > #map :is(.react-transform-component > svg, [role='toolbar']) {
+  grid-area: 1 / 1 / -1 / 2;
+}
+
+#board:not([data-view]) > #map .react-transform-component > svg {
+  place-self: center;
+  min-width: 0;
+  min-height: 0;
+  max-width: calc(100% - 2 * var(--space-2));
+  max-height: calc(100% - 2 * var(--space-2));
+}
+
 /* Shrinks to the area left; the drawing keeps its proportions and stays centred in the box. */
 /*
  * Pieces are dragged and the map panned by holding a finger on it, which must neither select the
@@ -125,51 +201,71 @@
   dominant-baseline: middle;
 }
 
-#map svg line {
-  stroke: var(--color-text-muted);
-  stroke-width: var(--map-line-width);
+/*
+ * The glow round the current location reaches past the drawing, which ends at the pieces. Only the
+ * map's own drawing: the pictures' windows within it cut their scans.
+ */
+#map svg:not(svg svg) {
+  overflow: visible;
 }
 
-#map svg line[data-barred] {
+/*
+ * A connection (`stringPath`): a red string between the photographs with the light on its twist, and
+ * its shadow on the table. One with barriers on it is cut into dashes.
+ */
+#map svg [data-string] {
+  fill: none;
+  filter: var(--string-shadow);
+}
+
+#map svg [data-string] > path {
+  stroke: var(--color-string);
+  stroke-width: var(--string-width);
+  stroke-linecap: round;
+}
+
+#map svg [data-string] > [data-part='twist'] {
+  stroke: var(--color-string-light);
+  stroke-width: var(--string-twist-width);
+  stroke-dasharray: var(--string-twist-dash);
+}
+
+#map svg [data-string][data-barred] > path {
   stroke-dasharray: var(--map-barred-dash);
 }
 
 #map svg marker path {
-  fill: var(--color-text-muted);
+  fill: var(--color-string);
 }
 
 /*
- * A location tile is a landscape face drawn after the printed location cards (LocationTile), in
- * the card theme's colours: the art filling the tile (its hatch until a picture shows) and over it
- * the face (`LocationOrnament`): the name plate's paper shaded towards its foot with its pendant,
- * and the arched foot plate in dark wood (deep green on the unrevealed side) with its darker
- * settings and pale ornament rules. The name is in the display type, the word on the type plate
- * in small spaced capitals.
+ * A location tile is an instant photograph pinned to the table (LocationTile): white paper in the
+ * card theme's plate colours, shaded towards its foot, the art in its window (its hatch until a
+ * picture shows), and over the art's foot the strip (`PhotoCaption`) the name is written on by hand.
  */
-#map svg [data-card='location'] {
-  --card-band: var(--color-face-frame);
-}
-
-#map svg [data-card='location'][data-side='unrevealed'] {
-  --card-band: var(--color-face-frame-back);
-}
-
 #map svg [data-card='location'] > rect:first-of-type {
-  fill: var(--card-band);
-  stroke: var(--color-face-setting);
-  stroke-width: var(--card-border-width);
+  fill: url(#card-plate);
+  stroke: none;
+  rx: var(--photo-radius);
+  filter: var(--photo-shadow);
+}
+
+/* The photograph the investigator whose turn it is stands on: framed in gold, lit from behind. */
+#map svg [data-card='location'][data-here] > rect:first-of-type {
+  stroke: var(--color-here);
+  stroke-width: var(--here-width);
+  filter: var(--here-glow);
 }
 
 /*
  * The page in the tile's lower part on the map at the near level (ML.6b, `NearPage`), as the
  * printed card's lower half: its traits centred in bold italics, the game text in the face's ink,
- * and its Victory last. The page takes the name plate's parchment, so the tile reads as one sheet
- * of the same paper with the art set into it.
+ * and its Victory last. The page takes the photograph's own paper, so the tile reads as one sheet
+ * with the art set into it.
  */
 #map svg [data-card='location'] > [data-part='page'] > rect {
-  fill: url(#card-plate);
-  stroke: var(--card-band);
-  stroke-width: var(--card-border-width);
+  fill: var(--color-face-plate-shade);
+  stroke: none;
 }
 
 /* The map draws the page at every level (`LocationTile`'s `page`), so it can fade in and out. */
@@ -247,51 +343,18 @@
   stop-color: var(--color-face-plate-shade);
 }
 
-#map svg [data-ornament] :is(path, circle) {
-  fill: none;
-  stroke: none;
-  stroke-linejoin: round;
-}
-
-#map svg [data-ornament] :is([data-part='frame'], [data-part='pendant']) {
-  fill: var(--card-band);
-}
-
-#map svg [data-ornament] [data-part='plate'] {
+#map svg [data-ornament] [data-part='caption'] {
   fill: url(#card-plate);
-}
-
-#map svg [data-ornament] :is([data-part='rule'], [data-part='pendant']) {
-  stroke: var(--color-face-ornament);
-  stroke-width: var(--face-rule-width);
-}
-
-#map svg [data-ornament] [data-part='dark-rule'] {
-  stroke: var(--color-face-setting);
-  stroke-width: var(--face-setting-width);
-}
-
-#map svg [data-ornament] [data-part='disc-setting'] {
-  fill: var(--color-face-setting);
-}
-
-#map svg [data-side='unrevealed'] [data-part='disc-setting'] {
-  display: none;
-}
-
-#map svg [data-ornament] [data-part='edge'] {
-  fill: none;
-  stroke: var(--color-face-setting);
-  stroke-width: var(--card-border-width);
 }
 
 #map svg [data-face] text {
   fill: var(--color-face-ink);
 }
 
-#map svg [data-face] > text {
-  font-family: var(--font-family-card-title);
-  font-size: var(--face-location-name-size);
+#map svg [data-face] [data-part='name'] {
+  font-family: var(--font-family-hand);
+  font-size: var(--photo-name-size);
+  font-weight: bold;
 }
 
 /*
@@ -301,14 +364,23 @@
  */
 #map svg [data-face] [data-token] circle {
   fill: var(--color-face-shroud);
-  stroke: var(--color-face-ornament);
+  stroke: var(--color-card-gilt);
   stroke-width: var(--face-disc-line-width);
 }
 
 #map svg [data-face] [data-token] text {
   fill: var(--color-token-text);
-  font-size: var(--face-number-size);
+  font-size: var(--photo-number-size);
   font-weight: bold;
+}
+
+/* The unrevealed side's question mark, fainter than a shroud, which the players don't know yet. */
+#map svg [data-face] [data-token='unrevealed'] {
+  opacity: var(--unrevealed-mark-opacity);
+}
+
+#map svg [data-face] {
+  --svg-token-count-size: var(--photo-count-size);
 }
 
 #map svg [data-face] [data-token][data-modified] > text {
@@ -322,46 +394,30 @@
 
 #map svg [data-face] [data-token] [data-part='change'] text {
   fill: var(--color-token-text);
-  font-size: var(--face-count-size);
-}
-
-/*
- * A location's flood level (`FloodWater`): translucent water over the art, so the place still
- * shows through, with pale waves on its surface.
- */
-#map svg [data-flood] [data-part='water'] {
-  fill: var(--color-flood-water);
-  opacity: var(--flood-water-opacity);
-}
-
-#map svg [data-flood] [data-part='surface'] {
-  fill: none;
-  stroke: var(--color-flood-wave);
-  stroke-width: var(--flood-wave-width);
-  stroke-linecap: round;
-  opacity: var(--flood-wave-opacity);
+  font-size: var(--photo-count-size);
 }
 
 /*
  * The unrevealed side's art lies in the fog the players have not yet looked through: greyed and
  * darkened, so a revealed location stands out on the map at a glance.
  */
-#map svg [data-side='unrevealed'] > svg {
+#map svg [data-side='unrevealed'] > svg:not([data-flood]) {
   filter: var(--unrevealed-art-filter);
 }
 
 /*
  * A tile's card art shows once it has loaded (`data-picture`), in the art window (the nested svg)
  * under our own face. The "pictures" card theme shows it the same way: the landscape tile has no
- * room for the whole portrait card, so the map keeps its own frame in every theme.
+ * room for the whole portrait card, so the map keeps its own frame in every theme. The flood
+ * water is our own picture and tells the location's level, so it never waits for the card's.
  */
-#map svg [data-card]:not([data-picture]) > svg {
+#map svg [data-card]:not([data-picture]) > svg:not([data-flood]) {
   visibility: hidden;
 }
 
 /*
- * Pieces: investigator pawns in the accent colour ringed in parchment, enemies as dark tokens
- * ringed in the doom colour, both with a shadow, so they stand out on the art, the parchment and
+ * Pieces: investigator pawns in the accent colour ringed in gold, enemies as dark tokens
+ * ringed in red, both with a shadow, so they stand out on the art, the parchment and
  * the dark foot alike (a dragged piece's copy gets the same look).
  */
 #map svg :is([data-pawn], [data-enemy]) {
@@ -383,7 +439,7 @@
 }
 
 #map svg [data-pawn] circle {
-  stroke: var(--color-parchment);
+  stroke: var(--color-pawn-rim);
   stroke-width: var(--piece-ring-width);
 }
 
@@ -403,17 +459,18 @@
   stroke-width: var(--border-width);
 }
 
-#map svg circle {
+/* A dialog opened from the map colours its own (an enemy's moons, HealthMoons). */
+#map svg:not(dialog *) circle {
   fill: var(--color-accent);
 }
 
-#map svg circle + text {
+#map svg:not(dialog *) circle + text {
   fill: var(--color-accent-text);
 }
 
 #map svg [data-enemy] > circle {
   fill: var(--color-card-face);
-  stroke: var(--color-doom);
+  stroke: var(--color-enemy-rim);
   stroke-width: var(--piece-ring-width);
 }
 
@@ -616,7 +673,7 @@
   border-radius: var(--radius-pill);
   font-family: var(--font-family);
   font-size: var(--card-slip-chip-size);
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
   line-height: 1;
 }
 
@@ -790,12 +847,17 @@
 
 #map svg g[role='button'] circle {
   fill: var(--color-parchment);
-  stroke: var(--card-band);
-  stroke-width: var(--piece-ring-width);
+  stroke: var(--color-ink);
+  stroke-width: var(--border-width);
 }
 
 #map svg g[role='button'] circle + text {
   fill: var(--color-ink);
+}
+
+/* A tap on the photograph opens the same details, so the button shows only when it is reached for. */
+#map svg [data-card='location'] > g[role='button']:not(:hover, :focus-visible) {
+  opacity: 0;
 }
 
 /* The connection symbol: a light glyph on a disc in the symbol's colour, ringed like the print. */
@@ -955,11 +1017,11 @@
  * target as wide as the page with the pencil at its end, and under it the menu of every other
  * location with a tick on each connected one (base.css), lying over the page below.
  */
-#map [data-part='connections'] {
+#board [data-part='connections'] {
   position: relative;
 }
 
-#map [data-part='connections'] > button[data-icon][aria-expanded] {
+#board [data-part='connections'] > button[data-icon][aria-expanded] {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -975,13 +1037,13 @@
   text-align: start;
 }
 
-#map [data-part='connections'] > button[data-icon][aria-expanded]::before {
+#board [data-part='connections'] > button[data-icon][aria-expanded]::before {
   order: 1;
   margin: 0;
   color: var(--color-text-muted);
 }
 
-#map [data-part='connections'] > button[aria-expanded] + ul {
+#board [data-part='connections'] > button[aria-expanded] + ul {
   inset-inline: 0 auto;
 }
 
@@ -1030,7 +1092,7 @@
   color: var(--color-face-pill-text);
   font-family: var(--font-family);
   font-size: var(--location-pill-size);
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
   font-weight: bold;
   line-height: 1;
 }
@@ -1303,7 +1365,7 @@
 
 /*
  * Moving between the zoom levels (ML.6c), the tile changes as a card does that is lifted closer:
- * the foot plate, the discs and the name glide to their places and grow or shrink, the near
+ * the strip with the name and the discs glide to their places and grow or shrink, the near
  * level's page fades in over the art's lower part and the far level's labels fade out, and the
  * same way back. So a zoom reads as one card coming closer rather than one drawing swapped for
  * another. Each part's place is in the drawing (`transform`), which the stylesheet animates.

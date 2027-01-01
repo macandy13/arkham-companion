@@ -354,8 +354,43 @@ describe('gameLog', () => {
     },
     {
       step: (table: PlayTable) =>
+        table.play({
+          type: 'DiscardHandWorth',
+          investigatorId: roland,
+          atLeast: 5,
+          of: 'cost',
+        }),
+      line: 'Roland Banks discards cards with a total cost of at least 5 from their hand',
+    },
+    {
+      step: (table: PlayTable) =>
+        table.play({
+          type: 'DiscardHandWorth',
+          investigatorId: roland,
+          atLeast: 4,
+          of: 'skillIcons',
+        }),
+      line: 'Roland Banks discards cards with a total of at least 4 skill icons from their hand',
+    },
+    {
+      step: (table: PlayTable) =>
         table.play({ type: 'ShuffleAssetIntoDeck', investigatorId: roland, damagedNow: true }),
       line: 'Roland Banks shuffles each asset that took the damage and survived into its owner’s deck',
+    },
+    {
+      step: (table: PlayTable) =>
+        table.play({ type: 'DiscardEachNonWeakness', investigatorId: roland }),
+      line: 'Roland Banks discards each non-weakness card in their hand',
+    },
+    {
+      step: (table: PlayTable) =>
+        table.play({ type: 'DiscardAndRedraw', investigatorId: roland, extra: 1 }),
+      line: 'Roland Banks discards any number of cards, shuffles their discard pile into their deck and draws 1 more than they discarded',
+    },
+    {
+      step: (table: PlayTable) =>
+        table.play({ type: 'DrawHandUpTo', investigatorId: roland, cards: 5 }),
+      line: 'Roland Banks draws up to 5 cards in hand',
     },
     {
       step: (table: PlayTable) => table.play({ type: 'DigForWeakness', investigatorId: roland }),
@@ -741,6 +776,20 @@ describe('gameLog', () => {
     );
 
     table.play({ type, investigatorId: roland, supply: mysteriousScepter });
+
+    expect(lastStepOf(t, table)).toEqual([line]);
+  });
+
+  it.each([
+    { trauma: 'physical', line: 'Roland Banks suffers 1 physical trauma' },
+    { trauma: 'mental', line: 'Roland Banks suffers 1 mental trauma' },
+  ] as const)('tells that Roland suffers $trauma trauma', ({ trauma, line }) => {
+    const team = [campaignMember('roland', 'Roland Banks', 9, 5)];
+    const table = PlayTable.start(
+      rolandsTurn.withCampaign(makeCampaignLog({ investigators: team })),
+    );
+
+    table.play({ type: 'SufferTrauma', investigatorId: roland, trauma });
 
     expect(lastStepOf(t, table)).toEqual([line]);
   });

@@ -214,3 +214,49 @@ describe('an enemy that cannot be attacked', () => {
     expect(table.state.cards[guardian]?.tokens.damage).toBe(1);
   });
 });
+
+describe('an enemy that is dealt no damage at its location', () => {
+  /** "When an enemy at the grove would be dealt any amount of damage: Cancel that damage." */
+  const grove = instanceId('grove');
+  const rat = instanceId('rat');
+  /** A 3-health ghoul at the grove and a rat with 1 damage in the cellar. */
+  const ghoulAtTheGrove = () =>
+    newGame()
+      .withLocation(
+        grove,
+        blankLocation('grove', {
+          restrictions: [{ cannot: 'dealtDamage', of: 'enemiesHere' }],
+        }),
+        { revealed: true },
+      )
+      .withLocation(cellar, blankLocation('cellar'), { revealed: true })
+      .withInvestigator(alice, { locationId: grove })
+      .withCard(ghoul, blankEnemy('ghoul', { health: fixed(3) }), atLocation(grove))
+      .withCard(rat, blankEnemy('rat', { health: fixed(2) }), atLocation(cellar), {
+        tokens: { damage: 1 },
+      })
+      .start();
+
+  it('takes none of 1 dealt damage', () => {
+    const { context, state } = ghoulAtTheGrove();
+
+    const after = stateAfter(context, state, dealDamageTo(ghoul, 1));
+
+    expect(after.cards[ghoul]?.tokens.damage ?? 0).toBe(0);
+  });
+
+  it('takes the 1 damage moved off the rat', () => {
+    const { context, state } = ghoulAtTheGrove();
+
+    const after = stateAfter(context, state, {
+      type: 'MoveTokens',
+      token: 'damage',
+      amount: 1,
+      from: { card: rat },
+      to: { card: ghoul },
+    });
+
+    expect(after.cards[ghoul]?.tokens.damage).toBe(1);
+    expect(after.cards[rat]?.tokens.damage ?? 0).toBe(0);
+  });
+});

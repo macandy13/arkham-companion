@@ -74,7 +74,7 @@ describe('HomeScreen', () => {
     expect(within(ways).getByRole('link', { name }).getAttribute('href')).toBe(href);
   });
 
-  it('marks New campaign as the brass primary of the title', async () => {
+  it('marks New campaign as the primary of the title', async () => {
     await renderHome(['The house is open']);
 
     const ways = await screen.findByRole('navigation', { name: 'Start or load a game' });
@@ -215,7 +215,7 @@ describe('HomeScreen', () => {
     );
   });
 
-  it('ribbons the cover played last and makes its button the brass primary', async () => {
+  it('ribbons the cover played last and makes its button the primary', async () => {
     const gameStore = new IndexedDbStore(`home-test-${n++}`);
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(1_000);

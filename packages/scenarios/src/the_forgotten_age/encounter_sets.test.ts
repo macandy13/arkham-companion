@@ -22,6 +22,7 @@ import {
   playAreaOf,
   PlayTable,
   takeOneClue,
+  targetOption,
   threatAreaOf,
   trait,
   victoryDisplay,
@@ -31,6 +32,7 @@ import {
   answer,
   cardIn,
   deferredCommands,
+  logCarrying,
   pendingIds,
   rejectionOf,
   tokensOf,
@@ -40,6 +42,7 @@ import {
   FORGOTTEN_AGE_DECISIONS,
   forgottenAgeEncounterCardDefs,
 } from './encounter_sets';
+import { FORGOTTEN_AGE_SUPPLIES } from './supplies';
 
 const forgottenAgeCards = cardDbFrom(forgottenAgeEncounterCardDefs);
 const cardOf = (code: string) => cardIn(forgottenAgeCards, code);
@@ -1232,5 +1235,172 @@ describe('The Forgotten Age shared treacheries', () => {
         expect(table.state.cards[overgrowth]?.zone).toEqual(zone);
       },
     );
+  });
+});
+
+describe('River Canyon', () => {
+  const alice = investigatorId('alice');
+  const bob = investigatorId('bob');
+  const carol = investigatorId('carol');
+  const canyon = instanceId('canyon');
+  const camp = instanceId('camp');
+  const { canteen } = FORGOTTEN_AGE_SUPPLIES;
+
+  /** Alice (`damage.alice`) on her turn and bob (`damage.bob`) at River Canyon, carol with 4 damage at the camp. */
+  const atTheCanyon = (damage: { alice: number; bob: number }) =>
+    newGame()
+      .withLocation(canyon, cardOf(FORGOTTEN_AGE_CODES.riverCanyon), { revealed: true })
+      .withLocation(camp, blankLocation('Camp'), { revealed: true })
+      .withInvestigator(alice, { locationId: canyon, tokens: { damage: damage.alice } })
+      .withInvestigator(bob, { locationId: canyon, tokens: { damage: damage.bob } })
+      .withInvestigator(carol, { locationId: camp, tokens: { damage: 4 } })
+      .withTurnOf(alice);
+
+  it('heals 3 damage from bob, whom alice, who has a canteen, picks over herself, for an action', () => {
+    const table = PlayTable.start(
+      atTheCanyon({ alice: 2, bob: 4 }).withCampaign(
+        logCarrying({ alice: [canteen], bob: [], carol: [] }),
+      ),
+    );
+
+    table.useCardAction(alice, canyon);
+    expect(table.state.pending).toMatchObject([
+      { decider: { investigatorId: alice }, options: [{ id: alice }, { id: bob }] },
+    ]);
+    table.answerOnly(targetOption(bob));
+
+    expect(table.board.perInvestigator('damage')).toEqual({ alice: 2, bob: 1, carol: 4 });
+    expect(table.board.investigator(alice).actions).toBe(2);
+  });
+
+  it('heals 1 damage from bob when only he, not alice who takes the action, has a canteen', () => {
+    const table = PlayTable.start(
+      atTheCanyon({ alice: 0, bob: 4 }).withCampaign(
+        logCarrying({ alice: [], bob: [canteen], carol: [] }),
+      ),
+    );
+
+    table.useCardAction(alice, canyon);
+
+    expect(table.board.perInvestigator('damage')).toEqual({ alice: 0, bob: 3, carol: 4 });
+    expect(table.state.pending).toEqual([]);
+  });
+
+  it.each([
+    { answered: 'canteen', left: 1 },
+    { answered: 'none', left: 3 },
+  ])(
+    'asks alice about a canteen in a standalone game that doesn’t know: “$answered” leaves bob $left of 4 damage',
+    ({ answered, left }) => {
+      const table = PlayTable.start(atTheCanyon({ alice: 0, bob: 4 }));
+
+      table.useCardAction(alice, canyon);
+      table.answerDecision(
+        FORGOTTEN_AGE_DECISIONS.riverCanyon,
+        `scenario.theForgottenAge.riverCanyon.${answered}`,
+      );
+
+      expect(table.board.perInvestigator('damage')).toEqual({ alice: 0, bob: left, carol: 4 });
+    },
+  );
+
+  it('refuses alice its action while nobody there has damage, only carol elsewhere', () => {
+    const table = PlayTable.start(atTheCanyon({ alice: 0, bob: 0 }));
+
+    expect(rejectionOf(() => table.useCardAction(alice, canyon))).toMatchObject({
+      code: 'cardActionConditionUnmet',
+    });
+  });
+
+  it('works once per game for alice, not again in round 2, and once for bob', () => {
+    const table = PlayTable.start(
+      atTheCanyon({ alice: 0, bob: 4 }).withCampaign(
+        logCarrying({ alice: [], bob: [], carol: [] }),
+      ),
+    );
+    table.useCardAction(alice, canyon);
+    table.endTurn(alice);
+    table.startTurn(bob);
+    table.useCardAction(bob, canyon);
+    expect(table.board.perInvestigator('damage')).toEqual({ alice: 0, bob: 2, carol: 4 });
+
+    table.endTurn(bob);
+    table.startTurn(carol);
+    table.endTurn(carol);
+    while (table.state.meta.round === 1 || table.state.meta.phase !== 'investigation')
+      table.nextPhase();
+    table.startTurn(alice);
+
+    expect(rejectionOf(() => table.useCardAction(alice, canyon))).toMatchObject({
+      code: 'cardActionLimitReached',
+    });
+  });
+});
+
+describe('Circuitous Trail', () => {
+  const alice = investigatorId('alice');
+  const bob = investigatorId('bob');
+  const carol = investigatorId('carol');
+  const trail = instanceId('trail');
+  const camp = instanceId('camp');
+  const { compass } = FORGOTTEN_AGE_SUPPLIES;
+
+  /** Alice on her turn and bob at Circuitous Trail, carol at the camp; alice and carol have 5 resources each. */
+  const atTheTrail = () =>
+    newGame()
+      .withLocation(trail, cardOf(FORGOTTEN_AGE_CODES.circuitousTrail), { revealed: true })
+      .withLocation(camp, blankLocation('Camp'), { revealed: true })
+      .withInvestigator(alice, { locationId: trail, tokens: { resource: 5 } })
+      .withInvestigator(bob, { locationId: trail })
+      .withInvestigator(carol, { locationId: camp, tokens: { resource: 5 } })
+      .withTurnOf(alice);
+
+  it.each([
+    { carrier: 'bob beside her', supplies: { alice: [], bob: [compass], carol: [] }, left: 5 },
+    {
+      carrier: 'only carol, at the camp,',
+      supplies: { alice: [], bob: [], carol: [compass] },
+      left: 2,
+    },
+  ])(
+    'leaves alice $left of 5 resources as she investigates when $carrier has a compass',
+    ({ supplies, left }) => {
+      const table = PlayTable.start(atTheTrail().withCampaign(logCarrying(supplies)));
+
+      table.investigate(alice, { result: 'open' });
+
+      expect(table.board.investigator(alice).resources).toBe(left);
+      expect(table.state.pending).toMatchObject([{ skillTest: { difficulty: 1 } }]);
+    },
+  );
+
+  it('takes nothing from carol, who has a compass herself, as she investigates it from the camp', () => {
+    const table = PlayTable.start(
+      atTheTrail()
+        .withCampaign(logCarrying({ alice: [], bob: [], carol: [compass] }))
+        .withTurnOf(carol),
+    );
+
+    table.play({ type: 'Investigate', investigatorId: carol, locationId: trail });
+
+    expect(table.board.investigator(carol).resources).toBe(5);
+    expect(table.state.pending).toMatchObject([{ skillTest: { difficulty: 1 } }]);
+  });
+
+  it('asks alice about a compass in a standalone game that doesn’t know who has one', () => {
+    const table = PlayTable.start(atTheTrail());
+
+    table.investigate(alice, { result: 'open' });
+
+    expect(table.state.pending).toMatchObject([
+      {
+        id: FORGOTTEN_AGE_DECISIONS.circuitousTrail,
+        decider: { investigatorId: alice },
+        options: [
+          { label: 'scenario.theForgottenAge.circuitousTrail.compass' },
+          { label: 'scenario.theForgottenAge.circuitousTrail.none' },
+        ],
+      },
+    ]);
   });
 });

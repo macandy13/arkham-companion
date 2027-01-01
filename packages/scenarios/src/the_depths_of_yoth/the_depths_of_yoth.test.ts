@@ -10,6 +10,7 @@ import {
   counterValue,
   currentCard,
   gainClues,
+  newGame,
   PlayTable,
   removeTokens,
   placeTokens,
@@ -31,6 +32,7 @@ import {
   type CampaignLog,
   type ChaosToken,
   type Difficulty,
+  type ReferenceSide,
   type Command,
   type InstanceId,
   type InvestigatorId,
@@ -43,7 +45,9 @@ import {
 } from '@arkham/engine';
 import {
   answer,
+  cardIn,
   codesIn,
+  logCarrying,
   daisyMember,
   makeCampaignLog,
   resolutionSummary,
@@ -52,11 +56,13 @@ import {
   takeWounds,
   investigatorOf,
   tokensOf,
+  rejectionOf,
 } from '@arkham/engine/test/utils';
 import {
   CURRENT_DEPTH,
   DEPTHS_OF_YOTH_CODES,
   DEPTHS_OF_YOTH_RESOLUTIONS,
+  SCOUT_CLIMB_DECISION,
   STRANGE_LIQUID_DECISION,
   FORGOTTEN_AGE_CODES,
   FORGOTTEN_AGE_STORY,
@@ -528,6 +534,88 @@ describe('The Depths of Yoth agenda 2, Horrific Descent, advancing', () => {
   });
 });
 
+describe('The Depths of Yoth agenda 3, Endless Caverns, advancing', () => {
+  const withRope = { [FORGOTTEN_AGE_SUPPLIES.rope]: 1 };
+  const yig = instanceId(`${codes.yig}#1`);
+
+  /** The campaign game, begun at agenda 3 (11 marks), Daisy carrying a rope and Roland, the lead, nothing, with Yig in pursuit as the agenda advances. */
+  function agenda3Advances(): PlayTable {
+    const log = logWith({ [story.yigsFury]: count(11) }, { ...daisyMember, supplies: withRope });
+    const table = PlayTable.from(ctx, campaignSetup(log));
+    for (const key of byHandLines(log)) table.play(answer(`setupByHand:${key}`, 'done'));
+    table.play({ type: 'MoveCard', cardId: yig, to: pursuit });
+    table.play(advanceAgenda);
+    return table;
+  }
+  const chooseAsScout = (table: PlayTable, scout: InvestigatorId) =>
+    table.play(answer(table.state.pending[0]?.id ?? '', scout));
+
+  it('spawns Yig from the pursuit area at Bright Canyon first, then has Roland, the lead, pick the scout among both', () => {
+    const table = agenda3Advances();
+
+    expect(table.state.cards[yig]?.zone).toEqual(atLocation(brightCanyon));
+    expect(table.state.pending).toMatchObject([
+      { decider: { kind: 'lead' }, options: [{ target: roland }, { target: daisy }] },
+    ]);
+  });
+
+  it('asks nothing of Daisy, who has a rope, as the scout', () => {
+    const table = agenda3Advances();
+
+    chooseAsScout(table, daisy);
+
+    expect(table.state.pending).toEqual([]);
+    expect(table.state.traumaSufferedInGame).toBeUndefined();
+    expect(currentName(table.state, 'agenda')).toBe('City of Blood');
+  });
+
+  it.each<{
+    skill: 'combat' | 'agility';
+    result: 'pass' | 'fail';
+    suffers: string;
+    trauma: GameState['traumaSufferedInGame'];
+  }>([
+    { skill: 'combat', result: 'pass', suffers: 'no trauma', trauma: undefined },
+    {
+      skill: 'combat',
+      result: 'fail',
+      suffers: '1 physical trauma',
+      trauma: [{ code: rolandMember.code, trauma: 'physical' }],
+    },
+    {
+      skill: 'agility',
+      result: 'fail',
+      suffers: '1 physical trauma',
+      trauma: [{ code: rolandMember.code, trauma: 'physical' }],
+    },
+  ])(
+    'tests $skill (5) for Roland, a scout without a rope while Daisy has one: a $result means $suffers',
+    ({ skill, result, trauma }) => {
+      const table = agenda3Advances();
+
+      chooseAsScout(table, roland);
+      table.answerDecision(SCOUT_CLIMB_DECISION, `skill.${skill}`);
+      expect(table.state.pending).toMatchObject([
+        { decider: { investigatorId: roland }, skillTest: { skill, difficulty: 5 } },
+      ]);
+      table.resolveTest(result);
+
+      expect(table.state.traumaSufferedInGame).toEqual(trauma);
+      expect(table.state.pending).toEqual([]);
+    },
+  );
+
+  it('has Daisy climb as the scout in a standalone game, where nobody has supplies', () => {
+    const asked = stateAfter(ctx, startedStandalone(14), advanceAgenda);
+
+    const state = stateAfter(ctx, asked, answer(asked.pending[0]?.id ?? '', daisy));
+
+    expect(state.pending).toMatchObject([
+      { id: SCOUT_CLIMB_DECISION, decider: { investigatorId: daisy } },
+    ]);
+  });
+});
+
 describe('The Depths of Yoth agendas 5 to 7 bringing an enemy back to Bright Canyon, where the level began, as doom is placed on them, the Pit Warden and Yig in pursuit', () => {
   const yig = instanceId(`${codes.yig}#1`);
   const pitWarden = instanceId(`${codes.pitWarden}#1`);
@@ -641,8 +729,12 @@ describe('The Depths of Yoth chaos tokens in Roland’s willpower test at Bright
     return suggestion.trace.find((step) => step.source.kind === 'chaosToken')?.change ?? 0;
   }
 
-  /** `state` after Roland fails a willpower test against Bright Canyon, the app drawing `revealed`. */
-  function failedWith(state: GameState, revealed: readonly ChaosToken[]): GameState {
+  /** `state` after Roland's willpower test against Bright Canyon ends in `outcome`, the app drawing `revealed`. */
+  function testedWith(
+    state: GameState,
+    outcome: 'pass' | 'fail',
+    revealed: readonly ChaosToken[],
+  ): GameState {
     const asked = stateAfter(ctx, state, {
       type: 'TestSkill',
       investigatorId: roland,
@@ -651,8 +743,10 @@ describe('The Depths of Yoth chaos tokens in Roland’s willpower test at Bright
       onPass: [],
       onFail: [],
     });
-    return stateAfter(ctx, asked, { ...answer(`test:${brightCanyon}`, 'fail'), revealed });
+    return stateAfter(ctx, asked, { ...answer(`test:${brightCanyon}`, outcome), revealed });
   }
+  const failedWith = (state: GameState, revealed: readonly ChaosToken[]) =>
+    testedWith(state, 'fail', revealed);
 
   it.each<{ difficulty: Difficulty; token: ChaosToken; change: number }>([
     { difficulty: 'standard', token: 'skull', change: -3 },
@@ -705,6 +799,71 @@ describe('The Depths of Yoth chaos tokens in Roland’s willpower test at Bright
 
     expect(failed.pending).toEqual([]);
     expect(failed.investigators[0]?.tokens).not.toHaveProperty('horror');
+  });
+
+  it.each<{ side: ReferenceSide; token: 'cultist' | 'tablet' }>([
+    { side: 'easyStandard', token: 'cultist' },
+    { side: 'easyStandard', token: 'tablet' },
+    { side: 'hardExpert', token: 'cultist' },
+    { side: 'hardExpert', token: 'tablet' },
+  ])('has the $token always reveal another token on $side', ({ side, token }) => {
+    expect(theDepthsOfYoth.reference[side][token]?.revealsAnother).toEqual({});
+  });
+
+  it.each<{ difficulty: Difficulty }>([{ difficulty: 'standard' }, { difficulty: 'hard' }])(
+    'heals 2 of the 3 damage on each Serpent at Bright Canyon or a connecting location for a failed test with the cultist and a 0 on $difficulty',
+    ({ difficulty }) => {
+      const wardenBesideRoland = instanceId(`${codes.pitWarden}#1`);
+      const wardenAtForkedPath = instanceId(`${codes.pitWarden}#2`);
+      const wardenAtAbandonedSite = instanceId(`${codes.pitWarden}#3`);
+      /** At Bright Canyon, but no Serpent. */
+      const eater = instanceId(`${codes.eaterOfTheDepths}#1`);
+      const forkedPath = instanceId(`${codes.forkedPath}#1`);
+      const abandonedSite = instanceId(`${codes.abandonedSite}#1`);
+      const wounded = (enemyId: InstanceId, at: InstanceId): Command[] => [
+        { type: 'MoveCard', cardId: enemyId, to: atLocation(at) },
+        placeTokens(enemyId, 'damage', 3),
+      ];
+      const state = stateAfter(
+        ctx,
+        atDepthThree(difficulty),
+        { type: 'PutLocationIntoPlay', locationId: forkedPath, mapId: YOTH },
+        { type: 'PutLocationIntoPlay', locationId: abandonedSite, mapId: YOTH },
+        ...wounded(wardenBesideRoland, brightCanyon),
+        ...wounded(eater, brightCanyon),
+        ...wounded(wardenAtForkedPath, forkedPath),
+        ...wounded(wardenAtAbandonedSite, abandonedSite),
+      );
+
+      const failed = failedWith(state, ['cultist', '0']);
+
+      const damageOn = (enemyId: InstanceId) => failed.cards[enemyId]?.tokens.damage;
+      expect({
+        besideRoland: damageOn(wardenBesideRoland),
+        atForkedPathConnecting: damageOn(wardenAtForkedPath),
+        atAbandonedSiteNotConnecting: damageOn(wardenAtAbandonedSite),
+        eaterNoSerpent: damageOn(eater),
+      }).toEqual({
+        besideRoland: 1,
+        atForkedPathConnecting: 1,
+        atAbandonedSiteNotConnecting: 3,
+        eaterNoSerpent: 3,
+      });
+    },
+  );
+
+  it('heals no Serpent beside Roland for a passed test with the cultist and a 0', () => {
+    const warden = instanceId(`${codes.pitWarden}#1`);
+    const state = stateAfter(
+      ctx,
+      atDepthThree('standard'),
+      { type: 'MoveCard', cardId: warden, to: atLocation(brightCanyon) },
+      placeTokens(warden, 'damage', 3),
+    );
+
+    const passed = testedWith(state, 'pass', ['cultist', '0']);
+
+    expect(passed.cards[warden]?.tokens.damage).toBe(3);
   });
 
   it('places 1 clue from the pool on Bright Canyon, which held 4, for a failed test with the tablet and a 0', () => {
@@ -1417,6 +1576,103 @@ describe('The Depths of Yoth Lightless Shadow and Bathophobia, drawn by Roland a
   });
 });
 
+describe('The Depths of Yoth Bright Canyon’s binoculars', () => {
+  const { binoculars } = FORGOTTEN_AGE_SUPPLIES;
+
+  /**
+   * The campaign game at depth 1, Roland on his turn and Daisy at Bright Canyon with its 4 clues;
+   * by the campaign log those `carriers` names have binoculars.
+   */
+  function atTheCanyon(carriers: readonly ('Roland' | 'Daisy')[]): PlayTable {
+    const having = (name: 'Roland' | 'Daisy') =>
+      carriers.includes(name) ? { supplies: { [binoculars]: 1 } } : {};
+    const log: CampaignLog = {
+      ...logWith({ [story.yigsFury]: count(3) }),
+      investigators: [
+        { ...rolandMember, ...having('Roland') },
+        { ...daisyMember, ...having('Daisy') },
+      ],
+    };
+    const table = PlayTable.from(ctx, campaignSetup(log));
+    for (const key of byHandLines(log)) table.play(answer(`setupByHand:${key}`, 'done'));
+    table.nextPhase();
+    table.startTurn(roland);
+    return table;
+  }
+
+  it('has Roland, who has binoculars, discover 2 of the 4 clues for an action', () => {
+    const table = atTheCanyon(['Roland']);
+
+    table.useCardAction(roland, brightCanyon);
+
+    expect(table.state.cards[brightCanyon]?.tokens.clue).toBe(2);
+    expect(table.board.investigator(roland)).toMatchObject({ clues: 2, actions: 2 });
+  });
+
+  it('refuses Roland the action when only Daisy has binoculars', () => {
+    const table = atTheCanyon(['Daisy']);
+
+    expect(rejectionOf(() => table.useCardAction(roland, brightCanyon))).toMatchObject({
+      code: 'cardActionConditionUnmet',
+    });
+  });
+
+  it('refuses Roland the action with no clue left at Bright Canyon', () => {
+    const table = atTheCanyon(['Roland']);
+    table.play(removeTokens(brightCanyon, 'clue', 4));
+
+    expect(rejectionOf(() => table.useCardAction(roland, brightCanyon))).toMatchObject({
+      code: 'cardActionConditionUnmet',
+    });
+  });
+
+  it('refuses Daisy, who has binoculars too, the action in the next round once Roland took it on this depth level', () => {
+    // A game of only Bright Canyon, whose round 2 begins without encounter cards to resolve.
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(brightCanyon, cardIn(ctx.cards, codes.brightCanyon), {
+          revealed: true,
+          clues: 4,
+        })
+        .withInvestigator(roland, { locationId: brightCanyon })
+        .withInvestigator(daisy, { locationId: brightCanyon })
+        .withCampaign(logCarrying({ roland: [binoculars], daisy: [binoculars] }))
+        .withTurnOf(roland),
+    );
+    table.useCardAction(roland, brightCanyon);
+    table.endTurn(roland);
+    table.startTurn(daisy);
+    table.endTurn(daisy);
+    while (table.state.meta.round === 1 || table.state.meta.phase !== 'investigation')
+      table.nextPhase();
+    table.startTurn(daisy);
+
+    expect(rejectionOf(() => table.useCardAction(daisy, brightCanyon))).toMatchObject({
+      code: 'cardActionLimitReached',
+    });
+  });
+
+  it('works again for Roland once Bright Canyon was set aside for the next level and is back in play', () => {
+    const table = atTheCanyon(['Roland']);
+    table.useCardAction(roland, brightCanyon);
+    for (const command of toTheSteps([roland, daisy])) table.play(command);
+    table.play({ type: 'MoveCard', cardId: brightCanyon, to: setAside });
+    table.play({ type: 'PutLocationIntoPlay', locationId: brightCanyon, mapId: YOTH });
+    table.play({ type: 'RevealLocation', locationId: brightCanyon });
+    table.play({
+      type: 'MoveInvestigator',
+      investigatorId: roland,
+      to: brightCanyon,
+      ignoreConnections: true,
+    });
+
+    table.useCardAction(roland, brightCanyon);
+
+    expect(table.state.cards[brightCanyon]?.tokens.clue).toBe(2);
+    expect(table.board.investigator(roland).clues).toBe(4);
+  });
+});
+
 describe('The Depths of Yoth act 1’s objective and Steps of Yoth’s rope', () => {
   /**
    * The campaign game at depth `depth` (3) with Roland at Steps of Yoth holding `clues` clues and Daisy at
@@ -1562,6 +1818,34 @@ describe('The Depths of Yoth act 1’s objective and Steps of Yoth’s rope', ()
 });
 
 describe('The Depths of Yoth agenda 7, Vengeance', () => {
+  it('has Roland and Daisy draw 1 more card each in the mythos phase, for its doom and 1 doom at Bright Canyon', () => {
+    const log = logWith({ [story.yigsFury]: count(21) });
+    const table = PlayTable.from(ctx, campaignSetup(log));
+    for (const key of byHandLines(log)) table.play(answer(`setupByHand:${key}`, 'done'));
+    table.nextPhase();
+    for (const investigator of [roland, daisy]) {
+      table.startTurn(investigator);
+      table.endTurn(investigator);
+    }
+
+    while (table.state.meta.phase !== 'upkeep') table.nextPhase();
+    table.play(advanceAgenda);
+    table.play(placeTokens(brightCanyon, 'doom', 1));
+
+    table.nextPhase();
+
+    expect(table.state.meta.phase).toBe('mythos');
+    expect(table.events).toContainEqual({
+      type: 'PhaseStepsChanged',
+      steps: [
+        { id: 'drawEncounterCard', investigatorId: roland },
+        { id: 'drawEncounterCard', investigatorId: daisy },
+        { id: 'drawEncounterCard', investigatorId: roland },
+        { id: 'drawEncounterCard', investigatorId: daisy },
+      ],
+    });
+  });
+
   it('ends the game with Resolution 1 as it advances', () => {
     const state = stateAfter(
       ctx,
@@ -1671,4 +1955,131 @@ describe('The Depths of Yoth resolutions', () => {
       `${resolutionKey}.poisoned`,
     ]);
   });
+});
+
+describe('The Depths of Yoth Broken Passage’s pickaxe', () => {
+  const brokenPassage = instanceId(`${codes.brokenPassage}#1`);
+
+  it.each([
+    { carrier: 'Roland', doom: 0 },
+    { carrier: 'Daisy', doom: 1 },
+  ])(
+    'takes $doom doom as Roland explores from there, Daisy beside him, when only $carrier has a pickaxe',
+    ({ carrier, doom }) => {
+      const having = (name: 'Roland' | 'Daisy') =>
+        carrier === name ? { supplies: { [FORGOTTEN_AGE_SUPPLIES.pickaxe]: 1 } } : {};
+      const log: CampaignLog = {
+        ...logWith({ [story.yigsFury]: count(3) }),
+        investigators: [
+          { ...rolandMember, ...having('Roland') },
+          { ...daisyMember, ...having('Daisy') },
+        ],
+      };
+      const state = stateAfter(
+        ctx,
+        started(log),
+        { type: 'MoveCard', cardId: brokenPassage, to: { kind: 'location', mapId: YOTH } },
+        { type: 'MoveInvestigator', investigatorId: roland, to: brokenPassage },
+        { type: 'MoveInvestigator', investigatorId: daisy, to: brokenPassage },
+        { type: 'Explore', investigatorId: roland, deck: explorationDeck },
+      );
+
+      expect(state.cards[brokenPassage]?.tokens.doom ?? 0).toBe(doom);
+      expect(state.pending).toEqual([]);
+    },
+  );
+});
+
+describe('The Depths of Yoth Eater of the Depths, drawn by Roland at Bright Canyon', () => {
+  const eater = instanceId(`${codes.eaterOfTheDepths}#1`);
+  const cavernsOfYoth = instanceId(`${codes.cavernsOfYoth}#1`);
+  /** The locations seed 1 leaves set aside. */
+  const setAsideLocations = (state: GameState): InstanceId[] =>
+    Object.values(state.cards)
+      .filter(
+        ({ code, zone }) =>
+          cardStats(ctx.cards, code).typeCode === 'location' && zone.kind === 'setAside',
+      )
+      .map(({ id }) => id);
+  const rolandDrawsTheEater: Command[] = [
+    { type: 'MoveCard', cardId: eater, to: encounterDeck, index: 0 },
+    { type: 'DrawCard', from: encounterDeck, investigatorId: roland },
+  ];
+
+  it('spawns at one of the 4 set-aside locations, which enters play revealed, the other 3 left aside', () => {
+    const before = started(logWith({ [story.yigsFury]: count(3) }));
+
+    const after = stateAfter(ctx, before, ...rolandDrawsTheEater);
+
+    const stillAside = setAsideLocations(after);
+    const [arrived] = setAsideLocations(before).filter((id) => !stillAside.includes(id));
+    expect(setAsideLocations(before)).toHaveLength(4);
+    expect(stillAside).toHaveLength(3);
+    expect(after.cards[eater]?.zone).toEqual(atLocation(arrived!));
+    expect(after.cards[arrived!]).toMatchObject({
+      zone: { kind: 'location', mapId: YOTH },
+      faceUp: true,
+    });
+    expect(after.pending).toEqual([]);
+  });
+
+  it('has Caverns of Yoth, the only location set aside, enter play with 3 clues, 1 per investigator and 1 for depth 1', () => {
+    const start = started(logWith({ [story.yigsFury]: count(3) }));
+    const onlyTheCaverns = stateAfter(
+      ctx,
+      start,
+      ...setAsideLocations(start).map((cardId): Command => ({
+        type: 'MoveCard',
+        cardId,
+        to: exploration,
+      })),
+      { type: 'MoveCard', cardId: cavernsOfYoth, to: setAside },
+    );
+
+    const after = stateAfter(ctx, onlyTheCaverns, ...rolandDrawsTheEater);
+
+    expect(after.cards[eater]?.zone).toEqual(atLocation(cavernsOfYoth));
+    expect(after.cards[cavernsOfYoth]?.tokens.clue).toBe(3);
+  });
+});
+
+describe('The Depths of Yoth Forked Path’s map', () => {
+  const forkedPath = instanceId(`${codes.forkedPath}#1`);
+  /** The two locations on top of the exploration deck; both connect to Forked Path. */
+  const abandonedSite = instanceId(`${codes.abandonedSite}#1`);
+  const hallOfHeresy = instanceId(`${codes.hallOfHeresy}#1`);
+
+  it.each([
+    { carrier: 'Roland', count: 2, found: ['Abandoned Site', 'Hall of Heresy'] },
+    { carrier: 'Daisy', count: 1, found: ['Abandoned Site'] },
+  ])(
+    'has Roland find $count of the 2 connecting locations as he explores from there, Daisy beside him, when only $carrier has a map',
+    ({ carrier, found }) => {
+      const having = (name: 'Roland' | 'Daisy') =>
+        carrier === name ? { supplies: { [FORGOTTEN_AGE_SUPPLIES.map]: 1 } } : {};
+      const log: CampaignLog = {
+        ...logWith({ [story.yigsFury]: count(3) }),
+        investigators: [
+          { ...rolandMember, ...having('Roland') },
+          { ...daisyMember, ...having('Daisy') },
+        ],
+      };
+      const state = stateAfter(
+        ctx,
+        started(log),
+        { type: 'MoveCard', cardId: forkedPath, to: { kind: 'location', mapId: YOTH } },
+        { type: 'MoveInvestigator', investigatorId: roland, to: forkedPath },
+        { type: 'MoveInvestigator', investigatorId: daisy, to: forkedPath },
+        { type: 'MoveCard', cardId: hallOfHeresy, to: exploration, index: 0 },
+        { type: 'MoveCard', cardId: abandonedSite, to: exploration, index: 0 },
+        { type: 'Explore', investigatorId: roland, deck: explorationDeck },
+      );
+
+      const foundLocations = Object.values(state.cards)
+        .filter(({ exploredBy }) => exploredBy === roland)
+        .map(({ code }) => ctx.cards.get(code)?.name);
+      expect(new Set(foundLocations)).toEqual(new Set(found));
+      expect(state.pending).toEqual([]);
+    },
+  );
 });

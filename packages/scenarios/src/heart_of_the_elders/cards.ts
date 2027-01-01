@@ -9,7 +9,10 @@ import {
   anyInvestigator,
   discardEncounterCardsUntil,
   eachInZone,
+  eachEnemy,
+  encounterDeck,
   encounterDiscard,
+  limited,
   forEachCard,
   onChosen,
   refillEncounterDeck,
@@ -34,7 +37,11 @@ import {
   discardAsset,
   discardAtRandom,
   encounterSetCode,
+  explorationDeck,
   forEachPoint,
+  not,
+  scenarioDeck,
+  takeDamage,
   skillTest,
   whenRevealed,
   youMustEither,
@@ -99,6 +106,11 @@ export const HEART_OF_THE_ELDERS_CODES = {
   ants: cardCode('04221'),
 } as const;
 
+/** Id of the choice Pitfall asks its drawer: to jump the gap, or to shuffle it into the exploration deck. */
+export const PITFALL_DECISION = decisionId('heartOfTheElders.pitfall');
+
+const pitfallKey = 'scenario.heartOfTheEldersPartOne.pitfall';
+
 /** Id of the choice Ants! asks for each point its drawer failed by. */
 export const ANTS_DECISION = decisionId('heartOfTheEldersPartOne.ants');
 
@@ -139,6 +151,23 @@ const codes = HEART_OF_THE_ELDERS_CODES;
 const build = setBuilders(sets.pillarsOfJudgment);
 const heartSet = { set: sets.heartOfTheElders } as const;
 const mouth = onlyCopy(codes.mouthOfKnYan);
+
+/**
+ * The Basilisks' "Forced - After a pillar token is placed on the Mouth of K'n-yan: Shuffle one copy
+ * of Basilisk into the encounter deck. (Max once per round.)": one of those in play, as a card's
+ * ability reaches a card out of play only when it says so; the lead picks between two.
+ */
+const aBasiliskHides: Ability = limited(
+  afterTokensPlacedOn(
+    codes.mouthOfKnYan,
+    'resource',
+    onChosen(
+      { ref: 'pick', among: eachEnemy({ code: codes.basilisk }), chooser: 'lead' },
+      move(thatCard(), encounterDeck, 'shuffled'),
+    ),
+  ),
+  { per: 'round', max: true },
+);
 
 /**
  * Agenda 1's reverse side: "Shuffle the encounter discard pile into the encounter deck. The lead
@@ -277,8 +306,7 @@ const revealAtTheAltar = youMustEither(STONE_ALTAR_DECISION, `${stoneAltarKey}.p
  * - The Winged Serpent's "cannot make attacks of opportunity" and its exhaustion after a pillar
  *   token, and Apex Strangleweed's check for a pocketknife.
  *
- * By hand, from the cards' details: the Basilisks' forced ability after a pillar token, and the
- * treacheries but Ants! and Poisonous Spores, which are marked `byHand`.
+ * A pillar token also shuffles one Basilisk in play back into the encounter deck (`aBasiliskHides`).
  */
 export const heartOfTheEldersOwnCardDefs: readonly CardStats[] = [
   build.agenda({
@@ -348,11 +376,23 @@ export const heartOfTheEldersOwnCardDefs: readonly CardStats[] = [
     traits: ['Trap'],
     quantity: 3,
     keywords: [{ name: 'peril' }],
-    byHand: true,
-    usualPlaces: { threatArea: false, location: false },
-    revelationTests: [{ skill: 'agility', difficulty: 3 }],
-    revelationWounds: [{ damage: 1, horror: 0 }],
-    revelationDoom: [],
+    abilities: [
+      whenRevealed(
+        youMustEither(PITFALL_DECISION, `${pitfallKey}.prompt`, [
+          {
+            id: 'jump',
+            label: `${pitfallKey}.jump`,
+            effects: [skillTest('agility', 3, { onFail: [forEachPoint(takeDamage(1))] })],
+          },
+          {
+            id: 'shuffle',
+            label: `${pitfallKey}.shuffle`,
+            when: not({ kind: 'drawnFrom', deck: explorationDeck }),
+            effects: [move(self(), scenarioDeck(explorationDeck), 'shuffled')],
+          },
+        ]),
+      ),
+    ],
   }),
   build.treachery({
     ...heartSet,
@@ -412,6 +452,7 @@ export const heartOfTheEldersOwnCardDefs: readonly CardStats[] = [
     horror: 0,
     vengeance: 2,
     keywords: [prey("Nearest to the Mouth of K'n-yan"), { name: 'hunter' }],
+    abilities: [aBasiliskHides],
   }),
   build.treachery({
     code: codes.ants,

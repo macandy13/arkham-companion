@@ -29,10 +29,12 @@ import {
   shrinkToFit,
   footTokenCentre,
   stripsBox,
+  stringPath,
   stripsReach,
   tileAt,
   tileCells,
   tileOrigin,
+  tileTurn,
 } from './mapLayout';
 
 const study = instanceId('study');
@@ -312,38 +314,38 @@ describe('tile geometry', () => {
     { cells: [], box: { x: 0, y: 0, width: 0, height: 0 } },
     {
       cells: [{ column: 0, row: 0 }],
-      box: { x: -21, y: 0, width: 21 + 240 + 21, height: 150 + 40 },
+      box: { x: -21, y: -20, width: 21 + 240 + 21, height: 20 + 150 + 40 },
     },
     {
       cells: [
         { column: 0, row: 0 },
         { column: 4, row: 6 },
       ],
-      box: { x: -21, y: 0, width: 21 + 368 + 240 + 21, height: 420 + 150 + 40 },
+      box: { x: -21, y: -20, width: 21 + 368 + 240 + 21, height: 20 + 420 + 150 + 40 },
     },
     {
       cells: [
         { column: 0, row: 0 },
         { column: -3, row: -3 },
       ],
-      box: { x: -276 - 21, y: -210, width: 21 + 276 + 240 + 21, height: 210 + 150 + 40 },
+      box: { x: -276 - 21, y: -210 - 20, width: 21 + 276 + 240 + 21, height: 20 + 210 + 150 + 40 },
     },
     {
       cells: [
         { column: 3, row: 6 },
         { column: 6, row: 9 },
       ],
-      box: { x: 276 - 21, y: 420, width: 21 + 276 + 240 + 21, height: 210 + 150 + 40 },
+      box: { x: 276 - 21, y: 420 - 20, width: 21 + 276 + 240 + 21, height: 20 + 210 + 150 + 40 },
     },
   ])(
-    'fits the drawing around $cells.length tiles from the first one, 21 for pieces on either side and 40 for two strips below',
+    'fits the drawing around $cells.length tiles from the first one, 21 for pieces on either side, 20 for the pins above and 40 for two strips below',
     ({ cells, box }) => {
       expect(drawingBox(cells)).toEqual(box);
     },
   );
 
   it('leaves room below a tile for the location mode’s 5 strips: 3 cards and the +', () => {
-    expect(drawingBox([{ column: 0, row: 0 }], 5).height).toBe(150 + 100);
+    expect(drawingBox([{ column: 0, row: 0 }], 5).height).toBe(20 + 150 + 100);
   });
 });
 
@@ -377,6 +379,46 @@ describe('connectionEnds', () => {
     },
   ])('runs from edge to edge to $to', ({ cell, ends }) => {
     expect(connectionEnds(left, cell)).toEqual(ends);
+  });
+});
+
+describe('stringPath', () => {
+  const studyCell = { column: 0, row: 0 };
+
+  it.each([
+    {
+      to: 'the tile a card step to the right, from middle to middle, sagging 13.8 of its 276',
+      cell: { column: 3, row: 0 },
+      toEdge: false,
+      path: 'M 120 75 Q 258 88.8 396 75',
+    },
+    {
+      to: 'the tile a card step below, straight down',
+      cell: { column: 0, row: 3 },
+      toEdge: false,
+      path: 'M 120 75 Q 120 180 120 285',
+    },
+    {
+      to: 'the edge of the tile a card step below, where a one-way string ends',
+      cell: { column: 0, row: 3 },
+      toEdge: true,
+      path: 'M 120 75 Q 120 142.5 120 210',
+    },
+  ])('hangs a string to $to', ({ cell, toEdge, path }) => {
+    expect(stringPath(studyCell, cell, { toEdge })).toBe(path);
+  });
+});
+
+describe('tileTurn', () => {
+  it('turns a photograph the same way every time, never more than 2 degrees', () => {
+    for (const id of [study, hallway, attic]) {
+      expect(tileTurn(id)).toBe(tileTurn(id));
+      expect(Math.abs(tileTurn(id))).toBeLessThanOrEqual(2);
+    }
+  });
+
+  it('turns the study and the hallway differently, so a map never hangs in line', () => {
+    expect(tileTurn(study)).not.toBe(tileTurn(hallway));
   });
 });
 
@@ -436,11 +478,9 @@ describe('tileAt', () => {
   });
 });
 
-// Pieces have a radius of 14 and stand 34 apart, centred on the 240-wide tile's left edge (x 0)
-// and right edge (x 240), the first at y 36 just under the name plate (22 deep). The shroud disc
-// (centre 15, 135, radius 13) and the clue disc (225, 135) push a piece that would come within 6
-// of them further down, past the side's end at y 126, so a side holds three and goes on 34 further
-// in.
+// Pieces have a radius of 20 and stand 46 apart, centred 8 in from the 240-wide photograph's left
+// and right edges (x 8 and x 232), the first at y 48. The shroud disc at the lower left corner and
+// the clue token at the lower right one leave a side room for two, and the next go on 46 further in.
 describe('piecesOnTile', () => {
   const alder = investigatorId('alder');
   const bea = investigatorId('bea');
@@ -457,11 +497,12 @@ describe('piecesOnTile', () => {
     .withLocation(study, blankLocation('study'), { revealed: true });
 
   /** Each piece on the study's tile as `name (x, y)`, engaged enemies marked. */
-  const studyPieces = (table: PlayTable) =>
+  const studyPieces = (table: PlayTable, { near = false } = {}) =>
     piecesOnTile(
       table.board.investigatorsAt(study),
       table.board.maps[0]?.enemies[study] ?? [],
       table.board.vehiclesAt(study),
+      { near },
     ).map((piece) => {
       const { x, y } = piece.centre;
       if ('investigator' in piece) return `${piece.investigator.name} (${x}, ${y})`;
@@ -479,13 +520,13 @@ describe('piecesOnTile', () => {
     );
 
     expect(studyPieces(table)).toEqual([
-      'alder (0, 36)',
-      'ghoul engaged (34, 36)',
-      'aloof_rats (240, 36)',
+      'alder (8, 48)',
+      'ghoul engaged (54, 48)',
+      'aloof_rats (232, 48)',
     ]);
   });
 
-  it('puts the boat first with Bea, who is in it, on its plate and Alder, who is in none, under it', () => {
+  it('puts the boat first with Bea, who is in it, on its plate and Alder, who is in none, beside it', () => {
     const boat = instanceId('boat');
     const table = PlayTable.start(
       inStudy
@@ -496,9 +537,9 @@ describe('piecesOnTile', () => {
     table.enterVehicle(bea, boat);
 
     expect(studyPieces(table)).toEqual([
-      'boat (0, 36) to (0, 70)',
-      'bea (0, 70)',
-      'alder (0, 104)',
+      'boat (8, 48) to (8, 94)',
+      'bea (8, 94)',
+      'alder (54, 48)',
     ]);
   });
 
@@ -509,7 +550,7 @@ describe('piecesOnTile', () => {
         .withCard(instanceId('boat'), blankAsset('boat', { vehicle: {} }), atLocation(study)),
     );
 
-    expect(studyPieces(table)).toEqual(['boat (0, 36) to (0, 36)', 'alder (0, 70)']);
+    expect(studyPieces(table)).toEqual(['boat (8, 48) to (8, 48)', 'alder (8, 94)']);
   });
 
   it('continues the investigators a step in once the edge above the shroud disc is full', () => {
@@ -522,10 +563,10 @@ describe('piecesOnTile', () => {
     );
 
     expect(studyPieces(table)).toEqual([
-      'alder (0, 36)',
-      'bea (0, 70)',
-      'cleo (0, 104)',
-      'dov (34, 36)',
+      'alder (8, 48)',
+      'bea (8, 94)',
+      'cleo (54, 48)',
+      'dov (54, 94)',
     ]);
   });
 
@@ -539,20 +580,42 @@ describe('piecesOnTile', () => {
     );
 
     expect(studyPieces(table)).toEqual([
-      'ghoul (240, 36)',
-      'rats (240, 70)',
-      'bats (240, 104)',
-      'cultist (206, 36)',
+      'ghoul (232, 48)',
+      'rats (232, 94)',
+      'bats (186, 48)',
+      'cultist (186, 94)',
+    ]);
+  });
+
+  // The near level raises the shroud and the clues, 17 in radius, by 50 to y 87.
+  it('puts the second piece on either side under the raised disc at the near level', () => {
+    const table = PlayTable.start(
+      inStudy
+        .withInvestigator(alder, { locationId: study })
+        .withInvestigator(bea, { locationId: study })
+        .withCard(rats, aloofRats, atLocation(study))
+        .withCard(
+          bats,
+          blankEnemy('aloof_bats', { keywords: [{ name: 'aloof' }] }),
+          atLocation(study),
+        ),
+    );
+
+    expect(studyPieces(table, { near: true })).toEqual([
+      'alder (8, 48)',
+      'bea (8, 126)',
+      'aloof_rats (232, 48)',
+      'aloof_bats (232, 126)',
     ]);
   });
 });
 
-// A 240 × 150 tile; strips 20 high, tucked 4 under its foot, 34 in from either side, clear of the
+// A 240 × 150 tile; strips 20 high, tucked 4 under its foot, 32 in from either side, clear of the
 // shroud and clue discs.
 describe('stripsBox', () => {
   it.each([
-    { count: 1, box: { x: 34, y: 146, width: 172, height: 4 + 20 }, reach: 20 },
-    { count: 2, box: { x: 34, y: 146, width: 172, height: 4 + 40 }, reach: 40 },
+    { count: 1, box: { x: 32, y: 146, width: 176, height: 4 + 20 }, reach: 20 },
+    { count: 2, box: { x: 32, y: 146, width: 176, height: 4 + 40 }, reach: 40 },
   ])('hangs $count strips under the foot, reaching $reach below it', ({ count, box, reach }) => {
     expect(stripsBox(count)).toEqual(box);
     expect(stripsReach(count)).toBe(reach);
@@ -563,14 +626,14 @@ describe('stripsBox', () => {
   });
 });
 
-// The foot's tokens on the 480-wide face: either side of its middle (240) in turn, 96 out and
-// then 46 further each, at y 274.
+// The tokens on the 480-wide face: either side of its middle (240) in turn, 30 out and
+// then 60 further each, at y 190.
 describe('footTokenCentre', () => {
   it.each([
-    { index: 0, centre: { x: 144, y: 274 } },
-    { index: 1, centre: { x: 336, y: 274 } },
-    { index: 2, centre: { x: 98, y: 274 } },
-    { index: 3, centre: { x: 382, y: 274 } },
+    { index: 0, centre: { x: 210, y: 190 } },
+    { index: 1, centre: { x: 270, y: 190 } },
+    { index: 2, centre: { x: 150, y: 190 } },
+    { index: 3, centre: { x: 330, y: 190 } },
   ])('puts token $index at $centre.x', ({ index, centre }) => {
     expect(footTokenCentre(index)).toEqual(centre);
   });
@@ -581,10 +644,10 @@ describe('onPawn', () => {
 
   it.each([
     { point: { x: 24, y: 186 }, on: true },
-    { point: { x: 38, y: 186 }, on: true },
-    { point: { x: 33, y: 195 }, on: true },
-    { point: { x: 39, y: 186 }, on: false },
-    { point: { x: 35, y: 197 }, on: false },
+    { point: { x: 44, y: 186 }, on: true },
+    { point: { x: 38, y: 200 }, on: true },
+    { point: { x: 45, y: 186 }, on: false },
+    { point: { x: 39, y: 201 }, on: false },
   ])('says ($point.x, $point.y) is on the pawn: $on', ({ point, on }) => {
     expect(onPawn(centre, point)).toBe(on);
   });
@@ -601,8 +664,8 @@ describe('shrinkToFit', () => {
 });
 
 describe('leadMarkerPoints', () => {
-  // A pawn's radius is 14, so the marker's centre sits 14·√½ ≈ 9.9 right of and above the pawn's,
-  // and its corners reach 7 from there.
+  // A pawn's radius is 20, so the marker's centre sits 20·√½ ≈ 14.1 right of and above the pawn's,
+  // and its corners reach 10 from there.
   it('draws a pentagon, point up, on the upper right edge of the pawn', () => {
     const corners = leadMarkerPoints({ x: 100, y: 100 }).map(({ x, y }) => ({
       x: Math.round(x * 10) / 10,
@@ -610,11 +673,11 @@ describe('leadMarkerPoints', () => {
     }));
 
     expect(corners).toEqual([
-      { x: 109.9, y: 83.1 },
-      { x: 116.6, y: 87.9 },
-      { x: 114, y: 95.8 },
-      { x: 105.8, y: 95.8 },
-      { x: 103.2, y: 87.9 },
+      { x: 114.1, y: 75.9 },
+      { x: 123.7, y: 82.8 },
+      { x: 120, y: 93.9 },
+      { x: 108.3, y: 93.9 },
+      { x: 104.6, y: 82.8 },
     ]);
   });
 });

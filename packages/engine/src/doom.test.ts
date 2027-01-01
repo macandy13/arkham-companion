@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   resolutionId,
   blankAct,
+  attachedTo,
   blankAgenda,
   blankEnemy,
   blankLocation,
@@ -36,6 +37,10 @@ import {
   type InstanceId,
   type UseCardAction,
   placeDoomOnAgenda,
+  trait,
+  atLocation,
+  setAside,
+  PlayTable,
   removeTokens,
   placeDoomOn,
   placeCluesOn,
@@ -418,6 +423,26 @@ describe('a modified doom threshold', () => {
         agendaThreshold(context, state, requireCard(state.cards, id)),
       ),
     ).toEqual([4, 6]);
+  });
+
+  it('lowers only the threshold of the agenda a card is attached to, of two in play: 3 - 1 and 5', () => {
+    const otherAgenda = instanceId('other_agenda');
+    const { context, state } = aliceAlone
+      .withAgenda(otherAgenda, blankAgenda('other_agenda', fixed(5)), 2)
+      .withCard(
+        instanceId('plot'),
+        blankTreachery('plot', {
+          modifiers: [{ value: 'doomThreshold', of: 'host', by: -1 }],
+        }),
+        attachedTo(agenda1),
+      )
+      .start();
+
+    expect(
+      [agenda1, otherAgenda].map((id) =>
+        agendaThreshold(context, state, requireCard(state.cards, id)),
+      ),
+    ).toEqual([2, 5]);
   });
 
   it('raises the second agenda’s threshold once it is current: 5 + 1', () => {
@@ -1734,5 +1759,80 @@ describe('doom with two agenda decks (Black Stars Rise)', () => {
 
     expect(removed.cards[secondDeckAgenda1]!.tokens.doom).toBe(2);
     expect(removed.cards[agenda1]!.tokens.doom).toBe(2);
+  });
+});
+
+describe('PlaceDoomEvenly on the Cultists in play', () => {
+  const [monk, priest, scribe] = [instanceId('monk'), instanceId('priest'), instanceId('scribe')];
+  const cultistCard = (name: string) => blankEnemy(name, { traits: [trait('Cultist')] });
+  const aloofCultist = (name: string) =>
+    blankEnemy(name, { traits: [trait('Cultist')], keywords: [{ name: 'aloof' }] });
+  /** The monk and the priest in the hall, the scribe and a ghoul engaged with bob. */
+  const threeCultists = newGame()
+    .withLocation(hall, hallCard, { revealed: true })
+    .withInvestigator(alice, { locationId: hall })
+    .withInvestigator(bob, { locationId: hall })
+    .withCard(monk, aloofCultist('monk'), atLocation(hall))
+    .withCard(priest, aloofCultist('priest'), atLocation(hall))
+    .withCard(scribe, cultistCard('scribe'), engagedWith(bob))
+    .withCard(ghoul, ghoulCard, engagedWith(bob))
+    .withCard(instanceId('set_aside_cultist'), cultistCard('set_aside_cultist'), setAside);
+  const doomOnEach = (table: PlayTable) =>
+    [monk, priest, scribe, ghoul, instanceId('set_aside_cultist')].map(
+      (id) => table.state.cards[id]?.tokens.doom ?? 0,
+    );
+  const placeEvenly = (amount: number): Command => ({
+    type: 'PlaceDoomEvenly',
+    amount,
+    match: { trait: trait('Cultist') },
+  });
+
+  it('puts 2 on each of the 3 for 6 without asking, none on the ghoul or the Cultist set aside', () => {
+    const table = PlayTable.start(threeCultists);
+
+    table.play(placeEvenly(6));
+
+    expect(table.state.pending).toEqual([]);
+    expect(doomOnEach(table)).toEqual([2, 2, 2, 0, 0]);
+  });
+
+  it('puts 1 on each and 1 more on the two the lead picks for 5, the second from those left', () => {
+    const table = PlayTable.start(threeCultists);
+
+    table.play(placeEvenly(5));
+    expect(table.state.pending).toMatchObject([{ decider: { kind: 'lead' } }]);
+    table.answerOnly('scribe');
+    expect(table.state.pending).toMatchObject([
+      { decider: { kind: 'lead' }, options: [{ target: monk }, { target: priest }] },
+    ]);
+    expect(doomOnEach(table)).toEqual([0, 0, 0, 0, 0]);
+    table.answerOnly('priest');
+
+    expect(doomOnEach(table)).toEqual([1, 2, 2, 0, 0]);
+  });
+
+  it('places the whole share of a Cultist at once', () => {
+    const table = PlayTable.start(threeCultists);
+
+    table.play(placeEvenly(4));
+    table.answerOnly('monk');
+
+    expect(
+      table.events.filter((event) => event.type === 'TokensChanged').map(({ delta }) => delta),
+    ).toEqual([2, 1, 1]);
+  });
+
+  it('does nothing while no Cultist is in play', () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(hall, hallCard, { revealed: true })
+        .withInvestigator(alice, { locationId: hall })
+        .withCard(ghoul, ghoulCard, atLocation(hall)),
+    );
+
+    table.play(placeEvenly(3));
+
+    expect(table.state.pending).toEqual([]);
+    expect(table.state.cards[ghoul]?.tokens.doom ?? 0).toBe(0);
   });
 });

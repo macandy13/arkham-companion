@@ -174,6 +174,23 @@ export function isEngagedWith(enemy: CardInstance, investigator: Investigator): 
 }
 
 /**
+ * Whether the investigator can evade the enemy: engaged with them, or massive at their location,
+ * as it counts as engaged with everyone there (Rules Reference, "Massive").
+ */
+export function isEvadableBy(
+  ctx: EngineContext,
+  state: GameState,
+  enemy: CardInstance,
+  investigator: Investigator,
+): boolean {
+  const massiveHere =
+    enemy.zone.kind === 'atLocation' &&
+    enemy.zone.locationId === investigator.locationId &&
+    cardHasKeyword(ctx, state, enemy, 'massive');
+  return isEngagedWith(enemy, investigator) || massiveHere;
+}
+
+/**
  * Whether the enemy is on the table: unengaged at a location or engaged with
  * an investigator. Narrower than `isInPlay` (`doom.ts`), which also counts
  * cards in threat areas and attached to cards in play.

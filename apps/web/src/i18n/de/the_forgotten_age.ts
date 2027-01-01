@@ -41,6 +41,53 @@ export const theForgottenAgeTexts = {
         ally: 'Füge einer Verbündeten-Vorteilskarte, die du kontrollierst, 5 Schaden zu',
         direct: 'Erleide 1 direkten Schaden',
       },
+      riverCanyon: {
+        prompt: '{{card}}: Prüfe deine Vorräte',
+        canteen: 'Du hast eine Feldflasche: Heile 3 Schaden von einem Ermittler hier',
+        none: 'Du hast keine Feldflasche: Heile 1 Schaden von einem Ermittler hier',
+      },
+      bestLaidPlans: {
+        prompt: '{{card}}: Du musst entweder',
+        actions: 'Verliere 2 Aktionen',
+        shuffle: 'Mische die oberste Karte des Begegnungsdecks in das Erkundungsdeck',
+      },
+      mergingTimelines: {
+        prompt:
+          '{{card}}: Lege die obersten 5 Karten deines Decks ab. Lege dann jede Karte aus deiner Hand ab, die denselben Titel hat wie eine davon. Mische jede so abgelegte Schwäche in dein Deck. Wie viele Karten hast du aus deiner Hand abgelegt?',
+        none: 'Keine',
+        matching1: '1 Karte: Verliere 1 Aktion',
+        matching2: '2 Karten: Verliere 2 Aktionen',
+        matching3: '3 Karten: Verliere 3 Aktionen',
+        matching4: '4 Karten: Verliere 4 Aktionen',
+        matching5: '5 oder mehr: Verliere alle Aktionen',
+      },
+      wrathOfYig: {
+        prompt: '{{card}}: Du hast die Probe nicht bestanden',
+        poisoned:
+          'Bringe eine beiseitegelegte Vergiftet-Schwäche in deiner Bedrohungszone ins Spiel',
+        damage: 'Erleide 2 Schaden',
+      },
+      riversideTemple: {
+        prompt: '{{card}}: Prüfe deine Vorräte',
+        chalk: 'Ein Ermittler hier hat Kreide: Nichts passiert',
+        none: 'Niemand hier hat Kreide: Mische so viele Karten von oben vom Begegnungsdeck in das Erkundungsdeck, wie du Hinweise entdeckt hast',
+      },
+      waterfall: {
+        prompt: '{{card}}: Mit einem Seil ermitteln?',
+        rope: 'Ein Ermittler hier hat ein Seil: Schleier für diese Ermittlung um 3 reduzieren',
+        none: 'Ohne Seil ermitteln',
+      },
+      trailOfTheDead: {
+        prompt: '{{card}}: Prüfe deine Vorräte',
+        binoculars: 'Ein Ermittler hier hat ein Fernglas: Nichts passiert',
+        none: 'Niemand hier hat ein Fernglas: Nimm 1 Horror',
+      },
+      circuitousTrail: {
+        prompt: '{{card}}: Prüfe deine Vorräte',
+        compass: 'Ein Ermittler hier hat einen Kompass: keine zusätzlichen Kosten',
+        none: 'Niemand hier hat einen Kompass: Gib 3 Ressourcen aus',
+        cannotPay: 'Niemand hier hat einen Kompass: Ohne 3 Ressourcen passiert nichts',
+      },
       arrowsFromTheTrees: {
         prompt: '{{card}}: Wie viele Verbündeten-Vorteilskarten kontrollierst du?',
         allies0: 'Keine: Erleide 1 Schaden',
@@ -100,7 +147,7 @@ export const theForgottenAgeTexts = {
       },
       setup: {
         fromTheLog:
-          'Lest die erste Einleitung, wenn ihr auf weitere Vorräte warten musstet, sonst die zweite. Ein Ermittler mit knappen Rationen beginnt mit 3 Ressourcen weniger. Eine Vergiftet-Schwäche, die schon im Deck eines Ermittlers ist, bleibt dort: Nehmt diese Kopie aus den beiseitegelegten. Nach einer Wiederholung (Auflösung 4) legt für jedes Mal, das sie erreicht wurde, 1 Verderben auf den Eingang.',
+          'Lest die erste Einleitung, wenn ihr auf weitere Vorräte warten musstet, sonst die zweite. Ein Ermittler mit knappen Rationen beginnt mit 3 Ressourcen weniger. Jeder Ermittler mit einer Vergiftet-Schwäche in seinem Deck ist von Anfang an vergiftet: Legt eine beiseitegelegte Vergiftet-Schwäche in seine Bedrohungszone. Nach einer Wiederholung (Auflösung 4) legt für jedes Mal, das sie erreicht wurde, 1 Verderben auf den Eingang.',
       },
       resolution: {
         poisoned:
@@ -150,6 +197,8 @@ export const theForgottenAgeTexts = {
           'Euch ist das Benzin ausgegangen: Beim Ziehen der Starthände dürfen die Ermittler keinen Mulligan nehmen.',
         zocaloOrCoyoacan:
           'Jeder Ermittler beginnt nach eigener Wahl im Zócalo oder in Coyoacán: Zieht euren nach Coyoacán, wenn ihr dort beginnen wollt.',
+        poisoned:
+          'Jeder Ermittler mit einer Vergiftet-Schwäche in seinem Deck ist von Anfang an vergiftet: Legt eine beiseitegelegte Vergiftet-Schwäche in seine Bedrohungszone.',
       },
       coyoacan: {
         prompt: '{{card}}: Du musst entweder',
@@ -173,6 +222,11 @@ export const theForgottenAgeTexts = {
         prompt: '{{card}}: für diesen Punkt, um den du versagt hast',
         hand: 'Wirf eine zufällige Karte aus deiner Hand ab',
         playArea: 'Wähle eine Karte aus deinem Spielbereich und wirf sie ab',
+      },
+      pitfall: {
+        prompt: '{{card}}: Du musst entweder',
+        jump: 'Lege eine Geschicklichkeitsprobe (3) ab, um über die Grube zu springen. Nimm für jeden Punkt, um den sie misslingt, 1 Schaden',
+        shuffle: 'Mische diese Karte in das Erkundungsdeck',
       },
       mouthOfKnYan: {
         prompt: '{{card}}: Prüfe deine Vorräte',
@@ -204,7 +258,7 @@ export const theForgottenAgeTexts = {
         consult:
           'Lest die Einleitung. Spielt ihr dieses Szenario erneut, befragt dieselbe Person wie zuvor. Wen befragt ihr? Ichtaca (wenn ein Ermittler sie im Deck hat), Alejandro Vela (wenn ein Ermittler ihn im Deck hat) oder das Tagebuch der Expedition (wenn ein Ermittler es im Deck hat) oder niemanden: Der Ermittler mit dieser Karte beginnt das Szenario mit dieser Karte im Spiel.',
         fromTheLog:
-          'Eine Vergiftet-Schwäche, die schon im Deck eines Ermittlers ist, bleibt dort: Nehmt diese Kopie aus den beiseitegelegten. Ein Ermittler mit knappen Rationen beginnt mit 3 Ressourcen weniger.',
+          'Jeder Ermittler mit einer Vergiftet-Schwäche in seinem Deck ist von Anfang an vergiftet: Legt eine beiseitegelegte Vergiftet-Schwäche in seine Bedrohungszone. Ein Ermittler mit knappen Rationen beginnt mit 3 Ressourcen weniger.',
         noMulligan:
           'Euch ist auf dem Rückweg in den Dschungel das Benzin ausgegangen: Beim Ziehen der Starthände dürfen die Ermittler keinen Mulligan nehmen.',
         canteenClue:
@@ -259,7 +313,7 @@ export const theForgottenAgeTexts = {
       },
       setup: {
         fromTheLog:
-          'Eine Vergiftet-Schwäche, die schon im Deck eines Ermittlers ist, bleibt dort: Nehmt diese Kopie aus den beiseitegelegten.',
+          'Jeder Ermittler mit einer Vergiftet-Schwäche in seinem Deck ist von Anfang an vergiftet: Legt eine beiseitegelegte Vergiftet-Schwäche in seine Bedrohungszone.',
       },
       resolution: {
         harbinger:
@@ -322,6 +376,18 @@ export const theForgottenAgeTexts = {
         enough: '10 oder mehr: Nichts passiert.',
         insane: 'Weniger als 10: Du wirst wahnsinnig.',
       },
+      repossession: {
+        action: '2 ziehen (1 Hinweis)',
+        prompt:
+          'Ziehe 2 Karten und zähle dann deine Handkarten. Sind es mehr, als dein Handkartenlimit erlaubt?',
+        within: 'Nicht mehr als dein Handkartenlimit: Nichts weiter.',
+        over: 'Mehr als dein Handkartenlimit: Ziehe 1 weitere Karte.',
+      },
+      cyclopeanVaults: {
+        discard: 'Hand ohne Schwächen abwerfen',
+        readAboutEarth: 'Merken (keine Handkarten)',
+        draw: 'Bis auf 5 ziehen',
+      },
       tasks: {
         foundTheProcess: 'Merkt euch, dass ihr „den Prozess gefunden“ habt.',
         dissectedAnOrgan: 'Merkt euch, dass ihr „ein Organ seziert“ habt.',
@@ -348,7 +414,7 @@ export const theForgottenAgeTexts = {
         removeRelic:
           'Ichtaca hat das Relikt genommen: Entfernt das Relikt der Zeitalter (Es kommt der Zukunft zuvor) für den Rest der Kampagne aus dem Deck, in dem es ist.',
         poisoned:
-          'Eine Vergiftet-Schwäche, die schon im Deck eines Ermittlers ist, bleibt dort: Nehmt diese Kopie aus den beiseitegelegten heraus.',
+          'Jeder Ermittler mit einer Vergiftet-Schwäche in seinem Deck ist von Anfang an vergiftet: Legt eine beiseitegelegte Vergiftet-Schwäche in seine Bedrohungszone.',
         noMulligan:
           'Der Weg ist versperrt: Beim Ziehen der Starthände darf niemand einen Mulligan nehmen.',
       },
@@ -394,6 +460,8 @@ export const theForgottenAgeTexts = {
           'Die Kohlebecken bleiben dunkel: Jeder Ermittler zieht 2 Karten weniger für seine Starthand.',
         vengeance:
           'Legt für je 10 Striche unter Yigs Zorn die oberste Karte des Decks des Ermittlungsleiters verdeckt in die Siegpunktezone. Jede dieser Karten hat Rache 1.',
+        poisoned:
+          'Jeder Ermittler mit einer Vergiftet-Schwäche in seinem Deck ist von Anfang an vergiftet: Legt eine beiseitegelegte Vergiftet-Schwäche in seine Bedrohungszone.',
       },
       creepingDarkness: {
         prompt: '{{card}}: Probe oder prüfe deine Vorräte',
@@ -447,7 +515,7 @@ export const theForgottenAgeTexts = {
         relics:
           'Nehmt das Relikt der Zeitalter (Lasse die Vergangenheit wiederaufleben) aus dem Deck seines Besitzers: Die App hat es beiseitegelegt. Entfernt das Relikt der Zeitalter (… ein Gerät irgendeiner Art) aus dem Spiel.',
         poisoned:
-          'Eine Vergiftet-Schwäche, die schon im Deck eines Ermittlers ist, bleibt dort: Nehmt diese Kopie aus den beiseitegelegten heraus.',
+          'Jeder Ermittler mit einer Vergiftet-Schwäche in seinem Deck ist von Anfang an vergiftet: Legt eine beiseitegelegte Vergiftet-Schwäche in seine Bedrohungszone.',
       },
     },
     returnToThreadsOfFate: {
@@ -464,7 +532,33 @@ export const theForgottenAgeTexts = {
           'Die 1 Erfahrung, die jeder Ermittler für jeden abgeschlossenen Akt erhalten hat, kann keine Karten kaufen: Sie darf nur Gift entfernen oder Trauma heilen oder beim Nachschub zu Vorratspunkten werden, wo sie zuerst ausgegeben wird. Dort darf jeder Ermittler bis zu 10 Erfahrung in Vorratspunkte umwandeln, 1 Punkt für je 2 Erfahrung: Zählt diese Punkte im Laden von Hand dazu.',
       },
     },
+    returnToShatteredAeons: {
+      unknowablePast: {
+        prompt: '{{card}}: Du musst entweder',
+        reveal:
+          'Enthülle 4 Chaosmarker und nimm für jedes Symbol darunter außer dem Älteren Zeichen 1 Schaden und 1 Horror',
+        discard:
+          'Wähle 1 Karte aus deiner Hand, lege sie ab und mische diese Karte in das Erkundungsdeck',
+      },
+      unknowablePastSymbols: {
+        prompt:
+          '{{card}}: Enthülle 4 Chaosmarker aus dem Chaosbeutel, eurem eigenen oder dem der App (zieh diese Seite nach unten, um ihn zu erreichen). Wie viele Symbole Schädel, Kultist, Steintafel, Älteres Wesen und Automatischer Fehlschlag sind darunter?',
+        none: 'Keines: Nichts passiert',
+        symbols1: '1: Nimm 1 Schaden und 1 Horror',
+        symbols2: '2: Nimm 2 Schaden und 2 Horror',
+        symbols3: '3: Nimm 3 Schaden und 3 Horror',
+        symbols4: '4: Nimm 4 Schaden und 4 Horror',
+      },
+    },
     returnToTheDepthsOfYoth: {
+      perilsOfYoth: {
+        prompt: '{{card}}: Du musst entweder',
+        fail: 'Lege die Karte beiseite: Diese Erkundung schlägt fehl',
+        horror:
+          'Lege die Karte beiseite, nimm Horror in Höhe der aktuellen Tiefenstufe und erkunde weiter',
+        damage:
+          'Lege die Karte beiseite, nimm Schaden in Höhe der aktuellen Tiefenstufe und erkunde weiter',
+      },
       resolution: {
         strangeLiquid: {
           question: 'Erinnert ihr euch, dass ihr „eine seltsame Flüssigkeit gesammelt“ habt?',

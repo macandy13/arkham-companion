@@ -3,11 +3,13 @@
  * act's, a zoomed card's), of the phone's location mode and of the agenda and act shown full in
  * the phone's detail view (`header > section`), and of an investigator's card effects under their
  * whole card on the phone (`[data-investigator]`), and of a dialog's tab (`[role='tabpanel']`, the
- * encounter deck's): their `footer` of titled groups, the
- * groups side by side, each its small title over its buttons; a group too wide for a narrow screen
- * moves to a second line. The buttons that count off an action carry the game's action arrow.
- * The rarer pills behind ⋮ More (MoreActions) float on a bubble of their own, ruled off under its
- * title like a group (`[data-bubble='tray'] > div`), and take the same pill rules.
+ * encounter deck's): their `footer` of titled groups. Each button is a plain word in the title
+ * face in a pen outline, like every control on the paper (base.css). Only the actions that start a skill test against the card (fight, evade,
+ * investigate) are gems, under the words at the paper's foot, where a thumb reaches them. The
+ * groups' titles are for assistive technology: the two looks already tell an action from an
+ * adjustment by hand. The buttons that count off an action carry the game's action arrow.
+ * The rarer words behind ⋮ More (MoreActions) float on a bubble of their own
+ * (`[data-bubble='tray'] > div`) and take the same rules.
  */
 #board
   :is(
@@ -23,15 +25,12 @@
     [data-bubble='tray'] > div
   ) {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1);
-  justify-content: center;
+  flex-direction: column;
+  gap: var(--space-2);
   align-self: stretch;
-  padding-top: var(--space-2);
-  border-top: var(--border-width) solid var(--color-border);
+  padding-block-start: var(--space-2);
 }
 
-/* A group's title over its buttons, the buttons side by side so the whole row stays one line. */
 #board
   :is(
     :is(
@@ -46,13 +45,14 @@
     [data-bubble='tray'] > div
   )
   > section {
-  display: grid;
-  grid-auto-flow: column;
-  grid-template-rows: auto auto;
-  gap: var(--space-1);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  align-items: center;
   justify-content: center;
 }
 
+/* The gems last, at the foot of the paper, whatever group they stand in. */
 #board
   :is(
     :is(
@@ -66,10 +66,9 @@
       > footer:has(> section > h3),
     [data-bubble='tray'] > div
   )
-  > section
-  + section {
-  padding-left: var(--space-1);
-  border-left: var(--border-width) solid var(--color-border);
+  > section:has(button:is([data-icon='fight'], [data-icon='evade'], [data-icon='investigate'])) {
+  order: 1;
+  gap: var(--space-2) var(--space-4);
 }
 
 #board
@@ -86,12 +85,11 @@
     [data-bubble='tray'] > div
   )
   h3 {
-  grid-column: 1 / -1;
-  margin: 0;
-  font-size: var(--font-size-caption);
-  font-weight: normal;
-  color: var(--color-text-muted);
-  text-transform: uppercase;
+  position: absolute;
+  width: var(--hidden-size);
+  height: var(--hidden-size);
+  overflow: hidden;
+  clip-path: inset(50%);
   white-space: nowrap;
 }
 
@@ -109,18 +107,51 @@
     [data-bubble='tray'] > div
   )
   > section
-  > button {
-  grid-row: 2;
-  position: relative;
-  display: flex;
-  flex-direction: column;
+  button:not([data-icon='more']) {
+  display: inline-flex;
   gap: var(--space-1);
   align-items: center;
-  padding: var(--space-1);
-  /* Also for a pill that opens a menu (⋮ More), which base.css would otherwise draw round. */
-  border-radius: var(--radius);
-  font-size: var(--font-size-caption);
+  min-width: 0;
+  min-height: var(--touch-target);
+  position: relative;
+  padding: 0 var(--pen-padding);
+  border: none;
+  background: none;
+  font-family: var(--font-family-title);
+  font-size: var(--font-size-word);
+  font-style: italic;
   white-space: nowrap;
+}
+
+/*
+ * The word's pen outline, lower than the finger's target round it. It takes the place of the icon
+ * the button is known by, since a word says what it does by itself.
+ */
+#board
+  :is(
+    :is(
+        dialog,
+        dialog > article,
+        dialog > article > [role='tabpanel'],
+        [data-mode='location'] > [data-part='sheet'],
+        header > section,
+        [data-investigator]
+      )
+      > footer:has(> section > h3),
+    [data-bubble='tray'] > div
+  )
+  > section
+  button:not([data-icon='more'])::before {
+  content: '';
+  position: absolute;
+  inset: var(--pen-inset) 0;
+  width: auto;
+  height: auto;
+  border: var(--pen-line);
+  border-radius: var(--pen-round);
+  background: none;
+  mask: none;
+  pointer-events: none;
 }
 
 #board
@@ -136,7 +167,76 @@
       > footer:has(> section > h3),
     [data-bubble='tray'] > div
   )
-  button[data-icon='fight']::before {
+  > section
+  button:is([data-icon='fight'], [data-icon='evade'], [data-icon='investigate'])::before {
+  display: none;
+}
+
+/* An action of the turn: its gem, amber, and evade's green, with the symbol of the skill it tests. */
+#board
+  :is(
+    :is(
+        dialog,
+        dialog > article,
+        dialog > article > [role='tabpanel'],
+        [data-mode='location'] > [data-part='sheet'],
+        header > section,
+        [data-investigator]
+      )
+      > footer:has(> section > h3),
+    [data-bubble='tray'] > div
+  )
+  > section
+  button:is([data-icon='fight'], [data-icon='evade'], [data-icon='investigate']) {
+  gap: var(--space-2);
+  min-height: var(--action-gem-height);
+  padding-inline: var(--gem-padding);
+  border: var(--border-width) solid transparent;
+  border-image: var(--gem);
+  background: none;
+  color: var(--color-gem-text);
+  font-size: var(--font-size-button);
+  font-style: normal;
+  text-shadow: var(--gem-text-shadow);
+}
+
+#board
+  :is(
+    :is(
+        dialog,
+        dialog > article,
+        dialog > article > [role='tabpanel'],
+        [data-mode='location'] > [data-part='sheet'],
+        header > section,
+        [data-investigator]
+      )
+      > footer:has(> section > h3),
+    [data-bubble='tray'] > div
+  )
+  > section
+  button[data-icon='evade'] {
+  border-image-source: var(--ornament-gem-green);
+}
+
+#board
+  :is(
+    :is(
+        dialog,
+        dialog > article,
+        dialog > article > [role='tabpanel'],
+        [data-mode='location'] > [data-part='sheet'],
+        header > section,
+        [data-investigator]
+      )
+      > footer:has(> section > h3),
+    [data-bubble='tray'] > div
+  )
+  button:is([data-icon='fight'], [data-icon='evade'], [data-icon='investigate'])::before {
+  display: block;
+  flex: none;
+  width: var(--action-gem-icon-size);
+  height: var(--action-gem-icon-size);
+  margin: 0;
   mask-image: url('../symbols/combat.svg');
 }
 
@@ -170,622 +270,15 @@
       > footer:has(> section > h3),
     [data-bubble='tray'] > div
   )
-  button[data-icon='damage']::before {
-  mask-image: url('../enemies/icons/damage.svg');
-}
-
-#board
-  :is(
-    :is(
-        dialog,
-        dialog > article,
-        dialog > article > [role='tabpanel'],
-        [data-mode='location'] > [data-part='sheet'],
-        header > section,
-        [data-investigator]
-      )
-      > footer:has(> section > h3),
-    [data-bubble='tray'] > div
-  )
-  button[data-icon='horror']::before {
-  mask-image: url('../tokens/glyphs/horror.svg');
-}
-
-#board
-  :is(
-    :is(
-        dialog,
-        dialog > article,
-        [data-mode='location'] > [data-part='sheet'],
-        header > section,
-        [data-investigator]
-      )
-      > footer:has(> section > h3),
-    [data-bubble='tray'] > div
-  )
-  button[data-icon='doom']::before {
-  mask-image: url('../tokens/glyphs/doom.svg');
-}
-
-#board
-  :is(
-    :is(
-        dialog,
-        dialog > article,
-        [data-mode='location'] > [data-part='sheet'],
-        header > section,
-        [data-investigator]
-      )
-      > footer:has(> section > h3),
-    [data-bubble='tray'] > div
-  )
-  button[data-icon='engage']::before {
-  mask-image: url('../enemies/icons/engage.svg');
-}
-
-#board
-  :is(
-    :is(
-        dialog,
-        dialog > article,
-        dialog > article > [role='tabpanel'],
-        [data-mode='location'] > [data-part='sheet'],
-        header > section,
-        [data-investigator]
-      )
-      > footer:has(> section > h3),
-    [data-bubble='tray'] > div
-  )
-  button[data-icon='disengage']::before {
-  mask-image: url('../enemies/icons/disengage.svg');
-}
-
-#board
-  :is(
-    :is(
-        dialog,
-        dialog > article,
-        dialog > article > [role='tabpanel'],
-        [data-mode='location'] > [data-part='sheet'],
-        header > section,
-        [data-investigator]
-      )
-      > footer:has(> section > h3),
-    [data-bubble='tray'] > div
-  )
-  button[data-icon='exhaust']::before {
-  mask-image: url('../enemies/icons/exhaust.svg');
-}
-
-#board
-  :is(
-    :is(
-        dialog,
-        dialog > article,
-        dialog > article > [role='tabpanel'],
-        [data-mode='location'] > [data-part='sheet'],
-        header > section,
-        [data-investigator]
-      )
-      > footer:has(> section > h3),
-    [data-bubble='tray'] > div
-  )
-  button[data-icon='ready']::before {
-  mask-image: url('../enemies/icons/ready.svg');
-}
-
-#board
-  :is(
-    :is(
-        dialog,
-        dialog > article,
-        dialog > article > [role='tabpanel'],
-        [data-mode='location'] > [data-part='sheet'],
-        header > section,
-        [data-investigator]
-      )
-      > footer:has(> section > h3),
-    [data-bubble='tray'] > div
-  )
-  button[data-icon='evaded']::before {
-  mask-image: url('../enemies/icons/evaded.svg');
-}
-
-#board
-  :is(
-    :is(
-        dialog,
-        dialog > article,
-        dialog > article > [role='tabpanel'],
-        [data-mode='location'] > [data-part='sheet'],
-        header > section,
-        [data-investigator]
-      )
-      > footer:has(> section > h3),
-    [data-bubble='tray'] > div
-  )
-  button[data-icon='swap']::before {
-  mask-image: url('../enemies/icons/swap.svg');
-}
-
-#board
-  :is(
-    :is(
-        dialog,
-        dialog > article,
-        dialog > article > [role='tabpanel'],
-        [data-mode='location'] > [data-part='sheet'],
-        header > section,
-        [data-investigator]
-      )
-      > footer:has(> section > h3),
-    [data-bubble='tray'] > div
-  )
-  button[data-icon='defeat']::before {
-  mask-image: url('../enemies/icons/defeat.svg');
-}
-
-#board
-  :is(
-    :is(
-        dialog,
-        dialog > article,
-        dialog > article > [role='tabpanel'],
-        [data-mode='location'] > [data-part='sheet'],
-        header > section,
-        [data-investigator]
-      )
-      > footer:has(> section > h3),
-    [data-bubble='tray'] > div
-  )
   button[data-icon='investigate']::before {
-  mask-image: url('../investigators/icons/investigate.svg');
-}
-
-#board
-  :is(
-    :is(
-        dialog,
-        dialog > article,
-        dialog > article > [role='tabpanel'],
-        [data-mode='location'] > [data-part='sheet'],
-        header > section,
-        [data-investigator]
-      )
-      > footer:has(> section > h3),
-    [data-bubble='tray'] > div
-  )
-  button[data-icon='move']::before {
-  mask-image: url('./icons/move.svg');
-}
-
-#board
-  :is(
-    :is(
-        dialog,
-        dialog > article,
-        dialog > article > [role='tabpanel'],
-        [data-mode='location'] > [data-part='sheet'],
-        header > section,
-        [data-investigator]
-      )
-      > footer:has(> section > h3),
-    [data-bubble='tray'] > div
-  )
-  button[data-icon='clue']::before {
-  mask-image: url('../tokens/glyphs/clue.svg');
-}
-
-/* Taking and giving keys (MC8.12b), the move of a key by hand. */
-#board
-  :is(
-    :is(
-        dialog,
-        dialog > article,
-        dialog > article > [role='tabpanel'],
-        [data-mode='location'] > [data-part='sheet'],
-        header > section,
-        [data-investigator]
-      )
-      > footer:has(> section > h3),
-    [data-bubble='tray'] > div
-  )
-  button[data-icon='key']::before {
-  mask-image: url('./icons/key.svg');
-}
-
-/* A location's flood level by hand (The Innsmouth Conspiracy). */
-#board
-  :is(
-    :is(
-        dialog,
-        dialog > article,
-        dialog > article > [role='tabpanel'],
-        [data-mode='location'] > [data-part='sheet'],
-        header > section,
-        [data-investigator]
-      )
-      > footer:has(> section > h3),
-    [data-bubble='tray'] > div
-  )
-  button[data-icon='flood']::before {
-  mask-image: url('./icons/flood.svg');
-}
-
-/* Barriers between locations by hand (In Too Deep). */
-#board
-  :is(
-    :is(
-        dialog,
-        dialog > article,
-        dialog > article > [role='tabpanel'],
-        [data-mode='location'] > [data-part='sheet'],
-        header > section,
-        [data-investigator]
-      )
-      > footer:has(> section > h3),
-    [data-bubble='tray'] > div
-  )
-  button[data-icon='barrier']::before {
-  mask-image: url('./icons/barrier.svg');
-}
-
-#board
-  :is(
-    :is(
-        dialog,
-        dialog > article,
-        dialog > article > [role='tabpanel'],
-        [data-mode='location'] > [data-part='sheet'],
-        header > section,
-        [data-investigator]
-      )
-      > footer:has(> section > h3),
-    [data-bubble='tray'] > div
-  )
-  button[data-icon='resign']::before {
-  mask-image: url('./icons/resign.svg');
-}
-
-#board
-  :is(
-    :is(
-        dialog,
-        dialog > article,
-        dialog > article > [role='tabpanel'],
-        [data-mode='location'] > [data-part='sheet'],
-        header > section,
-        [data-investigator]
-      )
-      > footer:has(> section > h3),
-    [data-bubble='tray'] > div
-  )
-  button[data-icon='parley']::before {
-  mask-image: url('./icons/parley.svg');
-}
-
-#board
-  :is(
-    :is(
-        dialog,
-        dialog > article,
-        dialog > article > [role='tabpanel'],
-        [data-mode='location'] > [data-part='sheet'],
-        header > section,
-        [data-investigator]
-      )
-      > footer:has(> section > h3),
-    [data-bubble='tray'] > div
-  )
-  button[data-icon='cardAction']::before {
-  mask-image: url('./icons/card_action.svg');
-}
-
-#board
-  :is(
-    :is(
-        dialog,
-        dialog > article,
-        dialog > article > [role='tabpanel'],
-        [data-mode='location'] > [data-part='sheet'],
-        header > section,
-        [data-investigator]
-      )
-      > footer:has(> section > h3),
-    [data-bubble='tray'] > div
-  )
-  button[data-icon='discard']::before {
-  mask-image: url('./icons/delete.svg');
-}
-
-/* A drawn treachery's usual moves on its by-hand page (ByHandPage). */
-#board
-  :is(
-    :is(
-        dialog,
-        dialog > article,
-        dialog > article > [role='tabpanel'],
-        [data-mode='location'] > [data-part='sheet'],
-        header > section,
-        [data-investigator]
-      )
-      > footer:has(> section > h3),
-    [data-bubble='tray'] > div
-  )
-  button[data-icon='threatArea']::before {
-  mask-image: url('./icons/threat_area.svg');
-}
-
-#board
-  :is(
-    :is(
-        dialog,
-        dialog > article,
-        dialog > article > [role='tabpanel'],
-        [data-mode='location'] > [data-part='sheet'],
-        header > section,
-        [data-investigator]
-      )
-      > footer:has(> section > h3),
-    [data-bubble='tray'] > div
-  )
-  button[data-icon='attach']::before {
-  mask-image: url('./icons/attach.svg');
-}
-
-#board
-  :is(
-    :is(
-        dialog,
-        dialog > article,
-        dialog > article > [role='tabpanel'],
-        [data-mode='location'] > [data-part='sheet'],
-        header > section,
-        [data-investigator]
-      )
-      > footer:has(> section > h3),
-    [data-bubble='tray'] > div
-  )
-  button[data-icon='blank']::before {
-  mask-image: url('./icons/blank.svg');
-}
-
-#board
-  :is(
-    :is(
-        dialog,
-        dialog > article,
-        dialog > article > [role='tabpanel'],
-        [data-mode='location'] > [data-part='sheet'],
-        header > section,
-        [data-investigator]
-      )
-      > footer:has(> section > h3),
-    [data-bubble='tray'] > div
-  )
-  button[data-icon='remind']::before {
-  mask-image: url('./icons/remind.svg');
-}
-
-#board
-  :is(
-    :is(
-        dialog,
-        dialog > article,
-        dialog > article > [role='tabpanel'],
-        [data-mode='location'] > [data-part='sheet'],
-        header > section,
-        [data-investigator]
-      )
-      > footer:has(> section > h3),
-    [data-bubble='tray'] > div
-  )
-  button[data-icon='shuffle']::before {
-  mask-image: url('./icons/shuffle.svg');
-}
-
-/* A card looked at moves one place nearer the top or the bottom of its deck (DrawTab). */
-#board
-  :is(
-    :is(
-        dialog,
-        dialog > article,
-        dialog > article > [role='tabpanel'],
-        [data-mode='location'] > [data-part='sheet'],
-        header > section,
-        [data-investigator]
-      )
-      > footer:has(> section > h3),
-    [data-bubble='tray'] > div
-  )
-  button[data-icon='left']::before {
-  mask-image: url('./icons/back.svg');
-}
-
-#board
-  :is(
-    :is(
-        dialog,
-        dialog > article,
-        dialog > article > [role='tabpanel'],
-        [data-mode='location'] > [data-part='sheet'],
-        header > section,
-        [data-investigator]
-      )
-      > footer:has(> section > h3),
-    [data-bubble='tray'] > div
-  )
-  button[data-icon='right']::before {
-  mask-image: url('./icons/forward.svg');
-}
-
-#board
-  :is(
-    :is(
-        dialog,
-        dialog > article,
-        dialog > article > [role='tabpanel'],
-        [data-mode='location'] > [data-part='sheet'],
-        header > section,
-        [data-investigator]
-      )
-      > footer:has(> section > h3),
-    [data-bubble='tray'] > div
-  )
-  button[data-icon='turnOver']::before {
-  mask-image: url('./icons/turn_over.svg');
-}
-
-#board
-  :is(
-    :is(
-        dialog,
-        dialog > article,
-        dialog > article > [role='tabpanel'],
-        [data-mode='location'] > [data-part='sheet'],
-        header > section,
-        [data-investigator]
-      )
-      > footer:has(> section > h3),
-    [data-bubble='tray'] > div
-  )
-  button[data-icon='swapVersion']::before {
-  mask-image: url('./icons/swap_version.svg');
-}
-
-#board
-  :is(
-    :is(
-        dialog,
-        dialog > article,
-        dialog > article > [role='tabpanel'],
-        [data-mode='location'] > [data-part='sheet'],
-        header > section,
-        [data-investigator]
-      )
-      > footer:has(> section > h3),
-    [data-bubble='tray'] > div
-  )
-  button[data-icon='advance']::before {
-  mask-image: url('./icons/advance.svg');
-}
-
-#board
-  :is(
-    :is(
-        dialog,
-        dialog > article,
-        dialog > article > [role='tabpanel'],
-        [data-mode='location'] > [data-part='sheet'],
-        header > section,
-        [data-investigator]
-      )
-      > footer:has(> section > h3),
-    [data-bubble='tray'] > div
-  )
-  button[data-icon='add']::before {
-  mask-image: url('./icons/add.svg');
-}
-
-#board
-  :is(
-    :is(
-        dialog,
-        dialog > article,
-        dialog > article > [role='tabpanel'],
-        [data-mode='location'] > [data-part='sheet'],
-        header > section,
-        [data-investigator]
-      )
-      > footer:has(> section > h3),
-    [data-bubble='tray'] > div
-  )
-  button[data-icon='weakness']::before {
-  mask-image: url('../symbols/skull.svg');
-}
-
-#board
-  :is(
-    :is(
-        dialog,
-        dialog > article,
-        dialog > article > [role='tabpanel'],
-        [data-mode='location'] > [data-part='sheet'],
-        header > section,
-        [data-investigator]
-      )
-      > footer:has(> section > h3),
-    [data-bubble='tray'] > div
-  )
-  button[data-icon='record']::before {
-  mask-image: url('./icons/book.svg');
-}
-
-/* A skill test a drawn card asks for (ByHandPage), under the game's icon of the skill tested. */
-#board
-  :is(
-    :is(
-        dialog,
-        dialog > article,
-        [data-mode='location'] > [data-part='sheet'],
-        header > section,
-        [data-investigator]
-      )
-      > footer:has(> section > h3),
-    [data-bubble='tray'] > div
-  )
-  button[data-icon='willpower']::before {
-  mask-image: url('../symbols/willpower.svg');
-}
-
-#board
-  :is(
-    :is(
-        dialog,
-        dialog > article,
-        [data-mode='location'] > [data-part='sheet'],
-        header > section,
-        [data-investigator]
-      )
-      > footer:has(> section > h3),
-    [data-bubble='tray'] > div
-  )
-  button[data-icon='intellect']::before {
   mask-image: url('../symbols/intellect.svg');
 }
 
-#board
-  :is(
-    :is(
-        dialog,
-        dialog > article,
-        [data-mode='location'] > [data-part='sheet'],
-        header > section,
-        [data-investigator]
-      )
-      > footer:has(> section > h3),
-    [data-bubble='tray'] > div
-  )
-  button[data-icon='combat']::before {
-  mask-image: url('../symbols/combat.svg');
-}
-
-#board
-  :is(
-    :is(
-        dialog,
-        dialog > article,
-        [data-mode='location'] > [data-part='sheet'],
-        header > section,
-        [data-investigator]
-      )
-      > footer:has(> section > h3),
-    [data-bubble='tray'] > div
-  )
-  button[data-icon='agility']::before {
-  mask-image: url('../symbols/agility.svg');
-}
-
+/*
+ * The cost behind the word: the game's action arrow, one per action (Frozen in Fear raises a fight
+ * to two or three, as the card prints two symbols for an ability that costs two), or its
+ * free-ability symbol.
+ */
 #board
   :is(
     :is(
@@ -801,16 +294,15 @@
   )
   button:is([data-cost='action'], [data-cost='free'])::after {
   content: '';
-  position: absolute;
-  top: var(--space-1);
-  right: var(--space-1);
+  flex: none;
   width: var(--action-mark-size);
   height: var(--action-mark-size);
-  background: var(--color-accent);
-  mask: url('../symbols/action.svg') center / contain no-repeat;
+  background: currentcolor;
+  opacity: var(--action-mark-opacity);
+  mask: url('../symbols/action.svg') left center / var(--action-mark-size) var(--action-mark-size)
+    repeat-x;
 }
 
-/* One that takes no action carries the game's free-ability symbol instead. */
 #board
   :is(
     :is(
@@ -828,29 +320,6 @@
   mask-image: url('../symbols/free.svg');
 }
 
-/*
- * A raised cost (Frozen in Fear) stacks one arrow per action down that column, as the card prints
- * two action symbols for an ability that costs two.
- */
-#board
-  :is(
-    :is(
-        dialog,
-        dialog > article,
-        dialog > article > [role='tabpanel'],
-        [data-mode='location'] > [data-part='sheet'],
-        header > section,
-        [data-investigator]
-      )
-      > footer:has(> section > h3),
-    [data-bubble='tray'] > div
-  )
-  button[data-cost='action'][data-actions]::after {
-  mask-position: top center;
-  mask-size: var(--action-mark-size) var(--action-mark-size);
-  mask-repeat: repeat-y;
-}
-
 #board
   :is(
     :is(
@@ -865,7 +334,7 @@
     [data-bubble='tray'] > div
   )
   button[data-cost='action'][data-actions='2']::after {
-  height: calc(var(--action-mark-size) * 2);
+  width: calc(var(--action-mark-size) * 2);
 }
 
 #board
@@ -882,31 +351,12 @@
     [data-bubble='tray'] > div
   )
   button[data-cost='action'][data-actions='3']::after {
-  height: calc(var(--action-mark-size) * 3);
-}
-
-/* A cost mark gets a column of its own beside the icon, so it never covers it. */
-#board
-  :is(
-    :is(
-        dialog,
-        dialog > article,
-        dialog > article > [role='tabpanel'],
-        [data-mode='location'] > [data-part='sheet'],
-        header > section,
-        [data-investigator]
-      )
-      > footer:has(> section > h3),
-    [data-bubble='tray'] > div
-  )
-  button:is([data-cost='action'], [data-cost='free']) {
-  padding-inline-end: calc(var(--action-mark-size) + var(--space-1));
+  width: calc(var(--action-mark-size) * 3);
 }
 
 /*
- * One action's pill with its other ways (SplitAction, ME.31): the action's button and the ⋮ that
- * opens its menu side by side in the group's button row. The menu floats over the page on a
- * paper bubble (menu_bubble.css).
+ * One action with its other ways (SplitAction, ME.31): the action and the ⋮ that opens its menu,
+ * which floats over the page on a paper bubble (menu_bubble.css).
  */
 #board
   :is(
@@ -923,38 +373,10 @@
   )
   > section
   > [data-split] {
-  grid-row: 2;
   position: relative;
   display: flex;
-  align-items: stretch;
-}
-
-#board
-  :is(
-    :is(
-        dialog,
-        dialog > article,
-        dialog > article > [role='tabpanel'],
-        [data-mode='location'] > [data-part='sheet'],
-        header > section,
-        [data-investigator]
-      )
-      > footer:has(> section > h3),
-    [data-bubble='tray'] > div
-  )
-  [data-split]
-  > button[data-icon]:not([data-icon='more']) {
-  position: relative;
-  display: flex;
-  flex-direction: column;
   gap: var(--space-1);
   align-items: center;
-  min-width: 0;
-  min-height: var(--touch-target);
-  padding: var(--space-1);
-  border-radius: var(--radius);
-  font-size: var(--font-size-caption);
-  white-space: nowrap;
 }
 
 #board
@@ -970,68 +392,19 @@
       > footer:has(> section > h3),
     [data-bubble='tray'] > div
   )
-  [data-split]
-  > button[data-icon]:not([data-icon='more']):is([data-cost='action'], [data-cost='free']) {
-  padding-inline-end: calc(var(--action-mark-size) + var(--space-1));
-}
-
-#board
-  :is(
-    :is(
-        dialog,
-        dialog > article,
-        dialog > article > [role='tabpanel'],
-        [data-mode='location'] > [data-part='sheet'],
-        header > section,
-        [data-investigator]
-      )
-      > footer:has(> section > h3),
-    [data-bubble='tray'] > div
-  )
-  [data-split]
-  > button[data-icon]:not([data-icon='more'])
-  + button[data-icon='more'] {
-  margin-inline-start: calc(-1 * var(--border-width));
-  border-start-start-radius: 0;
-  border-end-start-radius: 0;
-}
-
-#board
-  :is(
-    :is(
-        dialog,
-        dialog > article,
-        dialog > article > [role='tabpanel'],
-        [data-mode='location'] > [data-part='sheet'],
-        header > section,
-        [data-investigator]
-      )
-      > footer:has(> section > h3),
-    [data-bubble='tray'] > div
-  )
-  [data-split]
-  > button[data-icon]:not([data-icon='more']):has(+ button[data-icon='more']) {
-  border-start-end-radius: 0;
-  border-end-end-radius: 0;
-}
-
-#board
-  :is(
-    :is(
-        dialog,
-        dialog > article,
-        dialog > article > [role='tabpanel'],
-        [data-mode='location'] > [data-part='sheet'],
-        header > section,
-        [data-investigator]
-      )
-      > footer:has(> section > h3),
-    [data-bubble='tray'] > div
-  )
-  [data-split]
-  > button[data-icon='more'] {
-  min-width: var(--button-compact);
-  border-radius: var(--radius);
+  button[data-icon='more'] {
+  display: inline-flex;
+  gap: var(--space-1);
+  align-items: center;
+  min-width: var(--more-width);
+  min-height: calc(var(--touch-target) - 2 * var(--pen-inset));
+  padding: 0;
+  border: var(--pen-line);
+  border-radius: var(--pen-round);
+  background: none;
+  font-family: var(--font-family-title);
+  font-size: var(--font-size-word);
+  font-style: italic;
 }
 
 #board
@@ -1051,15 +424,26 @@
   mask-image: url('./icons/more.svg');
 }
 
-/*
- * The tray of rarer pills (MoreActions, MI.10): the same pills as the row, in lines that wrap
- * under the bubble's title rather than a group's grid. Two ids, as the row's rules carry one and
- * a long selector.
- */
-#app #board [data-bubble='tray'] > div > section {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1);
-  justify-content: center;
+/* More in words beside its sign, where the row has the room. */
+#board
+  :is(
+    :is(
+        dialog,
+        dialog > article,
+        dialog > article > [role='tabpanel'],
+        [data-mode='location'] > [data-part='sheet'],
+        header > section,
+        [data-investigator]
+      )
+      > footer:has(> section > h3),
+    [data-bubble='tray'] > div
+  )
+  button[data-icon='more']:not(:empty) {
+  padding-inline: var(--pen-padding);
+}
+
+/* The tray of rarer words (MoreActions, MI.10) wraps on its bubble. */
+#app #board [data-bubble='tray'] > div {
   max-width: var(--more-actions-tray-width);
+  padding: 0;
 }

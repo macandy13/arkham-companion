@@ -203,7 +203,7 @@ function withNoActionsRemaining(ability: Ability): Ability {
 const actionsRemaining = statOf(you(), 'remainingActions');
 
 /** What a path prints on both sides alike, read from the cards' pictures. */
-interface PathCard {
+export interface PathCard {
   code: CardCode;
   name: string;
   shroud: number;
@@ -219,7 +219,7 @@ interface PathCard {
  * players can't tell which one entered play, shows an empty disc, no connections and only the
  * name of its kind.
  */
-function path(kind: 'Diverging Path' | 'Altered Path', card: PathCard): CardStats {
+export function path(kind: 'Diverging Path' | 'Altered Path', card: PathCard): CardStats {
   return build.location({
     code: card.code,
     name: card.name,
@@ -250,6 +250,27 @@ const noCluesOffTheAlteredPaths: readonly CardRestriction[] = [
     matching: { withoutTrait: altered, withoutName: 'Sentinel Peak' },
   },
 ];
+
+/**
+ * Act 1, The Path to the Hill, whose reverse side removes every clue from the locations and reveals
+ * Ascending Path, the copy of code `ascendingPath` in play (the new one in Return to Where Doom
+ * Awaits).
+ */
+export function thePathToTheHill(ascendingPath: CardCode): CardStats {
+  return build.act({
+    code: codes.thePathToTheHill,
+    name: 'The Path to the Hill',
+    stage: 1,
+    cluesPerInvestigator: 2,
+    atOnce: true,
+    abilities: [
+      whenAdvanced(
+        removeTokens(eachInPlay({ typeCode: 'location' }), 'clue', 'all'),
+        revealLocation(onlyCopy(ascendingPath)),
+      ),
+    ],
+  });
+}
 
 /**
  * One version of act 2, Ascending the Hill: "Objective – When an investigator enters Sentinel
@@ -316,19 +337,7 @@ const whereDoomAwaitsOwnCardDefs: readonly CardStats[] = [
     doom: 10,
     abilities: [whenAdvanced(endScenario(resolutions.yogSothothEscaped))],
   }),
-  build.act({
-    code: codes.thePathToTheHill,
-    name: 'The Path to the Hill',
-    stage: 1,
-    cluesPerInvestigator: 2,
-    atOnce: true,
-    abilities: [
-      whenAdvanced(
-        removeTokens(eachInPlay({ typeCode: 'location' }), 'clue', 'all'),
-        revealLocation(onlyCopy(codes.ascendingPath)),
-      ),
-    ],
-  }),
+  thePathToTheHill(codes.ascendingPath),
   ascendingTheHill(codes.ascendingTheHillV1, 'Ascending the Hill (v. I)', [
     move(setAsideCopy(codes.sethBishop), outOfGame),
   ]),

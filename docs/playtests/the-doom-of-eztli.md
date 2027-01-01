@@ -20,7 +20,7 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 **Setup**
 
 - [ ] Every investigator starts at the revealed Entryway; the encounter deck has 29 cards, the exploration deck 10.
-- [ ] The by-hand setup line names the introduction to read, Low on Rations (3 fewer resources), a Poisoned weakness already in a deck, and the extra doom on the Entryway after a replay.
+- [ ] The by-hand setup line names the introduction to read, Low on Rations (3 fewer resources), a set-aside Poisoned for whoever has one in their deck, and the extra doom on the Entryway after a replay.
 
 **The reference card**
 

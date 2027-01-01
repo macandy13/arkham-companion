@@ -19,6 +19,7 @@ import { CardActions, cardActionsOn } from './ActionRow';
 import { HeldTokens } from '../tokens/HeldTokens';
 import { TokenBubble } from '../tokens/TokenBubble';
 import { BookFace } from './BookFace';
+import { PaperFace } from './PaperFace';
 import { DetailsDialog, useDecisionHost } from './DetailsDialog';
 import type { HeaderCardKind } from './useDetailView';
 import { useDoubleTap } from './useDoubleTap';
@@ -74,8 +75,8 @@ export function HeaderSlot({
 
 /**
  * The landscape card of the agenda or act (`kind`) in the header: its face printing `threshold`,
- * its name and, as `children`, its token and plate. A tap on the card, or on its name, which is a button for the
- * keyboard, calls `onOpen`; a tap on the plate's buttons only does what the button says. Shown
+ * its name and, as `children`, its token and plate. A tap on the card calls `onOpen`, and so does its name, which is a button
+ * for the keyboard; a tap on the plate's buttons only does what the button says. Shown
  * `whole` (the phone's expanded header) the card shows its picture over the drawing once loaded,
  * in every theme (MF.5c), and `onOpen` opens it full screen to read (`CardZoom`). With `tokens` the
  * card shows the tokens on it besides its own counts (`HeldTokens`, leaving out `usual`), and a
@@ -84,6 +85,7 @@ export function HeaderSlot({
  */
 export function HeaderCard({
   kind,
+  label,
   name,
   image,
   set,
@@ -94,6 +96,8 @@ export function HeaderCard({
   children,
 }: {
   kind: 'agenda' | 'act';
+  /** What the card is ("Agenda", "Act · deck 2"), which its paper's head prints. */
+  label: string;
   name: CardName;
   image: CardImagePath | undefined;
   set: EncounterSetCode | undefined;
@@ -124,16 +128,28 @@ export function HeaderCard({
         set={set}
         threshold={threshold}
         whole={whole}
+        paper={whole ? undefined : label}
         onClick={
           onCard &&
           ((event) => {
-            if (!(event.target instanceof Element && event.target.closest('button'))) onCard(event);
+            if (!(
+              event.target instanceof Element && event.target.closest('button:not(h2 > button)')
+            ))
+              onCard(event);
           })
         }
       >
         <h2>
           {onOpen ? (
-            <button type="button" onClick={onOpen}>
+            <button
+              type="button"
+              onClick={(event) => {
+                // A key press has no second tap to wait for; a tap is the card's (`onCard`).
+                if (event.detail > 0) return;
+                event.stopPropagation();
+                onOpen();
+              }}
+            >
               {name}
             </button>
           ) : (
@@ -253,7 +269,9 @@ export function BookDetails({
  * the art cut from its picture (`image`) once it has loaded (`data-picture`), the name on the
  * page and the token as the count on the disc. In the card pictures theme the whole picture lies
  * over the drawing once loaded, and the stylesheet hides the name the picture prints; the token
- * and plate stay, since their count and buttons are live.
+ * and plate stay, since their count and buttons are live. The header's small card, too small for the
+ * printed page, is a paper from the case file instead (`paper`, `PaperFace`) unless the card
+ * pictures theme shows it whole.
  */
 function CardFace({
   kind,
@@ -261,6 +279,7 @@ function CardFace({
   set,
   threshold,
   whole = false,
+  paper,
   onClick,
   children,
 }: {
@@ -270,6 +289,8 @@ function CardFace({
   threshold: number | undefined;
   /** Whether the card is shown whole (the phone's expanded header), its picture in every theme. */
   whole?: boolean;
+  /** Set for the header's small card, which shows as a paper headed with this (`PaperFace`). */
+  paper?: string | undefined;
   onClick?: (event: MouseEvent<HTMLDivElement>) => void;
   children: ReactNode;
 }) {
@@ -279,9 +300,11 @@ function CardFace({
       data-card={kind}
       data-picture={picture?.shown ? 'shown' : undefined}
       data-whole={whole || undefined}
+      data-paper={paper === undefined ? undefined : ''}
       onClick={onClick}
     >
       <BookFace kind={kind} picture={picture} threshold={threshold} set={set} />
+      {paper !== undefined && <PaperFace kind={kind} picture={picture} label={paper} />}
       {picture && (
         <img src={picture.url} alt="" onLoad={picture.onLoad} onError={picture.onError} />
       )}

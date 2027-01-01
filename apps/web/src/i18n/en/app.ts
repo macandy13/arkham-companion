@@ -178,6 +178,10 @@ export const appTexts = {
     counterChanged: '{{name}}: {{from}} → {{to}}',
     storyRecorded: 'Campaign log: {{text}}',
     supplyRecorded: '{{investigator}} records {{supply}} in their supplies',
+    traumaSuffered: {
+      physical: '{{investigator}} suffers 1 physical trauma',
+      mental: '{{investigator}} suffers 1 mental trauma',
+    },
     supplyCrossedOff: '{{investigator}} crosses {{supply}} off their supplies',
     storyStruck: 'Campaign log: {{text}} struck out',
     storyCount: 'Campaign log: {{text}} {{count}}',
@@ -223,6 +227,15 @@ export const appTexts = {
       discardHandDownTo_other: '{{investigator}} discards down to {{count}} cards in their hand',
       discardHandDownToSkillValue:
         '{{investigator}} discards down to as many cards in their hand as their skill value for the test',
+      discardHandWorth: {
+        cost: '{{investigator}} discards cards with a total cost of at least {{total}} from their hand',
+        skillIcons:
+          '{{investigator}} discards cards with a total of at least {{total}} skill icons from their hand',
+      },
+      discardEachNonWeakness: '{{investigator}} discards each non-weakness card in their hand',
+      discardAndRedraw:
+        '{{investigator}} discards any number of cards, shuffles their discard pile into their deck and draws {{count}} more than they discarded',
+      drawHandUpTo: '{{investigator}} draws up to {{count}} cards in hand',
       discardFromDeck_one: '{{investigator}} discards the top card of their deck',
       discardFromDeck_other: '{{investigator}} discards the top {{count}} cards of their deck',
       removeFromDeck_one: '{{investigator}} removes the top card of their deck from the game',
@@ -420,6 +433,9 @@ export const appTexts = {
     cluesOf: 'Clues {{clues}} / {{threshold}}',
     tokenThreshold: 'of {{threshold}}',
     doomName: 'Doom in play',
+    doomWritten: 'doom',
+    papers: { agenda: 'Arkham Advertiser', act: 'Western Cable' },
+    cluesNeeded: 'Clues needed',
     cluesHeld: 'Clues the investigators hold',
     cluesOnAct: 'Clues on the act',
     countOf: '{{count}} / {{threshold}}',
@@ -461,6 +477,8 @@ export const appTexts = {
     foundPrompt: '{{name}} found {{card}}: put it into play on the map, then {{name}} moves there',
     foundPromptOwnText:
       '{{name}} found {{card}}: put it into play on the map, then its own text says whether {{name}} moves there',
+    foundPromptChoice:
+      '{{name}} found {{card}} as one of 2 locations: put it into play on the map. Once both are in play, {{name}} chooses which one to move to',
     foundPromptStays:
       '{{name}} found {{card}}: put it into play on the map. {{name}} can’t move now and stays where they are',
     place: {
@@ -704,6 +722,15 @@ export const appTexts = {
         'If you have more than {{count}} cards in your hand, choose and discard cards until you have {{count}}',
       discardHandDownToSkillValue:
         'Choose and discard all but X cards from your hand. X is your modified skill value for this test',
+      discardHandWorth: {
+        cost: 'Discard cards with a total cost of at least {{total}} from your hand',
+        skillIcons: 'Discard cards with a total of at least {{total}} skill icons from your hand',
+      },
+      discardEachNonWeakness: 'Discard each non-weakness card in your hand',
+      discardAndRedraw:
+        'Discard any number of cards from your hand. Shuffle your discard pile into your deck, then draw {{count}} more than you discarded',
+      drawHandUpTo:
+        'If you have fewer than {{count}} cards in your hand, draw cards until you have exactly {{count}}',
       discardFromDeck_one: 'Discard the top card of your deck',
       discardFromDeck_other: 'Discard the top {{count}} cards of your deck',
       removeFromDeck_one: 'Remove the top card of your deck from the game',
@@ -713,6 +740,8 @@ export const appTexts = {
         'Search your deck for a card with the trait {{traits}}, add it to your hand and shuffle your deck',
       searchTop:
         'Search the top {{top}} cards of your deck for a card with the trait {{traits}}, add it to your hand and shuffle your deck',
+      searchTopForAssets:
+        'Search the top {{top}} cards of your deck for up to {{upTo}} assets with the trait {{traits}}, draw them and shuffle your deck',
       searchAndPlay:
         'Search your deck for a card with the trait {{traits}}, play it (paying its cost) and shuffle your deck',
       healAssetDamage:
@@ -1074,6 +1103,7 @@ export const appTexts = {
     difficulty: 'Difficulty',
     printed: 'Printed',
     modifier: 'Modifier',
+    nothingAdded: 'nothing added',
     lower: 'Lower the {{what}}',
     raise: 'Raise the {{what}}',
     draw: 'Draw a token',
@@ -1086,7 +1116,7 @@ export const appTexts = {
     calculation: 'Skill value',
     boost: '{{skill}} boost',
     tokenSum: 'Tokens {{tokens}} = {{total}}',
-    outcome: { pass: 'Pass', fail: 'Fail' },
+    outcome: { pass: 'Passed', fail: 'Failed' },
     against: { pass: '{{skill}} ≥ {{difficulty}}', fail: '{{skill}} < {{difficulty}}' },
     margin: 'by {{margin}}',
     changeToken: 'Change {{token}}',
@@ -1458,6 +1488,10 @@ export const appTexts = {
     lower: 'Lower to reach the board',
     raise: 'Raise the dialog',
     waiting: 'Waiting next',
+    photo: {
+      location: 'shroud {{shroud}}, $t(terms.clueCount)',
+      enemy: 'last seen: {{location}}',
+    },
   },
   byCard: {
     investigate: '$t(terms.investigate)',
@@ -1560,6 +1594,7 @@ export const appTexts = {
         ready: 'Can’t ready',
         placeDoom: 'No doom can be placed on it',
         damaged: 'Can’t be damaged',
+        dealtDamage: 'Is dealt no damage',
         move: 'Can’t move',
         attackOfOpportunity: 'Makes no attacks of opportunity',
         beAttacked: 'Can’t be attacked',
@@ -1661,6 +1696,10 @@ export const appTexts = {
     offMap: 'Not at a location',
     lead: '$t(terms.leadInvestigator)',
     showCard: "Show {{name}}'s card",
+    others: 'Other investigators',
+    show: 'Show {{name}}',
+    showThreatened_one: 'Show {{name}}, {{count}} card in the threat area',
+    showThreatened_other: 'Show {{name}}, {{count}} cards in the threat area',
     defeated: 'Defeated',
     resigned: 'Resigned',
     threatArea: 'Threat area',
@@ -1688,6 +1727,8 @@ export const appTexts = {
     cardAction: {
       resign: 'Resign',
       parley: 'Parley',
+      evade: '$t(terms.evade)',
+      draw: 'Draw',
       explore: 'Explore',
       plain: '$t(terms.action)',
     },
@@ -1711,6 +1752,7 @@ export const appTexts = {
     cards: 'Cards',
     tableSkin: 'Table skin',
     tableSkins: {
+      deep: 'From the deep',
       nightAndBrass: 'Night and brass',
       stars: 'The Stars Are Right',
       rlyeh: 'Sunken R’lyeh',
@@ -1819,6 +1861,7 @@ export const appTexts = {
     chooseKeyTaker: 'Who caused {{card}} to leave play and takes its keys?',
     keysToLocation: 'Nobody: the keys stay at its location',
     keysStayOnIt: 'Nobody: the keys stay on it',
+    chooseMoreDoom: 'Which enemy gets 1 more doom from {{card}}?',
     chooseLocationToMove: 'Where do you move for {{card}}?',
     chooseLocationToAttach: 'Where does {{card}} attach?',
     chooseInvestigatorFor: 'Which investigator does {{card}} affect?',

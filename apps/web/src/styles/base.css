@@ -10,6 +10,7 @@ body {
   color: var(--color-text);
   font-family: var(--font-family);
   font-size: var(--font-size-body);
+  font-variant-numeric: lining-nums;
 }
 
 body::before {
@@ -20,11 +21,12 @@ body::before {
   background: var(--playmat) center / cover no-repeat;
 }
 
-/* Headings in the campaign guide's display type. */
+/* Headings in the slanted face of an old printer's title page. */
 h1,
 h2 {
   margin: 0;
-  font-family: var(--font-family-print);
+  font-family: var(--font-family-title);
+  font-style: italic;
   font-weight: normal;
 }
 
@@ -377,6 +379,8 @@ section[data-mode='location'] > [data-part='sheet'],
 [data-bubble],
 aside[data-notice] {
   --color-background: var(--color-paper);
+  /* The browser's own boxes and rings (a checkbox, a text field) are light ones on paper. */
+  color-scheme: light;
   --color-text: var(--color-ink);
   --color-text-muted: var(--color-ink-muted);
   --color-border: var(--color-paper-rule);
@@ -387,6 +391,8 @@ aside[data-notice] {
   --color-doom: var(--color-ink-doom);
   --color-health: var(--color-ink-health);
   --color-sanity: var(--color-ink-sanity);
+  /* A dialog opened from the investigators' area stands in it, whose words are shaded on the table. */
+  text-shadow: none;
 }
 
 /* A card dialog (CardDialog) is only the frame around its card and page, so the page is the paper. */
@@ -406,11 +412,39 @@ aside[data-notice] {
 }
 
 /*
- * Buttons on the paper (MD.1b). A footer's buttons stand in one row at its end as outlined pills;
- * the button that submits the form is the view's one primary, a brass pill, and in a question
- * before something is removed (`alertdialog`) a red one. A view's central action that submits
- * nothing (the skill test's draw, home's new campaign link) is marked `data-primary` and takes the
- * same brass pill.
+ * A dialog's page and a whole screen's are a sheet torn from the case file. The small slips (a
+ * bubble, a notice) stay plain paper, since a torn edge on them would look like a mistake.
+ */
+#app > main:not(:has(#board, #campaign-log, #home-title)),
+#welcome,
+dialog:where(:not([data-shell])),
+dialog[data-shell] > article,
+section[data-mode='location'] > [data-part='sheet'] {
+  border-color: transparent;
+  border-radius: 0;
+  background: var(--ornament-page) center / 100% 100% no-repeat border-box;
+  box-shadow: none;
+}
+
+/*
+ * A screen's sheet is as long as what it lists, so its torn edge is a border image: it keeps its
+ * depth at any length while the paper between stretches. The plain paper under it never shows; it
+ * keeps the ink readable while the picture loads, and tells contrast checks what the ink lies on.
+ */
+#app > main:not(:has(#board, #campaign-log, #home-title)) {
+  padding: var(--dialog-padding);
+  background: var(--color-paper) content-box;
+  border-image: var(--sheet-edge);
+}
+
+/*
+ * Buttons on the paper (MD.1b). A footer's buttons stand in one row at its end, words in the title
+ * face in a pen outline, the sign of everything the players can press on paper beside the one step on;
+ * the button that submits the form is the view's one primary, an amber
+ * gem held by roots, and in a question before something is removed (`alertdialog`) a red one. A
+ * view's central action that submits nothing (the skill test's draw, home's new campaign link) is
+ * marked `data-primary` and takes the same gem. The gem is a border image, so its roots keep their
+ * shape at any width while the stone between them stretches.
  */
 :where(#app > main:not(:has(#board)), dialog) footer:has(> button[type='submit']) {
   display: flex;
@@ -422,22 +456,44 @@ aside[data-notice] {
 :where(#app > main:not(:has(#board)), dialog)
   :is(footer > button, button[type='submit'], [data-primary]) {
   padding-inline: var(--space-4);
-  border-radius: var(--radius-pill);
+  border-color: transparent;
   background: none;
+  font-family: var(--font-family-title);
+  font-size: var(--font-size-button);
+}
+
+:where(#app > main:not(:has(#board)), dialog)
+  footer
+  > button:not([type='submit'], [data-primary], [data-icon]) {
+  position: relative;
+  font-style: italic;
+}
+
+:where(#app > main:not(:has(#board)), dialog)
+  footer
+  > button:not([type='submit'], [data-primary], [data-icon])::before {
+  content: '';
+  position: absolute;
+  inset: var(--pen-inset) 0;
+  border: var(--pen-line);
+  border-radius: var(--pen-round);
+  pointer-events: none;
 }
 
 :where(#app > main:not(:has(#board)), dialog) :is(button[type='submit'], [data-primary]) {
-  border-color: var(--color-brass-deep);
-  background: var(--brass-button);
-  color: var(--color-ink);
-  font-family: var(--font-family-print);
-  box-shadow: var(--button-lift);
+  padding-inline: var(--gem-padding);
+  border: var(--border-width) solid transparent;
+  border-image: var(--gem);
+  background: none;
+  align-self: center;
+  color: var(--color-gem-text);
+  font-family: var(--font-family-title);
+  font-size: var(--font-size-button);
+  text-shadow: var(--gem-text-shadow);
 }
 
 dialog[role='alertdialog'] button[type='submit'] {
-  border-color: var(--color-danger);
-  background: var(--color-danger);
-  color: var(--color-paper);
+  border-image-source: var(--ornament-gem-red);
 }
 
 :where(#app > main:not(:has(#board)), dialog)
@@ -562,12 +618,12 @@ fieldset[data-choices] > :is(label, div) {
   cursor: pointer;
 }
 
-:is(fieldset[data-choices] > :is(label, div), ul[data-outcomes] > li > label):has(:focus-visible) {
+fieldset[data-choices] > :is(label, div):has(:focus-visible) {
   outline: var(--focus-ring-width) solid var(--color-accent);
 }
 
 /* Its radio is Settings' ruled one (data-ruled), quieter until picked. */
-:is(fieldset[data-choices], ul[data-outcomes]) input[type='radio']:not(:checked) {
+fieldset[data-choices] input[type='radio']:not(:checked) {
   border-color: var(--color-ink-muted);
 }
 
@@ -577,7 +633,7 @@ fieldset[data-choices] > label > [data-part='key']:empty {
 }
 
 fieldset[data-choices] [data-part='key'] {
-  font-family: var(--font-family-print);
+  font-family: var(--font-family);
   font-size: var(--font-size-subtitle);
   text-align: center;
 }
@@ -604,7 +660,8 @@ fieldset[data-choices] > div > [data-part='key']::before {
  * log's own entry (game_log.css).
  */
 :is(fieldset[data-choices], :is(#board, #campaign-log) dialog[data-dialog='log'] > article > form)
-  input[type='text'] {
+  input[type='text'],
+dialog[role='alertdialog'] label > input[type='text'] {
   width: 100%;
   min-height: var(--touch-target);
   padding: 0;
@@ -614,6 +671,13 @@ fieldset[data-choices] > div > [data-part='key']::before {
   background: none;
   color: var(--color-text);
   font: inherit;
+}
+
+/* A question that asks for a name: the line to write it on under its label. */
+dialog[role='alertdialog'] label:has(> input[type='text']) {
+  display: grid;
+  gap: var(--space-1);
+  margin-block: var(--space-3);
 }
 
 fieldset[data-choices] input[type='text']::placeholder {
@@ -643,6 +707,7 @@ form[data-rows] > section > h3,
   font-family: var(--font-family-label);
   font-size: var(--font-size-log-label);
   font-weight: bold;
+  font-style: normal;
   letter-spacing: var(--log-label-tracking);
   text-transform: uppercase;
 }
@@ -717,7 +782,7 @@ fieldset[data-ruled] > label:last-child {
   border-bottom: 0;
 }
 
-:is(fieldset[data-ruled], fieldset[data-choices], ul[data-outcomes]) input[type='radio'] {
+:is(fieldset[data-ruled], fieldset[data-choices]) input[type='radio'] {
   flex: none;
   width: var(--form-mark-size);
   height: var(--form-mark-size);
@@ -728,7 +793,7 @@ fieldset[data-ruled] > label:last-child {
   appearance: none;
 }
 
-:is(fieldset[data-ruled], fieldset[data-choices], ul[data-outcomes]) input[type='radio']:checked {
+:is(fieldset[data-ruled], fieldset[data-choices]) input[type='radio']:checked {
   background: radial-gradient(var(--color-ink) 45%, transparent 50%);
 }
 
@@ -816,6 +881,14 @@ section[data-mode='location'] > button[data-icon='close'] {
   border-radius: var(--radius-round);
 }
 
+/* A card dialog's stands bare in the hollow of the tentacle that grips the page (card_dialog.css). */
+dialog[data-shell] > article > button[data-icon='close'] {
+  top: var(--dialog-close-top);
+  right: var(--dialog-close-side);
+  border: none;
+  background: none;
+}
+
 dialog > button[data-icon='close']::before,
 dialog[data-shell] > article > button[data-icon='close']::before,
 section[data-mode='location'] > button[data-icon='close']::before {
@@ -828,12 +901,11 @@ dialog :is(h2, hgroup) {
 }
 
 dialog h2 {
-  font-size: var(--font-size-title);
+  font-size: var(--dialog-title-size);
 }
 
-/* Titles keep clear of the × on both sides, so they stay centred. */
-dialog:has(> button[data-icon='close']) > :is(h2, hgroup),
-dialog[data-shell] > article:has(> button[data-icon='close']) > hgroup {
+/* Titles keep clear of the × on both sides, so they stay centred; a card dialog's own rule follows its tentacle. */
+dialog:has(> button[data-icon='close']) > :is(h2, hgroup) {
   padding-inline: var(--touch-target);
 }
 
@@ -843,8 +915,15 @@ section[data-mode='location'] > [data-part='sheet'] > hgroup > p,
 hgroup[data-part='app-title'] > p {
   margin: 0;
   color: var(--color-text-muted);
-  font-family: var(--font-family-label);
+  font-family: var(--font-family-title);
+  font-size: var(--font-size-kicker);
   font-style: italic;
+}
+
+/* The kicker over a dialog's title, in the title face's small capitals. */
+dialog hgroup > p:first-child {
+  font-family: var(--font-family-kicker);
+  font-style: normal;
 }
 
 /*

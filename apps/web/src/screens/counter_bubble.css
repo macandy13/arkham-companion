@@ -37,7 +37,7 @@
 
 [data-bubble='counter'] output {
   min-width: var(--touch-target);
-  font-family: var(--font-family-print);
+  font-family: var(--font-family);
   font-size: var(--font-size-title);
   font-variant-numeric: lining-nums tabular-nums;
   text-align: center;

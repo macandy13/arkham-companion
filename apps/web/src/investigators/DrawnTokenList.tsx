@@ -58,13 +58,8 @@ export function DrawnTokenList({
         })}
       </ol>
       {run.revealAnother && (
-        <button
-          type="button"
-          aria-label={t('skillTest.revealOneMore')}
-          aria-controls={listId}
-          onClick={run.revealAnother}
-        >
-          +
+        <button type="button" aria-controls={listId} onClick={run.revealAnother}>
+          {t('skillTest.revealOneMore')}
         </button>
       )}
       {open && chosen && (

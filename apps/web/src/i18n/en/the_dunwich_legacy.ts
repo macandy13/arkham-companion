@@ -165,6 +165,35 @@ export const theDunwichLegacyTexts = {
         shuffle: 'Shuffle it into the encounter deck: whoever is there moves to Another Dimension',
       },
     },
+    returnToBloodOnTheAltar: {
+      setup: {
+        hiredGun:
+          "The O'Bannion gang has a bone to pick: spawn one set-aside Hired Gun at a location not connected to Village Commons (your pick). The other one is already shuffled into the encounter deck.",
+      },
+    },
+    returnToWhereDoomAwaits: {
+      setup: {
+        naomi:
+          "Naomi has the investigators' back: the lead investigator may choose an investigator to add the set-aside Naomi O'Bannion asset to their deck (it doesn't count toward deck size). Take her out of the set-aside cards if you do.",
+      },
+    },
+    returnToLostInTimeAndSpace: {
+      toweringLuminosity: {
+        prompt: 'Towering Luminosity: place 1 doom on it, or take 2 damage?',
+        doom: 'Place 1 doom on it',
+        damage: 'Take 2 damage',
+        afterFailing:
+          'You failed a test at Towering Luminosity: flip 1 of its clues, or discard it?',
+        flip: 'Flip 1 clue on it to its doom side',
+        discard: 'Discard it: whoever is there leaves with it',
+      },
+      unstableVortex: {
+        prompt:
+          'Your turn ends at Unstable Vortex: draw the top card of the encounter deck, or shuffle it away?',
+        draw: 'Draw the top encounter card',
+        shuffle: 'Shuffle it into the encounter deck: whoever is there leaves with it',
+      },
+    },
   },
   scenarios: {
     extracurricularActivity: 'Extracurricular Activity',
@@ -175,8 +204,19 @@ export const theDunwichLegacyTexts = {
     undimensionedAndUnseen: 'Undimensioned and Unseen',
     whereDoomAwaits: 'Where Doom Awaits',
     lostInTimeAndSpace: 'Lost in Time and Space',
+    returnToExtracurricularActivity: 'Return to Extracurricular Activity',
+    returnToTheHouseAlwaysWins: 'Return to The House Always Wins',
+    returnToTheMiskatonicMuseum: 'Return to The Miskatonic Museum',
+    returnToTheEssexCountyExpress: 'Return to The Essex County Express',
+    returnToBloodOnTheAltar: 'Return to Blood on the Altar',
+    returnToUndimensionedAndUnseen: 'Return to Undimensioned and Unseen',
+    returnToWhereDoomAwaits: 'Return to Where Doom Awaits',
+    returnToLostInTimeAndSpace: 'Return to Lost in Time and Space',
   },
-  campaigns: { theDunwichLegacy: 'The Dunwich Legacy' },
+  campaigns: {
+    theDunwichLegacy: 'The Dunwich Legacy',
+    returnToTheDunwichLegacy: 'Return to The Dunwich Legacy',
+  },
   // The campaign notes in our own words, not the campaign guide's.
   story: {
     theDunwichLegacy: {

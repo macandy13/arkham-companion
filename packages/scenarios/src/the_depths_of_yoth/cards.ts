@@ -61,6 +61,8 @@ import {
   rememberedOf,
   rememberThat,
   crossOffSupply,
+  cluesHere,
+  discoverClues,
   resolutionId,
   discardSelf,
   limited,
@@ -69,6 +71,9 @@ import {
   setAside,
   setAsideCopy,
   skillTest,
+  sufferTrauma,
+  anyInvestigator,
+  youCarry,
   spawnEnemyAt,
   spawnEnemyEngagedWith,
   takeDamage,
@@ -89,6 +94,9 @@ import {
   type CardAction,
   type CardDb,
   type CardStats,
+  whenExploringFromHere,
+  ifCondition,
+  placeDoomOnSelf,
 } from '@arkham/engine';
 import { picturesOf, setBuilders, spawn } from '../card_builders';
 import {
@@ -96,6 +104,7 @@ import {
   forgottenAgeEncounterCardDefs,
 } from '../the_forgotten_age/encounter_sets';
 import { FORGOTTEN_AGE_SUPPLIES } from '../the_forgotten_age/supplies';
+import { mayHave, mayLack } from '../the_forgotten_age/supply_checks';
 import { DOOM_OF_EZTLI_CODES, doomOfEztliCardDefs } from '../the_doom_of_eztli/cards';
 
 /** ArkhamDB encounter set code of The Depths of Yoth, The Forgotten Age's seventh scenario. */
@@ -166,6 +175,20 @@ export const CURRENT_DEPTH = counterName('Current Depth');
 const codes = DEPTHS_OF_YOTH_CODES;
 const build = setBuilders(DEPTHS_OF_YOTH_SET);
 const yothCave = ['Ancient', 'Cave', 'Yoth'];
+
+/**
+ * Bright Canyon's "[action]: Check your supplies. If you have binoculars, discover 2 clues on Bright
+ * Canyon. (Group limit once each depth level.)" Every location is set aside as the group goes one
+ * level deeper (`resetTheLevel`), which starts the limit of a location anew.
+ */
+const lookAcrossTheCanyon: CardAction = {
+  limit: { per: 'game', group: true },
+  condition: {
+    kind: 'allOf',
+    conditions: [cluesHere(), mayHave(FORGOTTEN_AGE_SUPPLIES.binoculars, 'you')],
+  },
+  effects: [discoverClues(2)],
+};
 
 /** "[action] If there are no clues on your location: Explore." */
 const exploreWithoutCluesHere: CardAction = {
@@ -258,6 +281,30 @@ const theStrangeLiquid = onChosen(
     },
     { id: 'leave', label: 'scenario.theDepthsOfYoth.strangeLiquid.leave', effects: [] },
   ]),
+);
+
+/** The combat or agility test of agenda 3's scout without rope. */
+export const SCOUT_CLIMB_DECISION = decisionId('theDepthsOfYoth.scoutClimb');
+
+/**
+ * Agenda 3b's "The lead investigator chooses one investigator to be the group's scout. That
+ * investigator checks his or her supplies. … If the scout does not have rope, he or she must test
+ * [combat] or [agility] (5). If the performing investigator fails, he or she makes it to the top but
+ * suffers 1 physical trauma". A standalone game has no supplies here (`standaloneWithoutSupplies`),
+ * so its scout always climbs, and no log for the trauma.
+ */
+const theScoutClimbs = onChosen(
+  anyInvestigator(),
+  youMustEither(
+    SCOUT_CLIMB_DECISION,
+    'decision.chooseSkill',
+    (['combat', 'agility'] as const).map((skill) => ({
+      id: skill,
+      label: `skill.${skill}`,
+      when: not(youCarry(FORGOTTEN_AGE_SUPPLIES.rope)),
+      effects: [skillTest(skill, 5, { onFail: [sufferTrauma('physical')] })],
+    })),
+  ),
 );
 
 /**
@@ -457,7 +504,11 @@ const oneLevelDeeper = whenAdvanced(
  * - Abandoned Site's shroud and the Eater's evade, the current depth level;
  * - Caverns of Yoth's clues as it enters play, as many as the current depth level;
  * - Bridge over N'kai's shroud, +1 for each vengeance point in the victory display;
- * - Bright Canyon's 1 damage to a poisoned investigator who enters it;
+ * - Broken Passage's 1 doom when an investigator without a pickaxe explores from it;
+ * - Forked Path's 2 locations found by an explorer with a map, who picks which one to move to;
+ * - agenda 3's scout, whose climb without rope can give a trauma;
+ * - Bright Canyon's 1 damage to a poisoned investigator who enters it and its action with
+ *   binoculars;
  * - Lightless Shadow's and Bathophobia's tests, harder by the current depth level;
  * - agendas 1 to 6's reverse sides spawning the enemy in pursuit with the highest evade
  *   (`spawnFromPursuit`), agenda 4's first moving a set-aside Harbinger of Valusia into pursuit
@@ -475,11 +526,11 @@ const oneLevelDeeper = whenAdvanced(
  *   highest fight engaged with its drawer and testing agility against that fight;
  * - Yig taking no damage while another ready Serpent enemy is at its location, and each other
  *   Serpent enemy there gaining alert and retaliate;
- * - agenda 7 ending the game with R1.
- * By hand (`docs/tasks/README.md`, the recipe's first pass): agenda 3's scout,
- * agenda 7's extra encounter cards for each doom in play, the Eater's spawn at a random set-aside location (spawn text the
- * engine can't read: the players set it aside and place it, or pick a location in play), the other locations' forced abilities, costs and supply checks, the Relic's action,
- * and the other treacheries.
+ * - Bright Canyon's damage to the poisoned and its action with binoculars;
+ * - agenda 7 having the investigators draw 1 more encounter card for each doom in play each mythos
+ *   phase, and ending the game with R1;
+ * - the Eater of the Depths putting a random set-aside location into play and spawning there.
+ * By hand: the relic's action.
  */
 export const depthsOfYothOwnCardDefs: readonly CardStats[] = [
   build.agenda({
@@ -501,7 +552,7 @@ export const depthsOfYothOwnCardDefs: readonly CardStats[] = [
     name: 'Endless Caverns',
     stage: 3,
     doom: 4,
-    abilities: whenAdvancedSpawning((at) => [spawnFromPursuit(at)]),
+    abilities: whenAdvancedSpawning((at) => [spawnFromPursuit(at), theScoutClimbs]),
   }),
   build.agenda({
     code: codes.cityOfBlood,
@@ -528,15 +579,18 @@ export const depthsOfYothOwnCardDefs: readonly CardStats[] = [
     abilities: [...afterDoomSpawning, ...whenAdvancedSpawning((at) => [spawnFromPursuit(at)])],
   }),
   // Its objective, "If each investigator is defeated, advance this agenda", reads (→R1).
-  build.agenda({
-    code: codes.vengeance,
-    name: 'VENGEANCE',
-    stage: 7,
-    abilities: [
-      ...afterDoomSpawning,
-      whenAdvanced(endScenario(DEPTHS_OF_YOTH_RESOLUTIONS.fellIntoTheDepths)),
-    ],
-  }),
+  {
+    ...build.agenda({
+      code: codes.vengeance,
+      name: 'VENGEANCE',
+      stage: 7,
+      abilities: [
+        ...afterDoomSpawning,
+        whenAdvanced(endScenario(DEPTHS_OF_YOTH_RESOLUTIONS.fellIntoTheDepths)),
+      ],
+    }),
+    additionalDrawPerDoom: true,
+  },
   build.act({
     code: codes.journeyToTheNexus,
     name: 'Journey to the Nexus',
@@ -608,6 +662,7 @@ export const depthsOfYothOwnCardDefs: readonly CardStats[] = [
     cluesPerInvestigator: 2,
     symbol: 't',
     connectsTo: ['circle', 'diamond', 'hourglass', 'square', 'triangle'],
+    findsTwoWhile: mayHave(FORGOTTEN_AGE_SUPPLIES.map, 'you'),
   }),
   build.location({
     code: codes.bridgeOverNKai,
@@ -629,6 +684,12 @@ export const depthsOfYothOwnCardDefs: readonly CardStats[] = [
     cluesPerInvestigator: 0,
     symbol: 'tilde',
     connectsTo: ['circle', 'comma', 'hourglass', 'square', 'heart'],
+    abilities: [
+      ifCondition(
+        mayLack(FORGOTTEN_AGE_SUPPLIES.pickaxe, 'you'),
+        whenExploringFromHere(placeDoomOnSelf(1)),
+      ),
+    ],
   }),
   build.location({
     code: codes.abandonedSite,
@@ -658,6 +719,7 @@ export const depthsOfYothOwnCardDefs: readonly CardStats[] = [
         afterEntering(takeDamage(1)),
       ),
     ],
+    actions: [lookAcrossTheCanyon],
   }),
   build.enemy({
     code: codes.yig,

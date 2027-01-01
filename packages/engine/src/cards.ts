@@ -1,6 +1,7 @@
 import { stripTrailingDot } from '@arkham/util';
 import type { Ability, AbilityCondition } from './abilities';
 import type { CardAction, GroupClueCost } from './card_actions';
+import type { CostWhileHere } from './costs_while_here';
 import type { CosmosInstruction } from './cosmos';
 import type { Modifier } from './modifiers';
 import type { CardRestriction } from './restrictions';
@@ -314,6 +315,17 @@ export interface CardStats {
    */
   enterCost?: GroupClueCost;
   /**
+   * Only on locations: what an investigator there pays on top of the action for each investigation
+   * and exploration (Circuitous Trail; `costWhileHere`).
+   */
+  costWhileHere?: CostWhileHere;
+  /**
+   * Only on locations: while this holds, an investigator who explores from it draws until they have
+   * found 2 connecting locations, puts both into play and chooses the one to move to ("If you have a
+   * map: Continue drawing cards …", Forked Path; `Explore`).
+   */
+  findsTwoWhile?: AbilityCondition;
+  /**
    * A test an investigator takes as they would move out of this location, whose fail cancels the
    * move: "Forced – When you move out of this location: Test [intellect] (3). If you fail, cancel
    * the effects of the move" (Arkham Woods, Twisting Paths; `handleMoveInvestigator`). Asked of
@@ -386,6 +398,11 @@ export interface CardStats {
    * ability that ends with `finishExploration`, or the exploration never ends.
    */
   explorerMovesLater?: true;
+  /**
+   * Only on locations: it has no unrevealed side (The Forgotten Age's exploration decks), so a spawn
+   * instruction that puts it into play does so revealed, with its clues (`randomSetAsideLocation`).
+   */
+  singleSided?: true;
   /** A unique card (✷ before its name): only one copy can be in play; counted by objectives such as "6 unique [[Cultist]] enemies". */
   unique?: true;
   /** Doom threshold of an agenda. */
@@ -403,6 +420,14 @@ export interface CardStats {
    * on the copy of `doomOn` in play (`handleMoveTokens`).
    */
   goesOnWithoutAgenda?: { doomOn: CardCode };
+  /**
+   * "At the end of the 'check doom threshold' step of the mythos phase: The investigators must draw
+   * 1 additional encounter card for each doom in play, in player order" (The Depths of Yoth's
+   * VENGEANCE), while the card is in play. A property instead of an ability, as the draws are steps
+   * of the phase (`doomDraws` in `phases.ts`), each resolved whole before the next like the regular
+   * ones after them.
+   */
+  additionalDrawPerDoom?: true;
   /**
    * Its forced abilities on tokens that would be placed on it or on the investigator whose threat
    * area it is in (`TokenReplacement`). None when absent.
@@ -439,6 +464,13 @@ export interface CardStats {
   advance?: ActAdvanceRule;
   /** Keywords this card gives other cards while it is in play (Hiding Spot); see `cardHasKeyword`. */
   keywordGrants?: readonly KeywordGrant[];
+  /**
+   * "Forced – If [condition]: Discard [this card]", which holds constantly and not after one event
+   * ("If there are no clues on attached location: Discard Nobody's Home"): while the card is in
+   * play, face up and not blank, it is discarded as soon as this holds (`selfDiscardEvents`), read
+   * as a modifier's `while` is.
+   */
+  discardedIf?: AbilityCondition;
   /** "Limit 1 per location / investigator" (`CopyLimit`), entered with the card data. */
   limit?: CopyLimit;
   /**
@@ -460,6 +492,12 @@ export interface CardStats {
    * action"); `modifiersOn` collects them. None when absent.
    */
   modifiers?: readonly Modifier[];
+  /**
+   * While it is in play, each investigator this holds for, as "you", "ignores any effect that would
+   * reduce his or her maximum hand size" (Lost Memories' pendant, printed on Humanity Fading's
+   * data); read by `handSize`. The players' own correction still counts.
+   */
+  handSizeNotReducedIf?: AbilityCondition;
   /**
    * Its constant "cannot" abilities ("The attached location cannot be investigated");
    * `isRestricted` reads them. None when absent.
@@ -517,6 +555,14 @@ export interface CardStats {
    * (every Arkham Woods prints only the Main Path's until it is revealed).
    */
   unrevealedConnectsTo?: readonly LocationSymbol[];
+  /**
+   * Only on locations: "When a forced effect would move an investigator or enemy to <location>:
+   * Move them here instead" (Realms Beyond, for Another Dimension). While this location is in play,
+   * a location that leaves play (`RemoveLocation` with `moveTo` that location) sends whoever stood
+   * there here instead. The location leaving play is not redirected to itself, which also covers
+   * a card that removes it and "ignores its text" (Breaking Through (v. II)).
+   */
+  takesMovesInto?: CardCode;
   /**
    * The picture of its front on ArkhamDB, only for the views to show; no rule reads it. A
    * location's front is its revealed side.

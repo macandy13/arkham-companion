@@ -1,7 +1,7 @@
 import { unique } from '@arkham/util';
 import { placeDoomOnAgenda } from './abilities';
 import { cardHasKeyword } from './card_keywords';
-import type { EngineContext } from './cards';
+import { cardStats, type EngineContext } from './cards';
 import type { ChoiceView } from './board_view';
 import { decisionId, type DecisionId, type InstanceId, optionId } from './ids';
 import type { Command, DealEnemyAttack } from './commands';
@@ -18,7 +18,7 @@ import type {
 import { isEnemyOnTable } from './enemies';
 import { activeInvestigator, playerOrder } from './investigators';
 import { canDrawEncounter, encounterDraw } from './handle_encounter';
-import { cardsInPlay } from './doom';
+import { cardsInPlay, cardsWithActiveAbilities, doomInPlay } from './doom';
 import { CommandRejected } from './rejection';
 import { isRestrictedFor } from './restrictions';
 import type { Decision, DueAttack, GameState, Phase, PhaseStep, PhaseStepId } from './state';
@@ -130,9 +130,33 @@ export function nextStepPlan(ctx: EngineContext, state: GameState): StepPlan | u
     }
     case 'drawAndGain':
       return drawAndGainPlan(ctx, state, step, rest);
+    case 'checkDoomThreshold':
+      return {
+        events: [{ type: 'PhaseStepsChanged', steps: [...doomDraws(ctx, state), ...rest] }],
+        commands: stepCommands(ctx, state, step),
+      };
     default:
       return { events: [done], commands: stepCommands(ctx, state, step) };
   }
+}
+
+/**
+ * The draws an agenda adds at the end of step 1.3, ahead of the regular ones: 1 encounter card for
+ * each doom in play, handed out one at a time in player order, starting over after the last
+ * investigator (`CardStats.additionalDrawPerDoom`). Counted as the step begins: an agenda that
+ * prints this has no doom threshold, so the check itself changes no doom, and an agenda that
+ * advances to it in this very step has removed all doom from play. An investigator defeated
+ * before their turn to draw draws nothing, as in step 1.4.
+ */
+function doomDraws(ctx: EngineContext, state: GameState): PhaseStep[] {
+  const drawsPerDoom = cardsWithActiveAbilities(ctx, state).some(
+    ({ code }) => cardStats(ctx.cards, code).additionalDrawPerDoom,
+  );
+  if (!drawsPerDoom) return [];
+  const drawers = playerOrder(state);
+  return Array.from({ length: doomInPlay(state) }, (_, index) => drawers[index % drawers.length])
+    .filter((drawer) => drawer !== undefined)
+    .map(({ id }) => ({ id: 'drawEncounterCard', investigatorId: id }));
 }
 
 /**

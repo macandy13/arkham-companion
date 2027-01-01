@@ -78,8 +78,8 @@ export function LocationCard({
           <path d={CARD_OUTLINE} />
         </clipPath>
         {/*
-          The stylesheet fills the page by this id and colours its stops; a fixed id, since the
-          map's stylesheet leaves the frame's paths unfilled unless a rule names their fill.
+          The stylesheet fills the page by this id and colours its stops; a fixed id, since
+          the card's stylesheet leaves the frame's paths unfilled unless a rule names their fill.
         */}
         <radialGradient id="location-card-page" cx="0.5" cy="0.2" r="0.9">
           <stop offset="0" />
@@ -109,6 +109,7 @@ export function LocationCard({
                 value={location.shroud}
                 printed={location.printedShroud}
                 centre={face.shroud}
+                radius={face.disc.radius}
               />
               <CountCircle
                 kind="clue"
@@ -152,8 +153,8 @@ export function LocationCard({
 /**
  * The frame of the location card, in scan units (`LOCATION_CARD_FRAME`): the band and name plate
  * with the pendant, the page under its arched edge (its shaded paper) with the night sky of the
- * Eldritch theme, the discs' settings, the footer and the card's edge. Decoration only; `data-ornament` gives it the map tile's colours (map.css), and the parts only
- * the portrait card has take theirs from location_card.css.
+ * Eldritch theme, the discs' settings, the footer and the card's edge. Decoration only;
+ * location_card.css colours each part by its name.
  */
 function LocationCardFrame() {
   const { disc, shroud, clues } = LOCATION_CARD_FACE;

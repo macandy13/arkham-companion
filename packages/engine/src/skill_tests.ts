@@ -1,9 +1,12 @@
+import { withoutKey } from '@arkham/util';
 import { takeDamage } from './abilities';
 import {
   attackDamageBonus,
   effectiveValue,
   modifiedValue,
+  optionalUseWhenInvestigating,
   type CardValue,
+  type OptionalUse,
   type ReadFor,
 } from './modifiers';
 import { cardStats, type EngineContext } from './cards';
@@ -12,9 +15,9 @@ import type { EndSkillTest, Evade, FailedAttack, Fight, Investigate, TestSkill }
 import { requestDecision, skillTestDecision, type SkillTestOutcomes } from './decisions';
 import type { DecisionRequested, Event, SkillTestEnded } from './events';
 import { handleTakeDamageAndHorror } from './handle_investigator';
-import { enemyOf, isEngagedWith, isEnemyOnTable, locationOf } from './enemies';
-import { activeInvestigator, findInvestigator } from './investigators';
-import { decisionId, type InstanceId } from './ids';
+import { enemyOf, isEnemyOnTable, isEvadableBy, locationOf } from './enemies';
+import { activeInvestigator, asIfAt, findInvestigator } from './investigators';
+import { decisionId, optionId, type InstanceId } from './ids';
 import { cardHasKeyword } from './card_keywords';
 import { requireCard } from './lookup';
 import { requireLocationInPlay } from './board';
@@ -25,6 +28,8 @@ import {
   isRestrictedFor,
   requireNotRestrictedFor,
 } from './restrictions';
+import { replay } from './reducer';
+import { costWhileHere } from './costs_while_here';
 import { withSuggestion } from './skill_modifiers';
 import type {
   AmountRange,
@@ -83,11 +88,7 @@ function investigationSkill(
  * without clues makes the count not adjustable. Rejected at a location a card forbids
  * investigating (`isRestricted`, Locked Door).
  */
-export function handleInvestigate(
-  ctx: EngineContext,
-  state: GameState,
-  cmd: Investigate,
-): DecisionRequested[] {
+export function handleInvestigate(ctx: EngineContext, state: GameState, cmd: Investigate): Event[] {
   const investigator = activeInvestigator(state, cmd.investigatorId);
   const location =
     cmd.locationId === undefined
@@ -107,6 +108,19 @@ export function handleInvestigate(
     });
   if (location.id === investigator.locationId)
     requireNotRestrictedFor(ctx, state, investigator.id, 'investigate', 'self');
+  const owed = costWhileHere(ctx, state, investigator, cmd);
+  if (owed !== undefined) {
+    if ('question' in owed) return owed.question;
+    const paid = replay([owed.payment], state);
+    return [owed.payment, ...handleInvestigate(ctx, paid, { ...cmd, costSettled: true })];
+  }
+  const asIfThere = asIfAt(state, investigator.id, location.id);
+  const reaction =
+    cmd.usesOptional === undefined &&
+    !isRestrictedFor(ctx, asIfThere, investigator.id, 'trigger', 'reactions', location)
+      ? optionalUseWhenInvestigating(ctx, asIfThere, location, investigator.id)
+      : undefined;
+  if (reaction !== undefined) return askToUse(state, cmd, location, reaction);
   const clues = location.tokens.clue ?? 0;
   const discovery: AnswerableCommand = {
     type: 'DiscoverClues',
@@ -121,8 +135,9 @@ export function handleInvestigate(
     prompt: 'decision.investigate',
     subject: location.id,
     test: {
-      ...testAgainst(ctx, state, investigationSkill(ctx, state, location), location, 'shroud', {
+      ...testAgainst(ctx, asIfThere, investigationSkill(ctx, state, location), location, 'shroud', {
         investigatedBy: investigator.id,
+        usesOptional: cmd.usesOptional ?? false,
       }),
       action: 'investigate',
     },
@@ -130,6 +145,38 @@ export function handleInvestigate(
       ? { passAmount: { default: 1, min: 1, max: clues } }
       : {}),
     outcomes: { onPass: cmd.instead === undefined ? [discovery] : [...cmd.instead], onFail: [] },
+  });
+}
+
+/**
+ * The question whether the investigator uses `reaction` for this investigation of `location`. Both
+ * answers investigate, as the card effect the command is once its action is paid.
+ */
+function askToUse(
+  state: GameState,
+  cmd: Investigate,
+  location: CardInstance,
+  reaction: OptionalUse,
+): DecisionRequested[] {
+  const investigate = withoutKey(cmd, 'asAction');
+  return requestDecision(state, {
+    id: reaction.id,
+    kind: 'chooseOption',
+    prompt: reaction.prompt,
+    subject: location.id,
+    decider: { kind: 'investigator', investigatorId: cmd.investigatorId },
+    options: [
+      {
+        id: optionId('use'),
+        label: reaction.use,
+        commands: [{ ...investigate, usesOptional: true }],
+      },
+      {
+        id: optionId('decline'),
+        label: reaction.decline,
+        commands: [{ ...investigate, usesOptional: false }],
+      },
+    ],
   });
 }
 
@@ -236,14 +283,10 @@ export function handleFailedAttack(
 export function handleEvade(ctx: EngineContext, state: GameState, cmd: Evade): DecisionRequested[] {
   const investigator = activeInvestigator(state, cmd.investigatorId);
   const { enemy } = enemyOf(ctx, state, cmd.enemyId);
-  const massiveHere =
-    enemy.zone.kind === 'atLocation' &&
-    enemy.zone.locationId === investigator.locationId &&
-    cardHasKeyword(ctx, state, enemy, 'massive');
   if (cmd.atAnyLocation) {
     if (!isEnemyOnTable(enemy))
       throw new CommandRejected({ code: 'enemyNotInPlay', cardId: enemy.id });
-  } else if (!isEngagedWith(enemy, investigator) && !massiveHere)
+  } else if (!isEvadableBy(ctx, state, enemy, investigator))
     throw new CommandRejected({ code: 'notEngaged', cardId: enemy.id });
   if (isEnemyRestricted(ctx, state, enemy, 'beEvaded'))
     throw new CommandRejected({ code: 'enemyCannotBeEvaded', cardId: enemy.id });

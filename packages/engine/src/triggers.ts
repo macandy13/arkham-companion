@@ -1,5 +1,12 @@
-import { abilitySteps, drawResolvedWindows, windowsOpenedBy, type AbilityStep } from './abilities';
+import {
+  abilitySteps,
+  drawResolvedWindows,
+  exploredFromWindows,
+  windowsOpenedBy,
+  type AbilityStep,
+} from './abilities';
 import type { EngineContext } from './cards';
+import type { InstanceId, InvestigatorId } from './ids';
 import type { Command } from './commands';
 import type { EncounterCardDrawn, Event } from './events';
 import { reminderDueDecision, remindersDueWith, type DueReminder } from './reminders_due';
@@ -87,6 +94,23 @@ export function afterDrawSteps(
   if (state.meta.ended) return [];
   return forcedFirst(
     drawResolvedWindows(ctx, state, drawn).flatMap((opened) => abilitySteps(ctx, state, opened)),
+  );
+}
+
+/**
+ * The steps of the abilities "after you explore while at" the location an exploration that found
+ * nothing began at (`explorationOver`); none once the scenario has ended.
+ */
+export function afterExplorationSteps(
+  ctx: EngineContext,
+  state: GameState,
+  { locationId, investigatorId }: { locationId: InstanceId; investigatorId: InvestigatorId },
+): TriggeredStep[] {
+  if (state.meta.ended) return [];
+  return forcedFirst(
+    exploredFromWindows(ctx, state, locationId, investigatorId).flatMap((opened) =>
+      abilitySteps(ctx, state, opened),
+    ),
   );
 }
 

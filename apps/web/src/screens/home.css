@@ -32,7 +32,7 @@
   gap: var(--space-2);
 }
 
-/* New campaign is the brass primary (base.css); the other two are outlined pills beside it. */
+/* New campaign is the primary (base.css); the other two are outlined pills beside it. */
 #app > main > nav {
   display: flex;
   flex-wrap: wrap;
@@ -52,7 +52,7 @@
   border-width: var(--border-width);
   border-style: solid;
   border-radius: var(--radius-pill);
-  font-family: var(--font-family-print);
+  font-family: var(--font-family-title);
   text-decoration: none;
   cursor: pointer;
 }

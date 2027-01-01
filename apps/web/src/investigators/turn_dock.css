@@ -1,50 +1,69 @@
 /*
- * The turn dock (TurnDock) at the foot of the map, off the phone (MI.21): a shaded bar on the
- * table, centred under the map, with whose turn it is and their turn controls in one row, which
- * wraps rather than scrolls when a turn offers many card actions. Between turns it holds a Start
- * turn per investigator who may go next. The buttons are the panel's turn controls
- * (investigators.css), a whole touch target tall, since the dock has the map's width.
+ * The turn dock (TurnDock) beside the investigators at the foot of the table, or under them at its
+ * side (`ControlsPlace`): the basic actions as rings of roots and the End turn gem, how many
+ * actions are left over the gem, and over them what the cards offer. Between turns it holds a Start
+ * turn per investigator who may go next.
  */
 #board > #turn {
   grid-area: dock;
-  justify-self: center;
+  align-self: end;
+  justify-self: end;
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  gap: var(--space-2) var(--space-3);
+  flex-direction: column;
+  gap: var(--space-2);
   max-width: 100%;
   box-sizing: border-box;
-  margin-block-end: var(--space-2);
-  padding: var(--space-2) var(--space-3);
+  padding: var(--space-2) var(--space-3) var(--space-3);
   overflow: visible;
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius);
-  background: var(--header-shade);
-  box-shadow: var(--menu-shadow);
 }
 
-/* Whose turn it is: their round portrait and name, in the card titles' face. */
+#board[data-controls='side'] > #turn {
+  justify-self: stretch;
+}
+
+/* A gem lies on the bare table, without the home screen's list card round it. */
+#app #board > #turn > ul > li {
+  padding: 0;
+  border: none;
+  background: none;
+}
+
+@media (orientation: portrait) {
+  #board > #turn {
+    justify-self: center;
+  }
+}
+
+/*
+ * Whose turn it is: their round portrait and name, only while the players look at another
+ * investigator's panel, since the glow round their own portrait tells it otherwise. At the foot it
+ * stands over the dock, so looking doesn't move the map.
+ */
 #turn > header {
+  display: none;
+}
+
+#board:not(:has(> #investigators > section[data-turn])) > #turn > header {
   display: flex;
   gap: var(--space-2);
   align-items: center;
 }
 
-#turn h2 {
-  margin: 0;
-  font-family: var(--font-family-card-title);
-  font-size: var(--font-size-body);
-  font-weight: normal;
+#board[data-controls='foot'] > #turn {
+  position: relative;
 }
 
-/* "Next turn" before the Start turn buttons, in the playmat's small spaced capitals. */
-#turn > h2 {
-  color: var(--color-text-muted);
-  font-family: var(--font-family-label);
-  font-size: var(--font-size-note);
-  letter-spacing: var(--card-type-spacing);
-  text-transform: uppercase;
+#board[data-controls='foot'] > #turn > header {
+  position: absolute;
+  inset-block-end: 100%;
+  inset-inline-end: var(--space-3);
+}
+
+#turn h2:not(dialog h2) {
+  margin: 0;
+  font-size: var(--font-size-subtitle);
+  font-weight: normal;
+  text-shadow: var(--table-text-shadow);
 }
 
 /* A round portrait (InvestigatorArt), cut from the card's picture (investigators.css). */
@@ -61,23 +80,114 @@
 }
 
 #turn [role='group'] {
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(4, auto) auto;
+  gap: var(--space-1) var(--space-2);
+  align-items: center;
+}
+
+#board > #turn [role='group'] > menu {
+  grid-column: 1 / -2;
+  justify-content: end;
+}
+
+/* The rings stand beside the gem and the actions left over it, so the label costs no height. */
+#turn [role='group'] > button[data-icon] {
+  grid-row: 2 / 4;
+}
+
+#app #board > #turn [role='group'] > button[data-primary] {
+  grid-row: 3;
+  grid-column: -2;
+  min-width: var(--gem-turn-width);
+  min-height: var(--gem-turn-height);
+  font-size: var(--gem-turn-font-size);
+}
+
+/*
+ * How many actions are left, in words over the gem: the row's own label, so it needs no text of its
+ * own, in place of the action arrows the phone shows.
+ */
+#board > #turn [role='group'] > ul {
+  grid-area: 2 / -2;
+  align-self: end;
   justify-content: center;
-  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  color: var(--color-text);
+  font-family: var(--font-family-title);
+  font-size: var(--font-size-button);
+  font-style: italic;
+  text-shadow: var(--table-text-shadow);
+  white-space: nowrap;
 }
 
-#turn [role='group'] > button {
-  min-width: var(--touch-target);
-  min-height: var(--touch-target);
-  font-size: var(--font-size-note);
+#board > #turn [role='group'] > ul::before {
+  /* The plain line is for browsers that don't know a content's text for screen readers. */
+  content: attr(aria-label);
+  content: attr(aria-label) / '';
 }
 
-/* The Start turn buttons, a brass pill each with the investigator's portrait and name. */
+#board > #turn [role='group'] > ul > li {
+  display: none;
+}
+
+/*
+ * In a landscape table's one row, what the cards offer stands before the rings, two over each other,
+ * where it takes no height from the map.
+ */
+@media (orientation: landscape) {
+  #board[data-controls='foot'] > #turn [role='group']:has(> menu) {
+    grid-template-columns: auto repeat(4, auto) auto;
+  }
+
+  #app #board[data-controls='foot'] > #turn [role='group'] > menu {
+    display: grid;
+    grid-area: 2 / 1 / 4 / 2;
+    grid-template-rows: repeat(2, auto);
+    grid-auto-flow: column;
+    align-content: center;
+  }
+}
+
+/* At the foot the dock draws in, so it fits one row with the investigator on a tablet. */
+@media (orientation: landscape) and (max-width: 80rem) {
+  #board[data-controls='foot'] > #turn {
+    --action-ring-size: 4.25rem;
+    --gem-turn-width: 8.5rem;
+    padding-inline: 0 var(--space-2);
+  }
+}
+
+/* In the side column the gem takes a row of its own under the rings, the actions left beside it. */
+#board[data-controls='side'] > #turn [role='group'] {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+#board[data-controls='side'] > #turn [role='group'] > button[data-icon] {
+  grid-row: 2;
+}
+
+#board[data-controls='side'] > #turn [role='group'] > menu {
+  grid-column: 1 / -1;
+  justify-content: start;
+}
+
+#board[data-controls='side'] > #turn [role='group'] > ul {
+  grid-area: 3 / 1 / auto / 3;
+  justify-content: start;
+}
+
+#app #board[data-controls='side'] > #turn [role='group'] > button[data-primary] {
+  grid-area: 3 / 3 / auto / 5;
+}
+
+/* The Start turn buttons, a gem each with the investigator's portrait and name. */
 #board > #turn > ul {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: var(--space-2);
+  gap: var(--space-3);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -91,11 +201,5 @@
   display: flex;
   gap: var(--space-2);
   align-items: center;
-  min-height: var(--touch-target);
-  padding-inline-start: var(--space-1);
-}
-
-/* The basic actions' captions get room beside their icons, as the dock has the map's width. */
-#board > #turn [role='group'] > button[data-icon] {
-  padding-inline: var(--space-2);
+  min-height: var(--gem-turn-height);
 }
