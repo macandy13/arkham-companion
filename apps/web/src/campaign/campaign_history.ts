@@ -1,6 +1,7 @@
 import type {
   CampaignChangeCause,
   CampaignEvent,
+  CampaignInvestigator,
   InvestigatorCode,
   StoredCampaignEvent,
   XpEarnedFrom,
@@ -48,18 +49,23 @@ export function investigatorNames(
   stored: readonly StoredCampaignEvent[],
 ): ReadonlyMap<InvestigatorCode, string> {
   const names = new Map<InvestigatorCode, string>();
-  for (const { event } of stored) {
-    const seated =
-      event.type === 'CampaignStarted'
-        ? event.investigators
-        : event.type === 'InvestigatorReplaced'
-          ? [event.by]
-          : event.type === 'InvestigatorJoined'
-            ? [event.investigator]
-            : [];
-    for (const { code, name } of seated) names.set(code, name);
-  }
+  for (const { event } of stored)
+    for (const { code, name } of seatedBy(event)) names.set(code, name);
   return names;
+}
+
+/** The investigators `event` seats on the team; none for every other event. */
+function seatedBy(event: CampaignEvent): readonly CampaignInvestigator[] {
+  switch (event.type) {
+    case 'CampaignStarted':
+      return event.investigators;
+    case 'InvestigatorReplaced':
+      return [event.by];
+    case 'InvestigatorJoined':
+      return [event.investigator];
+    default:
+      return [];
+  }
 }
 
 /**

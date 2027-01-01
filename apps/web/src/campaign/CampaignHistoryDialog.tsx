@@ -9,6 +9,7 @@ import {
   type ScenarioId,
   type ScenarioOutcome,
   type StoredCampaignEvent,
+  type XpAccount,
   type XpEarnedFrom,
 } from '@arkham/engine';
 import { assertNever, runsBy, sum } from '@arkham/util';
@@ -278,7 +279,7 @@ function useHistoryLines(
     return id ? scenarioName(t, id) : t('campaignHistory.ended');
   };
 
-  const xpChange = (code: InvestigatorCode, account: 'earned' | 'spent', delta: number) => {
+  const xpChange = (code: InvestigatorCode, account: XpAccount, delta: number) => {
     const name = nameOf(code);
     if (account === 'earned')
       return delta > 0
