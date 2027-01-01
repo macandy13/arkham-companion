@@ -26,6 +26,7 @@ import {
 import {
   answer,
   investigatorSeats,
+  namesIn,
   onlyCopyOf,
   runFrom,
   standardInvestigatorCards,
@@ -64,13 +65,6 @@ function started(time: SearchTime, difficulty: Difficulty, players: number): Gam
   return execute(ctx, emptyState(), setup).state;
 }
 
-/** Card names in `zone`, top first. */
-function namesIn(state: GameState, zone: Zone): string[] {
-  return (state.order[zoneKey(zone)] ?? []).map(
-    (id) => cardStats(ctx.cards, state.cards[id]!.code).name,
-  );
-}
-
 /** The names of the cards in `zone` that have the trait `traitName`. */
 function namesWithTraitIn(state: GameState, zone: Zone, traitName: string): string[] {
   return (state.order[zoneKey(zone)] ?? []).flatMap((id) => {
@@ -104,14 +98,16 @@ describe('New Horizons setup', () => {
       "Manager's Office",
       'Storage',
     ]);
-    expect(namesIn(state, warehouse)).toHaveLength(5);
+    expect(namesIn(ctx.cards, state, warehouse)).toHaveLength(5);
   });
 
   it.each<{ time: SearchTime; agendas: string[] }>([
     { time: 'duringTheDay', agendas: ['Busy Day', 'Digging Deeper (v. I)'] },
     { time: 'afterDark', agendas: ['Quiet Night', 'Digging Deeper (v. II)'] },
   ])('builds the agenda deck of $agendas when searching $time', ({ time, agendas }) => {
-    expect(namesIn(started(time, 'standard', 1), { kind: 'agendaDeck' })).toEqual(agendas);
+    expect(namesIn(ctx.cards, started(time, 'standard', 1), { kind: 'agendaDeck' })).toEqual(
+      agendas,
+    );
   });
 
   it.each<{ time: SearchTime; boss: string; workersAtFactoryFloors: number; inDeck: string[] }>([
@@ -137,9 +133,9 @@ describe('New Horizons setup', () => {
           // The one at Factory Floor (West) engages the investigators starting there.
           (card.zone.kind === 'atLocation' || card.zone.kind === 'engaged'),
       );
-      const deck = namesIn(state, { kind: 'encounterDeck' });
+      const deck = namesIn(ctx.cards, state, { kind: 'encounterDeck' });
 
-      expect(namesIn(state, { kind: 'setAside' })).toContain(boss);
+      expect(namesIn(ctx.cards, state, { kind: 'setAside' })).toContain(boss);
       expect(spawnedWorkers).toHaveLength(workersAtFactoryFloors);
       for (const name of inDeck) expect(deck).toContain(name);
       expect(deck).not.toContain('Javier Rivera');
@@ -197,14 +193,14 @@ describe('New Horizons setup', () => {
           .map(({ code }) => code)
           .sort(),
       ).toEqual([...caves].sort());
-      expect(namesIn(state, { kind: 'encounterDeck' })).not.toContain('Zburamoarte');
+      expect(namesIn(ctx.cards, state, { kind: 'encounterDeck' })).not.toContain('Zburamoarte');
     },
   );
 
   it('sets aside the Blighted Workers, Echoing in Darkness, The Blood Blight and Flying Terrors', () => {
     const state = started('afterDark', 'standard', 1);
-    const setAside = namesIn(state, { kind: 'setAside' });
-    const deck = namesIn(state, { kind: 'encounterDeck' });
+    const setAside = namesIn(ctx.cards, state, { kind: 'setAside' });
+    const deck = namesIn(ctx.cards, state, { kind: 'encounterDeck' });
 
     expect(setAside.filter((name) => name === 'Blighted Worker')).toHaveLength(4);
     expect(setAside.filter((name) => name === 'Echoing in Darkness')).toHaveLength(4);

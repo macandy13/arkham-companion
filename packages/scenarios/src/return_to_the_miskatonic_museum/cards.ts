@@ -9,7 +9,10 @@ import {
 } from '@arkham/engine';
 import { setBuilders } from '../card_builders';
 import { theMiskatonicMuseumCards } from '../the_miskatonic_museum/cards';
-import { returnToTheDunwichLegacyEncounterCardDefs } from '../return_to_the_dunwich_legacy/encounter_sets';
+import {
+  returnToTheDunwichLegacyEncounterCardDefs,
+  noRevelationWounds,
+} from '../return_to_the_dunwich_legacy/encounter_sets';
 
 /** ArkhamDB encounter set code of Return to The Miskatonic Museum's own set. */
 export const RETURN_TO_THE_MISKATONIC_MUSEUM_SET = encounterSetCode(
@@ -34,7 +37,6 @@ const exhibitHall = {
   unrevealedConnectsTo: ['square'],
 } as const;
 const offTheTable = { threatArea: false, location: false };
-const noRevelationWounds = { revelationTests: [], revelationWounds: [], revelationDoom: [] };
 
 /**
  * Return to The Miskatonic Museum's own cards as printed, entered by hand from ArkhamDB, the

@@ -34,7 +34,6 @@ import {
   type RelativeCard,
   afterNthTokenPlaced,
   afterTokensPlaced,
-  alsoIf,
   thereAre,
   eachInZone,
   encounterSetCode,
@@ -249,8 +248,8 @@ const yigRises = (at: RelativeCard): AbilityEffect => spawnEnemyAt(setAsideCopy(
  * to correct by hand: the game goes by the place.
  */
 const spawningWhereThisLevelBegan = (ability: (at: RelativeCard) => Ability): Ability[] => [
-  alsoIf(thereAre(startingLocation, { min: 1 }), ability(whereThisLevelBegan)),
-  alsoIf(thereAre(startingLocation, { max: 0 }), ability(anyLocation())),
+  ifCondition(thereAre(startingLocation, { min: 1 }), ability(whereThisLevelBegan)),
+  ifCondition(thereAre(startingLocation, { max: 0 }), ability(anyLocation())),
 ];
 
 /** An agenda's reverse side whose `effects` spawn where the level began (`spawningWhereThisLevelBegan`). */

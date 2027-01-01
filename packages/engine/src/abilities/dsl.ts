@@ -498,7 +498,7 @@ export function afterTheLastClueIsDiscovered(
   };
 }
 
-/** "If [this card] is ready", for `alsoIf` or `ifCondition`: false while it is exhausted. */
+/** "If [this card] is ready", for `ifCondition`: false while it is exhausted. */
 export function thisIsReady(): AbilityCondition {
   return thereAre(eachInPlay({ itself: true, ready: true }), { min: 1 });
 }
@@ -761,16 +761,6 @@ export function afterTokensPlacedOn(
   ...effects: AbilityEffect[]
 ): Ability {
   return { window: { on: 'tokensPlaced', token, of: 'inPlay', filter: { code: on } }, effects };
-}
-
-/**
- * `ability` with `condition` on top of the one it has: `ifThereAre`, `ifNoCandidate` and the
- * other `if…` helpers set an ability's only condition, so an ability that brings its own
- * (`afterNthTokenPlaced`, `whenTokensOnSelf`) takes a second one this way.
- */
-export function alsoIf(condition: AbilityCondition, ability: Ability): Ability {
-  const conditions = ability.condition === undefined ? [condition] : [condition, ability.condition];
-  return { ...ability, condition: { kind: 'allOf', conditions } };
 }
 
 /**
@@ -1227,7 +1217,7 @@ export function thisLocation(): RelativeCard {
  * `ifNoCandidate(locationWithMost('clue'), whenRevealed(gainSurge()))` (Locked Door).
  */
 export function ifNoCandidate(ref: PickedRef, ability: Ability): Ability {
-  return { ...ability, condition: { kind: 'countOf', of: ref, max: 0 } };
+  return ifCondition({ kind: 'countOf', of: ref, max: 0 }, ability);
 }
 
 /**
@@ -2996,21 +2986,23 @@ export function drawDiscardingUntil(
  * `acts`, written `duringAct([codes.whatHaveYouDone], whenAdvanced(…))`.
  */
 export function duringAct(acts: readonly CardCode[], ability: Ability): Ability {
-  return { ...ability, condition: { kind: 'currentCard', deck: 'act', codes: acts } };
+  return ifCondition({ kind: 'currentCard', deck: 'act', codes: acts }, ability);
 }
 
 /** "If it is agenda 2, …": `ability` fires only while the current agenda is one of `agendas`, like `duringAct`. */
 export function duringAgenda(agendas: readonly CardCode[], ability: Ability): Ability {
-  return { ...ability, condition: { kind: 'currentCard', deck: 'agenda', codes: agendas } };
+  return ifCondition({ kind: 'currentCard', deck: 'agenda', codes: agendas }, ability);
 }
 
 /**
  * "If …, …": `ability` fires only while `condition` holds, for a condition the other wrappers
  * don't name (`ifValue`, `duringAgenda`), written `ifCondition(not(atStage('agenda', [1])), …)`.
- * Like them it replaces a condition `ability` already has.
+ * They all go through here, so they nest: a condition `ability` already has (its own, as
+ * `afterNthTokenPlaced` brings one, or another wrapper's) must hold as well.
  */
 export function ifCondition(condition: AbilityCondition, ability: Ability): Ability {
-  return { ...ability, condition };
+  if (ability.condition === undefined) return { ...ability, condition };
+  return { ...ability, condition: { kind: 'allOf', conditions: [condition, ability.condition] } };
 }
 
 /**
@@ -3040,11 +3032,10 @@ export function atStage(deck: 'act' | 'agenda', stages: readonly number[]): Abil
 
 /**
  * "… during the enemy phase": `ability` fires only while the game is in `phase`, written
- * `duringPhase('enemy', afterAttacking(discardAsset()))` (Hellhound). Like the other condition
- * wrappers it replaces a condition `ability` already has, so they don't nest.
+ * `duringPhase('enemy', afterAttacking(discardAsset()))` (Hellhound).
  */
 export function duringPhase(phase: Phase, ability: Ability): Ability {
-  return { ...ability, condition: { kind: 'phase', phase } };
+  return ifCondition({ kind: 'phase', phase }, ability);
 }
 
 /**
@@ -3064,7 +3055,7 @@ export function ifYouHave(stat: TokenKind, range: StatRange, ability: Ability): 
  * `countOf` over `eachInvestigator` instead.
  */
 export function ifValue(value: Quantity, range: StatRange, ability: Ability): Ability {
-  return { ...ability, condition: { kind: 'valueOf', value, ...range } };
+  return ifCondition({ kind: 'valueOf', value, ...range }, ability);
 }
 
 /**
@@ -3280,7 +3271,7 @@ export function changeCounter(name: CounterName, by: number): AbilityEffect {
  * `ifThereAre(eachEnemy({ engagedWith: you() }), { max: 0 }, …)`.
  */
 export function ifThereAre(of: RepeatedRef, range: StatRange, ability: Ability): Ability {
-  return { ...ability, condition: thereAre(of, range) };
+  return ifCondition(thereAre(of, range), ability);
 }
 
 /**
@@ -3338,6 +3329,12 @@ export function suppliesUnknown(): AbilityCondition {
 export function thereAre(of: RepeatedRef, range: StatRange): AbilityCondition {
   return { kind: 'countOf', of, ...range };
 }
+
+/** "1 … (2 instead if there are 3 or 4 investigators in the game)", or "3 or more players": the smaller count. */
+export const oneOrTwoInvestigators = thereAre(eachInvestigator(), { max: 2 });
+
+/** The larger count of the same sentence (`oneOrTwoInvestigators`). */
+export const threeOrFourInvestigators = thereAre(eachInvestigator(), { min: 3 });
 
 /**
  * "For each [[Ghoul]] enemy in the Hallway or Parlor, …": `ability`'s effects

@@ -7,7 +7,6 @@ import {
   afterTheLastClueIsDiscovered,
   afterYouDefeatOrEvadeHere,
   afterYouDraw,
-  alsoIf,
   amountForEach,
   anEnemy,
   atEndOfRound,
@@ -162,7 +161,7 @@ const windowKey = 'scenario.theBoundaryBeyond.windowToAnotherTime';
 const coyoacanKey = 'scenario.theBoundaryBeyond.coyoacan';
 
 /** The Present-Day locations' Explore: for an Ancient location with their own symbol, on top. */
-const exploreOnTop = (): CardAction => exploreAction(explorationDeck, 'matchingSymbol');
+export const exploreOnTop = (): CardAction => exploreAction(explorationDeck, 'matchingSymbol');
 
 /** "+1 difficulty for each [[Ancient]] location in play" (at most six are). */
 const plusOnePerAncientLocation: DifficultyChange[] = [1, 2, 3, 4, 5, 6].map((count) =>
@@ -717,7 +716,10 @@ const boundaryBeyondOwnCardDefs: readonly CardStats[] = [
       },
     ],
     abilities: [
-      alsoIf(thisIsReady(), afterTheLastClueIsDiscovered({ trait: ancient }, placeDoomOnSelf(1))),
+      ifCondition(
+        thisIsReady(),
+        afterTheLastClueIsDiscovered({ trait: ancient }, placeDoomOnSelf(1)),
+      ),
     ],
   }),
   build.treachery({

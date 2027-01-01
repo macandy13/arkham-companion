@@ -59,6 +59,7 @@ import {
   FORGOTTEN_AGE_SETS,
   becomePoisoned,
   youArePoisoned,
+  threeVengeancePoints,
 } from '../the_forgotten_age/encounter_sets';
 import { mayHave, mayLack, notCarried } from '../the_forgotten_age/supply_checks';
 import { FORGOTTEN_AGE_SUPPLIES } from '../the_forgotten_age/supplies';
@@ -216,13 +217,6 @@ const discardMatchingCards = youMustEither(
     })),
   ],
 );
-
-/** "While there are 3 or more vengeance points in the victory display" (Serpent Guardian). */
-const threeVengeancePoints: AbilityCondition = {
-  kind: 'valueOf',
-  value: vengeancePoints(),
-  min: 3,
-};
 
 /** A Poisoned can enter the drawer's threat area: one is set aside and they are not poisoned yet. */
 const canBePoisoned: AbilityCondition = {

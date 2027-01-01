@@ -3,9 +3,7 @@ import {
   atLocation,
   boardView,
   cardDbWith,
-  emptyState,
   encounterDeck,
-  execute,
   explore,
   explorationDeck,
   instanceId,
@@ -21,7 +19,7 @@ import {
   type InvestigatorId,
   type ScenarioContext,
 } from '@arkham/engine';
-import { answer, codesIn, copiesOf, namesIn, stateAfter } from '@arkham/engine/test/utils';
+import { afterSetup, codesIn, copiesOf, namesIn, stateAfter } from '@arkham/engine/test/utils';
 import {
   DOOM_OF_EZTLI_CODES,
   RETURN_TO_THE_DOOM_OF_EZTLI_CODES,
@@ -49,11 +47,9 @@ const advanceAct: Command = { type: 'Advance', deck: 'act' };
 
 /** Roland's and Daisy's standalone game with seed 1, each by-hand setup line marked done. */
 function started(): GameState {
-  const setup = scenario.compileSetup(ctx, { seed: 1, difficulty: 'standard', investigators });
-  return stateAfter(
+  return afterSetup(
     ctx,
-    execute(ctx, emptyState(), setup).state,
-    ...(setup.byHand ?? []).map((key) => answer(`setupByHand:${key}`, 'done')),
+    scenario.compileSetup(ctx, { seed: 1, difficulty: 'standard', investigators }),
   );
 }
 

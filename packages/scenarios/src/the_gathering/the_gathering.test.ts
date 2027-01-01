@@ -15,10 +15,8 @@ import {
   skillTestSuggestion,
   matchesStats,
   trait,
-  zoneKey,
   type CardCode,
   type Command,
-  type Zone,
   type ScenarioContext,
   type GameState,
 } from '@arkham/engine';
@@ -27,6 +25,7 @@ import {
   codesIn,
   makeDefinition,
   makeSetupOptions,
+  namesIn,
   runFrom,
   standardInvestigatorCards,
   startScenario,
@@ -49,13 +48,6 @@ const ctx: ScenarioContext = {
   cards: cardDbWith(theGatheringCards, standardInvestigatorCards),
   scenario: theGathering,
 };
-
-/** Card names in `zone`, top first. */
-function namesIn(state: GameState, zone: Zone): string[] {
-  return (state.order[zoneKey(zone)] ?? []).map(
-    (id) => cardStats(ctx.cards, state.cards[id]!.code).name,
-  );
-}
 
 const study = mapId('study');
 
@@ -542,7 +534,7 @@ describe('The Gathering agendas 2 and 3', () => {
       investigatorId: tank,
     });
     // The three cards turned over above it; the Flesh-Eater and the rats went back into the deck.
-    expect(namesIn(state, { kind: 'encounterDiscard' })).toEqual([
+    expect(namesIn(ctx.cards, state, { kind: 'encounterDiscard' })).toEqual([
       'Crypt Chill',
       'Crypt Chill',
       'Ancient Evils',

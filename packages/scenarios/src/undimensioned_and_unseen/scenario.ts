@@ -4,14 +4,13 @@ import {
   takeDamageAndHorror,
   takeHorror,
   type CardCode,
-  type SetupCondition,
   type MapLocation,
   type ScenarioDefinition,
   type SetupStep,
 } from '@arkham/engine';
 import { extracurricularActivity } from '../extracurricular_activity/scenario';
 import { ifYouFail, referenceCard, revealAnother } from '../reference_card';
-import { DUNWICH_STORY } from '../the_dunwich_legacy/story';
+import { DUNWICH_STORY, sacrificedAtLeast } from '../the_dunwich_legacy/story';
 import {
   BROOD,
   COUNTRYSIDE,
@@ -67,14 +66,6 @@ const COUNTRYSIDE_LOCATIONS: readonly MapLocation[] = [
     at: COUNTRYSIDE_CELLS.coldSpringGlen,
   },
 ];
-
-/** "At least `count` names are recorded under 'Sacrificed to Yog-Sothoth'". */
-function sacrificedAtLeast(count: number): SetupCondition {
-  return {
-    kind: 'story',
-    story: { kind: 'atLeastNames', key: story.sacrificedToYogSothoth, count },
-  };
-}
 
 /** Where setup puts the copies of Brood of Yog-Sothoth it deals: in play at a location, or aside. */
 type BroodPlace = CardCode | 'setAside';

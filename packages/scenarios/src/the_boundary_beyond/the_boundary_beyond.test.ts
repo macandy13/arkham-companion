@@ -4,10 +4,7 @@ import {
   beneath,
   boardView,
   campaign,
-  cardCode,
   cardDbWith,
-  cardStats,
-  decisionId,
   effectiveValue,
   emptyState,
   engagedWith,
@@ -38,13 +35,15 @@ import {
   type Zone,
 } from '@arkham/engine';
 import {
+  afterSetup,
   answer,
   codesIn,
+  daisyMember,
+  deferredCommands,
   idsIn,
   investigationDifficulty,
-  daisyMember,
   makeCampaignLog,
-  deferredCommands,
+  namesIn,
   pendingIds,
   rejectionOf,
   resolutionSummary,
@@ -114,12 +113,7 @@ function setupOf(campaignLog?: CampaignLog, difficulty: Difficulty = 'standard')
 
 /** Roland's and Daisy's standalone game on `difficulty`, everyone left in the Zócalo. */
 function started(difficulty: Difficulty = 'standard'): GameState {
-  return stateAfter(
-    ctx,
-    execute(ctx, emptyState(), setupOf(undefined, difficulty)).state,
-    answer(`setupByHand:${setupKey('zocaloOrCoyoacan')}`, 'done'),
-    answer(`setupByHand:${setupKey('poisoned')}`, 'done'),
-  );
+  return afterSetup(ctx, setupOf(undefined, difficulty));
 }
 
 /** A campaign log for this scenario with `story` records and `chaosBag`. */
@@ -132,18 +126,11 @@ function logWith(records: CampaignLog['story'], chaosBag?: readonly ChaosToken[]
   });
 }
 
-/** Card names in `zone`, sorted. */
-function namesIn(state: GameState, zone: Zone): string[] {
-  return codesIn(state, zone)
-    .map((code) => cardStats(ctx.cards, cardCode(code)).name)
-    .sort();
-}
-
 describe('The Boundary Beyond setup', () => {
   it('puts Mexico City’s six Present-Day locations into play, Roland and Daisy in the Zócalo', () => {
     const state = started();
 
-    expect(namesIn(state, { kind: 'location', mapId: MEXICO_CITY })).toEqual([
+    expect(namesIn(ctx.cards, state, { kind: 'location', mapId: MEXICO_CITY }).sort()).toEqual([
       'Chapultepec Park',
       'Coyoacán',
       'Metropolitan Cathedral',
@@ -155,7 +142,7 @@ describe('The Boundary Beyond setup', () => {
   });
 
   it('shuffles the twelve Ancient locations and one copy of four treacheries into the exploration deck', () => {
-    expect(namesIn(started(), exploration)).toEqual([
+    expect(namesIn(ctx.cards, started(), exploration).sort()).toEqual([
       'A Tear in Time',
       'Canals of Tenochtitlán',
       'Canals of Tenochtitlán',
@@ -176,7 +163,7 @@ describe('The Boundary Beyond setup', () => {
   });
 
   it('sets aside Padma Amrita, the four Poisoned weaknesses and the Harbinger of Valusia', () => {
-    expect(namesIn(started(), { kind: 'setAside' })).toEqual([
+    expect(namesIn(ctx.cards, started(), { kind: 'setAside' }).sort()).toEqual([
       'Harbinger of Valusia',
       'Padma Amrita',
       'Poisoned',
@@ -187,7 +174,7 @@ describe('The Boundary Beyond setup', () => {
   });
 
   it('builds a standalone encounter deck with the Pnakotic Brotherhood and the Guardians of Time, the bag holding 1 cultist and 1 tablet', () => {
-    const deck = namesIn(started(), { kind: 'encounterDeck' });
+    const deck = namesIn(ctx.cards, started(), { kind: 'encounterDeck' }).sort();
 
     expect(deck).toContain('Brotherhood Cultist');
     expect(deck).toContain('Eztli Guardian');
@@ -221,7 +208,9 @@ describe('The Boundary Beyond setup', () => {
     'gathers the sets for a campaign bag with $bag: $joins, no $missing',
     ({ chaosBag, joins, missing }) => {
       const setup = setupOf(logWith({}, chaosBag));
-      const deck = namesIn(execute(ctx, emptyState(), setup).state, { kind: 'encounterDeck' });
+      const deck = namesIn(ctx.cards, execute(ctx, emptyState(), setup).state, {
+        kind: 'encounterDeck',
+      }).sort();
 
       expect(deck).toContain(joins);
       expect(deck).not.toContain(missing);
@@ -230,7 +219,9 @@ describe('The Boundary Beyond setup', () => {
 
   it('gathers the Dark Cult with 2 cultist tokens in the bag', () => {
     const setup = setupOf(logWith({}, ['cultist', 'cultist']));
-    const deck = namesIn(execute(ctx, emptyState(), setup).state, { kind: 'encounterDeck' });
+    const deck = namesIn(ctx.cards, execute(ctx, emptyState(), setup).state, {
+      kind: 'encounterDeck',
+    }).sort();
 
     expect(deck).toContain('Acolyte');
   });
@@ -264,8 +255,7 @@ describe('The Boundary Beyond Explore actions', () => {
         { id: daisy, code: daisyWalker.code },
       ],
     });
-    table.play(answer(`setupByHand:${setupKey('zocaloOrCoyoacan')}`, 'done'));
-    table.play(answer(`setupByHand:${setupKey('poisoned')}`, 'done'));
+    table.doSetupByHand();
     table.play({ type: 'MoveCard', cardId: top, to: exploration, index: 0 });
     table.nextPhase();
     table.startTurn(roland);
@@ -318,11 +308,7 @@ describe('The Boundary Beyond Explore actions', () => {
     'has Daisy, whose exploration advanced act 1, test willpower (4): on a $outcome she $then',
     ({ outcome, weakness }) => {
       const table = PlayTable.from(ctx, setupOf());
-      table.answerDecision(
-        decisionId(`setupByHand:${setupKey('zocaloOrCoyoacan')}`),
-        'setup by hand done',
-      );
-      table.answerDecision(decisionId(`setupByHand:${setupKey('poisoned')}`), 'setup by hand done');
+      table.doSetupByHand();
       table.play({ type: 'MoveCard', cardId: canals, to: exploration, index: 0 });
       table.nextPhase();
       table.startTurn(daisy);
@@ -560,7 +546,9 @@ describe('The Boundary Beyond agenda 2, The Barrier Is Thin', () => {
   it('adds the clue-less Lake Xochimilco to the victory display, not Templo Mayor with its clues, an Ancient location covering Xochimilco anew', () => {
     const state = advanced();
 
-    expect(namesIn(state, { kind: 'victoryDisplay' })).toEqual(['Lake Xochimilco']);
+    expect(namesIn(ctx.cards, state, { kind: 'victoryDisplay' }).sort()).toEqual([
+      'Lake Xochimilco',
+    ]);
     expect(state.cards[templeRuins]?.code).toBe(codes.temploMayorWeakness);
     expect(state.cards[xochimilco]?.code).toBe(codes.lakeXochimilcoActions);
   });
@@ -568,7 +556,7 @@ describe('The Boundary Beyond agenda 2, The Barrier Is Thin', () => {
   it('covers each of the six Present-Day locations with an Ancient location of its symbol', () => {
     const state = advanced();
 
-    expect(namesIn(state, { kind: 'location', mapId: MEXICO_CITY })).toEqual([
+    expect(namesIn(ctx.cards, state, { kind: 'location', mapId: MEXICO_CITY }).sort()).toEqual([
       'Canals of Tenochtitlán',
       'Chapultepec Hill',
       'Lake Xochimilco',
@@ -783,12 +771,7 @@ describe('The Boundary Beyond agenda 1, The Boundary, Broken, and the Harbinger 
       [story.harbingerDamage]: { kind: 'count', value: 2 },
       [story.yigsFury]: { kind: 'count', value: fury },
     });
-    const state = stateAfter(
-      ctx,
-      execute(ctx, emptyState(), setupOf(log)).state,
-      answer(`setupByHand:${setupKey('zocaloOrCoyoacan')}`, 'done'),
-      answer(`setupByHand:${setupKey('poisoned')}`, 'done'),
-    );
+    const state = afterSetup(ctx, setupOf(log));
     return stateAfter(ctx, state, { type: 'Advance', deck: 'agenda' });
   }
 
@@ -830,8 +813,7 @@ describe('The Boundary Beyond Window to Another Time', () => {
         { id: daisy, code: daisyWalker.code },
       ],
     });
-    table.play(answer(`setupByHand:${setupKey('zocaloOrCoyoacan')}`, 'done'));
-    table.play(answer(`setupByHand:${setupKey('poisoned')}`, 'done'));
+    table.doSetupByHand();
     if (temploMayorInPlay)
       table.play({
         type: 'CoverLocation',
@@ -882,8 +864,7 @@ describe('The Boundary Beyond encounter cards and Ancient locations', () => {
         { id: daisy, code: daisyWalker.code },
       ],
     });
-    table.play(answer(`setupByHand:${setupKey('zocaloOrCoyoacan')}`, 'done'));
-    table.play(answer(`setupByHand:${setupKey('poisoned')}`, 'done'));
+    table.doSetupByHand();
     table.play({
       type: 'CoverLocation',
       locationId: templeRuins,
@@ -1043,8 +1024,7 @@ describe('The Boundary Beyond Ancient locations’ lasting texts', () => {
           { id: daisy, code: daisyWalker.code },
         ],
       });
-      table.play(answer(`setupByHand:${setupKey('zocaloOrCoyoacan')}`, 'done'));
-      table.play(answer(`setupByHand:${setupKey('poisoned')}`, 'done'));
+      table.doSetupByHand();
       table.play({
         type: 'CoverLocation',
         locationId: zocalo,
@@ -1109,7 +1089,9 @@ describe('The Boundary Beyond act 2, Past and Present', () => {
   }
 
   it('adds Templo Mayor to the victory display though clues are still on it', () => {
-    expect(namesIn(advanced(), { kind: 'victoryDisplay' })).toEqual(['Templo Mayor']);
+    expect(namesIn(ctx.cards, advanced(), { kind: 'victoryDisplay' }).sort()).toEqual([
+      'Templo Mayor',
+    ]);
   });
 
   it('removes the agenda deck, agenda 3, Time Collapsing, becoming current beside act 3', () => {
@@ -1205,8 +1187,7 @@ describe('The Boundary Beyond act 3, The Return Trip, spending clues in Templo M
         { id: daisy, code: daisyWalker.code },
       ],
     });
-    table.play(answer(`setupByHand:${setupKey('zocaloOrCoyoacan')}`, 'done'));
-    table.play(answer(`setupByHand:${setupKey('poisoned')}`, 'done'));
+    table.doSetupByHand();
     const commands: Command[] = [
       { type: 'Advance', deck: 'act', to: returnTrip },
       ...rolandCrossesTheThreshold,
@@ -1353,8 +1334,7 @@ describe('The Boundary Beyond’s Padma Amrita', () => {
   /** Padma attacked Roland, holding `clues`, once: she is engaged with him in the Zócalo. */
   function afterHerAttackOnRoland(clues: 0 | 1 | 2): PlayTable {
     const table = PlayTable.from(ctx, setupOf());
-    table.play(answer(`setupByHand:${setupKey('zocaloOrCoyoacan')}`, 'done'));
-    table.play(answer(`setupByHand:${setupKey('poisoned')}`, 'done'));
+    table.doSetupByHand();
     table.play({ type: 'MoveCard', cardId: padma, to: engagedWith(roland) });
     if (clues > 0)
       table.play({
@@ -1473,8 +1453,7 @@ describe('The Boundary Beyond’s Hands of the Brotherhood', () => {
     'let Roland in the Zócalo explore with a ready one in $where: $explores',
     ({ at, explores }) => {
       const table = PlayTable.from(ctx, setupOf());
-      table.play(answer(`setupByHand:${setupKey('zocaloOrCoyoacan')}`, 'done'));
-      table.play(answer(`setupByHand:${setupKey('poisoned')}`, 'done'));
+      table.doSetupByHand();
       table.play({ type: 'MoveCard', cardId: readyHand, to: atLocation(at) });
       table.nextPhase();
       table.startTurn(roland);
@@ -1495,11 +1474,7 @@ function walkFromTheZocalo(table: PlayTable, who: InvestigatorId, place: Instanc
 /** Roland in `place` with the Ancient `top` on it, on his turn with 3 actions. */
 function rolandAt(place: InstanceId, top: CardCode): PlayTable {
   const table = PlayTable.from(ctx, setupOf());
-  table.answerDecision(
-    decisionId(`setupByHand:${setupKey('zocaloOrCoyoacan')}`),
-    'setup by hand done',
-  );
-  table.answerDecision(decisionId(`setupByHand:${setupKey('poisoned')}`), 'setup by hand done');
+  table.doSetupByHand();
   table.play({
     type: 'CoverLocation',
     locationId: place,
@@ -1852,11 +1827,7 @@ describe('The Boundary Beyond’s Chapultepec Hill with the Hex reaction', () =>
 describe('The Boundary Beyond’s Xochimilco, where nobody can gain resources', () => {
   it('refuses Roland a resource action there', () => {
     const table = PlayTable.from(ctx, setupOf());
-    table.answerDecision(
-      decisionId(`setupByHand:${setupKey('zocaloOrCoyoacan')}`),
-      'setup by hand done',
-    );
-    table.answerDecision(decisionId(`setupByHand:${setupKey('poisoned')}`), 'setup by hand done');
+    table.doSetupByHand();
     table.nextPhase();
     table.startTurn(roland);
     walkFromTheZocalo(table, roland, xochimilco);
@@ -1883,11 +1854,7 @@ describe('The Boundary Beyond’s Ancient locations that discard player cards as
   /** What the players discard as `top` covers `place`, `there` having walked in from the Zócalo. */
   function discardsAs(top: CardCode, place: InstanceId, there: InvestigatorId[]): Command[] {
     const table = PlayTable.from(ctx, setupOf());
-    table.answerDecision(
-      decisionId(`setupByHand:${setupKey('zocaloOrCoyoacan')}`),
-      'setup by hand done',
-    );
-    table.answerDecision(decisionId(`setupByHand:${setupKey('poisoned')}`), 'setup by hand done');
+    table.doSetupByHand();
     table.nextPhase();
     there.forEach((who) => walkFromTheZocalo(table, who, place));
     const before = table.events.length;
@@ -1930,11 +1897,7 @@ describe('The Boundary Beyond’s Templo Mayor with the weakness (04175) as it e
 
   it('has Roland, who explored it, dig for a weakness without asking', () => {
     const table = PlayTable.from(ctx, setupOf());
-    table.answerDecision(
-      decisionId(`setupByHand:${setupKey('zocaloOrCoyoacan')}`),
-      'setup by hand done',
-    );
-    table.answerDecision(decisionId(`setupByHand:${setupKey('poisoned')}`), 'setup by hand done');
+    table.doSetupByHand();
     table.play({ type: 'MoveCard', cardId: temploMayor, to: exploration, index: 0 });
     table.nextPhase();
     table.startTurn(roland);
@@ -1952,11 +1915,7 @@ describe('The Boundary Beyond’s Templo Mayor with the weakness (04175) as it e
 
   it('has Daisy dig when nobody explored it and she is picked', () => {
     const table = PlayTable.from(ctx, setupOf());
-    table.answerDecision(
-      decisionId(`setupByHand:${setupKey('zocaloOrCoyoacan')}`),
-      'setup by hand done',
-    );
-    table.answerDecision(decisionId(`setupByHand:${setupKey('poisoned')}`), 'setup by hand done');
+    table.doSetupByHand();
     table.play({
       type: 'CoverLocation',
       locationId: templeRuins,

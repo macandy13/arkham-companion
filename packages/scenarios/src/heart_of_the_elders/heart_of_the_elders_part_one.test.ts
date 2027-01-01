@@ -29,16 +29,17 @@ import {
   type InstanceId,
   type InvestigatorId,
   type ScenarioContext,
-  type Zone,
 } from '@arkham/engine';
 import {
+  afterSetup,
   answer,
-  codesIn,
-  idsIn,
-  daisyMember,
-  makeCampaignLog,
-  rejectionOf,
   cardIn,
+  codesIn,
+  daisyMember,
+  idsIn,
+  makeCampaignLog,
+  namesIn,
+  rejectionOf,
   resolutionSummary,
   rolandMember,
   stateAfter,
@@ -95,19 +96,13 @@ function setupOf(log?: CampaignLog, difficulty: Difficulty = 'standard') {
 
 /** The game once its setup has run, each by-hand setup line marked done. */
 function started(log?: CampaignLog, difficulty: Difficulty = 'standard'): GameState {
-  const setup = setupOf(log, difficulty);
-  return stateAfter(
-    ctx,
-    execute(ctx, emptyState(), setup).state,
-    ...(setup.byHand ?? []).map((key) => answer(`setupByHand:${key}`, 'done')),
-  );
+  return afterSetup(ctx, setupOf(log, difficulty));
 }
 
 /** The standalone game on a table, its by-hand setup lines marked done. */
 function standaloneTable(difficulty: Difficulty = 'standard'): PlayTable {
   const table = PlayTable.setUp(ctx, { seed: 1, difficulty, investigators, choices: noPathKnown });
-  for (const line of ['consult', 'fromTheLog'])
-    table.play(answer(`setupByHand:${setupKey(line)}`, 'done'));
+  table.doSetupByHand();
   return table;
 }
 
@@ -118,13 +113,6 @@ function logWith(records: CampaignLog['story']): CampaignLog {
     story: records,
     scenarioIds: [heartOfTheEldersPartOne.id],
   });
-}
-
-/** Card names in `zone`, sorted. */
-function namesIn(state: GameState, zone: Zone): string[] {
-  return codesIn(state, zone)
-    .map((code) => cardStats(ctx.cards, cardCode(code)).name)
-    .sort();
 }
 
 const jungleAndTreacheries = [
@@ -145,14 +133,14 @@ describe('Heart of the Elders, Part 1 setup', () => {
   it('puts the Mouth of K’n-yan into play alone, Roland and Daisy there', () => {
     const state = started();
 
-    expect(namesIn(state, { kind: 'location', mapId: PILLARS_OF_JUDGMENT })).toEqual([
-      "Mouth of K'n-yan",
-    ]);
+    expect(
+      namesIn(ctx.cards, state, { kind: 'location', mapId: PILLARS_OF_JUDGMENT }).sort(),
+    ).toEqual(["Mouth of K'n-yan"]);
     expect(state.investigators.map(({ locationId }) => locationId)).toEqual([mouth, mouth]);
   });
 
   it('shuffles the six Jungle locations, four treacheries and one of the three Ruins into the exploration deck', () => {
-    const deck = namesIn(started(), exploration);
+    const deck = namesIn(ctx.cards, started(), exploration).sort();
     const ruinsInDeck = deck.filter((name) => ruins.includes(name));
 
     expect(deck.filter((name) => !ruins.includes(name))).toEqual(jungleAndTreacheries);
@@ -161,9 +149,12 @@ describe('Heart of the Elders, Part 1 setup', () => {
 
   it('puts one of the three Ruins into play instead when the investigators mapped out the way forward', () => {
     const state = started(logWith({ [story.mappedOutTheWayForward]: yes }));
-    const inPlay = namesIn(state, { kind: 'location', mapId: PILLARS_OF_JUDGMENT });
+    const inPlay = namesIn(ctx.cards, state, {
+      kind: 'location',
+      mapId: PILLARS_OF_JUDGMENT,
+    }).sort();
 
-    expect(namesIn(state, exploration)).toEqual(jungleAndTreacheries);
+    expect(namesIn(ctx.cards, state, exploration).sort()).toEqual(jungleAndTreacheries);
     expect(inPlay).toHaveLength(2);
     expect(inPlay.filter((name) => ruins.includes(name))).toHaveLength(1);
   });
@@ -210,7 +201,7 @@ describe('Heart of the Elders, Part 1 setup', () => {
   );
 
   it('sets aside The Winged Serpent and the four Poisoned weaknesses', () => {
-    expect(namesIn(started(), { kind: 'setAside' })).toEqual([
+    expect(namesIn(ctx.cards, started(), { kind: 'setAside' }).sort()).toEqual([
       'Poisoned',
       'Poisoned',
       'Poisoned',
@@ -220,7 +211,7 @@ describe('Heart of the Elders, Part 1 setup', () => {
   });
 
   it('builds the encounter deck without the cards the exploration deck took', () => {
-    const deck = namesIn(started(), { kind: 'encounterDeck' });
+    const deck = namesIn(ctx.cards, started(), { kind: 'encounterDeck' }).sort();
 
     expect(deck.filter((name) => name === 'Pitfall')).toHaveLength(2);
     expect(deck.filter((name) => name === 'Ants!')).toHaveLength(2);
@@ -557,7 +548,7 @@ describe('Heart of the Elders, Part 1 agenda 1, The Jungle’s Heart', () => {
       ],
     });
     const table = PlayTable.from(ctx, setup);
-    for (const line of setup.byHand ?? []) table.play(answer(`setupByHand:${line}`, 'done'));
+    table.doSetupByHand();
     table.play({
       type: 'PutLocationIntoPlay',
       locationId: timeWrackedWoods,
@@ -616,7 +607,7 @@ describe('Heart of the Elders, Part 1 Poisonous Spores on the Mouth of K’n-yan
       investigators,
       choices: noPathKnown,
     });
-    for (const key of setupOf().byHand ?? []) table.play(answer(`setupByHand:${key}`, 'done'));
+    table.doSetupByHand();
     table.play({ type: 'MoveCard', cardId: spores, to: attachedTo(mouth) });
     table.play({ type: 'MoveCard', cardId: daisysPoisoned, to: threatAreaOf(daisy) });
     table.nextPhase();

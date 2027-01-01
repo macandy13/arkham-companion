@@ -266,6 +266,16 @@ describe('StartScenario', () => {
       expect(done.investigators).toEqual(asked.investigators);
     });
 
+    it('is answered, every step at once, by a table whose players do their setup by hand', () => {
+      const table = PlayTable.start(
+        aliceInStudy.withSetupByHand([pastMidnight, 'scenario.test.setup.takeTheRelic']),
+      );
+
+      table.doSetupByHand();
+
+      expect(table.state.pending).toEqual([]);
+    });
+
     it('is told apart from other decisions on the board, as a setup step done at the table', () => {
       const [asked] = PlayTable.start(aliceInStudy.withSetupByHand([pastMidnight])).board.decisions;
 

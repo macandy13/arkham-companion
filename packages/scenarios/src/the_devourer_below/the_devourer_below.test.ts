@@ -3,7 +3,6 @@ import {
   campaign,
   campaignId,
   cardDbWith,
-  cardStats,
   emptyState,
   execute,
   instanceId,
@@ -27,6 +26,7 @@ import {
 import {
   answer,
   makeCampaignLog,
+  namesIn,
   rolandMember,
   standardInvestigatorCards,
   startScenario,
@@ -57,23 +57,16 @@ const woods = mapId('woods');
 const mainPath = instanceId(`${codes.mainPath}#1`);
 const agenda = instanceId(`${codes.theArkhamWoods}#1`);
 
-/** Names of the cards in `zone`, in zone order. */
-function namesIn(state: GameState, zone: Zone): string[] {
-  return (state.order[zoneKey(zone)] ?? []).map(
-    (id) => cardStats(ctx.cards, state.cards[id]!.code).name,
-  );
-}
-
 describe('The Devourer Below setup', () => {
   it('puts the three agendas and the three acts into their decks', () => {
     const state = startScenario(ctx);
 
-    expect(namesIn(state, { kind: 'agendaDeck' })).toEqual([
+    expect(namesIn(ctx.cards, state, { kind: 'agendaDeck' })).toEqual([
       'The Arkham Woods',
       'The Ritual Begins',
       'Vengeance Awaits',
     ]);
-    expect(namesIn(state, { kind: 'actDeck' })).toEqual([
+    expect(namesIn(ctx.cards, state, { kind: 'actDeck' })).toEqual([
       'Investigating the Trail',
       'Into the Darkness',
       'Disrupting the Ritual',
@@ -87,7 +80,7 @@ describe('The Devourer Below setup', () => {
       const locations = state.order[zoneKey({ kind: 'location', mapId: woods })] ?? [];
       const theWoods = locations.filter((id) => id !== mainPath);
 
-      expect(namesIn(state, { kind: 'location', mapId: woods })).toEqual([
+      expect(namesIn(ctx.cards, state, { kind: 'location', mapId: woods })).toEqual([
         'Main Path',
         ...Array<string>(4).fill('Arkham Woods'),
       ]);
@@ -140,7 +133,10 @@ describe('The Devourer Below setup', () => {
   it('sets aside the Ritual Site and Umôrdhoth', () => {
     const state = startScenario(ctx);
 
-    expect(namesIn(state, { kind: 'setAside' }).sort()).toEqual(['Ritual Site', 'Umôrdhoth']);
+    expect(namesIn(ctx.cards, state, { kind: 'setAside' }).sort()).toEqual([
+      'Ritual Site',
+      'Umôrdhoth',
+    ]);
   });
 
   /** The gathered sets' 25 cards, the same whichever Agents set joins them. */
@@ -174,7 +170,7 @@ describe('The Devourer Below setup', () => {
     ({ seed, agents }) => {
       const state = startScenario(ctx, { seed });
 
-      expect(namesIn(state, { kind: 'encounterDeck' }).sort()).toEqual(
+      expect(namesIn(ctx.cards, state, { kind: 'encounterDeck' }).sort()).toEqual(
         [...gathered, ...agents].sort(),
       );
     },
@@ -190,7 +186,7 @@ describe('The Devourer Below setup', () => {
     const state = startScenario(ctx);
 
     expect(state.cards[agenda]?.tokens.doom).toBeUndefined();
-    expect(namesIn(state, { kind: 'encounterDeck' })).not.toContain('Ghoul Priest');
+    expect(namesIn(ctx.cards, state, { kind: 'encounterDeck' })).not.toContain('Ghoul Priest');
   });
 });
 
@@ -278,7 +274,7 @@ describe('The Devourer Below setup in the campaign', () => {
       }),
     ).state;
 
-    expect(namesIn(state, { kind: 'setAside' }).sort()).toEqual([
+    expect(namesIn(ctx.cards, state, { kind: 'setAside' }).sort()).toEqual([
       'Peter Warren',
       'Ritual Site',
       'The Masked Hunter',
@@ -306,11 +302,10 @@ describe('The Devourer Below setup in the campaign', () => {
     });
     expect(state.board.maps[woods]?.layout[ritualSite]).toEqual({ column: 3, row: 0 });
     expect(neighbours(ctx, state, mainPath)).toContain(ritualSite);
-    expect(namesIn(state, { kind: 'engaged', investigatorId: rolandSeat.id }).sort()).toEqual([
-      'Peter Warren',
-      'The Masked Hunter',
-    ]);
-    expect(namesIn(state, { kind: 'setAside' })).toEqual(['Umôrdhoth']);
+    expect(
+      namesIn(ctx.cards, state, { kind: 'engaged', investigatorId: rolandSeat.id }).sort(),
+    ).toEqual(['Peter Warren', 'The Masked Hunter']);
+    expect(namesIn(ctx.cards, state, { kind: 'setAside' })).toEqual(['Umôrdhoth']);
   });
 
   it('puts only the Ritual Site into play at act 1 when nobody got away', () => {
@@ -326,8 +321,10 @@ describe('The Devourer Below setup in the campaign', () => {
       kind: 'location',
       mapId: woods,
     });
-    expect(namesIn(state, { kind: 'engaged', investigatorId: rolandSeat.id })).toEqual([]);
-    expect(namesIn(state, { kind: 'setAside' })).toEqual(['Umôrdhoth']);
+    expect(namesIn(ctx.cards, state, { kind: 'engaged', investigatorId: rolandSeat.id })).toEqual(
+      [],
+    );
+    expect(namesIn(ctx.cards, state, { kind: 'setAside' })).toEqual(['Umôrdhoth']);
   });
 
   describe('when agenda 3, Vengeance Awaits, advances', () => {
@@ -356,7 +353,7 @@ describe('The Devourer Below setup in the campaign', () => {
       expect(state.cards[ritualSite]?.zone).toEqual({ kind: 'location', mapId: woods });
       expect(state.board.maps[woods]?.layout[ritualSite]).toEqual({ column: 3, row: 0 });
       expect(neighbours(ctx, state, mainPath)).toContain(ritualSite);
-      expect(namesIn(state, atRitualSite)).toEqual(['Umôrdhoth']);
+      expect(namesIn(ctx.cards, state, atRitualSite)).toEqual(['Umôrdhoth']);
       expect(state.agenda.current).toBe(devourer);
       expect(state.act.current).toBe(devourer);
       expect(state.meta.ended).toBeUndefined();
@@ -388,13 +385,12 @@ describe('The Devourer Below setup in the campaign', () => {
           advanceAgenda,
         );
 
-        expect(namesIn(state, atRitualSite)).toEqual(['Umôrdhoth']);
-        expect(namesIn(state, { kind: 'encounterDiscard' })).toContain('Peter Warren');
+        expect(namesIn(ctx.cards, state, atRitualSite)).toEqual(['Umôrdhoth']);
+        expect(namesIn(ctx.cards, state, { kind: 'encounterDiscard' })).toContain('Peter Warren');
         // Agenda 1's reverse side spawned the first Monster it discarded at the Main Path.
-        expect(namesIn(state, { kind: 'engaged', investigatorId: rolandSeat.id })).toEqual([
-          'The Masked Hunter',
-          'Ghoul Minion',
-        ]);
+        expect(
+          namesIn(ctx.cards, state, { kind: 'engaged', investigatorId: rolandSeat.id }),
+        ).toEqual(['The Masked Hunter', 'Ghoul Minion']);
         expect(state.act.current).toBe(devourer);
       },
     );

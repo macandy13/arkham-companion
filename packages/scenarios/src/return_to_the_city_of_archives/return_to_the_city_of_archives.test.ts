@@ -3,8 +3,6 @@ import {
   atLocation,
   campaign,
   cardDbWith,
-  emptyState,
-  execute,
   instanceId,
   investigatorId,
   PlayTable,
@@ -17,7 +15,7 @@ import {
   type ScenarioContext,
 } from '@arkham/engine';
 import {
-  answer,
+  afterSetup,
   codesIn,
   makeCampaignLog,
   namesIn,
@@ -68,19 +66,17 @@ const tasks = { ...CITY_OF_ARCHIVES_TASKS, ...RETURN_TO_THE_CITY_OF_ARCHIVES_TAS
  * decides what the game picks at random.
  */
 function started(seed = 1): GameState {
-  const setup = scenario.compileSetup(ctx, {
-    seed,
-    investigators,
-    campaign: makeCampaignLog({
-      investigators: [rolandMember, daisyMember],
-      scenarioIds: [returnToTheCityOfArchives.id],
-    }),
-    choices: { [`${setupKey}.captivity`]: `${setupKey}.resist` },
-  });
-  return stateAfter(
+  return afterSetup(
     ctx,
-    execute(ctx, emptyState(), setup).state,
-    ...(setup.byHand ?? []).map((key) => answer(`setupByHand:${key}`, 'done')),
+    scenario.compileSetup(ctx, {
+      seed,
+      investigators,
+      campaign: makeCampaignLog({
+        investigators: [rolandMember, daisyMember],
+        scenarioIds: [returnToTheCityOfArchives.id],
+      }),
+      choices: { [`${setupKey}.captivity`]: `${setupKey}.resist` },
+    }),
   );
 }
 
@@ -194,7 +190,7 @@ function rolandsTurnAt(location: typeof cyclopeanVaults): PlayTable {
     choices: { [`${setupKey}.captivity`]: `${setupKey}.resist` },
   });
   const table = PlayTable.from(ctx, setup);
-  for (const key of setup.byHand ?? []) table.play(answer(`setupByHand:${key}`, 'done'));
+  table.doSetupByHand();
   table.play({ type: 'Advance', deck: 'act' });
   table.play({
     type: 'MoveInvestigator',

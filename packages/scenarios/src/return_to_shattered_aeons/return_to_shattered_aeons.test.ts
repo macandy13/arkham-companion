@@ -1,8 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
   cardDbWith,
-  emptyState,
-  execute,
   explore,
   explorationDeck,
   instanceId,
@@ -20,7 +18,7 @@ import {
   type GameState,
 } from '@arkham/engine';
 import {
-  answer,
+  afterSetup,
   cardIn,
   copiesOf,
   deferredCommands,
@@ -56,11 +54,9 @@ const advanceAct: Command = { type: 'Advance', deck: 'act' };
 
 /** Roland's and Daisy's standalone game with seed 1, each by-hand setup line marked done. */
 function started(): GameState {
-  const setup = scenario.compileSetup(ctx, { seed: 1, difficulty: 'standard', investigators });
-  return stateAfter(
+  return afterSetup(
     ctx,
-    execute(ctx, emptyState(), setup).state,
-    ...(setup.byHand ?? []).map((key) => answer(`setupByHand:${key}`, 'done')),
+    scenario.compileSetup(ctx, { seed: 1, difficulty: 'standard', investigators }),
   );
 }
 

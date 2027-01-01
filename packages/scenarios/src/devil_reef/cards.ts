@@ -62,6 +62,7 @@ import {
   type RelativeCard,
   type RelativeInvestigator,
 } from '@arkham/engine';
+import { investigatorsHere, youControl } from '../the_innsmouth_conspiracy/keys';
 import { setBuilders, picturesOf } from '../card_builders';
 import {
   INNSMOUTH_CODES,
@@ -141,20 +142,10 @@ const codes = DEVIL_REEF_CODES;
 const build = setBuilders(DEVIL_REEF_SET);
 const ocean = trait('Ocean');
 
-/** The investigators at this location, whose keys the Unfathomable Depths read together. */
-const investigatorsHere = eachInvestigator({ at: self() });
-
 /** "Investigators at this location control the [colour] key." */
 const heldHere = (key: Key): AbilityCondition => ({
   kind: 'valueOf',
   value: keysControlled(investigatorsHere, { key, together: true }),
-  min: 1,
-});
-
-/** "If you control the [colour] key." */
-const youControl = (key: Key): AbilityCondition => ({
-  kind: 'valueOf',
-  value: keysControlled(you(), { key }),
   min: 1,
 });
 

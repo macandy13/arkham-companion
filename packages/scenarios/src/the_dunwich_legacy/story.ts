@@ -1,3 +1,5 @@
+import type { AbilityCondition, SetupCondition } from '@arkham/engine';
+
 /**
  * The story record keys of The Dunwich Legacy's campaign log, shared by the scenario that writes a
  * record (its resolutions) and the ones whose setup reads it. A flag is named after the sentence
@@ -99,6 +101,14 @@ export const DUNWICH_STORY = {
   /** "Yog-Sothoth has fled to another dimension." (Lost in Time and Space, R3). */
   yogSothothFled: 'yogSothothFled',
 } as const;
+
+/** "At least `count` names are recorded under 'Sacrificed to Yog-Sothoth'", for an ability or a setup step. */
+export function sacrificedAtLeast(count: number): AbilityCondition & SetupCondition {
+  return {
+    kind: 'story',
+    story: { kind: 'atLeastNames', key: DUNWICH_STORY.sacrificedToYogSothoth, count },
+  };
+}
 
 /** A flag of The Dunwich Legacy's story. */
 export type DunwichStoryKey = (typeof DUNWICH_STORY)[keyof typeof DUNWICH_STORY];

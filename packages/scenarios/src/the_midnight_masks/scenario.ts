@@ -11,13 +11,18 @@ import {
   type AddMapStep,
   type MapLocation,
   type ScenarioDefinition,
-  tokensOn,
   eachEnemy,
   thereAre,
   type CountedToken,
   logSays,
 } from '@arkham/engine';
-import { asRevealed, ifYouFail, referenceCard, revealAnother } from '../reference_card';
+import {
+  asRevealed,
+  ifYouFail,
+  referenceCard,
+  revealAnother,
+  mostDoomOnACultist,
+} from '../reference_card';
 import { GATHERING_CODES, GATHERING_SETS } from '../the_gathering/cards';
 import { theGathering } from '../the_gathering/scenario';
 import { ZEALOT_STORY } from '../night_of_the_zealot/story';
@@ -31,12 +36,6 @@ const oneCard = GRID_CELLS_PER_CARD;
 
 /** Acolyte's "after it enters play: place 1 doom on it" triggers during setup too (FAQ). */
 const acolyteDoom = { doom: 1 };
-
-/** The skull token's "-X" on Easy/Standard: X is the most doom on one Cultist enemy in play. */
-const mostDoomOnACultist: CountedToken = {
-  kind: 'minusX',
-  x: { kind: 'highest', of: tokensOn(eachEnemy({ trait: trait('Cultist') }), 'doom') },
-};
 
 /** The skull token's "-X" on Hard/Expert: X is the doom in play all together (agenda included). */
 const allDoomInPlay: CountedToken = { kind: 'minusX', x: { kind: 'doomInPlay' } };

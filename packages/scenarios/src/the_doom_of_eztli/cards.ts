@@ -49,7 +49,6 @@ import {
   setAside,
   setAsideCopy,
   trait,
-  vengeancePoints,
   whenAdvanced,
   whenEntersPlay,
   youMustEither,
@@ -64,6 +63,7 @@ import { GATHERING_SETS, theGatheringCardDefs } from '../the_gathering/cards';
 import {
   FORGOTTEN_AGE_SETS,
   forgottenAgeEncounterCardDefs,
+  threeVengeancePoints,
 } from '../the_forgotten_age/encounter_sets';
 import { FORGOTTEN_AGE_SUPPLIES } from '../the_forgotten_age/supplies';
 import { mayHave, mayLack } from '../the_forgotten_age/supply_checks';
@@ -365,7 +365,7 @@ const doomOfEztliOwnCardDefs: readonly CardStats[] = [
         of: 'eachEnemy',
         by: 1,
         matching: { trait: trait('Serpent') },
-        while: { kind: 'valueOf', value: vengeancePoints(), min: 3 },
+        while: threeVengeancePoints,
       },
     ],
   },

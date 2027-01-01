@@ -740,6 +740,12 @@ export class PlayTable {
     this.answerWith(decision, option);
   }
 
+  /** Has the players do every setup step the app leaves them by hand, for a caller the steps don't matter to. */
+  doSetupByHand(): void {
+    for (const { id } of this.current.pending)
+      if (id.startsWith('setupByHand:')) this.answerDecision(id, 'setup by hand done');
+  }
+
   /** The open decisions, only those the investigator `decider` names decides when given. */
   private decidedBy(decider: InvestigatorRef | undefined): readonly Decision[] {
     if (decider === undefined) return this.current.pending;

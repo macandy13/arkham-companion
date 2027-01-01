@@ -4,13 +4,12 @@ import {
   type AddMapStep,
   type CardCode,
   type ChaosToken,
-  type CountedToken,
   type ScenarioDefinition,
   type SetupStep,
   byHand,
 } from '@arkham/engine';
 import { copiesInSet } from '../card_builders';
-import { referenceCard } from '../reference_card';
+import { referenceCard, actNumber } from '../reference_card';
 import {
   NEW_HORIZONS_CODES,
   NEW_HORIZONS_SETS,
@@ -203,11 +202,6 @@ const afterDark: readonly SetupStep[] = [
     exclude: [codes.javierRivera, codes.factoryWorker, ...allZburamoartes],
   },
 ];
-
-/** The skull token's "-X": X is the current act's number, `plus` more. */
-function actNumber(plus: number): CountedToken {
-  return { kind: 'minusX', x: { kind: 'actNumber' }, plus };
-}
 
 /**
  * New Horizons (Children of Blood, scenario II), set up as the campaign guide describes (pp. 12–14):

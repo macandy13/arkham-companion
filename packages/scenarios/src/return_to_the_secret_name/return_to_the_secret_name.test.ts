@@ -5,13 +5,10 @@ import {
   emptyState,
   execute,
   scenario,
-  zoneKey,
-  type CardCode,
   type GameState,
   type ScenarioContext,
-  type Zone,
 } from '@arkham/engine';
-import { investigatorSeats, standardInvestigatorCards } from '@arkham/engine/test/utils';
+import { codesIn, investigatorSeats, standardInvestigatorCards } from '@arkham/engine/test/utils';
 import { SECRET_NAME_CODES, UNKNOWN_PLACES } from '../the_secret_name/cards';
 import { UNKNOWN_PLACES_DECK } from '../the_secret_name/scenario';
 import {
@@ -36,11 +33,6 @@ function started(seed = 1): GameState {
     investigators: investigatorSeats(2),
   });
   return execute(ctx, emptyState(), setup).state;
-}
-
-/** Card codes in `zone`, top first. */
-function codesIn(state: GameState, zone: Zone): CardCode[] {
-  return (state.order[zoneKey(zone)] ?? []).map((id) => state.cards[id]!.code);
 }
 
 describe('Return to The Secret Name setup', () => {

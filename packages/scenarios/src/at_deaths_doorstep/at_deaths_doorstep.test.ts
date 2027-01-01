@@ -17,11 +17,11 @@ import {
   type CardCode,
   type GameState,
   type ScenarioContext,
-  type Zone,
 } from '@arkham/engine';
 import {
   answer,
   investigatorSeats,
+  namesIn,
   runFrom,
   standardInvestigatorCards,
 } from '@arkham/engine/test/utils';
@@ -52,13 +52,6 @@ function started(): GameState {
   return execute(ctx, emptyState(), setup).state;
 }
 
-/** Card names in `zone`, top first. */
-function namesIn(state: GameState, zone: Zone): string[] {
-  return (state.order[zoneKey(zone)] ?? []).map(
-    (id) => cardStats(ctx.cards, state.cards[id]!.code).name,
-  );
-}
-
 describe("At Death's Doorstep setup", () => {
   it('lays out the seven rooms of the manor, none of them Spectral', () => {
     const state = started();
@@ -78,7 +71,7 @@ describe("At Death's Doorstep setup", () => {
   });
 
   it('sets aside the Spectral rooms, Josef Meiger and the Watcher and Realm of Death sets', () => {
-    expect(namesIn(started(), { kind: 'setAside' }).sort()).toEqual([
+    expect(namesIn(ctx.cards, started(), { kind: 'setAside' }).sort()).toEqual([
       'Balcony',
       'Billiards Room',
       'Entry Hall',
@@ -98,7 +91,7 @@ describe("At Death's Doorstep setup", () => {
   });
 
   it('builds the encounter deck of the lodge, the spectral predators and spirits, Inexorable Fate and Chilling Cold', () => {
-    const deck = namesIn(started(), { kind: 'encounterDeck' });
+    const deck = namesIn(ctx.cards, started(), { kind: 'encounterDeck' });
 
     expect(deck).toHaveLength(25);
     expect(deck).toContain('Lodge Neophyte');
@@ -232,7 +225,7 @@ describe("At Death's Doorstep room actions, tank in the room in round 1", () => 
       investigators: investigatorSeats(2),
     });
     const table = PlayTable.from(ctx, setup);
-    for (const key of setup.byHand ?? []) table.play(answer(`setupByHand:${key}`, 'done'));
+    table.doSetupByHand();
     table.play({
       type: 'MoveInvestigator',
       investigatorId: tank,
@@ -309,7 +302,7 @@ describe("At Death's Doorstep Silver Twilight doom, in round 1", () => {
       investigators: investigatorSeats(2),
     });
     const table = PlayTable.from(ctx, setup);
-    for (const key of setup.byHand ?? []) table.play(answer(`setupByHand:${key}`, 'done'));
+    table.doSetupByHand();
     table.nextPhase();
     return table;
   }
@@ -420,7 +413,7 @@ describe("At Death's Doorstep Lodge Neophyte, spawned on the Balcony", () => {
       investigators: investigatorSeats(2),
     });
     const table = PlayTable.from(ctx, setup);
-    for (const key of setup.byHand ?? []) table.play(answer(`setupByHand:${key}`, 'done'));
+    table.doSetupByHand();
     table.nextPhase();
     table.play({ type: 'SpawnEnemy', enemyId: neophyte, at: balcony });
     table.play({

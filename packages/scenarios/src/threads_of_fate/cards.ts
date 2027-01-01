@@ -1,5 +1,5 @@
 import {
-  alsoIf,
+  ifCondition,
   actDecksInPlay,
   amountOnceAndForEach,
   anEnemy,
@@ -468,7 +468,7 @@ const ichtacaJoinsWhereMariaFell: Ability = {
  * Maria's branch is for an act the players advance by hand, which finds Ichtaca still set aside.
  */
 const ichtacaAfterThePrey: readonly Ability[] = [
-  alsoIf(
+  ifCondition(
     thereAre(eachInZone([setAside], { code: codes.ichtaca }), { min: 1 }),
     joinsNearest(
       codes.ichtaca,

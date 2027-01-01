@@ -84,6 +84,7 @@ import {
   innsmouthEncounterCardDefs,
   INNSMOUTH_SETS,
 } from '../the_innsmouth_conspiracy/encounter_sets';
+import { youControl } from '../the_innsmouth_conspiracy/keys';
 import {
   INNSMOUTH_MEMORIES,
   INNSMOUTH_STORY,
@@ -433,12 +434,7 @@ export const inTooDeepOwnCardDefs: readonly CardStats[] = [
     victory: 1,
     actions: [
       parley({ cost: { spend: 'resources', amount: 3 } }),
-      flashbackAction(
-        { kind: 'valueOf', value: keysControlled(you(), { key: 'black' }), min: 1 },
-        8,
-        INNSMOUTH_MEMORIES.aJailbreak,
-        removeOneSymbol,
-      ),
+      flashbackAction(youControl('black'), 8, INNSMOUTH_MEMORIES.aJailbreak, removeOneSymbol),
     ],
   }),
   street({

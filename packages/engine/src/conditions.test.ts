@@ -12,6 +12,7 @@ import {
   duringAgenda,
   atStage,
   ifCondition,
+  ifYouHave,
   not,
   eachEnemy,
   eachInvestigator,
@@ -304,6 +305,41 @@ describe('a condition on the scenarios the campaign has completed', () => {
 
     expect(tokensOf(after, alice).horror).toBe(horror);
   });
+});
+
+describe('a condition around an ability that already has one', () => {
+  /** "Revelation – If you have no clues and at least 2 horror, take 1 horror." */
+  const omenCard = blankTreachery('omen', {
+    abilities: [
+      ifYouHave(
+        'clue',
+        { max: 0 },
+        ifYouHave('horror', { min: 2 }, whenRevealed(direct(takeHorror(1)))),
+      ),
+    ],
+  });
+
+  it.each([
+    { clues: 0, horrorBefore: 2, horror: 3 },
+    { clues: 1, horrorBefore: 2, horror: 2 },
+    { clues: 0, horrorBefore: 1, horror: 1 },
+  ])(
+    'leaves alice, with $clues clues and $horrorBefore horror, at $horror horror',
+    ({ clues, horrorBefore, horror }) => {
+      const { context, state } = newGame()
+        .withLocation(hall, blankLocation('hall'), { revealed: true })
+        .withInvestigator(alice, {
+          locationId: hall,
+          tokens: { clue: clues, horror: horrorBefore },
+        })
+        .withCard(omen, omenCard, encounterDeck)
+        .start();
+
+      const after = stateAfter(context, state, aliceDraws, resolveRevelation('omen'));
+
+      expect(tokensOf(after, alice).horror).toBe(horror);
+    },
+  );
 });
 
 describe('a condition on the current agenda’s stage', () => {

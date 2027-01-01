@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import {
   campaign,
   cardDbWith,
-  cardStats,
   decisionId,
   emptyState,
   execute,
@@ -32,13 +31,14 @@ import {
 } from '@arkham/engine';
 import {
   answer,
-  stateAfter,
-  standardInvestigatorCards,
-  pendingIds,
-  deferredCommands,
   campaignMember,
+  deferredCommands,
   makeCampaignLog,
+  namesIn,
+  pendingIds,
   rejectionOf,
+  standardInvestigatorCards,
+  stateAfter,
 } from '@arkham/engine/test/utils';
 import {
   EXPLORING_THE_RAINFOREST_DECISION,
@@ -80,13 +80,6 @@ function started(difficulty: Difficulty = 'standard'): GameState {
   return execute(ctx, emptyState(), setup).state;
 }
 
-/** Card names in `zone`, top first. */
-function namesIn(state: GameState, zone: Zone): string[] {
-  return (state.order[zoneKey(zone)] ?? []).map(
-    (id) => cardStats(ctx.cards, state.cards[id]!.code).name,
-  );
-}
-
 /** The game advanced from act 1 to `act`, Ichtaca engaging the tank as act 1's reverse side puts her into play. */
 function advancedToAct(act: CardCode): GameState {
   return stateAfter(
@@ -101,7 +94,9 @@ describe('The Untamed Wilds setup', () => {
   it('puts the Expedition Camp into play, revealed, with both investigators there', () => {
     const state = started();
 
-    expect(namesIn(state, { kind: 'location', mapId: RAINFOREST })).toEqual(['Expedition Camp']);
+    expect(namesIn(ctx.cards, state, { kind: 'location', mapId: RAINFOREST })).toEqual([
+      'Expedition Camp',
+    ]);
     expect(state.cards[expeditionCamp]?.faceUp).toBe(true);
     expect(state.investigators.map(({ locationId }) => locationId)).toEqual([
       expeditionCamp,
@@ -110,7 +105,7 @@ describe('The Untamed Wilds setup', () => {
   });
 
   it('shuffles the five Jungle paths and one copy of five treacheries into the exploration deck', () => {
-    expect(namesIn(started(), scenarioDeck(explorationDeck)).sort()).toEqual([
+    expect(namesIn(ctx.cards, started(), scenarioDeck(explorationDeck)).sort()).toEqual([
       'Arrows from the Trees',
       'Circuitous Trail',
       'Lost in the Wilds',
@@ -125,7 +120,7 @@ describe('The Untamed Wilds setup', () => {
   });
 
   it('sets aside the Ruins, the Agents of Yig, the Poisoned weaknesses, Alejandro, Ichtaca and the second act 3a', () => {
-    expect(namesIn(started(), { kind: 'setAside' }).sort()).toEqual([
+    expect(namesIn(ctx.cards, started(), { kind: 'setAside' }).sort()).toEqual([
       'Alejandro Vela',
       'Brood of Yig',
       'Brood of Yig',
@@ -146,7 +141,7 @@ describe('The Untamed Wilds setup', () => {
   });
 
   it('builds the encounter deck from the rest of the gathered sets', () => {
-    expect(namesIn(started(), { kind: 'encounterDeck' }).sort()).toEqual([
+    expect(namesIn(ctx.cards, started(), { kind: 'encounterDeck' }).sort()).toEqual([
       'Ancient Evils',
       'Ancient Evils',
       'Ancient Evils',
@@ -278,7 +273,7 @@ describe('The Untamed Wilds agenda 1, Expedition into the Wild, as it advances',
 
   it('shuffles the discarded Pit Viper and the six set-aside Agents of Yig into the encounter deck', () => {
     const { state } = agendaOneAdvanced();
-    const encounterDeck = namesIn(state, { kind: 'encounterDeck' });
+    const encounterDeck = namesIn(ctx.cards, state, { kind: 'encounterDeck' });
 
     expect(encounterDeck.filter((name) => name.endsWith('Yig')).sort()).toEqual([
       'Brood of Yig',
@@ -289,7 +284,7 @@ describe('The Untamed Wilds agenda 1, Expedition into the Wild, as it advances',
     ]);
     expect(encounterDeck).toContain('Serpent from Yoth');
     expect(state.cards[discardedPitViper]?.zone).toEqual({ kind: 'encounterDeck' });
-    expect(namesIn(state, { kind: 'encounterDiscard' })).toEqual([]);
+    expect(namesIn(ctx.cards, state, { kind: 'encounterDiscard' })).toEqual([]);
   });
 
   it('has the poisoned tank, then the seeker test willpower (3)', () => {
@@ -352,8 +347,8 @@ describe('The Untamed Wilds agenda 1, Expedition into the Wild, as it advances',
     table.resolveTest('fail', { for: seeker });
     table.resolveTest('fail', { for: rogue });
 
-    expect(namesIn(table.state, threatAreaOf(seeker))).toEqual(['Poisoned']);
-    expect(namesIn(table.state, threatAreaOf(rogue))).toEqual(['Poisoned']);
+    expect(namesIn(ctx.cards, table.state, threatAreaOf(seeker))).toEqual(['Poisoned']);
+    expect(namesIn(ctx.cards, table.state, threatAreaOf(rogue))).toEqual(['Poisoned']);
   });
 
   it('does nothing to either who passes', () => {
@@ -407,7 +402,7 @@ describe('The Untamed Wilds agenda 2, Intruders', () => {
       { card: setAsidePoisoned, to: { kind: 'outOfGame' } },
     ]);
     expect(
-      namesIn(table.state, { kind: 'setAside' }).filter((name) => name === 'Poisoned'),
+      namesIn(ctx.cards, table.state, { kind: 'setAside' }).filter((name) => name === 'Poisoned'),
     ).toEqual(['Poisoned', 'Poisoned']);
   });
 
@@ -497,7 +492,7 @@ describe('The Untamed Wilds act 1, Exploring the Rainforest, as it advances', ()
 
     expect(table.state.cards[ichtaca]?.zone).toEqual({ kind: 'engaged', investigatorId: tank });
     expect(table.state.cards[discardedPitViper]?.zone).toEqual({ kind: 'encounterDeck' });
-    expect(namesIn(table.state, { kind: 'encounterDiscard' })).toEqual([]);
+    expect(namesIn(ctx.cards, table.state, { kind: 'encounterDiscard' })).toEqual([]);
   });
 });
 
@@ -517,7 +512,7 @@ describe('The Untamed Wilds act 2, Huntress of the Eztli, with Ichtaca engaging 
 
   /** The [[Ruins]] in the exploration deck, by name. */
   const ruinsToExplore = (table: PlayTable) =>
-    namesIn(table.state, scenarioDeck(explorationDeck))
+    namesIn(ctx.cards, table.state, scenarioDeck(explorationDeck))
       .filter((name) => ruins.includes(name))
       .sort();
 

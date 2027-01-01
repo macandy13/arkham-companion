@@ -1,24 +1,15 @@
-import { byHand, victoryXp, type ResolutionStep, type ScenarioResolutions } from '@arkham/engine';
+import { type ResolutionStep, type ScenarioResolutions } from '@arkham/engine';
+import { vengeanceVictoryAndPoison } from '../the_forgotten_age/resolution_steps';
 import { harbingersFate } from '../the_forgotten_age/harbinger';
-import { FORGOTTEN_AGE_STORY } from '../the_forgotten_age/story';
 import { HEART_OF_THE_ELDERS_PART_TWO_RESOLUTIONS } from './part_two_cards';
 
 /** Translation key prefix for the steps the players do by hand. */
 const byHandKeyPrefix = 'scenario.heartOfTheEldersPartTwo.resolution';
 
-/**
- * What every ending of Part 2 reads: whether the Harbinger of Valusia is still alive and its
- * damage, the vengeance in the victory
- * display raising Yig's Fury (the jungle watches' cards included, as they are there now), the
- * victory points as experience, and each investigator who had a Poisoned weakness in their threat
- * area at the end, or as they left the game, adding it to their deck (by hand: the app keeps no
- * decks).
- */
+/** What every ending of Part 2 reads; the vengeance includes the jungle watches' cards, as they are there now. */
 const endOfScenario: readonly ResolutionStep[] = [
   harbingersFate(`${byHandKeyPrefix}.harbinger`),
-  { kind: 'addVengeance', key: FORGOTTEN_AGE_STORY.yigsFury },
-  victoryXp(),
-  byHand(`${byHandKeyPrefix}.poisoned`),
+  ...vengeanceVictoryAndPoison(byHandKeyPrefix),
 ];
 
 /**

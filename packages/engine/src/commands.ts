@@ -76,26 +76,7 @@ export type Command = AskedByCard &
     | AdjustInvestigator
     | GainResources
     | SpendResources
-    | DrawCards
-    | SearchDeck
-    | DiscardFromHand
-    | DiscardFromDeck
-    | DigForWeakness
-    | ShuffleWeaknessIntoDeck
-    | DiscardHandDownTo
-    | DiscardHandWorth
-    | DiscardEachCardOfType
-    | DiscardEachNonWeakness
-    | DiscardAndRedraw
-    | DrawHandUpTo
-    | DiscardAsset
-    | HealAsset
-    | DamageAsset
-    | ShuffleAssetIntoDeck
-    | ReadCodexEntry
-    | ReadFlashback
-    | TakeRandomBasicWeakness
-    | PlayCard
+    | PlayerCardCommand
     | SpendCluesAsGroup
     | TakeDamageAndHorror
     | TakeDividedWounds
@@ -1012,7 +993,8 @@ export interface ReadFlashback {
 /**
  * The commands the engine defers to the players (`CommandDeferred`): those on player cards, reading
  * a codex entry or a flashback in the campaign guide and taking a random basic weakness from the
- * collection.
+ * collection. This is their one list: `Command` includes it, and card data may use every one but
+ * `PlayCard` (`AbilityCommand`).
  */
 export type PlayerCardCommand = AskedByCard &
   (
@@ -1039,34 +1021,14 @@ export type PlayerCardCommand = AskedByCard &
   );
 
 /**
- * Whether the players took `command` as an action at the table (the draw or play action), rather
- * than a card effect asking them to do it.
+ * Whether `command` is taken as an action (`ActionCommand.asAction`), rather than asked by a card
+ * effect or made by hand. A step taken as an action (a move, a key handed over) is an
+ * investigator's turn, not a change made by hand or in a player window, so it waits like any
+ * other. One a card makes free waits too: it is still that turn's action, which a "first action"
+ * cost counts.
  */
-export function takenAsAction(command: PlayerCardCommand): boolean {
-  switch (command.type) {
-    case 'DrawCards':
-    case 'PlayCard':
-      return command.asAction !== undefined;
-    case 'SearchDeck':
-    case 'DiscardFromHand':
-    case 'DiscardFromDeck':
-    case 'DigForWeakness':
-    case 'ShuffleWeaknessIntoDeck':
-    case 'DiscardHandDownTo':
-    case 'DiscardHandWorth':
-    case 'DiscardEachCardOfType':
-    case 'DiscardEachNonWeakness':
-    case 'DiscardAndRedraw':
-    case 'DrawHandUpTo':
-    case 'DiscardAsset':
-    case 'HealAsset':
-    case 'DamageAsset':
-    case 'ShuffleAssetIntoDeck':
-    case 'ReadCodexEntry':
-    case 'ReadFlashback':
-    case 'TakeRandomBasicWeakness':
-      return false;
-  }
+export function takenAsAction(command: Command): boolean {
+  return 'asAction' in command && command.asAction !== undefined;
 }
 
 /**

@@ -3,6 +3,7 @@ import {
   cardStats,
   scenarioId,
   CommandRejected,
+  PlayTable,
   apply,
   scenario,
   emptyState,
@@ -23,7 +24,7 @@ import {
   type StandaloneSetupOptions,
   type Zone,
 } from '../../src/index';
-import { theOnlyCopy } from '../../src/lookup';
+import { requireCard, theOnlyCopy } from '../../src/lookup';
 import { investigatorSeats } from './investigators';
 
 /**
@@ -107,6 +108,13 @@ export function stateAfter(
   return runFrom(ctx, state, commands).state;
 }
 
+/** The game once `setup` (a compiled setup) has run and the players have done each step it leaves them by hand. */
+export function afterSetup(ctx: EngineContext, setup: Command): GameState {
+  const table = PlayTable.from(ctx, setup);
+  table.doSetupByHand();
+  return table.state;
+}
+
 /**
  * `state` with each pending decision answered with its first option, until none is left: for a
  * test whose result doesn't hang on those answers (who gets an asset when everyone stands alike).
@@ -145,13 +153,13 @@ export function onlyCopyOf(state: GameState, code: CardCode): InstanceId {
 }
 
 /** Card codes in a zone, top first. */
-export function codesIn(state: GameState, zone: Zone): string[] {
-  return (state.order[zoneKey(zone)] ?? []).map((id) => state.cards[id]?.code ?? '?');
+export function codesIn(state: GameState, zone: Zone): CardCode[] {
+  return (state.order[zoneKey(zone)] ?? []).map((id) => requireCard(state.cards, id).code);
 }
 
 /** The printed names of the cards in a zone, top first, as the scenario's card data `cards` has them. */
 export function namesIn(cards: CardDb, state: GameState, zone: Zone): string[] {
-  return codesIn(state, zone).map((code) => cardStats(cards, cardCode(code)).name);
+  return codesIn(state, zone).map((code) => cardStats(cards, code).name);
 }
 
 /** How many of `names` (as `namesIn` lists a zone) are `name`: the copies of one card in a zone. */
