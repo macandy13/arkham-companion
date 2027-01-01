@@ -210,6 +210,23 @@ describe('taking keys and getting into vehicles', () => {
     expect(offeredSteps(table)).not.toContainEqual(takeKeys);
   });
 
+  it('offers no key at a temple whose keys only its own abilities give', () => {
+    const temple = instanceId('temple');
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(temple, blankLocation('temple', { keysOnlyByItsAbilities: true }), {
+          revealed: true,
+          clues: 0,
+        })
+        .withInvestigator(alice, { locationId: temple })
+        .withSetAsideKeys(['red'])
+        .withTurnOf(alice),
+    );
+    table.play({ type: 'MoveKey', key: 'red', to: { kind: 'card', cardId: temple } });
+
+    expect(offeredSteps(table)).not.toContainEqual(takeKeys);
+  });
+
   it('offers the rowboat in the lobby, and getting in puts alice in it', () => {
     const table = start();
     const getIn: Step = { verb: 'enterVehicle', investigator: cardName('alice'), vehicle: rowboat };

@@ -93,11 +93,15 @@ export function offeredSteps(table: PlayTable): Step[] {
 
 /**
  * Whether location `at` holds keys an investigator there may take: once it has no clues, as a
- * [free] ability (Rules Reference, "Keys"; `TakeKeys`).
+ * [free] ability (Rules Reference, "Keys"; `TakeKeys`), unless only its own abilities give them.
  */
 function keysToTake(board: BoardView, at: InstanceId | undefined): boolean {
   const location = board.locations.find(({ id }) => id === at);
-  return (location?.keys?.length ?? 0) > 0 && location?.clues === 0;
+  return (
+    (location?.keys?.length ?? 0) > 0 &&
+    location?.clues === 0 &&
+    location.keysOnlyByItsAbilities !== true
+  );
 }
 
 /** Corrections by hand, encounter cards a card effect draws, and undo: what players do seldom. */

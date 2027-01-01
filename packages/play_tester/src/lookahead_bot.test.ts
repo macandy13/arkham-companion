@@ -165,7 +165,7 @@ describe('how the lookahead bot scores a change of the board', () => {
     PlayTable.start(
       newGame()
         .withLocation(easy_study, blankLocation('easy_study'), { revealed: true, clues: 2 })
-        .withLocation(attic, blankLocation('attic', { cluesPerInvestigator: 0 }))
+        .withLocation(attic, blankLocation('attic', { clues: fixed(0) }))
         .withCard(cellar, blankLocation('cellar'), setAside)
         .withSetAsideKeys(['red'])
         .withInvestigator(alice, {

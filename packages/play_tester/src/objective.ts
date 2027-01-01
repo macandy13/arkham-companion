@@ -5,6 +5,8 @@ import {
   enemiesMatching,
   locationOfCard,
   locationsMatching,
+  matchesStats,
+  type AbilityCondition,
   type CardCode,
   type CardFilter,
   type CardInstance,
@@ -74,8 +76,15 @@ export function resigningAdvancesAct(table: PlayTable): boolean {
     ({ window, effects, condition }) =>
       window.on === 'eliminated' &&
       effects.some((effect) => effect.type === 'Advance' && effect.deck === 'act') &&
-      JSON.stringify(condition ?? {}).includes('"resigned"'),
+      condition !== undefined &&
+      asksForResigned(condition),
   );
+}
+
+/** Whether `condition`, or one it combines, asks that the investigators left by resigning. */
+function asksForResigned(condition: AbilityCondition): boolean {
+  if (condition.kind === 'left') return condition.status === 'resigned';
+  return condition.kind === 'allOf' && condition.conditions.some(asksForResigned);
 }
 
 /**
@@ -187,12 +196,10 @@ function hiddenEnemyHosts(table: PlayTable, objective: ActObjective): InstanceId
   );
 }
 
-/** Whether a card of `code` is one `filter` names, by its code or one of its traits. */
+/** Whether a card of `code` is one `filter` names, by what is printed on it (`matchesStats`). */
 function isObjectiveCard(table: PlayTable, code: CardCode, filter: CardFilter): boolean {
-  if (filter.code !== undefined) return filter.code === code;
-  const traits = table.ctx.cards.get(code)?.traits ?? [];
-  const wanted = filter.trait === undefined ? [] : [filter.trait].flat();
-  return wanted.some((trait) => traits.includes(trait));
+  const stats = table.ctx.cards.get(code);
+  return stats !== undefined && matchesStats(stats, filter);
 }
 
 function damageOn(enemies: readonly CardInstance[]): number {

@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   advanceAct,
+  atLocation,
+  blankAsset,
   blankAct,
   blankAgenda,
   decisionId,
@@ -288,5 +290,29 @@ describe('the card actions the goal bot wants', () => {
     const table = PlayTable.start(game.withAct(instanceId('escape'), escape));
 
     expect(wanted(table)).toContainEqual(resigns);
+  });
+});
+
+describe('keys and vehicles the goal bot wants', () => {
+  const lobby = instanceId('lobby');
+  const rowboat = instanceId('rowboat');
+
+  it('takes the red key in the cleared lobby and gets into the rowboat there', () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(lobby, blankLocation('lobby'), { revealed: true, clues: 0 })
+        .withCard(rowboat, blankAsset('rowboat', { vehicle: {} }), atLocation(lobby))
+        .withInvestigator(alice, { locationId: lobby })
+        .withSetAsideKeys(['red'])
+        .withTurnOf(alice),
+    );
+    table.play({ type: 'MoveKey', key: 'red', to: { kind: 'card', cardId: lobby } });
+
+    expect(wanted(table)).toEqual(
+      expect.arrayContaining([
+        { verb: 'takeKeys', investigator: cardName('alice') },
+        { verb: 'enterVehicle', investigator: cardName('alice'), vehicle: rowboat },
+      ]),
+    );
   });
 });

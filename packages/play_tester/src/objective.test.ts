@@ -20,7 +20,7 @@ import {
   whenEnemyDefeated,
   whenVictoryDisplayHolds,
 } from '@arkham/engine';
-import { actObjective, objectivePoints } from './objective';
+import { actAdvancesOnlyByHand, actObjective, objectivePoints } from './objective';
 
 const alice = investigatorId('alice');
 const hall = instanceId('hall');
@@ -205,5 +205,37 @@ describe('objective enemies hidden beneath a location', () => {
     moved.moveTo(alice, crypt);
 
     expect(objectivePoints(before, moved, [])).toBe(6);
+  });
+});
+
+describe('an act only the players advance', () => {
+  /** Alice in the hall; `act` is current, followed by the next act when `last` is false. */
+  const tableWithAct = (act: CardStats, last: boolean) => {
+    const game = newGame()
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withAct(instanceId('act'), act)
+      .withInvestigator(alice, { locationId: hall });
+    return PlayTable.start(
+      last ? game : game.withAct(instanceId('next_act'), blankAct('next_act')),
+    );
+  };
+
+  it.each([
+    { act: blankAct('witch_hauntings'), last: false, byHand: true },
+    { act: blankAct('the_final_act'), last: true, byHand: false },
+    {
+      act: blankAct('search', { advance: { kind: 'spendClues', clues: fixed(2) } }),
+      last: false,
+      byHand: false,
+    },
+    {
+      act: blankAct('reach_the_hall', {
+        abilities: [whenAnInvestigatorEnters(cardCode('hall'), advanceAct())],
+      }),
+      last: false,
+      byHand: false,
+    },
+  ])('says $act.code advances only by hand: $byHand (last act: $last)', ({ act, last, byHand }) => {
+    expect(actAdvancesOnlyByHand(tableWithAct(act, last))).toBe(byHand);
   });
 });

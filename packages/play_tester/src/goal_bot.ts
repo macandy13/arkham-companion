@@ -46,6 +46,8 @@ export function goalWeights(table: PlayTable, offered: readonly Step[]): number[
     switch (step.verb) {
       case 'spendCluesToAdvanceAct':
       case 'placeExplored':
+      case 'takeKeys':
+      case 'enterVehicle':
       case 'resolveEnemyAttacks':
       case 'startTurn':
         return true;
@@ -60,8 +62,6 @@ export function goalWeights(table: PlayTable, offered: readonly Step[]): number[
         return cluesHere && engaged.length === 0;
       case 'moveTo':
         return towardClues.includes(step.location) && engaged.length === 0;
-      case 'enterVehicle':
-        return true;
       case 'useCardAction':
         return (
           (resignToAdvance && resigns(table, step)) ||
