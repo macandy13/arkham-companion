@@ -9,6 +9,7 @@
 }
 
 [data-bubble='note'] > h2 {
+  padding-inline-end: calc(var(--pinned-clock-size) + var(--space-2));
   white-space: normal;
 }
 
@@ -44,7 +45,7 @@
   inline-size: var(--pinned-clock-size);
   block-size: var(--pinned-clock-size);
   border: var(--pinned-clock-rim) solid var(--color-brass-deep);
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   background:
     radial-gradient(circle, var(--color-ink) 0 12%, transparent 14%),
     conic-gradient(var(--color-brass-deep) var(--pinned-clock-left), var(--color-paper) 0);
@@ -54,9 +55,6 @@
     inset 0 0 0 var(--border-width) var(--color-brass-light);
 }
 
-[data-bubble='note'] > h2 {
-  padding-inline-end: calc(var(--pinned-clock-size) + var(--space-2));
-}
 
 [data-part='pinned-ring'] {
   position: fixed;
