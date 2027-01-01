@@ -65,6 +65,8 @@ export type Event =
   | FloodLevelChanged
   | VehicleEntered
   | VehicleLeft
+  | InvestigatorCaptured
+  | InvestigatorFreed
   | DriverChosen
   | BarriersChanged
   | ChaosBagChanged
@@ -1069,6 +1071,22 @@ export interface VehicleLeft {
   investigatorId: InvestigatorId;
   vehicleId: InstanceId;
   ability?: true;
+}
+
+/**
+ * The investigator was captured and placed at `locationId` (`Investigator.captured`). Produced by
+ * `CaptureInvestigator`.
+ */
+export interface InvestigatorCaptured {
+  type: 'InvestigatorCaptured';
+  investigatorId: InvestigatorId;
+  locationId: InstanceId;
+}
+
+/** The investigator was freed and is no longer captured. Produced by `FreeInvestigator`. */
+export interface InvestigatorFreed {
+  type: 'InvestigatorFreed';
+  investigatorId: InvestigatorId;
 }
 
 /**
