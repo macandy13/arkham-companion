@@ -20,6 +20,7 @@ import {
 } from '@arkham/engine';
 import {
   answer,
+  codesIn,
   investigatorSeats,
   namesIn,
   runFrom,
@@ -175,7 +176,9 @@ describe("At Death's Doorstep acts' backs", () => {
 
   it('moves tank and seeker out of the Entry Hall into the revealed Spectral Victorian Halls', () => {
     const state = afterAct1();
-    const halls = state.investigators[0]!.locationId!;
+    const halls = Object.values(state.cards).find(
+      ({ code, zone }) => code === TWILIGHT_ESTATE_CODES.victorianHalls && zone.kind === 'location',
+    )!.id;
 
     expect([codeWhere(state, 'tank'), codeWhere(state, 'seeker')]).toEqual([
       TWILIGHT_ESTATE_CODES.victorianHalls,
@@ -194,7 +197,10 @@ describe("At Death's Doorstep acts' backs", () => {
     )!;
 
     expect(watcher.zone).toEqual({ kind: 'atLocation', locationId: entryHall.id });
-    expect(namesIn(ctx.cards, state, { kind: 'setAside' })).not.toContain('Shapes in the Mist');
+    expect(namesIn(ctx.cards, state, { kind: 'setAside' })).not.toContain("Watcher's Grasp");
+    expect(codesIn(state, { kind: 'encounterDeck' })).toEqual(
+      expect.arrayContaining([codes.watchersGrasp, codes.realmOfTorment, codes.shapesInTheMist]),
+    );
   });
 
   it('leaves the Spectral Entry Hall unrevealed after Hidden Agendas, and reveals it as The Spectral Realm advances', () => {
@@ -226,7 +232,7 @@ describe("At Death's Doorstep acts' backs", () => {
 
   it('puts the Lodge Neophyte in the Entry Hall beneath it and moves the one in the Victorian Halls toward it as the round on Escape the Cage ends', () => {
     const table = PlayTable.setUp(ctx, { seed: 1, investigators: investigatorSeats(2) });
-    table.play(missingPersonsDone);
+    table.doSetupByHand();
     table.play({ type: 'Advance', deck: 'act' });
     table.play({ type: 'Advance', deck: 'act' });
     const inPlay = (code: CardCode) =>
