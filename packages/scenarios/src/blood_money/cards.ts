@@ -1,16 +1,31 @@
 import {
   advanceAct,
+  advanceAgenda,
+  atEndOfRound,
   cardCode,
   cardDbFrom,
   defeatEachInvestigator,
+  eachInPlay,
+  eachInZone,
   encounterSetCode,
-  endScenario,
   fixed,
+  mapId,
+  onlyCopy,
+  putLocationIntoPlay,
   resignAction,
   resolutionId,
+  setAside,
+  setAsideCopy,
+  shuffleSetAsideIntoEncounterDeck,
+  spawnEnemyAt,
+  thereAre,
   trait,
   whenAdvanced,
+  whenAnInvestigatorEnters,
+  whenEachUndefeatedInvestigatorResigned,
   whenEnemyDefeated,
+  type Ability,
+  type CardCode,
   type CardStats,
   cardSteps,
 } from '@arkham/engine';
@@ -72,9 +87,8 @@ export const BLOOD_MONEY_CODES = {
 
 /**
  * Blood Money's resolutions, both printed on act 3, Bloodbath: R1 once Howard Wilkes is defeated,
- * R2 once each surviving investigator has resigned. The game reaches R1 on its own; when the last
- * investigators resign, it ends without a resolution and the players pick R2 in the resolution
- * dialog instead (#2096).
+ * R2 once each surviving investigator has resigned. Each objective advances the act with its own
+ * resolution (`Advance.resolution`).
  */
 export const BLOOD_MONEY_RESOLUTIONS = {
   wilkesDefeated: resolutionId('R1'),
@@ -95,6 +109,9 @@ export const PENTHOUSE_CELLS = {
   foyer: cardSteps(2, 1),
 } as const;
 
+/** Howard Wilkes's penthouse at the top of a rebuilt building in Northside. */
+export const PENTHOUSE = mapId('penthouse');
+
 const sets = BLOOD_MONEY_SETS;
 const codes = BLOOD_MONEY_CODES;
 const build = setBuilders(sets.bloodMoney);
@@ -105,12 +122,57 @@ const howards = [
   codes.howardWilkesUltimatePredator,
 ];
 
+/** Whether a copy of `code` is set aside. */
+const isSetAside = (code: CardCode) => thereAre(eachInZone(setAside, { code }), { min: 1 });
+
+/**
+ * Act 1's back, as far as the app runs it: "Put the set-aside Master Bedroom into play. If the
+ * Balcony is set aside, also put it into play. … Shuffle each set-aside [[Cultist]] enemy and each
+ * copy of the Sanguine Rebirth treachery into the encounter deck." The clues it places and the
+ * chaos tokens it releases are done by hand; the Balcony's connections, which no card prints, are
+ * the players' too (`AddConnection`).
+ */
+const dealOrNoDealBack: readonly Ability[] = [
+  whenAdvanced(
+    ...putLocationIntoPlay(codes.masterBedroom, PENTHOUSE),
+    ...shuffleSetAsideIntoEncounterDeck([
+      codes.sanguineCultist,
+      codes.sanguineCultist,
+      codes.sanguineCultist,
+      codes.bloodCrazedZealot,
+      codes.sanguineRebirth,
+      codes.sanguineRebirth,
+    ]),
+  ),
+  {
+    ...whenAdvanced(...putLocationIntoPlay(codes.balcony, PENTHOUSE)),
+    condition: isSetAside(codes.balcony),
+  },
+];
+
+/**
+ * Act 2's back, as far as the app runs it: "Spawn the set-aside Howard Wilkes enemy at the Master
+ * Bedroom. … If agenda 1a is in play, advance it immediately." Only the Howard Wilkes the
+ * difficulty picked is set aside. Whether he attacks or is exhausted (by the campaign log), the
+ * clues it places and the Foyer's flip to its Bloody Night side are done by hand.
+ */
+const whereIsWilkesBack: readonly Ability[] = [
+  ...howards.map((howard): Ability => ({
+    ...whenAdvanced(spawnEnemyAt(setAsideCopy(howard), onlyCopy(codes.masterBedroom))),
+    condition: isSetAside(howard),
+  })),
+  {
+    ...whenAdvanced(advanceAgenda()),
+    condition: { kind: 'currentCard', deck: 'agenda', codes: [codes.partyWithoutAHost] },
+  },
+];
+
 /**
  * Blood Money's cards as printed, entered by hand from ArkhamDB (whose shared sets come from
  * `childrenOfBloodCardDefs`, New Horizons' Bloodthirst and Sanguine Secrets and the Core Set
  * (2026)'s Arcane Lock). Only what a round needs is rules: printed values, keywords, the resign
- * actions, the last agenda's defeat and act 3's Resolution 1 once Howard Wilkes is defeated (any
- * advance of act 3 ends in R1; its R2 objective is picked by hand, see `BLOOD_MONEY_RESOLUTIONS`).
+ * actions, the last agenda's defeat, the acts' objectives and the parts of their backs that move
+ * cards (`dealOrNoDealBack`, `whereIsWilkesBack`), and act 3's two resolutions.
  * Sanguine Rebirth is marked `byHand`; the "gains victory 0" of the first two agendas, the
  * agendas' and acts' other reverse sides, act 1's parley (Codex A) and Priscilla Thomas's (Codex
  * B), the locations' abilities, the bosses' forced abilities and Predator are played from the
@@ -143,16 +205,45 @@ export const bloodMoneyCardDefs: readonly CardStats[] = [
     doom: 8,
     abilities: [whenAdvanced(defeatEachInvestigator())],
   }),
-  build.act({ code: codes.dealOrNoDeal, name: 'Deal or No Deal', stage: 1 }),
-  build.act({ code: codes.whereIsWilkes, name: 'Where Is Wilkes?', stage: 2 }),
+  build.act({
+    code: codes.dealOrNoDeal,
+    name: 'Deal or No Deal',
+    stage: 1,
+    abilities: [
+      // "Objective – At the end of the round, if Priscilla Thomas is not in play, advance."
+      {
+        ...atEndOfRound(advanceAct()),
+        condition: thereAre(eachInPlay({ code: codes.priscillaThomas }), { max: 0 }),
+      },
+      ...dealOrNoDealBack,
+    ],
+  }),
+  build.act({
+    code: codes.whereIsWilkes,
+    name: 'Where Is Wilkes?',
+    stage: 2,
+    abilities: [
+      // "Objective – After an investigator enters the Master Bedroom, immediately advance."
+      whenAnInvestigatorEnters(codes.masterBedroom, advanceAct()),
+      ...whereIsWilkesBack,
+    ],
+  }),
   build.act({
     code: codes.bloodbath,
     name: 'Bloodbath',
     stage: 3,
     abilities: [
       // Objective: only one Howard Wilkes is in the game, the one the difficulty picked.
-      ...howards.map((howard) => whenEnemyDefeated(howard, advanceAct())),
-      whenAdvanced(endScenario(BLOOD_MONEY_RESOLUTIONS.wilkesDefeated)),
+      ...howards.map((howard) =>
+        whenEnemyDefeated(howard, {
+          ...advanceAct(),
+          resolution: BLOOD_MONEY_RESOLUTIONS.wilkesDefeated,
+        }),
+      ),
+      whenEachUndefeatedInvestigatorResigned({
+        ...advanceAct(),
+        resolution: BLOOD_MONEY_RESOLUTIONS.escapedTheParty,
+      }),
     ],
   }),
   build.location({

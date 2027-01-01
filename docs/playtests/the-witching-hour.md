@@ -44,11 +44,12 @@ It is imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario
 **Act 3, Paths into Twilight**
 
 - [ ] The group can spend 3 clues per investigator at any time during a turn.
-- [ ] The Witches' Circle (its back) and Anette Mason come into play as the act says, by hand with put into play.
+- [ ] As it advances, the Witches' Circle (its back) comes into play with 3 clues per investigator and Anette Mason spawns there.
+- [ ] As the enemy phase begins, each ready, unengaged Witch moves one location towards the Witches' Circle.
 
 **Agenda 2, The Night Howls**
 
-- [ ] As the round ends, 1 doom per Witch enemy at the Witches' Circle: by hand with the doom control.
+- [ ] As the round ends, it gets 1 doom per Witch enemy at the Witches' Circle.
 - [ ] If it advances, each investigator is defeated and adds a random basic Omen or Curse weakness, or takes 1 mental trauma: by hand.
 
 **Enemies**
@@ -63,7 +64,7 @@ It is imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario
 
 **The end**
 
-- [ ] Once Anette Mason is defeated, "End the scenario" from the menu with resolution 1: the spell is broken, Mesmerizing Flute and Ritual Components are recorded, +1 experience each.
-- [ ] Once the Witches' Circle has no clues, "End the scenario" from the menu with resolution 2: the spell is broken, Mesmerizing Flute and Scrap of Torn Shadow, +1 experience each.
+- [ ] Defeating Anette Mason advances A Circle Unbroken to resolution 1: the spell is broken, Mesmerizing Flute and Ritual Components are recorded, +1 experience each.
+- [ ] Discovering the Witches' Circle's last clue advances it to resolution 2: the spell is broken, Mesmerizing Flute and Scrap of Torn Shadow, +1 experience each.
 - [ ] Without a resolution the spell is cast; on act 3 or 4 the Mesmerizing Flute is still recorded with +1 experience, on act 1 or 2 nothing.
 - [ ] Each investigator earns the Victory X of the victory display; deck upgrades are by hand.

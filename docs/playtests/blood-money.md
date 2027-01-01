@@ -24,15 +24,16 @@ There is no scripted golden game yet; it comes with the campaign's automation (M
 **Agendas and acts**
 
 - [ ] Under a Blood Moon, the last agenda, defeats each investigator still in the game when it advances; the game ends without a resolution.
+- [ ] At the end of the round without Priscilla Thomas in play, Deal or No Deal advances: the Master Bedroom (and on Easy or Standard the Balcony) come into play, and the set-aside Cultists and Sanguine Rebirth go into the encounter deck. Its clues, the released tokens and the Balcony's connections are by hand.
+- [ ] Entering the Master Bedroom advances Where Is Wilkes?: Howard Wilkes spawns there and agenda 1, if still in play, advances. His attack or exhaustion, the clues and the Foyer's flip are by hand.
 - [ ] Defeating Howard Wilkes advances Bloodbath, which ends the scenario with resolution 1.
-- [ ] When each surviving investigator has resigned during Bloodbath, the players pick resolution 2 in the resolution dialog (#2096).
+- [ ] When each surviving investigator has resigned during Bloodbath, it advances to resolution 2.
 - [ ] Act 1's parley (Codex A), Priscilla Thomas's (Codex B), the "gains victory 0" of the first two agendas and the other reverse sides can be done by hand.
 
 **Locations and enemies**
 
 - [ ] The Foyer's resign action works.
 - [ ] When a card puts the set-aside story asset Chosen of Zburamoarte into play, the players put it into play by hand, and sealing blood tokens on it works in the chaos bag dialog.
-- [ ] The set-aside Master Bedroom and Balcony can be put into play on a free place of the map when a card says so.
 - [ ] Howard Wilkes hunts, retaliates on Standard and above and shows Predator; Julia Stern is elusive and hunts, alert on Standard and above, with Predator on Hard or Expert; Priscilla Thomas is aloof, doomed and elusive, the Suspicious Guests aloof and doomed; Children of Blood hunt and prey on most sealed blood tokens, which the players pick.
 
 **Encounter cards**
@@ -48,6 +49,5 @@ There is no scripted golden game yet; it comes with the campaign's automation (M
 
 ## Left to the players
 
-- Bloodbath's all-resigned ending (#2096).
 - The bonus experience for Civilians beneath the reference card, which the resolution shows as a by-hand line.
 - Codex parleys, location abilities, the bosses' forced abilities, Predator and every treachery (MC3.1–MC3.4, MC3.10).

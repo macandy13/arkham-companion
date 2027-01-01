@@ -1,5 +1,4 @@
 import {
-  mapId,
   scenarioId,
   type CardCode,
   type ChaosToken,
@@ -11,14 +10,11 @@ import {
 import { AFFLICTED_COPIES, CHILDREN_OF_BLOOD_CODES } from '../children_of_blood/cards';
 import { BLOOD_STORY } from '../children_of_blood/story';
 import { referenceCard } from '../reference_card';
-import { BLOOD_MONEY_CODES, BLOOD_MONEY_SETS, PENTHOUSE_CELLS } from './cards';
+import { BLOOD_MONEY_CODES, BLOOD_MONEY_SETS, PENTHOUSE, PENTHOUSE_CELLS } from './cards';
 import { bloodMoneyResolutions } from './resolutions';
 
 const codes = BLOOD_MONEY_CODES;
 const sets = BLOOD_MONEY_SETS;
-
-/** Howard Wilkes's penthouse at the top of a rebuilt building in Northside. */
-export const PENTHOUSE = mapId('penthouse');
 
 const easy = { kind: 'difficulty', in: ['easy'] } as const;
 const easyOrStandard = { kind: 'difficulty', in: ['easy', 'standard'] } as const;
@@ -135,9 +131,7 @@ const hardBag: readonly ChaosToken[] = [
  *
  * The chaos bag is the guide's for a standalone game; the setup's cultist token comes on top of
  * it, as in a campaign. The reference card (13068) is entered by hand from ArkhamDB; its tokens'
- * other effects are done by hand. Done by hand: Bloodbath's "if each surviving investigator has
- * resigned" ending, which the players pick as R2 in the resolution dialog instead of no
- * resolution (#2096).
+ * other effects are done by hand.
  */
 export const bloodMoney: ScenarioDefinition = {
   id: scenarioId('blood-money'),

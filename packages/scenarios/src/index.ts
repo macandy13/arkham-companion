@@ -138,7 +138,8 @@ export {
   witchingHourCardDefs,
   witchingHourCards,
 } from './the_witching_hour/cards';
-export { theWitchingHour, WITCHING_HOUR_WOODS } from './the_witching_hour/scenario';
+export { theWitchingHour } from './the_witching_hour/scenario';
+export { WITCHING_HOUR_WOODS } from './the_witching_hour/cards';
 export { witchingHourResolutions } from './the_witching_hour/resolutions';
 export {
   DEATHS_DOORSTEP_CODES,
@@ -258,7 +259,8 @@ export {
   bloodMoneyCards,
   PENTHOUSE_CELLS,
 } from './blood_money/cards';
-export { bloodMoney, PENTHOUSE } from './blood_money/scenario';
+export { bloodMoney } from './blood_money/scenario';
+export { PENTHOUSE } from './blood_money/cards';
 export { bloodMoneyResolutions } from './blood_money/resolutions';
 export {
   AFFLICTED_COPIES,
