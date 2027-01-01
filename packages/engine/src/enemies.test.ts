@@ -1699,6 +1699,49 @@ describe('SpawnEnemy with a filtered spawn instruction', () => {
     expect(zoneOf(after, spawner)).toEqual(atLocation(spawnsIn));
   });
 
+  describe('on a road that runs left (the rear) to right (the front)', () => {
+    const road = mapId('road');
+    const forkAbove = instanceId('fork_above');
+    const forkBelow = instanceId('fork_below');
+    const middleRoad = instanceId('middle_road');
+    const frontRoad = instanceId('front_road');
+    /** The road's `rear` locations in its leftmost column, then the middle and the front, with alice at the front. */
+    const roadWithRear = (rear: readonly InstanceId[]) =>
+      [
+        ...rear.map((id, index) => ({ id, at: { column: 0, row: index * 3 } })),
+        { id: middleRoad, at: { column: 3, row: 0 } },
+        { id: frontRoad, at: { column: 6, row: 0 } },
+      ]
+        .reduce(
+          (game, { id, at }) =>
+            game.withLocation(id, blankLocation(id), { revealed: true, map: road, at }),
+          newGame().withMap(road, { name: 'Road' }),
+        )
+        .withInvestigator(alice, { locationId: frontRoad })
+        .withCard(spawner, spawnerCard('Rearmost location.'), setAside);
+
+    it('spawns "Rearmost location" in the one location of the leftmost column', () => {
+      const { context, state } = roadWithRear([forkAbove]).start();
+
+      const after = stateAfter(context, state, aliceSpawns);
+
+      expect(zoneOf(after, spawner)).toEqual(atLocation(forkAbove));
+    });
+
+    it('asks alice, who spawns it, between the two locations of the leftmost column', () => {
+      const { context, state } = roadWithRear([forkAbove, forkBelow]).start();
+
+      const after = stateAfter(context, state, aliceSpawns);
+
+      expect(after.pending).toMatchObject([
+        {
+          decider: { kind: 'investigator', investigatorId: alice },
+          options: [{ target: forkAbove }, { target: forkBelow }],
+        },
+      ]);
+    });
+  });
+
   it('spawns "Any empty Woods location" in the Woods location without an enemy', () => {
     const woods = { traits: [trait('Woods')] };
     const ghoulWoods = instanceId('ghoul_woods');

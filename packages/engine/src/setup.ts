@@ -163,6 +163,7 @@ export function compileSetup(ctx: ScenarioContext, options: SetupOptions): Start
     keys: [],
     faceDownKeys: [],
     keysOn: [],
+    revealedInPlay: [],
     barriers: [],
     counters: [],
     byHand: [],
@@ -175,6 +176,7 @@ export function compileSetup(ctx: ScenarioContext, options: SetupOptions): Start
     seed: options.seed,
     investigators: options.investigators.map((seat, index) => {
       const location = draft.investigatorLocations[seat.id];
+      const vehicle = draft.investigatorVehicles?.[seat.id];
       return {
         ...withTokenDelta(
           withTrauma(
@@ -185,7 +187,7 @@ export function compileSetup(ctx: ScenarioContext, options: SetupOptions): Start
           draft.investigatorClues,
         ),
         ...(location === undefined ? {} : { locationId: location }),
-        ...(draft.investigatorVehicle && { vehicle: draft.investigatorVehicle }),
+        ...(vehicle && { vehicle }),
       };
     }),
     maps: draft.maps,
@@ -200,6 +202,7 @@ export function compileSetup(ctx: ScenarioContext, options: SetupOptions): Start
     }),
     ...(draft.records.length > 0 && { records: draft.records }),
     ...(draft.keys.length > 0 && { keys: draft.keys }),
+    ...(draft.revealedInPlay.length > 0 && { revealInPlay: draft.revealedInPlay }),
     ...(draft.faceDownKeys.length > 0 && { faceDownKeys: draft.faceDownKeys }),
     ...(draft.keysOn.length > 0 && {
       keysOn: draft.keysOn.map(({ key, on }) => ({
@@ -756,7 +759,7 @@ function renamed(step: PlacingStep, picked: (code: CardCode) => CardCode): Placi
         })),
       };
     case 'spawn':
-      return { ...step, at: picked(step.at) };
+      return typeof step.at === 'string' ? { ...step, at: picked(step.at) } : step;
     case 'moveInvestigators':
       return typeof step.to === 'string' ? { ...step, to: picked(step.to) } : step;
     case 'dealBeneath':

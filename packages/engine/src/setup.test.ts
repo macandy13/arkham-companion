@@ -424,6 +424,155 @@ describe('compileSetup', () => {
     ]);
   });
 
+  describe('two cars at the front road location, drawn from a shuffled deck (Horror in High Gear)', () => {
+    const front = { column: 3, row: 0 };
+    const roadDeck = scenarioDeckName('road');
+    const roadCards = [
+      blankLocation('rear_road'),
+      blankLocation('front_road'),
+      blankAsset('dawsons_car', { vehicle: { limit: 2 } }),
+      blankAsset('harpers_car', { vehicle: { limit: 2 } }),
+      ...standardInvestigatorCards,
+    ];
+    const ctx = { cards: cardDbFrom(roadCards) };
+    /** The rear and front road locations dealt off the Road deck, then both cars at the front. */
+    const roadWithCars: SetupStep[] = [
+      {
+        kind: 'scenarioDeck',
+        deck: roadDeck,
+        codes: [cardCode('rear_road'), cardCode('front_road')],
+      },
+      {
+        kind: 'addMap',
+        mapId: main,
+        name: 'Road',
+        locations: [],
+        fromDeck: { deck: roadDeck, cells: [{ column: 0, row: 0 }, front] },
+      },
+      { kind: 'spawn', code: cardCode('dawsons_car'), at: { mapId: main, at: front } },
+      { kind: 'spawn', code: cardCode('harpers_car'), at: { mapId: main, at: front } },
+    ];
+
+    it('spawns each car at the location in the front cell', () => {
+      const command = scenario.compileSetup(
+        { ...ctx, scenario: makeDefinition({ setup: roadWithCars }) },
+        makeSetupOptions({ investigators: investigatorSeats(1) }),
+      );
+
+      expect(
+        command.cards
+          .filter((card) => card.code === 'dawsons_car' || card.code === 'harpers_car')
+          .map((card) => card.zone),
+      ).toEqual([
+        { kind: 'atLocation', locationId: 'front_road#1' },
+        { kind: 'atLocation', locationId: 'front_road#1' },
+      ]);
+    });
+
+    it('seats each investigator in the car their seat names', () => {
+      const def = makeDefinition({
+        setup: [
+          ...roadWithCars,
+          {
+            kind: 'moveInvestigators',
+            to: { mapId: main, at: front },
+            inVehicle: {
+              bySeat: [cardCode('harpers_car'), cardCode('dawsons_car'), cardCode('harpers_car')],
+            },
+          },
+        ],
+      });
+
+      const command = scenario.compileSetup(
+        { ...ctx, scenario: def },
+        makeSetupOptions({ investigators: investigatorSeats(3) }),
+      );
+
+      expect(command.investigators.map(({ vehicle }) => vehicle)).toEqual([
+        'harpers_car#1',
+        'dawsons_car#1',
+        'harpers_car#1',
+      ]);
+    });
+
+    it('refuses three investigators in a car with room for two', () => {
+      const def = makeDefinition({
+        setup: [
+          ...roadWithCars,
+          {
+            kind: 'moveInvestigators',
+            to: { mapId: main, at: front },
+            inVehicle: {
+              bySeat: [cardCode('dawsons_car'), cardCode('dawsons_car'), cardCode('dawsons_car')],
+            },
+          },
+        ],
+      });
+
+      const rejection = rejectionOf(() =>
+        scenario.compileSetup(
+          { ...ctx, scenario: def },
+          makeSetupOptions({ investigators: investigatorSeats(3) }),
+        ),
+      );
+
+      expect(rejection).toEqual({ code: 'setupVehicleFull', cardCode: 'dawsons_car', limit: 2 });
+    });
+
+    it('leaves the investigators in no car once a later step moves them without one', () => {
+      const def = makeDefinition({
+        setup: [
+          ...roadWithCars,
+          {
+            kind: 'moveInvestigators',
+            to: { mapId: main, at: front },
+            inVehicle: cardCode('dawsons_car'),
+          },
+          { kind: 'moveInvestigators', to: { mapId: main, at: { column: 0, row: 0 } } },
+        ],
+      });
+
+      const command = scenario.compileSetup(
+        { ...ctx, scenario: def },
+        makeSetupOptions({ investigators: investigatorSeats(1) }),
+      );
+
+      expect(command.investigators[0]?.vehicle).toBeUndefined();
+    });
+
+    it('spawns two random enemies together at the rear cell, named twice', () => {
+      const rear = { mapId: main, at: { column: 0, row: 0 } };
+      const def = makeDefinition({
+        setup: [
+          ...roadWithCars,
+          {
+            kind: 'spawnAtRandom',
+            codes: [cardCode('hit_van'), cardCode('pursuing_motorcar')],
+            count: 2,
+            at: [rear, rear],
+          },
+        ],
+      });
+
+      const command = scenario.compileSetup(
+        {
+          cards: cardDbFrom([...roadCards, blankEnemy('hit_van'), blankEnemy('pursuing_motorcar')]),
+          scenario: def,
+        },
+        makeSetupOptions({ investigators: investigatorSeats(1) }),
+      );
+
+      expect(
+        command.cards
+          .filter((card) => card.code === 'hit_van' || card.code === 'pursuing_motorcar')
+          .map((card) => card.zone),
+      ).toEqual([
+        { kind: 'atLocation', locationId: 'rear_road#1' },
+        { kind: 'atLocation', locationId: 'rear_road#1' },
+      ]);
+    });
+  });
+
   it('places investigators at the location drawn at random in a cell, and reveals it', () => {
     const leftmost = { column: 0, row: 0 };
     const def = makeDefinition({

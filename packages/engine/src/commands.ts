@@ -228,6 +228,12 @@ export interface StartScenario {
    */
   byHand?: readonly string[];
   /**
+   * Locations revealed once everything else has started, each by a `RevealLocation` that
+   * follows the command, so their "when revealed" effects resolve
+   * (`MoveInvestigatorsStep.revealsInPlay`).
+   */
+  revealInPlay?: readonly InstanceId[];
+  /**
    * Tokens the setup adds for the rest of the campaign (`AddChaosTokensStep.lasts`), each added
    * as a change that lasts for the campaign in a campaign game; a standalone game adds none.
    */

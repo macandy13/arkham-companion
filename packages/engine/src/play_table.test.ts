@@ -15,6 +15,8 @@ import {
   engagedWith,
   enemyMatching,
   fixed,
+  placeDoomOnSelf,
+  whenRevealed,
   instanceId,
   InvariantBroken,
   investigatorCode,
@@ -81,6 +83,37 @@ describe('setting up a scenario', () => {
     expect(table.board.lead).toBe('alice');
     expect([...table.state.chaosBag].sort()).toEqual([...bag].sort());
     expect(replay(table.events)).toEqual(table.state);
+  });
+
+  it('reveals the starting location once the game has started, so its reveal effect resolves', () => {
+    /** "When revealed, place 1 doom on it": an effect only a reveal in play resolves. */
+    const doomedStudy = blankLocation('doomed_study', {
+      clues: fixed(2),
+      abilities: [whenRevealed(placeDoomOnSelf(1))],
+    });
+    const doomedStudyCode = cardCode('doomed_study');
+    const table = PlayTable.setUp(
+      {
+        cards: cardDbFrom([...standardInvestigatorCards, doomedStudy]),
+        scenario: makeDefinition({
+          setup: [
+            {
+              kind: 'addMap',
+              mapId: mapId('main'),
+              name: 'Main',
+              locations: [{ code: doomedStudyCode }],
+            },
+            { kind: 'moveInvestigators', to: doomedStudyCode, revealsInPlay: true },
+          ],
+        }),
+      },
+      { investigators: seats, seed: 7 },
+    );
+
+    expect(table.state.cards[instanceId('doomed_study#1')]).toMatchObject({
+      faceUp: true,
+      tokens: { doom: 1, clue: 2 },
+    });
   });
 
   it("takes a campaign scenario's difficulty and bag from the log", () => {

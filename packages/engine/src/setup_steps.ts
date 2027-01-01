@@ -283,12 +283,15 @@ export type PlacedTokensStep = PlaceTokensStep & { amount: TokenAmount };
  * Spawns an enemy at the location with code `at` (see `spawnZone`), with `tokens` on it: a
  * forced "after it enters play" ability still triggers during setup (Acolyte's doom, FAQ), and
  * setup places what it would. Any other card it puts into play at that location the same way
- * ("Put the Fishing Vessel story asset into play at Churning Waters", Devil Reef).
+ * ("Put the Fishing Vessel story asset into play at Churning Waters", Devil Reef). `at` may name
+ * the cell of a map an earlier `addMap` step drew a location into instead, for a location setup
+ * took from a shuffled deck ("Each vehicle that is boarded … begins play at the front Old
+ * Innsmouth Road location", Horror in High Gear).
  */
 export interface SpawnStep {
   kind: 'spawn';
   code: CardCode;
-  at: CardCode;
+  at: CardCode | MapCell;
   tokens?: Partial<Record<TokenKind, number>>;
 }
 
@@ -316,9 +319,18 @@ export interface MoveInvestigatorsStep {
   /**
    * The vehicle (`CardStats.vehicle`) of this code they begin in, which an earlier step put at
    * that location ("Put the Fishing Vessel story asset into play at Churning Waters. Each
-   * investigator begins play in the Fishing Vessel", Devil Reef).
+   * investigator begins play in the Fishing Vessel", Devil Reef). `bySeat` names each
+   * investigator's own, in player order, for a setup whose players choose where each of them
+   * boards ("Each investigator begins play in the vehicle they chose to board", Horror in High
+   * Gear, whose setup question picks the seating); no vehicle takes more than its `limit`.
    */
-  inVehicle?: CardCode;
+  inVehicle?: CardCode | { readonly bySeat: readonly CardCode[] };
+  /**
+   * The location is revealed once the game has started, as a location revealed in play, instead
+   * of lying face up from the start, so its "when revealed" effects resolve: "Trigger that
+   * location's Road X keyword when it is revealed" (Horror in High Gear).
+   */
+  revealsInPlay?: true;
 }
 
 /** A cell of a map's book layout, naming the location an `addMap` step drew there. */
@@ -539,13 +551,16 @@ export interface InvestigatorsStartWithStep {
  * investigator enemies from that set into play, each at a different Sewer Tunnels location").
  * Setup turns it into `SpawnStep`s with the seed, so the spawned copies stay out of the encounter
  * deck, and a spawned copy of a code in `tokens` gets those tokens, as `SpawnStep.tokens` (a
- * Zealot's doom as it enters play). There are at least `count` codes and locations.
+ * Zealot's doom as it enters play). There are at least `count` codes and locations. A location
+ * may be a map cell, as in `SpawnStep.at`, and named more than once to take more than one enemy
+ * ("search the gathered encounter sets for 2 random [[Vehicle]] enemies. Spawn each of those
+ * enemies at the rearmost location", Horror in High Gear).
  */
 export interface SpawnAtRandomStep {
   kind: 'spawnAtRandom';
   codes: readonly CardCode[];
   count: TokenAmount;
-  at: readonly CardCode[];
+  at: readonly (CardCode | MapCell)[];
   tokens?: Readonly<Partial<Record<CardCode, Partial<Record<TokenKind, number>>>>>;
 }
 

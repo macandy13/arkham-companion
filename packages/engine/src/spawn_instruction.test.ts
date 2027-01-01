@@ -35,6 +35,12 @@ describe('parseSpawn', () => {
       ],
     },
     {
+      text: 'Rearmost location.',
+      reads: [
+        { select: { among: location, best: { measure: { kind: 'column' }, extreme: 'fewest' } } },
+      ],
+    },
+    {
       text: 'Most clues',
       reads: [
         {

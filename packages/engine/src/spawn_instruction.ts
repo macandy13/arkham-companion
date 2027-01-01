@@ -64,6 +64,8 @@ type SpawnSelector = Extract<RelativeCard, { ref: 'pick' }> & { among: EachInPla
  * - "If Yig is in play, spawn Pit Warden at Yig's location": that enemy's location.
  * - "Place Pit Warden in the pursuit area": into The Depths of Yoth's pursuit area.
  * - "Put a random set-aside location into play and spawn Eater of the Depths there".
+ * - "Rearmost location": the one farthest left in its map's layout (Horror in High Gear's road
+ *   runs from the rear on the left to the front on the right).
  * - Anything else names a location ("Cellar"); `spawnPlan` lets the players choose when no location
  *   in the game has that name, as the text is then no instruction the engine can read.
  */
@@ -85,6 +87,8 @@ const WHICHEVER_NEAREST = ' (whichever is nearest to you)';
 const NEAREST = { measure: { kind: 'distance' }, extreme: 'fewest' } as const;
 const FARTHEST = { measure: { kind: 'distance' }, extreme: 'most' } as const;
 const MOST_CLUES = { measure: { kind: 'tokens', token: 'clue' }, extreme: 'most' } as const;
+/** The leftmost column of the map's layout, where Horror in High Gear's road begins. */
+const REARMOST = { measure: { kind: 'column' }, extreme: 'fewest' } as const;
 
 /** The selectors behind the location instructions that name no location. */
 const FILTERS: Readonly<Record<string, readonly SpawnAlternative[] | undefined>> = {
@@ -98,6 +102,7 @@ const FILTERS: Readonly<Record<string, readonly SpawnAlternative[] | undefined>>
   'location nearest to you': [locations({}, NEAREST)],
   'location farthest from you': [locations({}, FARTHEST)],
   'location with the most clues': [locations({}, MOST_CLUES)],
+  'rearmost location': [locations({}, REARMOST)],
   'any location connected to yours': [locations({ connectedTo: { ref: 'windowLocation' } })],
 };
 
