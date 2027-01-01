@@ -136,6 +136,7 @@ export type Command = AskedByCard &
     | DefeatEnemy
     | ExhaustCard
     | ChangeFloodLevel
+    | RaiseBottommostFloods
     | ChangeBarriers
     | EnterVehicle
     | LeaveVehicle
@@ -2242,6 +2243,23 @@ export interface ChangeFloodLevel {
   type: 'ChangeFloodLevel';
   locationId: InstanceId;
   change: FloodChange;
+}
+
+/**
+ * "Find the 4 bottommost locations that can have their flood levels increased. Increase each of
+ * their flood levels" (A Light in the Fog's agendas 3 and 4): of the locations in play on a map's
+ * layout whose flood level can still rise (not fully flooded, not at `CardStats.floodsAtMost`),
+ * the `count` in the lowest layout rows each go up one level, row by row from the bottom. Where a
+ * row holds more of them than are left to pick, the lead investigator picks one at a time among
+ * that row (Rules Reference, "Choices"); `raised` lists the locations the effect has already raised,
+ * which the decision's options carry on. A location off every row (Holding Cells) is never among
+ * them. Produces `FloodLevelChanged` per location, then a `DecisionRequested` for a tie; nothing
+ * when no location can rise.
+ */
+export interface RaiseBottommostFloods {
+  type: 'RaiseBottommostFloods';
+  count: number;
+  raised?: readonly InstanceId[];
 }
 
 /**

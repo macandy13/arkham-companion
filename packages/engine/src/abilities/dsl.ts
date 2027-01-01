@@ -2651,6 +2651,15 @@ export function retreatEnemy(enemy: RelativeCard): AbilityEffect {
 }
 
 /**
+ * "Find the 4 bottommost locations that can have their flood levels increased. Increase each of
+ * their flood levels" (`RaiseBottommostFloods`, A Light in the Fog's agendas 3 and 4): the lead
+ * picks within the row where the count runs out.
+ */
+export function raiseBottommostFloods(count: number): AbilityEffect {
+  return { type: 'RaiseBottommostFloods', count };
+}
+
+/**
  * A location's flood level changing (`ChangeFloodLevel`, Rules Reference "Flood Tokens"): "increase
  * its flood level" (`'increase'`), "decrease" (`'decrease'`), or "becomes fully flooded" (`'full'`)
  * and the other levels; the ability's own card by default. A fully flooded location increased and

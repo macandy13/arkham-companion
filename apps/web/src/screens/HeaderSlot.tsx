@@ -24,6 +24,7 @@ import { DetailsDialog, useDecisionHost } from './DetailsDialog';
 import type { HeaderCardKind } from './useDetailView';
 import { useDoubleTap } from './useDoubleTap';
 import { CardStats } from './CardStats';
+import { AttachedCards } from './AttachedCards';
 
 /**
  * How many characters of story and game text fit an agenda's or act's page at the text's size; a
@@ -183,6 +184,7 @@ export function HeaderCard({
  * - what it is as the kicker, its name as the title;
  * - its count on the page (`value`: the doom in play, the clues that count towards advancing);
  * - the card actions it offers the investigator whose turn it is;
+ * - the cards attached to it tucked under the page (`AttachedCards`: Conspiracy of Blood);
  * - the advances (`advances`): the act's Advance as the dialog's one primary, and the Adjust
  *   group's Advance pill (`useAdvanceByHand`) on both.
  * A card action keeps it open and shows the decision it raises in place of its page
@@ -259,6 +261,7 @@ export function BookDetails({
           {advances}
         </footer>
       )}
+      <AttachedCards board={board} host={card.id} />
     </DetailsDialog>
   );
 }

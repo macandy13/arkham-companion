@@ -2219,6 +2219,56 @@ describe('Threads of Fate act 3s holding the Relic of Ages or Alejandro Vela at 
     },
   );
 
+  it.each<Omit<HeldAtLocationAct, 'printedShroud'> & { card: CardCode }>([
+    {
+      act: 'At the Exhibit (Town Hall)',
+      code: codes.atTheExhibitTownHall,
+      choices: { records: relicWithAlejandro },
+      held: 'the Relic',
+      card: codes.relicOfAges,
+      location: codes.townHall,
+    },
+    {
+      act: "Harlan's Curse (safekeeping)",
+      code: codes.harlansCurseSafekeeping,
+      choices: { records: { [story.gaveRelicToHarlan]: yes } },
+      held: 'the Relic',
+      card: codes.relicOfAges,
+      location: codes.curiositieShoppe,
+    },
+    {
+      act: 'At the Station (Train Tracks)',
+      code: codes.atTheStationTrainTracks,
+      choices: { alejandro: 'scenario.threadsOfFate.setup.goToThePolice' },
+      deck: 2,
+      held: 'Alejandro',
+      card: codes.alejandroVela,
+      location: codes.trainTracks,
+    },
+    {
+      act: 'Friends in High Places (Town Hall)',
+      code: codes.friendsInHighPlacesTownHall,
+      choices: { alejandro: 'scenario.threadsOfFate.setup.searchAlone' },
+      deck: 2,
+      held: 'Alejandro',
+      card: codes.alejandroVela,
+      location: codes.townHall,
+    },
+  ])(
+    'hands $held to Roland, nearest to $location, without asking, as he clears it with Daisy in Rivertown, after $act',
+    ({ code, choices, deck, card, location }) => {
+      const game = advanceActs(startedWithActs([code], choices), 2, deck);
+
+      const cleared = rolandClears(game, instanceId(`${location}#1`));
+
+      expect(cleared.pending).toEqual([]);
+      expect(cleared.cards[instanceId(`${card}#1`)]?.zone).toEqual({
+        kind: 'playArea',
+        investigatorId: roland,
+      });
+    },
+  );
+
   it('completes the act deck as Find the Relic turns up with the Curiositie Shoppe, where Harlan kept the Relic, already cleared', () => {
     const game = startedWithActs([codes.harlansCurseSafekeeping], {
       records: { [story.gaveRelicToHarlan]: yes },
@@ -2317,14 +2367,58 @@ describe('Threads of Fate act 3s holding the Relic of Ages or Alejandro Vela on 
     ({ code, choices, deck, elite }) => {
       const game = advanceActs(startedWithActs([code], choices), 2, deck);
 
-      const defeated = stateAfter(ctx, game, {
-        type: 'DefeatEnemy',
-        enemyId: instanceId(`${elite}#1`),
-      });
+      // Roland and Daisy stand together, so Roland, the lead, is asked who takes the card first.
+      const defeated = withDecisionsAnswered(
+        stateAfter(ctx, game, { type: 'DefeatEnemy', enemyId: instanceId(`${elite}#1`) }),
+      );
 
       expect(codesIn(game, { kind: 'actDeck', ...(deck && { number: deck }) })).toHaveLength(1);
       expect(codesIn(defeated, { kind: 'actDeck', ...(deck && { number: deck }) })).toEqual([]);
       expect(defeated.meta.ended).toBeUndefined();
+    },
+  );
+
+  it.each<Omit<HeldByEnemyAct, 'printedHealth'> & { card: CardCode; at: CardCode }>([
+    {
+      act: "Harlan's Curse (cursed)",
+      code: codes.harlansCurseCursed,
+      choices: { records: { [story.gaveRelicToHarlan]: yes } },
+      held: 'the Relic',
+      card: codes.relicOfAges,
+      elite: codes.cursedHarlanEarnstone,
+      at: arkham.easttown,
+    },
+    {
+      act: 'Friends in High Places (conspirator)',
+      code: codes.friendsInHighPlacesConspirator,
+      choices: { alejandro: 'scenario.threadsOfFate.setup.searchAlone' },
+      deck: 2,
+      held: 'Alejandro',
+      card: codes.alejandroVela,
+      elite: codes.conspiratorHenryDeveau,
+      at: codes.velmasDiner,
+    },
+  ])(
+    'hands $held to Daisy, standing with the Elite in $at, without asking Roland in Rivertown, as the Elite is defeated, after $act',
+    ({ code, choices, deck, card, elite, at }) => {
+      const game = advanceActs(startedWithActs([code], choices), 2, deck);
+      const daisyThere = stateAfter(ctx, game, {
+        type: 'MoveInvestigator',
+        investigatorId: daisy,
+        to: instanceId(`${at}#1`),
+        ignoreConnections: true,
+      });
+
+      const defeated = stateAfter(ctx, daisyThere, {
+        type: 'DefeatEnemy',
+        enemyId: instanceId(`${elite}#1`),
+      });
+
+      expect(defeated.pending).toEqual([]);
+      expect(defeated.cards[instanceId(`${card}#1`)]?.zone).toEqual({
+        kind: 'playArea',
+        investigatorId: daisy,
+      });
     },
   );
 
@@ -2335,10 +2429,13 @@ describe('Threads of Fate act 3s holding the Relic of Ages or Alejandro Vela on 
     });
     const bothHeld = advanceActs(advanceActs(game, 2), 2, 2);
 
-    const defeated = stateAfter(ctx, bothHeld, {
-      type: 'DefeatEnemy',
-      enemyId: instanceId(`${codes.conspiratorHenryDeveau}#1`),
-    });
+    // Roland and Daisy stand together, so Roland, the lead, is asked who takes Alejandro first.
+    const defeated = withDecisionsAnswered(
+      stateAfter(ctx, bothHeld, {
+        type: 'DefeatEnemy',
+        enemyId: instanceId(`${codes.conspiratorHenryDeveau}#1`),
+      }),
+    );
 
     expect(codesIn(defeated, { kind: 'actDeck' })).toEqual([codes.recoverTheRelic]);
     expect(codesIn(defeated, { kind: 'actDeck', number: 2 })).toEqual([]);

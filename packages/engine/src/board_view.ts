@@ -416,6 +416,14 @@ interface BarriersView {
   count: number;
 }
 
+/** The card an agenda's or act's reverse side is printed as (`CardFaceView.reverseCard`). */
+interface ReverseCardView {
+  code: CardCode;
+  /** That card's name and type, absent where the game's card data doesn't hold that card. */
+  name?: CardName;
+  type?: CardType;
+}
+
 /** What a `LocationView` shows on either side of the card. */
 interface LocationViewBase {
   id: InstanceId;
@@ -539,6 +547,12 @@ export interface CardFaceView {
   image?: CardImagePath;
   /** The picture of its back (`CardStats.backImageSrc`), for a card with two sides. */
   backImage?: CardImagePath;
+  /**
+   * The card its reverse side is printed as (`CardStats.reverseCard`): an agenda or act whose
+   * back is an enemy, a location or a Bystander, which the screen shows upright with that card's
+   * name and text.
+   */
+  reverseCard?: ReverseCardView;
   /** The encounter set it belongs to (`CardStats.encounterCode`), whose icon its set medallion prints. */
   encounterSet?: EncounterSetCode;
   /** Its text box counts as blank until the turn ends (`isBlank`, Roald Ellsworth); absent otherwise. */
@@ -1974,19 +1988,18 @@ export class BoardView {
   }
 
   /**
-   * The cards a location's tile and details show as tucked under it: those attached to it, then
-   * those lying at it that are neither enemies (the map's pieces, `enemiesAt`) nor vehicles (plates,
-   * `vehiclesAt`), such as a story asset an act puts into play there (Maria DeSilva at the
-   * Curiositie Shoppe), whose actions players otherwise find only in the turn row.
+   * The cards lying at a location that are neither enemies (`enemiesAt`) nor vehicles
+   * (`vehiclesAt`), in card order: a story asset an act or card puts into play there (Maria
+   * DeSilva at the Curiositie Shoppe, Lita Chantler in the Parlor), which the map draws as a token
+   * like an enemy's, since the players treat such a person as a figure at the location.
    */
-  cardsOnLocation(location: InstanceId): readonly CardFaceView[] {
-    const lying = this.cardsIn({ kind: 'atLocation', locationId: location }).filter(
+  cardsLyingAt(location: InstanceId): readonly CardFaceView[] {
+    return this.cardsIn({ kind: 'atLocation', locationId: location }).filter(
       (card) =>
         card.type !== 'enemy' &&
         cardStats(this.ctx.cards, requireCard(this.state.cards, card.id).code).vehicle ===
           undefined,
     );
-    return [...this.cardsIn({ kind: 'attachedTo', hostId: location }), ...lying];
   }
 
   /**
@@ -2072,9 +2085,14 @@ function ids(cards: readonly CardInstance[]): string {
   return cards.map((card) => card.id).join(', ');
 }
 
+function reverseCardOf(ctx: EngineContext, code: CardCode): ReverseCardView {
+  const stats = ctx.cards.get(code);
+  return { code, ...(stats && { name: cardName(stats.name), type: stats.typeCode }) };
+}
+
 function cardFaceOf(ctx: EngineContext, state: GameState, card: CardInstance): CardFaceView {
   const stats = cardStats(ctx.cards, card.code);
-  const { typeCode, imageSrc, backImageSrc, encounterCode, back } = stats;
+  const { typeCode, imageSrc, backImageSrc, encounterCode, back, reverseCard } = stats;
   const { usualPlaces, revelationTests, revelationWounds, revelationDoom } = stats;
   const limits = assetLimits(ctx, state, card);
   return {
@@ -2085,6 +2103,7 @@ function cardFaceOf(ctx: EngineContext, state: GameState, card: CardInstance): C
     traits: traitsOf(ctx, state, card),
     ...(imageSrc === undefined ? {} : { image: imageSrc }),
     ...(backImageSrc === undefined ? {} : { backImage: backImageSrc }),
+    ...(reverseCard === undefined ? {} : { reverseCard: reverseCardOf(ctx, reverseCard) }),
     ...(encounterCode === undefined ? {} : { encounterSet: encounterCode }),
     ...(isBlank(ctx, state, card) ? { blank: true as const } : {}),
     ...(card.exhausted ? { exhausted: true as const } : {}),

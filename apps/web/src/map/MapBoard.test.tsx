@@ -25,6 +25,7 @@ import {
   mapId,
   moveKey,
   newGame,
+  parleyAction,
   perInvestigator,
   placeLocationInFrontOf,
   placeTokens,
@@ -3298,6 +3299,74 @@ describe('MapBoard', () => {
       doubleTap(tile('study'));
 
       expect(screen.queryByRole('complementary')).toBeNull();
+    });
+  });
+
+  describe('story assets lying at a location', () => {
+    const maria = instanceId('maria');
+    /** Alder's turn in the study, where Maria DeSilva, a story asset with a Parley, lies. */
+    const mariaInStudy = () =>
+      PlayTable.start(
+        house
+          .withInvestigator(alder, { locationId: study })
+          .withCard(
+            maria,
+            blankAsset('Maria DeSilva', { actions: [parleyAction({ effects: [] })] }),
+            atLocation(study),
+          )
+          .withTurnOf(alder),
+      );
+
+    /** Taps Maria's token `times` times in quick succession, then waits out a second tap. */
+    async function tapMaria(times: number) {
+      const token = within(tile('study')).getByRole('button', { name: /^Maria DeSilva/ });
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+      for (let tap = 0; tap < times; tap++) fireEvent.click(token);
+      act(() => vi.advanceTimersByTime(DOUBLE_TAP_MS));
+      vi.useRealTimers();
+      await act(async () => {});
+    }
+
+    it('opens Maria DeSilva’s card, which offers her Parley on alder’s turn, on a tap of her token', async () => {
+      const table = mariaInStudy();
+      render(
+        <PlayingOn table={table}>
+          <MapBoard board={table.board} />
+        </PlayingOn>,
+      );
+
+      await tapMaria(1);
+
+      const zoom = screen.getByRole('dialog', { hidden: true, name: 'Maria DeSilva' });
+      expect(
+        within(zoom).getByRole('button', { hidden: true, name: 'Parley · Maria DeSilva' }),
+      ).toBeDefined();
+    });
+
+    it('places a clue on Maria DeSilva from the bubble a double tap opens, which her token then counts', async () => {
+      const table = mariaInStudy();
+      const { rerender } = render(
+        <PlayingOn table={table}>
+          <MapBoard board={table.board} />
+        </PlayingOn>,
+      );
+      await tapMaria(2);
+
+      fireEvent.click(
+        within(screen.getByRole('complementary', { name: 'Maria DeSilva' })).getByRole('button', {
+          name: 'Add a clue',
+        }),
+      );
+      await expect.poll(() => table.board.tokensOn(maria)).toEqual({ clue: 1 });
+      rerender(
+        <PlayingOn table={table}>
+          <MapBoard board={table.board} />
+        </PlayingOn>,
+      );
+
+      expect(
+        within(tile('study')).getByRole('button', { name: 'Maria DeSilva, 1 clue' }),
+      ).toBeTruthy();
     });
   });
 

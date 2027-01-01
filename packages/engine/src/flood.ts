@@ -1,3 +1,4 @@
+import { cardStats, type EngineContext } from './cards';
 import type { CardInstance } from './state';
 
 /**
@@ -33,14 +34,14 @@ export function floodLevelOf(card: CardInstance): FloodLevel {
  * The level `change` brings a location at `from` to: a fully flooded location's level cannot be
  * increased and an unflooded one's cannot be decreased, so those stay where they are.
  */
-export function changedFloodLevel(from: FloodLevel, change: FloodChange): FloodLevel {
+function changedFloodLevel(from: FloodLevel, change: FloodChange): FloodLevel {
   if (change !== 'increase' && change !== 'decrease') return change;
   const index = FLOOD_LEVELS.indexOf(from) + (change === 'increase' ? 1 : -1);
   return FLOOD_LEVELS[Math.min(Math.max(index, 0), FLOOD_LEVELS.length - 1)]!;
 }
 
 /** The drier of the flood levels `a` and `b`: a level held within a location's highest (`CardStats.floodsAtMost`). */
-export function drierFloodLevel(a: FloodLevel, b: FloodLevel): FloodLevel {
+function drierFloodLevel(a: FloodLevel, b: FloodLevel): FloodLevel {
   return FLOOD_LEVELS.indexOf(a) <= FLOOD_LEVELS.indexOf(b) ? a : b;
 }
 
@@ -48,4 +49,22 @@ export function drierFloodLevel(a: FloodLevel, b: FloodLevel): FloodLevel {
 export function matchesFlooded(card: CardInstance, filter: FloodedFilter): boolean {
   const level = floodLevelOf(card);
   return filter === 'any' ? level !== 'unflooded' : level === filter;
+}
+
+/**
+ * The flood level `change` brings `location` to, held within its own highest level
+ * (`CardStats.floodsAtMost`: "cannot be fully flooded", "cannot be flooded").
+ */
+export function floodLevelAfter(
+  ctx: EngineContext,
+  location: CardInstance,
+  change: FloodChange,
+): FloodLevel {
+  const highest = cardStats(ctx.cards, location.code).floodsAtMost ?? 'full';
+  return drierFloodLevel(changedFloodLevel(floodLevelOf(location), change), highest);
+}
+
+/** Whether `location`'s flood level "can be increased": it is neither fully flooded nor at its own highest. */
+export function canFloodHigher(ctx: EngineContext, location: CardInstance): boolean {
+  return floodLevelAfter(ctx, location, 'increase') !== floodLevelOf(location);
 }
