@@ -104,12 +104,15 @@ export function handleReleaseChaosToken(
  * `Advance`, first step: the card's tokens are cleared, all doom in play for an agenda, and it
  * turns to its reverse side, staying current while that resolves; `completeAdvance` replaces it.
  * A `to` card is checked here, before anything happens (`advanceTargets`).
+ * An advance that a card of the deck asked for once that card is no longer current does nothing
+ * (`advancedAlready`).
  */
 export function handleAdvance(
   ctx: EngineContext,
   state: GameState,
   asked: Advance & AskedByCard,
 ): Event[] {
+  if (advancedAlready(ctx, state, asked)) return [];
   const cmd = ownDeck(state, asked);
   if (isAdvancing(state, cmd)) return [];
   if (cmd.to !== undefined && !advanceTargets(ctx, state, cmd).includes(cmd.to))
@@ -529,6 +532,23 @@ export function handleBecomeActAndAgenda(
     ),
     currentCardChanged({ deck: 'act' }, actAndAgenda),
   ];
+}
+
+/**
+ * Whether an agenda or act asked to advance its own deck after it has already advanced: an objective
+ * met twice at one timing point, as when two investigators in one car enter Falcon Point Approach
+ * together ("each investigator is at", Horror in High Gear) or two enter the location an objective
+ * names. The objective is met once; the second advance would otherwise advance the card behind it,
+ * or find no act at all after the scenario ended.
+ */
+function advancedAlready(
+  ctx: EngineContext,
+  state: GameState,
+  cmd: Advance & AskedByCard,
+): boolean {
+  const source = cmd.source && state.cards[cmd.source.cardId];
+  if (!source || cardStats(ctx.cards, source.code).typeCode !== cmd.deck) return false;
+  return !currentCardIds(state, cmd.deck).includes(source.id);
 }
 
 /**
