@@ -1,21 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import {
   cardDbWith,
-  cardStats,
   emptyState,
   execute,
   nextToDeck,
   PlayTable,
   scenario,
-  zoneKey,
   type CardCode,
   type GameState,
   type ScenarioContext,
-  type Zone,
 } from '@arkham/engine';
 import {
   answer,
+  codesIn,
   investigatorSeats,
+  namesIn,
   onlyCopyOf,
   runFrom,
   standardInvestigatorCards,
@@ -45,16 +44,6 @@ function started(): GameState {
     investigators: investigatorSeats(2),
   });
   return execute(ctx, emptyState(), setup).state;
-}
-
-/** Card codes in `zone`, top first. */
-function codesIn(state: GameState, zone: Zone): CardCode[] {
-  return (state.order[zoneKey(zone)] ?? []).map((id) => state.cards[id]!.code);
-}
-
-/** Card names in `zone`, top first. */
-function namesIn(state: GameState, zone: Zone): string[] {
-  return codesIn(state, zone).map((code) => cardStats(ctx.cards, code).name);
 }
 
 describe("Return to At Death's Doorstep setup", () => {
@@ -99,7 +88,7 @@ describe("Return to At Death's Doorstep setup", () => {
   });
 
   it('builds the encounter deck with Dmitri Konstantinov and the new sets instead of Inexorable Fate, Trapped Spirits and Chilling Cold', () => {
-    const deck = namesIn(started(), { kind: 'encounterDeck' });
+    const deck = namesIn(ctx.cards, started(), { kind: 'encounterDeck' });
 
     expect(deck).toEqual(
       expect.arrayContaining([

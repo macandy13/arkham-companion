@@ -9,7 +9,6 @@ import {
   nextToDeck,
   PlayTable,
   scenario,
-  zoneKey,
   type CardCode,
   type GameState,
   type InstanceId,
@@ -18,6 +17,7 @@ import {
   type Zone,
 } from '@arkham/engine';
 import {
+  codesIn,
   investigatorSeats,
   onlyCopyOf,
   runFrom,
@@ -52,11 +52,6 @@ function started(seed = 1): GameState {
     investigators: investigatorSeats(2),
   });
   return execute(ctx, emptyState(), setup).state;
-}
-
-/** Card codes in `zone`, top first. */
-function codesIn(state: GameState, zone: Zone): CardCode[] {
-  return (state.order[zoneKey(zone)] ?? []).map((id) => state.cards[id]!.code);
 }
 
 /** The Lounge setup put into play, whichever version. */

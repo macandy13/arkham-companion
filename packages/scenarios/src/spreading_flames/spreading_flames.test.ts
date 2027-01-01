@@ -2,18 +2,15 @@ import { describe, expect, it } from 'vitest';
 import {
   campaign,
   cardDbWith,
-  cardStats,
   checkInvariants,
   instanceId,
   investigatorCode,
   investigatorId,
   neighbours,
   skillTestSuggestion,
-  zoneKey,
   type Command,
   type InstanceId,
   type InvestigatorId,
-  type Zone,
   type GameState,
   type ScenarioContext,
 } from '@arkham/engine';
@@ -21,8 +18,9 @@ import {
   answer,
   cancelRevelation,
   codesIn,
-  standardInvestigatorCards,
+  namesIn,
   runFrom,
+  standardInvestigatorCards,
   startScenario,
   stateAfter,
 } from '@arkham/engine/test/utils';
@@ -76,16 +74,9 @@ const everyoneToTheQuad: Command[] = [toTheQuad(tank), toTheQuad(seeker)];
 const firstFire = '12129#1';
 const secondFire = '12129#2';
 
-/** Card names in `zone`, top first. */
-function namesIn(state: GameState, zone: Zone): string[] {
-  return (state.order[zoneKey(zone)] ?? []).map(
-    (id) => cardStats(ctx.cards, state.cards[id]!.code).name,
-  );
-}
-
 /** Card names in the encounter discard, top first. */
 function discardNames(state: GameState): string[] {
-  return namesIn(state, { kind: 'encounterDiscard' });
+  return namesIn(ctx.cards, state, { kind: 'encounterDiscard' });
 }
 
 /** Both investigators' turns, then the enemy and upkeep phases, which end round 1. */
@@ -108,12 +99,12 @@ describe('Spreading Flames setup', () => {
   it('puts the three agendas and four acts into their decks in stage order', () => {
     const state = startScenario(ctx, { playerCount: 2 });
 
-    expect(namesIn(state, { kind: 'agendaDeck' })).toEqual([
+    expect(namesIn(ctx.cards, state, { kind: 'agendaDeck' })).toEqual([
       'Past Curfew',
       'Lit Up',
       'Wild Flames',
     ]);
-    expect(namesIn(state, { kind: 'actDeck' })).toEqual([
+    expect(namesIn(ctx.cards, state, { kind: 'actDeck' })).toEqual([
       "Where There's Smoke...",
       'Escape the Dorms',
       'Searching for Dr. Armitage',
@@ -136,7 +127,7 @@ describe('Spreading Flames setup', () => {
   it('sets aside the five other locations, Dr. Henry Armitage, the Servant of Flame and the five Fire!', () => {
     const state = startScenario(ctx);
 
-    expect(namesIn(state, { kind: 'setAside' })).toEqual([
+    expect(namesIn(ctx.cards, state, { kind: 'setAside' })).toEqual([
       'Dormitories',
       'Miskatonic Quad',
       'Science Hall',
@@ -151,7 +142,7 @@ describe('Spreading Flames setup', () => {
   it('shuffles the other 24 enemies and treacheries of the nine sets into the encounter deck', () => {
     const state = startScenario(ctx);
 
-    const deck = namesIn(state, { kind: 'encounterDeck' }).sort();
+    const deck = namesIn(ctx.cards, state, { kind: 'encounterDeck' }).sort();
 
     expect(deck).toEqual([
       ...['Bystander', 'Bystander', 'Bystander'],

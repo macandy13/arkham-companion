@@ -4,8 +4,6 @@ import {
   boardView,
   cardDbWith,
   dealDamageTo,
-  emptyState,
-  execute,
   explore,
   explorationDeck,
   instanceId,
@@ -20,6 +18,7 @@ import {
   type GameState,
 } from '@arkham/engine';
 import {
+  afterSetup,
   answer,
   copiesOf,
   daisyMember,
@@ -62,16 +61,14 @@ const noPathKnown = {
 
 /** Roland's and Daisy's standalone game with `seed`, each by-hand setup line marked done. */
 function started(seed = 1): GameState {
-  const setup = scenario.compileSetup(ctx, {
-    seed,
-    difficulty: 'standard',
-    investigators,
-    choices: noPathKnown,
-  });
-  return stateAfter(
+  return afterSetup(
     ctx,
-    execute(ctx, emptyState(), setup).state,
-    ...(setup.byHand ?? []).map((key) => answer(`setupByHand:${key}`, 'done')),
+    scenario.compileSetup(ctx, {
+      seed,
+      difficulty: 'standard',
+      investigators,
+      choices: noPathKnown,
+    }),
   );
 }
 
@@ -305,7 +302,7 @@ describe('Return to Heart of the Elders, Part 1 Feathered Serpent’s scepter ev
       }),
     });
     const table = PlayTable.from(ctx, setup);
-    for (const key of setup.byHand ?? []) table.play(answer(`setupByHand:${key}`, 'done'));
+    table.doSetupByHand();
     table.play({ type: 'SpawnEnemy', enemyId: featheredSerpent, at: mouth });
     table.play(answer(`engage:${featheredSerpent}`, roland));
     table.play({ type: 'SpawnEnemy', enemyId: secondSerpent, at: mouth });

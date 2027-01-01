@@ -1,16 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
   cardDbWith,
-  cardStats,
   investigatorId,
   nextToDeck,
   PlayTable,
-  zoneKey,
   type InvestigatorSeat,
   type ScenarioContext,
-  type Zone,
 } from '@arkham/engine';
-import { onlyCopyOf, standardInvestigatorCards } from '@arkham/engine/test/utils';
+import { onlyCopyOf, namesIn, standardInvestigatorCards } from '@arkham/engine/test/utils';
 import { TWILIGHT_ESTATE_CODES } from '../disappearance_at_the_twilight_estate/cards';
 import {
   gavriellaMizrah,
@@ -43,16 +40,11 @@ function started(): PlayTable {
   return PlayTable.setUp(ctx, { investigators: gavriellaAndPenny, seed: 1 });
 }
 
-/** Card names in `zone` of the game at `table`, top first. */
-function namesIn(table: PlayTable, zone: Zone): string[] {
-  return (table.state.order[zoneKey(zone)] ?? []).map(
-    (id) => cardStats(ctx.cards, table.state.cards[id]!.code).name,
-  );
-}
-
 describe('Return to Disappearance at the Twilight Estate setup', () => {
   it('puts the eight Spectral rooms into play, the Wine Cellar among them', () => {
-    expect(namesIn(started(), { kind: 'location', mapId: TWILIGHT_ESTATE }).sort()).toEqual([
+    expect(
+      namesIn(ctx.cards, started().state, { kind: 'location', mapId: TWILIGHT_ESTATE }).sort(),
+    ).toEqual([
       'Balcony',
       'Billiards Room',
       'Entry Hall',
@@ -76,7 +68,7 @@ describe('Return to Disappearance at the Twilight Estate setup', () => {
   });
 
   it('builds the encounter deck from the new sets instead of Inexorable Fate, the Realm of Death, Trapped Spirits and Chilling Cold', () => {
-    const deck = namesIn(started(), { kind: 'encounterDeck' });
+    const deck = namesIn(ctx.cards, started().state, { kind: 'encounterDeck' });
 
     expect(deck).toEqual(
       expect.arrayContaining([
