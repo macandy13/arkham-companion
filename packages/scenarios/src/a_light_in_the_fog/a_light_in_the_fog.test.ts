@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
+  campaign,
   cardDbWith,
+  cardSteps,
   instanceId,
   investigatorId,
   PlayTable,
@@ -10,19 +12,28 @@ import {
   victoryDisplay,
   yes,
   type CardCode,
+  type ChaosToken,
+  type GameState,
+  type Key,
+  type ScenarioOutcome,
+  type GridCell,
   type InstanceId,
   type ScenarioContext,
 } from '@arkham/engine';
 import {
+  cellOn,
   codesIn,
   daisyMember,
   heldBy,
   makeCampaignLog,
   rejectionOf,
+  resolutionSummary,
   rolandMember,
 } from '@arkham/engine/test/utils';
 import {
   aLightInTheFog,
+  INNSMOUTH_MEMORIES,
+  lightInTheFogResolutions,
   FALCON_POINT,
   INNSMOUTH_CODES,
   INNSMOUTH_STORY,
@@ -54,9 +65,21 @@ const lanternRoom = theCopy(codes.lanternRoom);
 const basement = theCopy(codes.upperDepths);
 const holdingCells = theCopy(codes.holdingCells);
 const oceiros = theCopy(codes.oceirosMarsh);
+const moonRoom = theCopy(codes.theMoonRoom);
+const shrineToHydra = theCopy(codes.shrineToHydra);
+const sunkenArchives = theCopy(codes.sunkenArchives);
+const deepOneNursery = theCopy(codes.deepOneNursery);
+/** Holding Cells' one printed action, as the card action the engine offers a yellow-key holder. */
+const breakTheBarsWithTheYellowKey = 1;
 
-/** Roland and Daisy with seed 1, a campaign game whose log holds `records`. */
-function lighthouse(records: readonly string[] = []): PlayTable {
+/**
+ * Roland and Daisy with seed 1, a campaign game whose log holds `records`, with the campaign's
+ * chaos bag `chaosBag` when given.
+ */
+function lighthouse(
+  records: readonly string[] = [],
+  { chaosBag }: { chaosBag?: ChaosToken[] } = {},
+): PlayTable {
   return PlayTable.setUp(ctx, {
     seed: 1,
     investigators: rolandAndDaisy,
@@ -64,6 +87,7 @@ function lighthouse(records: readonly string[] = []): PlayTable {
       investigators: [rolandMember, daisyMember],
       scenarioIds: [aLightInTheFog.id],
       story: Object.fromEntries(records.map((key) => [key, yes])),
+      ...(chaosBag === undefined ? {} : { chaosBag }),
     }),
   });
 }
@@ -75,10 +99,10 @@ function theAgenda(table: PlayTable): InstanceId {
   return current;
 }
 
-/** The current card of the agenda or act deck. */
-function theAgendaOrAct(table: PlayTable, deck: 'agenda' | 'act'): InstanceId {
-  const current = table.state[deck].current;
-  if (current === undefined) throw new Error(`no ${deck}`);
+/** The current act's instance. */
+function theAct(table: PlayTable): InstanceId {
+  const current = table.state.act.current;
+  if (current === undefined) throw new Error('no act');
   return current;
 }
 
@@ -87,10 +111,9 @@ function setAsideCodes(table: PlayTable): string[] {
   return codesIn(table.state, setAside);
 }
 
-/** Where `location` lies on the Falcon Point map, in card steps. */
-function cellOf(table: PlayTable, location: InstanceId): { column: number; row: number } {
-  const cell = table.state.board.maps[FALCON_POINT]?.layout[location];
-  return { column: (cell?.column ?? NaN) / 3, row: (cell?.row ?? NaN) / 3 };
+/** The cell of `location` on the Falcon Point map. */
+function cellOf(table: PlayTable, location: InstanceId): GridCell {
+  return cellOn(table.state, FALCON_POINT, location);
 }
 
 describe('A Light in the Fog setup', () => {
@@ -100,11 +123,11 @@ describe('A Light in the Fog setup', () => {
     expect(
       [gatehouse, cliffside, stairwell, cottage, lanternRoom].map((id) => cellOf(table, id)),
     ).toEqual([
-      { column: 0, row: 1 },
-      { column: 1, row: 1 },
-      { column: 2, row: 1 },
-      { column: 3, row: 1 },
-      { column: 2, row: 0 },
+      cardSteps(0, 1),
+      cardSteps(1, 1),
+      cardSteps(2, 1),
+      cardSteps(3, 1),
+      cardSteps(2, 0),
     ]);
     expect([roland, daisy].map((id) => table.board.investigator(id).at)).toEqual([
       'Falcon Point Gatehouse',
@@ -165,8 +188,8 @@ describe('A Light in the Fog setup', () => {
       ['blue', false],
       ['yellow', false],
       ['red', false],
-      expect.anything(),
-      expect.anything(),
+      ['green', true],
+      ['purple', true],
     ]);
   });
 });
@@ -193,7 +216,7 @@ describe('A Light in the Fog agenda 1 and act 1', () => {
       kind: 'card',
       cardId: oceiros,
     });
-    expect(cellOf(table, basement)).toEqual({ column: 2, row: 2 });
+    expect(cellOf(table, basement)).toEqual(cardSteps(2, 2));
     expect(table.board.act?.name).toBe('Finding the Path');
   });
 
@@ -216,7 +239,7 @@ describe('A Light in the Fog agenda 1 and act 1', () => {
       exhausted: true,
     });
     expect(table.board.agenda).toMatchObject({ name: 'Unchanging as the Sea', doom: 1 });
-    expect(cellOf(table, basement)).toEqual({ column: 2, row: 2 });
+    expect(cellOf(table, basement)).toEqual(cardSteps(2, 2));
   });
 });
 
@@ -230,8 +253,7 @@ function rowOf(table: PlayTable, row: number): InstanceId[] {
 }
 
 /** Act 1 advanced, Oceiros exhausted in the Cottage, and the first investigation phase begun. */
-function atTheBasement(): PlayTable {
-  const table = lighthouse();
+function atTheBasement(table: PlayTable = lighthouse()): PlayTable {
   table.play({ type: 'Advance', deck: 'act' });
   table.nextPhase();
   return table;
@@ -335,8 +357,7 @@ describe('A Light in the Fog keys as locations are revealed', () => {
 });
 
 /** Act 2 advanced by Roland entering the Lighthouse Basement: act 3 and agenda 3 current. */
-function inTheDepths(): PlayTable {
-  const table = atTheBasement();
+function inTheDepths(table: PlayTable = atTheBasement()): PlayTable {
   table.play({ type: 'MoveInvestigator', investigatorId: roland, to: stairwell });
   table.play({ type: 'MoveKey', key: 'blue', to: heldBy(roland) });
   table.startTurn(roland);
@@ -447,7 +468,7 @@ describe('A Light in the Fog captures in the depths', () => {
     table.endTurn(roland);
     table.startTurn(daisy);
 
-    table.useCardAction(daisy, holdingCells, 1);
+    table.useCardAction(daisy, holdingCells, breakTheBarsWithTheYellowKey);
 
     expect(table.board.investigator(roland).captured).toBeFalsy();
   });
@@ -464,7 +485,7 @@ describe('A Light in the Fog act 3', () => {
 
     expect(table.board.keys.find(({ key }) => key === 'black')?.place).toEqual({
       kind: 'card',
-      cardId: theAgendaOrAct(table, 'act'),
+      cardId: theAct(table),
     });
   });
 
@@ -486,7 +507,6 @@ describe('A Light in the Fog act 3', () => {
 
   it('ends in R1 once Roland resigned from the unflooded Moon Room and Daisy from the Gatehouse', () => {
     const table = inTheDepths();
-    const moonRoom = theCopy(codes.theMoonRoom);
     table.play({
       type: 'MoveInvestigator',
       investigatorId: roland,
@@ -500,5 +520,208 @@ describe('A Light in the Fog act 3', () => {
     table.useCardAction(daisy, gatehouse);
 
     expect(table.state.meta.resolution).toBe(LIGHT_IN_THE_FOG_RESOLUTIONS.throughTheMoonRoom);
+  });
+});
+
+describe('A Light in the Fog depths locations', () => {
+  /** Roland, holding `keys`, at the revealed `location` in the depths, in his turn. */
+  function rolandAtRevealed(location: InstanceId, keys: readonly Key[] = []): PlayTable {
+    const table = inTheDepths();
+    table.play({ type: 'RevealLocation', locationId: location });
+    table.play({
+      type: 'MoveInvestigator',
+      investigatorId: roland,
+      to: location,
+      ignoreConnections: true,
+    });
+    for (const key of keys) table.play({ type: 'MoveKey', key, to: heldBy(roland) });
+    return table;
+  }
+
+  it('refuses Roland the resign at the fully flooded Moon Room', () => {
+    const table = rolandAtRevealed(moonRoom);
+    table.play(setFloodLevel(moonRoom, 'full'));
+
+    expect(rejectionOf(() => table.useCardAction(roland, moonRoom))?.code).toBe(
+      'cardActionConditionUnmet',
+    );
+  });
+
+  it.each<{ keys: Key[]; shroud: number }>([
+    { keys: [], shroud: 5 },
+    { keys: ['green'], shroud: 2 },
+  ])(
+    'gives Shrine to Hydra shroud $shroud while Roland there holds the keys $keys',
+    ({ keys, shroud }) => {
+      const table = rolandAtRevealed(shrineToHydra, keys);
+
+      expect(table.board.location(shrineToHydra)).toMatchObject({ shroud });
+    },
+  );
+
+  it.each<{ flood: 'unflooded' | 'partial'; clues: number }>([
+    { flood: 'unflooded', clues: 1 },
+    { flood: 'partial', clues: 0 },
+  ])(
+    'gives Roland $clues clue for investigating the $flood Sunken Archives',
+    ({ flood, clues }) => {
+      const table = rolandAtRevealed(sunkenArchives);
+      table.play(setFloodLevel(sunkenArchives, flood));
+
+      table.investigate(roland, { result: 'pass' });
+
+      expect(table.board.investigator(roland).clues).toBe(clues);
+    },
+  );
+
+  it('fully floods the Sunken Archives and places the black key on it as Roland reveals it', () => {
+    const table = rolandAtRevealed(sunkenArchives);
+
+    expect([
+      table.board.location(sunkenArchives).flood,
+      table.board.keys.find(({ key }) => key === 'black')?.place,
+    ]).toEqual(['full', { kind: 'card', cardId: sunkenArchives }]);
+  });
+});
+
+describe('A Light in the Fog flashbacks', () => {
+  it('lets Roland, holding the white key at the Cliffside, read Flashback XII once: its memory, the tablet out of the bag and 1 clue per investigator for the lead, though Daisy has resigned', () => {
+    const table = lighthouse([], { chaosBag: ['0', 'cultist', 'tablet'] });
+    table.nextPhase();
+    table.play({ type: 'Resign', investigatorId: daisy, immediately: true });
+    table.play({ type: 'MoveInvestigator', investigatorId: roland, to: cliffside });
+    table.play({ type: 'MoveKey', key: 'white', to: heldBy(roland) });
+    table.startTurn(roland);
+
+    table.useCardAction(roland, cliffside);
+    table.answerOnly(`scenario.aLightInTheFog.flashbackToken.tablet`);
+
+    expect([
+      table.state.campaign?.story[INNSMOUTH_STORY.memoriesRecovered],
+      table.state.chaosBag,
+      table.board.investigator(roland).clues,
+    ]).toEqual([
+      { kind: 'list', entries: [INNSMOUTH_MEMORIES.aConversationWithMrMoore] },
+      ['0', 'cultist'],
+      2,
+    ]);
+    expect(rejectionOf(() => table.useCardAction(roland, cliffside))?.code).toBe(
+      'cardActionLimitReached',
+    );
+  });
+
+  it('lets Roland, holding the purple key at the Deep One Nursery, read Flashback XIII: its memory and the cultist out of the bag, without clues', () => {
+    const inDepths = inTheDepths(
+      atTheBasement(lighthouse([], { chaosBag: ['0', 'cultist', 'tablet'] })),
+    );
+    inDepths.play({ type: 'RevealLocation', locationId: deepOneNursery });
+    inDepths.play({
+      type: 'MoveInvestigator',
+      investigatorId: roland,
+      to: deepOneNursery,
+      ignoreConnections: true,
+    });
+    inDepths.play({ type: 'MoveKey', key: 'purple', to: heldBy(roland) });
+
+    inDepths.useCardAction(roland, deepOneNursery);
+    inDepths.answerOnly(`scenario.aLightInTheFog.flashbackToken.cultist`);
+
+    expect([
+      inDepths.state.campaign?.story[INNSMOUTH_STORY.memoriesRecovered],
+      inDepths.state.chaosBag,
+      inDepths.board.investigator(roland).clues,
+    ]).toEqual([
+      { kind: 'list', entries: [INNSMOUTH_MEMORIES.theLifecycleOfADeepOne] },
+      ['0', 'tablet'],
+      0,
+    ]);
+  });
+
+  it('offers only the tokens still in the bag: the cultist alone once the tablet is gone, without asking', () => {
+    const table = lighthouse([], { chaosBag: ['0', 'cultist'] });
+    table.nextPhase();
+    table.play({ type: 'MoveInvestigator', investigatorId: roland, to: cliffside });
+    table.play({ type: 'MoveKey', key: 'white', to: heldBy(roland) });
+    table.startTurn(roland);
+
+    table.useCardAction(roland, cliffside);
+
+    expect(table.state.chaosBag).toEqual(['0']);
+  });
+});
+
+describe('A Light in the Fog resolutions', () => {
+  /** The changes a resolution proposes once the game of `table` has ended with `outcome`, answering the key questions with `answers`. */
+  function proposed(table: PlayTable, outcome: ScenarioOutcome, answers: number[]): string[] {
+    const ended: GameState = { ...table.state, meta: { ...table.state.meta, ended: true } };
+    const proposal = campaign.askResolution(ctx, ended, lightInTheFogResolutions, outcome, answers);
+    return resolutionSummary(proposal?.kind === 'changes' ? proposal.changes : undefined);
+  }
+  const yesBlackNoRed = [0, 1];
+  const noBlackYesRed = [1, 0];
+  const prefix = 'scenario.aLightInTheFog.resolution';
+
+  it('R1 has the players note the diving suits, then records the map of Y’ha-nthlei for the black key on the act and 2 experience each for Oceiros in the victory display', () => {
+    expect(
+      proposed(
+        inTheDepths(),
+        { kind: 'resolution', id: LIGHT_IN_THE_FOG_RESOLUTIONS.throughTheMoonRoom },
+        yesBlackNoRed,
+      ),
+    ).toEqual([
+      `${prefix}.divingSuit`,
+      `${INNSMOUTH_STORY.possessAMapOfYhanthlei}: true`,
+      `${prefix}.relics`,
+      'AwardXp 2',
+      'AwardXp 2',
+      `${prefix}.doNotSpend`,
+    ]);
+  });
+
+  it('R2 records the key to Y’ha-nthlei for the red key on the act and 2 experience each for Oceiros', () => {
+    expect(
+      proposed(
+        inTheDepths(),
+        { kind: 'resolution', id: LIGHT_IN_THE_FOG_RESOLUTIONS.intoTheWoods },
+        noBlackYesRed,
+      ),
+    ).toEqual([
+      `${INNSMOUTH_STORY.possessTheKeyToYhanthlei}: true`,
+      `${prefix}.relics`,
+      'AwardXp 2',
+      'AwardXp 2',
+      `${prefix}.doNotSpend`,
+    ]);
+  });
+
+  it('R3 kills Roland and Daisy and loses the campaign', () => {
+    expect(
+      proposed(inTheDepths(), { kind: 'resolution', id: LIGHT_IN_THE_FOG_RESOLUTIONS.drowned }, []),
+    ).toEqual(['MarkKilled', 'MarkKilled', 'EndCampaign']);
+  });
+
+  it.each<{ agenda: string; advances: number; expected: string[] }>([
+    {
+      agenda: 'The Tide Rises (agenda 3), R4: the keys and the experience',
+      advances: 0,
+      expected: [
+        `${INNSMOUTH_STORY.possessAMapOfYhanthlei}: true`,
+        `${prefix}.relics`,
+        'AwardXp 2',
+        'AwardXp 2',
+        `${prefix}.doNotSpend`,
+      ],
+    },
+    {
+      agenda: 'Terror at Falcon Point (agenda 4), R3: each investigator killed',
+      advances: 1,
+      expected: ['MarkKilled', 'MarkKilled', 'EndCampaign'],
+    },
+  ])('no resolution under $agenda', ({ advances, expected }) => {
+    const table = inTheDepths();
+    for (let advance = 0; advance < advances; advance++)
+      table.play({ type: 'Advance', deck: 'agenda' });
+
+    expect(proposed(table, { kind: 'noResolution' }, yesBlackNoRed)).toEqual(expected);
   });
 });

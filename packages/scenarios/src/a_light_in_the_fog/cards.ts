@@ -3,7 +3,6 @@ import {
   advanceAct,
   afterAttacking,
   atStage,
-  gainClues,
   keysControlled,
   readFlashback,
   removeChaosToken,
@@ -14,6 +13,7 @@ import {
   cardCode,
   cardDbFrom,
   cardSteps,
+  chaosTokensInBagOrSealed,
   changeFloodLevel,
   duringPhase,
   eachInPlay,
@@ -425,7 +425,9 @@ const intoTheReflectingPool: CardAction = {
 /**
  * Holding Cells' "[action] Test [combat] (3) to break the bars or [agility] (3) to pick the locks.
  * If you control the yellow key, this test automatically succeeds. If you succeed, free an
- * investigator who is captured here": with the yellow key the investigator frees one at once.
+ * investigator who is captured here": with the yellow key the investigator frees one at once,
+ * without the test, which still takes place (FAQ, "Automatic Failure/Success"): cards committed to
+ * it and "if you succeed" effects are the players' (#3521).
  */
 const capturedHere = {
   ref: 'pick',
@@ -454,14 +456,35 @@ const breakTheBars: readonly CardAction[] = [
 /** The chaos tokens a flashback of this scenario offers to remove for the rest of the campaign. */
 const FLASHBACK_TOKENS = ['cultist', 'tablet', 'elderThing'] as const;
 
+/** The choice of chaos token a flashback removes. */
+const FLASHBACK_TOKEN_DECISION = decisionId('aLightInTheFog.flashbackToken');
+
+/**
+ * "The lead investigator gains 1 [per_investigator] clues from the token pool" (Flashback XII
+ * only), counted by the investigators who started the scenario (Rules Reference, "Per
+ * Investigator"), so one who has resigned still counts.
+ */
+const leadGainsOneCluePerInvestigator: AbilityEffect = {
+  type: 'MoveTokens',
+  token: 'clue',
+  amount: perInvestigator(1),
+  from: 'pool',
+  to: { investigator: lead() },
+};
+
 /**
  * A location's "[fast] If you control the [key] key: … Read Flashback [n] in the Campaign Guide",
- * with what the flashback does: its memory under "Memories Recovered", "Choose and remove one of
- * the following chaos tokens from the chaos bag for the remainder of the campaign ([cultist],
- * [tablet], or [elder_thing])", and "The lead investigator gains 1 [per_investigator] clues from
- * the token pool". A flashback is read once, so the action is limited to once per game.
+ * with what the flashback does: its memory under "Memories Recovered", then "Choose and remove one
+ * of the following chaos tokens from the chaos bag for the remainder of the campaign ([cultist],
+ * [tablet], or [elder_thing])", offering only those still in the bag, then what else it gives
+ * (`after`). A flashback is read once, so the action is limited to once per game.
  */
-const flashbackAction = (key: Key, flashback: number, memory: InnsmouthMemory): CardAction => ({
+const flashbackAction = (
+  key: Key,
+  flashback: number,
+  memory: InnsmouthMemory,
+  after: readonly AbilityEffect[] = [],
+): CardAction => ({
   free: true,
   limit: { per: 'game', group: true },
   condition: youControl(key),
@@ -472,15 +495,13 @@ const flashbackAction = (key: Key, flashback: number, memory: InnsmouthMemory): 
       ...FLASHBACK_TOKENS.map((token) => ({
         id: token,
         label: `${texts}.flashbackToken.${token}`,
+        when: { kind: 'valueOf', value: chaosTokensInBagOrSealed(token), min: 1 } as const,
         effects: [removeChaosToken(token, 'campaign')],
       })),
     ]),
-    forEachCard(eachInvestigator(), gainClues(1, lead())),
+    ...after,
   ],
 });
-
-/** The choice of chaos token a flashback removes. */
-const FLASHBACK_TOKEN_DECISION = decisionId('aLightInTheFog.flashbackToken');
 
 /** "Forced – After [this location] is revealed: Place the set-aside [key] key on it." */
 const keyOnReveal = (key: Key): AbilityEffect => ({
@@ -619,7 +640,11 @@ export const lightInTheFogOwnCardDefs: readonly CardStats[] = [
     name: 'Falcon Point Cliffside',
     shroud: 1,
     cluesPerInvestigator: 1,
-    actions: [flashbackAction('white', 12, INNSMOUTH_MEMORIES.aConversationWithMrMoore)],
+    actions: [
+      flashbackAction('white', 12, INNSMOUTH_MEMORIES.aConversationWithMrMoore, [
+        leadGainsOneCluePerInvestigator,
+      ]),
+    ],
   }),
   falconPoint({
     code: codes.lighthouseKeepersCottage,

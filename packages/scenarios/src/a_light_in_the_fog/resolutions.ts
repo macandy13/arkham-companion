@@ -18,7 +18,10 @@ const keyPrefix = 'scenario.aLightInTheFog.resolution';
  * "Was the [key] key on the current act when the game ended?": the players answer, as the log
  * keeps no key positions; yes records what the key stands for.
  */
-function keyOnTheAct(key: 'black' | 'red', storyKey: string): ResolutionStep {
+function keyOnTheAct(
+  key: 'black' | 'red',
+  storyKey: typeof story.possessAMapOfYhanthlei | typeof story.possessTheKeyToYhanthlei,
+): ResolutionStep {
   return {
     kind: 'decide',
     questionKey: `${keyPrefix}.${key}Key.question`,
