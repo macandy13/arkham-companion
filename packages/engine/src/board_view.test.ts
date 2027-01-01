@@ -2762,6 +2762,26 @@ describe('cardsIn', () => {
   });
 });
 
+describe('cardsOnLocation', () => {
+  it('lists the cards attached to a location, then the story assets at it, not its enemies or vehicles', () => {
+    const { context, state } = newGame()
+      .withLocation(study, blankLocation('study'))
+      .withInvestigator(alice, { locationId: study })
+      .withCard(instanceId('locked_door'), blankTreachery('locked_door'), attachedTo(study))
+      .withCard(instanceId('bystander'), blankAsset('bystander'), atLocation(study))
+      .withCard(instanceId('lurker'), blankEnemy('lurker'), atLocation(study))
+      .withCard(instanceId('car'), blankAsset('car', { vehicle: {} }), atLocation(study))
+      .start();
+
+    const cards = boardView(context, state).cardsOnLocation(study);
+
+    expect(cards.map((card) => card.id)).toEqual([
+      instanceId('locked_door'),
+      instanceId('bystander'),
+    ]);
+  });
+});
+
 describe('cardFace', () => {
   it('reads one card by its id: an enemy with its traits and picture', () => {
     const { context, state } = newGame()

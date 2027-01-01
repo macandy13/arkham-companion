@@ -1970,6 +1970,22 @@ export class BoardView {
   }
 
   /**
+   * The cards a location's tile and details show as tucked under it: those attached to it, then
+   * those lying at it that are neither enemies (the map's pieces, `enemiesAt`) nor vehicles (plates,
+   * `vehiclesAt`), such as a story asset an act puts into play there (Maria DeSilva at the
+   * Curiositie Shoppe), whose actions players otherwise find only in the turn row.
+   */
+  cardsOnLocation(location: InstanceId): readonly CardFaceView[] {
+    const lying = this.cardsIn({ kind: 'atLocation', locationId: location }).filter(
+      (card) =>
+        card.type !== 'enemy' &&
+        cardStats(this.ctx.cards, requireCard(this.state.cards, card.id).code).vehicle ===
+          undefined,
+    );
+    return [...this.cardsIn({ kind: 'attachedTo', hostId: location }), ...lying];
+  }
+
+  /**
    * The tokens on the card `id`, by kind, left out while there are none (`CardInstance.tokens`):
    * every kind on every card, so a by-hand control can show and change what card text put there,
    * such as horror on a location (Curtain Call) or clues on an enemy (Fanatic).
