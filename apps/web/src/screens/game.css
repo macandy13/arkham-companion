@@ -80,14 +80,22 @@
 }
 
 /*
- * The controls stand on the open table in a shade that deepens away from the map. The map runs on
- * under it (map.css), so what the players drag or zoom that way dims instead of being cut off.
+ * The header, the status row and the controls stand on the open table in a shade that deepens away
+ * from the map. The map runs on under it (map.css), so what the players drag or zoom that way dims
+ * instead of being cut off.
  */
-#board:not([data-view])::before {
+#board:not([data-view])::before,
+#board:not([data-view])::after {
   content: '';
   z-index: var(--layer-controls-shade);
   pointer-events: none;
   background: var(--controls-shade-foot);
+}
+
+#board:not([data-view])::after {
+  grid-area: header / 1 / status / -1;
+  margin-block-end: calc(-1 * var(--controls-shade-reach));
+  background: var(--controls-shade-head);
 }
 
 #board:not([data-view], [data-controls='side'])::before {
@@ -100,11 +108,10 @@
   background: var(--controls-shade-side);
 }
 
-/* The header is the playmat's top row, shaded so its cards read over the table, centred like it. */
+/* The header is the playmat's top row, its cards centred like it. */
 #board > header {
   position: relative;
   grid-area: header;
-  background: var(--header-shade);
   display: flex;
   justify-content: center;
   gap: var(--header-gap);
@@ -206,13 +213,13 @@
   grid-area: map;
 }
 
-/* Between their pieces the controls let the map under them be dragged. */
-#board[data-controls] > :is(#investigators, #turn),
+/* Between their pieces the header, the status row and the controls let the map under them be dragged. */
+#board[data-controls] > :is(header, #status, #investigators, #turn),
 #board[data-controls] > #investigators > section {
   pointer-events: none;
 }
 
-#board[data-controls] > #turn > *,
+#board[data-controls] > :is(header, #status, #turn) > *,
 #board[data-controls] > #investigators > :not(section),
 #board[data-controls] > #investigators > section > * {
   pointer-events: auto;

@@ -33,9 +33,9 @@ for (const viewport of tablets) {
 }
 
 // Journey: two investigators share the foot of the table. Only Roland, whose turn it is, has his
-// panel there; the players zoom into Arkham, which runs on dimmed under the controls, drag it from
-// a gap between them, and tap the Fake Seeker's portrait to see their numbers.
-test('look at the other investigator over a map that runs on under the controls', async ({
+// panel there; the players zoom into Arkham, which runs on dimmed under the header and the
+// controls, drag it from a gap between them, and tap the Fake Seeker's portrait to see their numbers.
+test('look at the other investigator over a map that runs on under the header and the controls', async ({
   page,
   isMobile,
 }) => {
@@ -45,6 +45,7 @@ test('look at the other investigator over a map that runs on under the controls'
   const roland = investigators.getByRole('region', { name: 'Roland Banks' });
   const seeker = investigators.getByRole('region', { name: 'Fake Seeker' });
   const southside = page.getByRole('figure', { name: 'Arkham' }).locator('[data-location]').last();
+  const northside = page.getByRole('figure', { name: 'Arkham' }).locator('[data-location]').first();
 
   await test.step('Only Roland Banks, whose turn it is, has his panel at the foot', async () => {
     await expect(roland).toBeVisible();
@@ -78,6 +79,20 @@ test('look at the other investigator over a map that runs on under the controls'
     await page.mouse.move(gap.x, gap.y - 81);
     await page.mouse.up();
     await expect.poll(async () => (await southside.boundingBox())!.y).toBeLessThan(before - 40);
+  });
+
+  await test.step('Dragged down from a gap in the status row, the map runs on under the header', async () => {
+    const before = (await northside.boundingBox())!.y;
+    const round = (await page.getByRole('heading', { name: 'Round 1' }).boundingBox())!;
+    const gap = { x: round.x + round.width + 40, y: round.y + round.height / 2 };
+    await page.mouse.move(gap.x, gap.y);
+    await page.mouse.down();
+    await page.mouse.move(gap.x, gap.y + 30, { steps: 5 });
+    await waitUntilSettled(page);
+    await page.mouse.move(gap.x, gap.y + 31);
+    await page.mouse.up();
+    await expect.poll(async () => (await northside.boundingBox())!.y).toBeGreaterThan(before + 15);
+    expect((await northside.boundingBox())!.y).toBeLessThan(round.y);
   });
 
   await test.step('A tap on the Fake Seeker’s portrait brings their panel up', async () => {

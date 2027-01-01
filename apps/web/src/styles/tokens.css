@@ -406,7 +406,7 @@
   /* The keyboard focus ring, in the accent colour. */
   --focus-ring-width: 2px;
   /*
-   * The map's drawing and the shade over it where it runs on under the controls, both below
+   * The map's drawing and the shade over it where it runs on under the header and the controls, both below
    * everything else on the board: the controls, the map's buttons and any dialog.
    */
   --layer-map-drawing: -2;
@@ -435,6 +435,12 @@
   /* The shade the investigators and the turn dock stand on, from clear at the map to nearly black. */
   --controls-shade-foot: linear-gradient(
     to bottom,
+    transparent,
+    rgb(1 7 7 / 84%) var(--controls-shade-reach)
+  );
+  /* The same over the map behind the header and the status row, clear at its foot. */
+  --controls-shade-head: linear-gradient(
+    to top,
     transparent,
     rgb(1 7 7 / 84%) var(--controls-shade-reach)
   );
@@ -1413,6 +1419,11 @@
   --header-shade: linear-gradient(to bottom, rgb(250 245 232 / 90%), rgb(250 245 232 / 35%));
   --controls-shade-foot: linear-gradient(
     to bottom,
+    transparent,
+    rgb(250 245 232 / 86%) var(--controls-shade-reach)
+  );
+  --controls-shade-head: linear-gradient(
+    to top,
     transparent,
     rgb(250 245 232 / 86%) var(--controls-shade-reach)
   );
