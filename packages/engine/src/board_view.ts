@@ -1913,6 +1913,19 @@ export class BoardView {
     return requireInvestigator(this.state, investigator).locationId;
   }
 
+  /**
+   * The map the card `id` lies on: a location's own, else that of the location it is at
+   * (`locationOfCard`: standing there, attached to a card there, in the threat area of an
+   * investigator there); none for a card on no map. The screen draws only one map at a time, so a
+   * change to a card on another map is pinned to that map's tab (MT.2).
+   */
+  mapOfCard(id: InstanceId): MapId | undefined {
+    const card = this.state.cards[id];
+    const at = card && locationOfCard(this.state, card);
+    const location = at === undefined ? undefined : this.state.cards[at];
+    return location?.zone.kind === 'location' ? location.zone.mapId : undefined;
+  }
+
   /** The printed names of the in-play locations on `map`, in map order. */
   locationsOn(map: MapId): CardName[] {
     return this.locations.filter((location) => location.map === map).map((l) => l.name);

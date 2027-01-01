@@ -83,7 +83,13 @@ function betweenAnchor(
 function beyondFrame(selectors: readonly string[], root: ParentNode): Anchor | undefined {
   const element = selectors
     .flatMap((selector) => [...root.querySelectorAll(selector)])
-    .find((each) => each.closest('#map') !== null && hasSize(each.getBoundingClientRect()));
+    .find((each) => {
+      const frame = each.closest('#map');
+      const box = each.getBoundingClientRect();
+      // A place still inside the frame but out of the window (a map taller than the screen) has
+      // no edge to point from; its step is told on its page.
+      return frame !== null && hasSize(box) && !centreInside(box, frame.getBoundingClientRect());
+    });
   const frame = element?.closest('#map');
   if (!element || !frame) return undefined;
   const sideOf = (): FrameSide => {

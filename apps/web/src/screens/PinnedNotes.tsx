@@ -1,4 +1,5 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type RefObject } from 'react';
+import { assertNever } from '@arkham/util';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import type { LogLine } from '../log/gameLog';
@@ -165,10 +166,7 @@ function PinnedNote({ note, kicker, onOpen }: { note: Note; kicker: string; onOp
   });
   return (
     <>
-      {note.anchor.mark.kind === 'ring' && <span ref={mark} data-part="pinned-ring" />}
-      {note.anchor.mark.kind === 'edge' && (
-        <span ref={mark} data-part="pinned-edge" data-side={note.anchor.mark.side} />
-      )}
+      <Mark mark={note.anchor.mark} at={mark} />
       <aside ref={slip} aria-labelledby={heading} data-bubble="note">
         <h2 id={heading}>{kicker}</h2>
         <button type="button" title={t('pinnedNotes.open')} onClick={onOpen}>
@@ -185,4 +183,21 @@ function PinnedNote({ note, kicker, onOpen }: { note: Note; kicker: string; onOp
       </aside>
     </>
   );
+}
+
+/**
+ * The mark beside a note's place: a ring around it, an arrow on the map's edge pointing towards it,
+ * or none (the middle of the line between two locations).
+ */
+function Mark({ mark, at }: { mark: Anchor['mark']; at: RefObject<HTMLSpanElement | null> }) {
+  switch (mark.kind) {
+    case 'ring':
+      return <span ref={at} data-part="pinned-ring" />;
+    case 'edge':
+      return <span ref={at} data-part="pinned-edge" data-side={mark.side} />;
+    case 'none':
+      return null;
+    default:
+      return assertNever(mark);
+  }
 }
