@@ -1,16 +1,20 @@
 import { sum } from '@arkham/util';
 import {
+  cardsInZones,
   currentCard,
   enemiesMatching,
   locationOfCard,
   locationsMatching,
+  matchesStats,
+  type AbilityCondition,
+  type CardCode,
   type CardFilter,
   type CardInstance,
   type Event,
   type InstanceId,
   type PlayTable,
+  type Zone,
 } from '@arkham/engine';
-import { nearestWhere } from './goal_bot';
 
 /**
  * What the current act's objective asks of the investigators, read from the act's abilities that
@@ -44,7 +48,70 @@ export function actObjective(table: PlayTable): ActObjective | undefined {
       if (trait) enemies.push({ trait });
     }
   }
+  if (resigningAdvancesAct(table)) locations.push(...resignLocations(table));
   return locations.length + enemies.length > 0 ? { locations, enemies } : undefined;
+}
+
+/**
+ * The locations in play on `table` whose card offers "[action] Resign." (In Too Deep's Railroad
+ * Station, The Pit of Despair's Sealed Exit): where an escape by resigning leads.
+ */
+function resignLocations(table: PlayTable): CardFilter[] {
+  return table.board.locations.flatMap(({ id }) => {
+    const code = table.state.cards[id]?.code;
+    const actions = code === undefined ? [] : (table.ctx.cards.get(code)?.actions ?? []);
+    return actions.some(({ designator }) => designator === 'resign') ? [{ code: code! }] : [];
+  });
+}
+
+/**
+ * Whether resigning is how the current act on `table` advances: an ability that advances it once
+ * every investigator has left and at least one resigned (In Too Deep's and The Pit of Despair's
+ * escapes), so the bots resign there rather than fight on.
+ */
+export function resigningAdvancesAct(table: PlayTable): boolean {
+  const act = currentCard(table.state, 'act');
+  const abilities = act ? (table.ctx.cards.get(act.code)?.abilities ?? []) : [];
+  return abilities.some(
+    ({ window, effects, condition }) =>
+      window.on === 'eliminated' &&
+      effects.some((effect) => effect.type === 'Advance' && effect.deck === 'act') &&
+      condition !== undefined &&
+      asksForResigned(condition),
+  );
+}
+
+/** Whether `condition`, or one it combines, asks that the investigators left by resigning. */
+function asksForResigned(condition: AbilityCondition): boolean {
+  if (condition.kind === 'left') return condition.status === 'resigned';
+  return condition.kind === 'allOf' && condition.conditions.some(asksForResigned);
+}
+
+/**
+ * Whether only the players can advance the current act on `table`: no clues advance it
+ * (`ActView.advance`) and nothing on its card does ("if a single investigator spends the requisite
+ * number of clues", Witch Hauntings), so the app leaves it to the advance button. The superman
+ * style presses it (`playerStep`), as such an act is no objective the bots could play towards.
+ * Never the last act: advancing that asks the players for the resolution, which would let the
+ * style pick any ending instead of playing to one.
+ */
+export function actAdvancesOnlyByHand(table: PlayTable): boolean {
+  const act = currentCard(table.state, 'act');
+  const view = table.board.act;
+  if (!act || !view || view.advance) return false;
+  const deck: Zone =
+    view.number === undefined ? { kind: 'actDeck' } : { kind: 'actDeck', number: view.number };
+  const last = cardsInZones(table.ctx, table.state, [deck], {}).length <= 1;
+  return !last && !advancesAct(table.ctx.cards.get(act.code));
+}
+
+/** Whether an Advance of the act deck sits anywhere in `value`, nested effects included. */
+function advancesAct(value: unknown): boolean {
+  if (Array.isArray(value)) return value.some(advancesAct);
+  if (typeof value !== 'object' || value === null) return false;
+  const record = value as Readonly<Record<string, unknown>>;
+  if (record['type'] === 'Advance' && record['deck'] === 'act') return true;
+  return Object.values(record).some(advancesAct);
 }
 
 /**
@@ -59,13 +126,17 @@ const DEFEAT_HITS = 5;
  * On 240 realistic games of seed 5 they took Easy and Standard wins from 25 to 45 of 200; double
  * (20, -12) won 38 and half (5, -3) 30.
  */
-const OBJECTIVE_POINTS = { hit: 10, move: -6 } as const;
+const OBJECTIVE_POINTS = { hit: 10, move: -6, escape: 100, uncovered: 50 } as const;
 
 /**
  * The points for the way `after` moved towards the objective of `before`'s act, with the `events`
  * logged in between: each damage dealt to an objective enemy and each defeat of one
  * (`DEFEAT_HITS`), and each move the investigators together came closer to the nearest objective
- * location or enemy. None when the act has no objective the bots can play towards.
+ * location or enemy, and each investigator who resigned where resigning advances the act
+ * (`escape`, outweighing the look ahead's usual cost of a resign), and each objective enemy
+ * brought out from beneath a location (`uncovered`, Smoke and Mirrors' hidden Elite cultists,
+ * outweighing the clues the act's action spends on it). None when the act has no
+ * objective the bots can play towards.
  */
 export function objectivePoints(
   before: PlayTable,
@@ -82,7 +153,13 @@ export function objectivePoints(
     damageOn(objectiveEnemies(after, objective)) -
     damageOn(targetsBefore.filter(({ id }) => !defeated.includes(id))) +
     DEFEAT_HITS * targetsBefore.filter(({ id }) => defeated.includes(id)).length;
+  const escaped = resigningAdvancesAct(before)
+    ? events.filter(({ type }) => type === 'InvestigatorResigned').length
+    : 0;
+  const uncovered = hiddenEnemies(before, objective) - hiddenEnemies(after, objective);
   return (
+    OBJECTIVE_POINTS.uncovered * uncovered +
+    OBJECTIVE_POINTS.escape * escaped +
     OBJECTIVE_POINTS.hit * hits +
     OBJECTIVE_POINTS.move *
       (movesToObjective(after, objective) - movesToObjective(before, objective))
@@ -99,13 +176,39 @@ function objectiveEnemies(table: PlayTable, objective: ActObjective): CardInstan
   return Object.values(table.state.cards).filter(({ id }) => ids.has(id));
 }
 
+/**
+ * How many cards the objective asks to defeat lie beneath the locations in play on `table`, by
+ * the objective's traits or card codes (the filters `actObjective` reads).
+ */
+function hiddenEnemies(table: PlayTable, objective: ActObjective): number {
+  return hiddenEnemyHosts(table, objective).length;
+}
+
+/** The location each objective card beneath a location in play lies under, one entry per card. */
+function hiddenEnemyHosts(table: PlayTable, objective: ActObjective): InstanceId[] {
+  const locations = new Set(table.board.locations.map(({ id }) => id));
+  return Object.values(table.state.cards).flatMap(({ zone, code }) =>
+    zone.kind === 'beneath' &&
+    locations.has(zone.hostId) &&
+    objective.enemies.some((filter) => isObjectiveCard(table, code, filter))
+      ? [zone.hostId]
+      : [],
+  );
+}
+
+/** Whether a card of `code` is one `filter` names, by what is printed on it (`matchesStats`). */
+function isObjectiveCard(table: PlayTable, code: CardCode, filter: CardFilter): boolean {
+  const stats = table.ctx.cards.get(code);
+  return stats !== undefined && matchesStats(stats, filter);
+}
+
 function damageOn(enemies: readonly CardInstance[]): number {
   return sum(enemies.map(({ tokens }) => tokens.damage ?? 0));
 }
 
 /**
  * How many moves the active investigators have to make, together, to reach the nearest objective
- * location or objective enemy each; one with no way to any counts none.
+ * location, objective enemy or location an objective enemy lies beneath each; one with no way to any counts none.
  */
 function movesToObjective(table: PlayTable, objective: ActObjective): number {
   const { board, ctx, state } = table;
@@ -114,6 +217,7 @@ function movesToObjective(table: PlayTable, objective: ActObjective): number {
       locationsMatching(ctx, state, filter).map(({ id }) => id),
     ),
     ...objectiveEnemies(table, objective).flatMap((enemy) => locationOfCard(state, enemy) ?? []),
+    ...hiddenEnemyHosts(table, objective),
   ]);
   if (targets.size === 0) return 0;
   return sum(
@@ -121,7 +225,37 @@ function movesToObjective(table: PlayTable, objective: ActObjective): number {
       const at = board.locationOf(id);
       return at === undefined
         ? 0
-        : (nearestWhere(board, at, (location) => targets.has(location))?.moves ?? 0);
+        : (movesPastBarriers(board, at, (location) => targets.has(location)) ?? 0);
     }),
   );
+}
+
+/**
+ * The fewest moves from `from` to a `wanted` location, each barrier on the way counting as one
+ * more (In Too Deep): removing a barrier then brings the investigators as much closer as a move
+ * does, so the look ahead plays the parleys that clear the way. `undefined` when none is reachable.
+ */
+function movesPastBarriers(
+  board: PlayTable['board'],
+  from: InstanceId,
+  wanted: (location: InstanceId) => boolean,
+): number | undefined {
+  const best = new Map<InstanceId, number>([[from, 0]]);
+  const open: InstanceId[] = [from];
+  const done = new Set<InstanceId>();
+  while (open.length > 0) {
+    open.sort((a, b) => best.get(a)! - best.get(b)!);
+    const at = open.shift()!;
+    if (done.has(at)) continue;
+    done.add(at);
+    const moves = best.get(at)!;
+    if (wanted(at)) return moves;
+    for (const next of board.connectedTo(at)) {
+      const cost = moves + 1 + board.barriersBetween(at, next);
+      if (cost >= (best.get(next) ?? Infinity)) continue;
+      best.set(next, cost);
+      open.push(next);
+    }
+  }
+  return undefined;
 }

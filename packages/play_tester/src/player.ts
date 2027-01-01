@@ -1,7 +1,8 @@
 import type { PlayTable } from '@arkham/engine';
 import type { DeckBot } from './deck_bot';
-import { goalWeights } from './goal_bot';
+import { goalWeights, resigns } from './goal_bot';
 import { lookaheadStep } from './lookahead_bot';
+import { actAdvancesOnlyByHand } from './objective';
 import { isRare, offeredSteps, rareShareWeights } from './random_bot';
 import { PLAY_STYLES, type PlayStyle, type SeededRandom } from './run';
 import type { Step } from './steps';
@@ -11,7 +12,8 @@ import { drawnTestAnswer } from './test_answers';
  * The player's next step on `table` in a run of `style` (`PLAY_STYLES`): with the style's
  * randomness a random step (`randomStep`), else the deck bot's step, which leaves the steps
  * without a card to the lookahead bot planning with the hand; the `shortcut` style first advances
- * an act by hand once its objective is due (`objectiveByHand`). A random step waits while the deck
+ * an act by hand once its objective is due (`objectiveByHand`), the `superman` style only an act
+ * nothing but the advance button moves on (`actAdvancesOnlyByHand`). A random step waits while the deck
  * bot has steps queued (a card's cost before its effect), so it never cuts a card play in half.
  */
 export function playerStep(
@@ -20,8 +22,9 @@ export function playerStep(
   random: SeededRandom,
   deck: DeckBot,
 ): Step {
-  const { randomness, rareShare, objectivesByHand } = PLAY_STYLES[style];
-  if (objectivesByHand && !deck.busy && objectiveByHand(table)) return { verb: 'advanceActByHand' };
+  const { randomness, rareShare, objectivesByHand, superman } = PLAY_STYLES[style];
+  const byHand = objectivesByHand || (superman && actAdvancesOnlyByHand(table));
+  if (byHand && !deck.busy && objectiveByHand(table)) return { verb: 'advanceActByHand' };
   if (!deck.busy && random.fraction() < randomness) return randomStep(table, random, rareShare);
   return deck.step(table, random, (now, r) => lookaheadStep(now, r, deck));
 }
@@ -78,14 +81,4 @@ export function goalStep(table: PlayTable, random: SeededRandom): Step {
   if (drawn) return drawn;
   const offered = offeredSteps(table);
   return offered[random.pickWeighted(goalWeights(table, offered))]!;
-}
-
-/** Whether `step` is a card action that resigns (a location's "[action] Resign."). */
-function resigns(table: PlayTable, step: Step): boolean {
-  if (step.verb !== 'useCardAction') return false;
-  const turn = table.board.turn;
-  return (
-    turn !== undefined &&
-    table.board.cardAction(turn, step.card, step.action)?.designator === 'resign'
-  );
 }
