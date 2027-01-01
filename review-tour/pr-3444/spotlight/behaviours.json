@@ -1,5 +1,5 @@
 {
-  "head": "e18bcf8643d3c308dbc457cf963575a0bfaee151",
+  "head": "c733f3629d843d5c9f908efc6e9a15ab0ebc59a9",
   "behaviours": [
     {
       "texts": [
@@ -23,16 +23,6 @@
       "test": "game_screen.spec.ts › The Barrier’s back shows in place once the players said yes",
       "tablet": {
         "after": "after-spotlight-5270e11b7df01d3e6458-26b60db82efe91498b29-0-end.png"
-      },
-      "phone": {}
-    },
-    {
-      "texts": [],
-      "test": "game_screen.spec.ts › the Attic’s connections ticked in the menu its 1838f s the Parlor connected as a card connects them",
-      "goldens": 1,
-      "tablet": {
-        "before": "before-golden-screenshot_shots_game_screen.spec.ts_the-Attic_s-connections-ticked-in-the-menu-its-1838f-s-the-Parlor-connected-as-a-card-connects-them.png",
-        "after": "after-golden-screenshot_shots_game_screen.spec.ts_the-Attic_s-connections-ticked-in-the-menu-its-1838f-s-the-Parlor-connected-as-a-card-connects-them.png"
       },
       "phone": {}
     }
