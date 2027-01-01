@@ -123,8 +123,9 @@ function tankDrawsTheChamber(state: GameState): GameState {
 }
 
 /**
- * `tankDrawsTheChamber`, then Key to the Chamber attached to it, as a player does by hand: "You
- * cannot enter The Hidden Chamber unless Key to the Chamber is attached to The Hidden Chamber."
+ * `tankDrawsTheChamber`, then Key to the Chamber moved straight onto it, a shortcut for drawing the
+ * Key and using its action (tested on its own): "You cannot enter The Hidden Chamber unless Key to
+ * the Chamber is attached to The Hidden Chamber."
  */
 function tankUnlocksTheChamber(state: GameState): GameState {
   const drawn = tankDrawsTheChamber(state);
@@ -433,6 +434,69 @@ describe('Blood on the Altar: The Hidden Chamber and the acts', () => {
       kind: 'atLocation',
       locationId: chamber,
     });
+  });
+
+  it('gives the tank control of Key to the Chamber as he draws it, and its free action attaches it to The Hidden Chamber next door', () => {
+    const start = started();
+    const chamberDoor = chamberHost(start);
+    const chamberDrawn = tankDrawsTheChamber(start);
+    const key = onlyCopyOf(chamberDrawn, codes.keyToTheChamber);
+    const keyZone = chamberDrawn.cards[key]!.zone;
+    if (keyZone.kind !== 'beneath') throw new Error('Key to the Chamber is not beneath a location');
+    const chamber = onlyCopyOf(chamberDrawn, codes.theHiddenChamber);
+    const keyDrawn = stateAfter(
+      ctx,
+      chamberDrawn,
+      {
+        type: 'MoveInvestigator',
+        investigatorId: tank,
+        to: keyZone.hostId,
+        ignoreConnections: true,
+      },
+      { type: 'DrawCard', investigatorId: tank, from: beneath(keyZone.hostId) },
+    );
+    expect(keyDrawn.cards[key]?.zone).toEqual({ kind: 'playArea', investigatorId: tank });
+
+    const unlocked = stateAfter(
+      ctx,
+      keyDrawn,
+      {
+        type: 'MoveInvestigator',
+        investigatorId: tank,
+        to: chamberDoor,
+        ignoreConnections: true,
+      },
+      { type: 'UseCardAction', investigatorId: tank, cardId: key, action: 0 },
+    );
+
+    expect(unlocked.cards[key]?.zone).toEqual({ kind: 'attachedTo', hostId: chamber });
+  });
+
+  it("refuses Key to the Chamber's action where The Hidden Chamber is not connected", () => {
+    const chamberDrawn = tankDrawsTheChamber(started());
+    const key = onlyCopyOf(chamberDrawn, codes.keyToTheChamber);
+    const keyZone = chamberDrawn.cards[key]!.zone;
+    if (keyZone.kind !== 'beneath') throw new Error('Key to the Chamber is not beneath a location');
+    const keyDrawn = stateAfter(
+      ctx,
+      chamberDrawn,
+      {
+        type: 'MoveInvestigator',
+        investigatorId: tank,
+        to: keyZone.hostId,
+        ignoreConnections: true,
+      },
+      { type: 'DrawCard', investigatorId: tank, from: beneath(keyZone.hostId) },
+    );
+
+    expect(
+      rejectionFrom(ctx, keyDrawn, {
+        type: 'UseCardAction',
+        investigatorId: tank,
+        cardId: key,
+        action: 0,
+      }).code,
+    ).toBe('cardActionConditionUnmet');
   });
 
   it('keeps the tank out of The Hidden Chamber until Key to the Chamber is attached to it', () => {

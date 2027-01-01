@@ -1,7 +1,7 @@
 # Playtest: Blood on the Altar
 
 A checklist for playing _Blood on the Altar_ (Scenario IV of _The Dunwich Legacy_) and Interlude II, _The Survivors_, at the table with the app, from the setup to the interlude.
-The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario"). The app runs the village, the cards beneath the locations, the potential sacrifices and the pile underneath the agenda deck, both acts, the skull and the rounds. Done by hand: the locations' own texts, The Hidden Chamber's locked door and Key to the Chamber, Kidnapped! and every other treachery but Eager for Death, Sordid and Silent and Strange Signs, Servant of Many Mouths' clue and the Powder of Ibn-Ghazi. Note what felt fiddly, so the automation picks the right cards first.
+The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario"). The app runs the village, the cards beneath the locations, the potential sacrifices and the pile underneath the agenda deck, both acts, the skull and the rounds. Done by hand: the locations' own texts, Kidnapped! and every other treachery but Eager for Death, Sordid and Silent and Strange Signs, Servant of Many Mouths' clue and the Powder of Ibn-Ghazi. Note what felt fiddly, so the automation picks the right cards first.
 
 ## Before the game
 
@@ -21,7 +21,7 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 **The village**
 
 - [ ] Each location's free action draws the card beneath it only once there are no clues there, once per game for the whole group.
-- [ ] Drawn, The Hidden Chamber comes into play connected to the location it lay beneath. Entering it needs Key to the Chamber attached (by hand).
+- [ ] Drawn, The Hidden Chamber comes into play connected to the location it lay beneath. Entering it needs Key to the Chamber attached: drawn, the Key goes to the drawer's play area, and its free action attaches it to The Hidden Chamber from a location connected to it.
 
 **Agendas 1 to 3**
 
