@@ -56,6 +56,7 @@ import {
   whenTheAgendaAdvances,
   afterDiscoveringClues,
   afterEngaging,
+  ifCondition,
   afterEntering,
   afterEvaded,
   becomeActAndAgenda,
@@ -78,7 +79,6 @@ import {
   afterNthTokenPlaced,
   afterTheLastClueIsDiscovered,
   thisIsReady,
-  alsoIf,
   anyLocation,
   type GridCell,
   type ResolveDecision,
@@ -4977,7 +4977,7 @@ describe('a ready enemy that gains doom after the last clue is discovered from a
   /** "Forced – After the last clue is discovered from a [[Haunted]] location, if this enemy is ready: Place 1 doom on it." */
   const watcherCard = blankEnemy('watcher', {
     abilities: [
-      alsoIf(
+      ifCondition(
         thisIsReady(),
         afterTheLastClueIsDiscovered({ trait: trait('Haunted') }, placeDoomOnSelf(1)),
       ),
@@ -7814,7 +7814,7 @@ describe('an agenda that takes a resource after the third doom is placed on it',
     /** "… If the hall is in play: Place 1 resource on it." */
     const hallCountingAgenda = blankAgenda('hall_counting_agenda', fixed(9), {
       abilities: [
-        alsoIf(
+        ifCondition(
           thereAre(eachInPlay({ code: cardCode('hall') }), { min: 1 }),
           afterNthTokenPlaced('doom', 3, placeResourcesOnSelf(1)),
         ),
@@ -7830,7 +7830,7 @@ describe('an agenda that takes a resource after the third doom is placed on it',
   it('takes a resource for its third doom with the hall the ability also asks for in play', () => {
     const hallCountingAgenda = blankAgenda('hall_counting_agenda', fixed(9), {
       abilities: [
-        alsoIf(
+        ifCondition(
           thereAre(eachInPlay({ code: cardCode('hall') }), { min: 1 }),
           afterNthTokenPlaced('doom', 3, placeResourcesOnSelf(1)),
         ),
