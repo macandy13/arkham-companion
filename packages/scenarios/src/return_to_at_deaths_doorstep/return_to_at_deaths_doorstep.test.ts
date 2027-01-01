@@ -150,6 +150,43 @@ describe("Return to At Death's Doorstep's Wine Cellar", () => {
   });
 });
 
+describe("Return to At Death's Doorstep's act 1 back", () => {
+  it('swaps the Wine Cellar for its Spectral version and shuffles the Unstable Realm in as Hidden Agendas advances', () => {
+    const state = runFrom(ctx, started(), [
+      answer(missingPersons, 'done'),
+      { type: 'Advance', deck: 'act' },
+    ]).state;
+
+    expect(codesIn(state, { kind: 'location', mapId: MEIGER_MANOR })).toContain(
+      shared.spectralWineCellar,
+    );
+    expect(codesIn(state, { kind: 'location', mapId: MEIGER_MANOR })).not.toContain(
+      returnTo.wineCellar,
+    );
+    expect(codesIn(state, { kind: 'encounterDeck' })).toEqual(
+      expect.arrayContaining([shared.unstableEnergies, shared.fromTheOtherSide]),
+    );
+  });
+});
+
+describe("Return to At Death's Doorstep's act 1 back, the Senator", () => {
+  it('moves Senator Nathaniel Rhodes from the Entry Hall to the Victorian Halls with his clues, still unengaged', () => {
+    const before = runFrom(ctx, started(), [answer(missingPersons, 'done')]).state;
+    const senator = onlyCopyOf(before, returnTo.senatorNathanielRhodes);
+    const clues = before.cards[senator]!.tokens.clue;
+
+    const state = runFrom(ctx, before, [{ type: 'Advance', deck: 'act' }]).state;
+
+    expect(state.cards[senator]).toMatchObject({
+      zone: {
+        kind: 'atLocation',
+        locationId: onlyCopyOf(state, TWILIGHT_ESTATE_CODES.victorianHalls),
+      },
+      tokens: { clue: clues },
+    });
+  });
+});
+
 describe('Dmitri Konstantinov', () => {
   it('places 2 doom on himself as he enters play', () => {
     const initial = started();

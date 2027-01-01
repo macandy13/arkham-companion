@@ -32,16 +32,13 @@ It is imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario
   - A drawn Monster enemy is set aside, out of play, and puts 1 doom on the agenda.
   - Silver Twilight enemies can't be damaged.
 - [ ] Agenda 1's back is done by hand. With 3 clues per investigator, spend them and spawn Josef Meiger at the room farthest from everyone, other than the Entry Hall; otherwise lose all clues. Then read Interlude I, A Record of Those Lost, from the book, remove the clues from every room, and use "Advance to…" to turn act 1 over.
-- [ ] Act 1's back is done by hand:
-  - Move everyone in the Entry Hall to the Victorian Halls.
-  - Swap each room for its Spectral version with the Swap menu's entry that moves the tokens along (a plain Swap leaves them behind). The connections stay.
-  - Spawn the set-aside Monsters in player order, and The Spectral Watcher in the Entry Hall.
-  - Shuffle the Watcher's and Realm of Death's remaining cards and the discard pile into the encounter deck.
+- [ ] Act 1's back moves everyone in the Entry Hall to the Victorian Halls, swaps each room for its Spectral version with its tokens, attachments and enemies (the connections stay), reveals each Spectral room with an investigator in it, spawns The Spectral Watcher in the Entry Hall and shuffles the Watcher's and Realm of Death's remaining cards and the discard pile into the encounter deck.
+- [ ] Spawning the set-aside Monsters in player order is done by hand.
 
 **Act 2, The Spectral Realm, and agenda 2, Over the Threshold**
 
 - [ ] As the round ends, with 4 clues per investigator in the group, the app asks whether to spend them and advance.
-- [ ] Act 2's back is done by hand: reveal the Entry Hall and shuffle the encounter discard pile into the deck.
+- [ ] Act 2's back reveals the Entry Hall and shuffles the encounter discard pile into the deck.
 - [ ] Agenda 2 is done by hand:
   - Silver Twilight enemies have Victory 0 and count as investigators for hunters.
   - After hunters move, each ready Spectral enemy damages each Humanoid enemy at its location.
@@ -49,8 +46,8 @@ It is imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario
 
 **Act 3, Escape the Cage**
 
-- [ ] At the end of each round, by hand: Silver Twilight enemies in the Entry Hall go beneath it, and each ready aloof one moves once toward it. Note who is beneath the Entry Hall; the interlude asks.
-- [ ] Once the last investigator still in the game resigns in the Entry Hall, the game ends by itself and the app reads it as R1. Skip its "If Over the Threshold advanced" trauma line, since the agenda did not advance.
+- [ ] At the end of each round, Silver Twilight enemies in the Entry Hall go beneath it, and each ready aloof one moves once toward it. Note who is beneath the Entry Hall; the interlude asks.
+- [ ] Once the last investigator still in the game resigns in the Entry Hall, the act advances to R1. Skip its "If Over the Threshold advanced" trauma line, since the agenda did not advance.
 - [ ] If agenda 2 advances on act 3, everyone who has not resigned is defeated and the game ends; the app reads it as R1 and reminds you of their 1 physical trauma.
 
 **Enemies**

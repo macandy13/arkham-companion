@@ -22,6 +22,9 @@ import {
   thatCard,
   trait,
   turnOver,
+  swapFor,
+  onlyCopy,
+  setAsideCopy,
   whenAdvanced,
   PlayTable,
   takeHorror,
@@ -282,6 +285,36 @@ describe('SwapCard', () => {
     const { context, state } = table.start();
 
     expect(rejectionFrom(context, state, command)).toEqual(rejection);
+  });
+});
+
+describe('a card effect that swaps a location', () => {
+  /** "Find the set-aside Spectral version of the hall and swap them", on the back of an agenda. */
+  const intoTheMist = blankAgenda('into_the_mist', fixed(8), {
+    abilities: [
+      whenAdvanced(
+        swapFor(onlyCopy(cardCode('hall')), setAsideCopy(cardCode('spectral_hall')), 'move'),
+      ),
+    ],
+  });
+  const spectralHall = instanceId('spectral_hall');
+
+  it('puts the set-aside Spectral hall where the hall was, with its clue, as the agenda advances', () => {
+    const { context, state } = newGame()
+      .withLocation(hall, blankLocation('hall'), { revealed: true, clues: 1 })
+      .withCard(spectralHall, blankLocation('spectral_hall'), setAside)
+      .withAgenda(instanceId('into_the_mist'), intoTheMist)
+      .withAgenda(instanceId('deaths_approach'), blankAgenda('deaths_approach', fixed(7)))
+      .start();
+
+    const next = stateAfter(context, state, { type: 'Advance', deck: 'agenda' });
+
+    expect(next.cards[hall]).toMatchObject({
+      code: cardCode('spectral_hall'),
+      zone: { kind: 'location' },
+      tokens: { clue: 1 },
+    });
+    expect(next.cards[spectralHall]?.code).toBe(cardCode('hall'));
   });
 });
 
