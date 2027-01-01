@@ -6,7 +6,6 @@ import {
   atStage,
   cardCode,
   cardDbWith,
-  cardImagePath,
   checkDoomThreshold,
   drawTopEncounterCards,
   encounterSetCode,
@@ -127,17 +126,14 @@ const withTwoClues = { token: 'clue', min: 2 } as const;
  * Left to the players for now (#583): Easttown's tokens on an asset.
  */
 export const returnToTheMidnightMasksCardDefs: readonly CardStats[] = [
-  {
-    ...build.agenda({
-      code: '50026a',
-      name: 'Predator or Prey?',
-      stage: 1,
-      doom: 6,
-      actions: [resignAction()],
-    }),
-    // Agenda 1's reverse side is Narôgath (50026b), not an agenda back of its own.
-    backImageSrc: cardImagePath('/bundles/cards/50026b.png'),
-  },
+  build.agenda({
+    code: '50026a',
+    name: 'Predator or Prey?',
+    stage: 1,
+    doom: 6,
+    actions: [resignAction()],
+    reverseCard: '50026b',
+  }),
   build.enemy({
     code: '50026b',
     name: 'Narôgath',

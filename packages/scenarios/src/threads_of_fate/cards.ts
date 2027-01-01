@@ -62,7 +62,6 @@ import {
   setAsideCopy,
   cardCode,
   cardDbFrom,
-  cardImagePath,
   defeatEachInvestigator,
   encounterSetCode,
   eachInZone,
@@ -655,14 +654,6 @@ export const lastActOfAll = ifThereAre(
 );
 
 /**
- * An act whose reverse side is the card `back` of its own: its back picture is that card's, not
- * `<code>b` (`picturesOf`), since its own code already ends in `a`.
- */
-function backedBy(act: CardStats, back: string): CardStats {
-  return { ...act, backImageSrc: cardImagePath(`/bundles/cards/${back}.png`) };
-}
-
-/**
  * The scenario's own cards as printed, entered by hand from ArkhamDB, the connection symbols read
  * from the card pictures. Rules are printed values, keywords, the agendas' Resign, agendas 1 and 2
  * shuffling the encounter discard pile into the deck as they advance, agenda 3 defeating everyone
@@ -733,28 +724,24 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
     // without a resolution.
     abilities: [whenAdvanced(defeatEachInvestigator({ trauma: 'mental' }))],
   }),
-  backedBy(
-    build.act({
-      code: codes.theRelicIsMissing,
-      name: 'The Relic Is Missing!',
-      stage: 1,
-      cluesPerInvestigator: 1,
-      spentAt: MIDNIGHT_MASKS_CODES.miskatonicUniversity,
-      abilities: [putsIntoPlay('eztliExhibit')],
-    }),
-    codes.eztliExhibit,
-  ),
-  backedBy(
-    build.act({
-      code: codes.harlanIsInDanger,
-      name: 'Harlan Is in Danger!',
-      stage: 1,
-      cluesPerInvestigator: 2,
-      spentAt: MIDNIGHT_MASKS_CODES.miskatonicUniversity,
-      abilities: [putsBystanderIn(codes.harlanEarnstone, MIDNIGHT_MASKS_CODES.easttown)],
-    }),
-    codes.harlanEarnstone,
-  ),
+  build.act({
+    code: codes.theRelicIsMissing,
+    name: 'The Relic Is Missing!',
+    stage: 1,
+    cluesPerInvestigator: 1,
+    spentAt: MIDNIGHT_MASKS_CODES.miskatonicUniversity,
+    abilities: [putsIntoPlay('eztliExhibit')],
+    reverseCard: codes.eztliExhibit,
+  }),
+  build.act({
+    code: codes.harlanIsInDanger,
+    name: 'Harlan Is in Danger!',
+    stage: 1,
+    cluesPerInvestigator: 2,
+    spentAt: MIDNIGHT_MASKS_CODES.miskatonicUniversity,
+    abilities: [putsBystanderIn(codes.harlanEarnstone, MIDNIGHT_MASKS_CODES.easttown)],
+    reverseCard: codes.harlanEarnstone,
+  }),
   build.act({
     code: codes.atTheExhibitTownHall,
     name: 'At the Exhibit',
@@ -801,6 +788,7 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
   }),
   build.act({
     code: codes.harlansCurseCursed,
+    reverseCard: codes.cursedHarlanEarnstone,
     name: "Harlan's Curse",
     stage: 2,
     abilities: [
@@ -820,28 +808,24 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
     ...build.act({ code: codes.recoverTheRelic, name: 'Recover the Relic', stage: 3 }),
     ...heldByAnEnemy(codes.relicOfAges, advanceRelicDeck),
   },
-  backedBy(
-    build.act({
-      code: codes.searchForAlejandro,
-      name: 'Search for Alejandro',
-      stage: 1,
-      cluesPerInvestigator: 1,
-      spentAt: MIDNIGHT_MASKS_CODES.easttown,
-      abilities: [putsBystanderIn(codes.henryDeveau, codes.velmasDiner)],
-    }),
-    codes.henryDeveau,
-  ),
-  backedBy(
-    build.act({
-      code: codes.missingPersons,
-      name: 'Missing Persons',
-      stage: 1,
-      cluesPerInvestigator: 1,
-      spentAt: MIDNIGHT_MASKS_CODES.easttown,
-      abilities: [putsIntoPlay('arkhamPoliceStation', [MIDNIGHT_MASKS_CODES.easttown])],
-    }),
-    codes.arkhamPoliceStation,
-  ),
+  build.act({
+    code: codes.searchForAlejandro,
+    name: 'Search for Alejandro',
+    stage: 1,
+    cluesPerInvestigator: 1,
+    spentAt: MIDNIGHT_MASKS_CODES.easttown,
+    abilities: [putsBystanderIn(codes.henryDeveau, codes.velmasDiner)],
+    reverseCard: codes.henryDeveau,
+  }),
+  build.act({
+    code: codes.missingPersons,
+    name: 'Missing Persons',
+    stage: 1,
+    cluesPerInvestigator: 1,
+    spentAt: MIDNIGHT_MASKS_CODES.easttown,
+    abilities: [putsIntoPlay('arkhamPoliceStation', [MIDNIGHT_MASKS_CODES.easttown])],
+    reverseCard: codes.arkhamPoliceStation,
+  }),
   build.act({
     code: codes.atTheStationNightgaunt,
     name: 'At the Station',
@@ -859,20 +843,18 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
       attachesToFarthest(codes.alejandroVela, huntingNightgaunt),
     ],
   }),
-  backedBy(
-    build.act({
-      code: codes.atTheStationTrainTracks,
-      name: 'At the Station',
-      stage: 2,
-      cluesPerInvestigator: 2,
-      spentAt: codes.arkhamPoliceStation,
-      abilities: [
-        putsIntoPlay('trainTracks', [MIDNIGHT_MASKS_CODES.northside]),
-        attaches(codes.alejandroVela, codes.trainTracks),
-      ],
-    }),
-    codes.trainTracks,
-  ),
+  build.act({
+    code: codes.atTheStationTrainTracks,
+    name: 'At the Station',
+    stage: 2,
+    cluesPerInvestigator: 2,
+    spentAt: codes.arkhamPoliceStation,
+    abilities: [
+      putsIntoPlay('trainTracks', [MIDNIGHT_MASKS_CODES.northside]),
+      attaches(codes.alejandroVela, codes.trainTracks),
+    ],
+    reverseCard: codes.trainTracks,
+  }),
   build.act({
     code: codes.friendsInHighPlacesTownHall,
     name: 'Friends in High Places',
@@ -883,22 +865,20 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
       attaches(codes.alejandroVela, codes.townHall),
     ],
   }),
-  backedBy(
-    build.act({
-      code: codes.friendsInHighPlacesConspirator,
-      name: 'Friends in High Places',
-      stage: 2,
-      abilities: [
-        cluesOnBystander(codes.henryDeveau, advanceAlejandrosDeck),
-        switchesWithElite(
-          codes.henryDeveau,
-          codes.conspiratorHenryDeveau,
-          attachedToElite(codes.alejandroVela, codes.conspiratorHenryDeveau),
-        ),
-      ],
-    }),
-    codes.conspiratorHenryDeveau,
-  ),
+  build.act({
+    code: codes.friendsInHighPlacesConspirator,
+    name: 'Friends in High Places',
+    stage: 2,
+    abilities: [
+      cluesOnBystander(codes.henryDeveau, advanceAlejandrosDeck),
+      switchesWithElite(
+        codes.henryDeveau,
+        codes.conspiratorHenryDeveau,
+        attachedToElite(codes.alejandroVela, codes.conspiratorHenryDeveau),
+      ),
+    ],
+    reverseCard: codes.conspiratorHenryDeveau,
+  }),
   {
     ...build.act({ code: codes.alejandrosPrison, name: "Alejandro's Prison", stage: 3 }),
     ...heldAtALocation(codes.alejandroVela, advanceAlejandrosDeck),
@@ -907,28 +887,24 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
     ...build.act({ code: codes.alejandrosPlight, name: "Alejandro's Plight", stage: 3 }),
     ...heldByAnEnemy(codes.alejandroVela, advanceAlejandrosDeck),
   },
-  backedBy(
-    build.act({
-      code: codes.trialOfTheHuntress,
-      name: 'Trial of the Huntress',
-      stage: 1,
-      cluesPerInvestigator: 2,
-      spentAt: MIDNIGHT_MASKS_CODES.rivertown,
-      abilities: [putsIntoPlay('blackCave')],
-    }),
-    codes.blackCave,
-  ),
-  backedBy(
-    build.act({
-      code: codes.theGuardiansInquiry,
-      name: "The Guardian's Inquiry",
-      stage: 1,
-      cluesPerInvestigator: 1,
-      spentAt: MIDNIGHT_MASKS_CODES.northside,
-      abilities: [putsBystanderIn(codes.mariaDeSilva, codes.curiositieShoppe)],
-    }),
-    codes.mariaDeSilva,
-  ),
+  build.act({
+    code: codes.trialOfTheHuntress,
+    name: 'Trial of the Huntress',
+    stage: 1,
+    cluesPerInvestigator: 2,
+    spentAt: MIDNIGHT_MASKS_CODES.rivertown,
+    abilities: [putsIntoPlay('blackCave')],
+    reverseCard: codes.blackCave,
+  }),
+  build.act({
+    code: codes.theGuardiansInquiry,
+    name: "The Guardian's Inquiry",
+    stage: 1,
+    cluesPerInvestigator: 1,
+    spentAt: MIDNIGHT_MASKS_CODES.northside,
+    abilities: [putsBystanderIn(codes.mariaDeSilva, codes.curiositieShoppe)],
+    reverseCard: codes.mariaDeSilva,
+  }),
   build.act({
     code: codes.theCaveOfDarknessPrey,
     name: 'The Cave of Darkness',
@@ -958,22 +934,20 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
       ...eachDiscardsAndDrawsATreachery,
     ],
   }),
-  backedBy(
-    build.act({
-      code: codes.strangeRelicsConspirator,
-      name: 'Strange Relics',
-      stage: 2,
-      abilities: [
-        cluesOnBystander(codes.mariaDeSilva, advanceIchtacasDeck),
-        switchesWithElite(
-          codes.mariaDeSilva,
-          codes.conspiratorMariaDeSilva,
-          remember(onlyCopy(codes.conspiratorMariaDeSilva), ICHTACAS_PREY),
-        ),
-      ],
-    }),
-    codes.conspiratorMariaDeSilva,
-  ),
+  build.act({
+    code: codes.strangeRelicsConspirator,
+    name: 'Strange Relics',
+    stage: 2,
+    abilities: [
+      cluesOnBystander(codes.mariaDeSilva, advanceIchtacasDeck),
+      switchesWithElite(
+        codes.mariaDeSilva,
+        codes.conspiratorMariaDeSilva,
+        remember(onlyCopy(codes.conspiratorMariaDeSilva), ICHTACAS_PREY),
+      ),
+    ],
+    reverseCard: codes.conspiratorMariaDeSilva,
+  }),
   build.act({
     code: codes.strangeRelicsDestinations,
     name: 'Strange Relics',

@@ -306,6 +306,7 @@ const byHandTreachery = (
 export const horrorInHighGearOwnCardDefs: readonly CardStats[] = [
   build.agenda({
     code: codes.theChaseIsOnOne,
+    reverseCard: codes.theTerror,
     name: 'The Chase is On! (v. I)',
     stage: 1,
     doom: 8,

@@ -2,7 +2,7 @@ import { useId, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { sentences } from '@arkham/util';
-import type { ShownCard } from '../catalog/cardFace';
+import { printedSideOf, type ShownCard } from '../catalog/cardFace';
 import { useCardPicture } from '../catalog/cardImages';
 import { printedLength, printedText } from '../catalog/cardText';
 import { useCardTexts } from '../catalog/cardTexts';
@@ -46,15 +46,15 @@ export function CardZoom({
   const close = useBackCloses(onClose);
   const [side, setSide] = useState<CardSide>(firstSide);
   const picture = useCardPicture(side === 'front' ? card.image : card.backImage);
-  const texts = useCardTexts(card.code);
-  const text = sideTextOf(texts, side);
+  const printed = printedSideOf(card, side);
+  const text = sideTextOf(useCardTexts(printed.code), printed.side);
 
   const page = card.code && arkhamDbCardPage(card.code, loadSettings().cardLanguage);
 
   const zoom = (
     <ModalDialog aria-labelledby={titleId} onCancel={close} data-dialog="card-zoom">
       <button type="button" data-icon="close" aria-label={t('cardZoom.close')} onClick={close} />
-      <figure data-card={card.type} data-picture={picture?.shown ? 'shown' : undefined}>
+      <figure data-card={printed.type} data-picture={picture?.shown ? 'shown' : undefined}>
         {picture && (
           <img
             src={picture.url}
@@ -71,14 +71,21 @@ export function CardZoom({
       )}
       <article>
         <hgroup>
-          <h2 id={titleId}>{card.name}</h2>
+          <h2 id={titleId}>{printed.name}</h2>
           <p>
-            {[t(`cardZoom.type.${card.type}`), sentences(card.traits)].filter(Boolean).join(' · ')}
+            {[
+              t(`cardZoom.type.${printed.type}`),
+              printed.code === card.code && sentences(card.traits),
+            ]
+              .filter(Boolean)
+              .join(' · ')}
           </p>
         </hgroup>
         {printedLength(text) > 0 && (
           <div data-part="text">
-            {printedText(text, { flavorFirst: card.type === 'agenda' || card.type === 'act' })}
+            {printedText(text, {
+              flavorFirst: printed.type === 'agenda' || printed.type === 'act',
+            })}
           </div>
         )}
         {page && (

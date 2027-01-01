@@ -40,6 +40,7 @@ import {
   twoDecksExport,
   victoryEarnedExport,
   studyCluesTakenExport,
+  maskedHunterTurnedExport,
   resumeImportedGame,
   roomsInFrontExport,
 } from '../fixtures/saved_games';
@@ -1529,6 +1530,18 @@ test('Trapped’s back to read as it turns over, before the game runs it', async
   pictureOf(back);
   await expect(back.locator('[data-part="subject"][data-picture="shown"]')).toBeVisible();
   await expect(back.getByRole('button', { name: 'Continue' })).toBeVisible();
+});
+
+test('The Masked Hunter on the back of Predator or Prey? stands upright beside the page with its text', async ({
+  page,
+  pictureOf,
+}) => {
+  await resumeImportedGame(page, 'Masked Hunter', maskedHunterTurnedExport('Masked Hunter'));
+
+  const back = page.getByRole('dialog', { name: 'The agenda Predator or Prey? advances' });
+  pictureOf(back);
+  await expect(back).toHaveAttribute('data-shell', 'beside');
+  await expect(back.getByText('Mock text of The Masked Hunter for the screenshots')).toBeVisible();
 });
 
 test('On a phone the expanded Barrier opens full screen to read from a tap', async ({

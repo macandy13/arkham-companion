@@ -62,6 +62,35 @@ describe('CardZoom', () => {
     );
   });
 
+  it('reads the back of an act printed as a Bystander as that Bystander, upright, with its text', () => {
+    const harlanIsInDanger: CardFaceView = {
+      id: instanceId('harlan_is_in_danger'),
+      code: cardCode('harlan_is_in_danger'),
+      name: cardName('Harlan Is in Danger!'),
+      type: 'act',
+      traits: [],
+      backImage: cardImagePath('/bundles/cards/harlan_earnstone.png'),
+      reverseCard: {
+        code: cardCode('harlan_earnstone'),
+        name: cardName('Harlan Earnstone'),
+        type: 'asset',
+      },
+    };
+    const harlanText = { text: 'Put Harlan Earnstone into play in Easttown.' };
+    render(
+      <CardTextsContext.Provider
+        value={(code) => (code === cardCode('harlan_earnstone') ? harlanText : undefined)}
+      >
+        <CardZoom card={harlanIsInDanger} side="back" onClose={() => {}} />
+      </CardTextsContext.Provider>,
+    );
+    const zoom = within(screen.getByRole('dialog', { name: 'Harlan Earnstone' }));
+
+    expect(zoom.getByText('Asset')).toBeTruthy();
+    expect(zoom.getByText(harlanText.text)).toBeTruthy();
+    expect(zoom.getByRole('img').closest('figure')?.dataset.card).toBe('asset');
+  });
+
   it('turns over to the picture of the back, which shows once it has loaded', () => {
     const twoSidedCurse: CardFaceView = {
       id: instanceId('two_sided_curse'),
