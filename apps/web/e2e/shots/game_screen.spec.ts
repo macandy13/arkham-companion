@@ -143,7 +143,7 @@ test('Roland Banks with one ally, its name and health and sanity in full beside 
   const allies = roland.getByRole('list', { name: 'Allies and assets' });
   const name = allies.getByRole('button', { name: 'Read Fake Hound' });
   await expect(name).toHaveText('Fake Hound');
-  // Cut short to an ellipsis, the name is narrower than its text.
+  // A name cut short to an ellipsis would scroll wider than its box.
   expect(await name.evaluate((button) => button.scrollWidth <= button.clientWidth)).toBe(true);
   await expect(allies.getByRole('img', { name: '2 of 3 health left' })).toBeVisible();
 });
