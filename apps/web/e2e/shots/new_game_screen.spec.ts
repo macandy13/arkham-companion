@@ -21,6 +21,8 @@ test("a new campaign's first step from a collection of finished campaigns: Night
 test("a quick game's first step with Return to The Gathering after The Devourer Below", async ({
   page,
 }) => {
+  // Only finished campaigns' packs, so a scenario added later changes no picture.
+  await ownPacks(page, ['core', 'rtnotz', 'core_2026', 'cob']);
   await page.goto('/#/new?mode=quick');
 
   const returnTo = page.getByRole('radio', { name: 'Return to The Gathering' });
