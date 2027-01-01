@@ -485,7 +485,7 @@ describe('skippedEffects', () => {
     ]);
   });
 
-  it('leaves out the play action alder took at the table, which needs no reminder', () => {
+  it('leaves out the draw action alder took at the table, which needs no reminder', () => {
     const southside = instanceId('southside');
     const alder = investigatorId('alder');
     const { context, state } = newGame()
@@ -496,7 +496,7 @@ describe('skippedEffects', () => {
     const notices = skippedEffects({ ...context, scenario: theGathering }, state, [
       {
         type: 'CommandDeferred',
-        command: { type: 'PlayCard', investigatorId: alder, asAction: true },
+        command: { type: 'DrawCards', investigatorId: alder, amount: 1, asAction: true },
       },
     ]);
 
