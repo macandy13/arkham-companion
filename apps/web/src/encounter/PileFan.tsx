@@ -1,4 +1,4 @@
-import type { EncounterCardView } from '@arkham/engine';
+import type { CardImagePath, InstanceId } from '@arkham/engine';
 import { useCardPicture } from '../catalog/cardImages';
 import type { HeaderPileKind } from './EncounterDialog';
 
@@ -24,9 +24,12 @@ export function PileFan({
   label,
   onOpen,
 }: {
-  /** Names the pile for the styles; `secondDiscard` is the second encounter deck's discard pile. */
-  pile: HeaderPileKind | 'secondDiscard';
-  cards: readonly EncounterCardView[];
+  /**
+   * Names the pile for the styles; `secondDiscard` is the second encounter deck's discard pile,
+   * `attached` the cards attached to the agenda or act (`AttachedPile`).
+   */
+  pile: HeaderPileKind | 'secondDiscard' | 'attached';
+  cards: readonly FannedCardView[];
   value: number;
   /** The victory display's vengeance points so far (`BoardView.vengeancePoints`); 0 shows none. */
   vengeance?: number;
@@ -59,8 +62,14 @@ export function PileFan({
   );
 }
 
+/** What a fanned card needs of an encounter card or a card in play: its id and its picture. */
+interface FannedCardView {
+  id: InstanceId;
+  image?: CardImagePath;
+}
+
 /** One fanned card: its picture, over the card art pattern until it loads or when it has none. */
-function FannedCard({ card }: { card: EncounterCardView }) {
+function FannedCard({ card }: { card: FannedCardView }) {
   const picture = useCardPicture(card.image);
   return (
     <li data-picture={picture?.shown ? 'shown' : undefined}>

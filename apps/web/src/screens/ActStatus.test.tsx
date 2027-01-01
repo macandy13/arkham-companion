@@ -2,8 +2,10 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import {
+  attachedTo,
   blankAct,
   blankLocation,
+  blankTreachery,
   fixed,
   instanceId,
   investigatorId,
@@ -164,4 +166,45 @@ describe('ActStatus', () => {
       .poll(() => table.board.acts.map(({ name }) => name))
       .toEqual(['first_act', 'second_deck_act2']);
   });
+
+  it.each([
+    { name: 'the compact header', full: false },
+    { name: 'the phone’s expanded header', full: true },
+  ])(
+    'fans Hunted by Corsairs attached to the act in $name and tucks it under its details',
+    ({ full }) => {
+      const table = PlayTable.start(
+        newGame()
+          .withLocation(study, blankLocation('study'), { revealed: true })
+          .withAct(ritual, blankAct('ritual_act'))
+          .withCard(
+            instanceId('hunted_by_corsairs'),
+            blankTreachery('Hunted by Corsairs'),
+            attachedTo(ritual),
+          )
+          .withInvestigator(alder, { locationId: study }),
+      );
+      render(
+        <PlayingOn table={table}>
+          <ActStatus
+            board={table.board}
+            act={table.board.act!}
+            full={full}
+            piles={{ board: table.board, onPutIntoPlay: () => {} }}
+            onOpen={undefined}
+          />
+        </PlayingOn>,
+      );
+
+      fireEvent.click(
+        within(screen.getByRole('region', { name: 'Act' })).getByRole('button', {
+          name: '1 card attached to ritual_act',
+        }),
+      );
+
+      expect(
+        screen.getByRole('button', { hidden: true, name: 'Read Hunted by Corsairs' }),
+      ).toBeDefined();
+    },
+  );
 });

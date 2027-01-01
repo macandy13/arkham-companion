@@ -7,6 +7,7 @@ import {
   breachesOnHallwayExport,
   colouredKeysExport,
   floodedHouseExport,
+  frozenInFearOnAgendaExport,
   inTheFishingVesselExport,
   barriersInHouseExport,
   cosmicGatePickedExport,
@@ -1189,6 +1190,31 @@ test('Frozen in Fear moved next to the agenda deck, fanned beside the agenda as 
   // The phone's expanded header shows one card at a time, the deck first.
   await pile.scrollIntoViewIfNeeded();
   await expect(pile).toBeVisible();
+});
+
+test('Frozen in Fear attached to the agenda, fanned at its corner and tucked under the details it opens', async ({
+  page,
+  isMobile,
+  pictureOf,
+}) => {
+  test.skip(isMobile, SAME_ON_A_PHONE);
+  pictureOf(headerSlots(page));
+  await resumeImportedGame(
+    page,
+    'Frozen in Fear on the agenda',
+    frozenInFearOnAgendaExport('Frozen in Fear on the agenda'),
+  );
+
+  await page
+    .getByRole('region', { name: 'Agenda' })
+    .getByRole('button', { name: /^1 card attached to / })
+    .click();
+
+  await expect(
+    page
+      .getByRole('dialog', { name: "What's Going On?!" })
+      .getByRole('button', { name: 'Read Frozen in Fear' }),
+  ).toBeVisible();
 });
 
 test('the header with its piles fanned: seven cards discarded, the set-aside cards on the scenario card, the Ghoul Priest in the victory display, the token pool beside it', async ({

@@ -444,6 +444,8 @@ export const appTexts = {
     beneathAct_other: 'Beneath the act, {{count}} cards',
     nextToAct_one: 'Next to the act deck, {{count}} card',
     nextToAct_other: 'Next to the act deck, {{count}} cards',
+    attachedToCard_one: '{{count}} card attached to {{card}}',
+    attachedToCard_other: '{{count}} cards attached to {{card}}',
     nextToAgenda_one: 'Next to the agenda deck, {{count}} card',
     nextToAgenda_other: 'Next to the agenda deck, {{count}} cards',
     pursuitArea: 'Pursuit',
