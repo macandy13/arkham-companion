@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   cardDbWith,
+  encounterDeck,
+  keyPlace,
   gainClues,
   investigatorId,
   PlayTable,
@@ -24,6 +26,7 @@ import {
   heldBy,
   makeCampaignLog,
   proposedResolution,
+  namesIn,
   rejectionOf,
   rolandMember,
 } from '@arkham/engine/test/utils';
@@ -73,11 +76,13 @@ const unlockTheCaves = 1;
 /** The only action of the Foul Corridors, the Hall of the Deep, the Doorway and each act. */
 const onlyAction = 0;
 
-/** Roland and Daisy with seed 1, a campaign game whose Memories Recovered list `recovered`. */
+/** Roland and Daisy with seed 1, a campaign game on `difficulty` whose Memories Recovered list `recovered`, the setup questions answered with `choices`. */
 function lairGame(
   recovered: readonly string[] = [],
-  choices: Record<string, string> = {},
-  difficulty: Difficulty = 'standard',
+  {
+    choices = {},
+    difficulty = 'standard',
+  }: { choices?: Record<string, string>; difficulty?: Difficulty } = {},
 ): PlayTable {
   return PlayTable.setUp(ctx, {
     seed: 1,
@@ -95,8 +100,10 @@ function lairGame(
 /** A game after a jailbreak whose underlined Suspect is Zadok Allen, plus `others` memories. */
 function afterAJailbreak(...others: string[]): PlayTable {
   return lairGame([memories.aJailbreak, ...others], {
-    'scenario.theLairOfDagon.setup.suspect.question':
-      'scenario.theLairOfDagon.setup.suspect.zadokAllen',
+    choices: {
+      'scenario.theLairOfDagon.setup.suspect.question':
+        'scenario.theLairOfDagon.setup.suspect.zadokAllen',
+    },
   });
 }
 
@@ -107,18 +114,6 @@ const someMemories = (count: number): string[] =>
 /** The number of `token` chaos tokens in the bag. */
 function tokensInBag(table: PlayTable, token: 'bless' | 'curse'): number {
   return table.state.chaosBag.filter((each) => each === token).length;
-}
-
-/** Where the `key` key lies. */
-function placeOf(table: PlayTable, key: Key) {
-  return table.board.keys.find((each) => each.key === key)?.place;
-}
-
-/** The codes of the agenda deck's cards, the current one first. */
-function agendaCodes(table: PlayTable): CardCode[] {
-  return Object.values(table.state.cards)
-    .filter(({ zone }) => zone.kind === 'agendaDeck')
-    .map(({ code }) => code);
 }
 
 describe('The Lair of Dagon setup', () => {
@@ -215,7 +210,17 @@ describe('The Lair of Dagon setup', () => {
   ])('plays agendas $agendas when the memories are $recovered', ({ recovered, agendas }) => {
     const table = lairGame(recovered);
 
-    expect(agendaCodes(table)).toEqual(agendas);
+    expect(codesIn(table.state, { kind: 'agendaDeck' })).toEqual(agendas);
+  });
+
+  it('builds the encounter deck without the set-aside Syzygy, Tidal Alignment and Tidal Tunnels, with the Dark Cult and Locked Doors', () => {
+    const deck = namesIn(ctx.cards, lairGame().state, encounterDeck);
+
+    expect(deck).not.toContain('Syzygy');
+    expect(deck).not.toContain('Tidal Alignment');
+    expect(deck).not.toContain('Underwater Cavern');
+    expect(deck).toContain('Acolyte');
+    expect(deck).toContain('Locked Door');
   });
 
   it('sets the underlined Suspect, Zadok Allen, aside after a jailbreak', () => {
@@ -248,7 +253,7 @@ describe('The Lair of Dagon reference card', () => {
   ])(
     'reads the $token as $change on $difficulty with the keys $spent spent',
     ({ difficulty, spent, token, change }) => {
-      const table = lairGame([], {}, difficulty);
+      const table = lairGame([], { difficulty });
       table.doSetupByHand();
       for (const key of spent) table.play({ type: 'MoveKey', key, to: { kind: 'spent' } });
 
@@ -258,7 +263,7 @@ describe('The Lair of Dagon reference card', () => {
 
   /** Roland's willpower test at the Grand Entryway, holding the red key, on `difficulty`. */
   function rolandTests(difficulty: Difficulty): PlayTable {
-    const table = lairGame([], {}, difficulty);
+    const table = lairGame([], { difficulty });
     table.doSetupByHand();
     table.play({ type: 'MoveKey', key: 'red', to: heldBy(roland) });
     table.play({
@@ -277,7 +282,17 @@ describe('The Lair of Dagon reference card', () => {
 
     table.resolveTest('fail', { revealed: ['tablet'] });
 
-    expect(placeOf(table, 'red')).toEqual({ kind: 'card', cardId: grandEntryway });
+    expect(keyPlace(table.state, 'red')).toEqual({ kind: 'card', cardId: grandEntryway });
+  });
+
+  it('has Roland place his red key on the Grand Entryway and take 1 damage as he passes with the tablet on Hard', () => {
+    const table = rolandTests('hard');
+
+    table.resolveTest('pass', { revealed: ['tablet'] });
+    table.takeWounds(roland);
+
+    expect(keyPlace(table.state, 'red')).toEqual({ kind: 'card', cardId: grandEntryway });
+    expect(table.board.investigator(roland).damage).toBe(1);
   });
 
   it.each<{ difficulty: Difficulty; result: 'pass' | 'fail'; curses: number }>([
@@ -327,18 +342,18 @@ describe('The Lair of Dagon act 1, The First Oath', () => {
     table.moveTo(roland, hallOfSilence);
 
     expect(table.board.investigator(roland).at).toBe('Hall of Silence');
-    expect(placeOf(table, 'black')).toEqual({ kind: 'spent' });
-    expect(placeOf(table, 'purple')).toEqual({ kind: 'card', cardId: hallOfSilence });
+    expect(keyPlace(table.state, 'black')).toEqual({ kind: 'spent' });
+    expect(keyPlace(table.state, 'purple')).toEqual({ kind: 'card', cardId: hallOfSilence });
   });
 
   it('advances to act 2 as Roland and Daisy at the Grand Entryway spend the purple key and 6 clues', () => {
-    const table = rolandsTurn();
+    const table = rolandsTurn([], 3);
     table.play({ type: 'MoveKey', key: 'purple', to: heldBy(daisy) });
 
     table.useCardAction(roland, grandEntryway, unlockTheCaves);
 
     expect(table.board.act?.name).toBe('The Second Oath');
-    expect(placeOf(table, 'purple')).toEqual({ kind: 'spent' });
+    expect(keyPlace(table.state, 'purple')).toEqual({ kind: 'spent' });
     expect([roland, daisy].map((id) => table.board.investigator(id).clues)).toEqual([0, 0]);
   });
 
@@ -367,7 +382,7 @@ describe('The Lair of Dagon act 1, The First Oath', () => {
     table.useCardAction(roland, table.state.act.current!, onlyAction);
 
     expect(table.state.cards[stoneBarrier]?.zone).toEqual({ kind: 'encounterDiscard' });
-    expect(placeOf(table, 'blue')).toEqual({ kind: 'spent' });
+    expect(keyPlace(table.state, 'blue')).toEqual({ kind: 'spent' });
   });
 
   it('gives the Suspect in play +1 health per investigator and takes its aloof away', () => {
@@ -386,7 +401,7 @@ describe('The Lair of Dagon halls', () => {
 
     table.moveTo(roland, hallOfBlood);
 
-    expect(placeOf(table, 'red')).toEqual({ kind: 'card', cardId: hallOfBlood });
+    expect(keyPlace(table.state, 'red')).toEqual({ kind: 'card', cardId: hallOfBlood });
   });
 
   it('gives Roland 1 horror as he fails to investigate the Hall of Blood', () => {
@@ -415,7 +430,7 @@ describe('The Lair of Dagon halls', () => {
 
     const apostle = firstCopy(codes.apostleOfDagon);
     expect(table.board.enemy(apostle)).toMatchObject({ engagedWith: roland });
-    expect(placeOf(table, 'black')).toEqual({ kind: 'card', cardId: apostle });
+    expect(keyPlace(table.state, 'black')).toEqual({ kind: 'card', cardId: apostle });
   });
 
   it("puts the Y'ha-nthlei Statue into Roland's play area as he spends the red key at the Hall of the Deep", () => {
@@ -497,7 +512,7 @@ describe('The Lair of Dagon act 1b, Secrecy', () => {
       kind: 'atLocation',
       locationId: hallOfSilence,
     });
-    expect(placeOf(table, 'blue')).toEqual({ kind: 'card', cardId: zadok });
+    expect(keyPlace(table.state, 'blue')).toEqual({ kind: 'card', cardId: zadok });
 
     table.play({ type: 'Advance', deck: 'act' });
 
@@ -512,7 +527,7 @@ describe('The Lair of Dagon act 2, The Second Oath', () => {
 
     table.moveTo(roland, doorway);
 
-    expect(placeOf(table, 'green')).toEqual({ kind: 'card', cardId: grandEntryway });
+    expect(keyPlace(table.state, 'green')).toEqual({ kind: 'card', cardId: grandEntryway });
   });
 
   it('advances to act 3 as Roland and Daisy at the Doorway spend the green key and 6 clues, putting the Lair of Dagon into play fully flooded with Dagon asleep in it and 5 curse tokens in the bag under agenda 2', () => {
@@ -612,6 +627,15 @@ describe('The Lair of Dagon act 3, The Third Oath', () => {
     });
   });
 
+  it('leaves Dagon asleep unengaged with Roland in his lair and refuses to let Roland engage him', () => {
+    const table = atTheLair();
+
+    expect(table.board.enemy(dagonAsleep).engagedWith).toBeUndefined();
+    expect(rejectionOf(() => table.engage(roland, dagonAsleep))).toMatchObject({
+      code: 'enemyCannotBeEngaged',
+    });
+  });
+
   it('gives Dagon awake 6 + 6 per investigator health, 18 for Roland and Daisy', () => {
     const table = atTheLair();
 
@@ -682,10 +706,9 @@ describe('The Lair of Dagon agendas', () => {
   });
 
   it('defeats Roland and Daisy with 1 mental trauma each, records that Dagon has awakened and ends in R1 as The Ritual Advances advances', () => {
-    const table = rolandsTurn();
+    const table = rolandsTurn([memories.aDecisionToStickTogether]);
     table.play({ type: 'Advance', deck: 'agenda' });
     table.play({ type: 'Advance', deck: 'agenda' });
-    table.answerOnly('Roland Banks');
 
     table.play({ type: 'Advance', deck: 'agenda' });
 

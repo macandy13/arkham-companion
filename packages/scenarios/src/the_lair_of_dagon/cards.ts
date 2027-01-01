@@ -334,7 +334,7 @@ const suspectsTougher: readonly Modifier[] = [
   { value: 'health', of: 'eachEnemy', matching: { trait: suspect }, by: perInvestigator(1) },
 ];
 
-/** Every act's "Each [[Suspect]] enemy … loses aloof": one grant per Suspect card. */
+/** Every act's "Each [[Suspect]] enemy … loses aloof": one grant listing every Suspect's code. */
 const suspectsLoseAloof: readonly KeywordGrant[] = [
   { loses: 'aloof', of: 'eachEnemy', codes: SUSPECTS.map(({ code }) => code) },
 ];
@@ -566,8 +566,8 @@ const hall = (
   return build.location({ ...rest, traits: [floor, ...extraTraits] });
 };
 
-/** The pictures and stats of a story asset of this scenario. */
-const storyAsset = (code: CardStats['code'], traits: readonly string[]): CardStats => ({
+/** One side of the Y'ha-nthlei Statue story asset, Cursed or Blessed, with its picture. */
+const statueSide = (code: CardStats['code'], traits: readonly string[]): CardStats => ({
   code,
   name: "Y'ha-nthlei Statue",
   typeCode: 'asset',
@@ -895,10 +895,10 @@ export const lairOfDagonOwnCardDefs: readonly CardStats[] = [
     revelationDoom: [],
   }),
   {
-    ...storyAsset(codes.yhanthleiStatueCursed, ['Item', 'Relic', 'Cursed']),
+    ...statueSide(codes.yhanthleiStatueCursed, ['Item', 'Relic', 'Cursed']),
     back: codes.yhanthleiStatueBlessed,
   },
-  storyAsset(codes.yhanthleiStatueBlessed, ['Item', 'Relic', 'Blessed']),
+  statueSide(codes.yhanthleiStatueBlessed, ['Item', 'Relic', 'Blessed']),
 ];
 
 /**
