@@ -15,11 +15,13 @@ import type { GameState, QueuedStep } from './state';
 
 /**
  * Upper bound on the follow-up commands one player command may cause, counted
- * over the whole chain. Real forced-effect chains are a handful of steps, so
- * reaching it means card abilities keep re-triggering each other (a
- * mistake in card data).
+ * over the whole chain. Most forced-effect chains are a handful of steps, but
+ * one that clears the table counts a command per card: The Depths of Yoth's
+ * act 1b takes more than 60 with 4 investigators on a crowded map. Reaching the
+ * bound means card abilities keep re-triggering each other (a mistake in card
+ * data).
  */
-export const MAX_TRIGGERED_COMMANDS = 50;
+export const MAX_TRIGGERED_COMMANDS = 500;
 
 /**
  * A follow-up to resolve: one effect of a card ability, the choice of a new

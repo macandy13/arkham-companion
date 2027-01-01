@@ -1056,6 +1056,85 @@ describe('The Depths of Yoth act 1b resetting the level, Roland at Steps of Yoth
     expect(state.cards[brightCanyon]?.tokens).toEqual({ clue: 4 });
   });
 
+  it('starts the next level at Bridge over N’kai, which Daisy had found and nobody placed, both of them there, nobody’s find any more', () => {
+    const bridge = instanceId(`${codes.bridgeOverNKai}#1`);
+    const otherCaves = [
+      codes.abandonedSite,
+      codes.brightCanyon,
+      codes.brokenPassage,
+      codes.cavernsOfYoth,
+      codes.cityOfTheSerpents,
+      codes.crumblingPrecipice,
+      codes.forkedPath,
+      codes.hallOfHeresy,
+    ].map((code) => instanceId(`${code}#1`));
+    const found = stateAfter(ctx, started(logWith({ [story.yigsFury]: count(3) })), {
+      type: 'Explore',
+      investigatorId: daisy,
+      deck: explorationDeck,
+    });
+
+    const after = stateAfter(
+      ctx,
+      found,
+      ...toTheSteps([roland, daisy]),
+      ...otherCaves.map((cardId): Command => ({ type: 'MoveCard', cardId, to: victoryDisplay })),
+      advanceAct,
+    );
+
+    expect(found.cards[bridge]).toMatchObject({ zone: setAside, exploredBy: daisy });
+    expect(after.cards[bridge]).toMatchObject({
+      zone: { kind: 'location', mapId: YOTH },
+      faceUp: true,
+    });
+    expect(after.cards[bridge]?.exploredBy).toBeUndefined();
+    expect(after.investigators.map(({ locationId }) => locationId)).toEqual([bridge, bridge]);
+  });
+
+  it('resets a crowded level: 4 investigators with 2 clues each at Steps of Yoth, 4 other locations and 5 enemies in play', () => {
+    const wendy = investigatorId('wendy');
+    const skids = investigatorId('skids');
+    const four = [roland, daisy, wendy, skids];
+    const fourStart = afterSetup(
+      ctx,
+      scenario.compileSetup(ctx, {
+        seed: 1,
+        investigators: [
+          ...investigators,
+          { id: wendy, code: daisyWalker.code },
+          { id: skids, code: rolandBanks.code },
+        ],
+        campaign: logWith({ [story.yigsFury]: count(3) }),
+      }),
+    );
+    const otherLocations = [codes.hallOfHeresy, codes.forkedPath, codes.abandonedSite];
+    const enemies = [1, 2, 3]
+      .map((copy) => instanceId(`${codes.pitWarden}#${copy}`))
+      .concat(instanceId(`${codes.yig}#1`), instanceId(`${codes.eaterOfTheDepths}#1`));
+    const crowded = stateAfter(
+      ctx,
+      fourStart,
+      ...otherLocations.map((code): Command => ({
+        type: 'PutLocationIntoPlay',
+        locationId: instanceId(`${code}#1`),
+        mapId: YOTH,
+      })),
+      ...toTheSteps(four),
+      ...enemies.map((cardId): Command => ({
+        type: 'MoveCard',
+        cardId,
+        to: atLocation(stepsOfYoth),
+      })),
+      ...four.map((investigator) => gainClues(2, investigator)),
+    );
+
+    const after = stateAfter(ctx, crowded, advanceAct);
+
+    expect(enemies.map((id) => after.cards[id]?.zone)).toEqual(enemies.map(() => pursuit));
+    expect(namesIn(ctx.cards, after, { kind: 'location', mapId: YOTH })).toHaveLength(1);
+    expect(after.investigators.map(({ status }) => status)).toEqual(four.map(() => 'active'));
+  });
+
   it('builds the exploration deck of Steps of Yoth and 4 of the other locations, the last 4 set aside', () => {
     /** The nine locations other than Steps of Yoth, by name. */
     const caves = [
