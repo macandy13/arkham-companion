@@ -34,6 +34,10 @@ export const INNSMOUTH_STORY = {
   theMantleWasBroughtToTheLighthouse: 'theMantleWasBroughtToTheLighthouse',
   /** "The headdress was brought to the lighthouse." (Beneath the Waves, the black key). */
   theHeaddressWasBroughtToTheLighthouse: 'theHeaddressWasBroughtToTheLighthouse',
+  /** "The investigators possess a map of Y'ha-nthlei." (A Light in the Fog: the black key on the act.) */
+  possessAMapOfYhanthlei: 'possessAMapOfYhanthlei',
+  /** "The investigators possess the key to Y'ha-nthlei." (A Light in the Fog: the red key on the act.) */
+  possessTheKeyToYhanthlei: 'possessTheKeyToYhanthlei',
 } as const;
 
 /**
@@ -67,6 +71,10 @@ export const INNSMOUTH_MEMORIES = {
   anIntervention: 'an intervention',
   /** Flashback VIII (In Too Deep, Innsmouth Jail with the black key). */
   aJailbreak: 'a jailbreak',
+  /** Flashback XII (A Light in the Fog, Falcon Point Cliffside with the white key). */
+  aConversationWithMrMoore: 'a conversation with Mr. Moore',
+  /** Flashback XIII (A Light in the Fog, Deep One Nursery with the purple key). */
+  theLifecycleOfADeepOne: 'the lifecycle of a "Deep One"',
 } as const;
 
 /** One of the memories a flashback records (`INNSMOUTH_MEMORIES`). */
