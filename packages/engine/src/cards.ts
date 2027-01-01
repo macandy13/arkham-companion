@@ -201,12 +201,14 @@ export type TokenRuleEffect =
  *   its map's layout, however far apart the players laid them: "each location is connected to each
  *   location to its left and right" (The Doom of Eztli's act 2 back, once the locations lie in a
  *   straight line); our reading, as the line would change nothing if every location reached every
- *   other one.
+ *   other one;
+ * - `wholeRow`: every two locations in the same row of its map's layout, however far apart: "Locations
+ *   on the same row are connected to one another" (A Light in the Fog's agendas).
  * With `replacesPrinted`, neither the printed connections nor those the maps declare hold, only
  * those cards make: "Ignore all location connections. Instead, …" (Magic and Science).
  */
 export interface ConnectionRule {
-  readonly link?: 'inFront' | 'adjacent' | 'sameRow';
+  readonly link?: 'inFront' | 'adjacent' | 'sameRow' | 'wholeRow';
   readonly replacesPrinted?: true;
 }
 

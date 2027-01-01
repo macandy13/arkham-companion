@@ -482,6 +482,35 @@ describe('a card that connects each location to its neighbours in its row (conne
   });
 });
 
+describe('a card that connects every location of a row to one another (connections wholeRow)', () => {
+  /**
+   * An agenda connecting whole rows: study at column 0, cellar at column 3 and hall at column 6 of
+   * row 0, the attic alone in row 3 below the study.
+   */
+  const rows = () =>
+    newGame()
+      .withAgenda(
+        instanceId('agenda'),
+        blankAgenda('row_agenda', fixed(9), { connections: { link: 'wholeRow' } }),
+      )
+      .withLocation(study, studyCard, { at: { column: 0, row: 0 } })
+      .withLocation(cellar, cellarCard, { at: { column: 3, row: 0 } })
+      .withLocation(hall, hallCard, { at: { column: 6, row: 0 } })
+      .withLocation(attic, atticCard, { at: { column: 0, row: 3 } })
+      .start();
+
+  it.each([
+    { from: study, connected: [cellar, hall] },
+    { from: cellar, connected: [hall, study] },
+    { from: hall, connected: [cellar, study] },
+    { from: attic, connected: [] },
+  ])('connects $from to each other location of its row: $connected', ({ from, connected }) => {
+    const { context, state } = rows();
+
+    expect([...neighbours(context, state, from)].sort()).toEqual(connected);
+  });
+});
+
 describe('a scenario whose locations connect to the next column behind and ahead (connectsNextColumns)', () => {
   /**
    * A road: the study alone in column 0 (the rear), the hall and the cellar one above the other in

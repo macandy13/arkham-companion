@@ -1,4 +1,4 @@
-import { groupBy, isNonNegativeInteger, neighbourPairs, unique } from '@arkham/util';
+import { combinations, groupBy, isNonNegativeInteger, neighbourPairs, unique } from '@arkham/util';
 import {
   cardStats,
   printedSymbols,
@@ -129,22 +129,23 @@ function placedLocations(
 }
 
 /**
- * The connections a card such as The Doom of Eztli's act 3 makes along each row of the layout
- * (`ConnectionRule` `sameRow`): one two-way edge between each location and the nearest one to its
- * right in the same row of its map, none while no such card is in play. Derived from the layout,
- * so a location the players reposition connects to its new neighbours at once.
+ * The connections a card makes along each row of the layout, none while no such card is in play:
+ * with `ConnectionRule` `sameRow` (The Doom of Eztli's act 3) one two-way edge between each
+ * location and the nearest one to its right in the same row of its map; with `wholeRow` (A Light
+ * in the Fog's agendas) one between every two locations of a row. Derived from the layout, so a
+ * location the players reposition or a card puts into play connects to its new row at once.
  */
 function rowConnections(ctx: EngineContext, state: GameState): Edge[] {
-  if (!cardInPlayLinking(ctx, state, 'sameRow')) return [];
+  const wholeRow = cardInPlayLinking(ctx, state, 'wholeRow');
+  if (!wholeRow && !cardInPlayLinking(ctx, state, 'sameRow')) return [];
   return (Object.entries(state.board.maps) as [MapId, GameMap][]).flatMap(([mapId, map]) => {
     const placed = placedLocations(state, mapId, map);
-    return groupBy(placed, ({ at }) => at.row).flatMap(({ items }) =>
-      neighbourPairs([...items].sort((a, b) => a.at.column - b.at.column)).map(([left, right]) => ({
-        from: left.id,
-        to: right.id,
-        oneWay: false,
-      })),
-    );
+    return groupBy(placed, ({ at }) => at.row).flatMap(({ items }) => {
+      const row = [...items].sort((a, b) => a.at.column - b.at.column);
+      // Every pair of a row holds its neighbours' pairs too, so `wholeRow` needs no `sameRow` merge.
+      const pairs = wholeRow ? combinations(row, 2) : neighbourPairs(row);
+      return pairs.map(([left, right]) => ({ from: left!.id, to: right!.id, oneWay: false }));
+    });
   });
 }
 
