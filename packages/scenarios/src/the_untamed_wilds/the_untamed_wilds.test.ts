@@ -860,14 +860,22 @@ describe('The Untamed Wilds resolutions', () => {
       { kind: 'resolution', id: UNTAMED_WILDS_RESOLUTIONS.ledByIchtaca },
     );
 
+    const ichtacasXp = {
+      printed: 0,
+      victory: [{ card: UNTAMED_WILDS_CODES.ichtaca, points: 1 }],
+      perCard: 0,
+    };
     expect(proposal).toEqual(
       expect.arrayContaining([
         {
           kind: 'command',
           command: { type: 'RecordStory', key: story.yigsFury, value: { kind: 'count', value: 1 } },
         },
-        { kind: 'command', command: { type: 'AwardXp', code: tank, amount: 1 } },
-        { kind: 'command', command: { type: 'AwardXp', code: seeker, amount: 1 } },
+        { kind: 'command', command: { type: 'AwardXp', code: tank, amount: 1, from: ichtacasXp } },
+        {
+          kind: 'command',
+          command: { type: 'AwardXp', code: seeker, amount: 1, from: ichtacasXp },
+        },
       ]),
     );
   });

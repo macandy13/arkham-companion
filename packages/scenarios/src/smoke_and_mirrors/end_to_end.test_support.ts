@@ -30,6 +30,7 @@ import {
 import {
   ARKHAM,
   ASH_STORY,
+  SMOKE_AND_MIRRORS_CODES,
   smokeAndMirrors,
   smokeAndMirrorsCards,
   smokeAndMirrorsResolutions,
@@ -184,6 +185,11 @@ export function playSmokeAndMirrors(start: CampaignLog): CampaignLog {
     key: ASH_STORY.discoveredTheCultsWhereabouts,
     value: { kind: 'flag', value },
   });
+  const from = {
+    printed: 0,
+    victory: [{ card: SMOKE_AND_MIRRORS_CODES.miskatonicUniversityQuietCampus, points: 1 }],
+    perCard: 1,
+  };
   expect(proposal).toEqual([
     { kind: 'command', command: { type: 'AddChaosToken', token: 'cultist' } },
     { kind: 'command', command: { type: 'AddChaosToken', token: 'cultist' } },
@@ -197,8 +203,8 @@ export function playSmokeAndMirrors(start: CampaignLog): CampaignLog {
     },
     { kind: 'byHand', textKey: 'scenario.smokeAndMirrors.resolution.drawForTheHarbinger' },
     { kind: 'choice', options: [discovered(false), discovered(true)] },
-    { kind: 'command', command: { type: 'AwardXp', code: rolandBanks.code, amount: 2 } },
-    { kind: 'command', command: { type: 'AwardXp', code: daisyWalker.code, amount: 2 } },
+    { kind: 'command', command: { type: 'AwardXp', code: rolandBanks.code, amount: 2, from } },
+    { kind: 'command', command: { type: 'AwardXp', code: daisyWalker.code, amount: 2, from } },
     { kind: 'byHand', textKey: 'scenario.smokeAndMirrors.resolution.upgradeDecks' },
   ]);
 

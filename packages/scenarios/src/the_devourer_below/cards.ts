@@ -85,6 +85,7 @@ export const DEVOURER_BELOW_SETS = {
 /** ArkhamDB card codes of the cards the scenario definition refers to by name. */
 export const DEVOURER_BELOW_CODES = {
   theArkhamWoods: cardCode('01143'),
+  yithianObserver: cardCode('01177'),
   theRitualBegins: cardCode('01144'),
   vengeanceAwaits: cardCode('01145'),
   investigatingTheTrail: cardCode('01146'),

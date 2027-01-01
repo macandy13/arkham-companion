@@ -140,7 +140,12 @@ describe('Smoke and Mirrors Resolution 1', () => {
     });
     expect(proposal).toContainEqual({
       kind: 'command',
-      command: { type: 'AwardXp', code: tank, amount: 1 },
+      command: {
+        type: 'AwardXp',
+        code: tank,
+        amount: 1,
+        from: { printed: 0, victory: [{ card: codes.servantOfFlame, points: 1 }], perCard: 0 },
+      },
     });
     expect(proposal).not.toContainEqual(
       expect.objectContaining({
@@ -170,7 +175,15 @@ describe('Smoke and Mirrors Resolution 1', () => {
     expect(
       proposal.filter((change) => change.kind === 'command' && change.command.type === 'AwardXp'),
     ).toEqual([
-      { kind: 'command', command: { type: 'AwardXp', code: tank, amount: 1 } },
+      {
+        kind: 'command',
+        command: {
+          type: 'AwardXp',
+          code: tank,
+          amount: 1,
+          from: { printed: 0, victory: [], perCard: 1 },
+        },
+      },
       { kind: 'command', command: { type: 'AwardXp', code: tank, amount: 1 } },
     ]);
   });

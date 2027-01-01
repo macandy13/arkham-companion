@@ -43,6 +43,7 @@ import {
   DEVOURER_BELOW_CODES as codes,
   GATHERING_CODES,
   DISRUPTING_THE_RITUAL_DECISION,
+  MIDNIGHT_MASKS_CODES,
   MIDNIGHT_MASKS_RESOLUTIONS,
   OFFER_OF_POWER_DECISION,
   ZEALOT_STORY,
@@ -455,6 +456,14 @@ describe('The Devourer Below end to end: Roland and Daisy, seed 9', () => {
     // trauma and earns the victory display's 2 experience plus 5, the campaign
     // is won; Roland's defeat by damage adds 1 physical trauma.
     const proposal = campaign.proposeResolution(ctx, table.state, theDevourerBelowResolutions);
+    const from = {
+      printed: 5,
+      victory: [
+        { card: codes.yithianObserver, points: 1 },
+        { card: MIDNIGHT_MASKS_CODES.peterWarren, points: 1 },
+      ],
+      perCard: 0,
+    };
     expect(proposal).toEqual([
       {
         kind: 'command',
@@ -468,8 +477,8 @@ describe('The Devourer Below end to end: Roland and Daisy, seed 9', () => {
         kind: 'command',
         command: { type: 'AddTrauma', code: daisyWalker.code, kind: 'mental', amount: 2 },
       },
-      { kind: 'command', command: { type: 'AwardXp', code: rolandBanks.code, amount: 7 } },
-      { kind: 'command', command: { type: 'AwardXp', code: daisyWalker.code, amount: 7 } },
+      { kind: 'command', command: { type: 'AwardXp', code: rolandBanks.code, amount: 7, from } },
+      { kind: 'command', command: { type: 'AwardXp', code: daisyWalker.code, amount: 7, from } },
       { kind: 'byHand', textKey: 'scenario.theDevourerBelow.resolution.upgradeDecks' },
       { kind: 'command', command: { type: 'EndCampaign', result: 'won' } },
       {
