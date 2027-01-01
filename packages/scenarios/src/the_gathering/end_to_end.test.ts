@@ -34,7 +34,6 @@ import {
   byName,
   campaign,
   campaignId,
-  cardCode,
   cardDbWith,
   cardName,
   enemyMatching,
@@ -1304,13 +1303,11 @@ describe('The Gathering end to end: Roland, Daisy and Wendy, seed 24', () => {
     // Lita and suffers 1 mental trauma, and everyone earns the 4 victory points plus 2, Wendy too
     // although she was defeated. Defeated by damage, she suffers 1 physical trauma.
     const proposal = campaign.proposeResolution(ctx, table.state, theGatheringResolutions);
-    const icyGhoulCode = cardCode('01119');
-    const fleshEaterCode = cardCode('01118');
     const from = {
       printed: 2,
       victory: [
-        { card: icyGhoulCode, points: 1 },
-        { card: fleshEaterCode, points: 1 },
+        { card: GATHERING_CODES.icyGhoul, points: 1 },
+        { card: GATHERING_CODES.fleshEater, points: 1 },
         { card: GATHERING_CODES.ghoulPriest, points: 2 },
       ],
       perCard: 0,

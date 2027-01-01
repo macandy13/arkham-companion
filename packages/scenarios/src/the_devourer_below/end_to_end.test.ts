@@ -27,7 +27,6 @@ import {
   byName,
   campaign,
   campaignId,
-  cardCode,
   cardDbWith,
   instanceId,
   investigatorId,
@@ -457,11 +456,10 @@ describe('The Devourer Below end to end: Roland and Daisy, seed 9', () => {
     // trauma and earns the victory display's 2 experience plus 5, the campaign
     // is won; Roland's defeat by damage adds 1 physical trauma.
     const proposal = campaign.proposeResolution(ctx, table.state, theDevourerBelowResolutions);
-    const yithianObserver = cardCode('01177');
     const from = {
       printed: 5,
       victory: [
-        { card: yithianObserver, points: 1 },
+        { card: codes.yithianObserver, points: 1 },
         { card: MIDNIGHT_MASKS_CODES.peterWarren, points: 1 },
       ],
       perCard: 0,
