@@ -1,4 +1,35 @@
 {
-  "head": "7fd428b66b1038d6ed3feb24f9452760e8d52ea9",
-  "behaviours": []
+  "head": "57dc2a2730340703d6f384f41b0f87c1c1c67504",
+  "behaviours": [
+    {
+      "texts": [],
+      "test": "play_phone.spec.ts › swipe to an investigator on a phone and the map shows their lane",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-flow-picture_play_phone.spec.ts_swipe-to-an-investigator-on-a-phone-and-the-map-shows-their-lane.png",
+        "after": "after-golden-flow-picture_play_phone.spec.ts_swipe-to-an-investigator-on-a-phone-and-the-map-shows-their-lane.png"
+      },
+      "phone": {}
+    },
+    {
+      "texts": [],
+      "test": "game_screen.spec.ts › Roland Banks in the Fishing Vessel at Churning e9f35 de the tile holding his pawn the map zoomed in",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-screenshot_shots_game_screen.spec.ts_Roland-Banks-in-the-Fishing-Vessel-at-Churning-e9f35-de-the-tile-holding-his-pawn-the-map-zoomed-in.png",
+        "after": "after-golden-screenshot_shots_game_screen.spec.ts_Roland-Banks-in-the-Fishing-Vessel-at-Churning-e9f35-de-the-tile-holding-his-pawn-the-map-zoomed-in.png"
+      },
+      "phone": {}
+    },
+    {
+      "texts": [],
+      "test": "game_screen.spec.ts › the house map zoomed in to the near level each tile laid out like its card",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-screenshot_shots_game_screen.spec.ts_the-house-map-zoomed-in-to-the-near-level-each-tile-laid-out-like-its-card.png",
+        "after": "after-golden-screenshot_shots_game_screen.spec.ts_the-house-map-zoomed-in-to-the-near-level-each-tile-laid-out-like-its-card.png"
+      },
+      "phone": {}
+    }
+  ]
 }
