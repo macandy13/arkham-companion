@@ -694,8 +694,8 @@ test('swap Downtown for its set-aside version and reveal it', async ({ page }) =
 
 // Journey: drive down Old Innsmouth Road in Horror in High Gear. As the investigation phase ends,
 // Roland Banks picks where his car drives on; the road location it reaches is revealed and puts a
-// new one ahead of it, and as the round ends the empty road behind him leaves the map, which fits
-// the three road locations left.
+// new one ahead of it, and as the round ends the empty road more than one location behind him
+// leaves the map.
 test('drive on down the road', async ({ page, pictureOf }) => {
   pictureOf(page.getByRole('region', { name: 'Map' }));
   const road = page.getByRole('figure', { name: 'Old Innsmouth Road' });
