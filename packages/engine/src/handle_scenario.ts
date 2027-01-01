@@ -261,7 +261,13 @@ export function handleReplaceStageDeck(
   ];
 }
 
-/** `SkipToStage`: the cards before the first one of `stage` leave the game, and it becomes current. */
+/**
+ * `SkipToStage`: the cards before the first one of `stage` leave the game, and it becomes current.
+ * The skipped card still advances, so the tokens it hands on (`OnAdvance.passesOn`) go onto the
+ * new current card rather than back to the pool: "Forced – When this agenda advances: Move all doom
+ * on it to the next agenda" holds as A Light in the Fog's act 1b advances the agenda directly to
+ * 2a.
+ */
 export function handleSkipToStage(
   ctx: EngineContext,
   state: GameState,
@@ -273,8 +279,13 @@ export function handleSkipToStage(
     (id) => cardStats(ctx.cards, requireCard(state.cards, id).code).stage?.number === cmd.stage,
   );
   if (target === undefined || deck.indexOf(target) <= deck.indexOf(current.id)) return [];
+  const handedOn = cardStats(ctx.cards, current.code).onAdvance?.passesOn ?? [];
   return [
-    ...clearTokensEvents(current),
+    ...passedTokens(ctx, current, target),
+    ...clearTokensEvents(
+      current,
+      TOKEN_KINDS.filter((token) => !handedOn.includes(token)),
+    ),
     ...deck
       .slice(0, deck.indexOf(target))
       .map((id) => moveCardEvent(requireCard(state.cards, id), { kind: 'outOfGame' })),
