@@ -233,7 +233,7 @@ describe('Turn Back Time act 1', () => {
   it('shuffles the set-aside Chamber of Time into the exploration deck as it advances', () => {
     const state = stateAfter(ctx, started(), advanceAct);
 
-    expect(namesIn(ctx.cards, state, exploration).sort()).toContain('Chamber of Time');
+    expect(namesIn(ctx.cards, state, exploration)).toContain('Chamber of Time');
     expect(currentName(state, 'act')).toBe('The Chamber of Still Remains');
   });
 
@@ -313,7 +313,7 @@ describe('Turn Back Time act 2', () => {
   it('spawns Yig in the Chamber of Time as it advances', () => {
     const state = stateAfter(ctx, rolandInTheChamber(), advanceAct);
 
-    expect(namesIn(ctx.cards, state, atLocation(chamberOfTime)).sort()).toContain('Yig');
+    expect(namesIn(ctx.cards, state, atLocation(chamberOfTime))).toContain('Yig');
   });
 
   it('goes to the victory display beside act 1 and leaves Moment of Doom current', () => {

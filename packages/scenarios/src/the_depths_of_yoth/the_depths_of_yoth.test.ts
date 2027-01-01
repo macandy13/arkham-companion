@@ -293,7 +293,7 @@ describe('The Depths of Yoth setup by Yig’s Fury', () => {
   ])('puts Yig $zone.kind when Yig’s Fury is $tally', ({ tally, zone }) => {
     const state = started(logWith({ [story.yigsFury]: count(tally) }));
 
-    expect(namesIn(ctx.cards, state, zone).sort()).toContain('Yig');
+    expect(namesIn(ctx.cards, state, zone)).toContain('Yig');
   });
 });
 

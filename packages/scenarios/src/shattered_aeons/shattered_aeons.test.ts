@@ -468,9 +468,7 @@ describe('Shattered Aeons cultist, tablet and elder thing tokens in Roland’s w
         const after = testedWith(gameOn(difficulty, ...discardsTopFirst), 'elderThing', ends);
 
         const discard = namesIn(ctx.cards, after, encounterDiscard).sort();
-        expect(namesIn(ctx.cards, after, exploration).sort().includes('Shattered Ages')).toBe(
-          explored,
-        );
+        expect(namesIn(ctx.cards, after, exploration).includes('Shattered Ages')).toBe(explored);
         expect(discard.includes('Shattered Ages')).toBe(!explored);
         expect(discard).toContain('A Tear in Time');
         expect(discard).toContain('Creeping Darkness');
@@ -504,7 +502,7 @@ describe('Shattered Aeons agendas', () => {
   it('spawns the set-aside Formless Spawn in the Nexus of N’kai as agenda 1 advances', () => {
     const state = stateAfter(ctx, started(logWith({})), advanceAgenda);
 
-    expect(namesIn(ctx.cards, state, atLocation(nexus)).sort()).toContain('Formless Spawn');
+    expect(namesIn(ctx.cards, state, atLocation(nexus))).toContain('Formless Spawn');
     expect(currentName(state, 'agenda')).toBe('Pendulous Threads');
   });
 
@@ -582,8 +580,8 @@ describe('Shattered Aeons agendas as an investigator is eliminated, the Relic of
   it('ends the game with Resolution 4 without the reverse sides of the agendas it skips: Formless Spawn stays set aside', () => {
     const state = stateAfter(ctx, started(missing), rolandHasTheRelic, defeatRoland);
 
-    expect(namesIn(ctx.cards, state, { kind: 'setAside' }).sort()).toContain('Formless Spawn');
-    expect(namesIn(ctx.cards, state, victoryDisplay).sort()).toEqual([]);
+    expect(namesIn(ctx.cards, state, { kind: 'setAside' })).toContain('Formless Spawn');
+    expect(namesIn(ctx.cards, state, victoryDisplay)).toEqual([]);
   });
 
   it('ends the game with Resolution 4 at act 4 too, where the relic leaving play resets the act, as Roland is defeated with it', () => {
@@ -730,7 +728,7 @@ describe('Shattered Aeons acts 1 to 3', () => {
   it('shuffles the set-aside A Pocket in Time into the exploration deck as act 1 advances', () => {
     const state = stateAfter(ctx, started(logWith({})), advanceAct);
 
-    expect(namesIn(ctx.cards, state, exploration).sort()).toContain('A Pocket in Time');
+    expect(namesIn(ctx.cards, state, exploration)).toContain('A Pocket in Time');
     expect(currentName(state, 'act')).toBe('Search for the Brotherhood');
   });
 
@@ -825,7 +823,7 @@ describe('Shattered Aeons acts 1 to 3', () => {
       advanceAct,
     );
 
-    expect(namesIn(ctx.cards, state, { kind: 'setAside' }).sort()).toContain('Relic of Ages');
+    expect(namesIn(ctx.cards, state, { kind: 'setAside' })).toContain('Relic of Ages');
   });
 
   it('keeps act 3 current with a relic from an investigator’s deck until the players advance it by hand', () => {
@@ -862,7 +860,7 @@ describe('Shattered Aeons acts 1 to 3', () => {
       advanceAct,
     );
 
-    expect(namesIn(ctx.cards, state, atLocation(pocketInTime)).sort()).toContain('Alejandro Vela');
+    expect(namesIn(ctx.cards, state, atLocation(pocketInTime))).toContain('Alejandro Vela');
     expect(currentName(state, 'act')).toBe('Mend the Shatter');
   });
 

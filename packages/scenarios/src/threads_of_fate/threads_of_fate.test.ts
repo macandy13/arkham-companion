@@ -440,9 +440,9 @@ describe('Threads of Fate act decks', () => {
       reverseSide: 'Black Cave',
     },
   ])('sets aside the $reverseSide an act 1 turns into', ({ records, ichtaca, reverseSide }) => {
-    expect(
-      namesIn(ctx.cards, started({ records, ichtaca }), { kind: 'setAside' }).sort(),
-    ).toContain(reverseSide);
+    expect(namesIn(ctx.cards, started({ records, ichtaca }), { kind: 'setAside' })).toContain(
+      reverseSide,
+    );
   });
 });
 

@@ -35,6 +35,7 @@ import {
   type Zone,
 } from '@arkham/engine';
 import {
+  afterSetup,
   answer,
   codesIn,
   daisyMember,
@@ -112,12 +113,7 @@ function setupOf(campaignLog?: CampaignLog, difficulty: Difficulty = 'standard')
 
 /** Roland's and Daisy's standalone game on `difficulty`, everyone left in the Zócalo. */
 function started(difficulty: Difficulty = 'standard'): GameState {
-  return stateAfter(
-    ctx,
-    execute(ctx, emptyState(), setupOf(undefined, difficulty)).state,
-    answer(`setupByHand:${setupKey('zocaloOrCoyoacan')}`, 'done'),
-    answer(`setupByHand:${setupKey('poisoned')}`, 'done'),
-  );
+  return afterSetup(ctx, setupOf(undefined, difficulty));
 }
 
 /** A campaign log for this scenario with `story` records and `chaosBag`. */
@@ -775,12 +771,7 @@ describe('The Boundary Beyond agenda 1, The Boundary, Broken, and the Harbinger 
       [story.harbingerDamage]: { kind: 'count', value: 2 },
       [story.yigsFury]: { kind: 'count', value: fury },
     });
-    const state = stateAfter(
-      ctx,
-      execute(ctx, emptyState(), setupOf(log)).state,
-      answer(`setupByHand:${setupKey('zocaloOrCoyoacan')}`, 'done'),
-      answer(`setupByHand:${setupKey('poisoned')}`, 'done'),
-    );
+    const state = afterSetup(ctx, setupOf(log));
     return stateAfter(ctx, state, { type: 'Advance', deck: 'agenda' });
   }
 

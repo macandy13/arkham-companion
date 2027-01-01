@@ -118,7 +118,7 @@ describe('Heart of the Elders, Part 2 setup', () => {
   });
 
   it('leaves the victory display empty in a standalone game', () => {
-    expect(namesIn(ctx.cards, started(), { kind: 'victoryDisplay' }).sort()).toEqual([]);
+    expect(namesIn(ctx.cards, started(), { kind: 'victoryDisplay' })).toEqual([]);
   });
 
   it('shuffles the five other K’n-yan locations and four treacheries into the exploration deck', () => {
