@@ -54,6 +54,7 @@ import {
 } from './mapLayout';
 import type { DragHandlers } from './usePieceDrag';
 import { shrinkAround, useShrinkToFit } from './useShrinkToFit';
+import { CardToken } from './CardToken';
 import { EnemyToken } from './EnemyToken';
 import { LocationCardText } from './LocationCardText';
 import { type TurnOrder, Pawn } from './Pawn';
@@ -114,6 +115,9 @@ export function LocationTile({
   investigators,
   vehicles = [],
   onOpenVehicle,
+  lying,
+  cluesOn,
+  onOpenLying,
   turnOrder,
   attached,
   remindersOn,
@@ -152,6 +156,12 @@ export function LocationTile({
   vehicles?: readonly VehicleView[];
   /** Opens a vehicle's details, where the investigators get in and out; without it the plate is no button. */
   onOpenVehicle?: (vehicle: VehicleView) => void;
+  /** The story assets lying at the location (`BoardView.cardsLyingAt`), each a token (`CardToken`). */
+  lying?: readonly CardFaceView[];
+  /** The clues on a lying card, its token's badge (`BoardView.tokensOn`). */
+  cluesOn?: (card: InstanceId) => number;
+  /** Opens a lying card large, with its actions; without it the token is no button. */
+  onOpenLying?: (card: CardFaceView) => void;
   turnOrder: TurnOrder;
   dragOf: (piece: TilePiece) => DragHandlers | undefined;
   onOpen?: () => void;
@@ -179,7 +189,10 @@ export function LocationTile({
   // On the map the near level's page can't hang below the tile, where the next row lies, so the
   // tile lays itself out like the card within its own size: the caption rises onto the page.
   const near = level === 'near';
-  const pieces = piecesOnTile(investigators, enemies, vehicles, { near });
+  const pieces = piecesOnTile(investigators, enemies, vehicles, {
+    near,
+    ...(lying && { cards: lying }),
+  });
   const raised = near ? `translate(0 ${-NEAR_TILE.captionLift})` : undefined;
   const grown = (centre: Point) =>
     far ? shrinkAround(centre, LOCATION_FACE.farDiscScale) : undefined;
@@ -314,7 +327,15 @@ export function LocationTile({
       {onOpen && <DetailsButton location={location} onOpen={onOpen} />}
       <LocationPills location={location} reminders={remindersOn({ card: location.id })} />
       {pieces.map((piece) =>
-        'vehicle' in piece ? null : 'investigator' in piece ? (
+        'vehicle' in piece ? null : 'card' in piece ? (
+          <CardToken
+            key={piece.card.id}
+            card={piece.card}
+            clues={cluesOn?.(piece.card.id) ?? 0}
+            centre={piece.centre}
+            {...(onOpenLying && { onOpen: () => onOpenLying(piece.card) })}
+          />
+        ) : 'investigator' in piece ? (
           <Pawn
             key={piece.investigator.id}
             investigator={piece.investigator}

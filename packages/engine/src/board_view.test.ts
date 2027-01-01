@@ -2762,8 +2762,8 @@ describe('cardsIn', () => {
   });
 });
 
-describe('cardsOnLocation', () => {
-  it('lists the cards attached to a location, then the story assets at it, not its enemies or vehicles', () => {
+describe('cardsLyingAt', () => {
+  it('lists the story assets at a location, not the cards attached to it, its enemies or vehicles', () => {
     const { context, state } = newGame()
       .withLocation(study, blankLocation('study'))
       .withInvestigator(alice, { locationId: study })
@@ -2773,12 +2773,9 @@ describe('cardsOnLocation', () => {
       .withCard(instanceId('car'), blankAsset('car', { vehicle: {} }), atLocation(study))
       .start();
 
-    const cards = boardView(context, state).cardsOnLocation(study);
+    const cards = boardView(context, state).cardsLyingAt(study);
 
-    expect(cards.map((card) => card.id)).toEqual([
-      instanceId('locked_door'),
-      instanceId('bystander'),
-    ]);
+    expect(cards.map((card) => card.id)).toEqual([instanceId('bystander')]);
   });
 });
 

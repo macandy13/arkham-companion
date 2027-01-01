@@ -17,6 +17,7 @@ import {
 } from '@arkham/engine';
 import { cycledIndex } from '@arkham/util';
 import { EnemyDetails } from '../enemies/EnemyDetails';
+import { AttachedCardZoom } from '../screens/AttachedCards';
 import { EnemyBubble } from '../enemies/EnemyBubble';
 import { useDoubleTapOn } from '../screens/useDoubleTap';
 import { LocationBubble } from './LocationBubble';
@@ -353,6 +354,7 @@ function MapDrawing({
     reason: MoveAnywayReason;
   }>();
   const [enemyFor, setEnemyFor] = useState<InstanceId>();
+  const [lyingOpen, setLyingOpen] = useState<InstanceId>();
   const [bubble, setBubble] = useState<{ location: InstanceId; anchor: Element }>();
   const [enemyBubble, setEnemyBubble] = useState<{ enemy: InstanceId; anchor: Element }>();
   const tapEnemy = useDoubleTapOn<InstanceId>(
@@ -591,7 +593,7 @@ function MapDrawing({
                   <LocationTile
                     key={location.id}
                     location={location}
-                    attached={board.cardsOnLocation(location.id)}
+                    attached={board.cardsIn({ kind: 'attachedTo', hostId: location.id })}
                     remindersOn={(holder) => board.remindersOn(holder)}
                     page={board.cardFace(location.id)}
                     enemies={map.enemies[location.id] ?? []}
@@ -600,6 +602,9 @@ function MapDrawing({
                     onOpenVehicle={(vehicle) =>
                       setVehicleOpen({ location: location.id, vehicle: vehicle.card.id })
                     }
+                    lying={board.cardsLyingAt(location.id)}
+                    cluesOn={(card) => board.tokensOn(card).clue ?? 0}
+                    {...(stepping && { onOpenLying: (card) => setLyingOpen(card.id) })}
                     turnOrder={board}
                     pickable={onPick !== undefined && (pickable?.includes(location.id) ?? true)}
                     here={hereOnTurn === location.id}
@@ -715,6 +720,13 @@ function MapDrawing({
       )}
       {tappedEnemy && (
         <EnemyDetails board={board} enemy={tappedEnemy} onClose={() => setEnemyFor(undefined)} />
+      )}
+      {lyingOpen && (
+        <AttachedCardZoom
+          board={board}
+          card={board.cardFace(lyingOpen)}
+          onClose={() => setLyingOpen(undefined)}
+        />
       )}
       {enterPayment}
       {anyway && (

@@ -25,6 +25,7 @@ import {
   mapId,
   moveKey,
   newGame,
+  parleyAction,
   perInvestigator,
   placeLocationInFrontOf,
   placeTokens,
@@ -3298,6 +3299,33 @@ describe('MapBoard', () => {
       doubleTap(tile('study'));
 
       expect(screen.queryByRole('complementary')).toBeNull();
+    });
+  });
+
+  describe('story assets lying at a location', () => {
+    it('draws Maria DeSilva in the study as a token whose card offers her Parley on alder’s turn', () => {
+      const table = PlayTable.start(
+        house
+          .withInvestigator(alder, { locationId: study })
+          .withCard(
+            instanceId('maria'),
+            blankAsset('Maria DeSilva', { actions: [parleyAction({ effects: [] })] }),
+            atLocation(study),
+          )
+          .withTurnOf(alder),
+      );
+      render(
+        <PlayingOn table={table}>
+          <MapBoard board={table.board} />
+        </PlayingOn>,
+      );
+
+      fireEvent.click(within(tile('study')).getByRole('button', { name: 'Maria DeSilva' }));
+
+      const zoom = screen.getByRole('dialog', { hidden: true, name: 'Maria DeSilva' });
+      expect(
+        within(zoom).getByRole('button', { hidden: true, name: 'Parley · Maria DeSilva' }),
+      ).toBeDefined();
     });
   });
 

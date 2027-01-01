@@ -1,5 +1,6 @@
 import {
   GRID_CELLS_PER_CARD,
+  type CardFaceView,
   type CardName,
   type Edge,
   type GridCell,
@@ -696,13 +697,14 @@ type PlacedPiece = UnplacedPiece & { centre: Point };
 
 /**
  * A piece on a tile before it is placed: an investigator's pawn, an enemy and whether it is
- * engaged, or a vehicle with the centre of the last pawn in it (`hullEnd`, its own centre while it
+ * engaged, a story asset lying at the location (`CardToken`), or a vehicle with the centre of the last pawn in it (`hullEnd`, its own centre while it
  * is empty), down to which its plate reaches.
  */
 type UnplacedPiece =
   | { investigator: InvestigatorView }
   | { enemy: MapEnemyView; engaged: boolean }
-  | { vehicle: VehicleView; hullEnd: Point };
+  | { vehicle: VehicleView; hullEnd: Point }
+  | { card: CardFaceView };
 
 /** A circle on a tile, in SVG user units from its top left corner. */
 interface Circle extends Point {
@@ -772,7 +774,9 @@ function clearBelow(x: number, y: number, discs: readonly Circle[]): number {
  * Where `investigators`, `enemies` and `vehicles` at a location stand on its tile: the
  * investigators down the left edge, each with the enemies engaged with them in a row beside their
  * pawn, and the enemies engaged with no one down the right edge (`sideSlots`), so both sides leave
- * the shroud and clue discs free, where the tile's level puts them (`near`: raised). Each vehicle
+ * the shroud and clue discs free, where the tile's level puts them (`near`: raised). The story
+ * assets lying there (`cards`, `BoardView.cardsLyingAt`: a Bystander) follow those enemies down
+ * the right edge, as figures at the location like them. Each vehicle
  * comes first on the left edge with the pawns of those in it right under it, so its plate (`hullEnd`) carries them, as the guide moves their mini-cards
  * onto the vehicle; the investigators in no vehicle follow. The map shows an engagement by the row
  * alone, as the threat area shows it in full. An enemy whose investigator is not among
@@ -784,7 +788,7 @@ export function piecesOnTile(
   investigators: readonly InvestigatorView[],
   enemies: readonly MapEnemyView[],
   vehicles: readonly VehicleView[] = [],
-  { near = false }: { near?: boolean } = {},
+  { near = false, cards = [] }: { near?: boolean; cards?: readonly CardFaceView[] } = {},
 ): PlacedPiece[] {
   const discs = near ? RAISED_DISCS : FOOT_DISCS;
   const leftSlots = sideSlots(CONTENT.edge, 1, discs);
@@ -816,7 +820,8 @@ export function piecesOnTile(
   const loose = enemies
     .filter(({ engagedWith }) => !investigators.some(({ id }) => id === engagedWith))
     .map((enemy) => ({ enemy, engaged: false, centre: rightSlots.next().value }));
-  return [...vehicleRows, ...engagedRows, ...loose];
+  const lying = cards.map((card) => ({ card, centre: rightSlots.next().value }));
+  return [...vehicleRows, ...engagedRows, ...loose, ...lying];
 }
 
 /** Whether `point` lies on the pawn centred on `centre`: where a dragged enemy is let go to engage. */
