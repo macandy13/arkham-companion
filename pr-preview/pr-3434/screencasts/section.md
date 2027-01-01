@@ -1,6 +1,6 @@
 <!-- screencasts:start -->
 
-_The goldens this PR changes, as of 10428aa, from the PR preview workflow; updated on every push that changes `apps/web`._
+_The goldens this PR changes, as of df3dfbb, from the PR preview workflow; updated on every push that changes `apps/web`._
 
 ## Screenshots
 
@@ -8,8 +8,8 @@ _The goldens this PR changes, as of 10428aa, from the PR preview workflow; updat
 
 <table>
 <tr><th></th><th>Desktop</th><th>Phone</th></tr>
-<tr><th>Before</th><td>Unchanged</td><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-3434/screencasts/a-quick-game-s-first-step-with-return-to-the-gathering-after-the-devourer-below-phone-before.png?v=10428aa" alt="Phone before" width="180"></td></tr>
-<tr><th>After</th><td>Unchanged</td><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-3434/screencasts/a-quick-game-s-first-step-with-return-to-the-gathering-after-the-devourer-below-phone-after.png?v=10428aa" alt="Phone after" width="180"></td></tr>
+<tr><th>Before</th><td>Unchanged</td><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-3434/screencasts/a-quick-game-s-first-step-with-return-to-the-gathering-after-the-devourer-below-phone-before.png?v=df3dfbb" alt="Phone before" width="180"></td></tr>
+<tr><th>After</th><td>Unchanged</td><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-3434/screencasts/a-quick-game-s-first-step-with-return-to-the-gathering-after-the-devourer-below-phone-after.png?v=df3dfbb" alt="Phone after" width="180"></td></tr>
 </table>
 
 <!-- screencasts:end -->
