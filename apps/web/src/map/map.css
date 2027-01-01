@@ -502,7 +502,7 @@
 }
 
 /*
- * A story asset lying at a location (`CardToken`, a Bystander): a token like an enemy's, ringed in
+ * A story asset lying at a location (`StoryAssetToken`, a Bystander): a token like an enemy's, ringed in
  * the asset colour rather than the doom colour, so it reads as a person there, not a threat.
  */
 #map svg [data-story-card] > circle {

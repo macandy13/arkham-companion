@@ -17,7 +17,7 @@ import { TokenPicture } from './TokenPicture';
  * without the tile's wait for a second tap, like a vehicle's plate; its accessible name says the
  * clues too.
  */
-export function CardToken({
+export function StoryAssetToken({
   card,
   clues,
   centre,

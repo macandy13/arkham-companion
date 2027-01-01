@@ -697,7 +697,7 @@ type PlacedPiece = UnplacedPiece & { centre: Point };
 
 /**
  * A piece on a tile before it is placed: an investigator's pawn, an enemy and whether it is
- * engaged, a story asset lying at the location (`CardToken`), or a vehicle with the centre of the last pawn in it (`hullEnd`, its own centre while it
+ * engaged, a story asset lying at the location (`StoryAssetToken`), or a vehicle with the centre of the last pawn in it (`hullEnd`, its own centre while it
  * is empty), down to which its plate reaches.
  */
 type UnplacedPiece =

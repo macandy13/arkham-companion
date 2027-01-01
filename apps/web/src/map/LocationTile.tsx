@@ -54,7 +54,7 @@ import {
 } from './mapLayout';
 import type { DragHandlers } from './usePieceDrag';
 import { shrinkAround, useShrinkToFit } from './useShrinkToFit';
-import { CardToken } from './CardToken';
+import { StoryAssetToken } from './StoryAssetToken';
 import { EnemyToken } from './EnemyToken';
 import { LocationCardText } from './LocationCardText';
 import { type TurnOrder, Pawn } from './Pawn';
@@ -156,7 +156,7 @@ export function LocationTile({
   vehicles?: readonly VehicleView[];
   /** Opens a vehicle's details, where the investigators get in and out; without it the plate is no button. */
   onOpenVehicle?: (vehicle: VehicleView) => void;
-  /** The story assets lying at the location (`BoardView.cardsLyingAt`), each a token (`CardToken`). */
+  /** The story assets lying at the location (`BoardView.cardsLyingAt`), each a token (`StoryAssetToken`). */
   lying?: readonly CardFaceView[];
   /** The clues on a lying card, its token's badge (`BoardView.tokensOn`). */
   cluesOn?: (card: InstanceId) => number;
@@ -328,7 +328,7 @@ export function LocationTile({
       <LocationPills location={location} reminders={remindersOn({ card: location.id })} />
       {pieces.map((piece) =>
         'vehicle' in piece ? null : 'card' in piece ? (
-          <CardToken
+          <StoryAssetToken
             key={piece.card.id}
             card={piece.card}
             clues={cluesOn?.(piece.card.id) ?? 0}

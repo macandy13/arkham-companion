@@ -71,7 +71,7 @@ export function AttachedCards({ board, host }: { board: BoardView; host: Instanc
 }
 
 /**
- * An attached card, or a story asset lying at a location (`CardToken`), opened large to read
+ * An attached card, or a story asset lying at a location (`StoryAssetToken`), opened large to read
  * (`CardZoom`), with its reminders (`CardReminders`), the actions it offers the investigator whose
  * turn it is (`cardActionsOn`: a Bystander's Parley) and what the players do to it by hand under it
  * (`CardAdjustments`); shared by the fan, the slips on the location's card in the phone's location
