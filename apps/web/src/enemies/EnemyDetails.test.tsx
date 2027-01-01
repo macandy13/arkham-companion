@@ -82,11 +82,12 @@ describe('EnemyDetails', () => {
     const texts = (role: 'term' | 'definition') =>
       screen.getAllByRole(role, { hidden: true }).map((value) => value.textContent);
     expect(texts('term')).toEqual(['Fight', 'Health', 'Evade']);
-    expect(texts('definition')).toEqual(['3', '', '2']);
-    // Its health is drawn, a moon for each of its 3 points, the damaged one empty.
-    const moons = screen.getByRole('img', { name: '2 / 3', hidden: true });
-    expect(moons.querySelectorAll('circle')).toHaveLength(3);
-    expect(moons.querySelectorAll('circle[data-empty]')).toHaveLength(1);
+    expect(texts('definition')).toEqual(['3', '2', '2']);
+    // Its health is the 2 points left on the heart, in a ring of its 3, the lost one dark.
+    const heart = screen.getByRole('img', { name: '2 / 3', hidden: true });
+    expect(heart.textContent).toBe('2');
+    expect(heart.querySelectorAll('[data-pips] path')).toHaveLength(3);
+    expect(heart.querySelectorAll('[data-pips] [data-taken]')).toHaveLength(1);
   });
 
   it("writes the ghoul's traits, keywords and victory points on its card", () => {

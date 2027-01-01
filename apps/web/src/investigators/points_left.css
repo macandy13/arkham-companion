@@ -1,0 +1,51 @@
+/*
+ * What is left of health or sanity (`PointsLeft`): the printed heart or brain without its printed
+ * number, what is left on it in white, in a ring of pips. It is its own size container, so the
+ * number and the ring keep their share of it at every size; where it is used sets
+ * `--points-size`.
+ */
+[data-points] {
+  --points-colour: var(--color-points-health);
+
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--points-size);
+  aspect-ratio: 1;
+  container-type: size;
+}
+
+[data-points='sanity'] {
+  --points-colour: var(--color-points-sanity);
+}
+
+[data-points] > svg {
+  position: absolute;
+  inset: var(--points-ring-room);
+  width: auto;
+  height: auto;
+  overflow: visible;
+}
+
+[data-points] > data {
+  position: relative;
+  color: var(--color-face-stat);
+  font-family: var(--font-family);
+  font-size: var(--points-number-size);
+  font-weight: bold;
+  font-variant-numeric: lining-nums;
+  line-height: 1;
+  text-shadow: var(--points-number-shadow);
+}
+
+[data-points] [data-pips] path {
+  fill: none;
+  stroke: var(--points-colour);
+  stroke-width: var(--stat-pip-width);
+  stroke-linecap: round;
+}
+
+[data-points] [data-pips] [data-taken] {
+  stroke: var(--color-points-taken);
+}

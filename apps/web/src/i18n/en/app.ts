@@ -1101,7 +1101,6 @@ export const appTexts = {
     usualName: '{{skill}} test ({{difficulty}})',
     title: 'Skill test',
     difficulty: 'Difficulty',
-    printed: 'Printed',
     modifier: 'Modifier',
     nothingAdded: 'nothing added',
     lower: 'Lower the {{what}}',
@@ -1534,7 +1533,6 @@ export const appTexts = {
     search: 'Search allies and assets',
     none: 'No ally or asset has that name.',
     level: '{{name}} ({{xp}})',
-    of: '/{{max}}',
     damageLeft: '{{left}} of {{max}} health left',
     horrorLeft: '{{left}} of {{max}} sanity left',
     group: {
@@ -1776,7 +1774,7 @@ export const appTexts = {
     chaosDrawNote:
       'With your own bag the skill test shows no Draw button, only your total to hold against the token you draw.',
     tokenSet: 'Token set',
-    tokenSets: { resin: 'Resin dome', cardboard: 'Cardboard' },
+    tokenSets: { enamel: 'Enamel and bronze', cardboard: 'Cardboard' },
     cardTheme: 'Card style',
     cardThemes: {
       exact: 'Exact',

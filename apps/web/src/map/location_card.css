@@ -113,7 +113,7 @@
   font-size: var(--face-name-size);
 }
 
-/* The shroud disc, as on the map's photographs: a changed number stands with its change on a badge. */
+/* The shroud disc, as on the map's photographs: a changed number stands beside the printed one, struck. */
 #board svg[data-location-card] [data-token='shroud'] circle {
   fill: var(--color-face-shroud);
   stroke: var(--color-face-ornament);
@@ -126,18 +126,23 @@
   font-weight: bold;
 }
 
-#board svg[data-location-card] [data-token='shroud'][data-modified] > text {
-  fill: var(--color-face-shroud-modified);
+#board svg[data-location-card] [data-token='shroud'] > text[data-change='helps'] {
+  fill: var(--color-change-helps-dark);
 }
 
-#board svg[data-location-card] [data-token='shroud'] [data-part='change'] circle {
-  fill: var(--color-danger);
-  stroke: var(--color-token-text);
+#board svg[data-location-card] [data-token='shroud'] > text[data-change='hurts'] {
+  fill: var(--color-change-hurts-dark);
 }
 
-#board svg[data-location-card] [data-token='shroud'] [data-part='change'] text {
-  fill: var(--color-token-text);
-  font-size: var(--face-count-size);
+#board svg[data-location-card] [data-token='shroud'] [data-part='printed'] text {
+  font-size: var(--face-printed-number-size);
+  font-weight: normal;
+  opacity: var(--change-printed-opacity);
+}
+
+#board svg[data-location-card] [data-token='shroud'] [data-part='printed'] line {
+  stroke: var(--color-change-hurts-dark);
+  stroke-width: var(--face-disc-line-width);
 }
 
 #board svg[data-location-card] foreignObject > * {
