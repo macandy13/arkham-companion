@@ -109,6 +109,7 @@ export function GameLogDialog({
           kicker={t('terms.gameLog')}
           title={t('log.goBackTitle')}
           confirmLabel={t('log.goBack')}
+          removes
           onConfirm={() => {
             onGoBack(goingBack.id);
             close();
