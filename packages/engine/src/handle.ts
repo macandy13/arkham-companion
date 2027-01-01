@@ -5,7 +5,7 @@ import { findInvestigator, isActiveInvestigator } from './investigators';
 import { effectOrigin, isUsedUpReaction, missingCopies, resolveEffect } from './abilities';
 import type { EngineContext } from './cards';
 import { commandSpec, type CommandSpec, type Continuation, type Step } from './command_specs';
-import type { Command, DrawCard } from './commands';
+import { takenAsAction, type Command, type DrawCard } from './commands';
 import { attackOfOpportunityDecisions, isOwnTurnAction } from './attacks_of_opportunity';
 import { answerCommands, plainOptionCommands } from './decisions';
 import { tokenEffectCommands } from './token_effects';
@@ -342,15 +342,6 @@ function isByHandStep<C extends Command>(
     spec.byHand === true &&
     !takenAsAction(command)
   );
-}
-
-/**
- * A step taken as an action (a move, a key handed over) is an investigator's turn, not a change
- * made by hand or in a player window, so it waits like any other. One a card makes free waits too:
- * it is still that turn's action, which a "first action" cost counts.
- */
-function takenAsAction(command: Command): boolean {
-  return 'asAction' in command && command.asAction !== undefined;
 }
 
 /**

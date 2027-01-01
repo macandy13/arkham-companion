@@ -6,6 +6,8 @@ import type {
   ForEachPoint,
   Investigate,
   MarginTier,
+  PlayCard,
+  PlayerCardCommand,
   TakeDividedWounds,
   TestSkill,
 } from '../commands';
@@ -810,6 +812,7 @@ export type Templated<T> = T extends InstanceId
  * card performs them.
  */
 export type AbilityCommand =
+  | Exclude<PlayerCardCommand, PlayCard>
   | Extract<
       Command,
       {
@@ -821,29 +824,10 @@ export type AbilityCommand =
           | 'EndTurn'
           | 'DiscoverClues'
           | 'GainResources'
-          | 'DrawCards'
-          | 'SearchDeck'
-          | 'DiscardFromHand'
-          | 'DiscardFromDeck'
-          | 'DigForWeakness'
-          | 'ShuffleWeaknessIntoDeck'
-          | 'DiscardHandDownTo'
-          | 'DiscardHandWorth'
-          | 'DiscardEachCardOfType'
-          | 'DiscardEachNonWeakness'
-          | 'DiscardAndRedraw'
-          | 'DrawHandUpTo'
-          | 'DiscardAsset'
-          | 'HealAsset'
-          | 'DamageAsset'
-          | 'ShuffleAssetIntoDeck'
-          | 'ReadCodexEntry'
-          | 'ReadFlashback'
           | 'RecordCampaignStory'
           | 'RecordSupply'
           | 'CrossOffSupply'
           | 'SufferTrauma'
-          | 'TakeRandomBasicWeakness'
           | 'TakeDamageAndHorror'
           | 'CheckDoomThreshold'
           | 'MoveTokens'
