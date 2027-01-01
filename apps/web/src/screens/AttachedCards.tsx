@@ -12,7 +12,7 @@ import {
 import { attachableCards } from '@arkham/scenarios';
 import { useCardPicture } from '../catalog/cardImages';
 import { TuckedCardsContext } from './CardDialog';
-import { ActionGroup } from './ActionRow';
+import { ActionGroup, CardActions, cardActionsOn } from './ActionRow';
 import { CardAdjustments } from './CardAdjustments';
 import { CardReminders } from './CardReminders';
 import { CardZoom } from './CardZoom';
@@ -20,7 +20,8 @@ import { usePlay } from './PlayContext';
 import { CardPickDialog } from './CardPickDialog';
 
 /**
- * The cards attached to a location or an enemy (`host`), fanned as small cards across the bottom
+ * The cards attached to a location or an enemy (`host`), and those lying at a location such as a
+ * story asset an act put into play there (`BoardView.cardsOnLocation`), fanned as small cards across the bottom
  * edge of its details, half outside the page, like cards tucked under it (ME.31b): in a card
  * dialog they go to its `TuckedCardsContext` slot, since the scrolling page would cut them off;
  * in the phone's location mode they stay in place. A card opens large to read, its picture saying
@@ -37,7 +38,10 @@ export function AttachedCards({ board, host }: { board: BoardView; host: Instanc
   const tucked = useContext(TuckedCardsContext);
   const [zoomed, setZoomed] = useState<CardFaceView>();
   const attach = useAttachCard(board, host);
-  const cards = board.cardsIn({ kind: 'attachedTo', hostId: host });
+  const cards =
+    board.cardFace(host).type === 'location'
+      ? board.cardsOnLocation(host)
+      : board.cardsIn({ kind: 'attachedTo', hostId: host });
   if (cards.length === 0 && !attach.open) return null;
   const fan = (
     <section aria-labelledby={titleId} data-part="attached">
@@ -71,7 +75,8 @@ export function AttachedCards({ board, host }: { board: BoardView; host: Instanc
 }
 
 /**
- * An attached card opened large to read (`CardZoom`), with its reminders (`CardReminders`) and
+ * An attached card opened large to read (`CardZoom`), with its reminders (`CardReminders`), the
+ * actions it offers the investigator whose turn it is (`cardActionsOn`: a Bystander's Parley) and
  * what the players do to it by hand under it (`CardAdjustments`); shared by the fan and the slips on the location's card in the
  * phone's location mode (`InteractiveLocationCard`).
  */
@@ -85,10 +90,12 @@ export function AttachedCardZoom({
   onClose: () => void;
 }) {
   const { t } = useTranslation();
+  const offered = cardActionsOn(board, card.id);
   return (
     <CardZoom card={card} onClose={onClose}>
       <CardReminders board={board} cardId={card.id} />
       <footer>
+        {offered.length > 0 && <CardActions board={board} offered={offered} onUse={onClose} />}
         <ActionGroup title={t('cardActions.adjust')}>
           <CardAdjustments board={board} card={card} onDone={onClose} />
         </ActionGroup>

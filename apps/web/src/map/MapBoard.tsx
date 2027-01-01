@@ -591,7 +591,7 @@ function MapDrawing({
                   <LocationTile
                     key={location.id}
                     location={location}
-                    attached={board.cardsIn({ kind: 'attachedTo', hostId: location.id })}
+                    attached={board.cardsOnLocation(location.id)}
                     remindersOn={(holder) => board.remindersOn(holder)}
                     page={board.cardFace(location.id)}
                     enemies={map.enemies[location.id] ?? []}
