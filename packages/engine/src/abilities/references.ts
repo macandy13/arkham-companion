@@ -383,7 +383,7 @@ export function findRef<R>(
   return undefined;
 }
 
-/** The investigators or enemies `each` repeats the command for. */
+/** The cards or investigators `each` stands for, which a command repeats for or a quantity counts. */
 export function eachId(
   ctx: EngineContext,
   state: GameState,
@@ -391,216 +391,263 @@ export function eachId(
   refs: ResolvedRefs,
 ): (InstanceId | InvestigatorId)[] {
   switch (each.ref) {
-    case 'eachInvestigator': {
-      const at = each.at === undefined ? undefined : resolveRefs(each.at, refs);
-      if (each.at !== undefined && at === undefined) return [];
-      // A location out of play has nobody at it, so every investigator is not at it.
-      const notAt = each.notAt === undefined ? undefined : resolveRefs(each.notAt, refs);
-      const connecting =
-        each.connectedTo === undefined
-          ? undefined
-          : connectingTo(ctx, state, resolveRefs(each.connectedTo, refs) as InstanceId | undefined);
-      const bearer =
-        each.bearerOf === undefined
-          ? undefined
-          : state.cards[resolveRefs(each.bearerOf, refs) as InstanceId]?.owner;
-      if (each.bearerOf !== undefined && bearer === undefined) return [];
-      const engager =
-        each.engagedWith === undefined
-          ? undefined
-          : state.cards[resolveRefs(each.engagedWith, refs) as InstanceId];
-      if (each.engagedWith !== undefined && engager?.zone.kind !== 'engaged') return [];
-      const engagedId = engager?.zone.kind === 'engaged' ? engager.zone.investigatorId : undefined;
-      const controlled =
-        each.controlling === undefined
-          ? undefined
-          : state.cards[resolveRefs(each.controlling, refs) as InstanceId];
-      if (each.controlling !== undefined && controlled?.zone.kind !== 'playArea') return [];
-      const controllerId =
-        controlled?.zone.kind === 'playArea' ? controlled.zone.investigatorId : undefined;
-      const { measuring } = each;
-      return playerOrder(state)
-        .filter(
-          (inv) =>
-            (at === undefined || inv.locationId === at) &&
-            (notAt === undefined || inv.locationId !== notAt) &&
-            (connecting === undefined ||
-              (inv.locationId !== undefined && connecting.includes(inv.locationId))) &&
-            (bearer === undefined || inv.id === bearer) &&
-            (each.name === undefined || comparableName(inv.name) === comparableName(each.name)) &&
-            (each.atLocationWith === undefined ||
-              isAtLocationWith(ctx, state, inv, each.atLocationWith)) &&
-            (each.holding === undefined ||
-              inRange(heldTokens(inv, each.holding.token), each.holding, state.meta.playerCount)) &&
-            (engagedId === undefined || inv.id === engagedId) &&
-            (controllerId === undefined || inv.id === controllerId) &&
-            (each.threatenedBy === undefined ||
-              isThreatenedBy(ctx, state, inv, each.threatenedBy)) &&
-            (each.carrying === undefined || carriesSupply(state, inv, each.carrying)) &&
-            (!each.maySpendClues || maySpendClues(ctx, state, inv.id)) &&
-            (each.withEnemy === undefined || isWithEnemy(ctx, state, inv, each.withEnemy)) &&
-            (each.inVehicle === undefined || (inv.vehicle !== undefined) === each.inVehicle) &&
-            (!each.others || inv.id !== refs.windowInvestigator) &&
-            (!each.resolving || !refs.namesInvestigator || inv.id === refs.windowInvestigator) &&
-            (measuring === undefined ||
-              inRange(
-                investigatorMeasure(ctx, state, inv, measuring.stat),
-                measuring,
-                state.meta.playerCount,
-              )),
-        )
-        .map((inv) => inv.id);
-    }
-    case 'eachEnemy': {
-      const engagedWith =
-        each.engagedWith === undefined ? undefined : resolveRefs(each.engagedWith, refs);
-      if (each.engagedWith !== undefined && engagedWith === undefined) return [];
-      const there =
-        each.at === undefined
-          ? undefined
-          : new Set(
-              [each.at]
-                .flat()
-                .map((location) => resolveRefs(location, refs) as InstanceId | undefined)
-                .flatMap((location) =>
-                  location === undefined ? [] : enemiesAt(ctx, state, location),
-                )
-                .map((card) => card.id),
-            );
-      return enemiesMatching(ctx, state, each)
-        .filter((card) => there === undefined || there.has(card.id))
-        .filter(
-          (card) =>
-            engagedWith === undefined ||
-            (card.zone.kind === 'engaged' && card.zone.investigatorId === engagedWith),
-        )
-        .map((card) => card.id)
-        .filter((id) => each.except === undefined || id !== resolveRefs(each.except, refs))
-        .filter((id) => each.itself === undefined || id === resolveRefs({ ref: 'self' }, refs));
-    }
-    case 'eachInZone': {
-      const zones = [each.zone].flat().flatMap((zone) => {
-        const resolved = resolveRefs(zone, refs) as Zone | undefined;
-        return resolved === undefined ? [] : [resolved];
-      });
-      const top = each.top === 'cluesDiscovered' ? (refs.cluesDiscovered ?? 0) : each.top;
-      const found = cardsInZones(ctx, state, zones, each, top).map((card) => card.id);
-      return each.first === undefined
-        ? found
-        : found.slice(0, resolveAmount(each.first, state.meta.playerCount));
-    }
-    case 'eachInPlay': {
-      const there =
-        each.at === undefined
-          ? undefined
-          : [each.at]
-              .flat()
-              .map((location) => resolveRefs(location, refs) as InstanceId | undefined);
-      const connecting =
-        each.connectedTo === undefined
-          ? undefined
-          : connectingTo(
-              ctx,
-              state,
-              resolveRefs(each.connectedTo, refs) as InstanceId | undefined,
-              each.orThere,
-            );
-      const barriersToward =
-        each.barriersToward === undefined
-          ? undefined
-          : {
-              ...each.barriersToward,
-              from: resolveRefs(each.barriersToward.location, refs) as InstanceId | undefined,
-            };
-      if (barriersToward !== undefined && barriersToward.from === undefined) return [];
-      // A path whose near end refuses barriers takes none either (Inundated at Desolate Coastline).
-      if (
-        each.takesBarriers !== undefined &&
-        barriersToward?.from !== undefined &&
-        refusesBarriers(ctx, state, barriersToward.from)
-      ) {
-        return [];
-      }
-      const away = each.connectionsFrom;
-      const awayFrom =
-        away === undefined
-          ? undefined
-          : (resolveRefs(away.location, refs) as InstanceId | undefined);
-      if (away !== undefined && awayFrom === undefined) return [];
-      const besideOf =
-        each.beside === undefined
-          ? undefined
-          : (resolveRefs(each.beside.of, refs) as InstanceId | undefined);
-      const besideIt =
-        each.beside === undefined || besideOf === undefined
-          ? undefined
-          : locationBeside(state, besideOf, each.beside.side);
-      if (each.beside !== undefined && besideIt === undefined) return [];
-      const beyondOf =
-        each.beyond === undefined
-          ? undefined
-          : (resolveRefs(each.beyond.of, refs) as InstanceId | undefined);
-      if (each.beyond !== undefined && beyondOf === undefined) return [];
-      const beyondIt =
-        each.beyond === undefined || beyondOf === undefined
-          ? undefined
-          : locationsBeyond(state, beyondOf, each.beyond.side);
-      return cardsInPlay(state)
-        .filter((card) => matchesCard(ctx, state, card, each))
-        .filter((card) => {
-          const location = locationOfCard(state, card);
-          return (
-            (there === undefined || (location !== undefined && there.includes(location))) &&
-            (connecting === undefined ||
-              (location !== undefined && connecting.includes(location))) &&
-            (each.revealed === undefined || card.faceUp === each.revealed) &&
-            (each.ready === undefined || !card.exhausted) &&
-            (each.unengaged === undefined || card.zone.kind !== 'engaged') &&
-            (each.flooded === undefined || matchesFlooded(card, each.flooded)) &&
-            (each.itself === undefined || card.id === resolveRefs({ ref: 'self' }, refs)) &&
-            (each.controlled === undefined ||
-              (card.zone.kind === 'playArea') === each.controlled) &&
-            (each.onCell === undefined ||
-              locationAtCell(state, each.onCell.mapId, each.onCell.cell) === card.id) &&
-            (each.empty === undefined ||
-              (location !== undefined && isEmptyLocation(ctx, state, location))) &&
-            (each.investigators === undefined ||
-              inRange(
-                location === undefined ? 0 : investigatorsAt(state, location).length,
-                each.investigators,
-                state.meta.playerCount,
-              )) &&
-            (each.holding === undefined ||
-              inRange(
-                heldTokens(card, each.holding.token),
-                each.holding,
-                state.meta.playerCount,
-              )) &&
-            (each.beneathIt === undefined ||
-              inRange(
-                cardsInZone(state, beneath(card.id)).length,
-                each.beneathIt,
-                state.meta.playerCount,
-              )) &&
-            (barriersToward?.from === undefined ||
-              inRange(
-                barriersBetween(state, barriersToward.from, card.id),
-                barriersToward,
-                state.meta.playerCount,
-              )) &&
-            (away === undefined ||
-              awayFrom === undefined ||
-              inRange(distance(ctx, state, awayFrom, card.id), away, state.meta.playerCount)) &&
-            (besideIt === undefined || card.id === besideIt) &&
-            (beyondIt === undefined || beyondIt.includes(card.id)) &&
-            (each.takesBarriers === undefined || !refusesBarriers(ctx, state, card.id))
-          );
-        })
-        .map((card) => card.id);
-    }
+    case 'eachInvestigator':
+      return eachInvestigatorId(ctx, state, each, refs);
+    case 'eachEnemy':
+      return eachEnemyId(ctx, state, each, refs);
+    case 'eachInZone':
+      return eachIdInZone(ctx, state, each, refs);
+    case 'eachInPlay':
+      return eachIdInPlay(ctx, state, each, refs);
     default:
       return assertNever(each);
   }
+}
+
+/** The repeated reference of the kind `Name`, e.g. `eachEnemy`'s with its filters. */
+type Each<Name extends RepeatedRef['ref']> = Extract<RepeatedRef, { ref: Name }>;
+
+/** Whether `candidate` passes one of a repeated reference's filters. */
+type Check<Candidate> = (candidate: Candidate) => boolean;
+
+/** One check per filter a repeated reference can have, `undefined` where it leaves that one out. */
+type Checks<Candidate> = readonly (Check<Candidate> | undefined)[];
+
+/** Whether a candidate passes all of `checks`. */
+function passesAll<Candidate>(checks: Checks<Candidate>): Check<Candidate> {
+  return (candidate) => checks.every((passes) => passes === undefined || passes(candidate));
+}
+
+/**
+ * The check a reference's `filter` asks for, none when it leaves the filter out. `check` is called
+ * once, so what the filter's own references stand for is worked out once for all candidates; where
+ * they name nothing (a card out of play), its check passes nobody.
+ */
+function checkOf<Filter, Candidate>(
+  filter: Filter | undefined,
+  check: (filter: Filter) => Check<Candidate>,
+): Check<Candidate> | undefined {
+  return filter === undefined ? undefined : check(filter);
+}
+
+/** What `ref` stands for as a card's ID, `undefined` when it names nothing. */
+function cardNamed(ref: RelativeCard, refs: ResolvedRefs): InstanceId | undefined {
+  return resolveRefs(ref, refs) as InstanceId | undefined;
+}
+
+/** The investigators still playing that pass each filter of `each`, in player order. */
+function eachInvestigatorId(
+  ctx: EngineContext,
+  state: GameState,
+  each: Each<'eachInvestigator'>,
+  refs: ResolvedRefs,
+): InvestigatorId[] {
+  const { playerCount } = state.meta;
+  const checks: Checks<Investigator> = [
+    checkOf(each.at, (ref) => {
+      const at = cardNamed(ref, refs);
+      return (inv) => at !== undefined && inv.locationId === at;
+    }),
+    checkOf(each.notAt, (ref) => {
+      const notAt = cardNamed(ref, refs);
+      // A location out of play has nobody at it, so every investigator is not at it.
+      return (inv) => notAt === undefined || inv.locationId !== notAt;
+    }),
+    checkOf(each.connectedTo, (ref) => {
+      const connecting = connectingTo(ctx, state, cardNamed(ref, refs));
+      return (inv) => inv.locationId !== undefined && connecting.includes(inv.locationId);
+    }),
+    checkOf(each.bearerOf, (ref) => {
+      const bearer = state.cards[cardNamed(ref, refs) as InstanceId]?.owner;
+      return (inv) => inv.id === bearer;
+    }),
+    checkOf(each.engagedWith, (ref) => {
+      const zone = state.cards[cardNamed(ref, refs) as InstanceId]?.zone;
+      return (inv) => zone?.kind === 'engaged' && inv.id === zone.investigatorId;
+    }),
+    checkOf(each.controlling, (ref) => {
+      const zone = state.cards[cardNamed(ref, refs) as InstanceId]?.zone;
+      return (inv) => zone?.kind === 'playArea' && inv.id === zone.investigatorId;
+    }),
+    checkOf(each.name, (name) => (inv) => comparableName(inv.name) === comparableName(name)),
+    checkOf(each.atLocationWith, (filter) => (inv) => isAtLocationWith(ctx, state, inv, filter)),
+    checkOf(
+      each.holding,
+      (held) => (inv) => inRange(heldTokens(inv, held.token), held, playerCount),
+    ),
+    checkOf(each.threatenedBy, (filter) => (inv) => isThreatenedBy(ctx, state, inv, filter)),
+    checkOf(each.carrying, (supply) => (inv) => carriesSupply(state, inv, supply)),
+    checkOf(each.maySpendClues, () => (inv) => maySpendClues(ctx, state, inv.id)),
+    checkOf(each.withEnemy, (filter) => (inv) => isWithEnemy(ctx, state, inv, filter)),
+    checkOf(each.inVehicle, (inVehicle) => (inv) => (inv.vehicle !== undefined) === inVehicle),
+    checkOf(each.others, () => (inv) => inv.id !== refs.windowInvestigator),
+    checkOf(
+      each.resolving,
+      () => (inv) => !refs.namesInvestigator || inv.id === refs.windowInvestigator,
+    ),
+    checkOf(
+      each.measuring,
+      (measured) => (inv) =>
+        inRange(investigatorMeasure(ctx, state, inv, measured.stat), measured, playerCount),
+    ),
+  ];
+  return playerOrder(state)
+    .filter(passesAll(checks))
+    .map((inv) => inv.id);
+}
+
+/** The enemies on the table that pass each filter of `each` (`enemiesMatching` and its references). */
+function eachEnemyId(
+  ctx: EngineContext,
+  state: GameState,
+  each: Each<'eachEnemy'>,
+  refs: ResolvedRefs,
+): InstanceId[] {
+  const checks: Checks<CardInstance> = [
+    checkOf(each.at, (at) => {
+      const there = [at].flat().flatMap((ref) => {
+        const location = cardNamed(ref, refs);
+        return location === undefined ? [] : enemiesAt(ctx, state, location).map(({ id }) => id);
+      });
+      return (card) => there.includes(card.id);
+    }),
+    checkOf(each.engagedWith, (ref) => {
+      const engaged = resolveRefs(ref, refs);
+      return ({ zone }) => zone.kind === 'engaged' && zone.investigatorId === engaged;
+    }),
+    checkOf(each.except, (ref) => {
+      const except = cardNamed(ref, refs);
+      return (card) => card.id !== except;
+    }),
+    checkOf(each.itself, () => (card) => card.id === refs.self),
+  ];
+  return enemiesMatching(ctx, state, each)
+    .filter(passesAll(checks))
+    .map((card) => card.id);
+}
+
+/** The cards in `each`'s zones that match it, only the `top` or `first` of them where it says so. */
+function eachIdInZone(
+  ctx: EngineContext,
+  state: GameState,
+  each: Each<'eachInZone'>,
+  refs: ResolvedRefs,
+): InstanceId[] {
+  const zones = [each.zone].flat().flatMap((zone) => {
+    const resolved = resolveRefs(zone, refs) as Zone | undefined;
+    return resolved === undefined ? [] : [resolved];
+  });
+  const top = each.top === 'cluesDiscovered' ? (refs.cluesDiscovered ?? 0) : each.top;
+  const found = cardsInZones(ctx, state, zones, each, top).map((card) => card.id);
+  return each.first === undefined
+    ? found
+    : found.slice(0, resolveAmount(each.first, state.meta.playerCount));
+}
+
+/** The cards in play that match `each` and pass its filters on where and how they are. */
+function eachIdInPlay(
+  ctx: EngineContext,
+  state: GameState,
+  each: Each<'eachInPlay'>,
+  refs: ResolvedRefs,
+): InstanceId[] {
+  const checks = [
+    ...placeChecks(ctx, state, each, refs),
+    ...conditionChecks(ctx, state, each, refs),
+  ];
+  return cardsInPlay(state)
+    .filter((card) => matchesCard(ctx, state, card, each))
+    .filter(passesAll(checks))
+    .map((card) => card.id);
+}
+
+/** The checks of `eachInPlay` on where a card is, by itself or measured from another location. */
+function placeChecks(
+  ctx: EngineContext,
+  state: GameState,
+  each: Each<'eachInPlay'>,
+  refs: ResolvedRefs,
+): Checks<CardInstance> {
+  const { playerCount } = state.meta;
+  const isAtOneOf =
+    (locations: readonly (InstanceId | undefined)[]): Check<CardInstance> =>
+    (card) => {
+      const location = locationOfCard(state, card);
+      return location !== undefined && locations.includes(location);
+    };
+  return [
+    checkOf(each.at, (at) => isAtOneOf([at].flat().map((ref) => cardNamed(ref, refs)))),
+    checkOf(each.connectedTo, (ref) =>
+      isAtOneOf(connectingTo(ctx, state, cardNamed(ref, refs), each.orThere)),
+    ),
+    checkOf(each.onCell, ({ mapId, cell }) => {
+      const there = locationAtCell(state, mapId, cell);
+      return (card) => card.id === there;
+    }),
+    checkOf(each.beside, ({ of, side }) => {
+      const from = cardNamed(of, refs);
+      const beside = from === undefined ? undefined : locationBeside(state, from, side);
+      return (card) => card.id === beside;
+    }),
+    checkOf(each.beyond, ({ of, side }) => {
+      const from = cardNamed(of, refs);
+      const beyond = from === undefined ? [] : locationsBeyond(state, from, side);
+      return (card) => beyond.includes(card.id);
+    }),
+    checkOf(each.connectionsFrom, (away) => {
+      const from = cardNamed(away.location, refs);
+      return (card) =>
+        from !== undefined && inRange(distance(ctx, state, from, card.id), away, playerCount);
+    }),
+    checkOf(each.barriersToward, (barriers) => {
+      const from = cardNamed(barriers.location, refs);
+      // A path whose near end refuses barriers takes none either (Inundated at Desolate Coastline).
+      const isOpen =
+        from !== undefined &&
+        (each.takesBarriers === undefined || !refusesBarriers(ctx, state, from));
+      return (card) =>
+        isOpen && inRange(barriersBetween(state, from, card.id), barriers, playerCount);
+    }),
+  ];
+}
+
+/** The checks of `eachInPlay` on a card's own condition: how it lies, and what is on or beneath it. */
+function conditionChecks(
+  ctx: EngineContext,
+  state: GameState,
+  each: Each<'eachInPlay'>,
+  refs: ResolvedRefs,
+): Checks<CardInstance> {
+  const { playerCount } = state.meta;
+  return [
+    checkOf(each.itself, () => (card) => card.id === refs.self),
+    checkOf(each.revealed, (revealed) => (card) => card.faceUp === revealed),
+    checkOf(each.ready, () => (card) => !card.exhausted),
+    checkOf(each.unengaged, () => (card) => card.zone.kind !== 'engaged'),
+    checkOf(each.flooded, (flooded) => (card) => matchesFlooded(card, flooded)),
+    checkOf(
+      each.controlled,
+      (controlled) => (card) => (card.zone.kind === 'playArea') === controlled,
+    ),
+    checkOf(each.takesBarriers, () => (card) => !refusesBarriers(ctx, state, card.id)),
+    checkOf(each.empty, () => (card) => {
+      const location = locationOfCard(state, card);
+      return location !== undefined && isEmptyLocation(ctx, state, location);
+    }),
+    checkOf(each.investigators, (count) => (card) => {
+      const location = locationOfCard(state, card);
+      const there = location === undefined ? 0 : investigatorsAt(state, location).length;
+      return inRange(there, count, playerCount);
+    }),
+    checkOf(
+      each.holding,
+      (held) => (card) => inRange(heldTokens(card, held.token), held, playerCount),
+    ),
+    checkOf(
+      each.beneathIt,
+      (count) => (card) => inRange(cardsInZone(state, beneath(card.id)).length, count, playerCount),
+    ),
+  ];
 }
 
 /** Whether an enemy `filter` matches is at `investigator`'s location, engaged or not. */
