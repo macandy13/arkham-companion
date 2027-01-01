@@ -157,7 +157,7 @@ describe('a location that cannot be flooded', () => {
     { change: 'increase' },
     { change: 'partial' },
     { change: 'full' },
-  ])('leaves the Lantern Room unflooded after a $change', ({ change }) => {
+  ])('leaves the Lantern Room unflooded where a change would take it to $change', ({ change }) => {
     const table = PlayTable.start(
       newGame()
         .withLocation(lanternRoom, lanternRoomCard, { revealed: true })
@@ -226,6 +226,46 @@ describe('which locations count as flooded', () => {
       table.play({ type: 'Advance', deck: 'agenda' });
 
       expect(table.board.location(harbour).doom).toBe(doom);
+    },
+  );
+});
+
+describe('which locations can have their flood levels increased (floodable)', () => {
+  it.each<{ level: FloodLevel; highest: 'full' | 'partial'; floodable: boolean }>([
+    { level: 'unflooded', highest: 'full', floodable: true },
+    { level: 'partial', highest: 'full', floodable: true },
+    { level: 'full', highest: 'full', floodable: false },
+    { level: 'partial', highest: 'partial', floodable: false },
+  ])(
+    'counts a $level Harbour that floods at most $highest as floodable: $floodable',
+    ({ level, highest, floodable }) => {
+      const highTide = blankAgenda('high_tide', fixed(1), {
+        abilities: [
+          whenAdvanced(
+            forEachCard(
+              eachInPlay({ typeCode: 'location', floodable: true }),
+              placeDoomOn(thatCard(), 1),
+            ),
+          ),
+        ],
+      });
+      const harbourCard = blankLocation(
+        'harbour',
+        highest === 'partial' ? { floodsAtMost: 'partial' } : {},
+      );
+      const table = PlayTable.start(
+        newGame()
+          .withLocation(harbour, harbourCard, { revealed: true })
+          .withInvestigator(alice, { locationId: harbour })
+          .withAgenda(instanceId('high_tide'), highTide)
+          .withAgenda(instanceId('ebb_tide'), blankAgenda('ebb_tide', fixed(9))),
+      );
+      if (level !== 'unflooded')
+        table.play({ type: 'ChangeFloodLevel', locationId: harbour, change: level });
+
+      table.play({ type: 'Advance', deck: 'agenda' });
+
+      expect(table.board.location(harbour).doom).toBe(floodable ? 1 : undefined);
     },
   );
 });
