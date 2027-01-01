@@ -10,6 +10,7 @@ import type {
   ScenarioOutcome,
   StoryValue,
   TraumaKind,
+  XpEarnedFrom,
 } from './campaign_log';
 import { shopPoints, type SupplyShop } from './supply_shop';
 
@@ -332,7 +333,11 @@ export interface StepReader<S extends StepSource> {
   storyCount(key: string): number;
   /** The names the list record `key` holds, none when it holds no list. */
   storyNames(key: string): readonly string[];
-  tableXp(step: Extract<CampaignStep<S>, { kind: 'awardXp' }>): number;
+  /**
+   * What the table adds to an experience award: the cards of the victory display with their points
+   * when the step counts them, and how many cards its `perCardIn` names; none without a table.
+   */
+  tableXp(step: Extract<CampaignStep<S>, { kind: 'awardXp' }>): Omit<XpEarnedFrom, 'printed'>;
   /** The resolution the players read, which a replay records; none outside a resolution. */
   outcome(): ScenarioOutcome | undefined;
   cardName(code: CardCode): string;
@@ -548,10 +553,19 @@ function proposeStep<S extends StepSource>(
     case 'removeChaosToken':
       return [command({ type: 'RemoveChaosToken', token: step.token })];
     case 'awardXp': {
-      const amount = step.amount + reader.tableXp(step);
+      const { victory, perCard } = reader.tableXp(step);
+      const amount = step.amount + sum(victory.map(({ points }) => points)) + perCard;
       // `AwardXp` takes only positive amounts; earning nothing is no change to confirm.
       if (amount <= 0) return [];
-      return changesPerTarget(reader, step, (code) => ({ type: 'AwardXp', code, amount }));
+      // A printed amount says where it came from; what the table added is worth keeping.
+      const from =
+        victory.length > 0 || perCard > 0 ? { printed: step.amount, victory, perCard } : undefined;
+      return changesPerTarget(reader, step, (code) => ({
+        type: 'AwardXp',
+        code,
+        amount,
+        ...(from && { from }),
+      }));
     }
     case 'addTrauma': {
       const { trauma, amount } = step;

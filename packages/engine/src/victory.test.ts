@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   blankEnemy,
   blankLocation,
+  cardCode,
   engagedWith,
   instanceId,
   investigatorId,
@@ -12,7 +13,7 @@ import {
   victoryPoints,
   type InstanceId,
 } from './index';
-import { vengeanceInDisplay, vengeancePoints } from './victory';
+import { vengeanceInDisplay, vengeancePoints, victoryPointCards } from './victory';
 
 const alice = investigatorId('alice');
 const study = instanceId('study');
@@ -60,6 +61,30 @@ describe('victoryPoints', () => {
       .start();
 
     expect(victoryPoints(context, state)).toBe(0);
+  });
+});
+
+describe('victoryPointCards', () => {
+  it('lists each card of the victory display, then each cleared location, with its points and none worth 0', () => {
+    const { context, state } = newGame()
+      .withLocation(study, blankLocation('study'))
+      .withInvestigator(alice, { locationId: study })
+      .withCard(
+        instanceId('ghoul_priest'),
+        blankEnemy('ghoul_priest', { victory: 2 }),
+        victoryDisplay,
+      )
+      .withCard(instanceId('ghoul_minion'), blankEnemy('ghoul_minion'), victoryDisplay)
+      .withLocation(instanceId('parlor'), blankLocation('parlor', { victory: 1 }), {
+        revealed: true,
+        clues: 0,
+      })
+      .start();
+
+    expect(victoryPointCards(context, state)).toEqual([
+      { card: cardCode('ghoul_priest'), points: 2 },
+      { card: cardCode('parlor'), points: 1 },
+    ]);
   });
 });
 
