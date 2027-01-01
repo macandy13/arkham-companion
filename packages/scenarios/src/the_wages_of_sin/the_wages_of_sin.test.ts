@@ -31,6 +31,7 @@ import {
 import {
   answer,
   investigatorSeats,
+  namesIn,
   pendingIds,
   runFrom,
   standardInvestigatorCards,
@@ -74,11 +75,6 @@ function idsIn(state: GameState, zone: Zone): readonly InstanceId[] {
   return state.order[zoneKey(zone)] ?? [];
 }
 
-/** Card names in `zone`, top first. */
-function namesIn(state: GameState, zone: Zone): string[] {
-  return idsIn(state, zone).map((id) => cardStats(ctx.cards, state.cards[id]!.code).name);
-}
-
 /** The location in play printed as `code`'s name, whichever version or side shows. */
 function locationNamed(state: GameState, name: string): InstanceId {
   const id = idsIn(state, { kind: 'location', mapId: HANGMANS_HILL }).find(
@@ -99,7 +95,7 @@ describe('The Wages of Sin setup', () => {
       const state = started(seed);
       const locations = idsIn(state, { kind: 'location', mapId: HANGMANS_HILL });
 
-      expect(namesIn(state, { kind: 'location', mapId: HANGMANS_HILL }).sort()).toEqual([
+      expect(namesIn(ctx.cards, state, { kind: 'location', mapId: HANGMANS_HILL }).sort()).toEqual([
         'Abandoned Chapel',
         'Chapel Attic',
         'Chapel Crypt',
@@ -144,7 +140,7 @@ describe('The Wages of Sin setup', () => {
   });
 
   it("sets aside The Spectral Watcher, two Watcher's Grasp and four Spectral Webs", () => {
-    expect(namesIn(started(), { kind: 'setAside' }).sort()).toEqual([
+    expect(namesIn(ctx.cards, started(), { kind: 'setAside' }).sort()).toEqual([
       'Spectral Web',
       'Spectral Web',
       'Spectral Web',
@@ -156,7 +152,7 @@ describe('The Wages of Sin setup', () => {
   });
 
   it('keeps four of the six Heretics for act 1 to spawn', () => {
-    expect(namesIn(started(), { kind: 'scenarioDeck', deck: HERETICS_DECK })).toEqual([
+    expect(namesIn(ctx.cards, started(), { kind: 'scenarioDeck', deck: HERETICS_DECK })).toEqual([
       'Heretic',
       'Heretic',
       'Heretic',
@@ -169,10 +165,10 @@ describe('The Wages of Sin setup', () => {
     const spectralCards = idsIn(state, spectralDeck);
     const standardCards = idsIn(state, standardDeck);
 
-    expect(namesIn(state, spectralDeck)).toEqual(
+    expect(namesIn(ctx.cards, state, spectralDeck)).toEqual(
       expect.arrayContaining(['Malevolent Spirit', 'Burdens of the Past', 'Bane of the Living']),
     );
-    expect(namesIn(state, standardDeck)).toEqual(
+    expect(namesIn(ctx.cards, state, standardDeck)).toEqual(
       expect.arrayContaining(['Vengeful Witch', 'Punishment', 'Grave-Light']),
     );
     expect(spectralCards.filter((id) => !hasTrait(state, id, spectral))).toEqual([]);
@@ -323,9 +319,9 @@ describe("The Wages of Sin's agenda 1 advancing", () => {
     const { before, after } = advanced();
 
     expect(idsIn(after, spectralDeck)).toHaveLength(idsIn(before, spectralDeck).length + 3);
-    expect(namesIn(after, spectralDeck).filter((name) => name === "Watcher's Grasp")).toHaveLength(
-      2,
-    );
+    expect(
+      namesIn(ctx.cards, after, spectralDeck).filter((name) => name === "Watcher's Grasp"),
+    ).toHaveLength(2);
     expect(idsIn(after, namedEncounterDiscard(SPECTRAL_DECK))).toEqual([]);
   });
 });
@@ -357,7 +353,7 @@ describe("The Wages of Sin's agenda 1 advancing with an empty spectral discard",
         { type: 'Advance', deck: 'agenda' },
         watcherEngagesTheTank,
       ]).state;
-      const deck = namesIn(after, spectralDeck);
+      const deck = namesIn(ctx.cards, after, spectralDeck);
 
       expect(deck.filter((name) => name === "Watcher's Grasp")).toHaveLength(2);
       expect(deck.slice(-2)).not.toEqual(["Watcher's Grasp", "Watcher's Grasp"]);

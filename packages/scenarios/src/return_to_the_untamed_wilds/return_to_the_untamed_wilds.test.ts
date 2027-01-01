@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import {
   blankLocation,
   cardDbWith,
-  cardStats,
   emptyState,
   encounterDeck,
   execute,
@@ -27,8 +26,9 @@ import {
 import {
   cardIn,
   logCarrying,
-  stateAfter,
+  namesIn,
   standardInvestigatorCards,
+  stateAfter,
 } from '@arkham/engine/test/utils';
 import { RAINFOREST, returnToTheUntamedWilds, returnToTheUntamedWildsCards } from '../index';
 import { FORGOTTEN_AGE_SUPPLIES } from '../the_forgotten_age/supplies';
@@ -54,23 +54,16 @@ function started(seed = 1): GameState {
   return execute(ctx, emptyState(), setup).state;
 }
 
-/** Card names in `zone`, top first. */
-function namesIn(state: GameState, zone: Zone): string[] {
-  return (state.order[zoneKey(zone)] ?? []).map(
-    (id) => cardStats(ctx.cards, state.cards[id]!.code).name,
-  );
-}
-
 /** How many cards named `name` are in `zone`. */
 function copiesIn(state: GameState, zone: Zone, name: string): number {
-  return namesIn(state, zone).filter((each) => each === name).length;
+  return namesIn(ctx.cards, state, zone).filter((each) => each === name).length;
 }
 
 describe('Return to The Untamed Wilds setup', () => {
   it.each([1, 2, 3, 4, 5, 6])(
     'builds the exploration deck of River Canyon and one location of each pair, no treachery (seed %i)',
     (seed) => {
-      const deck = namesIn(started(seed), exploration);
+      const deck = namesIn(ctx.cards, started(seed), exploration);
 
       expect(deck).toHaveLength(5);
       expect(deck).toContain('River Canyon');
@@ -88,7 +81,9 @@ describe('Return to The Untamed Wilds setup', () => {
   );
 
   it('picks the new Jungle location of a pair in some games and the original in others', () => {
-    const decks = [1, 2, 3, 4, 5, 6, 7, 8].map((seed) => namesIn(started(seed), exploration));
+    const decks = [1, 2, 3, 4, 5, 6, 7, 8].map((seed) =>
+      namesIn(ctx.cards, started(seed), exploration),
+    );
 
     expect(decks.some((deck) => deck.includes('Waterfall'))).toBe(true);
     expect(decks.some((deck) => deck.includes('Rope Bridge'))).toBe(true);
@@ -96,7 +91,7 @@ describe('Return to The Untamed Wilds setup', () => {
 
   it('removes the unpicked Jungle locations from the game: none is set aside or in the encounter deck', () => {
     const state = started();
-    const inExploration = namesIn(state, exploration);
+    const inExploration = namesIn(ctx.cards, state, exploration);
     const unpicked = [
       'Rope Bridge',
       'Waterfall',
@@ -130,15 +125,19 @@ describe('Return to The Untamed Wilds setup', () => {
   it('keeps the Return to scenario card next to the agenda deck in place of the reference card, with the tank at the Expedition Camp', () => {
     const state = started();
 
-    expect(namesIn(state, nextToDeck('agenda'))).toEqual(['Return to The Untamed Wilds']);
-    expect(namesIn(state, { kind: 'location', mapId: RAINFOREST })).toEqual(['Expedition Camp']);
+    expect(namesIn(ctx.cards, state, nextToDeck('agenda'))).toEqual([
+      'Return to The Untamed Wilds',
+    ]);
+    expect(namesIn(ctx.cards, state, { kind: 'location', mapId: RAINFOREST })).toEqual([
+      'Expedition Camp',
+    ]);
   });
 });
 
 describe('Return to The Untamed Wilds after a successful exploration', () => {
   it('shuffles the top encounter card into the exploration deck once the found location is in play', () => {
     const state = started();
-    const encounterBefore = namesIn(state, encounterDeck);
+    const encounterBefore = namesIn(ctx.cards, state, encounterDeck);
 
     const explored = stateAfter(ctx, state, explore(tank, explorationDeck));
     const [found] = Object.values(explored.cards).filter(({ exploredBy }) => exploredBy === tank);
@@ -148,9 +147,9 @@ describe('Return to The Untamed Wilds after a successful exploration', () => {
       placeLocation(found!.id, RAINFOREST, { column: 4, row: 4 }),
     );
 
-    expect(namesIn(after, exploration)).toHaveLength(5);
-    expect(namesIn(after, exploration)).toContain(encounterBefore[0]);
-    expect(namesIn(after, encounterDeck)).toEqual(encounterBefore.slice(1));
+    expect(namesIn(ctx.cards, after, exploration)).toHaveLength(5);
+    expect(namesIn(ctx.cards, after, exploration)).toContain(encounterBefore[0]);
+    expect(namesIn(ctx.cards, after, encounterDeck)).toEqual(encounterBefore.slice(1));
   });
 });
 

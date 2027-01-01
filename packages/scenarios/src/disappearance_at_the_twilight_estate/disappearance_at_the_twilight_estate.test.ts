@@ -2,20 +2,17 @@ import { describe, expect, it } from 'vitest';
 import {
   campaign,
   cardDbWith,
-  cardStats,
   emptyState,
   execute,
   instanceId,
   investigatorId,
   resolutionId,
   scenario,
-  zoneKey,
   type GameState,
   type InvestigatorSeat,
   type ScenarioContext,
-  type Zone,
 } from '@arkham/engine';
-import { answer, runFrom, standardInvestigatorCards } from '@arkham/engine/test/utils';
+import { answer, namesIn, runFrom, standardInvestigatorCards } from '@arkham/engine/test/utils';
 import {
   disappearanceAtTheTwilightEstate,
   gavriellaMizrah,
@@ -50,16 +47,11 @@ function started(): GameState {
   return execute(ctx, emptyState(), setup).state;
 }
 
-/** Card names in `zone`, top first. */
-function namesIn(state: GameState, zone: Zone): string[] {
-  return (state.order[zoneKey(zone)] ?? []).map(
-    (id) => cardStats(ctx.cards, state.cards[id]!.code).name,
-  );
-}
-
 describe('Disappearance at the Twilight Estate setup', () => {
   it('puts the seven Spectral rooms into play', () => {
-    expect(namesIn(started(), { kind: 'location', mapId: TWILIGHT_ESTATE }).sort()).toEqual([
+    expect(
+      namesIn(ctx.cards, started(), { kind: 'location', mapId: TWILIGHT_ESTATE }).sort(),
+    ).toEqual([
       'Balcony',
       'Billiards Room',
       'Entry Hall',
@@ -78,7 +70,7 @@ describe('Disappearance at the Twilight Estate setup', () => {
   });
 
   it('builds the encounter deck from the spectral sets and Chilling Cold, without the Watcher', () => {
-    const deck = namesIn(started(), { kind: 'encounterDeck' });
+    const deck = namesIn(ctx.cards, started(), { kind: 'encounterDeck' });
 
     expect(deck).toHaveLength(25);
     expect(deck).toContain('Obscuring Fog');

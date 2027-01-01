@@ -3,12 +3,10 @@ import { RETURN_TO_THE_FORGOTTEN_AGE_SUPPLIES } from '../the_forgotten_age/suppl
 import {
   campaign,
   cardDbWith,
-  emptyState,
   encounterDeck,
   encounterDiscard,
   instanceId,
   setAside,
-  execute,
   explorationDeck,
   explore,
   PlayTable,
@@ -25,7 +23,7 @@ import {
   type ScenarioOutcome,
 } from '@arkham/engine';
 import {
-  answer,
+  afterSetup,
   daisyMember,
   makeCampaignLog,
   namesIn,
@@ -79,11 +77,7 @@ function campaignSetup() {
 
 /** Roland's and Daisy's campaign game once `setup` has run, each by-hand line marked done. */
 function started(setup = campaignSetup()): GameState {
-  return stateAfter(
-    ctx,
-    execute(ctx, emptyState(), setup).state,
-    ...(setup.byHand ?? []).map((key) => answer(`setupByHand:${key}`, 'done')),
-  );
+  return afterSetup(ctx, setup);
 }
 
 describe('Return to The Depths of Yoth setup', () => {
@@ -340,7 +334,7 @@ describe('Return to The Depths of Yoth Perils of Yoth, found by Roland’s explo
   const rolandAnswers = (option: string, suffered?: Suffered) => {
     const setup = campaignSetup();
     const table = PlayTable.from(ctx, setup);
-    for (const line of setup.byHand ?? []) table.play(answer(`setupByHand:${line}`, 'done'));
+    table.doSetupByHand();
     table.play({ type: 'ChangeScenarioCounter', name: CURRENT_DEPTH, by: 2 });
     table.play({ type: 'MoveCard', cardId: perilsOfYoth, to: exploration, index: 0 });
     if (suffered) table.play({ type: 'AdjustInvestigator', investigatorId: roland, ...suffered });

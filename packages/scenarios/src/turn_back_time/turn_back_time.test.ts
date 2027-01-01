@@ -10,7 +10,6 @@ import {
   boardView,
   PlayTable,
   campaign,
-  cardCode,
   cardDbWith,
   cardStats,
   currentCard,
@@ -31,14 +30,15 @@ import {
   type InvestigatorId,
   type ScenarioContext,
   type ScenarioOutcome,
-  type Zone,
 } from '@arkham/engine';
 import {
+  afterSetup,
   answer,
   cardIn,
   codesIn,
   daisyMember,
   makeCampaignLog,
+  namesIn,
   resolutionSummary,
   rolandMember,
   stateAfter,
@@ -85,19 +85,7 @@ const log: CampaignLog = makeCampaignLog({
 
 /** Roland's and Daisy's campaign game once setup has run with seed 1 and its by-hand lines are done. */
 function started(): GameState {
-  const setup = scenario.compileSetup(ctx, { seed: 1, investigators, campaign: log });
-  return stateAfter(
-    ctx,
-    execute(ctx, emptyState(), setup).state,
-    ...(setup.byHand ?? []).map((key) => answer(`setupByHand:${key}`, 'done')),
-  );
-}
-
-/** Card names in `zone`, sorted. */
-function namesIn(state: GameState, zone: Zone): string[] {
-  return codesIn(state, zone)
-    .map((code) => cardStats(ctx.cards, cardCode(code)).name)
-    .sort();
+  return afterSetup(ctx, scenario.compileSetup(ctx, { seed: 1, investigators, campaign: log }));
 }
 
 /** The name of the current card of `deck`. */
@@ -110,7 +98,9 @@ describe('Turn Back Time setup', () => {
   it('puts the Entryway into play, Roland and Daisy there', () => {
     const state = started();
 
-    expect(namesIn(state, { kind: 'location', mapId: TEMPLE_RUINS })).toEqual(['Entryway']);
+    expect(namesIn(ctx.cards, state, { kind: 'location', mapId: TEMPLE_RUINS }).sort()).toEqual([
+      'Entryway',
+    ]);
     expect(state.investigators.map(({ locationId }) => locationId)).toEqual([entryway, entryway]);
   });
 
@@ -122,7 +112,7 @@ describe('Turn Back Time setup', () => {
   });
 
   it('shuffles the five Ancient locations, Ill Omen, Deep Dark, Final Mistake, Entombed and Crypt Chill into the exploration deck', () => {
-    expect(namesIn(started(), exploration)).toEqual([
+    expect(namesIn(ctx.cards, started(), exploration).sort()).toEqual([
       'Ancient Hall',
       'Burial Pit',
       'Crypt Chill',
@@ -137,7 +127,7 @@ describe('Turn Back Time setup', () => {
   });
 
   it('sets aside the Chamber of Time, the Harbinger of Valusia, the Relic of Ages, Yig and the four Poisoned weaknesses', () => {
-    expect(namesIn(started(), { kind: 'setAside' })).toEqual([
+    expect(namesIn(ctx.cards, started(), { kind: 'setAside' }).sort()).toEqual([
       'Chamber of Time',
       'Harbinger of Valusia',
       'Poisoned',
@@ -227,8 +217,7 @@ describe('Turn Back Time reference card in Roland’s test at the Entryway', () 
     'places $doom doom on the Entryway for the elder thing on $difficulty when Roland answers $outcome',
     ({ difficulty, outcome, doom }) => {
       const table = PlayTable.setUp(ctx, { seed: 1, difficulty, investigators });
-      for (const key of ['crossOff', 'relics', 'poisoned'])
-        table.play(answer(`setupByHand:${setupKey}.${key}`, 'done'));
+      table.doSetupByHand();
       table.nextPhase();
       table.startTurn(roland);
 
@@ -244,14 +233,16 @@ describe('Turn Back Time act 1', () => {
   it('shuffles the set-aside Chamber of Time into the exploration deck as it advances', () => {
     const state = stateAfter(ctx, started(), advanceAct);
 
-    expect(namesIn(state, exploration)).toContain('Chamber of Time');
+    expect(namesIn(ctx.cards, state, exploration).sort()).toContain('Chamber of Time');
     expect(currentName(state, 'act')).toBe('The Chamber of Still Remains');
   });
 
   it('goes to the victory display as it advances', () => {
     const state = stateAfter(ctx, started(), advanceAct);
 
-    expect(namesIn(state, { kind: 'victoryDisplay' })).toEqual(['Into the Ruins Once Again']);
+    expect(namesIn(ctx.cards, state, { kind: 'victoryDisplay' }).sort()).toEqual([
+      'Into the Ruins Once Again',
+    ]);
   });
 });
 
@@ -322,13 +313,13 @@ describe('Turn Back Time act 2', () => {
   it('spawns Yig in the Chamber of Time as it advances', () => {
     const state = stateAfter(ctx, rolandInTheChamber(), advanceAct);
 
-    expect(namesIn(state, atLocation(chamberOfTime))).toContain('Yig');
+    expect(namesIn(ctx.cards, state, atLocation(chamberOfTime)).sort()).toContain('Yig');
   });
 
   it('goes to the victory display beside act 1 and leaves Moment of Doom current', () => {
     const state = stateAfter(ctx, rolandInTheChamber(), advanceAct);
 
-    expect(namesIn(state, { kind: 'victoryDisplay' })).toEqual([
+    expect(namesIn(ctx.cards, state, { kind: 'victoryDisplay' }).sort()).toEqual([
       'Into the Ruins Once Again',
       'The Chamber of Still Remains',
     ]);

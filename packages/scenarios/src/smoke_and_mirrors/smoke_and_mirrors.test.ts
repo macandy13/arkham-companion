@@ -12,10 +12,10 @@ import {
   type GameState,
   type InstanceId,
   type ScenarioContext,
-  type Zone,
 } from '@arkham/engine';
 import {
   makeCampaignLog,
+  namesIn,
   rolandMember,
   standardInvestigatorCards,
   startScenario,
@@ -43,13 +43,6 @@ const northside = instanceId('12149#1');
 const miskatonicUniversityInFlames = instanceId('12155#1');
 const miskatonicUniversityQuietCampus = instanceId('12156#1');
 
-/** Card names in `zone`, top first. */
-function namesIn(state: GameState, zone: Zone): string[] {
-  return (state.order[zoneKey(zone)] ?? []).map(
-    (id) => cardStats(ctx.cards, state.cards[id]!.code).name,
-  );
-}
-
 /** The cards beneath `location`, top first. */
 function idsBeneath(state: GameState, location: InstanceId): InstanceId[] {
   return state.order[zoneKey({ kind: 'beneath', hostId: location })] ?? [];
@@ -64,14 +57,17 @@ describe('Smoke and Mirrors setup', () => {
   it('puts the two agendas and the act into their decks in stage order', () => {
     const state = startScenario(ctx);
 
-    expect(namesIn(state, { kind: 'agendaDeck' })).toEqual(['Arkham Alive', 'Emergent Evils']);
-    expect(namesIn(state, { kind: 'actDeck' })).toEqual(['Augurs of Flame']);
+    expect(namesIn(ctx.cards, state, { kind: 'agendaDeck' })).toEqual([
+      'Arkham Alive',
+      'Emergent Evils',
+    ]);
+    expect(namesIn(ctx.cards, state, { kind: 'actDeck' })).toEqual(['Augurs of Flame']);
   });
 
   it('puts nine Arkham locations into play, one of the two Downtowns and one of the two Uptowns', () => {
     const state = startScenario(ctx);
 
-    const inPlay = namesIn(state, { kind: 'location', mapId: ARKHAM });
+    const inPlay = namesIn(ctx.cards, state, { kind: 'location', mapId: ARKHAM });
     expect(inPlay).toHaveLength(9);
     expect(inPlay.filter((name) => name === 'Downtown')).toHaveLength(1);
     expect(inPlay.filter((name) => name === 'Uptown')).toHaveLength(1);
@@ -105,7 +101,7 @@ describe('Smoke and Mirrors setup', () => {
   it('sets one suspect aside and every Mark of Elokoss', () => {
     const state = startScenario(ctx);
 
-    const setAside = namesIn(state, { kind: 'setAside' });
+    const setAside = namesIn(ctx.cards, state, { kind: 'setAside' });
     expect(setAside.filter((name) => name === 'Mark of Elokoss')).toHaveLength(4);
     expect(setAside).toHaveLength(5);
   });
@@ -125,7 +121,7 @@ describe('Smoke and Mirrors setup', () => {
   it('shuffles the other enemies and treacheries of the sets into the encounter deck', () => {
     const state = startScenario(ctx);
 
-    const deck = namesIn(state, { kind: 'encounterDeck' });
+    const deck = namesIn(ctx.cards, state, { kind: 'encounterDeck' });
 
     expect(deck).not.toContain('Mark of Elokoss');
     expect(deck).not.toContain('Servant of Flame');
@@ -320,11 +316,11 @@ describe('Smoke and Mirrors agendas', () => {
       deck: 'agenda',
     });
 
-    expect(namesIn(state, { kind: 'threatArea', investigatorId: tank })).toEqual([
+    expect(namesIn(ctx.cards, state, { kind: 'threatArea', investigatorId: tank })).toEqual([
       'Mark of Elokoss',
     ]);
     expect(
-      namesIn(state, { kind: 'threatArea', investigatorId: investigatorId('seeker') }),
+      namesIn(ctx.cards, state, { kind: 'threatArea', investigatorId: investigatorId('seeker') }),
     ).toEqual(['Mark of Elokoss']);
   });
 

@@ -35,14 +35,15 @@ import {
   codesIn,
   daisyMember,
   makeCampaignLog,
+  namesIn,
+  rejectionFrom,
   resolutionSummary,
   rolandMember,
-  wendyMember,
-  rejectionFrom,
   runFrom,
   stateAfter,
-  withDecisionsAnswered as decisionsAnswered,
   tokensOf,
+  wendyMember,
+  withDecisionsAnswered as decisionsAnswered,
 } from '@arkham/engine/test/utils';
 import {
   ICHTACAS_DESTINATION,
@@ -137,18 +138,13 @@ function started({
   );
 }
 
-/** Card names in `zone`, sorted. */
-function namesIn(state: GameState, zone: Zone): string[] {
-  return codesIn(state, zone)
-    .map((code) => cardStats(ctx.cards, cardCode(code)).name)
-    .sort();
-}
-
 describe('Threads of Fate setup', () => {
   it('puts Arkham’s seven locations into play with Roland in Rivertown', () => {
     const state = started();
 
-    expect(namesIn(state, { kind: 'location', mapId: THREADS_OF_FATE_MAP })).toEqual([
+    expect(
+      namesIn(ctx.cards, state, { kind: 'location', mapId: THREADS_OF_FATE_MAP }).sort(),
+    ).toEqual([
       'Curiositie Shoppe',
       'Downtown',
       'Easttown',
@@ -172,7 +168,7 @@ describe('Threads of Fate setup', () => {
   });
 
   it('sets aside the Town Hall, Ichtaca, the Expedition Journal, Alejandro Vela and the Relic of Ages', () => {
-    expect(namesIn(started(), { kind: 'setAside' })).toEqual(
+    expect(namesIn(ctx.cards, started(), { kind: 'setAside' }).sort()).toEqual(
       expect.arrayContaining([
         'Alejandro Vela',
         'Expedition Journal',
@@ -184,7 +180,7 @@ describe('Threads of Fate setup', () => {
   });
 
   it('builds the encounter deck of 30 with only False Lead and Hunting Shadow of The Midnight Masks', () => {
-    const deck = namesIn(started(), { kind: 'encounterDeck' });
+    const deck = namesIn(ctx.cards, started(), { kind: 'encounterDeck' }).sort();
 
     expect(deck).toHaveLength(30);
     expect(deck.filter((name) => name === 'Hunting Shadow')).toHaveLength(3);
@@ -444,7 +440,9 @@ describe('Threads of Fate act decks', () => {
       reverseSide: 'Black Cave',
     },
   ])('sets aside the $reverseSide an act 1 turns into', ({ records, ichtaca, reverseSide }) => {
-    expect(namesIn(started({ records, ichtaca }), { kind: 'setAside' })).toContain(reverseSide);
+    expect(
+      namesIn(ctx.cards, started({ records, ichtaca }), { kind: 'setAside' }).sort(),
+    ).toContain(reverseSide);
   });
 });
 

@@ -3,7 +3,6 @@ import {
   atLocation,
   boardView,
   campaign,
-  cardCode,
   cardDbWith,
   cardStats,
   currentCard,
@@ -38,21 +37,23 @@ import {
   type InvestigatorSeat,
 } from '@arkham/engine';
 import {
+  afterSetup,
   answer,
+  cluesAndDoomOn,
   codesIn,
   daisyMember,
   defeatingAttackOn,
+  deferredCommands,
   makeCampaignLog,
+  namesIn,
   pendingIds,
-  resolutionSummary,
   rejectionFrom,
   rejectionOf,
+  resolutionSummary,
   rolandMember,
   stateAfter,
   wendyMember,
   withPendingDecisions,
-  cluesAndDoomOn,
-  deferredCommands,
 } from '@arkham/engine/test/utils';
 import {
   FORGOTTEN_AGE_CODES,
@@ -114,19 +115,10 @@ function byHandLines(log: CampaignLog): readonly string[] {
 
 /** The game of `team`, Roland and Daisy unless given, once setup has run with seed 1 in a campaign whose log is `log`. */
 function started(log: CampaignLog, team: InvestigatorSeat[] = investigators): GameState {
-  const setup = scenario.compileSetup(ctx, { seed: 1, investigators: team, campaign: log });
-  return stateAfter(
+  return afterSetup(
     ctx,
-    execute(ctx, emptyState(), setup).state,
-    ...(setup.byHand ?? []).map((key) => answer(`setupByHand:${key}`, 'done')),
+    scenario.compileSetup(ctx, { seed: 1, investigators: team, campaign: log }),
   );
-}
-
-/** Card names in `zone`, sorted. */
-function namesIn(state: GameState, zone: Zone): string[] {
-  return codesIn(state, zone)
-    .map((code) => cardStats(ctx.cards, cardCode(code)).name)
-    .sort();
 }
 
 /** The name of the current card of `deck`. */
@@ -139,12 +131,14 @@ describe('Shattered Aeons setup', () => {
   it('puts the Nexus of N’kai into play, Roland and Daisy there', () => {
     const state = started(logWith({}));
 
-    expect(namesIn(state, { kind: 'location', mapId: NKAI })).toEqual(["Nexus of N'kai"]);
+    expect(namesIn(ctx.cards, state, { kind: 'location', mapId: NKAI }).sort()).toEqual([
+      "Nexus of N'kai",
+    ]);
     expect(state.investigators.map(({ locationId }) => locationId)).toEqual([nexus, nexus]);
   });
 
   it('sets aside Ichtaca, Alejandro, Formless Spawn, the relic, A Pocket in Time, the other act 4 cards, the six Shattered locations and the four Poisoned weaknesses', () => {
-    expect(namesIn(started(logWith({})), { kind: 'setAside' })).toEqual([
+    expect(namesIn(ctx.cards, started(logWith({})), { kind: 'setAside' }).sort()).toEqual([
       'A Pocket in Time',
       'Alejandro Vela',
       'Atlantis',
@@ -170,7 +164,7 @@ describe('Shattered Aeons setup', () => {
   });
 
   it('shuffles the three Otherworld locations, Wracked by Time, Between Worlds and Ancient Evils into the exploration deck', () => {
-    expect(namesIn(started(logWith({})), exploration)).toEqual([
+    expect(namesIn(ctx.cards, started(logWith({})), exploration).sort()).toEqual([
       'Ancient Evils',
       'Between Worlds',
       'City of the Unseen',
@@ -226,7 +220,9 @@ describe('Shattered Aeons encounter deck by the chaos bag', () => {
   ])(
     'gathers the Dark Cult: $darkCult, Agents of Yig: $agentsOfYig with $bag in the bag',
     ({ chaosBag, darkCult, agentsOfYig }) => {
-      const deck = namesIn(started(logWith({}, chaosBag)), { kind: 'encounterDeck' });
+      const deck = namesIn(ctx.cards, started(logWith({}, chaosBag)), {
+        kind: 'encounterDeck',
+      }).sort();
 
       expect(deck.includes(darkCultCard)).toBe(darkCult);
       expect(deck.includes(agentsOfYigCard)).toBe(agentsOfYig);
@@ -234,7 +230,7 @@ describe('Shattered Aeons encounter deck by the chaos bag', () => {
   );
 
   it('keeps the copies the exploration deck took out of the encounter deck: 2 Wracked by Time, 1 Between Worlds, 2 Ancient Evils', () => {
-    const deck = namesIn(started(logWith({})), { kind: 'encounterDeck' });
+    const deck = namesIn(ctx.cards, started(logWith({})), { kind: 'encounterDeck' }).sort();
 
     expect(deck.filter((name) => name === 'Wracked by Time')).toHaveLength(2);
     expect(deck.filter((name) => name === 'Between Worlds')).toHaveLength(1);
@@ -439,7 +435,7 @@ describe('Shattered Aeons cultist, tablet and elder thing tokens in Roland’s w
       ({ difficulty, ends, threats }) => {
         const after = testedWith(gameOn(difficulty), 'tablet', ends);
 
-        expect(namesIn(after, inRolandsThreatArea)).toEqual(threats);
+        expect(namesIn(ctx.cards, after, inRolandsThreatArea).sort()).toEqual(threats);
       },
     );
   });
@@ -471,8 +467,10 @@ describe('Shattered Aeons cultist, tablet and elder thing tokens in Roland’s w
       ({ difficulty, ends, explored }) => {
         const after = testedWith(gameOn(difficulty, ...discardsTopFirst), 'elderThing', ends);
 
-        const discard = namesIn(after, encounterDiscard);
-        expect(namesIn(after, exploration).includes('Shattered Ages')).toBe(explored);
+        const discard = namesIn(ctx.cards, after, encounterDiscard).sort();
+        expect(namesIn(ctx.cards, after, exploration).sort().includes('Shattered Ages')).toBe(
+          explored,
+        );
         expect(discard.includes('Shattered Ages')).toBe(!explored);
         expect(discard).toContain('A Tear in Time');
         expect(discard).toContain('Creeping Darkness');
@@ -506,14 +504,17 @@ describe('Shattered Aeons agendas', () => {
   it('spawns the set-aside Formless Spawn in the Nexus of N’kai as agenda 1 advances', () => {
     const state = stateAfter(ctx, started(logWith({})), advanceAgenda);
 
-    expect(namesIn(state, atLocation(nexus))).toContain('Formless Spawn');
+    expect(namesIn(ctx.cards, state, atLocation(nexus)).sort()).toContain('Formless Spawn');
     expect(currentName(state, 'agenda')).toBe('Pendulous Threads');
   });
 
   it('puts agendas 1 and 2, worth 1 vengeance each, into the victory display as they advance', () => {
     const state = stateAfter(ctx, started(logWith({})), advanceAgenda, advanceAgenda);
 
-    expect(namesIn(state, victoryDisplay)).toEqual(['Pendulous Threads', 'Threads of Time']);
+    expect(namesIn(ctx.cards, state, victoryDisplay).sort()).toEqual([
+      'Pendulous Threads',
+      'Threads of Time',
+    ]);
     expect(boardView(ctx, state).vengeancePoints).toBe(2);
     expect(currentName(state, 'agenda')).toBe('Snapped Threads');
   });
@@ -581,8 +582,8 @@ describe('Shattered Aeons agendas as an investigator is eliminated, the Relic of
   it('ends the game with Resolution 4 without the reverse sides of the agendas it skips: Formless Spawn stays set aside', () => {
     const state = stateAfter(ctx, started(missing), rolandHasTheRelic, defeatRoland);
 
-    expect(namesIn(state, { kind: 'setAside' })).toContain('Formless Spawn');
-    expect(namesIn(state, victoryDisplay)).toEqual([]);
+    expect(namesIn(ctx.cards, state, { kind: 'setAside' }).sort()).toContain('Formless Spawn');
+    expect(namesIn(ctx.cards, state, victoryDisplay).sort()).toEqual([]);
   });
 
   it('ends the game with Resolution 4 at act 4 too, where the relic leaving play resets the act, as Roland is defeated with it', () => {
@@ -729,7 +730,7 @@ describe('Shattered Aeons acts 1 to 3', () => {
   it('shuffles the set-aside A Pocket in Time into the exploration deck as act 1 advances', () => {
     const state = stateAfter(ctx, started(logWith({})), advanceAct);
 
-    expect(namesIn(state, exploration)).toContain('A Pocket in Time');
+    expect(namesIn(ctx.cards, state, exploration).sort()).toContain('A Pocket in Time');
     expect(currentName(state, 'act')).toBe('Search for the Brotherhood');
   });
 
@@ -741,7 +742,7 @@ describe('Shattered Aeons acts 1 to 3', () => {
     });
 
     expect(currentName(state, 'act')).toBe('The Yithian Relic');
-    expect(namesIn(state, exploration)).toEqual(
+    expect(namesIn(ctx.cards, state, exploration).sort()).toEqual(
       expect.arrayContaining([
         'Atlantis',
         'Mu',
@@ -824,7 +825,7 @@ describe('Shattered Aeons acts 1 to 3', () => {
       advanceAct,
     );
 
-    expect(namesIn(state, { kind: 'setAside' })).toContain('Relic of Ages');
+    expect(namesIn(ctx.cards, state, { kind: 'setAside' }).sort()).toContain('Relic of Ages');
   });
 
   it('keeps act 3 current with a relic from an investigator’s deck until the players advance it by hand', () => {
@@ -861,14 +862,14 @@ describe('Shattered Aeons acts 1 to 3', () => {
       advanceAct,
     );
 
-    expect(namesIn(state, atLocation(pocketInTime))).toContain('Alejandro Vela');
+    expect(namesIn(ctx.cards, state, atLocation(pocketInTime)).sort()).toContain('Alejandro Vela');
     expect(currentName(state, 'act')).toBe('Mend the Shatter');
   });
 
   it('spawns neither Ichtaca nor Alejandro as act 3 advances when neither is set against the investigators', () => {
     const state = stateAfter(ctx, pocketInPlay(logWith({})), advanceAct, advanceAct);
 
-    expect(namesIn(state, { kind: 'setAside' })).toEqual(
+    expect(namesIn(ctx.cards, state, { kind: 'setAside' }).sort()).toEqual(
       expect.arrayContaining(['Alejandro Vela', 'Ichtaca']),
     );
   });
@@ -884,7 +885,7 @@ describe('Shattered Aeons act 3, the Relic of Ages attached to A Pocket in Time'
     const log = logWith({ [story.relicIsMissing]: yes });
     const setup = scenario.compileSetup(ctx, { seed: 1, investigators, campaign: log });
     const table = PlayTable.from(ctx, setup);
-    for (const key of byHandLines(log)) table.play(answer(`setupByHand:${key}`, 'done'));
+    table.doSetupByHand();
     table.play(advanceAct);
     table.play({ type: 'PutLocationIntoPlay', locationId: pocketInTime, mapId: NKAI });
     table.play({ type: 'MoveInvestigator', investigatorId: roland, to: pocketInTime });
@@ -1013,7 +1014,7 @@ describe('Shattered Aeons act 4, attaching Shattered locations to the relic', ()
     const log = logWith({});
     const setup = scenario.compileSetup(ctx, { seed: 1, investigators, campaign: log });
     const table = PlayTable.from(ctx, setup);
-    for (const key of byHandLines(log)) table.play(answer(`setupByHand:${key}`, 'done'));
+    table.doSetupByHand();
     table.play(advanceAct);
     table.play(advanceAct);
     table.play(advanceAct);
@@ -1356,7 +1357,7 @@ describe('Shattered Aeons Shattered Ages and Creeping Darkness, drawn by Roland 
   function rolandDraws(card: InstanceId, log = logWith({})): PlayTable {
     const setup = scenario.compileSetup(ctx, { seed: 1, investigators, campaign: log });
     const table = PlayTable.from(ctx, setup);
-    for (const key of byHandLines(log)) table.play(answer(`setupByHand:${key}`, 'done'));
+    table.doSetupByHand();
     // Put into play by hand, A Pocket in Time is unrevealed: Shattered Ages names every location.
     table.play({ type: 'PutLocationIntoPlay', locationId: pocketInTime, mapId: NKAI });
     table.play({ type: 'MoveCard', cardId: card, to: encounterDeck, index: 0 });
@@ -1652,7 +1653,7 @@ describe('Shattered Aeons Wracked by Time, drawn by Roland', () => {
   function rolandDrawsWith({ inAtlantis }: { inAtlantis: readonly InvestigatorId[] }): PlayTable {
     const setup = scenario.compileSetup(ctx, { seed: 1, investigators, campaign: log });
     const table = PlayTable.from(ctx, setup);
-    for (const key of byHandLines(log)) table.play(answer(`setupByHand:${key}`, 'done'));
+    table.doSetupByHand();
     table.play({ type: 'PutLocationIntoPlay', locationId: atlantis, mapId: NKAI });
     for (const investigatorId of inAtlantis) {
       table.play({
@@ -1760,7 +1761,7 @@ describe('Shattered Aeons Between Worlds, drawn by Roland at the Nexus of N’ka
   function withBetweenWorldsOnTop(): PlayTable {
     const setup = scenario.compileSetup(ctx, { seed: 1, investigators, campaign: log });
     const table = PlayTable.from(ctx, setup);
-    for (const key of byHandLines(log)) table.play(answer(`setupByHand:${key}`, 'done'));
+    table.doSetupByHand();
     table.play({ type: 'MoveCard', cardId: betweenWorlds, to: encounterDeck, index: 0 });
     return table;
   }
@@ -1930,7 +1931,7 @@ describe('Shattered Aeons Yuggoth, Roland on his turn there', () => {
   function rolandInYuggoth({ cluesLeft }: { cluesLeft: number }): PlayTable {
     const setup = scenario.compileSetup(ctx, { seed: 1, investigators, campaign: log });
     const table = PlayTable.from(ctx, setup);
-    for (const key of byHandLines(log)) table.play(answer(`setupByHand:${key}`, 'done'));
+    table.doSetupByHand();
     table.play({ type: 'PutLocationIntoPlay', locationId: yuggoth, mapId: NKAI });
     table.play({
       type: 'MoveInvestigator',
@@ -1989,7 +1990,7 @@ describe('Shattered Aeons Temporal Devourer, moved by the game to a location bes
       const location = instanceId(`${code}#1`);
       const setup = scenario.compileSetup(ctx, { seed: 1, investigators, campaign: log });
       const table = PlayTable.from(ctx, setup);
-      for (const key of byHandLines(log)) table.play(answer(`setupByHand:${key}`, 'done'));
+      table.doSetupByHand();
       table.play({ type: 'PutLocationIntoPlay', locationId: location, mapId: NKAI });
       table.play({
         type: 'MoveCard',
@@ -2013,7 +2014,7 @@ describe('Shattered Aeons Temporal Devourer, drawn by Roland at the Nexus of N�
   function rolandDrawsTheDevourer(inPlay: readonly InstanceId[]): PlayTable {
     const setup = scenario.compileSetup(ctx, { seed: 1, investigators, campaign: log });
     const table = PlayTable.from(ctx, setup);
-    for (const key of byHandLines(log)) table.play(answer(`setupByHand:${key}`, 'done'));
+    table.doSetupByHand();
     for (const locationId of inPlay)
       table.play({ type: 'PutLocationIntoPlay', locationId, mapId: NKAI });
     table.play({ type: 'MoveCard', cardId: devourer, to: encounterDeck, index: 0 });
@@ -2048,7 +2049,7 @@ describe('Shattered Aeons act 1, an Acolyte that spawns at any empty location dr
   function rolandDrawsTheAcolyte(...before: Command[]): PlayTable {
     const setup = scenario.compileSetup(ctx, { seed: 1, investigators, campaign: log });
     const table = PlayTable.from(ctx, setup);
-    for (const key of byHandLines(log)) table.play(answer(`setupByHand:${key}`, 'done'));
+    table.doSetupByHand();
     for (const command of before) table.play(command);
     table.play({ type: 'MoveCard', cardId: acolyte, to: encounterDeck, index: 0 });
     table.drawEncounterCard(roland);
@@ -2069,7 +2070,7 @@ describe('Shattered Aeons act 1, an Acolyte that spawns at any empty location dr
   it('puts the first location of the exploration deck, the City of the Unseen, into play revealed with its clue and spawns the Acolyte there', () => {
     const table = rolandDrawsTheAcolyte(...wrackedThenCityThenYuggoth);
 
-    expect(namesIn(table.state, { kind: 'location', mapId: NKAI })).toEqual([
+    expect(namesIn(ctx.cards, table.state, { kind: 'location', mapId: NKAI }).sort()).toEqual([
       'City of the Unseen',
       "Nexus of N'kai",
     ]);
@@ -2102,7 +2103,7 @@ describe('Shattered Aeons act 1, an Acolyte that spawns at any empty location dr
     });
 
     expect(table.state.cards[acolyte]?.zone).toEqual(atLocation(yuggoth));
-    expect(namesIn(table.state, { kind: 'location', mapId: NKAI })).toEqual([
+    expect(namesIn(ctx.cards, table.state, { kind: 'location', mapId: NKAI }).sort()).toEqual([
       "Nexus of N'kai",
       'Yuggoth',
     ]);
@@ -2112,7 +2113,9 @@ describe('Shattered Aeons act 1, an Acolyte that spawns at any empty location dr
     const table = rolandDrawsTheAcolyte(...allLocationsOut);
 
     expect(table.state.cards[acolyte]?.zone).toEqual(encounterDiscard);
-    expect(namesIn(table.state, { kind: 'location', mapId: NKAI })).toEqual(["Nexus of N'kai"]);
+    expect(namesIn(ctx.cards, table.state, { kind: 'location', mapId: NKAI }).sort()).toEqual([
+      "Nexus of N'kai",
+    ]);
   });
 
   it('discards the Acolyte with no empty location in play at act 2, which has no such rule', () => {
@@ -2135,7 +2138,7 @@ describe('Shattered Aeons tokens the app draws: the Plateau of Leng and Atlantis
   function rolandsTurnAt(rolandAt: InstanceId, doomOnAtlantis: number): PlayTable {
     const setup = scenario.compileSetup(ctx, { seed: 1, investigators, campaign: log });
     const table = PlayTable.from(ctx, setup);
-    for (const key of byHandLines(log)) table.play(answer(`setupByHand:${key}`, 'done'));
+    table.doSetupByHand();
     for (const locationId of [plateau, atlantis])
       table.play({ type: 'PutLocationIntoPlay', locationId, mapId: NKAI });
     table.play({
@@ -2250,7 +2253,7 @@ describe('Shattered Aeons parleys at act 4 with Ichtaca and Alejandro Vela, both
       ctx,
       scenario.compileSetup(ctx, { seed: 1, investigators, campaign: log }),
     );
-    for (const key of byHandLines(log)) table.play(answer(`setupByHand:${key}`, 'done'));
+    table.doSetupByHand();
     table.play(advanceAct);
     table.play(advanceAct);
     table.play(advanceAct);
@@ -2498,7 +2501,7 @@ describe('Shattered Aeons City of the Unseen, in play beside the Nexus of N’ka
     ({ enemy, doom }) => {
       const setup = scenario.compileSetup(ctx, { seed: 1, investigators, campaign: log });
       const table = PlayTable.from(ctx, setup);
-      for (const key of byHandLines(log)) table.play(answer(`setupByHand:${key}`, 'done'));
+      table.doSetupByHand();
       table.play({ type: 'PutLocationIntoPlay', locationId: city, mapId: NKAI });
       // Both enemies start out of play (set aside, in the encounter deck), so the test puts the
       // enemy at the city itself; `moveEnemy` only moves one in play.
@@ -2523,7 +2526,7 @@ describe('Shattered Aeons moves between the Nexus of N’kai and Yuggoth, an Oth
   function rolandsTurn(): PlayTable {
     const setup = scenario.compileSetup(ctx, { seed: 1, investigators, campaign: log });
     const table = PlayTable.from(ctx, setup);
-    for (const key of byHandLines(log)) table.play(answer(`setupByHand:${key}`, 'done'));
+    table.doSetupByHand();
     table.nextPhase();
     table.startTurn(roland);
     return table;
@@ -2566,7 +2569,7 @@ describe('Shattered Aeons moves between A Pocket in Time and Atlantis, a Shatter
   function rolandInThePocket(): PlayTable {
     const setup = scenario.compileSetup(ctx, { seed: 1, investigators, campaign: log });
     const table = PlayTable.from(ctx, setup);
-    for (const key of byHandLines(log)) table.play(answer(`setupByHand:${key}`, 'done'));
+    table.doSetupByHand();
     for (const locationId of [pocket, atlantis])
       table.play({ type: 'PutLocationIntoPlay', locationId, mapId: NKAI });
     // Set there from the Nexus, which deals nothing: the Nexus is not Shattered and the Pocket is
@@ -2627,7 +2630,7 @@ describe('Shattered Aeons actions of Pnakotus and Valusia', () => {
     const log = logWith({}, chaosBag);
     const setup = scenario.compileSetup(ctx, { seed: 1, investigators, campaign: log });
     const table = PlayTable.from(ctx, setup);
-    for (const key of byHandLines(log)) table.play(answer(`setupByHand:${key}`, 'done'));
+    table.doSetupByHand();
     table.play({ type: 'PutLocationIntoPlay', locationId: location, mapId: NKAI });
     for (const investigatorId of [roland, daisy])
       table.play({
@@ -2715,7 +2718,7 @@ describe('Shattered Aeons tests at Mu, Roland there and Daisy at the Nexus of N�
     const log = logWith({});
     const setup = scenario.compileSetup(ctx, { seed: 1, investigators, campaign: log });
     const table = PlayTable.from(ctx, setup);
-    for (const key of byHandLines(log)) table.play(answer(`setupByHand:${key}`, 'done'));
+    table.doSetupByHand();
     table.play({ type: 'PutLocationIntoPlay', locationId: mu, mapId: NKAI });
     table.play({
       type: 'MoveInvestigator',

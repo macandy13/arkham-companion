@@ -3,10 +3,7 @@ import { DOOM_OF_EZTLI_CODES } from '../the_doom_of_eztli/cards';
 import {
   atLocation,
   campaign,
-  cardCode,
   cardDbWith,
-  cardStats,
-  emptyState,
   encounterDeck,
   execute,
   explorationDeck,
@@ -24,14 +21,15 @@ import {
   type InstanceId,
   type ScenarioOutcome,
   type ScenarioContext,
-  type Zone,
 } from '@arkham/engine';
 import {
+  afterSetup,
   answer,
   codesIn,
   daisyMember,
   idsIn,
   makeCampaignLog,
+  namesIn,
   resolutionSummary,
   rolandMember,
   stateAfter,
@@ -80,21 +78,12 @@ function logWith(records: CampaignLog['story']): CampaignLog {
 
 /** Roland's and Daisy's game once its setup has run, standalone without `log`. */
 function started(log?: CampaignLog): GameState {
-  const setup = log
-    ? scenario.compileSetup(ctx, { seed: 1, investigators, campaign: log })
-    : scenario.compileSetup(ctx, { seed: 1, difficulty: 'standard', investigators });
-  return stateAfter(
+  return afterSetup(
     ctx,
-    execute(ctx, emptyState(), setup).state,
-    ...(setup.byHand ?? []).map((key) => answer(`setupByHand:${key}`, 'done')),
+    log
+      ? scenario.compileSetup(ctx, { seed: 1, investigators, campaign: log })
+      : scenario.compileSetup(ctx, { seed: 1, difficulty: 'standard', investigators }),
   );
-}
-
-/** Card names in `zone`, sorted. */
-function namesIn(state: GameState, zone: Zone): string[] {
-  return codesIn(state, zone)
-    .map((code) => cardStats(ctx.cards, cardCode(code)).name)
-    .sort();
 }
 
 describe('Heart of the Elders, Part 2 setup', () => {
@@ -121,7 +110,7 @@ describe('Heart of the Elders, Part 2 setup', () => {
       }),
     );
 
-    expect(namesIn(state, { kind: 'victoryDisplay' })).toEqual([
+    expect(namesIn(ctx.cards, state, { kind: 'victoryDisplay' }).sort()).toEqual([
       'Basilisk',
       'Basilisk',
       'Pit Viper',
@@ -129,11 +118,11 @@ describe('Heart of the Elders, Part 2 setup', () => {
   });
 
   it('leaves the victory display empty in a standalone game', () => {
-    expect(namesIn(started(), { kind: 'victoryDisplay' })).toEqual([]);
+    expect(namesIn(ctx.cards, started(), { kind: 'victoryDisplay' }).sort()).toEqual([]);
   });
 
   it('shuffles the five other K’n-yan locations and four treacheries into the exploration deck', () => {
-    expect(namesIn(started(), exploration)).toEqual([
+    expect(namesIn(ctx.cards, started(), exploration).sort()).toEqual([
       'Crystal Pillars',
       'Dark Hollow',
       'Deep Dark',
@@ -147,7 +136,7 @@ describe('Heart of the Elders, Part 2 setup', () => {
   });
 
   it('sets aside Descent to Yoth, the four Poisoned weaknesses and the Harbinger of Valusia', () => {
-    expect(namesIn(started(), { kind: 'setAside' })).toEqual([
+    expect(namesIn(ctx.cards, started(), { kind: 'setAside' }).sort()).toEqual([
       'Descent to Yoth',
       'Harbinger of Valusia',
       'Poisoned',
