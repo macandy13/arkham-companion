@@ -294,7 +294,10 @@ describe('The Miskatonic Museum Exhibit Halls', () => {
 });
 
 describe("The Miskatonic Museum Halls' action", () => {
-  /** After act 1, the tank's turn in the revealed Museum Halls, holding `clues` clues. */
+  /**
+   * After act 1, the tank's turn in the revealed Museum Halls, holding `clues` clues, with the seeker
+   * still at the entrance: two investigators, so the action costs 2 clues, only the tank's count.
+   */
   const tankInTheHalls = (clues: number) => {
     const afterAct1 = stateAfter(ctx, started(), { type: 'Advance', deck: 'act' });
     const halls = onlyCopyOf(afterAct1, codes.museumHalls);
