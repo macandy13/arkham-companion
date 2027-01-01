@@ -152,6 +152,42 @@ export const theInnsmouthConspiracyTexts = {
           'Notiert die Erfahrung unter „Nicht ausgegebene Erfahrung“, gebt aber noch nichts davon aus: Der Kampagnenleitfaden sagt euch, wann.',
       },
     },
+    theLairOfDagon: {
+      setup: {
+        elina:
+          'Sucht Elina Harper aus dem Deck jedes Ermittlers und entfernt sie für dieses Szenario aus dem Spiel.',
+        dawson:
+          'Sucht Thomas Dawson aus der Sammlung und bringt ihn unter der Kontrolle eines beliebigen Ermittlers ins Spiel.',
+        suspect: {
+          question:
+            'Welcher Verdächtige ist unter „Mögliche Verdächtige“ unterstrichen? Legt ihn beiseite.',
+          brianBurnham: 'Brian Burnham',
+          otheraGilman: 'Othera Gilman',
+          joyceLittle: 'Joyce Little',
+          barnabasMarsh: 'Barnabas Marsh',
+          zadokAllen: 'Zadok Allen',
+          robertFriendly: 'Robert Friendly',
+        },
+      },
+      unlockedTheEntranceToTheCaves: 'Die Ermittler haben den Zugang zu den Höhlen geöffnet.',
+      unlockedTheThirdFloor: 'Die Ermittler haben den dritten Stock geöffnet.',
+      unlockedTheFinalDepths: 'Die Ermittler haben die letzten Tiefen geöffnet.',
+      lairKey: {
+        prompt:
+          'Einen Schlüssel ausgeben, um 1 weiteren deiner Hinweise auf das aktuelle Szenenblatt zu legen?',
+        none: 'Keinen Schlüssel ausgeben',
+      },
+      resolution: {
+        doNotSpend:
+          'Notiert die Erfahrung unter „Nicht ausgegebene Erfahrung“, gebt aber noch nichts davon aus: Der Kampagnenleitfaden sagt euch, wann.',
+        oceiros: {
+          question: 'Der Ermittlungsleiter entscheidet: Was sagt ihr Oceiros?',
+          nothing: 'Du sagst Oceiros gar nichts: ein Älteres-Wesen-Marker für die Kampagne',
+          lie: 'Du lügst Oceiros an: ein Tafel-Marker für die Kampagne',
+          everything: 'Du erzählst Oceiros alles: ein Kultisten-Marker für die Kampagne',
+        },
+      },
+    },
   },
   scenarios: {
     thePitOfDespair: 'Die Grube der Verzweiflung',
@@ -160,6 +196,7 @@ export const theInnsmouthConspiracyTexts = {
     devilReef: 'Das Teufelsriff',
     horrorInHighGear: 'Der reinste Schrecken',
     aLightInTheFog: 'Ein Licht im Nebel',
+    theLairOfDagon: 'In Dagons Reich',
   },
   campaigns: { theInnsmouthConspiracy: 'Die Innsmouth-Verschwörung' },
   // The campaign notes in our own words, not the campaign guide's.
@@ -216,10 +253,19 @@ export const theInnsmouthConspiracyTexts = {
       },
       possessAMapOfYhanthlei: { yes: 'Die Ermittler besitzen eine Karte von Y’ha-nthlei.' },
       possessTheKeyToYhanthlei: { yes: 'Die Ermittler besitzen den Schlüssel nach Y’ha-nthlei.' },
+      dagonHasAwakened: { yes: 'Dagon ist erwacht.' },
+      dagonStillSlumbers: { yes: 'Dagon schläft noch.' },
+      theOrdersRitualWasDisrupted: { yes: 'Das Ritual des Ordens wurde unterbrochen.' },
+      theGatekeeperHasBeenDefeated: { yes: 'Der Hüter des Tores wurde besiegt.' },
+      theGuardianOfYhanthleiIsDispatched: { yes: 'Der Wächter von Y’ha-nthlei wurde beseitigt.' },
+      theGatewayRecognizesYouAsItsRightfulKeeper: {
+        yes: 'Das Tor nach Y’ha-nthlei erkennt die Ermittler als seine rechtmäßigen Hüter an.',
+      },
       interludes: {
         'puzzle-pieces': 'Puzzleteile',
         'the-syzygy': 'Das Syzygium',
         'beneath-the-waves': 'Unter den Wellen',
+        'hidden-truths': 'Verborgene Wahrheiten',
       },
       beneathTheWaves: {
         purpleKey: {
@@ -238,6 +284,18 @@ export const theInnsmouthConspiracyTexts = {
           question:
             'Lag der schwarze Schlüssel am Ende von „Das Teufelsriff“ auf dem aktuellen Szenenblatt oder hatte ihn ein Ermittler unter Kontrolle?',
           yes: 'Ja: je 2 Erfahrung, ein Älteres-Wesen-Marker, der Kopfschmuck wurde zum Leuchtturm gebracht',
+          no: 'Nein',
+        },
+        returnThomasDawson:
+          'Legt Thomas Dawson zurück in die Sammlung. Ein Ermittler, der Elina Harper verdient hat, darf sie wieder in sein Deck aufnehmen.',
+        spendExperience:
+          'Jeder Ermittler darf jetzt die unter „Nicht ausgegebene Erfahrung“ notierte Erfahrung ausgeben.',
+      },
+      hiddenTruths: {
+        relic: {
+          question:
+            'Befindet sich im Deck eines Ermittlers der Verwitterte Götze, die Maske des Erwachten oder der Kopfschmuck aus Y’ha-nthlei?',
+          yes: 'Ja: Das Tor nach Y’ha-nthlei erkennt dich als seinen rechtmäßigen Hüter an',
           no: 'Nein',
         },
         returnThomasDawson:

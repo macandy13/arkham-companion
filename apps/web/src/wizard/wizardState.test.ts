@@ -148,6 +148,7 @@ describe('offeredTargets', () => {
         'devil-reef',
         'horror-in-high-gear',
         'a-light-in-the-fog',
+        'the-lair-of-dagon',
       ],
     },
     {
@@ -259,6 +260,7 @@ describe('offeredTargets', () => {
         'devil-reef',
         'horror-in-high-gear',
         'a-light-in-the-fog',
+        'the-lair-of-dagon',
       ],
     },
     { owned: ['ptc'], scenarios: [] },
