@@ -26,10 +26,11 @@ const thirdTunnel = instanceId('third_tunnel');
 const alice = investigatorId('alice');
 /** The Unfamiliar Chamber's place: one card step (3 cells) in from the grid's left and top edges. */
 const chamberCell: GridCell = { column: 3, row: 3 };
-/** The places one card step below, left and right of the chamber. */
+/** The places one card step below, left, right and above the chamber. */
 const belowChamber: GridCell = { column: 3, row: 6 };
 const leftOfChamber: GridCell = { column: 0, row: 3 };
 const rightOfChamber: GridCell = { column: 6, row: 3 };
+const aboveChamber: GridCell = { column: 3, row: 0 };
 
 /**
  * Alice in the revealed Unfamiliar Chamber, alone on the caverns map at `chamberCell`, with the
@@ -235,6 +236,68 @@ describe('putting locations from a deck beside a location', () => {
     );
 
     expect(rejection).toEqual({ code: 'notALocation', cardId: firstTunnel });
+  });
+});
+
+describe('putting locations beside a location, turned away from another', () => {
+  const hub = instanceId('hub');
+  /** The chamber at `chamberCell` and the hub at `hubAt` on the caverns map. */
+  const withHubAt = (hubAt: GridCell) =>
+    PlayTable.start(
+      pitWithTunnels().withLocation(hub, blankLocation('hub'), { map: caverns, at: hubAt }),
+    );
+
+  it.each<{ hubIs: string; hubAt: GridCell; sides: MapSide[]; placed: GridCell }>([
+    {
+      hubIs: 'above the chamber',
+      hubAt: aboveChamber,
+      sides: ['below'],
+      placed: belowChamber,
+    },
+    {
+      hubIs: 'below the chamber',
+      hubAt: { column: 3, row: 12 },
+      sides: ['below'],
+      placed: aboveChamber,
+    },
+    {
+      hubIs: 'left of the chamber',
+      hubAt: { column: 0, row: 9 },
+      sides: ['left'],
+      placed: rightOfChamber,
+    },
+    {
+      hubIs: 'right of the chamber',
+      hubAt: { column: 12, row: 9 },
+      sides: ['left'],
+      placed: leftOfChamber,
+    },
+    {
+      hubIs: 'in the chamber’s column, below it',
+      hubAt: { column: 3, row: 12 },
+      sides: ['left'],
+      placed: leftOfChamber,
+    },
+  ])(
+    'puts the tunnel for $sides at $placed.column, $placed.row with the hub $hubIs',
+    ({ hubAt, sides, placed }) => {
+      const table = withHubAt(hubAt);
+
+      table.play({ ...putBeside(sides), awayFrom: hub });
+
+      expect(table.state.board.maps[caverns]?.layout[firstTunnel]).toEqual(placed);
+    },
+  );
+
+  it('asks the lead between the turned places when the deck falls short, and puts the tunnel where they pick', () => {
+    const table = withHubAt({ column: 3, row: 12 });
+    table.play({ type: 'MoveCard', cardId: secondTunnel, to: { kind: 'outOfGame' } });
+    table.play({ type: 'MoveCard', cardId: thirdTunnel, to: { kind: 'outOfGame' } });
+
+    table.play({ ...putBeside(['below', 'left']), awayFrom: hub });
+    table.answerOnly('place beside.above');
+
+    expect(table.state.board.maps[caverns]?.layout[firstTunnel]).toEqual(aboveChamber);
   });
 });
 

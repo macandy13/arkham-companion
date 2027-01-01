@@ -7,7 +7,7 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 
 - Play it after _In Too Deep_ in a campaign, or start a standalone game.
 - Remove Elina Harper from your decks and place Thomas Dawson as the app says (opening hand after a successful mission, otherwise shuffled into a deck).
-- Set up the physical table as the app shows it: Churning Waters fully flooded, with the Fishing Vessel there and every investigator in it, and the five islands unrevealed in a row below it.
+- Set up the physical table as the app shows it: Churning Waters fully flooded, with the Fishing Vessel there and every investigator in it, and the five islands unrevealed close round it, two above and three below. Each island's Tidal Tunnels and Unfathomable Depths grow away from Churning Waters.
 - The purple, white and black keys are set aside face up, the other four face down.
 - The Waveworn Idol, the Awakened Mantle and the Headdress of Y'ha-nthlei are set aside; one version of each Unfathomable Depths is in its own deck, the other three out of the game; the Tidal Tunnel deck holds the six Flooded Caverns and both Bootlegger's Hideaways.
 - Agenda 1 is v. I after "a battle with a horrifying devil", otherwise v. II.

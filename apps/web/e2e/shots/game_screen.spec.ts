@@ -630,7 +630,7 @@ test('the Hallway fully flooded and the Attic partially, water nearly to the top
   ).toBeVisible();
 });
 
-test('Roland Banks in the Fishing Vessel at Churning Waters, its plate beside the tile holding his pawn, the map zoomed in', async ({
+test('Roland Banks in the Fishing Vessel at Churning Waters, two unrevealed islands above it and three below', async ({
   page,
   pictureOf,
   isMobile,
@@ -643,17 +643,11 @@ test('Roland Banks in the Fishing Vessel at Churning Waters, its plate beside th
     inTheFishingVesselExport('In the Fishing Vessel'),
   );
 
-  const reef = page.getByRole('figure', { name: 'Devil Reef' });
-  const vessel = reef.getByRole('button', { name: 'Fishing Vessel with Roland Banks in it' });
-
-  // The reef spreads its islands wide for the tunnels and depths beside them, so the whole map
-  // draws each tile at the far level: three presses, as far as the map goes, bring Churning
-  // Waters close enough to read.
-  await zoomInAndSettle(reef, vessel);
-  await zoomInAndSettle(reef, vessel);
-  await zoomInAndSettle(reef, vessel);
-
-  await expect(vessel).toBeVisible();
+  await expect(
+    page
+      .getByRole('figure', { name: 'Devil Reef' })
+      .getByRole('button', { name: 'Fishing Vessel with Roland Banks in it' }),
+  ).toBeVisible();
 });
 
 test('2 barriers between the Hallway and the Attic and 1 between the Hallway and the Parlor, each a resource token on a dashed line', async ({

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  permutationsOf,
   combinations,
   asArray,
   drawWithoutReplacement,
@@ -374,5 +375,25 @@ describe('isSubsequence', () => {
     { items: ['first'], pool: [], expected: false },
   ])('$items within $pool is $expected', ({ items, pool, expected }) => {
     expect(isSubsequence(items, pool)).toBe(expected);
+  });
+});
+
+describe('permutationsOf', () => {
+  it.each<{ items: string[]; expected: string[][] }>([
+    {
+      items: ['first', 'second', 'third'],
+      expected: [
+        ['first', 'second', 'third'],
+        ['first', 'third', 'second'],
+        ['second', 'first', 'third'],
+        ['second', 'third', 'first'],
+        ['third', 'first', 'second'],
+        ['third', 'second', 'first'],
+      ],
+    },
+    { items: ['first'], expected: [['first']] },
+    { items: [], expected: [[]] },
+  ])('orders $items every way', ({ items, expected }) => {
+    expect(permutationsOf(items)).toEqual(expected);
   });
 });

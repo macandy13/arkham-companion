@@ -30,16 +30,24 @@ const codes = DEVIL_REEF_CODES;
 /** The waters off Innsmouth: Churning Waters, the five islands and what comes up beside them. */
 export const THE_REEF = mapId('devilReef');
 
-/** Churning Waters' place: above the middle island, a row apart, so nothing lies beside it. */
-export const CHURNING_WATERS_CELL = cardSteps(9, 0);
+/** Churning Waters' place: in the middle of the reef, with two islands above it and three below. */
+export const CHURNING_WATERS_CELL = cardSteps(10 / 3, 3);
 
 /**
- * The five islands' places, shuffled into them: a row below Churning Waters, four card steps
- * apart, so the Tidal Tunnels and Unfathomable Depths each island's reveal puts to its left, its
- * right and up to two below it never lie beside another island's, nor beside Churning Waters.
- * The guide spreads them round Churning Waters instead and lets the players find room.
+ * The five islands' places, shuffled into them, all close round Churning Waters: two just above
+ * it and three below, the middle one lower so the outer two can come in over its row. Each
+ * island's Tidal Tunnels and Unfathomable Depths grow away from Churning Waters (the islands'
+ * `awayFromChurningWaters`), up from the islands above. The places keep at least a third of a card
+ * between the cards of two islands, and between them and Churning Waters, even where every island
+ * puts cards on every side it can: on the table, cards that touch read as adjacent, even offset. The guide spreads the islands round Churning Waters and lets the players find room.
  */
-export const ISLAND_CELLS = [1, 5, 9, 13, 17].map((column) => cardSteps(column, 2));
+export const ISLAND_CELLS = [
+  cardSteps(5 / 3, 5 / 3),
+  cardSteps(15 / 3, 5 / 3),
+  cardSteps(3 / 3, 4),
+  cardSteps(17 / 3, 4),
+  cardSteps(10 / 3, 16 / 3),
+];
 
 /**
  * "First, remove 1 of each of the following locations from the game without looking at them:
@@ -114,7 +122,7 @@ const tablet = (timing: 'failed' | 'revealed'): TokenEffect => ({
  * Devil Reef, The Innsmouth Conspiracy's fourth scenario, set up as the campaign guide describes:
  * the purple, white and black keys set aside face up, the other four face down; Churning Waters in
  * play fully flooded, the Fishing Vessel there with every investigator in it; the five islands
- * unrevealed in a row below it, in random order; the three story assets set aside; one version of
+ * unrevealed around it in random order, two above and three below; the three story assets set aside; one version of
  * each Unfathomable Depths in a shuffled deck of their own; the Tidal Tunnel deck of the eight
  * Tidal Tunnels; agenda 1's version by Memories Recovered; the encounter deck. Locations side by
  * side are connected (`connectsAdjacent`) and they flood (`floods`). The campaign's chaos bag is

@@ -281,3 +281,17 @@ export function isSubsequence<T>(items: readonly T[], pool: readonly T[]): boole
   }
   return true;
 }
+
+/**
+ * Every order of `items`, each item once per order: a test tries each deal of cards to places
+ * with it. An empty list has one order, the empty one. The count grows as n!, so keep it short.
+ */
+export function permutationsOf<T>(items: readonly T[]): T[][] {
+  if (items.length === 0) return [[]];
+  return items.flatMap((item, index) =>
+    permutationsOf([...items.slice(0, index), ...items.slice(index + 1)]).map((rest) => [
+      item,
+      ...rest,
+    ]),
+  );
+}

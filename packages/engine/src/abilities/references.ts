@@ -40,11 +40,18 @@ import {
 } from '../lookup';
 import { type CardInstance, type Decision, type GameState, type Investigator } from '../state';
 import { beneath, threatAreaOf, type Zone } from '../zone';
-import { locationAtCell, locationBeside, locationsBeyond } from '../map';
+import {
+  locationAtCell,
+  locationBeside,
+  locationsBeyond,
+  sideAwayFrom,
+  type MapSide,
+} from '../map';
 import { suppliesOf } from '../campaign/campaign_log';
 import { barriersBetween, refusesBarriers } from '../barriers';
 import {
   type AbilityEffect,
+  type EachInPlayRef,
   type PickedRef,
   type PickMeasure,
   type RelativeCard,
@@ -585,9 +592,12 @@ function placeChecks(
       const there = locationAtCell(state, mapId, cell);
       return (card) => card.id === there;
     }),
-    checkOf(each.beside, ({ of, side }) => {
-      const from = cardNamed(of, refs);
-      const beside = from === undefined ? undefined : locationBeside(state, from, side);
+    checkOf(each.beside, (besideRef) => {
+      const from = cardNamed(besideRef.of, refs);
+      const beside =
+        from === undefined
+          ? undefined
+          : locationBeside(state, from, besideSide(state, from, besideRef, refs));
       return (card) => card.id === beside;
     }),
     checkOf(each.beyond, ({ of, side }) => {
@@ -827,6 +837,23 @@ function mayAttach(
   location: CardInstance,
 ): boolean {
   return !limitReached(ctx, state, cardId, { kind: 'attachedTo', hostId: location.id });
+}
+
+/**
+ * The side an `EachInPlayRef.beside` looks to from `of`: its `side`, turned away from the location
+ * its `awayFrom` names when it names one (`sideAwayFrom`).
+ */
+function besideSide(
+  state: GameState,
+  of: InstanceId,
+  beside: NonNullable<EachInPlayRef['beside']>,
+  refs: ResolvedRefs,
+): MapSide {
+  const awayFrom =
+    beside.awayFrom === undefined
+      ? undefined
+      : (resolveRefs(beside.awayFrom, refs) as InstanceId | undefined);
+  return awayFrom === undefined ? beside.side : sideAwayFrom(state, of, beside.side, awayFrom);
 }
 
 /**

@@ -1179,7 +1179,7 @@ export function pathOfThornsFoundExport(title: string): Buffer {
 /**
  * An export file of a solo game of Devil Reef titled `title`, set up with seed 3, its by-hand
  * player-card steps (Elina Harper, Thomas Dawson) marked done and round 1's investigation phase
- * begun: Roland Banks sits in the Fishing Vessel at fully flooded Churning Waters above the five
+ * begun: Roland Banks sits in the Fishing Vessel at fully flooded Churning Waters among the five
  * unrevealed islands, as the scenario starts.
  */
 export function inTheFishingVesselExport(title: string): Buffer {
