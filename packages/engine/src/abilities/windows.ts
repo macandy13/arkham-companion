@@ -190,6 +190,15 @@ export function windowsOpenedBy(
       return enemySpawnBlockedWindows(ctx, state, event);
     case 'EnemyDefeated':
       return enemyDefeatedWindows(ctx, state, event);
+    case 'InvestigatorCaptured': {
+      const { investigatorId } = event;
+      return openFor(
+        ctx,
+        state,
+        { window: { on: 'captured' }, investigatorId },
+        'currentActOrAgenda',
+      );
+    }
     default:
       return [];
   }

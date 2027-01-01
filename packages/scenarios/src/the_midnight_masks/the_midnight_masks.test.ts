@@ -263,6 +263,14 @@ describe('The Midnight Masks resolutions', () => {
       { type: 'EndScenario', resolution },
     );
   const list = (...entries: string[]) => ({ kind: 'list', entries }) as const;
+  const drewAndHerman = {
+    printed: 0,
+    victory: [
+      { card: codes.wolfManDrew, points: 1 },
+      { card: codes.hermanCollins, points: 1 },
+    ],
+    perCard: 0,
+  };
 
   it('records R1 at agenda 1: the interrogated cultists, the rest and The Masked Hunter got away', () => {
     const ended = twoInterrogated(MIDNIGHT_MASKS_RESOLUTIONS.conspiracyUncovered);
@@ -284,7 +292,7 @@ describe('The Midnight Masks resolutions', () => {
           value: list('Peter Warren', 'Victoria Devereux', 'Ruth Turner', 'The Masked Hunter'),
         },
       },
-      { kind: 'command', command: { type: 'AwardXp', code: tank, amount: 2 } },
+      { kind: 'command', command: { type: 'AwardXp', code: tank, amount: 2, from: drewAndHerman } },
       { kind: 'byHand', textKey: 'scenario.theMidnightMasks.resolution.upgradeDecks' },
     ]);
   });
@@ -317,7 +325,7 @@ describe('The Midnight Masks resolutions', () => {
           value: { kind: 'flag', value: true },
         },
       },
-      { kind: 'command', command: { type: 'AwardXp', code: tank, amount: 2 } },
+      { kind: 'command', command: { type: 'AwardXp', code: tank, amount: 2, from: drewAndHerman } },
       { kind: 'byHand', textKey: 'scenario.theMidnightMasks.resolution.upgradeDecks' },
     ]);
   });
@@ -396,7 +404,16 @@ describe('The Midnight Masks resolutions', () => {
     });
     expect(proposal).toContainEqual({
       kind: 'command',
-      command: { type: 'AwardXp', code: rolandBanks.code, amount: 2 },
+      command: {
+        type: 'AwardXp',
+        code: rolandBanks.code,
+        amount: 2,
+        from: {
+          printed: 0,
+          victory: [{ card: GATHERING_CODES.ghoulPriest, points: 2 }],
+          perCard: 0,
+        },
+      },
     });
   });
 });

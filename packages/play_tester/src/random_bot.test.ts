@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  atLocation,
+  blankAsset,
   blankEnemy,
   blankLocation,
   engagedWith,
@@ -9,9 +11,12 @@ import {
   newGame,
   PlayTable,
   cardName,
+  explore,
+  explorationDeck,
+  scenarioDeck,
 } from '@arkham/engine';
 import { offeredSteps, rareShareWeights } from './random_bot';
-import type { Step } from './steps';
+import { playStep, type Step } from './steps';
 
 const alice = investigatorId('alice');
 const study = instanceId('study');
@@ -128,5 +133,107 @@ describe('weighing the steps by their share', () => {
 
   it('gives the rare steps everything when nothing else is offered', () => {
     expect(rareShareWeights([undo], rare, 1 / 100)).toEqual([1]);
+  });
+});
+
+describe('placing a location an Explore found', () => {
+  const camp = instanceId('expedition_camp');
+  const riverCanyon = instanceId('river_canyon');
+  /**
+   * Alice at the Expedition Camp (square, connecting to circle) with the River Canyon (circle,
+   * connecting to square) on top of the exploration deck.
+   */
+  const game = newGame()
+    .withLocation(
+      camp,
+      blankLocation('expedition_camp', { symbol: 'square', connectsTo: ['circle'] }),
+      { revealed: true },
+    )
+    .withInvestigator(alice, { locationId: camp })
+    .withScenarioDecks([explorationDeck])
+    .withCard(
+      riverCanyon,
+      blankLocation('river_canyon', { symbol: 'circle', connectsTo: ['square'] }),
+      scenarioDeck(explorationDeck),
+    )
+    .withTurnOf(alice);
+
+  it('offers to place the River Canyon once alice found it, and placing it moves her there', () => {
+    const table = PlayTable.start(game);
+    table.play(explore(alice, explorationDeck));
+
+    const place: Step = { verb: 'placeExplored', location: riverCanyon };
+    expect(offeredSteps(table)).toContainEqual(place);
+
+    playStep(table, place);
+    expect(table.board.locationOf(alice)).toBe(riverCanyon);
+  });
+});
+
+describe('taking keys and getting into vehicles', () => {
+  const lobby = instanceId('lobby');
+  const vault = instanceId('vault');
+  const rowboat = instanceId('rowboat');
+  /**
+   * Alice's turn in the lobby (no clues left) next to the vault (1 clue); the red key lies in the
+   * lobby, the skull key in the vault, a rowboat waits in the lobby.
+   */
+  const start = () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(lobby, blankLocation('lobby'), { revealed: true, clues: 0 })
+        .withLocation(vault, blankLocation('vault'), { revealed: true, clues: 1 })
+        .withConnection(lobby, vault)
+        .withCard(rowboat, blankAsset('rowboat', { vehicle: {} }), atLocation(lobby))
+        .withInvestigator(alice, { locationId: lobby })
+        .withSetAsideKeys(['red', 'skull'])
+        .withTurnOf(alice),
+    );
+    table.play({ type: 'MoveKey', key: 'red', to: { kind: 'card', cardId: lobby } });
+    table.play({ type: 'MoveKey', key: 'skull', to: { kind: 'card', cardId: vault } });
+    return table;
+  };
+  const takeKeys: Step = { verb: 'takeKeys', investigator: cardName('alice') };
+
+  it('offers the red key in the cleared lobby, and taking it gives alice the key', () => {
+    const table = start();
+    expect(offeredSteps(table)).toContainEqual(takeKeys);
+
+    playStep(table, takeKeys);
+    expect(table.board.investigator(alice).keys).toEqual(['red']);
+  });
+
+  it('offers no key in the vault while its clue is still there', () => {
+    const table = start();
+    table.moveTo(alice, vault);
+
+    expect(offeredSteps(table)).not.toContainEqual(takeKeys);
+  });
+
+  it('offers no key at a temple whose keys only its own abilities give', () => {
+    const temple = instanceId('temple');
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(temple, blankLocation('temple', { keysOnlyByItsAbilities: true }), {
+          revealed: true,
+          clues: 0,
+        })
+        .withInvestigator(alice, { locationId: temple })
+        .withSetAsideKeys(['red'])
+        .withTurnOf(alice),
+    );
+    table.play({ type: 'MoveKey', key: 'red', to: { kind: 'card', cardId: temple } });
+
+    expect(offeredSteps(table)).not.toContainEqual(takeKeys);
+  });
+
+  it('offers the rowboat in the lobby, and getting in puts alice in it', () => {
+    const table = start();
+    const getIn: Step = { verb: 'enterVehicle', investigator: cardName('alice'), vehicle: rowboat };
+    expect(offeredSteps(table)).toContainEqual(getIn);
+
+    playStep(table, getIn);
+    expect(table.board.investigator(alice).vehicle).toBe(cardName('rowboat'));
+    expect(offeredSteps(table)).not.toContainEqual(getIn);
   });
 });

@@ -153,11 +153,11 @@ describe('a location that cannot be flooded', () => {
   const lanternRoom = instanceId('lantern_room');
   const lanternRoomCard = blankLocation('lantern_room', { floodsAtMost: 'unflooded' });
 
-  it.each<{ change: FloodChange }>([
-    { change: 'increase' },
-    { change: 'partial' },
-    { change: 'full' },
-  ])('leaves the Lantern Room unflooded where a change would take it to $change', ({ change }) => {
+  it.each<{ change: FloodChange; name: string }>([
+    { change: 'increase', name: 'an increase' },
+    { change: 'partial', name: 'becoming partially flooded' },
+    { change: 'full', name: 'becoming fully flooded' },
+  ])('leaves the Lantern Room unflooded after $name', ({ change }) => {
     const table = PlayTable.start(
       newGame()
         .withLocation(lanternRoom, lanternRoomCard, { revealed: true })

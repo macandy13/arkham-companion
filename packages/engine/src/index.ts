@@ -232,7 +232,7 @@ export { checkInvariants } from './invariants';
 export { isUpkeepDraw, PHASE_OF_STEP, PHASE_STEP_TITLES } from './phases';
 export { BASE_ACTIONS_PER_TURN } from './turns';
 export { formatBoard } from './format_board';
-export { victoryPoints } from './victory';
+export { victoryPoints, type VictoryPointCard } from './victory';
 export {
   advanceAct,
   advanceActByYou,
@@ -359,6 +359,7 @@ export {
   finishExploration,
   putTopLocationsBeside,
   putColumnAhead,
+  layLocationsInLine,
   setAsideRoadBehind,
   afterALocationIsRevealed,
   randomCard,
@@ -389,6 +390,9 @@ export {
   moveIgnoringBarriers,
   enterVehicle,
   leaveYourVehicle,
+  capture,
+  freeInvestigator,
+  whenAnInvestigatorIsCaptured,
   rememberedOf,
   actDecksInPlay,
   howMany,
@@ -640,6 +644,7 @@ export type {
   StoryWrite,
   TraumaKind,
   XpAccount,
+  XpEarnedFrom,
 } from './campaign/campaign_log';
 export type {
   CampaignDefinition,

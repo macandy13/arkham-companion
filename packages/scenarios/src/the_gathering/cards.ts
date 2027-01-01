@@ -92,6 +92,8 @@ export const GATHERING_CODES = {
   parlor: cardCode('01115'),
   ghoulPriest: cardCode('01116'),
   ghoulMinion: cardCode('01160'),
+  fleshEater: cardCode('01118'),
+  icyGhoul: cardCode('01119'),
   litaChantler: cardCode('01117'),
   obscuringFog: cardCode('01168'),
 } as const;

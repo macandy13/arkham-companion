@@ -133,6 +133,8 @@ export function noticeKindOf(event: Event): NoticeKind | undefined {
     case 'DriverChosen':
     case 'VehicleEntered':
     case 'VehicleLeft':
+    case 'InvestigatorCaptured':
+    case 'InvestigatorFreed':
     case 'InvestigatorDefeated':
     case 'InvestigatorResigned':
     case 'LeadInvestigatorChanged':

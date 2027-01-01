@@ -13,6 +13,7 @@ import {
   heal,
   type DecisionId,
   type InstanceId,
+  type MapId,
   type PlayTable,
   type SkillName,
   type SkillTestResult,
@@ -33,6 +34,7 @@ export const INVESTIGATOR_VERBS = [
   'takeDamage',
   'takeHorror',
   'gainResources',
+  'takeKeys',
 ] as const;
 
 /** One of `INVESTIGATOR_VERBS`. */
@@ -56,6 +58,13 @@ export type Step =
   | { readonly verb: 'placeDoom' }
   /** The app's "Advance by hand" on the act: its objective counts as met (`shortcut` style). */
   | { readonly verb: 'advanceActByHand' }
+  /**
+   * A location an Explore found put into play on its explorer's map, as the players place it on
+   * the map (`EncounterPilesView.explored`); the engine then moves the explorer there.
+   */
+  | { readonly verb: 'placeExplored'; readonly location: InstanceId }
+  /** The investigator gets into a vehicle at their location (the Vehicles rule's [fast] ability). */
+  | { readonly verb: 'enterVehicle'; readonly investigator: CardName; readonly vehicle: InstanceId }
   | { readonly verb: InvestigatorVerb; readonly investigator: CardName }
   | { readonly verb: 'moveTo'; readonly investigator: CardName; readonly location: InstanceId }
   | { readonly verb: EnemyVerb; readonly investigator: CardName; readonly enemy: InstanceId }
@@ -140,6 +149,9 @@ const BASIC_ACTION_OF: Record<Step['verb'], BasicAction | undefined> = {
   undo: undefined,
   placeDoom: undefined,
   advanceActByHand: undefined,
+  placeExplored: undefined,
+  takeKeys: undefined,
+  enterVehicle: undefined,
   startTurn: undefined,
   endTurn: undefined,
   drawEncounterCard: undefined,
@@ -206,6 +218,9 @@ function playVerb(table: PlayTable, step: Step): void {
     case 'advanceActByHand':
       table.play(advanceAct());
       return;
+    case 'placeExplored':
+      table.putLocationIntoPlay(step.location, explorersMap(table, step.location));
+      return;
     case 'investigate':
       table.investigate(byName(step.investigator), { result: 'open' });
       return;
@@ -213,6 +228,15 @@ function playVerb(table: PlayTable, step: Step): void {
     case 'takeHorror':
     case 'gainResources':
       table[step.verb](byName(step.investigator), 1);
+      return;
+    case 'enterVehicle':
+      table.enterVehicle(byName(step.investigator), byId(step.vehicle));
+      return;
+    case 'takeKeys':
+      table.play({
+        type: 'TakeKeys',
+        investigatorId: table.board.investigator(byName(step.investigator)).id,
+      });
       return;
     case 'startTurn':
     case 'endTurn':
@@ -255,6 +279,18 @@ function playVerb(table: PlayTable, step: Step): void {
     default:
       assertNever(step);
   }
+}
+
+/**
+ * The map the explorer of the set-aside `location` stands on, where the players place what they
+ * found; fails for a location no Explore found.
+ */
+function explorersMap(table: PlayTable, location: InstanceId): MapId {
+  const found = table.board.encounter.explored.find(({ card }) => card.id === location);
+  const at = found && table.board.locationOf(found.explorer);
+  const zone = at === undefined ? undefined : table.state.cards[at]?.zone;
+  if (zone?.kind !== 'location') throw new Error(`no explorer on a map found ${location}`);
+  return zone.mapId;
 }
 
 /** Each effect of `step` as the command the table takes it with. */

@@ -25,6 +25,21 @@ describe('AwardXp and SpendXp', () => {
     expect(findInvestigator(log, daisy.code)).toMatchObject({ xpEarned: 0, xpSpent: 0 });
   });
 
+  it.each([
+    {
+      award: 'with where it came from',
+      from: { printed: 2, victory: [{ card: cardCode('ghoul_priest'), points: 2 }], perCard: 0 },
+    },
+    { award: 'without where it came from', from: undefined },
+  ])('keeps an award $award on its event', ({ from }) => {
+    const log = startedCampaign(team);
+    const award = { type: 'AwardXp', code: roland.code, amount: 4, ...(from && { from }) } as const;
+
+    expect(handleCommand(campaignContext, log, award)).toEqual([
+      { type: 'XpChanged', code: roland.code, account: 'earned', delta: 4, ...(from && { from }) },
+    ]);
+  });
+
   it('spending raises spent XP and keeps the earned total', () => {
     const log = startedCampaign(
       team,

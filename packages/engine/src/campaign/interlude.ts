@@ -201,7 +201,7 @@ function logReader(log: CampaignLog): StepReader<'log'> {
         .filter((investigator) => investigator.fate === 'alive')
         .filter((investigator) => to === 'each' || carriesAsTargeted(investigator, to))
         .map((investigator) => investigator.code),
-    tableXp: () => 0,
+    tableXp: () => ({ victory: [], perCard: 0 }),
     // An interlude has no `replay` step: it has no scenario to play again.
     outcome: () => undefined,
     // An interlude has no `recordNames` step, so it never names a card.

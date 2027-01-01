@@ -400,7 +400,7 @@ const returnToTheDoomOfEztliOwnCardDefs: readonly CardStats[] = [
 /** Every card the set adds or changes: its own cards and the acts that name its Chamber of Time. */
 export const returnToTheDoomOfEztliCardDefs: readonly CardStats[] = [
   ...returnToTheDoomOfEztliOwnCardDefs,
-  ...templeActs(codes.chamberOfTime),
+  ...templeActs(codes),
 ];
 
 /**

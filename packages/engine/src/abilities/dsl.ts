@@ -2037,6 +2037,7 @@ export function eachInvestigator(
     | 'withEnemy'
     | 'others'
     | 'inVehicle'
+    | 'captured'
   > = {},
 ): Extract<RelativeInvestigator, { ref: 'eachInvestigator' }> {
   return { ref: 'eachInvestigator', ...filter };
@@ -2128,6 +2129,31 @@ export function enterVehicle(
   who: RelativeInvestigator = { ref: 'windowInvestigator' },
 ): AbilityEffect {
   return { type: 'EnterVehicle', investigatorId: who, vehicleId: vehicle };
+}
+
+/**
+ * "You are captured" (A Light in the Fog): `who` (the investigator the window names by default)
+ * is placed at `at` (Holding Cells), captured (`CaptureInvestigator`).
+ */
+export function capture(
+  at: RelativeCard,
+  who: RelativeInvestigator = { ref: 'windowInvestigator' },
+): AbilityEffect {
+  return { type: 'CaptureInvestigator', investigatorId: who, locationId: at };
+}
+
+/**
+ * "Forced – When an investigator is captured: …" on an agenda or act (A Light in the Fog's agenda
+ * 2): `effects` run each time `CaptureInvestigator` captures someone, the investigator the window
+ * names being the one captured.
+ */
+export function whenAnInvestigatorIsCaptured(...effects: AbilityEffect[]): Ability {
+  return { window: { on: 'captured' }, effects };
+}
+
+/** "Free an investigator who is captured here" (Holding Cells): `who` is captured no longer (`FreeInvestigator`). */
+export function freeInvestigator(who: RelativeInvestigator): AbilityEffect {
+  return { type: 'FreeInvestigator', investigatorId: who };
 }
 
 /**
@@ -2879,7 +2905,8 @@ export function replaceStageDeck(deck: StageDeck, card: RelativeCard): AbilityEf
 
 /**
  * "If it is act 1a, skip directly to act 2a" (`SkipToStage`), written `skipToStage('act', 2)`: no
- * reverse side resolves, and nothing happens from act 2 on.
+ * reverse side resolves, and nothing happens from act 2 on. A skipped agenda still removes the doom
+ * in play and hands on the doom it keeps, as on any agenda advance.
  */
 export function skipToStage(deck: StageDeck, stage: number): AbilityEffect {
   return { type: 'SkipToStage', deck, stage };
@@ -3833,6 +3860,20 @@ export function putColumnAhead(
     first: scenarioDeck(deck),
     fillWith,
   };
+}
+
+/**
+ * "Move the placement of each location to form a straight line, with <left> on the left and
+ * <right> on the right", the others between them from the fewest `fewestFirst` tokens to the most
+ * (`LayLocationsInLine`, The Doom of Eztli's act 2), written
+ * `layLocationsInLine({ left: onlyCopy(chamberOfTime), right: onlyCopy(entryway), fewestFirst: 'doom' })`.
+ */
+export function layLocationsInLine(line: {
+  left: RelativeCard;
+  right: RelativeCard;
+  fewestFirst: TokenKind;
+}): AbilityEffect {
+  return { type: 'LayLocationsInLine', ...line };
 }
 
 /**

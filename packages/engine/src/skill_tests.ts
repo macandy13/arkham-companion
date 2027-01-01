@@ -191,6 +191,7 @@ function askToUse(
  */
 export function handleFight(ctx: EngineContext, state: GameState, cmd: Fight): DecisionRequested[] {
   const investigator = activeInvestigator(state, cmd.investigatorId);
+  requireNotRestrictedFor(ctx, state, investigator.id, 'fight', 'self');
   const { enemy } = enemyOf(ctx, state, cmd.enemyId);
   if (!isEnemyOnTable(enemy))
     throw new CommandRejected({ code: 'enemyNotInPlay', cardId: enemy.id });

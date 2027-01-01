@@ -12,7 +12,7 @@ import type {
   Investigator,
   TokenKind,
 } from '../state';
-import { vengeancePoints, victoryPoints } from '../victory';
+import { vengeancePoints, victoryPointCards } from '../victory';
 import type { CampaignCommand } from './campaign_commands';
 import {
   changeTrauma,
@@ -344,9 +344,10 @@ function gameReader(
     outcome: () => outcome,
     holds: (condition) => conditionHolds(ctx, game, condition, undefined),
     targets: (to) => targetInvestigators(game, to).map((investigator) => investigator.code),
-    tableXp: (step) =>
-      (step.victoryDisplay ? victoryPoints(ctx, game) : 0) +
-      (step.perCardIn === undefined ? 0 : countOnTable(ctx, game, step.perCardIn)),
+    tableXp: (step) => ({
+      victory: step.victoryDisplay ? victoryPointCards(ctx, game) : [],
+      perCard: step.perCardIn === undefined ? 0 : countOnTable(ctx, game, step.perCardIn),
+    }),
     cardName: (code) => cardStats(ctx.cards, code).name,
     teamSize: () => game.investigators.length,
     vengeance: () => vengeancePoints(ctx, game),

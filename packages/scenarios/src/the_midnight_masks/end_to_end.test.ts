@@ -527,6 +527,15 @@ describe('The Midnight Masks end to end: Roland and Daisy, seed 40', () => {
     // was never defeated, so he lives on. Experience: Drew's
     // and Herman's Victory 1 and the cleared Graveyard's Victory 1.
     const proposal = campaign.proposeResolution(ctx, table.state, theMidnightMasksResolutions);
+    const from = {
+      printed: 0,
+      victory: [
+        { card: MIDNIGHT_MASKS_CODES.wolfManDrew, points: 1 },
+        { card: MIDNIGHT_MASKS_CODES.hermanCollins, points: 1 },
+        { card: MIDNIGHT_MASKS_CODES.graveyard, points: 1 },
+      ],
+      perCard: 0,
+    };
     expect(proposal).toEqual([
       {
         kind: 'command',
@@ -551,8 +560,8 @@ describe('The Midnight Masks end to end: Roland and Daisy, seed 40', () => {
         kind: 'command',
         command: { type: 'RecordStory', key: ZEALOT_STORY.itIsPastMidnight, value: yes },
       },
-      { kind: 'command', command: { type: 'AwardXp', code: rolandBanks.code, amount: 3 } },
-      { kind: 'command', command: { type: 'AwardXp', code: daisyWalker.code, amount: 3 } },
+      { kind: 'command', command: { type: 'AwardXp', code: rolandBanks.code, amount: 3, from } },
+      { kind: 'command', command: { type: 'AwardXp', code: daisyWalker.code, amount: 3, from } },
       { kind: 'byHand', textKey: 'scenario.theMidnightMasks.resolution.upgradeDecks' },
     ]);
 

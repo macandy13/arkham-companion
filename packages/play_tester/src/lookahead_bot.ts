@@ -47,6 +47,9 @@ const POINTS = {
   enemyEngaged: -10,
   enemyDamage: 4,
   heldForAct: 4,
+  locationInPlay: 20,
+  key: 30,
+  locationRevealed: 10,
 } as const;
 
 /** Health or sanity left at or below which each further point of harm weighs `harmNearDefeat`. */
@@ -149,7 +152,8 @@ function over(board: BoardView): boolean {
 /**
  * How far the game moved on from `before` to `after`, with the `events` logged in between
  * (`POINTS`): a resolution or the end without one (every investigator out), acts and agendas
- * advanced, doom, the clues the group holds or put on the act, the clues on revealed locations
+ * advanced, doom, the clues the group holds or put on the act, the keys it controls (The
+ * Innsmouth Conspiracy's objectives ask for them), the clues on revealed locations
  * and how far the investigators are from the nearest ones, the harm and defeat of each
  * investigator, and the enemies in play, engaged and damaged.
  */
@@ -166,6 +170,8 @@ export function progress(before: BoardView, after: BoardView, events: readonly E
     const advance = board.act?.advance;
     return advance && advance.kind !== 'cluesOnAct' ? Math.min(advance.held, advance.threshold) : 0;
   };
+  const revealed = (board: BoardView) => board.locations.filter((l) => l.revealed).length;
+  const keys = (board: BoardView) => sum(board.investigators.map(({ keys }) => keys?.length ?? 0));
   const cluesOnLocations = (board: BoardView) =>
     sum(board.locations.map(({ revealed, clues }) => (revealed ? clues : 0)));
   return (
@@ -179,7 +185,10 @@ export function progress(before: BoardView, after: BoardView, events: readonly E
     POINTS.enemyInPlay * (after.enemies.length - before.enemies.length) +
     POINTS.enemyEngaged * (engaged(after) - engaged(before)) +
     POINTS.enemyDamage * (enemyDamage(after) - enemyDamage(before)) +
-    POINTS.heldForAct * (heldForAct(after) - heldForAct(before))
+    POINTS.heldForAct * (heldForAct(after) - heldForAct(before)) +
+    POINTS.locationInPlay * (after.locations.length - before.locations.length) +
+    POINTS.key * (keys(after) - keys(before)) +
+    POINTS.locationRevealed * (revealed(after) - revealed(before))
   );
 }
 

@@ -1303,6 +1303,15 @@ describe('The Gathering end to end: Roland, Daisy and Wendy, seed 24', () => {
     // Lita and suffers 1 mental trauma, and everyone earns the 4 victory points plus 2, Wendy too
     // although she was defeated. Defeated by damage, she suffers 1 physical trauma.
     const proposal = campaign.proposeResolution(ctx, table.state, theGatheringResolutions);
+    const from = {
+      printed: 2,
+      victory: [
+        { card: GATHERING_CODES.icyGhoul, points: 1 },
+        { card: GATHERING_CODES.fleshEater, points: 1 },
+        { card: GATHERING_CODES.ghoulPriest, points: 2 },
+      ],
+      perCard: 0,
+    };
     expect(proposal).toEqual([
       {
         kind: 'command',
@@ -1321,9 +1330,9 @@ describe('The Gathering end to end: Roland, Daisy and Wendy, seed 24', () => {
         kind: 'command',
         command: { type: 'AddTrauma', code: rolandBanks.code, kind: 'mental', amount: 1 },
       },
-      { kind: 'command', command: { type: 'AwardXp', code: rolandBanks.code, amount: 6 } },
-      { kind: 'command', command: { type: 'AwardXp', code: daisyWalker.code, amount: 6 } },
-      { kind: 'command', command: { type: 'AwardXp', code: wendyAdams.code, amount: 6 } },
+      { kind: 'command', command: { type: 'AwardXp', code: rolandBanks.code, amount: 6, from } },
+      { kind: 'command', command: { type: 'AwardXp', code: daisyWalker.code, amount: 6, from } },
+      { kind: 'command', command: { type: 'AwardXp', code: wendyAdams.code, amount: 6, from } },
       { kind: 'byHand', textKey: 'scenario.theGathering.resolution.upgradeDecks' },
       {
         kind: 'command',

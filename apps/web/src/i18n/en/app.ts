@@ -150,6 +150,8 @@ export const appTexts = {
     vehicleEntered: '{{investigator}} gets into {{vehicle}}',
     driverChosen: '{{investigator}} drives {{vehicle}}',
     vehicleLeft: '{{investigator}} gets out of {{vehicle}}',
+    captured: '{{investigator}} is captured and placed in {{location}}',
+    freed: '{{investigator}} is freed',
     placedAt: '{{investigator}} starts at {{location}}',
     defeated: '{{investigator}} is defeated',
     resigned: '{{investigator}} resigns',
@@ -828,6 +830,8 @@ export const appTexts = {
       explore: '{{investigator}} cannot explore.',
       disengage: '{{investigator}} cannot disengage.',
       investigate: '{{investigator}} cannot investigate this location.',
+      fight: '{{investigator}} cannot fight.',
+      engage: '{{investigator}} cannot be engaged.',
       trigger: '{{investigator}} cannot take the actions on scenario cards.',
       damage: '{{investigator}} cannot damage enemies.',
       enter: '{{investigator}} cannot enter vehicles.',
@@ -1847,6 +1851,7 @@ export const appTexts = {
     },
     chooseCosmosNeighbour: 'Next to which location does {{card}} connect?',
     chooseLocationToFlood: 'The tide rises: which location of this row floods next?',
+    chooseNextInLine: 'Which location comes next in the line, from the left?',
     choosePlaceBeside:
       "Too few cards left: where next to {{card}} does the deck's top location go?",
     placeBeside: {

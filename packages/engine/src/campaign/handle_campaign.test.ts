@@ -208,6 +208,20 @@ describe('RecordStory', () => {
     expect(log.story).toEqual({ doubt: { kind: 'count', value: 3 } });
   });
 
+  it('records a list that names one card twice, once per copy, as the jungle watches does', () => {
+    const log = startedCampaign(
+      {},
+      {
+        type: 'RecordStory',
+        key: 'theJungleWatches',
+        value: { kind: 'list', entries: ['Basilisk', 'Pit Viper', 'Basilisk'] },
+      },
+    );
+    expect(log.story).toEqual({
+      theJungleWatches: { kind: 'list', entries: ['Basilisk', 'Pit Viper', 'Basilisk'] },
+    });
+  });
+
   it('rejects a value of another kind than the record already has', () => {
     const log = startedCampaign(
       {},
@@ -239,7 +253,6 @@ describe('RecordStory', () => {
   it.each([
     { name: 'a negative count', value: { kind: 'count', value: -1 } },
     { name: 'a fractional count', value: { kind: 'count', value: 1.5 } },
-    { name: 'a list with a repeated name', value: { kind: 'list', entries: ['Lita', 'Lita'] } },
     { name: 'a list with a blank name', value: { kind: 'list', entries: [' '] } },
     {
       name: 'a crossable list with a repeated name',
