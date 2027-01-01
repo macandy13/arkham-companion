@@ -1,5 +1,5 @@
 {
-  "head": "823a66e00e5c192bdc8c97f412182c7db3c0c8af",
+  "head": "ba802faa29e96525892b0a7d081a37d74d7a62da",
   "behaviours": [
     {
       "texts": [],
@@ -13,21 +13,21 @@
     },
     {
       "texts": [],
-      "test": "game_screen.spec.ts › Roland Banks in the Fishing Vessel at Churning e9f35 de the tile holding his pawn the map zoomed in",
+      "test": "game_screen.spec.ts › each table with its own playmat the house map on the From the deep table",
       "goldens": 1,
       "tablet": {
-        "before": "before-golden-screenshot_shots_game_screen.spec.ts_Roland-Banks-in-the-Fishing-Vessel-at-Churning-e9f35-de-the-tile-holding-his-pawn-the-map-zoomed-in.png",
-        "after": "after-golden-screenshot_shots_game_screen.spec.ts_Roland-Banks-in-the-Fishing-Vessel-at-Churning-e9f35-de-the-tile-holding-his-pawn-the-map-zoomed-in.png"
+        "before": "before-golden-screenshot_shots_game_screen.spec.ts_each-table-with-its-own-playmat-the-house-map-on-the-From-the-deep-table.png",
+        "after": "after-golden-screenshot_shots_game_screen.spec.ts_each-table-with-its-own-playmat-the-house-map-on-the-From-the-deep-table.png"
       },
       "phone": {}
     },
     {
       "texts": [],
-      "test": "game_screen.spec.ts › the house map zoomed in to the near level each tile laid out like its card",
+      "test": "game_screen.spec.ts › Roland Banks in the Fishing Vessel at Churning e9f35 de the tile holding his pawn the map zoomed in",
       "goldens": 1,
       "tablet": {
-        "before": "before-golden-screenshot_shots_game_screen.spec.ts_the-house-map-zoomed-in-to-the-near-level-each-tile-laid-out-like-its-card.png",
-        "after": "after-golden-screenshot_shots_game_screen.spec.ts_the-house-map-zoomed-in-to-the-near-level-each-tile-laid-out-like-its-card.png"
+        "before": "before-golden-screenshot_shots_game_screen.spec.ts_Roland-Banks-in-the-Fishing-Vessel-at-Churning-e9f35-de-the-tile-holding-his-pawn-the-map-zoomed-in.png",
+        "after": "after-golden-screenshot_shots_game_screen.spec.ts_Roland-Banks-in-the-Fishing-Vessel-at-Churning-e9f35-de-the-tile-holding-his-pawn-the-map-zoomed-in.png"
       },
       "phone": {}
     }
