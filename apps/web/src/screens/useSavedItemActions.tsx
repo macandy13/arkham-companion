@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ConfirmDialog } from './ConfirmDialog';
-import type { CoverAction } from './CoverMenu';
+import type { MenuAction } from './Menu';
 import { CoverRename } from './CoverRename';
 
 /** What a saved game or campaign on the home shelf hands to `useSavedItemActions`. */
@@ -23,11 +23,11 @@ interface SavedItemActions {
   /** Whether the rename field is open, so the cover hides the title it replaces. */
   readonly renaming: boolean;
   /** The ⋮ menu's Rename, which opens `renameField`. */
-  readonly rename: CoverAction;
+  readonly rename: MenuAction;
   /** The ⋮ menu's Export. */
-  readonly exportItem: CoverAction;
+  readonly exportItem: MenuAction;
   /** The ⋮ menu's Delete, which opens `deleteQuestion`. */
-  readonly remove: CoverAction;
+  readonly remove: MenuAction;
   /** The rename field while it is open, rendered under the title. */
   readonly renameField: ReactNode;
   /** The delete question while it is open, rendered at the cover's end. */

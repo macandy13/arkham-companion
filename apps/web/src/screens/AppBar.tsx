@@ -1,8 +1,7 @@
 import { createContext, useContext, useLayoutEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, NavLink, useLocation, type Location } from 'react-router';
-import { MenuEntries, type CoverAction } from './CoverMenu';
-import { Menu } from './Menu';
+import { Menu, MenuEntries, type MenuAction } from './Menu';
 import { OfflineMark } from './OfflineMark';
 import './app_bar.css';
 
@@ -38,7 +37,7 @@ export interface AppBarContent {
 export interface ScreenActions {
   /** Names what the entries act on: the campaign's name. */
   readonly heading: string;
-  readonly entries: readonly CoverAction[];
+  readonly entries: readonly MenuAction[];
 }
 
 /**
