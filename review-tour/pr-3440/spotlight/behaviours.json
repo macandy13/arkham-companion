@@ -1,15 +1,4 @@
 {
-  "head": "8884d0fcaf4bacf3d027233c97147764f7b2f40a",
-  "behaviours": [
-    {
-      "texts": [],
-      "test": "lifecycle.spec.ts › a game is started resumed managed and backed up",
-      "goldens": 1,
-      "tablet": {
-        "before": "before-golden-flow-picture_lifecycle.spec.ts_a-game-is-started-resumed-managed-and-backed-up.png",
-        "after": "after-golden-flow-picture_lifecycle.spec.ts_a-game-is-started-resumed-managed-and-backed-up.png"
-      },
-      "phone": {}
-    }
-  ]
+  "head": "1f4e8002b1aeec721b13d8dec2c45434415fbe20",
+  "behaviours": []
 }
