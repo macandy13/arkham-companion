@@ -1846,6 +1846,7 @@ export const appTexts = {
     },
     chooseCosmosNeighbour: 'Next to which location does {{card}} connect?',
     chooseLocationToFlood: 'The tide rises: which location of this row floods next?',
+    chooseNextInLine: 'Which location comes next in the line, from the left?',
     choosePlaceBeside:
       "Too few cards left: where next to {{card}} does the deck's top location go?",
     placeBeside: {

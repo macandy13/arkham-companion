@@ -886,6 +886,7 @@ export type AbilityCommand =
           | 'PutLocationsBeside'
           | 'PutColumnAhead'
           | 'SetAsideRoadBehind'
+          | 'LayLocationsInLine'
           | 'AddConnection'
           | 'ConnectUntil'
           | 'RemoveConnection'

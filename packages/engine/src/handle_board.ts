@@ -23,6 +23,7 @@ import type {
   FinishExploration,
   AddMap,
   MoveLocationOnMap,
+  LayLocationsInLine,
   PlaceEmptySpace,
   RemoveEmptySpace,
   PutLocationIntoPlay,
@@ -449,6 +450,61 @@ export function handleMoveLocationOnMap(state: GameState, cmd: MoveLocationOnMap
   if (locationAtCell(state, mapId, cmd.at) !== undefined || hasEmptySpace(state, mapId, cmd.at))
     throw cellOccupied(mapId, cmd.at);
   return [{ type: 'LayoutCellSet', mapId, cardId: location.id, at: cmd.at }];
+}
+
+/** `LayLocationsInLine`: see the command. */
+export function handleLayLocationsInLine(
+  ctx: EngineContext,
+  state: GameState,
+  cmd: LayLocationsInLine,
+): (LayoutCellSet | DecisionRequested)[] {
+  const { zone } = requireLocationInPlay(state, cmd.left);
+  const mapId = zone.kind === 'location' ? zone.mapId : undefined;
+  if (mapId === undefined || cmd.left === cmd.right) return [];
+  const onMap = mapLocations(state, mapId);
+  if (!onMap.includes(cmd.right)) return [];
+  const settled = cmd.settled ?? [];
+  const placed = [cmd.left, ...settled, cmd.right];
+  const unplaced = groupBy(
+    onMap.filter((id) => !placed.includes(id)),
+    (id) => requireCard(state.cards, id).tokens[cmd.fewestFirst] ?? 0,
+  ).sort((fewer, more) => fewer.key - more.key);
+  const tie = unplaced.findIndex(({ items }) => items.length > 1);
+  const beforeTie = (tie === -1 ? unplaced : unplaced.slice(0, tie)).flatMap(({ items }) => items);
+  const inOrder = [...settled, ...beforeTie];
+  const tied = unplaced[tie];
+  if (tied) return whichComesNextInLine(ctx, state, { ...cmd, settled: inOrder }, tied.items);
+  return [cmd.left, ...inOrder, cmd.right].map((cardId, index) => ({
+    type: 'LayoutCellSet',
+    mapId,
+    cardId,
+    at: { column: index * GRID_CELLS_PER_CARD, row: 0 },
+  }));
+}
+
+/**
+ * Asks the lead which of the `tied` locations takes the next place of the line from the left; each
+ * option settles it and goes on with the rest, which asks again while several are left tied.
+ */
+function whichComesNextInLine(
+  ctx: EngineContext,
+  state: GameState,
+  cmd: LayLocationsInLine & { settled: readonly InstanceId[] },
+  tied: readonly InstanceId[],
+): DecisionRequested[] {
+  const labels = cardOptionLabels(ctx, state, tied);
+  return requestDecision(state, {
+    id: decisionId(`nextInLine:${cmd.settled.length}`),
+    kind: 'chooseLocation',
+    decider: { kind: 'lead' },
+    prompt: 'decision.chooseNextInLine',
+    options: tied.map((id, i) => ({
+      id: targetOption(id),
+      label: labels[i] ?? id,
+      target: id,
+      commands: [{ ...cmd, settled: [...cmd.settled, id] }],
+    })),
+  });
 }
 
 function cellOccupied(mapId: MapId, { column, row }: GridCell): CommandRejected {

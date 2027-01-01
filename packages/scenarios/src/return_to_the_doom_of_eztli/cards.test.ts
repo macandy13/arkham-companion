@@ -130,6 +130,40 @@ describe('Return to The Doom of Eztli card data', () => {
       location: '53027',
     });
   });
+
+  it('lays the line out from the new Chamber of Time (53027) to the new Entryway (53019) as act 2 advances', () => {
+    const chamberOfTime = instanceId('chamber_of_time');
+    const hall = instanceId('hall');
+    const entryway = instanceId('entryway');
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(entryway, cardIn(returnToTheDoomOfEztliCards, '53019'), {
+          revealed: true,
+          map: TEMPLE_RUINS,
+          at: { column: 6, row: 0 },
+        })
+        .withLocation(hall, blankLocation('hall'), {
+          map: TEMPLE_RUINS,
+          at: { column: 6, row: 3 },
+        })
+        .withLocation(chamberOfTime, cardIn(returnToTheDoomOfEztliCards, '53027'), {
+          revealed: true,
+          map: TEMPLE_RUINS,
+          at: { column: 6, row: 6 },
+        })
+        .withInvestigator(investigatorId('alice'), { locationId: chamberOfTime })
+        .withAct(instanceId('magic_and_science'), cardIn(returnToTheDoomOfEztliCards, '04058'))
+        .withAct(instanceId('escape_the_ruins'), cardIn(returnToTheDoomOfEztliCards, '04059')),
+    );
+
+    table.play({ type: 'Advance', deck: 'act' });
+
+    expect(table.state.board.maps[TEMPLE_RUINS]?.layout).toEqual({
+      chamber_of_time: { column: 0, row: 0 },
+      hall: { column: 3, row: 0 },
+      entryway: { column: 6, row: 0 },
+    });
+  });
 });
 
 describe('Harbinger of Valusia, The Sleeper Returns', () => {

@@ -1877,6 +1877,7 @@ export const appTexts = {
     chooseCosmosNeighbour: 'Neben welchem Ort wird {{card}} angelegt?',
     chooseLocationToFlood:
       'Die Flut steigt: Welcher Ort dieser Reihe wird als Nächstes überflutet?',
+    chooseNextInLine: 'Welcher Ort kommt als Nächstes in die Reihe, von links?',
     choosePlaceBeside:
       'Zu wenige Karten übrig: Wohin neben {{card}} kommt der oberste Ort des Decks?',
     placeBeside: {
