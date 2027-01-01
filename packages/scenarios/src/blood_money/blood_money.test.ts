@@ -7,6 +7,7 @@ import {
   execute,
   investigatorCode,
   investigatorId,
+  PlayTable,
   scenario,
   type CampaignLog,
   type CardCode,
@@ -282,24 +283,34 @@ describe('Blood Money agendas and acts', () => {
     );
   });
 
-  it('advances Deal or No Deal as the round ends once Priscilla Thomas is out of play', () => {
-    const state = started('standard', 1);
-    const priscilla = onlyCopyOf(state, codes.priscillaThomas);
+  /** Plays the first round on `table`: the tank's turn, then the enemy and upkeep phases. */
+  const playFirstRound = (table: PlayTable) => {
+    const tank = table.state.investigators[0]!.id;
+    table.nextPhase();
+    table.startTurn(tank);
+    table.endTurn(tank);
+    const firstRound = table.state.meta.round;
+    while (table.state.meta.round === firstRound) table.nextPhase();
+  };
 
-    const tank = state.investigators[0]!.id;
-    let advanced = runFrom(ctx, state, [
-      { type: 'DefeatEnemy', enemyId: priscilla },
-      { type: 'NextPhase' },
-      { type: 'StartTurn', investigatorId: tank },
-      { type: 'EndTurn', investigatorId: tank },
-    ]).state;
-    const firstRound = advanced.meta.round;
-    // The enemy and upkeep phases, up to the end of the first round.
-    for (let phase = 0; phase < 3 && advanced.meta.round === firstRound; phase++)
-      advanced = runFrom(ctx, advanced, [{ type: 'NextPhase' }]).state;
+  it.each([
+    { priscilla: 'defeated', act: codes.whereIsWilkes },
+    { priscilla: 'in play', act: codes.dealOrNoDeal },
+  ])(
+    'makes $act the act after the first round with Priscilla Thomas $priscilla',
+    ({ priscilla, act }) => {
+      const table = PlayTable.setUp(ctx, { seed: 1, investigators: investigatorSeats(1) });
+      if (priscilla === 'defeated')
+        table.play({
+          type: 'DefeatEnemy',
+          enemyId: onlyCopyOf(table.state, codes.priscillaThomas),
+        });
 
-    expect(advanced.act.current).not.toBe(onlyCopyOf(state, codes.dealOrNoDeal));
-  });
+      playFirstRound(table);
+
+      expect(table.state.act.current).toBe(onlyCopyOf(table.state, act));
+    },
+  );
 
   it('spawns the Howard Wilkes the difficulty set aside at the Master Bedroom as Where Is Wilkes? advances, and advances agenda 1a', () => {
     const state = runFrom(ctx, started('standard', 1), [advance('act'), advance('act')]).state;

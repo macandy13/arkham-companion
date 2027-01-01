@@ -29,6 +29,7 @@ import {
   CIRCLE_STORY,
   LOST_IN_THE_WOODS_DECISION,
   theWitchingHour,
+  UNION_AND_DISILLUSION_CODES,
   WITCHING_HOUR_CODES,
   WITCHING_HOUR_RESOLUTIONS,
   WITCHING_HOUR_WOODS,
@@ -315,12 +316,13 @@ describe('The Witching Hour witches gathering at the circle', () => {
   const nightHowls = instanceId('the_night_howls');
   const initiateAtCircle = instanceId('initiate_at_circle');
   const initiateAtMine = instanceId('initiate_at_mine');
+  const exhaustedInitiate = instanceId('exhausted_initiate');
   const cardOf = (code: string) => cardIn(witchingHourCards, code);
-  /** Coven Initiate, a Witch enemy of the Anette's Coven set. */
-  const covenInitiate = '05090';
+  const covenInitiate = UNION_AND_DISILLUSION_CODES.covenInitiate;
   /**
    * Alice's round on The Night Howls in the Overgrown Barn; the Abandoned Mine connects to it and
-   * to the Witches' Circle. A Coven Initiate (Witch) waits at the circle, another at the mine.
+   * to the Witches' Circle. A Coven Initiate (Witch) waits at the circle, two more at the mine,
+   * one of which each test exhausts.
    */
   const table = () =>
     PlayTable.start(
@@ -331,6 +333,7 @@ describe('The Witching Hour witches gathering at the circle', () => {
         .withAgenda(nightHowls, cardOf(WITCHING_HOUR_CODES.theNightHowls))
         .withCard(initiateAtCircle, cardOf(covenInitiate), atLocation(circle))
         .withCard(initiateAtMine, cardOf(covenInitiate), atLocation(mine))
+        .withCard(exhaustedInitiate, cardOf(covenInitiate), atLocation(mine))
         .withInvestigator(alice, { locationId: barn }),
     );
   /** Plays alice's round from the mythos phase up to the enemy phase. */
@@ -341,15 +344,18 @@ describe('The Witching Hour witches gathering at the circle', () => {
     played.nextPhase();
   };
 
-  it('moves the ready witch at the mine to the circle as the enemy phase begins', () => {
+  it('moves the ready witch at the mine to the circle as the enemy phase begins, leaving the exhausted one', () => {
     const played = table();
+    played.play({ type: 'ExhaustCard', cardId: exhaustedInitiate });
     toTheEnemyPhase(played);
 
     expect(played.state.cards[initiateAtMine]?.zone).toEqual(atLocation(circle));
+    expect(played.state.cards[exhaustedInitiate]?.zone).toEqual(atLocation(mine));
   });
 
   it('places 1 doom on The Night Howls for each witch at the circle as the round ends', () => {
     const played = table();
+    played.play({ type: 'ExhaustCard', cardId: exhaustedInitiate });
     toTheEnemyPhase(played);
     const ended = () => played.events.some(({ type }) => type === 'RoundEnded');
     while (!ended()) played.nextPhase();
