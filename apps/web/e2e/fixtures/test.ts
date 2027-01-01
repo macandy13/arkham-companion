@@ -199,7 +199,7 @@ interface Box {
  */
 async function screenBox(page: Page, subject: Locator): Promise<Box> {
   const viewport = page.viewportSize() ?? { width: 0, height: 0 };
-  const boxes = (await Promise.all((await subject.all()).map((element) => element.boundingBox())))
+  const boxes = (await Promise.all((await subject.all()).map((element) => shownBox(page, element))))
     .flatMap((box) => (box ? [box] : []))
     .map(({ x, y, width, height }) => ({
       left: Math.max(0, x),
@@ -214,6 +214,20 @@ async function screenBox(page: Page, subject: Locator): Promise<Box> {
   const right = Math.ceil(Math.max(...boxes.map((box) => box.right)));
   const bottom = Math.ceil(Math.max(...boxes.map((box) => box.bottom)));
   return { x: left, y: top, width: right - left, height: bottom - top };
+}
+
+/**
+ * Where a subject's picture is taken. The map's region reaches up behind the header, which would
+ * put the header into every picture of the map, so the map's starts under the status row.
+ */
+async function shownBox(page: Page, element: Locator): Promise<Box | null> {
+  const box = await element.boundingBox();
+  const status = page.locator('#board:not([data-view]) > #status');
+  if (!box || (await element.getAttribute('id')) !== 'map' || !(await status.isVisible()))
+    return box;
+  const header = await status.boundingBox();
+  const top = header ? header.y + header.height : box.y;
+  return { ...box, y: top, height: box.y + box.height - top };
 }
 
 /**

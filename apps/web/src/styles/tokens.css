@@ -406,7 +406,7 @@
   /* The keyboard focus ring, in the accent colour. */
   --focus-ring-width: 2px;
   /*
-   * The map's drawing and the shade over it where it runs on under the controls, both below
+   * The map's drawing and the shade over it where it runs on under the header and the controls, both below
    * everything else on the board: the controls, the map's buttons and any dialog.
    */
   --layer-map-drawing: -2;
@@ -438,6 +438,8 @@
     transparent,
     rgb(1 7 7 / 84%) var(--controls-shade-reach)
   );
+  /* The same behind the header and the status row, fading in faster, so it is full behind the phases. */
+  --controls-shade-head: linear-gradient(to top, transparent, rgb(1 7 7 / 84%) var(--space-3));
   --controls-shade-side: linear-gradient(to right, transparent, rgb(1 7 7 / 72%) 30%);
   /*
    * An investigator on the table (`InvestigatorPanel`): the portrait in its ring of roots, whose
@@ -1415,6 +1417,11 @@
     to bottom,
     transparent,
     rgb(250 245 232 / 86%) var(--controls-shade-reach)
+  );
+  --controls-shade-head: linear-gradient(
+    to top,
+    transparent,
+    rgb(250 245 232 / 86%) var(--space-3)
   );
   --controls-shade-side: linear-gradient(to right, transparent, rgb(250 245 232 / 78%) 30%);
   /* On a light table what is lit is darker, not lighter. */
