@@ -753,6 +753,18 @@ export {
   horrorInHighGear,
 } from './horror_in_high_gear/scenario';
 export {
+  FALCON_POINT,
+  HOLDING_CELLS_CELL,
+  LIGHTHOUSE_CELLS,
+  LIGHT_IN_THE_FOG_CODES,
+  LIGHT_IN_THE_FOG_RESOLUTIONS,
+  TIDAL_TUNNEL_CELLS,
+  lightInTheFogCardDefs,
+  lightInTheFogCards,
+} from './a_light_in_the_fog/cards';
+export { lightInTheFogResolutions } from './a_light_in_the_fog/resolutions';
+export { aLightInTheFog } from './a_light_in_the_fog/scenario';
+export {
   CHAMBER_CELL,
   FIRST_TUNNEL_CELLS,
   THE_PIT,
