@@ -96,6 +96,8 @@ export function noticePlaceOf(event: Event): NoticePlace | undefined {
     case 'DriverChosen':
     case 'VehicleEntered':
     case 'VehicleLeft':
+    case 'InvestigatorCaptured':
+    case 'InvestigatorFreed':
     case 'InvestigatorDefeated':
     case 'InvestigatorResigned':
     case 'LeadInvestigatorChanged':
