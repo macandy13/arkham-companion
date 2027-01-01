@@ -497,7 +497,9 @@ const destinationsCleared: readonly Ability[] = [
  * attached somewhere. The location version: "While <held> is attached to a location, that location
  * gets +2 shroud. Objective – If <held> is attached to a location with no remaining clues, advance",
  * checked as the act turns up and after each clue discovered. The location must be revealed: an
- * unrevealed one has yet to get its clues, as with Ichtaca's destinations.
+ * unrevealed one has yet to get its clues, as with Ichtaca's destinations. Its reverse side: "The
+ * investigator nearest to <that location> takes control of <held>", read off the location `held`
+ * is still attached to as the act turns over, so it needs no branch per location.
  */
 function heldAtALocation(held: CardCode, advance: AbilityEffect): Partial<CardStats> {
   const cleared = thereAre(
@@ -518,6 +520,7 @@ function heldAtALocation(held: CardCode, advance: AbilityEffect): Partial<CardSt
         condition: cleared,
         effects: [advance],
       },
+      whenAdvanced(move(onlyCopy(held), playAreaOf(investigatorNearestTo(onlyCopy(held))))),
       lastActOfAll,
     ],
   };
@@ -527,7 +530,10 @@ function heldAtALocation(held: CardCode, advance: AbilityEffect): Partial<CardSt
  * The enemy version: "While <held> is attached to an enemy, that enemy gets +2 [per_investigator]
  * health. Objective – If the enemy <held> is attached to leaves play, advance." Only its defeat is
  * heard: a defeated enemy keeps its attachments, so the window still finds the one holding it. An
- * enemy taken out of play another way leaves the act to be advanced by hand.
+ * enemy taken out of play another way leaves the act to be advanced by hand. Its reverse side's
+ * "The investigator nearest to <that enemy> takes control of <held>" is done in the same window,
+ * just before the act advances: only then does the game still know where the enemy fell (as
+ * `ichtacaJoinsWhereMariaFell`). An act advanced by hand leaves <held> to the players.
  */
 function heldByAnEnemy(held: CardCode, advance: AbilityEffect): Partial<CardStats> {
   return {
@@ -537,7 +543,7 @@ function heldByAnEnemy(held: CardCode, advance: AbilityEffect): Partial<CardStat
     abilities: [
       {
         window: { on: 'defeated', of: 'currentActOrAgenda', filter: { hosting: held } },
-        effects: [advance],
+        effects: [move(onlyCopy(held), playAreaOf(investigatorNearestTo(itsLocation()))), advance],
       },
       lastActOfAll,
     ],
@@ -683,8 +689,8 @@ function backedBy(act: CardStats, back: string): CardStats {
  * destination, each investigator discarding the top encounter card and drawing it if a
  * treachery, Harlan's Curse searching for Acolytes with 2 or fewer act decks, the act 3s of the
  * Relic's and Alejandro's decks adding +2 shroud to the location or +2 health per investigator to
- * the enemy holding them and advancing once that location is cleared or that enemy defeated,
- * Ichtaca's act 3 backs handing Ichtaca to the investigator nearest to her destination or prey,
+ * the enemy holding them, advancing once that location is cleared or that enemy defeated and
+ * handing the Relic or Alejandro to the investigator nearest to it, Ichtaca's act 3 backs handing Ichtaca to the investigator nearest to her destination or prey,
  * the last act 3 of all leading to Resolution 1, the Bystanders' Parleys (Harlan Earnstone's, Henry Deveau's and Maria DeSilva's) placing
  * clues on them, the act 2s advancing once 1 clue per investigator is on their Bystander (Harlan,
  * Henry or Maria), the Police Station's search for a Weapon, the Train Tracks' draw, the Town Hall having whoever enters it discard down to 3 cards and The Cave of Darkness
