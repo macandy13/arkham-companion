@@ -165,12 +165,17 @@
   list-style: none;
 }
 
-/* The columns share their eight rows (four labels, four fields), so each label sits level across the card. */
+/* The columns share their rows (a label and a field each), so each label sits level across the card. */
 #campaign-investigators > ol > li {
   display: grid;
   grid-row: span 8;
   grid-template-rows: subgrid;
   border-left: var(--sheet-frame-width) double;
+}
+
+/* A campaign with supplies (The Forgotten Age) adds a fifth label and field, so two rows more. */
+#campaign-investigators > ol:has(> li > dl > dt:nth-of-type(5)) > li {
+  grid-row: span 10;
 }
 
 #campaign-investigators > ol > li > dl {
