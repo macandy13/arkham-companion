@@ -465,7 +465,10 @@ const COMMAND_SPECS: CommandSpecs = {
     byHand: true,
   },
   AttachPlayerCard: { handle: handleAttachPlayerCard, byHand: true },
-  PutAssetIntoPlay: { handle: handlePutAssetIntoPlay, byHand: true },
+  // An asset the players put into play at the table and forgot to add is a fix to the board, needed
+  // whenever it comes up, also while the game asks something (a treachery's choice, an attack whose
+  // wounds the ally should soak).
+  PutAssetIntoPlay: { handle: handlePutAssetIntoPlay, byHand: true, allowedWhilePending: true },
   DrawWeakness: {
     handle: handleDrawWeakness,
     // As for an encounter draw, the revelation resolves before the card is placed.
