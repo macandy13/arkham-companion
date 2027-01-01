@@ -257,6 +257,7 @@ function darkKnowledge(
     stage: 1,
     cluesPerInvestigator: 3,
     atOnce: true,
+    reverseCard: boss,
   });
   return {
     ...act,

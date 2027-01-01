@@ -104,6 +104,7 @@ export const returnToHeartOfTheEldersPartOneCardDefs: readonly CardStats[] = [
   }),
   build.act({
     code: codes.aFamiliarPattern,
+    reverseCard: codes.theWingedSerpent,
     name: 'A Familiar Pattern',
     stage: 1,
     cluesPerInvestigator: 2,

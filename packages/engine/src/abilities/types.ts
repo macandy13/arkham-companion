@@ -568,6 +568,12 @@ export type EachInPlayRef = {
    */
   flooded?: FloodedFilter;
   /**
+   * Only locations whose flood level "can be increased" (`canFloodHigher`): neither fully flooded
+   * nor at their own highest (`CardStats.floodsAtMost`): the set A Light in the Fog's last agenda
+   * checks for "If you cannot, proceed to (→R3)".
+   */
+  floodable?: true;
+  /**
    * Only locations with a number of barriers in range between them and the location `location`
    * names (`barriersBetween`, In Too Deep): "a connecting location with no barriers between it and
    * your location" is `{ location: yourLocation(), max: 0 }` with `connectedTo`. None while it
@@ -849,6 +855,7 @@ export type AbilityCommand =
           | 'ReadyCard'
           | 'ExhaustCard'
           | 'ChangeFloodLevel'
+          | 'RaiseBottommostFloods'
           | 'ChangeBarriers'
           | 'EnterVehicle'
           | 'LeaveVehicle'

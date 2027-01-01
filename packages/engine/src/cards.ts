@@ -574,6 +574,15 @@ export interface CardStats {
   /** The picture of its back on ArkhamDB, for the views only: a location's unrevealed side. */
   backImageSrc?: CardImagePath;
   /**
+   * Only on agendas and acts: the card its reverse side is printed as, where that is a card of its
+   * own with its own type (Threads of Fate's act 1s, printed with a location or a Bystander on
+   * their backs; The Midnight Masks' agenda 1, with The Masked Hunter). For the views only, which
+   * show that card's picture, text and upright shape as the reverse side; no rule reads it, as the
+   * act's `whenAdvanced` abilities put that card into play. Unlike `back`, the card never turns
+   * over into it.
+   */
+  reverseCard?: CardCode;
+  /**
    * The card printed on its back, where the back is a card of its own with its own type and
    * stats: a Bystander's story side, the Organist's other side, a location's day or night side.
    * ArkhamDB links the two (carddata's `CardDef.linkedToCode`, on the front only); `cardDbFrom`
