@@ -3827,6 +3827,15 @@ export function putColumnAhead(
 }
 
 /**
+ * "Starting with the rearmost location, set each location with no vehicles, enemies, or
+ * investigators aside …" (Horror in High Gear's agendas): the empty road behind the investigators
+ * leaves play (`SetAsideRoadBehind`), written `atEndOfRound(setAsideRoadBehind())`.
+ */
+export function setAsideRoadBehind(): AbilityEffect {
+  return { type: 'SetAsideRoadBehind' };
+}
+
+/**
  * "Put locations from the top of the Tidal Tunnel deck into play below, to the left, and to the
  * right of that location" (The Pit of Despair's act 2): one top card of `deck` for each free
  * place on those `sides` of `location` (`PutLocationsBeside`), written

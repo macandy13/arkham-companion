@@ -864,6 +864,7 @@ export type AbilityCommand =
           | 'FinishExploration'
           | 'PutLocationsBeside'
           | 'PutColumnAhead'
+          | 'SetAsideRoadBehind'
           | 'AddConnection'
           | 'ConnectUntil'
           | 'RemoveConnection'

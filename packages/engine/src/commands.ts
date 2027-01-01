@@ -63,6 +63,7 @@ export type Command = AskedByCard &
     | FinishExploration
     | PutLocationsBeside
     | PutColumnAhead
+    | SetAsideRoadBehind
     | MoveLocationOnMap
     | PlaceEmptySpace
     | RemoveEmptySpace
@@ -412,16 +413,31 @@ export interface PutLocationsBeside {
  * `fillWith` go into play unrevealed, one card step right of it, stacked one above the other
  * around its row; an empty `first` leaves its place out (our reading: the card names no
  * replacement for "the top location of the Road deck"). Which card takes which place is picked at
- * random, one `PickedAtRandom` per place. Nothing with a location ahead already or with no card to put; rejected for a location not
+ * random, one `PickedAtRandom` per place. Nothing with a location ahead already, for a `count` below 1 or with no card to put; rejected for a location not
  * on a map's layout (`notALocation`).
  */
 export interface PutColumnAhead {
   type: 'PutColumnAhead';
   locationId: InstanceId;
-  /** The X of "Road X", at least 1: how many places the new column has. */
+  /** The X of "Road X": how many places the new column has; below 1 puts none. */
   count: number;
   first: ZoneOf<'scenarioDeck'>;
   fillWith: CardCode;
+}
+
+/**
+ * "Starting with the rearmost location, set each location with no vehicles, enemies, or
+ * investigators aside, out of play (or add it to the victory display if it has Victory X and has no
+ * clues on it). Stop when you reach a location with at least 1 vehicle, enemy, or investigator; or
+ * the location behind the rearmost investigator" (Horror in High Gear's agendas, at the end of the
+ * round): on each map, column by column from the left, each location of a column with none of
+ * those goes as a `RemoveLocation` with `victory` would, set aside otherwise. A column with one
+ * such location stops it, whole (our reading: its locations share a place on the road, and one
+ * location on its own would leave the column half gone), and so does the column next behind the
+ * rearmost investigator's.
+ */
+export interface SetAsideRoadBehind {
+  type: 'SetAsideRoadBehind';
 }
 
 /**

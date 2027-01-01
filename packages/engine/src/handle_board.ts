@@ -16,7 +16,7 @@ import {
   isLocationInPlay,
 } from './board';
 import { cardStats, type EngineContext } from './cards';
-import { isNonNegativeInteger } from '@arkham/util';
+import { groupBy, isNonNegativeInteger } from '@arkham/util';
 import type {
   AddConnection,
   ConnectUntil,
@@ -33,7 +33,7 @@ import type {
   RevealLocation,
 } from './commands';
 import { isInPlay } from './doom';
-import { readyEnemyEngagements } from './engagement';
+import { isEmptyLocation, readyEnemyEngagements } from './engagement';
 import { investigatorMoveEvents } from './investigator_moves';
 import { activeInvestigator, findInvestigator, isActiveInvestigator } from './investigators';
 import { isKeptInPlace } from './restrictions';
@@ -55,8 +55,8 @@ import type {
 import { clearTokensEvents, discardEncounterCard, moveCardEvent, shuffleZone } from './placement';
 import { cardsInZone, requireCard } from './lookup';
 import { pickDistinct } from './rng';
-import { setAside } from './zone';
 import { replay } from './reducer';
+import { vehiclesAt } from './vehicles';
 import {
   cellBeside,
   createMap,
@@ -66,6 +66,7 @@ import {
   mapLocations,
   GRID_CELLS_PER_CARD,
   type Edge,
+  type GameMap,
   type GridCell,
   sideAwayFrom,
   type MapSide,
@@ -81,7 +82,7 @@ import {
 } from './ids';
 import { cardOptionLabels, requestDecision } from './decisions';
 import type { CardInstance, GameState } from './state';
-import { atLocation, attachedTo, outOfGame, victoryDisplay } from './zone';
+import { atLocation, attachedTo, outOfGame, setAside, victoryDisplay } from './zone';
 import { isCleared } from './victory';
 import { investigatorLeavesEvents } from './elimination';
 
@@ -210,7 +211,7 @@ export function handlePutColumnAhead(
   if (mapId === undefined || layout === undefined || at === undefined)
     throw new CommandRejected({ code: 'notALocation', cardId: location.id });
   const ahead = mapLocations(state, mapId).some((id) => (layout[id]?.column ?? 0) > at.column);
-  if (ahead) return [];
+  if (ahead || cmd.count < 1) return [];
   const top = cardsInZone(state, cmd.first).slice(0, 1);
   const fill = cardsInZone(state, setAside)
     .filter((id) => requireCard(state.cards, id).code === cmd.fillWith)
@@ -234,6 +235,51 @@ export function handlePutColumnAhead(
     current = replay([picked, ...placed], current);
   }
   return events;
+}
+
+/** `SetAsideRoadBehind`: see the command. */
+export function handleSetAsideRoadBehind(ctx: EngineContext, state: GameState): Event[] {
+  const events: Event[] = [];
+  let current = state;
+  for (const id of roadBehind(ctx, state)) {
+    const removed = handleRemoveLocation(ctx, current, {
+      type: 'RemoveLocation',
+      locationId: id,
+      to: setAside,
+      victory: true,
+    });
+    events.push(...removed);
+    current = replay(removed, current);
+  }
+  return events;
+}
+
+/** The locations `SetAsideRoadBehind` takes out of play, in the order it takes them. */
+function roadBehind(ctx: EngineContext, state: GameState): InstanceId[] {
+  return (Object.entries(state.board.maps) as [MapId, GameMap][]).flatMap(([mapId, map]) => {
+    const columns = groupBy(
+      mapLocations(state, mapId).flatMap((id) => {
+        const at = map.layout[id];
+        return at ? [{ id, column: at.column }] : [];
+      }),
+      ({ column }) => column,
+    ).sort((left, right) => left.key - right.key);
+    const investigatorColumns = state.investigators.flatMap(({ status, locationId }) => {
+      const column = status === 'active' && locationId ? map.layout[locationId]?.column : undefined;
+      return column === undefined ? [] : [column];
+    });
+    const rearmost = columns.findIndex(({ key }) => investigatorColumns.includes(key));
+    // A map no investigator is on has no rearmost investigator to stop before: it stays whole.
+    const behind = rearmost === -1 ? [] : columns.slice(0, Math.max(0, rearmost - 1));
+    const stop = behind.findIndex(({ items }) =>
+      items.some(
+        ({ id }) => !isEmptyLocation(ctx, state, id) || vehiclesAt(ctx, state, id).length > 0,
+      ),
+    );
+    return (stop === -1 ? behind : behind.slice(0, stop)).flatMap(({ items }) =>
+      items.map(({ id }) => id),
+    );
+  });
 }
 
 /**
