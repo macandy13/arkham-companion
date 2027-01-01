@@ -347,21 +347,6 @@ describe('Interlude IV, Hidden Truths', () => {
   const yesADeckHoldsOne = 0;
   const noDeckHoldsOne = 1;
 
-  it('is due after The Lair of Dagon', () => {
-    const throughTheLair = theInnsmouthConspiracy.scenarios;
-    const afterTheLair = makeCampaignLog({
-      investigators: [rolandMember, daisyMember],
-      scenarioIds: throughTheLair,
-      playedInterludes: [PUZZLE_PIECES.id, THE_SYZYGY.id, BENEATH_THE_WAVES.id],
-      playedScenarios: throughTheLair.map((played) => ({
-        scenarioId: played,
-        outcome: { kind: 'noResolution' as const },
-      })),
-      position: throughTheLair.length,
-    });
-
-    expect(campaign.findDueInterlude(theInnsmouthConspiracy, afterTheLair)).toBe(HIDDEN_TRUTHS);
-  });
   const flag = { kind: 'flag', value: true } as const;
 
   /** Roland's and Daisy's log holding `records` and the memories `recovered`. */
@@ -384,6 +369,30 @@ describe('Interlude IV, Hidden Truths', () => {
   const recording = (key: string) => ({
     kind: 'command',
     command: { type: 'RecordStory', key, value: flag },
+  });
+
+  it('is due after The Lair of Dagon', () => {
+    const throughTheLair = [
+      scenarioId('the-pit-of-despair'),
+      scenarioId('the-vanishing-of-elina-harper'),
+      scenarioId('in-too-deep'),
+      scenarioId('devil-reef'),
+      scenarioId('horror-in-high-gear'),
+      scenarioId('a-light-in-the-fog'),
+      scenarioId('the-lair-of-dagon'),
+    ];
+    const afterTheLair = makeCampaignLog({
+      investigators: [rolandMember, daisyMember],
+      scenarioIds: theInnsmouthConspiracy.scenarios,
+      playedInterludes: [PUZZLE_PIECES.id, THE_SYZYGY.id, BENEATH_THE_WAVES.id],
+      playedScenarios: throughTheLair.map((played) => ({
+        scenarioId: played,
+        outcome: { kind: 'noResolution' as const },
+      })),
+      position: throughTheLair.length,
+    });
+
+    expect(campaign.findDueInterlude(theInnsmouthConspiracy, afterTheLair)).toBe(HIDDEN_TRUTHS);
   });
 
   it.each<{ name: string; records: string[]; recovered: InnsmouthMemory[]; dispatched: boolean }>([

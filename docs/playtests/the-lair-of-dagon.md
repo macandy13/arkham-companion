@@ -29,11 +29,11 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 - [ ] Agenda 1 (v. I) adds 2 curse tokens, then spawns the jailbreak's Suspect with the blue key at the Third Floor Hall (or the Grand Entryway), or has the lead spawn a Cultist from the encounter deck next to them.
 - [ ] Agenda 1 (v. II) removes 2 curse tokens and spawns the jailbreak's Suspect exhausted.
 - [ ] Agenda 2 (v. I) adds 4 curse tokens; v. II removes 4 and hands Thomas Dawson to the investigator the lead picks.
-- [ ] Agenda 3 defeats everyone with 1 mental trauma, records that Dagon has awakened and ends with Resolution 1.
+- [ ] Agenda 3 defeats each investigator who has not resigned with 1 mental trauma, records that Dagon has awakened and ends with Resolution 1.
 - [ ] Spending the purple key and 3 clues per investigator at the Grand Entryway advances act 1 once everyone is there: the hall but the Grand Entryway leaves, seven Tidal Tunnels lie round it, every location floods a level, and Syzygy and Tidal Alignment go into the encounter deck.
 - [ ] Revealing the Doorway to the Depths places the green key on the location with the most clues.
 - [ ] Spending the green key and 3 clues per investigator at the Doorway advances act 2: the Lair of Dagon comes into play fully flooded with Dagon asleep in it, and 10 curse tokens join the bag under agenda 1, 5 under agenda 2.
-- [ ] The Lair's action tests willpower or agility (3) and places 1 of your clues on act 3, one more for a key.
+- [ ] The Lair's action tests willpower or agility (3); on a success it places 1 of your clues on act 3, one more for a spent key.
 - [ ] Spending a key at Dagon asleep takes 1 resource off him; he can't be attacked, engaged or damaged.
 - [ ] Act 3 advances with 3 clues per investigator on it, records the ritual disrupted and whether Dagon sleeps or woke, and ends with Resolution 1.
 
