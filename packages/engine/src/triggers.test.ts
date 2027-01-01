@@ -113,6 +113,7 @@ import {
   engagedWith,
   duringAct,
   defeatEnemy,
+  advanceAgenda,
   endScenario,
   execute,
   fixed,
@@ -3402,6 +3403,38 @@ describe('objectives on the current agenda and act', () => {
 
     expect(state.act.current).toBe(act1);
   });
+
+  it('still hears its front as its reverse side defeats the cultist, a clue on the hall for each defeat, but advances only once', () => {
+    /**
+     * "Forced – When an enemy is defeated: Advance this agenda" and "… place 1 clue on the hall",
+     * and on its reverse side "Defeat the cultist", like A Light in the Fog's agenda 2, whose back
+     * captures everyone.
+     */
+    const advancesOnDefeatAgenda = blankAgenda('advances_on_defeat', fixed(3), {
+      abilities: [
+        whenEnemyDefeated({ typeCode: 'enemy' }, placeCluesOn(onlyCopy(cardCode('hall')), 1)),
+        whenEnemyDefeated({ typeCode: 'enemy' }, advanceAgenda()),
+        whenAdvanced(defeatEnemy(onlyCopy(cardCode('cultist')))),
+      ],
+    });
+    const agenda3 = instanceId('agenda3');
+    const { context, state: started } = newGame()
+      .withAgenda(agenda1, advancesOnDefeatAgenda)
+      .withAgenda(agenda2, secondAgendaCard)
+      .withAgenda(agenda3, blankAgenda('third_agenda', fixed(7), { stage: { number: 3 } }))
+      .withAct(act1, firstActCard)
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withCard(priest, priestCard, atLocation(hall), { faceUp: true })
+      .withCard(cultist, blankEnemy('cultist'), atLocation(hall), { faceUp: true })
+      .withInvestigator(alice, { locationId: hall })
+      .start();
+
+    const { state } = execute(context, started, { type: 'DefeatEnemy', enemyId: priest });
+
+    expect(state.cards[cultist]?.zone).toEqual({ kind: 'encounterDiscard' });
+    expect(state.cards[hall]?.tokens.clue).toBe(2);
+    expect(state.agenda.current).toBe(agenda2);
+  });
 });
 
 describe('a window scoped and filtered on its event', () => {
@@ -6403,12 +6436,12 @@ describe('trigger bus failures', () => {
       .withLocation(cellar, misreadCellar)
       .withInvestigator(alice, { locationId: hall });
 
-  it('rejects an act whose reverse side keeps advancing it', () => {
-    const { context, state } = failingTable(advanceAct()).start();
+  it('advances an act whose reverse side advances it again only once, as it is already advancing', () => {
+    const { context, state: started } = failingTable(advanceAct()).start();
 
-    const rejection = rejectionFrom(context, state, { type: 'Advance', deck: 'act' });
+    const { state } = execute(context, started, { type: 'Advance', deck: 'act' });
 
-    expect(rejection).toEqual({ code: 'triggerLoop', limit: MAX_TRIGGERED_COMMANDS });
+    expect(state.act.current).toBe(act2);
   });
 
   it('rejects the originating command when a forced effect is invalid, naming its reason', () => {
