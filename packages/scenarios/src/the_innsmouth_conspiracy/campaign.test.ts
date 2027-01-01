@@ -45,17 +45,18 @@ function afterThePit(memories: readonly InnsmouthMemory[]): CampaignLog {
 }
 
 describe('The Innsmouth Conspiracy campaign definition', () => {
-  it('plays The Pit of Despair, The Vanishing of Elina Harper, In Too Deep, Devil Reef, then Horror in High Gear', () => {
+  it('plays The Pit of Despair, The Vanishing of Elina Harper, In Too Deep, Devil Reef, Horror in High Gear, then A Light in the Fog', () => {
     expect(theInnsmouthConspiracy.scenarios).toEqual([
       scenarioId('the-pit-of-despair'),
       scenarioId('the-vanishing-of-elina-harper'),
       scenarioId('in-too-deep'),
       scenarioId('devil-reef'),
       scenarioId('horror-in-high-gear'),
+      scenarioId('a-light-in-the-fog'),
     ]);
   });
 
-  it('notes the mission’s outcome, each Suspect out for blood, the underlined Hideout, how In Too Deep and Devil Reef ended and what was brought to the lighthouse and when Falcon Point was reached', () => {
+  it('notes the mission’s outcome, each Suspect out for blood, the underlined Hideout, how In Too Deep and Devil Reef ended and what was brought to the lighthouse, when Falcon Point was reached and whether they possess the map of and the key to Y’ha-nthlei', () => {
     expect(theInnsmouthConspiracy.log.notes).toEqual([
       'theMissionFailed',
       'theMissionWasSuccessful',
@@ -81,6 +82,8 @@ describe('The Innsmouth Conspiracy campaign definition', () => {
       'theHeaddressWasBroughtToTheLighthouse',
       'reachedFalconPointBeforeSunrise',
       'reachedFalconPointAfterSunrise',
+      'possessAMapOfYhanthlei',
+      'possessTheKeyToYhanthlei',
     ]);
   });
 

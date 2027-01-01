@@ -117,6 +117,41 @@ export const theInnsmouthConspiracyTexts = {
           'Choose the driver of each car that two investigators share: the first of them in player order drives until you hand the wheel over in the car’s details.',
       },
     },
+    aLightInTheFog: {
+      setup: {
+        idol: 'The idol was brought to the lighthouse: search the collection for the Waveworn Idol and set it aside, out of play.',
+        mantle:
+          'The mantle was brought to the lighthouse: search the collection for the Awakened Mantle and set it aside, out of play.',
+        headdress:
+          'The headdress was brought to the lighthouse: search the collection for the Headdress of Y’ha-nthlei and set it aside, out of play.',
+      },
+      flashbackToken: {
+        prompt: 'Which token do you remove from the chaos bag for the rest of the campaign?',
+        cultist: 'Remove a cultist token',
+        tablet: 'Remove a tablet token',
+        elderThing: 'Remove an elder thing token',
+      },
+      resignedFromTheMoonRoom:
+        'Remember that an investigator resigned from the Moon Room: note who, as each of them possesses a diving suit.',
+      resolution: {
+        blackKey: {
+          question: 'Was the black key on the current act when the game ended?',
+          yes: 'Yes: the investigators possess a map of Y’ha-nthlei',
+          no: 'No',
+        },
+        redKey: {
+          question: 'Was the red key on the current act when the game ended?',
+          yes: 'Yes: the investigators possess the key to Y’ha-nthlei',
+          no: 'No',
+        },
+        relics:
+          'For each set-aside Relic story asset added to an investigator’s hand during this scenario, any investigator may add it to their deck. It does not count toward their deck size.',
+        divingSuit:
+          'Each investigator who resigned at the Moon Room records in the campaign log that they possess a diving suit.',
+        doNotSpend:
+          'Record the experience under Unspent Experience, but do not spend any of it yet: the campaign guide tells you when.',
+      },
+    },
   },
   scenarios: {
     thePitOfDespair: 'The Pit of Despair',
@@ -124,6 +159,7 @@ export const theInnsmouthConspiracyTexts = {
     inTooDeep: 'In Too Deep',
     devilReef: 'Devil Reef',
     horrorInHighGear: 'Horror in High Gear',
+    aLightInTheFog: 'A Light in the Fog',
   },
   campaigns: { theInnsmouthConspiracy: 'The Innsmouth Conspiracy' },
   // The campaign notes in our own words, not the campaign guide's.
@@ -172,6 +208,8 @@ export const theInnsmouthConspiracyTexts = {
       reachedFalconPointAfterSunrise: {
         yes: 'The investigators reached Falcon Point after sunrise.',
       },
+      possessAMapOfYhanthlei: { yes: 'The investigators possess a map of Y’ha-nthlei.' },
+      possessTheKeyToYhanthlei: { yes: 'The investigators possess the key to Y’ha-nthlei.' },
       interludes: {
         'puzzle-pieces': 'Puzzle Pieces',
         'the-syzygy': 'The Syzygy',

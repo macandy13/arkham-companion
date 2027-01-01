@@ -147,6 +147,8 @@ import { devilReefCards } from './devil_reef/cards';
 import { devilReef } from './devil_reef/scenario';
 import { horrorInHighGearCards } from './horror_in_high_gear/cards';
 import { horrorInHighGear } from './horror_in_high_gear/scenario';
+import { lightInTheFogCards } from './a_light_in_the_fog/cards';
+import { aLightInTheFog } from './a_light_in_the_fog/scenario';
 import { theInnsmouthConspiracy } from './the_innsmouth_conspiracy/campaign';
 import { pitOfDespairCards } from './the_pit_of_despair/cards';
 import { thePitOfDespair } from './the_pit_of_despair/scenario';
@@ -472,6 +474,7 @@ export const SCENARIOS: readonly PlayableScenario[] = [
   { definition: inTooDeep, cards: inTooDeepCards, textKey: 'inTooDeep' },
   { definition: devilReef, cards: devilReefCards, textKey: 'devilReef' },
   { definition: horrorInHighGear, cards: horrorInHighGearCards, textKey: 'horrorInHighGear' },
+  { definition: aLightInTheFog, cards: lightInTheFogCards, textKey: 'aLightInTheFog' },
 ];
 
 /** Every playable campaign, in play order. */

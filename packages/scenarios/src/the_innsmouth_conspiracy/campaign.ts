@@ -8,6 +8,7 @@ import {
   logSays,
   record,
 } from '@arkham/engine';
+import { aLightInTheFog } from '../a_light_in_the_fog/scenario';
 import { devilReef } from '../devil_reef/scenario';
 import { horrorInHighGear } from '../horror_in_high_gear/scenario';
 import { inTooDeep } from '../in_too_deep/scenario';
@@ -176,12 +177,13 @@ const OUT_FOR_BLOOD = (
 /**
  * The Innsmouth Conspiracy, as far as it is imported: The Pit of Despair, Interlude I, Puzzle
  * Pieces, The Vanishing of Elina Harper, Interlude II, The Syzygy, In Too Deep, Devil Reef,
- * Interlude III, Beneath the Waves, and Horror in High Gear. Its bag is the campaign guide's, the same in every scenario.
- * The log lists the memories the flashbacks recovered ("Memories Recovered"), which later
+ * Interlude III, Beneath the Waves, Horror in High Gear and A Light in the Fog. Its bag is the
+ * campaign guide's, the same in every scenario. The log lists the memories the flashbacks recovered ("Memories Recovered"), which later
  * scenarios count and read by name, and notes the mission's outcome, each Suspect out for blood,
  * the Hideout underlined under "Possible Hideouts", how In Too Deep ended, the tide and The Terror
- * of Devil Reef's fate, which story assets were brought to the lighthouse, and whether the
- * investigators reached Falcon Point before sunrise.
+ * of Devil Reef's fate, which story assets were brought to the lighthouse, whether the
+ * investigators reached Falcon Point before sunrise, and whether they possess the map of and the
+ * key to Y'ha-nthlei.
  */
 export const theInnsmouthConspiracy: CampaignDefinition = {
   id: campaignDefinitionId('the-innsmouth-conspiracy'),
@@ -191,6 +193,7 @@ export const theInnsmouthConspiracy: CampaignDefinition = {
     inTooDeep.id,
     devilReef.id,
     horrorInHighGear.id,
+    aLightInTheFog.id,
   ],
   chaosBag: thePitOfDespair.chaosBag,
   interludes: [PUZZLE_PIECES, THE_SYZYGY, BENEATH_THE_WAVES],
@@ -210,6 +213,8 @@ export const theInnsmouthConspiracy: CampaignDefinition = {
       INNSMOUTH_STORY.theHeaddressWasBroughtToTheLighthouse,
       INNSMOUTH_STORY.reachedFalconPointBeforeSunrise,
       INNSMOUTH_STORY.reachedFalconPointAfterSunrise,
+      INNSMOUTH_STORY.possessAMapOfYhanthlei,
+      INNSMOUTH_STORY.possessTheKeyToYhanthlei,
     ],
     sheets: [{ kind: 'nameList', record: INNSMOUTH_STORY.memoriesRecovered }],
   },
