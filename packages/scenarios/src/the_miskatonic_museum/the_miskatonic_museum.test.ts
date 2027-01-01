@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  zoneKey,
   boardView,
   campaign,
   cardDbWith,
@@ -290,6 +291,54 @@ describe('The Miskatonic Museum Exhibit Halls', () => {
       expect(current(after, 'act')).toBe(codes.searchingForTheTome);
     },
   );
+});
+
+describe("The Miskatonic Museum Halls' action", () => {
+  /**
+   * After act 1, the tank's turn in the revealed Museum Halls, holding `clues` clues, with the seeker
+   * still at the entrance: two investigators, so the action costs 2 clues, only the tank's count.
+   */
+  const tankInTheHalls = (clues: number) => {
+    const afterAct1 = stateAfter(ctx, started(), { type: 'Advance', deck: 'act' });
+    const halls = onlyCopyOf(afterAct1, codes.museumHalls);
+    return {
+      halls,
+      state: runFrom(ctx, afterAct1, [
+        { type: 'MoveInvestigator', investigatorId: tank, to: halls },
+        { type: 'AdjustInvestigator', investigatorId: tank, token: 'clue', delta: clues },
+        { type: 'NextPhase' },
+        { type: 'StartTurn', investigatorId: tank },
+      ]).state,
+    };
+  };
+
+  it('puts the top Exhibit Hall into play, unrevealed, for 2 clues from the tank', () => {
+    const { state, halls } = tankInTheHalls(2);
+    const top = state.order[zoneKey({ kind: 'scenarioDeck', deck: EXHIBIT_DECK })]![0]!;
+
+    const after = runFrom(ctx, state, [
+      { type: 'UseCardAction', investigatorId: tank, cardId: halls, action: 0 },
+    ]).state;
+
+    expect(after.cards[top]).toMatchObject({
+      zone: { kind: 'location', mapId: MUSEUM },
+      faceUp: false,
+    });
+    expect(after.investigators.find(({ id }) => id === tank)?.tokens.clue).toBeUndefined();
+  });
+
+  it('is refused with only 1 clue in the group', () => {
+    const { state, halls } = tankInTheHalls(1);
+
+    expect(
+      rejectionFrom(ctx, state, {
+        type: 'UseCardAction',
+        investigatorId: tank,
+        cardId: halls,
+        action: 0,
+      }).code,
+    ).toBe('cardActionCostUnpaid');
+  });
 });
 
 describe('The Miskatonic Museum act 3', () => {

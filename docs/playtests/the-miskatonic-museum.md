@@ -26,7 +26,7 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 
 **The Exhibit Halls; act 2, Night at the Museum or Breaking and Entering**
 
-- [ ] The Museum Halls' action (spend 1 clue per investigator as a group to put the top Exhibit Hall into play, unrevealed) is done by hand: pay the clues and put the top card into play from the Exhibit deck. It connects to the Museum Halls at once.
+- [ ] The Museum Halls' action spends 1 clue per investigator as a group and puts the top Exhibit Hall into play, unrevealed; place it on the map. It connects to the Museum Halls at once.
 - [ ] Each Exhibit Hall shows its own symbol once revealed and connects as its card prints.
 - [ ] Either act 2 advances on its own as an investigator enters the Restricted Hall.
 
