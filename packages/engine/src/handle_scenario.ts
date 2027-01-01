@@ -261,7 +261,13 @@ export function handleReplaceStageDeck(
   ];
 }
 
-/** `SkipToStage`: the cards before the first one of `stage` leave the game, and it becomes current. */
+/**
+ * `SkipToStage`: the cards before the first one of `stage` leave the game, and it becomes current.
+ * A skipped act's tokens go back to the pool. A skipped agenda still advances ("Advance the agenda
+ * directly to agenda 2a (do not resolve agenda 1b)", A Light in the Fog's act 1b): the doom on
+ * each card in play goes as on any agenda advance, and the doom the agenda keeps and hands on
+ * (`OnAdvance.passesOn`, "Move all doom on it to the next agenda") goes onto the new current card.
+ */
 export function handleSkipToStage(
   ctx: EngineContext,
   state: GameState,
@@ -273,13 +279,24 @@ export function handleSkipToStage(
     (id) => cardStats(ctx.cards, requireCard(state.cards, id).code).stage?.number === cmd.stage,
   );
   if (target === undefined || deck.indexOf(target) <= deck.indexOf(current.id)) return [];
-  return [
-    ...clearTokensEvents(current),
-    ...deck
-      .slice(0, deck.indexOf(target))
-      .map((id) => moveCardEvent(requireCard(state.cards, id), { kind: 'outOfGame' })),
-    currentCardChanged(cmd, target),
-  ];
+  const leaving = deck
+    .slice(0, deck.indexOf(target))
+    .map((id) => moveCardEvent(requireCard(state.cards, id), { kind: 'outOfGame' }));
+  if (cmd.deck === 'act')
+    return [...clearTokensEvents(current), ...leaving, currentCardChanged(cmd, target)];
+  // An agenda deck advancing removes all doom from each card in play (Rules Reference, "Act Deck
+  // and Agenda Deck"), the skipped agenda's own too unless it keeps it (`keepsDoomOn`); only doom
+  // it keeps can be handed on, as on an ordinary advance.
+  const doomCleared = doomRemoval(ctx, state, current);
+  const ownDoomGoes = doomCleared.some((event) => 'cardId' in event && event.cardId === current.id);
+  const handedOn = passedTokens(ctx, current, target).filter(
+    (event) => !(ownDoomGoes && event.token === 'doom'),
+  );
+  const handled = new Set(handedOn.map((event) => event.token));
+  const ownTokens = clearTokensEvents(current).filter(
+    (event) => !handled.has(event.token) && !(ownDoomGoes && event.token === 'doom'),
+  );
+  return [...handedOn, ...ownTokens, ...doomCleared, ...leaving, currentCardChanged(cmd, target)];
 }
 
 /**

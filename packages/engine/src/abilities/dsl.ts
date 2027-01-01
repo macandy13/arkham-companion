@@ -2905,7 +2905,8 @@ export function replaceStageDeck(deck: StageDeck, card: RelativeCard): AbilityEf
 
 /**
  * "If it is act 1a, skip directly to act 2a" (`SkipToStage`), written `skipToStage('act', 2)`: no
- * reverse side resolves, and nothing happens from act 2 on.
+ * reverse side resolves, and nothing happens from act 2 on. A skipped agenda still removes the doom
+ * in play and hands on the doom it keeps, as on any agenda advance.
  */
 export function skipToStage(deck: StageDeck, stage: number): AbilityEffect {
   return { type: 'SkipToStage', deck, stage };

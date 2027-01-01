@@ -1431,12 +1431,15 @@ export interface ReplaceStageDeck {
 }
 
 /**
- * "If it is act 1a, skip directly to act 2a" (Sealed Passage): the first card of `deck` with the
- * printed stage number `stage` becomes current. The current card, its tokens back to the pool, and
- * any between leave the game without turning to their reverse sides, as nothing advances; the later
- * cards stay in the deck. Changes nothing when that stage is current already or lies behind it.
- * Produces `TokensChanged` for the current card's tokens, `CardMoved` for each card leaving, then
- * `CurrentCardChanged`.
+ * "If it is act 1a, skip directly to act 2a" (Sealed Passage), "Advance the agenda directly to
+ * agenda 2a (do not resolve agenda 1b)" (A Light in the Fog's act 1b): the first card of `deck`
+ * with the printed stage number `stage` becomes current. The current card and any between leave the
+ * game without turning to their reverse sides; the later cards stay in the deck. A skipped act's
+ * tokens go back to the pool. A skipped agenda still advances, so the doom on each card in play is
+ * removed as on any agenda advance (`doomRemoval`) and the agenda hands on the doom it keeps
+ * (`OnAdvance.passesOn`, "Move all doom on it to the next agenda"). Changes nothing when that
+ * stage is current already or lies behind it. Produces `TokensChanged` for the tokens removed or
+ * handed on, `CardMoved` for each card leaving, then `CurrentCardChanged`.
  */
 export interface SkipToStage {
   type: 'SkipToStage';
