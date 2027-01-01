@@ -2,7 +2,7 @@ import { assertNever } from '@arkham/util';
 import type { InstanceId, MapId, NoticePlace, Zone } from '@arkham/engine';
 
 /** The side of the map's frame a place panned out of view lies beyond. */
-export type FrameSide = 'left' | 'right' | 'top' | 'bottom';
+type FrameSide = 'left' | 'right' | 'top' | 'bottom';
 
 /**
  * Where on the screen a note is pinned (MT.2): the element that shows the place, lit by a ring;
