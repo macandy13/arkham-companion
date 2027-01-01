@@ -51,6 +51,7 @@ import {
   cluesLeftToDiscover,
   discoverableClues,
   isClosedToEnemy,
+  isKeptInPlace,
   requireNotRestricted,
   requireNotRestrictedFor,
 } from './restrictions';
@@ -84,6 +85,14 @@ export function handleMoveInvestigator(
   // Only here, not in `investigatorMoveEvents`: being placed on the map is no move, a swap is
   // none for card effects (RR "Switch and Swap"), and an effect that removes the location moves
   // its investigators anyway, as "cannot move" never leaves one at no location (FAQ 1.21).
+  // A card's effect that would move an investigator a card keeps where they are (Entombed, No
+  // Turning Back) leaves them there and resolves the rest, as "cannot" outranks the instruction
+  // (RR "Cannot"; Tomb of the Ancients' climb still connects the two locations). The players' own
+  // move stays refused, so the move buttons stay off.
+  if (from !== undefined && cmd.source !== undefined) {
+    const investigator = activeInvestigator(state, cmd.investigatorId);
+    if (isKeptInPlace(ctx, state, investigator)) return [];
+  }
   if (from !== undefined) {
     requireNotRestrictedFor(ctx, state, cmd.investigatorId, 'move', 'self');
     requireNotRestricted(ctx, state, requireCard(state.cards, from), 'leave', cmd.investigatorId);
