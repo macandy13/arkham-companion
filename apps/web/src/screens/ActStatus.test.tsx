@@ -202,8 +202,9 @@ describe('ActStatus', () => {
         }),
       );
 
+      const details = screen.getByRole('dialog', { hidden: true, name: 'ritual_act' });
       expect(
-        screen.getByRole('button', { hidden: true, name: 'Read Hunted by Corsairs' }),
+        within(details).getByRole('button', { hidden: true, name: 'Read Hunted by Corsairs' }),
       ).toBeDefined();
     },
   );
