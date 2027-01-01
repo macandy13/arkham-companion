@@ -1,0 +1,25 @@
+{
+  "head": "82bb95ca2bdcb7122b497d7a19015ea100750a18",
+  "behaviours": [
+    {
+      "texts": [
+        "{{count}} card attached to {{card}}"
+      ],
+      "test": "game_screen.spec.ts › Frozen in Fear attached to the agenda, fanned at its corner and tucked under the details it opens",
+      "tablet": {
+        "after": "after-spotlight-5270e11b7df01d3e6458-9d5a1dad817becc14c5d-0-4.png"
+      },
+      "phone": {}
+    },
+    {
+      "texts": [],
+      "test": "lifecycle.spec.ts › a game is started resumed managed and backed up",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-flow-picture_lifecycle.spec.ts_a-game-is-started-resumed-managed-and-backed-up.png",
+        "after": "after-golden-flow-picture_lifecycle.spec.ts_a-game-is-started-resumed-managed-and-backed-up.png"
+      },
+      "phone": {}
+    }
+  ]
+}
