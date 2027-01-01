@@ -223,7 +223,7 @@ export interface ConnectionRule {
  * - `passesOn`: the tokens it hands on ("When this act advances, move all of the breaches on it to
  *   the next act", In the Clutches of Chaos's acts 1). They go onto the card that becomes current
  *   in its place once its reverse side has resolved, as the next card is not in play before that;
- *   none when no card follows, and the same when an effect skips it to a later stage
+ *   none when no card follows, and for an agenda the same when an effect skips it to a later stage
  *   (`SkipToStage`). An agenda still loses its doom first, as every advancing agenda does, so it
  *   hands on only the doom its reverse side places ("place 1 doom on agenda 2a as it is revealed",
  *   Threads of Fate's Three Fates), unless it keeps its own (`keepsDoomOn: ['agenda']`): "Move all
