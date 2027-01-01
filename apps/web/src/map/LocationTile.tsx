@@ -31,7 +31,6 @@ import { useCardPicture } from '../catalog/cardImages';
 import { plainCardText } from '../catalog/cardText';
 import { cardActionCaption } from '../screens/ActionRow';
 import { useCountChange } from '../screens/countChange';
-import { signed } from '../tokens/tokenValue';
 import { useDoubleTap } from '../screens/useDoubleTap';
 import { heldTokens, type GameTokenKind } from '../tokens/GameToken';
 import { keyName } from '../tokens/keyName';
@@ -428,9 +427,9 @@ function Grip({
 /**
  * The location's shroud, a disc with its number on the face, centred on `centre`, in face units
  * on the tile and in scan units on the portrait card (`LocationCard`), `radius` large.
- * When the cards in play change it from the `printed` one (Obscuring Fog: +2), the number shows
- * the shroud now and a red badge on the disc's upper right the change, so the players see at a
- * glance that a card raised it; assistive technology reads both. A change of the value plays its
+ * When the cards in play change it from the `printed` one (Obscuring Fog: +2), the disc shows the
+ * printed number struck and the shroud now beside it, red when it is harder to investigate and
+ * green when easier (the drawing's `ChangedNumber`); assistive technology reads both. A change of the value plays its
  * effect (`RisingDelta`).
  */
 export function Shroud({
@@ -447,7 +446,7 @@ export function Shroud({
   const { t } = useTranslation();
   const change = useCountChange(value);
   const modified = value - printed;
-  const badge = shroudBadgeCentre({ x, y }, radius);
+  const struck = { x: x - radius * SHROUD_PRINTED_OFFSET, half: radius * SHROUD_STRIKE_HALF };
   return (
     <g
       key={change?.key}
@@ -462,33 +461,37 @@ export function Shroud({
       data-modified={modified === 0 ? undefined : ''}
     >
       <circle cx={x} cy={y} r={radius} />
-      <text x={x} y={y}>
-        {value}
-      </text>
-      {modified !== 0 && (
-        <g data-part="change">
-          <circle cx={badge.x} cy={badge.y} r={radius * SHROUD_BADGE_SHARE} />
-          <text x={badge.x} y={badge.y}>
-            {signed(modified)}
+      {modified === 0 ? (
+        <text x={x} y={y}>
+          {value}
+        </text>
+      ) : (
+        <>
+          <g data-part="printed">
+            <text x={struck.x} y={y}>
+              {printed}
+            </text>
+            <line x1={struck.x - struck.half} x2={struck.x + struck.half} y1={y} y2={y} />
+          </g>
+          <text
+            x={x + radius * SHROUD_NOW_OFFSET}
+            y={y}
+            data-change={modified < 0 ? 'helps' : 'hurts'}
+          >
+            {value}
           </text>
-        </g>
+        </>
       )}
       <RisingDelta change={change} x={x} y={y - radius} />
     </g>
   );
 }
 
-/** The red badge with a shroud's change: half as large as the disc, so "+2" stays readable. */
-const SHROUD_BADGE_SHARE = 0.5;
-
-/**
- * Where the badge of a changed shroud sits on the disc of `radius` centred on `disc`: on its rim at the upper
- * right, towards the art, so it never leaves the tile at its lower left corner.
- */
-function shroudBadgeCentre(disc: Point, radius: number): Point {
-  const reach = radius * Math.SQRT1_2;
-  return { x: disc.x + reach, y: disc.y - reach };
-}
+/** Where a changed shroud's two numbers stand in its disc, in shares of its radius from the centre. */
+const SHROUD_PRINTED_OFFSET = 0.5;
+const SHROUD_NOW_OFFSET = 0.28;
+/** Half the width of the line through the printed shroud, a little wider than its digit. */
+const SHROUD_STRIKE_HALF = 0.3;
 
 /**
  * The location's abilities as pills at the top of the art on the right, one line each, so the players see on the map what a location offers or does to them before they move

@@ -1,0 +1,21 @@
+/* A number changed in play (`ChangedNumber`): the printed one struck and small, the one now in colour. */
+#app s:has(+ [data-change]) {
+  margin-inline-end: var(--space-1);
+  font-family: var(--font-family);
+  font-size: var(--change-printed-size);
+  font-style: normal;
+  font-variant-numeric: lining-nums;
+  opacity: var(--change-printed-opacity);
+  text-decoration-color: var(--color-pencil);
+  text-decoration-thickness: var(--change-strike-width);
+}
+
+#app [data-change='helps'] {
+  color: var(--color-change-helps);
+  font-weight: bold;
+}
+
+#app [data-change='hurts'] {
+  color: var(--color-change-hurts);
+  font-weight: bold;
+}

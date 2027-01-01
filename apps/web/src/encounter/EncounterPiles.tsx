@@ -87,7 +87,7 @@ function FaceUpTop({ card }: { card: EncounterCardView }) {
 
 /**
  * A scenario's second encounter deck (`SecondEncounterPilesView`, The Wages of Sin's Spectral
- * deck) beside the standard one, drawn the same way: an upright encounter card back with the cards
+ * deck) beside the standard one, drawn the same way: an upright card back of its own with the cards
  * left on its token and its own discard pile fanned at its corner. The deck opens the encounter
  * dialog on its draw buttons, the pile on its cards.
  */
@@ -109,7 +109,7 @@ export function SecondEncounterPiles({
         data-encounter-deck={second.name}
         onClick={() => setOpen('deck')}
       >
-        <EncounterBack />
+        <EncounterBack deck={second.name} />
         <Token
           kind="cards"
           count={count}
@@ -144,7 +144,7 @@ export function SecondEncounterPiles({
 
 /**
  * A deck of the scenario's own (`ScenarioDeckView`, The Midnight Masks' Cultist deck) in its own
- * header place beside the encounter deck, drawn the same way: an upright encounter card back with
+ * header place beside the encounter deck, drawn the same way: an upright card back of its own with
  * the cards left on its token. A tap opens the encounter dialog on it, to draw, search or shuffle.
  */
 export function ScenarioDeckPile({ deck, ...props }: PileProps & { deck: ScenarioDeckView }) {
@@ -159,7 +159,7 @@ export function ScenarioDeckPile({ deck, ...props }: PileProps & { deck: Scenari
         data-scenario-deck={deck.deck}
         onClick={() => setOpen(true)}
       >
-        <EncounterBack />
+        <EncounterBack deck={deck.deck} />
         <Token
           kind="cards"
           count={count}

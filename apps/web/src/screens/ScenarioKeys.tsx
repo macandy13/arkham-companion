@@ -16,11 +16,11 @@ import { SplitAction, type ActionWay } from './SplitAction';
 
 /**
  * The scenario's keys (MC8.12b, `BoardView.keys`) on the scenario page (`ScenarioDetails`), in a
- * section of their own under the chaos token rows: each key a boxed row with its token, its name
+ * section of their own under the chaos token rows: each key a ruled row with its token, its name
  * and where it is now (set aside, on a card or with the investigator who controls it), and its own
  * Move to… pill, whose menu lists every other place it can go, each a `MoveKey` the players carry
  * out by hand, as a card's "place the [skull] key on …" or a correction asks. The heading and the
- * boxes keep a key from reading as one more token modifier, and the pill sits on the key it moves.
+ * rows' rules keep a key from reading as one more token modifier, and the pill sits on the key it moves.
  * The set-aside keys have no other place on the screen, and the list lets the players see every
  * key at once, which For the Greater Good's act asks about ("if the investigators control the …
  * keys"). Taking and giving keys by the rules sit on the location's details. None in a scenario

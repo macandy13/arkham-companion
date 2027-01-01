@@ -127,13 +127,12 @@
 
 /*
  * What the app already did (an advancing card's back, ReverseSidePage, the upkeep's resource): its
- * box filled in ink with the tick in paper, printed rather than written, so it reads apart from the
- * players' own ticks and can't be unticked; read, not struck through.
+ * tick printed with no box round it, so it reads apart from the players' own ticks and shows that it
+ * can't be unticked; read, not struck through.
  */
 #app fieldset[data-tasks] > label[data-done]::before {
-  border-color: var(--color-ink-muted);
-  background: var(--color-ink-muted);
-  color: var(--color-paper);
+  border-color: transparent;
+  color: var(--color-ink-muted);
   font-family: var(--font-family);
   font-size: var(--font-size-note);
 }

@@ -10,9 +10,9 @@ import type {
 } from '@arkham/engine';
 import { useDoubleTap } from '../screens/useDoubleTap';
 import { usePlay } from '../screens/PlayContext';
-import { GameToken } from '../tokens/GameToken';
 import { TokenBubble } from '../tokens/TokenBubble';
 import { CardDetails } from './CardDetails';
+import { PointsLeft } from './PointsLeft';
 import { PutAssetDialog } from './PutAssetIntoPlay';
 
 /** A card in an investigator's play area with health or sanity (`CardFaceView.limits`). */
@@ -31,7 +31,7 @@ export function alliesOf(board: BoardView, investigator: InvestigatorId): readon
 /**
  * The allies and other assets with health or sanity an investigator controls (`CardFaceView.limits`),
  * each a slim row under their card, two side by side: its name, then the health and sanity it has
- * left with the damage and horror tokens' faces (`AllyRow`). The players usually have one or two,
+ * left on the printed heart and brain (`PointsLeft`). The players usually have one or two,
  * so a row takes far less room than a small card. A small + at the end of the last row puts
  * another one into play (`PutAssetDialog`), once the catalog has the assets and while the
  * investigator is still in the game; without any ally the
@@ -129,22 +129,10 @@ function AllyRow({
         {card.name}
       </button>
       {health !== undefined && (
-        <Left
-          kind="damage"
-          left={health - damage}
-          max={health}
-          low={healthLow}
-          onDoubleTap={setBubbleAnchor}
-        />
+        <Left kind="damage" left={health - damage} max={health} onDoubleTap={setBubbleAnchor} />
       )}
       {sanity !== undefined && (
-        <Left
-          kind="horror"
-          left={sanity - horror}
-          max={sanity}
-          low={sanityLow}
-          onDoubleTap={setBubbleAnchor}
-        />
+        <Left kind="horror" left={sanity - horror} max={sanity} onDoubleTap={setBubbleAnchor} />
       )}
       {bubbleAnchor && (
         <TokenBubble
@@ -173,22 +161,19 @@ function AllyRow({
 }
 
 /**
- * What is left of an ally's health (`damage`) or sanity (`horror`): the token's face, the count
- * left and the printed value after it ("2/3"), named in words for screen readers; the count turns
- * red while it is `low`, one wound from defeat. A double tap on it opens the ally's bubble
- * (`onDoubleTap`), where the players look for its damage and horror rather than on its name.
+ * What is left of an ally's health (`damage`) or sanity (`horror`): the
+ * printed heart or brain with the number left (`PointsLeft`), named in words for screen readers. A
+ * double tap on it opens the ally's bubble (`onDoubleTap`), where the players look for its damage and horror rather than on its name.
  */
 function Left({
   kind,
   left,
   max,
-  low,
   onDoubleTap,
 }: {
   kind: 'damage' | 'horror';
   left: number;
   max: number;
-  low: boolean;
   onDoubleTap: (value: HTMLElement) => void;
 }) {
   const { t } = useTranslation();
@@ -199,11 +184,8 @@ function Left({
       onClick={tap}
       aria-label={t(`allies.${kind}Left`, { left, max })}
       data-left={kind}
-      data-low={low || undefined}
     >
-      <GameToken kind={kind} />
-      <data value={left}>{left}</data>
-      <span>{t('allies.of', { max })}</span>
+      <PointsLeft kind={kind === 'damage' ? 'health' : 'sanity'} left={left} max={max} />
     </span>
   );
 }
