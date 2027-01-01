@@ -684,6 +684,32 @@ export function inTheParlorExport(title: string): Buffer {
 }
 
 /**
+ * Like `houseOpenedExport`, but the Parlor is revealed with Lita Chantler standing in it with 2
+ * clues, beside a Ghoul Minion, all by hand: a story asset lying at a location, as Threads of
+ * Fate's acts put Bystanders into play, which the map draws as a token beside the enemy.
+ */
+export function litaInTheParlorExport(title: string): Buffer {
+  const table = houseOpened(theGathering);
+  const parlor = cardIn(table, GATHERING_CODES.parlor);
+  const lita = cardIn(table, GATHERING_CODES.litaChantler);
+  table.play({ type: 'RevealLocation', locationId: parlor });
+  table.play({
+    type: 'ManualAdjust',
+    adjustment: { kind: 'moveCard', cardId: lita, to: { kind: 'atLocation', locationId: parlor } },
+  });
+  table.play({
+    type: 'SpawnEnemy',
+    enemyId: cardIn(table, GATHERING_CODES.ghoulMinion),
+    at: parlor,
+  });
+  table.play({
+    type: 'ManualAdjust',
+    adjustment: { kind: 'tokens', cardId: lita, token: 'clue', delta: 2 },
+  });
+  return exportOf(title, table, 'lita_in_the_parlor');
+}
+
+/**
  * Like `houseOpenedExport`, but Roland Banks controls Lita Chantler, as after her Parley at the
  * Parlor; put into their play area by hand to keep the script short.
  */
