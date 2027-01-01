@@ -1,5 +1,5 @@
 {
-  "head": "823dd34bb29a25e291ae0cd02b2f76d44c85afd4",
+  "head": "ff6fdd8fedf466dfa1272bb24e394d26a560b530",
   "behaviours": [
     {
       "texts": [
@@ -24,6 +24,19 @@
         "after": "after-golden-screenshot_shots_game_screen.spec.ts_Roland-Banks-spending-a-resource-while-the-inv-26bca-on-is-lowered-his-resource-bubble-on-the-table.png"
       },
       "phone": {}
+    },
+    {
+      "texts": [],
+      "test": "new_game_screen.spec.ts › a quick game s first step with Return to The Gathering after The Devourer Below",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-screenshot_shots_new_game_screen.spec.ts_a-quick-game-s-first-step-with-Return-to-The-Gathering-after-The-Devourer-Below.png",
+        "after": "after-golden-screenshot_shots_new_game_screen.spec.ts_a-quick-game-s-first-step-with-Return-to-The-Gathering-after-The-Devourer-Below.png"
+      },
+      "phone": {
+        "before": "before-golden-screenshot-phone_shots_new_game_screen.spec.ts_a-quick-game-s-first-step-with-Return-to-The-Gathering-after-The-Devourer-Below.png",
+        "after": "after-golden-screenshot-phone_shots_new_game_screen.spec.ts_a-quick-game-s-first-step-with-Return-to-The-Gathering-after-The-Devourer-Below.png"
+      }
     }
   ]
 }
