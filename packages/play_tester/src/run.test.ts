@@ -34,17 +34,27 @@ describe('the runs of a seed', () => {
     expect(new Set(runsFrom(7, 10, ['wild']).map(({ style }) => style))).toEqual(new Set(['wild']));
   });
 
-  it('plays about three in five runs realistic, one in five shortcut and one in five wild', () => {
+  it('plays only the scenario asked for', () => {
+    expect(
+      new Set(
+        runsFrom(7, 10, undefined, [scenarioId('the-gathering')]).map(({ scenario }) => scenario),
+      ),
+    ).toEqual(new Set(['the-gathering']));
+  });
+
+  it('plays about half the runs realistic, one in five shortcut, one in five wild and one in ten superman', () => {
     const styles = runsFrom(7, 400).map(({ style }) => style);
     const share = (style: PlayStyle) =>
       styles.filter((played) => played === style).length / styles.length;
 
-    expect(share('realistic')).toBeGreaterThan(0.5);
-    expect(share('realistic')).toBeLessThan(0.7);
+    expect(share('realistic')).toBeGreaterThan(0.4);
+    expect(share('realistic')).toBeLessThan(0.6);
     expect(share('shortcut')).toBeGreaterThan(0.1);
     expect(share('shortcut')).toBeLessThan(0.3);
     expect(share('wild')).toBeGreaterThan(0.1);
     expect(share('wild')).toBeLessThan(0.3);
+    expect(share('superman')).toBeGreaterThan(0.05);
+    expect(share('superman')).toBeLessThan(0.15);
   });
 
   it('plays Hard and Expert in about one run in five', () => {

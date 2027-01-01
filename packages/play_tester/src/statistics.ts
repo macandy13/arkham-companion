@@ -190,6 +190,24 @@ export function statisticsReport(games: readonly GameStatistics[]): string {
 }
 
 /**
+ * Per scenario of `games`, by id, the resolutions they reached with how often, then those none reached,
+ * one line each: after a `superman` run (`pnpm playtest --style superman`), a resolution still
+ * never reached is one play may not get to at all.
+ */
+export function resolutionCoverage(games: readonly GameStatistics[]): string {
+  return groupBy(games, ({ scenario }) => scenario)
+    .sort((a, b) => a.key.localeCompare(b.key))
+    .map(({ key, items: played }) => {
+      const reached: Record<string, number> = {};
+      for (const { outcome, resolutions } of played)
+        if (resolutions.some((resolution) => resolution === outcome)) addCount(reached, outcome);
+      const never = neverReached(played).join(', ') || 'none';
+      return `${key}: reached ${byCountDescending(reached)}; never ${never}`;
+    })
+    .join('\n');
+}
+
+/**
  * The resolutions of the scenario `games` played that none of them reached, in the guide's order:
  * the paths behind them went untested.
  */
