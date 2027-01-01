@@ -111,6 +111,7 @@ export function handleAdvance(
   asked: Advance & AskedByCard,
 ): Event[] {
   const cmd = ownDeck(state, asked);
+  if (isAdvancing(state, cmd)) return [];
   if (cmd.to !== undefined && !advanceTargets(ctx, state, cmd).includes(cmd.to))
     throw new CommandRejected({ code: 'notAnAdvanceTarget', deck: cmd.deck, cardId: cmd.to });
   const cleared =
@@ -131,6 +132,26 @@ export function handleAdvance(
     // Requested with the flip, so the back's own abilities, which the flip triggers, wait for it.
     ...(read === undefined ? [] : [{ type: 'DecisionRequested' as const, decision: read }]),
   ];
+}
+
+/** Turns a stage card that is face down to its front, as a deck's current card always shows it. */
+function turnFaceUp(card: CardInstance): CardFlipped[] {
+  return card.faceUp ? [] : [{ type: 'CardFlipped', cardId: card.id, faceUp: true }];
+}
+
+/**
+ * Whether the deck's current card is already advancing: turned to its reverse side, which is
+ * resolving. The front's forced abilities stay active meanwhile (Arkham Grimoire, "Act Deck and
+ * Agenda Deck", step 2), so A Light in the Fog's agenda 2, "When an investigator is captured:
+ * Advance this agenda", hears the captures its own back makes; advancing it again then does
+ * nothing, as it is already advancing (our reading; no ruling found). A card that became act and
+ * agenda at once (`BecomeActAndAgenda`) shows that side as its face, so it is not advancing.
+ */
+function isAdvancing(state: GameState, ref: DeckRef): boolean {
+  const current = currentCardId(state, ref.deck, ref.number);
+  if (current === undefined || state.cards[current]?.faceUp !== false) return false;
+  const other = ref.deck === 'agenda' ? 'act' : 'agenda';
+  return !currentCardIds(state, other).includes(current);
 }
 
 /**
@@ -228,7 +249,7 @@ export function handleResetDeck(
       const card = requireCard(state.cards, id);
       return [
         moveCardEvent(card, deckZone(cmd), index),
-        ...(card.faceUp ? [] : [{ type: 'CardFlipped' as const, cardId: id, faceUp: true }]),
+        ...turnFaceUp(card),
         ...(id === to ? [] : clearTokensEvents(card)),
       ];
     }),
@@ -254,9 +275,7 @@ export function handleReplaceStageDeck(
     ...clearTokensEvents(current),
     ...leaving.map((id) => moveCardEvent(requireCard(state.cards, id), { kind: 'outOfGame' })),
     moveCardEvent(replacement, deckZone(cmd), 0),
-    ...(replacement.faceUp
-      ? []
-      : [{ type: 'CardFlipped' as const, cardId: replacement.id, faceUp: true }]),
+    ...turnFaceUp(replacement),
     currentCardChanged(cmd, replacement.id),
   ];
 }
@@ -333,10 +352,7 @@ export function completeAdvance(
   if (state.agenda.current === card.id && state.act.current === card.id) return [];
   // Its reverse side flipped it back over (`FlipBackOver`): it stays current, even as the last card.
   if (state.meta.flippingBack === card.id)
-    return [
-      ...(card.faceUp ? [] : [{ type: 'CardFlipped' as const, cardId: card.id, faceUp: true }]),
-      currentCardChanged(cmd, card.id),
-    ];
+    return [...turnFaceUp(card), currentCardChanged(cmd, card.id)];
   const nextId = to ?? nextCardId(state, cmd, card.id);
   // A question that chose no resolution (a prey tie, say) leaves the fallback to end it.
   const decided = state.meta.ended === true || (asked && resolution === undefined);
@@ -477,9 +493,8 @@ function toTopOfDeck(
   return [
     ...skipped.map((id) => moveCardEvent(requireCard(state.cards, id), { kind: 'outOfGame' })),
     moveCardEvent(card, deckZone(ref), 0),
-    // A set-aside card comes in face down; as the current card it shows its front, whose
-    // abilities the current act or agenda hears (`objectiveCards`).
-    ...(card.faceUp ? [] : [{ type: 'CardFlipped' as const, cardId, faceUp: true }]),
+    // A set-aside card may wait face down; as the current card it shows its front (side a).
+    ...turnFaceUp(card),
   ];
 }
 

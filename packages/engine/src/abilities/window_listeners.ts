@@ -126,18 +126,9 @@ export function listeners(
 /**
  * The cards whose objectives an event can fulfil: the current agenda, then the current act, a
  * fixed order for the lead's choice between simultaneous forced effects (M1V). Only the current
- * ones, so a used-up act or agenda never fires again, and only face up: one turned to its reverse
- * side as it advances shows none of its front's abilities while that side resolves (unless that
- * side made it act and agenda at once), so A Light in
- * the Fog's agenda 2b, which captures everyone, doesn't advance agenda 2 again by its front's "When
- * an investigator is captured: Advance this agenda".
+ * ones, so a used-up act or agenda never fires again.
  */
 function objectiveCards(state: GameState): InstanceId[] {
   // One card that is act and agenda at once (`BecomeActAndAgenda`) fulfils its objective once.
-  const agendas = currentCardIds(state, 'agenda');
-  const acts = currentCardIds(state, 'act');
-  // A reverse side that became act and agenda (`BecomeActAndAgenda`) is that card's face now.
-  const showsItsFront = (id: InstanceId) =>
-    state.cards[id]?.faceUp !== false || (agendas.includes(id) && acts.includes(id));
-  return unique([...agendas, ...acts]).filter(showsItsFront);
+  return unique([...currentCardIds(state, 'agenda'), ...currentCardIds(state, 'act')]);
 }
