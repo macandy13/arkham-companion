@@ -352,6 +352,18 @@ describe('placing each key an investigator controls (placeYourKeysOn)', () => {
     ]);
   });
 
+  it('places nothing on the Vault while Alice controls no key, all three still set aside', () => {
+    const table = seizedLodge();
+
+    table.play({ type: 'Advance', deck: 'agenda' });
+
+    expect(table.board.keys).toEqual([
+      { key: 'red', place: { kind: 'setAside' } },
+      { key: 'blue', place: { kind: 'setAside' } },
+      { key: 'black', place: { kind: 'setAside' } },
+    ]);
+  });
+
   it('puts only the red key on the Vault when only black and red count, Alice keeping the blue one', () => {
     const table = seizedLodge();
     table.play({ type: 'Advance', deck: 'agenda' });
