@@ -124,7 +124,7 @@ describe('DecisionDialog', () => {
     expect(screen.queryByText('Resources')).toBeNull();
   });
 
-  it('names the card that raises the shroud under the test line', () => {
+  it('strikes the printed shroud and names the card that raises it', () => {
     const fog = instanceId('fog');
     const table = PlayTable.start(
       newGame()
@@ -148,9 +148,10 @@ describe('DecisionDialog', () => {
     renderFirstDecision(table);
 
     expect(screen.getByText('Intellect test (4)')).toBeDefined();
-    expect(screen.getByRole('list', { name: 'Difficulty' }).textContent).toBe(
-      'Printed 2Obscuring Fog +2',
-    );
+    const against = screen.getByRole('list', { name: 'Difficulty' });
+    expect(against.textContent).toBe('Obscuring Fog +2');
+    expect(against.parentElement?.querySelector('s')?.textContent).toBe('2');
+    expect(against.parentElement?.querySelector('[data-change="hurts"]')?.textContent).toBe('4');
   });
 
   it("lists the card that lowers alder's intellect among the skill value's terms", () => {
@@ -179,11 +180,13 @@ describe('DecisionDialog', () => {
 
     renderFirstDecision(table);
 
-    expect(
-      within(screen.getByRole('list', { name: 'Skill value' }))
-        .getAllByRole('listitem')
-        .map((term) => term.textContent),
-    ).toEqual(['Intellect 3', 'Dread −1', '2']);
+    const terms = within(screen.getByRole('list', { name: 'Skill value' })).getAllByRole(
+      'listitem',
+    );
+    // The value that counts closes the list, the printed 3 struck before it.
+    expect(terms.map((term) => term.textContent)).toEqual(['Intellect 3', 'Dread −1', '32']);
+    expect(terms[2]?.querySelector('s')?.textContent).toBe('3');
+    expect(terms[2]?.querySelector('data')?.dataset.change).toBe('hurts');
   });
 
   it.each([

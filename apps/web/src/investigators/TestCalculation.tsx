@@ -24,6 +24,7 @@ import { assertNever, sum, withoutEach } from '@arkham/util';
 import { DrawnTokenList } from './DrawnTokenList';
 import { applyTokenAction, type DrawnTokenAction } from './drawn_token_action';
 import { signed, signedOrUnknown } from '../tokens/tokenValue';
+import { ChangedNumber } from '../screens/ChangedNumber';
 import './test_calculation.css';
 
 /** The skills a test adds up: the tested one first, then the one a card adds to it. */
@@ -260,6 +261,9 @@ function ResultStrip({
   const { t } = useTranslation();
   const { drawn, revealed } = run;
   const terms = result.trace.filter(isSkillTerm);
+  const base = terms[0]?.change ?? 0;
+  const value = sum(terms.map((step) => step.change));
+  const printed = result.trace.find((step) => step.source.kind === 'baseDifficulty')?.change;
   const effects = tokenEffects(result.trace, revealed);
   const known = effects.flatMap((effect) => effect ?? []);
   return (
@@ -273,9 +277,7 @@ function ResultStrip({
             </li>
           ))}
           <li>
-            <data value={sum(terms.map((step) => step.change))}>
-              {sum(terms.map((step) => step.change))}
-            </data>
+            <ChangedNumber printed={base} value={value} helps={value > base} />
           </li>
         </ol>
         <Stepper
@@ -313,9 +315,17 @@ function ResultStrip({
           />
         ) : (
           <p>
-            <data value={result.difficulty}>{result.difficulty}</data> {t('skillTest.difficulty')}
+            <span>
+              <ChangedNumber
+                printed={printed ?? result.difficulty}
+                value={result.difficulty}
+                helps={printed !== undefined && result.difficulty < printed}
+              />
+            </span>{' '}
+            {t('skillTest.difficulty')}
           </p>
         )}
+        <DifficultyTerms board={board} trace={result.trace} />
       </div>
       {odds && <PassChances odds={odds} />}
       {drawn.length > 0 &&
@@ -341,61 +351,25 @@ function ResultStrip({
 }
 
 /**
- * What made a test's difficulty when cards in play changed it (ME.7b): the printed value, then
- * each card and what it adds ("Obscuring Fog +2"), from the trace's difficulty steps. Nothing when
- * no card changes it, since the test line already gives the number.
+ * What made a test's difficulty when cards in play changed it (ME.7b): each card and
+ * what it adds ("Obscuring Fog +2"), from the trace's difficulty steps, under the difficulty, which
+ * shows the printed value struck. Nothing when no card changes it.
  */
-export function DifficultyTerms({
-  board,
-  trace,
-}: {
-  board: BoardView;
-  trace: readonly ModifierStep[];
-}) {
+function DifficultyTerms({ board, trace }: { board: BoardView; trace: readonly ModifierStep[] }) {
   const { t } = useTranslation();
-  const steps = trace.filter(
-    (step) =>
-      step.target === 'difficulty' &&
-      step.source.kind !== 'minimumZero' &&
-      step.source.kind !== 'autoSuccess',
+  const cards = trace.flatMap(({ target, source, change }) =>
+    target === 'difficulty' && source.kind === 'card' ? [{ card: source.cardId, change }] : [],
   );
-  if (!steps.some((step) => step.source.kind === 'card')) return null;
+  if (cards.length === 0) return null;
   return (
     <ol aria-label={t('skillTest.difficulty')} data-part="difficulty">
-      {steps.map((step, index) => (
+      {cards.map(({ card, change }, index) => (
         <li key={index}>
-          {difficultyTermName(board, step.source, t)}{' '}
-          <data value={step.change}>{index === 0 ? step.change : signed(step.change)}</data>
+          {board.cardFace(card).name} <data value={change}>{signed(change)}</data>
         </li>
       ))}
     </ol>
   );
-}
-
-/** The name of one term of the difficulty: the printed value or the card that changes it. */
-function difficultyTermName(
-  board: BoardView,
-  source: ModifierSource,
-  t: ReturnType<typeof useTranslation>['t'],
-): string {
-  switch (source.kind) {
-    case 'card':
-      return board.cardFace(source.cardId).name;
-    case 'baseDifficulty':
-      return t('skillTest.printed');
-    case 'baseSkill':
-    case 'addedSkill':
-    case 'skillBoost':
-    case 'playerModifier':
-    case 'chaosToken':
-    case 'autoFail':
-    case 'autoSuccess':
-    case 'minimumZero':
-      // No difficulty step has these; `DifficultyTerms` leaves out what sets it to 0.
-      return '';
-    default:
-      return assertNever(source);
-  }
 }
 
 /** One number with − and + buttons, the − off at `min` and the + at `max` when it has them. */

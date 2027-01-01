@@ -22,6 +22,23 @@ describe('PipRing', () => {
     expect(pips.map((pip) => (pip.hasAttribute('data-taken') ? 'x' : '.')).join('')).toBe(marks);
   });
 
+  it.each([
+    { max: 20, taken: 6, lines: ['taken', 'left'] },
+    { max: 20, taken: 0, lines: ['taken', 'left'] },
+    { max: 20, taken: 20, lines: ['taken'] },
+  ])('draws $max points with $taken taken as lines rather than pips', ({ max, taken, lines }) => {
+    const { container } = render(
+      <svg>
+        <PipRing max={max} taken={taken} radius={17} />
+      </svg>,
+    );
+
+    const paths = [...container.querySelectorAll('[data-pips] path')];
+    expect(paths.map((path) => (path.hasAttribute('data-taken') ? 'taken' : 'left'))).toEqual(
+      lines,
+    );
+  });
+
   it('starts the first pip at the top and goes clockwise', () => {
     const { container } = render(
       <svg>
