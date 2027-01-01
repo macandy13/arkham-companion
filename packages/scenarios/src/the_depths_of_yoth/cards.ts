@@ -429,13 +429,15 @@ const perilsOfYoth = { code: PERILS_OF_YOTH };
  * investigator is never at no location), which also keeps it out of the random draw; the Caves
  * leave first, which frees the middle of the map for the new start. A location set aside loses
  * its tokens and attachments and is unrevealed again (`MoveCard`), so the new start is revealed
- * for its clues. Everything from the draw on waits its turn inside `onChosen`: each random
- * location is drawn from what the one before left set aside. Only locations leave the old
- * exploration deck, as printed, so Return to's Perils of Yoth stays in it, or is fetched from
- * the encounter deck, its discard pile or set aside before the shuffle (`PERILS_OF_YOTH`). The
- * encounter deck is shuffled when it held the card ("Shuffle the encounter deck if it was
- * searched"): a card lying set aside or in the discard pile is found without going through the
- * deck, and the base scenario, which has no such card, searches nothing.
+ * for its clues. A location found by exploring that the players haven't placed yet waits set aside
+ * already; moving it there again makes it no longer its explorer's (`CardInstance.exploredBy`), who
+ * would else move to it as it comes back. Everything from the draw on waits its turn inside
+ * `onChosen`: each random location is drawn from what the one before left set aside. Only locations
+ * leave the old exploration deck, as printed, so Return to's Perils of Yoth stays in it, or is
+ * fetched from the encounter deck, its discard pile or set aside before the shuffle
+ * (`PERILS_OF_YOTH`). The encounter deck is shuffled when it held the card ("Shuffle the encounter
+ * deck if it was searched"): a card lying set aside or in the discard pile is found without going
+ * through the deck, and the base scenario, which has no such card, searches nothing.
  */
 const resetTheLevel: AbilityEffect[] = [
   defeatEachInvestigator({ notAt: onlyCopy(codes.stepsOfYoth) }),
@@ -443,6 +445,7 @@ const resetTheLevel: AbilityEffect[] = [
   move(eachEnemy(), pursuit),
   removeDoomFrom(eachInPlay({ typeCode: 'location' }), 'all'),
   move(eachInPlay(cave), setAside),
+  move(eachInZone(setAside, cave), setAside),
   move(eachInZone(scenarioDeck(explorationDeck), { typeCode: 'location' }), setAside),
   onChosen(
     randomSetAsideCave(),
