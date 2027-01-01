@@ -2,6 +2,7 @@ import type { KeyboardEvent, MouseEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { CardFaceView, CardTokens } from '@arkham/engine';
 import { ASSET_AVATAR, PORTRAIT_SCAN } from '../catalog/cardArt';
+import { useCountChange } from '../screens/countChange';
 import { heldTokens } from '../tokens/GameToken';
 import { Badge } from './EnemyToken';
 import { CONTENT, otherBadgeCentre, type Point } from './mapLayout';
@@ -14,7 +15,7 @@ import { TokenPicture } from './TokenPicture';
  * token but ringed in the asset colour (`data-story-card`), since the players see such a person
  * as a figure at the location rather than a card tucked under it. A badge in a free corner of its
  * rim counts each kind of token on it (`tokens`, `BoardView.tokensOn`: the clues a Bystander's
- * Parley places), which its accessible name says too. Each tap reports itself (`onTap`, with the
+ * Parley places, pulsing as it changes), which its accessible name says too. Each tap reports itself (`onTap`, with the
  * token and the event's time), so the map can tell a single tap (the card) from a double one (the
  * token bubble) as it does for enemies; Enter or Space counts as a tap. Without `onTap` it is no
  * button.
@@ -32,6 +33,8 @@ export function StoryAssetToken({
 }) {
   const { t } = useTranslation();
   const held = heldTokens(tokens);
+  // Clues are the count players watch rise as a Parley succeeds, so only their badge pulses.
+  const clueChange = useCountChange(tokens.clue ?? 0);
   const label = [
     card.name,
     ...held.map(([kind, count]) => t(`tokens.${kind}.count`, { count })),
@@ -69,7 +72,7 @@ export function StoryAssetToken({
           key={kind}
           kind={kind}
           value={count}
-          change={undefined}
+          change={kind === 'clue' ? clueChange : undefined}
           centre={otherBadgeCentre(centre, i)}
         />
       ))}

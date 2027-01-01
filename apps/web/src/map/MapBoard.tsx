@@ -735,7 +735,7 @@ function MapDrawing({
       {tappedEnemy && (
         <EnemyDetails board={board} enemy={tappedEnemy} onClose={() => setEnemyFor(undefined)} />
       )}
-      {lyingBubble && (
+      {lyingBubble && stepping && board.placeOf(lyingBubble.card).kind === 'atLocation' && (
         <TokenBubble
           card={lyingBubble.card}
           title={board.cardFace(lyingBubble.card).name}
