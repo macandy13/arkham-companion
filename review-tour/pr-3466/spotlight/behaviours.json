@@ -1,5 +1,5 @@
 {
-  "head": "9911edd068f5cdacd7a0318170deca38ddbb7718",
+  "head": "c0213660f2d3a20842f39c6f63363a9ea930a28e",
   "behaviours": [
     {
       "texts": [],
@@ -18,6 +18,16 @@
       "tablet": {
         "before": "before-golden-screenshot_shots_game_screen.spec.ts_Roland-Banks-in-the-Fishing-Vessel-at-Churning-60bd1-two-unrevealed-islands-above-it-and-three-below.png",
         "after": "after-golden-screenshot_shots_game_screen.spec.ts_Roland-Banks-in-the-Fishing-Vessel-at-Churning-60bd1-two-unrevealed-islands-above-it-and-three-below.png"
+      },
+      "phone": {}
+    },
+    {
+      "texts": [],
+      "test": "game_screen.spec.ts › The Masked Hunter on the back of Predator or Prey stands upright beside the page with its text",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-screenshot_shots_game_screen.spec.ts_The-Masked-Hunter-on-the-back-of-Predator-or-Prey-stands-upright-beside-the-page-with-its-text.png",
+        "after": "after-golden-screenshot_shots_game_screen.spec.ts_The-Masked-Hunter-on-the-back-of-Predator-or-Prey-stands-upright-beside-the-page-with-its-text.png"
       },
       "phone": {}
     }
