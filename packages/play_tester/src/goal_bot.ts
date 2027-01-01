@@ -25,7 +25,7 @@ const GOAL_WEIGHT = 50;
 /**
  * The _goal_ bot's weights (product.md "Continuous play tester") for the `offered` steps: it goes
  * for clues (investigates where there are some, else moves towards the nearest location with
- * clues or still unrevealed), advances the act, gets into and drives vehicles, deals first with what is engaged with it (a
+ * clues or still unrevealed), takes the free card actions that cost nothing, advances the act, gets into and drives vehicles, deals first with what is engaged with it (a
  * fight or an evasion, whichever it passes by more: `betterAgainst`), resolves the
  * attacks due and moves the round on once there is nothing left to do. It never corrects the
  * board or undoes, and never cancels a revelation or an enemy attack, which takes a card it
@@ -66,6 +66,7 @@ export function goalWeights(table: PlayTable, offered: readonly Step[]): number[
         return (
           (resignToAdvance && resigns(table, step)) ||
           drivesVehicle(table, step) ||
+          costsNothing(table, step) ||
           (!cluesHere && towardClues.length === 0 && engaged.length === 0)
         );
       case 'endTurn':
@@ -213,6 +214,24 @@ function nearestWhere(
 function drivesVehicle(table: PlayTable, step: Step & { verb: 'useCardAction' }): boolean {
   const code = table.state.cards[step.card]?.code;
   return code !== undefined && table.ctx.cards.get(code)?.vehicle !== undefined;
+}
+
+/**
+ * Whether `step` is a free card action the investigator may take now at no cost ("[fast] If there
+ * are no clues here: Draw the encounter card underneath", Blood on the Altar's locations): as it
+ * costs neither an action nor clues, taking it when offered is how the group finds what such cards
+ * hide, which the scenario's objectives often need.
+ */
+function costsNothing(table: PlayTable, step: Step & { verb: 'useCardAction' }): boolean {
+  const turn = table.board.turn;
+  const offered =
+    turn === undefined ? undefined : table.board.cardAction(turn, step.card, step.action);
+  return (
+    offered?.free === true &&
+    offered.designator !== 'resign' &&
+    offered.clues === undefined &&
+    offered.groupClues === undefined
+  );
 }
 
 /** Whether `step` is a card action that resigns (a location's "[action] Resign."). */

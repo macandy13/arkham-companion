@@ -282,6 +282,21 @@ describe('the card actions the goal bot wants', () => {
     expect(wanted(table)).not.toContainEqual(takesHorror);
   });
 
+  it('takes a free card action that costs nothing even while the hall still has clues', () => {
+    /** "[fast] Take 1 horror.": free, no cost, as Blood on the Altar's "draw the card underneath". */
+    const freeTakesHorror = blankLocation('hall', {
+      actions: [{ free: true, effects: [takeHorror(1)] }],
+    });
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(hall, freeTakesHorror, { revealed: true, clues: 1 })
+        .withInvestigator(alice, { locationId: hall })
+        .withTurnOf(alice),
+    );
+
+    expect(wanted(table)).toContainEqual(takesHorror);
+  });
+
   it('resigns when the act advances once every investigator has resigned (an escape)', () => {
     /** "Objective – If each undefeated investigator has resigned, advance." */
     const escape = blankAct('escape', {
