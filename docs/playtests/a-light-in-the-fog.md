@@ -18,7 +18,7 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 - [ ] The Gatehouse connects to every location on its row; the Lantern Room only to the Stairwell.
 - [ ] Revealing the Lantern Room places the white key on it; the Cottage, Shrine to Hydra and the Sunken Archives take their keys the same way.
 - [ ] The Lighthouse Basement can't be entered without the blue key.
-- [ ] Flashbacks XII and XIII are free actions once per game with their key: the memory goes under Memories Recovered, you choose a cultist, tablet or elder thing token to remove for the campaign, and the lead investigator gains 1 clue per investigator.
+- [ ] Flashbacks XII and XIII are free actions once per game with their key: the memory goes under Memories Recovered, you choose a cultist, tablet or elder thing token still in the bag to remove for the campaign. Only Flashback XII also gives the lead investigator 1 clue per investigator who started the scenario.
 
 **Agendas and acts**
 
@@ -35,7 +35,7 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 - [ ] Oceiros attacking you in the enemy phase captures you into Holding Cells with your keys on him (under agenda 2, on Holding Cells).
 - [ ] Failing Taken Captive's agility (4) test captures you with your keys on Holding Cells.
 - [ ] A captured investigator can't move, fight or be engaged.
-- [ ] Holding Cells' action tests combat or agility (3) and frees someone captured there; with the yellow key it frees them without a test.
+- [ ] Holding Cells' action tests combat or agility (3) and frees someone captured there; with the yellow key it frees them without a test, so any cards you would commit to that test, and their "if you succeed" effects, are yours to resolve (#3521).
 
 **Resigning**
 
