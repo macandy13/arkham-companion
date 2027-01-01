@@ -166,6 +166,10 @@ describe("an advancing agenda's reverse side, read by the players", () => {
       step: 'Alder moving as an action',
       command: { type: 'MoveInvestigator', investigatorId: alder, to: cellar, asAction: true },
     },
+    {
+      step: 'Alder moving as an action a card makes free',
+      command: { type: 'MoveInvestigator', investigatorId: alder, to: cellar, asAction: 'free' },
+    },
     { step: 'advancing the act', command: { type: 'Advance', deck: 'act' } },
   ])('refuses $step while the page waits', ({ command }) => {
     const { context, state } = game.start();
