@@ -2158,8 +2158,8 @@ test('the Ghoul Priest’s attack placed, 1 damage moved onto the Fake Hound’s
 test(
   'the mythos phase’s doom pinned to the agenda as a note, held by the pointer',
   { tag: '@shot' },
-  async ({ page, pictureOf, isMobile }) => {
-    test.skip(isMobile, SAME_ON_A_PHONE);
+  async ({ page, pictureOf }) => {
+    // On a phone the note is smaller, hanging under the header row (MT.2).
     const note = page.getByRole('complementary', { name: 'Round 4, Mythos' });
     pictureOf(page.locator('[data-slot="agenda"]').or(note));
     await resumeImportedGame(page, 'Pinned doom', beforeFourthMythosExport('Pinned doom'));

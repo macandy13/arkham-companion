@@ -182,6 +182,7 @@ export function MapBoard({
             id={tabId(map)}
             type="button"
             role="tab"
+            data-map-tab={map.id}
             aria-selected={map === current}
             aria-controls={panelId}
             tabIndex={map === current ? 0 : -1}

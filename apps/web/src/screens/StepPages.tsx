@@ -32,6 +32,7 @@ import {
 import { useToldStep } from './told_step';
 import { FoundPage } from './FoundPage';
 import { PinnedNotes } from './PinnedNotes';
+import { mapOfCard } from '../map/map_of_card';
 import './step_pages.css';
 
 /**
@@ -269,6 +270,7 @@ export function StepPages({
         onClosed={done}
         onOpen={() => setPagedAt(told)}
         onUnpinnable={() => setPagedAt(told)}
+        mapOf={(card) => mapOfCard(board, card)}
       />
     );
   }
