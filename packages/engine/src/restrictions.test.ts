@@ -69,6 +69,10 @@ describe('a location nobody may move into while it is unrevealed (the Parlor)', 
   it.each([
     { move: 'the move action', command: { asAction: true } as const },
     { move: 'a move by hand that ignores connections', command: { ignoreConnections: true } },
+    {
+      move: "a card's effect",
+      command: { source: { cardId: hall, window: 'revealed' } } as const,
+    },
   ])('rejects $move into it while unrevealed', ({ command }) => {
     const { context, state } = aliceNextToParlor(false).start();
 
