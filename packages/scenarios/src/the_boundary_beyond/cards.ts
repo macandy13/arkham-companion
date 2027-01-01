@@ -7,7 +7,6 @@ import {
   afterTheLastClueIsDiscovered,
   afterYouDefeatOrEvadeHere,
   afterYouDraw,
-  alsoIf,
   amountForEach,
   anEnemy,
   atEndOfRound,
@@ -717,7 +716,10 @@ const boundaryBeyondOwnCardDefs: readonly CardStats[] = [
       },
     ],
     abilities: [
-      alsoIf(thisIsReady(), afterTheLastClueIsDiscovered({ trait: ancient }, placeDoomOnSelf(1))),
+      ifCondition(
+        thisIsReady(),
+        afterTheLastClueIsDiscovered({ trait: ancient }, placeDoomOnSelf(1)),
+      ),
     ],
   }),
   build.treachery({

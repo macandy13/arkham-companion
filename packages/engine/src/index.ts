@@ -403,7 +403,6 @@ export {
   sufferTrauma,
   suppliesUnknown,
   ifNoCandidate,
-  alsoIf,
   afterNthTokenPlaced,
   attachAtRandom,
   attachHereOrNextDoor,
