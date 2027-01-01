@@ -1,0 +1,174 @@
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { useTranslation } from 'react-i18next';
+import type { LogLine } from '../log/gameLog';
+import { lengthInPixels } from './PaperBubble';
+import { pinTarget, placeSelectors } from './pinned_places';
+import './pinned_notes.css';
+
+/**
+ * How long the notes stay, in milliseconds, while no one holds them: long enough to read two or
+ * three short lines at the table, short enough that they are gone before the next step.
+ */
+export const PINNED_NOTES_MS = 5000;
+
+/** The lines pinned to one element of the screen, in the order the step did them. */
+interface Note {
+  readonly target: Element;
+  readonly lines: readonly LogLine[];
+}
+
+/**
+ * The changes of one step as notes pinned where they happened (MT.1, design C of "Smaller
+ * self-closing notifications"): a paper slip beside each place the step changed, the agenda, an
+ * investigator, a pile, a location, pointing at it while a ring lights it, the lines about that
+ * place on it. The slips leave the board free and close by themselves after `PINNED_NOTES_MS`
+ * (`onClosed`, as the page's Done would), a draining line along their foot; a press or the pointer
+ * on one holds them all until it leaves. A tap on a slip opens the step's page (`onOpen`), to read
+ * it whole or set something right by hand.
+ *
+ * Every line needs a place the screen shows (`placeSelectors`, `pinTarget`); when one has none (the
+ * line between two locations, a tile panned out of view), `onUnpinnable` says so before anything
+ * is drawn, and the page tells the step instead.
+ */
+export function PinnedNotes({
+  lines,
+  kicker,
+  onClosed,
+  onOpen,
+  onUnpinnable,
+}: {
+  lines: readonly LogLine[];
+  /** The round and phase the step ended in ("Round 2, Mythos"), over each note's lines. */
+  kicker: string;
+  onClosed: () => void;
+  onOpen: () => void;
+  onUnpinnable: () => void;
+}) {
+  const [notes, setNotes] = useState<readonly Note[]>();
+  const unpinnable = useRef(onUnpinnable);
+  useEffect(() => {
+    unpinnable.current = onUnpinnable;
+  });
+  // Looked for in the next frame, once the board this step changed is laid out: a place the step
+  // brought in (an enemy spawned) has no element before that.
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      const found = notesOf(lines, document);
+      if (found === undefined) unpinnable.current();
+      else setNotes(found);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [lines]);
+  const [held, setHeld] = useState(false);
+  const closed = useRef(onClosed);
+  useEffect(() => {
+    closed.current = onClosed;
+  });
+  // What is left of their time, kept across a hold, as their draining line stops while held too.
+  const left = useRef(PINNED_NOTES_MS);
+  useEffect(() => {
+    if (notes === undefined || held) return;
+    const started = performance.now();
+    const timer = setTimeout(() => closed.current(), left.current);
+    return () => {
+      clearTimeout(timer);
+      left.current -= performance.now() - started;
+    };
+  }, [notes, held]);
+  // A resize or a scroll moves the places under the notes, so each note follows its own.
+  const [, setMoved] = useState(0);
+  useEffect(() => {
+    const moved = () => setMoved((count) => count + 1);
+    window.addEventListener('resize', moved);
+    document.addEventListener('scroll', moved, true);
+    return () => {
+      window.removeEventListener('resize', moved);
+      document.removeEventListener('scroll', moved, true);
+    };
+  }, []);
+  if (notes === undefined) return null;
+  return createPortal(
+    <section
+      data-part="pinned-notes"
+      aria-live="polite"
+      {...(held && { 'data-held': true })}
+      onPointerEnter={() => setHeld(true)}
+      onPointerLeave={() => setHeld(false)}
+      onPointerDown={() => setHeld(true)}
+    >
+      {notes.map((note, at) => (
+        <PinnedNote key={at} note={note} kicker={kicker} onOpen={onOpen} />
+      ))}
+    </section>,
+    document.body,
+  );
+}
+
+/**
+ * The step's lines grouped by the element each is pinned to, in the order the step first touched
+ * each place; `undefined` as soon as one line has none on the screen.
+ */
+function notesOf(lines: readonly LogLine[], root: ParentNode): readonly Note[] | undefined {
+  const notes: { target: Element; lines: LogLine[] }[] = [];
+  for (const line of lines) {
+    const target = line.place && pinTarget(placeSelectors(line.place), root);
+    if (target === undefined) return undefined;
+    const note = notes.find((each) => each.target === target);
+    if (note) note.lines.push(line);
+    else notes.push({ target, lines: [line] });
+  }
+  return notes;
+}
+
+/**
+ * One note: the kicker over its lines on a slip below its place (above where there is no room
+ * below), kept on the screen, its point on the place, and the ring around the place. Placed
+ * by custom properties, as a paper bubble is (`PaperBubble`).
+ */
+function PinnedNote({ note, kicker, onOpen }: { note: Note; kicker: string; onOpen: () => void }) {
+  const { t } = useTranslation();
+  const heading = useId();
+  const slip = useRef<HTMLElement>(null);
+  const ring = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    const element = slip.current;
+    if (!element) return;
+    const target = note.target.getBoundingClientRect();
+    const { width, height } = element.getBoundingClientRect();
+    const margin = lengthInPixels(getComputedStyle(element).getPropertyValue('--bubble-margin'));
+    const centre = target.left + target.width / 2;
+    const left = Math.max(margin, Math.min(window.innerWidth - width - margin, centre - width / 2));
+    const below = target.bottom + height + margin <= window.innerHeight;
+    element.style.setProperty('--bubble-left', `${left}px`);
+    element.style.setProperty(
+      '--bubble-top',
+      `${below ? target.bottom + margin : target.top - height - margin}px`,
+    );
+    element.style.setProperty('--bubble-arrow', `${centre - left}px`);
+    element.toggleAttribute('data-below', below);
+    ring.current?.style.setProperty('--ring-left', `${target.left}px`);
+    ring.current?.style.setProperty('--ring-top', `${target.top}px`);
+    ring.current?.style.setProperty('--ring-width', `${target.width}px`);
+    ring.current?.style.setProperty('--ring-height', `${target.height}px`);
+  });
+  return (
+    <>
+      <span ref={ring} data-part="pinned-ring" />
+      <aside ref={slip} aria-labelledby={heading} data-bubble="note">
+        <h2 id={heading}>{kicker}</h2>
+        <button type="button" title={t('pinnedNotes.open')} onClick={onOpen}>
+          {note.lines.map((line, at) => (
+            <span key={at}>
+              {line.text}
+              {/* The step of the round is the kicker; a card behind a change is worth naming. */}
+              {line.cause !== undefined && line.step === undefined && (
+                <> {t('log.because', { cause: line.cause })}</>
+              )}
+            </span>
+          ))}
+        </button>
+      </aside>
+    </>
+  );
+}

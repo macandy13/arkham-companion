@@ -363,6 +363,13 @@
   --step-pages-countdown-height: 3px;
   --step-pages-closes-short: 10s;
   --step-pages-closes-long: 30s;
+  /*
+   * The notes pinned where a step changed something (MT.1, PinnedNotes): as wide as two short
+   * lines of the table's words, and gone after the time `PINNED_NOTES_MS` counts, which their
+   * draining line shows.
+   */
+  --pinned-note-width: 16rem;
+  --pinned-notes-closes: 5s;
   /* The radio mark on a ruled line of the settings form ("What the app tells you", MD.3g). */
   --form-mark-size: 1.125rem;
   /* Minimum size of anything tappable, for use on a shared tablet. */

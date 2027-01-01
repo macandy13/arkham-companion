@@ -106,7 +106,7 @@ export function GameScreen({
   const [shownInvestigator, setShownInvestigator] = useState<InvestigatorId>();
   // Read once: the setting changes only on the Settings screen, which the board is left for.
   const [closesAfter] = useState(() => closingSeconds(loadSettings().pagesClose));
-  const [{ smallPages }, updateSettings] = useSettings();
+  const [{ smallPages, changesShown }, updateSettings] = useSettings();
   const freeBoard = {
     free: smallPages === 'leaveBoardFree',
     onFree: (free: boolean) =>
@@ -350,6 +350,7 @@ export function GameScreen({
                     picking={open.picking !== undefined}
                     closesAfter={closesAfter}
                     freeBoard={freeBoard}
+                    pinned={changesShown === 'pinned'}
                     {...(readBefore.reads && {
                       ...(readBefore.before &&
                         readBefore.before.lines.length > 0 && { before: readBefore.before }),

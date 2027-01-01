@@ -610,6 +610,7 @@ export const appTexts = {
     confirm: 'Move by a card effect',
   },
   smallPages: { leaveBoardFree: 'Show as notification' },
+  pinnedNotes: { open: 'Open the whole page' },
   moveNotice: {
     label: 'Move',
     moved_one: '{{name}} moved to {{location}}, for {{count}} action.',
@@ -1776,6 +1777,10 @@ export const appTexts = {
     reliance: 'Helpers',
     relianceNote:
       "New games and campaigns start with this. A game's own log changes it for that game alone.",
+    changesShown: 'What the game did',
+    changesShownModes: { pinned: 'Pinned to the table', page: 'On a page' },
+    changesShownNote:
+      'Pinned, each change shows for a few seconds on a note beside the card or investigator it changed, and a tap on a note opens the whole page. On a page, it waits for Done.',
     pagesClose: 'What the game did closes by itself',
     pageClosings: { never: 'Never', after10: 'After 10 s', after30: 'After 30 s' },
     pagesCloseNote:

@@ -31,6 +31,7 @@ import {
 } from './step_page_list';
 import { useToldStep } from './told_step';
 import { FoundPage } from './FoundPage';
+import { PinnedNotes } from './PinnedNotes';
 import './step_pages.css';
 
 /**
@@ -69,6 +70,7 @@ export function StepPages({
   picking = false,
   closesAfter,
   freeBoard,
+  pinned = false,
   onAnswer,
   before,
   locationsBefore = [],
@@ -135,6 +137,13 @@ export function StepPages({
    * cards drawn and the upkeep always come over the board, as they ask the players to act.
    */
   freeBoard?: ComponentProps<typeof FreeBoardBox>;
+  /**
+   * Whether a step that only changed things the screen shows tells them as notes pinned where they
+   * happened, closing by themselves (MT.1, `PinnedNotes`, `Settings.changesShown`), rather than on
+   * its page; the page still opens from a note, and tells a step with a change the screen can't
+   * point at.
+   */
+  pinned?: boolean;
   /**
    * The open question the pages answer as they close: the upkeep draw's (`isUpkeepDraw`). Its
    * page lists every active investigator's upkeep with a box for their resource, and Done says
@@ -209,8 +218,14 @@ export function StepPages({
   const shown = page !== undefined && !picking && (!held || readsBefore);
   const warning =
     asksUpkeep && page?.kind === 'upkeep' && warned === told && withoutResource.length > 0;
+  // The step told on its page after all: a note opened it, or a change had no place to pin.
+  const [pagedAt, setPagedAt] = useState<number>();
+  // What came before an open question stays a page for now: the question waits until it is read,
+  // and a note closing by itself would hold the question back for its seconds.
+  const pins =
+    pinned && !held && pagedAt !== told && pages.length === 1 && page?.kind === 'changes';
   const closing =
-    shown && closesAfter !== undefined && pages.every(({ kind }) => kind === 'changes');
+    shown && !pins && closesAfter !== undefined && pages.every(({ kind }) => kind === 'changes');
   const done = () => {
     if (readsBefore) {
       // Read before the question, the locations are dismissed in the store, so neither the answer
@@ -244,6 +259,19 @@ export function StepPages({
   }, [closing, closesAfter, told]);
   // The questions come first: the players read what happened once the game stops asking.
   if (!shown) return null;
+  if (pins && page.kind === 'changes') {
+    return (
+      <PinnedNotes
+        // A new step starts its notes afresh: their places, their hold and their full time.
+        key={told}
+        lines={page.changes.lines}
+        kicker={phaseOf(board, t)}
+        onClosed={done}
+        onOpen={() => setPagedAt(told)}
+        onUnpinnable={() => setPagedAt(told)}
+      />
+    );
+  }
 
   const last = index === pages.length - 1;
   const small = page.kind === 'changes' || page.kind === 'move';
