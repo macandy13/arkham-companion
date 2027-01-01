@@ -408,7 +408,7 @@ describe('Horror in High Gear agendas and act', () => {
     expect(sought).toContain(drawn[0]?.[1]);
   });
 
-  it('with two investigators, The Chase is On! (v. II) stops the car but draws nothing', () => {
+  it('with two investigators, The Chase is On! (v. II) stops the car and shuffles the encounter discard pile back, but draws nothing', () => {
     const table = PlayTable.setUp(ctx, {
       seed: 1,
       investigators: rolandAndDaisy,

@@ -23,10 +23,10 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 **The cars**
 
 - [ ] Each car shows its brass plate with its passengers' pawns; nobody can get in or out while it runs.
-- [ ] Where two share a car, the app asks you to pick the driver; hand the wheel over in the car's details.
+- [ ] Where two share a car, the first in player order drives and a by-hand setup step reminds you to choose; hand the wheel over in the car's details.
 - [ ] The driver's drive action draws the top encounter card, then moves the car to a connecting road location, once per round.
 - [ ] The stop action turns the car to its stopped side; the start action turns it back.
-- [ ] At the end of each investigation phase every running car drives on to a connecting road location its driver picks.
+- [ ] At the end of each investigation phase every running car drives on to a connecting road location its driver picks; a car on a Long Way Around may also stay (its doom and its hold until the end of the next round are yours to keep).
 - [ ] Moving on foot costs 2 more actions.
 
 **Agendas and act**
@@ -34,7 +34,7 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 - [ ] Agenda 1 (v. I) advancing spawns The Terror of Devil Reef at the rearmost location; with damage enough it exhausts instead of being defeated.
 - [ ] Agenda 1 (v. II) advancing stops each running car, shuffles the encounter discard pile back, and with 3 or 4 investigators the lead draws the first Vehicle enemy or Malfunction.
 - [ ] Hot Pursuit advancing defeats everyone with 1 physical trauma.
-- [ ] Everyone at Falcon Point Approach advances the act and ends the game with Resolution 1.
+- [ ] Each undefeated investigator at Falcon Point Approach advances the act and ends the game with Resolution 1.
 
 **The reference card**
 

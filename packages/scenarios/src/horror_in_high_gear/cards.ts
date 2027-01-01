@@ -116,14 +116,14 @@ const OLD_INNSMOUTH_ROAD = 'Old Innsmouth Road';
 const roadX = (x: number): Ability =>
   whenRevealed(putColumnAhead(self(), x, roadDeck, codes.longWayAround));
 
-/** What a road location prints besides its name: shroud, clues per investigator, Road X and Victory. */
-type RoadPrint = { shroud: number; clues: number; road?: number; victory?: number };
-
 /** A location of the Old Innsmouth Road as printed: its unrevealed side and its Road X, if any. */
 function roadLocation(
   code: (typeof codes)[keyof typeof codes],
   name: string,
-  { shroud, clues: cluesPerInvestigator, road: roadNumber, victory }: RoadPrint,
+  shroud: number,
+  cluesPerInvestigator: number,
+  roadNumber: number | undefined,
+  victory?: number,
 ): CardStats {
   return build.location({
     code,
@@ -352,45 +352,22 @@ export const horrorInHighGearOwnCardDefs: readonly CardStats[] = [
     }),
     keywordGrants: [{ gains: 'hunter', of: 'eachEnemy' }],
   },
-  roadLocation(codes.falconPointApproach, 'Falcon Point Approach', { shroud: 1, clues: 0 }),
-  roadLocation(codes.dimlyLitRoadA, 'Dimly Lit Road', { shroud: 4, clues: 1, road: 1 }),
-  roadLocation(codes.dimlyLitRoadB, 'Dimly Lit Road', { shroud: 3, clues: 2, road: 1 }),
-  roadLocation(codes.dimlyLitRoadC, 'Dimly Lit Road', { shroud: 2, clues: 2, road: 1 }),
-  roadLocation(codes.cliffsideRoadA, 'Cliffside Road', {
-    shroud: 2,
-    clues: 2,
-    road: 1,
-    victory: 1,
-  }),
-  roadLocation(codes.cliffsideRoadB, 'Cliffside Road', {
-    shroud: 1,
-    clues: 3,
-    road: 1,
-    victory: 1,
-  }),
-  roadLocation(codes.forkInTheRoadA, 'Fork in the Road', {
-    shroud: 4,
-    clues: 1,
-    road: 2,
-    victory: 1,
-  }),
-  roadLocation(codes.forkInTheRoadB, 'Fork in the Road', {
-    shroud: 5,
-    clues: 1,
-    road: 2,
-    victory: 1,
-  }),
-  roadLocation(codes.intersectionA, 'Intersection', { shroud: 3, clues: 2, road: 3, victory: 1 }),
-  roadLocation(codes.intersectionB, 'Intersection', { shroud: 4, clues: 2, road: 3, victory: 1 }),
-  roadLocation(codes.tightTurnA, 'Tight Turn', { shroud: 4, clues: 1, road: 1 }),
-  roadLocation(codes.tightTurnB, 'Tight Turn', { shroud: 3, clues: 2, road: 1 }),
-  roadLocation(codes.tightTurnC, 'Tight Turn', { shroud: 2, clues: 2, road: 1 }),
-  roadLocation(codes.desolateRoadA, 'Desolate Road', { shroud: 2, clues: 2, road: 1, victory: 1 }),
-  roadLocation(codes.desolateRoadB, 'Desolate Road', { shroud: 4, clues: 1, road: 1, victory: 1 }),
-  {
-    ...roadLocation(codes.longWayAround, 'Long Way Around', { shroud: 6, clues: 0, road: 1 }),
-    quantity: 6,
-  },
+  roadLocation(codes.falconPointApproach, 'Falcon Point Approach', 1, 0, undefined),
+  roadLocation(codes.dimlyLitRoadA, 'Dimly Lit Road', 4, 1, 1),
+  roadLocation(codes.dimlyLitRoadB, 'Dimly Lit Road', 3, 2, 1),
+  roadLocation(codes.dimlyLitRoadC, 'Dimly Lit Road', 2, 2, 1),
+  roadLocation(codes.cliffsideRoadA, 'Cliffside Road', 2, 2, 1, 1),
+  roadLocation(codes.cliffsideRoadB, 'Cliffside Road', 1, 3, 1, 1),
+  roadLocation(codes.forkInTheRoadA, 'Fork in the Road', 4, 1, 2, 1),
+  roadLocation(codes.forkInTheRoadB, 'Fork in the Road', 5, 1, 2, 1),
+  roadLocation(codes.intersectionA, 'Intersection', 3, 2, 3, 1),
+  roadLocation(codes.intersectionB, 'Intersection', 4, 2, 3, 1),
+  roadLocation(codes.tightTurnA, 'Tight Turn', 4, 1, 1),
+  roadLocation(codes.tightTurnB, 'Tight Turn', 3, 2, 1),
+  roadLocation(codes.tightTurnC, 'Tight Turn', 2, 2, 1),
+  roadLocation(codes.desolateRoadA, 'Desolate Road', 2, 2, 1, 1),
+  roadLocation(codes.desolateRoadB, 'Desolate Road', 4, 1, 1, 1),
+  { ...roadLocation(codes.longWayAround, 'Long Way Around', 6, 0, 1), quantity: 6 },
   runningCar(codes.thomasDawsonsCarRunning, codes.thomasDawsonsCarStopped, "Thomas Dawson's Car"),
   stoppedCar(codes.thomasDawsonsCarStopped, codes.thomasDawsonsCarRunning, "Thomas Dawson's Car"),
   runningCar(codes.elinaHarpersCarRunning, codes.elinaHarpersCarStopped, "Elina Harper's Car"),
