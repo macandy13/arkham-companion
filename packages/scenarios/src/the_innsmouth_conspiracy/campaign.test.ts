@@ -14,9 +14,16 @@ import {
   roland,
   rolandMember,
 } from '@arkham/engine/test/utils';
+import { theLairOfDagon } from '../the_lair_of_dagon/scenario';
 import { VANISHING_OF_ELINA_HARPER_CODES } from '../the_vanishing_of_elina_harper/cards';
 import { describe, expect, it } from 'vitest';
-import { BENEATH_THE_WAVES, PUZZLE_PIECES, THE_SYZYGY, theInnsmouthConspiracy } from './campaign';
+import {
+  BENEATH_THE_WAVES,
+  HIDDEN_TRUTHS,
+  PUZZLE_PIECES,
+  THE_SYZYGY,
+  theInnsmouthConspiracy,
+} from './campaign';
 import { INNSMOUTH_MEMORIES, INNSMOUTH_STORY, type InnsmouthMemory } from './story';
 
 /** An Innsmouth campaign of roland and daisy after The Pit of Despair, which recovered `memories`. */
@@ -328,4 +335,97 @@ describe('Interlude III, Beneath the Waves', () => {
         : [],
     ).toEqual([2, 2, 2]);
   });
+});
+
+describe('Interlude IV, Hidden Truths', () => {
+  const yesADeckHoldsOne = 0;
+  const noDeckHoldsOne = 1;
+  const flag = { kind: 'flag', value: true } as const;
+
+  /** Roland's and Daisy's log holding `records` and the memories `recovered`. */
+  const logWith = (records: readonly string[], recovered: readonly InnsmouthMemory[] = []) =>
+    makeCampaignLog({
+      investigators: [rolandMember, daisyMember],
+      story: {
+        ...Object.fromEntries(records.map((key) => [key, flag])),
+        [INNSMOUTH_STORY.memoriesRecovered]: { kind: 'list', entries: [...recovered] },
+      },
+    });
+
+  /** The by-hand reminders that end the interlude. */
+  const reminders = [
+    { kind: 'byHand', textKey: 'story.theInnsmouthConspiracy.hiddenTruths.returnThomasDawson' },
+    { kind: 'byHand', textKey: 'story.theInnsmouthConspiracy.hiddenTruths.spendExperience' },
+  ];
+
+  /** The proposal's change recording `key`. */
+  const recording = (key: string) => ({
+    kind: 'command',
+    command: { type: 'RecordStory', key, value: flag },
+  });
+
+  it.each<{ name: string; records: string[]; recovered: InnsmouthMemory[]; dispatched: boolean }>([
+    {
+      name: 'the Terror dead and the lifecycle of a Deep One recovered',
+      records: [INNSMOUTH_STORY.theTerrorOfDevilReefIsDead],
+      recovered: [INNSMOUTH_MEMORIES.theLifecycleOfADeepOne],
+      dispatched: true,
+    },
+    {
+      name: 'the Terror dead without the lifecycle',
+      records: [INNSMOUTH_STORY.theTerrorOfDevilReefIsDead],
+      recovered: [],
+      dispatched: false,
+    },
+    {
+      name: 'the lifecycle recovered with the Terror still alive',
+      records: [INNSMOUTH_STORY.theTerrorOfDevilReefIsStillAlive],
+      recovered: [INNSMOUTH_MEMORIES.theLifecycleOfADeepOne],
+      dispatched: false,
+    },
+  ])(
+    'records the guardian of Y’ha-nthlei dispatched: $dispatched, with $name',
+    ({ records, recovered, dispatched }) => {
+      expect(campaign.proposeInterlude(logWith(records, recovered), HIDDEN_TRUTHS, [])).toEqual({
+        kind: 'changes',
+        changes: [
+          ...(dispatched ? [recording(INNSMOUTH_STORY.theGuardianOfYhanthleiIsDispatched)] : []),
+          ...reminders,
+        ],
+      });
+    },
+  );
+
+  it('comes after The Lair of Dagon', () => {
+    expect(HIDDEN_TRUTHS.afterScenario).toBe(theLairOfDagon.id);
+  });
+
+  it('asks, once the gatekeeper has been defeated, whether a deck holds one of the three relics', () => {
+    const log = logWith([INNSMOUTH_STORY.theGatekeeperHasBeenDefeated]);
+
+    expect(campaign.proposeInterlude(log, HIDDEN_TRUTHS, [])).toMatchObject({
+      kind: 'question',
+      question: { questionKey: 'story.theInnsmouthConspiracy.hiddenTruths.relic.question' },
+    });
+  });
+
+  it.each<{ answer: string; index: number; recognized: boolean }>([
+    { answer: 'yes', index: yesADeckHoldsOne, recognized: true },
+    { answer: 'no', index: noDeckHoldsOne, recognized: false },
+  ])(
+    'records that the gateway recognizes the investigators: $recognized, when the players answer $answer',
+    ({ index, recognized }) => {
+      const log = logWith([INNSMOUTH_STORY.theGatekeeperHasBeenDefeated]);
+
+      expect(campaign.proposeInterlude(log, HIDDEN_TRUTHS, [index])).toEqual({
+        kind: 'changes',
+        changes: [
+          ...(recognized
+            ? [recording(INNSMOUTH_STORY.theGatewayRecognizesYouAsItsRightfulKeeper)]
+            : []),
+          ...reminders,
+        ],
+      });
+    },
+  );
 });

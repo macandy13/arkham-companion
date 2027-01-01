@@ -11,6 +11,7 @@ import { aLightInTheFog } from '../a_light_in_the_fog/scenario';
 import { devilReef } from '../devil_reef/scenario';
 import { horrorInHighGear } from '../horror_in_high_gear/scenario';
 import { inTooDeep } from '../in_too_deep/scenario';
+import { theLairOfDagon } from '../the_lair_of_dagon/scenario';
 import { thePitOfDespair } from '../the_pit_of_despair/scenario';
 import {
   HIDEOUTS,
@@ -154,6 +155,56 @@ export const BENEATH_THE_WAVES: InterludeDefinition = {
   ],
 };
 
+/** The translation keys of Hidden Truths' texts, below the campaign's story key. */
+const hiddenTruthsTexts = 'story.theInnsmouthConspiracy.hiddenTruths';
+
+/**
+ * Interlude IV, Hidden Truths, after The Lair of Dagon. "If the Terror of Devil Reef is dead and
+ * the lifecycle of a 'Deep One' is listed under 'Memories Recovered'": record the guardian of
+ * Y'ha-nthlei is dispatched. "If the gatekeeper has been defeated and an investigator's deck
+ * contains at least 1 of the following story assets (Waveworn Idol, Awakened Mantle, or Headdress
+ * of Y'ha-nthlei)": record the gateway recognizes you as its rightful keeper; the app keeps no
+ * decks, so the players say whether one does. Then Thomas Dawson goes back to the collection,
+ * Elina Harper may go back into a deck, and each investigator may spend the unspent experience,
+ * all by hand.
+ */
+export const HIDDEN_TRUTHS: InterludeDefinition = {
+  id: interludeId('hidden-truths'),
+  afterScenario: theLairOfDagon.id,
+  steps: [
+    {
+      kind: 'when',
+      condition: {
+        kind: 'allOf',
+        conditions: [
+          logSays(INNSMOUTH_STORY.theTerrorOfDevilReefIsDead),
+          recovered(INNSMOUTH_MEMORIES.theLifecycleOfADeepOne),
+        ],
+      },
+      then: [record(INNSMOUTH_STORY.theGuardianOfYhanthleiIsDispatched)],
+    },
+    {
+      kind: 'when',
+      condition: logSays(INNSMOUTH_STORY.theGatekeeperHasBeenDefeated),
+      then: [
+        {
+          kind: 'decide',
+          questionKey: `${hiddenTruthsTexts}.relic.question`,
+          options: [
+            {
+              labelKey: `${hiddenTruthsTexts}.relic.yes`,
+              steps: [record(INNSMOUTH_STORY.theGatewayRecognizesYouAsItsRightfulKeeper)],
+            },
+            { labelKey: `${hiddenTruthsTexts}.relic.no`, steps: [] },
+          ],
+        },
+      ],
+    },
+    { kind: 'byHand', textKey: `${hiddenTruthsTexts}.returnThomasDawson` },
+    { kind: 'byHand', textKey: `${hiddenTruthsTexts}.spendExperience` },
+  ],
+};
+
 /** The Suspects of The Vanishing of Elina Harper whom the log can note as "out for blood". */
 const OUT_FOR_BLOOD = (
   [
@@ -169,7 +220,8 @@ const OUT_FOR_BLOOD = (
 /**
  * The Innsmouth Conspiracy, as far as it is imported: The Pit of Despair, Interlude I, Puzzle
  * Pieces, The Vanishing of Elina Harper, Interlude II, The Syzygy, In Too Deep, Devil Reef,
- * Interlude III, Beneath the Waves, Horror in High Gear and A Light in the Fog. Its bag is the
+ * Interlude III, Beneath the Waves, Horror in High Gear and A Light in the Fog, with Interlude IV,
+ * Hidden Truths, ready for The Lair of Dagon once it joins the scenarios. Its bag is the
  * campaign guide's, the same in every scenario. The log lists the memories the flashbacks recovered ("Memories Recovered"), which later
  * scenarios count and read by name, and notes the mission's outcome, each Suspect out for blood,
  * the Hideout underlined under "Possible Hideouts", how In Too Deep ended, the tide and The Terror
@@ -188,7 +240,7 @@ export const theInnsmouthConspiracy: CampaignDefinition = {
     aLightInTheFog.id,
   ],
   chaosBag: thePitOfDespair.chaosBag,
-  interludes: [PUZZLE_PIECES, THE_SYZYGY, BENEATH_THE_WAVES],
+  interludes: [PUZZLE_PIECES, THE_SYZYGY, BENEATH_THE_WAVES, HIDDEN_TRUTHS],
   log: {
     notes: [
       INNSMOUTH_STORY.theMissionFailed,
