@@ -115,7 +115,7 @@
 }
 
 /*
- * The map runs on under the investigators and the turn dock, but not in the phone's detail view
+ * The map runs on under the header, the status row, the investigators and the turn dock, but not in the phone's detail view
  * (`data-view`), which shows one of them at a time: the area, the viewport and what it moves all span
  * the board's rows and columns there (subgrids of them), while the drawing itself is fitted into the
  * map's own cell, clear of the controls. Only a map the players drag or zoom reaches under them,
@@ -136,7 +136,6 @@
 }
 
 #board:not([data-view]) > #map {
-  grid-row-start: map;
   padding: 0;
   overflow: hidden;
   pointer-events: none;
@@ -166,15 +165,22 @@
   height: auto;
 }
 
-/* The map's own cell: the row over the controls at the foot, the column beside them at the side. */
+/* The map's own cell: under the header and the status row, over the controls at the foot or beside them at the side. */
 #board:not([data-view], [data-controls='side'])
   > #map
-  :is(.react-transform-component > svg, [role='toolbar'], [data-detail='expand']) {
-  grid-area: 1 / 1 / 2 / -1;
+  :is(
+    .react-transform-component > svg,
+    [role='toolbar'],
+    [role='tablist'],
+    [data-detail='expand']
+  ) {
+  grid-area: 3 / 1 / 4 / -1;
 }
 
-#board[data-controls='side'] > #map :is(.react-transform-component > svg, [role='toolbar']) {
-  grid-area: 1 / 1 / -1 / 2;
+#board[data-controls='side']
+  > #map
+  :is(.react-transform-component > svg, [role='toolbar'], [role='tablist']) {
+  grid-area: 3 / 1 / -1 / 2;
 }
 
 #board:not([data-view]) > #map .react-transform-component > svg {

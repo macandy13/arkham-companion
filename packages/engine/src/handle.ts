@@ -330,7 +330,8 @@ function assertAccepted<C extends Command>(
 /**
  * Whether `command` is a step by hand that the `pending` decision waits for: one its spec marks
  * `byHand`, not taken as an action, while a `byHand` or `reverseSide` decision, or one that takes
- * them (`Decision.byHandWhileOpen`, the upkeep draw's question), is open.
+ * them (`Decision.byHandWhileOpen`, the upkeep draw's question), is open. An action (a move, a key
+ * handed over) is an investigator's turn, not a change made by hand, so it waits like any other.
  */
 function isByHandStep<C extends Command>(
   pending: Decision,

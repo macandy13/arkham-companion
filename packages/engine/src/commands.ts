@@ -1022,10 +1022,8 @@ export type PlayerCardCommand = AskedByCard &
 
 /**
  * Whether `command` is taken as an action (`ActionCommand.asAction`), rather than asked by a card
- * effect or made by hand. A step taken as an action (a move, a key handed over) is an
- * investigator's turn, not a change made by hand or in a player window, so it waits like any
- * other. One a card makes free waits too: it is still that turn's action, which a "first action"
- * cost counts.
+ * effect or made by hand. One a card makes free is taken as an action too: it is still that turn's
+ * action, which a "first action" cost counts.
  */
 export function takenAsAction(command: Command): boolean {
   return 'asAction' in command && command.asAction !== undefined;
