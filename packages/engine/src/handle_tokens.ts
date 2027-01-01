@@ -2,7 +2,7 @@ import { isPositiveInteger } from '@arkham/util';
 import { isLocationInPlay } from './board';
 import { placeBreachEvents } from './breaches';
 import { cardStats, resolveAmount, type EngineContext } from './cards';
-import type { MoveTokens, StageDeck, TokenHolder } from './commands';
+import type { MoveTokens, PlaceDoomEvenly, StageDeck, TokenHolder } from './commands';
 import { doomGatheredOn, isInPlay } from './doom';
 import { defeatedByDamage } from './enemies';
 import { woundEvents } from './elimination';
@@ -10,7 +10,8 @@ import type { DecisionRequested, Event } from './events';
 import { cardOptionLabels, nextQuestionNumber, requestDecision } from './decisions';
 import { decisionId, type InstanceId, type InvestigatorId, optionId } from './ids';
 import { isActiveInvestigator, requireInvestigator } from './investigators';
-import { currentCardIds, requireCard } from './lookup';
+import { cardsOfType, currentCardIds, matchesCard, requireCard } from './lookup';
+import { replay } from './reducer';
 import { CommandRejected, requirePositiveAmount } from './rejection';
 import { isEnemyRestricted, isRestricted, isRestrictedFor } from './restrictions';
 import type { CardInstance, GameState, Investigator, TokenKind } from './state';
@@ -87,6 +88,68 @@ export function handleMoveTokens(ctx: EngineContext, state: GameState, cmd: Move
     ...replaced.after,
     ...defeatOf(ctx, state, to, token, { moved: replaced.amount, by: cmd.by }),
   ];
+}
+
+/**
+ * `PlaceDoomEvenly`: once the lead has picked who gets the doom left over (`more`), each matching
+ * enemy's whole share as one `MoveTokens`.
+ */
+export function handlePlaceDoomEvenly(
+  ctx: EngineContext,
+  state: GameState,
+  cmd: PlaceDoomEvenly,
+): Event[] {
+  const enemies = cardsOfType(ctx, state, 'enemy').filter(
+    (card) => isInPlay(state, card) && matchesCard(ctx, state, card, cmd.match),
+  );
+  if (enemies.length === 0) return [];
+  const { more = [] } = cmd;
+  const leftOver = cmd.amount % enemies.length;
+  if (more.length < leftOver) {
+    const eligible = enemies.map(({ id }) => id).filter((id) => !more.includes(id));
+    return whoGetsMoreDoom(ctx, state, cmd, eligible);
+  }
+  const each = Math.floor(cmd.amount / enemies.length);
+  const events: Event[] = [];
+  for (const { id } of enemies) {
+    const amount = each + (more.includes(id) ? 1 : 0);
+    if (amount === 0) continue;
+    const to = { card: id };
+    events.push(
+      ...handleMoveTokens(ctx, replay(events, state), {
+        type: 'MoveTokens',
+        token: 'doom',
+        from: 'pool',
+        to,
+        amount,
+      }),
+    );
+  }
+  return events;
+}
+
+/** Asks the lead which of the `eligible` enemies gets 1 of the doom left over (`PlaceDoomEvenly`). */
+function whoGetsMoreDoom(
+  ctx: EngineContext,
+  state: GameState,
+  cmd: PlaceDoomEvenly,
+  eligible: readonly InstanceId[],
+): DecisionRequested[] {
+  const labels = cardOptionLabels(ctx, state, eligible);
+  const { more = [] } = cmd;
+  return requestDecision(state, {
+    id: decisionId(`moreDoom:${cmd.source?.cardId ?? 'effect'}:${more.length + 1}`),
+    kind: 'chooseCard',
+    ...(cmd.source && { subject: cmd.source.cardId }),
+    prompt: 'decision.chooseMoreDoom',
+    decider: { kind: 'lead' },
+    options: eligible.map((id, index) => ({
+      id: optionId(id),
+      label: labels[index] ?? id,
+      target: id,
+      commands: [{ ...cmd, more: [...more, id] }],
+    })),
+  });
 }
 
 /** A placement no forced ability changes. */

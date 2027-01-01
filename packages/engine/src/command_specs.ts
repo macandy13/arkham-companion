@@ -1,7 +1,7 @@
 import { handleResolveIncursion } from './breaches';
 import { handleGiveKeys, handleMoveKey, handleTakeKeys } from './handle_keys';
 import { handleModify } from './lasting_modifiers';
-import type { EngineContext } from './cards';
+import { cardStats, printsAbilityOn, type EngineContext } from './cards';
 import { handleUseAbility } from './ability_uses';
 import type {
   ActionCommand,
@@ -13,7 +13,8 @@ import type {
   Explore,
   DrawWeakness,
 } from './commands';
-import { cardsInZone } from './lookup';
+import { cardsInZone, requireCard } from './lookup';
+import { requireInvestigator } from './investigators';
 import { replay } from './reducer';
 import { drawnZone } from './zone';
 import {
@@ -37,6 +38,7 @@ import {
   handleCrossOffSupply,
   handleRecordCampaignStory,
   handleRecordSupply,
+  handleSufferTrauma,
   handleWriteNote,
 } from './handle_story';
 import { handleChangeScenarioCounter, handleRemoveScenarioCounter } from './handle_counters';
@@ -114,7 +116,7 @@ import {
   handleSealChaosToken,
 } from './handle_scenario';
 import { handleStartScenario } from './handle_start_scenario';
-import { handleMoveTokens } from './handle_tokens';
+import { handleMoveTokens, handlePlaceDoomEvenly } from './handle_tokens';
 import { handleMoveHunters } from './hunters';
 import { attacksStillDue, handleNextPhase } from './phases';
 import {
@@ -137,6 +139,7 @@ import {
 import {
   cardActionCostSteps,
   cardActionOf,
+  cardActionProvokes,
   cardActionSteps,
   handleUseCardAction,
 } from './card_actions';
@@ -233,7 +236,7 @@ export interface CommandSpec<C extends Command> {
   mustChangeState?(command: C, ctx: EngineContext, state: GameState): Continuation[];
   /**
    * Commands the command's own events (`own`) call for, run as follow-ups once those events'
-   * forced effects have: the options a random pick took (`ResolveAtRandom`).
+   * forced effects have: the options a random pick took (`ResolveAtRandom`), the rest of an exploration that began (`Explore`).
    */
   followUps?(command: C, own: readonly Event[]): readonly Command[];
   /**
@@ -287,6 +290,38 @@ function placeDrawnCard(
     ...(surge ? [{ kind: 'surge' as const, draw: surge }] : []),
     ...(drawn ? [{ kind: 'drawResolved' as const, drawn }] : []),
   ];
+}
+
+/**
+ * `Explore`, continued: a treachery is placed like any draw (`placeDrawnCard`), and an exploration
+ * that found no location is over then (`explorationOver`). One that only began goes on as a
+ * follow-up of its own (`exploreOnceBegun`), one that asks about its cost once that is answered, and one that found a location ends as it is placed.
+ */
+function continueExploration(
+  command: Explore,
+  own: readonly Event[],
+  ctx: EngineContext,
+  state: GameState,
+): Continuation[] {
+  const placed = placeDrawnCard(command, own);
+  const { investigatorId } = command;
+  const { locationId } = requireInvestigator(state, investigatorId);
+  // Only the question about a cost comes before any card (`costWhileHere`).
+  const asksFirst = own[0]?.type === 'DecisionRequested';
+  const goesOn = own.some(
+    ({ type }) =>
+      type === 'ExplorationBegan' || type === 'LocationExplored' || type === 'ExplorationEnded',
+  );
+  if (asksFirst || goesOn || locationId === undefined) return placed;
+  const { code } = requireCard(state.cards, locationId);
+  return printsAbilityOn(cardStats(ctx.cards, code), 'exploredFrom')
+    ? [...placed, { kind: 'explorationOver', locationId, investigatorId }]
+    : placed;
+}
+
+/** The Explore that draws its cards after the abilities `ExplorationBegan` opened (`Explore.begun`). */
+function exploreOnceBegun(command: Explore, own: readonly Event[]): Explore[] {
+  return own.some(({ type }) => type === 'ExplorationBegan') ? [{ ...command, begun: true }] : [];
 }
 
 /**
@@ -378,6 +413,10 @@ const COMMAND_SPECS: CommandSpecs = {
   DigForWeakness: { handle: deferToPlayers },
   ShuffleWeaknessIntoDeck: { handle: deferToPlayers },
   DiscardHandDownTo: { handle: deferToPlayers },
+  DiscardHandWorth: { handle: deferToPlayers },
+  DiscardEachNonWeakness: { handle: deferToPlayers },
+  DiscardAndRedraw: { handle: deferToPlayers },
+  DrawHandUpTo: { handle: deferToPlayers },
   DiscardEachCardOfType: { handle: deferToPlayers },
   DiscardAsset: { handle: deferToPlayers },
   HealAsset: { handle: deferToPlayers },
@@ -426,6 +465,7 @@ const COMMAND_SPECS: CommandSpecs = {
     handle: (_ctx, state, command) => handleReleaseChaosToken(state, command),
   },
   MoveTokens: { handle: handleMoveTokens, byHand: true },
+  PlaceDoomEvenly: { handle: handlePlaceDoomEvenly },
   Advance: {
     handle: handleAdvance,
     // The reverse side resolves before the next card becomes current.
@@ -455,6 +495,7 @@ const COMMAND_SPECS: CommandSpecs = {
     byHand: true,
     handle: (_ctx, state, command) => handleRecordCampaignStory(state, command),
   },
+  SufferTrauma: { handle: (_ctx, state, command) => handleSufferTrauma(state, command) },
   RecordSupply: { handle: (_ctx, state, command) => handleRecordSupply(state, command) },
   CrossOffSupply: { handle: (_ctx, state, command) => handleCrossOffSupply(state, command) },
   WriteNote: {
@@ -500,7 +541,11 @@ const COMMAND_SPECS: CommandSpecs = {
   // The card's revelation resolves before the card is placed.
   DrawCard: { handle: handleDrawCard, continueWith: placeDrawnCard },
   // A treachery an exploration draws is placed like any drawn card once its revelation resolved.
-  Explore: { handle: handleExplore, continueWith: placeDrawnCard },
+  Explore: {
+    handle: handleExplore,
+    followUps: exploreOnceBegun,
+    continueWith: continueExploration,
+  },
   DrawFromCosmos: { handle: handleDrawFromCosmos },
   ConnectFromCosmos: { handle: handleConnectFromCosmos },
   CoverLocation: { handle: handleCoverLocation },
@@ -568,10 +613,8 @@ const COMMAND_SPECS: CommandSpecs = {
   UseCardAction: {
     handle: handleUseCardAction,
     inPlayerWindow: true,
-    provokes: (command, ctx, state) => {
-      const { free, designator } = cardActionOf(ctx, state, command);
-      return free || designator !== undefined ? undefined : command;
-    },
+    provokes: (command, ctx, state) =>
+      cardActionProvokes(cardActionOf(ctx, state, command)) ? command : undefined,
     paysBeforeAttacks: true,
     mustChangeState: (command, ctx, state) => cardActionSteps(ctx, state, command),
     costSteps: (command, ctx, state) => cardActionCostSteps(ctx, state, command),

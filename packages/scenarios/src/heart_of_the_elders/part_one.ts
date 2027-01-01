@@ -139,8 +139,8 @@ function caveHere(otherwise: number, inCave: number): CountedToken {
  * advance act 1 at once, which turns it over into The Winged Serpent. With 6 paths known the
  * campaign is to skip the scenario (an interlude with `skipsTo`, wired up with the campaign's
  * scenario list), so the setup never reads it. By hand: the story asset the players consult, which
- * only they hold; returning a Poisoned weakness already in a deck to the box and The Jungle
- * Beckons' Low on Rations (3 fewer resources); a canteen's starting clue; and no mulligan when
+ * only they hold; moving a set-aside Poisoned into the threat area of whoever has one in their
+ * deck and The Jungle Beckons' Low on Rations (3 fewer resources); a canteen's starting clue; and no mulligan when
  * out of gas. Standalone, the bag is the guide's (`STANDALONE_BAGS`) and the players choose how
  * many paths are known (`standalonePathsKnown`).
  */

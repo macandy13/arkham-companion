@@ -61,6 +61,7 @@ import {
   type Zone,
   placeDoomOn,
   placeDoomOnAgenda,
+  self,
   tokensOn,
   yourLocation,
   type ChaosToken,
@@ -564,11 +565,16 @@ describe('the scenario reference card', () => {
     },
   );
 
-  it('marks the tablet that deals 1 damage per point failed as reading the margin, the skull not', () => {
+  it('marks the tablet that deals 1 damage per point failed as reading a fail’s margin, the cultist that hurts unless alice passes by 1 as reading a pass’s, the skull neither', () => {
     const { context: marginContext, state: marginState } = newGame()
       .withReferenceCard({
         easyStandard: {
           skull: { modifier: -1, effectKey: 'skull' },
+          cultist: {
+            modifier: -2,
+            effectKey: 'cultist',
+            effects: [{ timing: 'failed', unlessPassedBy: 1, effects: [takeDamage(1)] }],
+          },
           tablet: {
             modifier: -2,
             effectKey: 'tablet',
@@ -582,9 +588,10 @@ describe('the scenario reference card', () => {
 
     const rows = boardView(marginContext, marginState).reference?.rows;
 
-    expect(rows?.map(({ token, failMarginMatters }) => [token, failMarginMatters])).toEqual([
+    expect(rows?.map(({ token, marginMatters }) => [token, marginMatters])).toEqual([
       ['skull', undefined],
-      ['tablet', true],
+      ['cultist', ['pass']],
+      ['tablet', ['fail']],
     ]);
   });
 
@@ -1679,6 +1686,41 @@ describe('encounter piles', () => {
 
     expect(boardView(context, found).encounter.explored).toMatchObject([
       { card: { id: 'snake_pit' }, explorer: 'alice', explorerMovesLater: true },
+    ]);
+  });
+
+  it('says that alice chooses between the canyon and the temple she found together', () => {
+    const forkedPath = instanceId('forked_path');
+    const alice = investigatorId('alice');
+    const { context, state } = newGame()
+      .withLocation(
+        forkedPath,
+        blankLocation('forked_path', {
+          symbol: 'square',
+          connectsTo: ['circle'],
+          findsTwoWhile: { kind: 'valueOf', value: tokensOn(self(), 'doom'), max: 0 },
+        }),
+        { revealed: true },
+      )
+      .withInvestigator(alice, { locationId: forkedPath })
+      .withScenarioDecks([explorationDeck])
+      .withCard(
+        instanceId('canyon'),
+        blankLocation('canyon', { symbol: 'circle' }),
+        scenarioDeck(explorationDeck),
+      )
+      .withCard(
+        instanceId('temple'),
+        blankLocation('temple', { symbol: 'circle' }),
+        scenarioDeck(explorationDeck),
+      )
+      .start();
+
+    const found = stateAfter(context, state, explore(alice, explorationDeck));
+
+    expect(boardView(context, found).encounter.explored).toMatchObject([
+      { card: { id: 'canyon' }, explorer: 'alice', explorerChooses: true },
+      { card: { id: 'temple' }, explorer: 'alice', explorerChooses: true },
     ]);
   });
 

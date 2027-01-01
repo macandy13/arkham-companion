@@ -36,6 +36,7 @@ import {
   tokensOn,
   trait,
   you,
+  PRINTED_HAND_SIZE,
 } from './index';
 import { dealDamageTo } from './abilities/dsl';
 import { requireInvestigator } from './investigators';
@@ -230,6 +231,38 @@ describe('effectiveValue with a modifier of each location or enemy a card is att
       );
       expect(effectiveValue(context, state, requireCard(state.cards, hall), 'shroud')).toBe(
         hallShroud,
+      );
+    },
+  );
+});
+
+describe('effectiveValue with a modifier of the location an enemy is at', () => {
+  /** "Its location gets +2 shroud." */
+  const guardCard = blankEnemy('guard', {
+    modifiers: [{ value: 'shroud', of: 'itsLocation', by: 2 }],
+  });
+
+  it.each([
+    { where: 'at the hall', zone: atLocation(hall), hallShroud: 3, studyShroud: 3 },
+    {
+      where: 'engaged with alice in the study',
+      zone: engagedWith(alice),
+      hallShroud: 1,
+      studyShroud: 5,
+    },
+    { where: 'set aside', zone: setAside, hallShroud: 1, studyShroud: 3 },
+  ])(
+    'gives the hall (shroud 1) shroud $hallShroud and the study (3) $studyShroud with the guard $where',
+    ({ zone, hallShroud, studyShroud }) => {
+      const { context, state } = aliceInStudy
+        .withCard(instanceId('guard'), guardCard, zone)
+        .start();
+
+      expect(effectiveValue(context, state, requireCard(state.cards, hall), 'shroud')).toBe(
+        hallShroud,
+      );
+      expect(effectiveValue(context, state, requireCard(state.cards, study), 'shroud')).toBe(
+        studyShroud,
       );
     },
   );
@@ -922,6 +955,43 @@ describe('a hand size modifier', () => {
     expect(boardView(context, corrected).investigator(alice).handSize).toBe(handSize);
   });
 
+  it.each([
+    { counted: 'the +2 alone while the study has her ignore reductions', doom: 1, handSize: 10 },
+    { counted: 'both once it doesn’t', doom: 0, handSize: 8 },
+  ])(
+    'shows alice’s hand size as $handSize with a -2 treachery and a +2 assistant: $counted',
+    ({ doom, handSize }) => {
+      const { context, state } = newGame()
+        .withLocation(
+          study,
+          blankLocation('study', {
+            handSizeNotReducedIf: { kind: 'valueOf', value: tokensOn(self(), 'doom'), min: 1 },
+          }),
+          { revealed: true, doom },
+        )
+        .withInvestigator(alice, { locationId: study })
+        .withCard(
+          instanceId('treachery'),
+          blankTreachery('treachery', {
+            modifiers: [{ value: 'handSize', of: 'threatArea', by: -2 }],
+          }),
+          threatAreaOf(alice),
+        )
+        .withCard(
+          instanceId('assistant'),
+          blankAsset('lab_assistant', {
+            modifiers: [{ value: 'handSize', of: 'controller', by: 2 }],
+          }),
+          playAreaOf(alice),
+        )
+        .start();
+
+      expect(boardView(context, state).investigator(alice).handSize ?? PRINTED_HAND_SIZE).toBe(
+        handSize,
+      );
+    },
+  );
+
   it('forgets alice’s own hand size change once it is back at 0', () => {
     const { context, state } = newGame()
       .withLocation(study, blankLocation('study'), { revealed: true })
@@ -1191,12 +1261,38 @@ describe('a location’s reaction that lowers its shroud for an investigation of
     expect(table.state.pending).toMatchObject([{ skillTest: { difficulty: 4 } }]);
   });
 
-  it('tests alice against 4 without a question as she investigates the falls from the camp', () => {
+  it('asks alice as she investigates the falls from the camp, as if she were there', () => {
     const table = aliceWith({ sanity: 3, at: camp });
 
     table.play({ type: 'Investigate', investigatorId: alice, locationId: falls });
+    table.answerDecision(reaction, 'use it');
 
-    expect(table.state.pending).toMatchObject([{ skillTest: { difficulty: 4 } }]);
+    expect(table.state.pending).toMatchObject([{ skillTest: { difficulty: 1 } }]);
+  });
+
+  it('asks alice as she investigates the falls from a camp whose investigators can’t trigger reactions', () => {
+    const silentCamp = blankLocation('silent_camp', {
+      restrictions: [{ cannot: ['trigger'], what: 'reactions', of: 'investigatorsHere' }],
+    });
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(falls, fallsCard, { revealed: true })
+        .withLocation(camp, silentCamp, { revealed: true })
+        .withInvestigator(alice, { locationId: camp, sanity: 3 })
+        .withTurnOf(alice),
+    );
+
+    table.play({ type: 'Investigate', investigatorId: alice, locationId: falls });
+
+    expect(table.state.pending.map(({ id }) => id)).toEqual([reaction]);
+  });
+
+  it('asks nothing as alice investigates the camp from the falls', () => {
+    const table = aliceWith({ sanity: 3 });
+
+    table.play({ type: 'Investigate', investigatorId: alice, locationId: camp });
+
+    expect(table.state.pending).toMatchObject([{ skillTest: { difficulty: 0 } }]);
   });
 });
 

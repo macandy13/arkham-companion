@@ -27,6 +27,7 @@ import {
   rememberThat,
   resolutionId,
   self,
+  searchTopForAssets,
   shuffleEncounterDiscard,
   skillTest,
   skillTestOfEither,
@@ -65,8 +66,27 @@ import {
   removeTopOfDeckFromGame,
   youMustEither,
   discardHandDownTo,
+  drawCards,
+  eachEnemy,
+  eachInvestigator,
+  ifThereAre,
+  reaction,
+  whenTurnBegins,
+  whenPhaseBegins,
+  whenAttacking,
+  discardAtRandom,
+  discardAndRedraw,
+  parleyAction,
+  thereAre,
+  evadeAutomatically,
+  enemyAttacks,
+  forItsController,
+  thisLocation,
+  yourLocation,
+  youCarry,
 } from '@arkham/engine';
 import { picturesOf, setBuilders, spawn } from '../card_builders';
+import { FORGOTTEN_AGE_SUPPLIES } from '../the_forgotten_age/supplies';
 import { DEVOURER_BELOW_SETS, theDevourerBelowCardDefs } from '../the_devourer_below/cards';
 import { GATHERING_SETS, theGatheringCardDefs } from '../the_gathering/cards';
 import { MIDNIGHT_MASKS_SETS, theMidnightMasksCardDefs } from '../the_midnight_masks/cards';
@@ -143,6 +163,9 @@ export const INTERVIEW_DECISION = decisionId('theCityOfArchives.interview');
 /** Lost Humanity's question to its drawer: fewer than 10 cards left? */
 export const LOST_HUMANITY_DECISION = decisionId('theCityOfArchives.lostHumanity');
 
+/** Act 3's question to whoever drew 2 cards with it: more cards in hand than their hand size? */
+export const REPOSSESSION_DECISION = decisionId('theCityOfArchives.repossession');
+
 const tasks = CITY_OF_ARCHIVES_TASKS;
 
 /**
@@ -208,6 +231,27 @@ const countYourCards = youMustEither(LOST_HUMANITY_DECISION, `${lostHumanityKey}
     effects: [{ type: 'DefeatInvestigator', investigatorId: you() }],
   },
 ]);
+
+const repossessionKey = 'scenario.theCityOfArchives.repossession';
+
+/**
+ * "[action] Spend 1 clue: Draw. Draw 2 cards instead of 1. If your hand exceeds your maximum hand
+ * size, draw 1 additional card", on act 3: a draw action, so Cruel Interrogations forbids it. The
+ * game holds no hands, so the drawer counts theirs after the 2 cards and answers.
+ */
+const repossessionDraw: CardAction = {
+  designator: 'draw',
+  // Named apart from the basic draw, which stands beside it in the turn row.
+  label: `${repossessionKey}.action`,
+  cost: { spend: 'clues', amount: 1 },
+  effects: [
+    drawCards(2),
+    youMustEither(REPOSSESSION_DECISION, `${repossessionKey}.prompt`, [
+      { id: 'within', label: `${repossessionKey}.within`, effects: [] },
+      { id: 'over', label: `${repossessionKey}.over`, effects: [drawCards(1)] },
+    ]),
+  ],
+};
 
 const sets = CITY_OF_ARCHIVES_SETS;
 const codes = CITY_OF_ARCHIVES_CODES;
@@ -329,14 +373,14 @@ const pnakotusLocation = (options: Omit<Parameters<typeof build.location>[0], 't
  * the table remembers (`rememberedOf`). Act 1b puts The Custodian at one of the new locations at
  * random, its Parley places clues on it and hands it over, and agendas 1 and 2 move it to the
  * location with the most clues as they advance while nobody controls it. Each Halls of Pnakotus moves an
- * investigator to another for a card from their hand (`HALLS_OF_PNAKOTUS_MOVE`).
+ * investigator to another for a card from their hand (`HALLS_OF_PNAKOTUS_MOVE`). Agenda 1b hands
+ * each investigator the search of their deck for Item assets, agenda 2b
+ * those with a pendant their 2 cards to draw, and agenda 3 leaves their hand size as it is. Act 3's
+ * draw action and the reactions of the Interview Room (Arrival Chamber) and The Custodian hand the
+ * cards over to draw, as the Scholar's attack does the 2 to discard and its Parley the 1 to draw, and the Towers' action
+ * its discard and redraw.
  *
- * By hand, from the cards' details: agenda 1's Item restriction, agenda 1b's search, The
- * Custodian's draw for the investigators with it, agenda 2b's
- * pendant (its holders correct agenda 3's hand size by 4 themselves, as the game doesn't read who
- * carries one), the first Interview Room's draw and the Towers' action, act 3's
- * draw action and objective, the Scholar's attack and Parley, Lost Humanity's count of the cards
- * left, which its drawer answers, Captive Mind's discard, which its drawer gets as a task and
+ * By hand, from the cards' details: agenda 1's Item restriction, act 3's objective, Lost Humanity's count of the cards left, which its drawer answers, Captive Mind's discard, which its drawer gets as a task and
  * counts by their own skill value, and the two cards Yithian Presence's action discards from
  * the hand, which is its cost and handed over as a task. Out of Body Experience waits set aside
  * for the interlude after the scenario; its `byHand` page serves games set up before it did, whose
@@ -348,25 +392,42 @@ const cityOfArchivesOwnCardDefs: readonly CardStats[] = [
     name: 'City of the Great Race',
     stage: 1,
     doom: 5,
-    abilities: [whenAdvanced(shuffleEncounterDiscard(), custodianMovesToTheClues)],
+    abilities: [
+      whenAdvanced(
+        searchTopForAssets(9, { upTo: 2, traits: [trait('Item')] }, eachInvestigator()),
+        shuffleEncounterDiscard(),
+        custodianMovesToTheClues,
+      ),
+    ],
   }),
   build.agenda({
     code: codes.lostMemories,
     name: 'Lost Memories',
     stage: 2,
     doom: 7,
-    abilities: [whenAdvanced(shuffleEncounterDiscard(), custodianMovesToTheClues)],
+    abilities: [
+      whenAdvanced(
+        shuffleEncounterDiscard(),
+        custodianMovesToTheClues,
+        drawCards(2, eachInvestigator({ carrying: FORGOTTEN_AGE_SUPPLIES.pendant })),
+      ),
+    ],
     modifiers: [{ value: 'handSize', of: 'eachInvestigator', by: -2 }],
   }),
-  build.agenda({
-    code: codes.humanityFading,
-    name: 'Humanity Fading',
-    stage: 3,
-    doom: 7,
-    // "Each surviving investigator is defeated", so the game ends without a resolution.
-    abilities: [whenAdvanced(defeatEachInvestigator())],
-    modifiers: [{ value: 'handSize', of: 'eachInvestigator', by: -4 }],
-  }),
+  {
+    ...build.agenda({
+      code: codes.humanityFading,
+      name: 'Humanity Fading',
+      stage: 3,
+      doom: 7,
+      // "Each surviving investigator is defeated", so the game ends without a resolution.
+      abilities: [whenAdvanced(defeatEachInvestigator())],
+      modifiers: [{ value: 'handSize', of: 'eachInvestigator', by: -4 }],
+    }),
+    // Printed on agenda 2b "for the remainder of the scenario", which is as long as this one, the
+    // last agenda, is in play.
+    handSizeNotReducedIf: youCarry(FORGOTTEN_AGE_SUPPLIES.pendant),
+  },
   exploringPnakotus(SET_ASIDE_LOCATION_CELLS),
   build.act({
     code: codes.restrictedAccess,
@@ -380,6 +441,7 @@ const cityOfArchivesOwnCardDefs: readonly CardStats[] = [
       name: 'Repossession',
       stage: 3,
       abilities: [whenAdvanced(endScenario(CITY_OF_ARCHIVES_RESOLUTIONS.backToTheFuture))],
+      actions: [repossessionDraw],
     }),
     keywordGrants: [{ gains: 'hunter', of: 'eachEnemy', codes: [codes.yithianObserver] }],
   },
@@ -390,6 +452,15 @@ const cityOfArchivesOwnCardDefs: readonly CardStats[] = [
     cluesPerInvestigator: 0,
     symbol: 'comma',
     connectsTo: ['diamond'],
+    abilities: [
+      reaction(
+        ifThereAre(
+          eachEnemy({ ...yithianEnemy, at: yourLocation() }),
+          { min: 1 },
+          whenTurnBegins(drawCards(1)),
+        ),
+      ),
+    ],
   }),
   {
     ...pnakotusLocation({
@@ -542,15 +613,18 @@ const cityOfArchivesOwnCardDefs: readonly CardStats[] = [
       },
     ],
   },
-  pnakotusLocation({
-    code: codes.towersOfPnakotus,
-    name: 'Towers of Pnakotus',
-    shroud: 2,
-    cluesPerInvestigator: 2,
-    victory: 2,
-    symbol: 'star',
-    connectsTo: ['square'],
-  }),
+  {
+    ...pnakotusLocation({
+      code: codes.towersOfPnakotus,
+      name: 'Towers of Pnakotus',
+      shroud: 2,
+      cluesPerInvestigator: 2,
+      victory: 2,
+      symbol: 'star',
+      connectsTo: ['square'],
+    }),
+    actions: [{ limit: { per: 'turn' }, effects: [discardAndRedraw({ extra: 1 })] }],
+  },
   {
     code: codes.theCustodian,
     name: 'The Custodian',
@@ -581,6 +655,13 @@ const cityOfArchivesOwnCardDefs: readonly CardStats[] = [
           }),
         ],
       },
+    ],
+    abilities: [
+      forItsController(
+        reaction(
+          whenPhaseBegins('investigation', drawCards(1, eachInvestigator({ at: thisLocation() }))),
+        ),
+      ),
     ],
     ...picturesOf(codes.theCustodian, 'front'),
   },
@@ -628,6 +709,20 @@ const cityOfArchivesOwnCardDefs: readonly CardStats[] = [
     damage: 0,
     horror: 1,
     keywords: [{ name: 'prey', detail: 'Most cards in hand' }],
+    abilities: [whenAttacking(discardAtRandom(2))],
+    actions: [
+      parleyAction({
+        condition: thereAre(eachEnemy({ itself: true, ready: true, engagedWith: you() }), {
+          min: 1,
+        }),
+        effects: [
+          skillTest('intellect', 3, {
+            onPass: [drawCards(1), evadeAutomatically(self())],
+            onFail: [enemyAttacks(self())],
+          }),
+        ],
+      }),
+    ],
   }),
   build.treachery({
     code: codes.yithianPresence,

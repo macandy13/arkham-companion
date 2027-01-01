@@ -24,6 +24,7 @@ import {
   answer,
   codesIn,
   daisyMember,
+  deferredCommands,
   makeCampaignLog,
   namesIn,
   pendingIds,
@@ -58,11 +59,17 @@ const investigators = [
 ];
 const exploration = scenarioDeck(explorationDeck);
 const zocaloOrCoyoacan = 'setupByHand:scenario.theBoundaryBeyond.setup.zocaloOrCoyoacan';
+const startsPoisoned = 'setupByHand:scenario.theBoundaryBeyond.setup.poisoned';
 
 /** Roland's and Daisy's standalone game with `seed`, which picks the locations' versions. */
 function started(seed: number): GameState {
   const setup = scenario.compileSetup(ctx, { seed, difficulty: 'standard', investigators });
-  return stateAfter(ctx, execute(ctx, emptyState(), setup).state, answer(zocaloOrCoyoacan, 'done'));
+  return stateAfter(
+    ctx,
+    execute(ctx, emptyState(), setup).state,
+    answer(zocaloOrCoyoacan, 'done'),
+    answer(startsPoisoned, 'done'),
+  );
 }
 
 /** The encounter deck's card names for a campaign whose bag is `chaosBag`. */
@@ -194,6 +201,7 @@ describe('Return to The Boundary Beyond Explore abilities', () => {
   function rolandsTurnAt(seed: number, location: InstanceId, top: InstanceId): PlayTable {
     const table = PlayTable.setUp(ctx, { seed, difficulty: 'standard', investigators });
     table.play(answer(zocaloOrCoyoacan, 'done'));
+    table.play(answer(startsPoisoned, 'done'));
     table.play({ type: 'MoveCard', cardId: top, to: exploration, index: 0 });
     if (table.state.investigators[0]?.locationId !== location) {
       table.play({
@@ -320,13 +328,22 @@ describe('Return to The Boundary Beyond Explore abilities', () => {
     expect(table.board.investigator(roland).resources).toBe(7);
   });
 
-  it('lets Roland explore from the new Zócalo with its action, the players discarding the skill icons', () => {
+  it('lets Roland explore from the new Zócalo for 4 skill icons, which he is told to discard before the Serpent engaged with him attacks', () => {
     const zocalo = instanceId(`${returnTo.zocalo}#1`);
+    const serpent = instanceId(`${original.serpentOfTenochtitlan}#1`);
     const canals = original.canalsOfTenochtitlanResources;
     const table = rolandsTurnAt(seedWithNewZocalo, zocalo, instanceId(`${canals}#1`));
 
+    table.play({ type: 'MoveCard', cardId: serpent, to: engagedWith(roland) });
+
     table.useCardAction(roland, zocalo);
 
+    expect(deferredCommands(table.events)).toMatchObject([
+      { type: 'DiscardHandWorth', investigatorId: roland, atLeast: 4, of: 'skillIcons' },
+    ]);
+    expect(pendingIds(table.state)).toEqual([`attackOfOpportunity:${serpent}`]);
+    expect(table.state.cards[zocalo]?.code).toBe(returnTo.zocalo);
+    table.play(answer(`attackOfOpportunity:${serpent}`, 'skip'));
     expect(table.state.cards[zocalo]?.code).toBe(canals);
   });
 
@@ -398,6 +415,7 @@ describe('Return to The Boundary Beyond, the Harbinger of Valusia', () => {
       ctx,
       execute(ctx, emptyState(), setup).state,
       answer(zocaloOrCoyoacan, 'done'),
+      answer(startsPoisoned, 'done'),
     );
   }
   /** The Harbinger's log lines the end of `game` proposes, once `adjustment` changed it. */

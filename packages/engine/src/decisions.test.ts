@@ -12,8 +12,10 @@ import {
   decisionId,
   disconnectLocations,
   encounterDeck,
+  endScenario,
   engagedWith,
   execute,
+  fixed,
   gainClues,
   handle,
   instanceId,
@@ -22,8 +24,13 @@ import {
   mapId,
   moveLocationOnMap,
   newGame,
+  placeTokens,
+  PlayTable,
+  resolutionId,
+  self,
   skillTestDecision,
   whenAdvanced,
+  whenTokensOnSelf,
   type AbilityEffect,
   type Command,
   type Decider,
@@ -354,6 +361,97 @@ describe('pending decisions', () => {
     });
 
     expect(rejection).toEqual({ code: 'invalidDecisionOptions', decisionId: 'pick_reward' });
+  });
+});
+
+describe('questions still open as the scenario ends', () => {
+  /** A page asking alice to discard a card at the table. */
+  const discardByHand: Command = {
+    type: 'RequestDecision',
+    decision: {
+      id: decisionId('discard_a_card'),
+      kind: 'byHand',
+      prompt: 'Discard a card.',
+      decider: { kind: 'investigator', investigatorId: alice },
+      options: [{ id: optionId('done'), label: 'Done', commands: [] }],
+    },
+  };
+
+  it('takes back a page by hand once horror taken on it defeats alice, the last investigator', () => {
+    const table = PlayTable.start(
+      hallAndCellars.withInvestigator(alice, {
+        locationId: hall,
+        sanity: 5,
+        tokens: { horror: 4 },
+      }),
+    );
+    table.play(discardByHand);
+
+    table.play(adjustStat('horror', 1, alice));
+
+    expect(table.state.meta.ended).toBe(true);
+    expect(table.state.pending).toEqual([]);
+  });
+
+  describe('asked by a clue that also ends it', () => {
+    /** "If there is a clue here, (→R1). If there is a clue here, the lead must decide. Then place 1 doom here." */
+    const vault = instanceId('vault');
+    const vaultCard = blankLocation('vault', {
+      abilities: [
+        whenTokensOnSelf('clue', fixed(1), endScenario(resolutionId('R1'))),
+        whenTokensOnSelf(
+          'clue',
+          fixed(1),
+          leadDecides(decisionId('open_or_not'), 'Open the vault?', [
+            { id: 'open', label: 'Open it', effects: [] },
+            { id: 'leave', label: 'Leave it', effects: [] },
+          ]),
+          placeDoomOn(self(), 1),
+        ),
+      ],
+    });
+
+    const aliceAtTheVault = newGame()
+      .withLocation(vault, vaultCard, { revealed: true })
+      .withInvestigator(alice, { locationId: vault });
+    /** The table right after the clue went on the vault. */
+    const afterTheClue = () => {
+      const table = PlayTable.start(aliceAtTheVault);
+      table.play(placeTokens(vault, 'clue', 1));
+      return table;
+    };
+
+    it('takes the question back', () => {
+      const table = afterTheClue();
+
+      expect(table.state.meta).toMatchObject({ ended: true, resolution: resolutionId('R1') });
+      expect(table.events).toContainEqual({
+        type: 'DecisionWithdrawn',
+        decisionId: decisionId('open_or_not'),
+      });
+      expect(table.state.pending).toEqual([]);
+    });
+
+    it('takes back the page by hand open since before the clue too', () => {
+      const table = PlayTable.start(aliceAtTheVault);
+      table.play(discardByHand);
+
+      table.play(placeTokens(vault, 'clue', 1));
+
+      expect(table.events.filter(({ type }) => type === 'DecisionWithdrawn')).toHaveLength(2);
+      expect(table.state.pending).toEqual([]);
+    });
+
+    it('does not place the doom behind the question when a clue is corrected afterwards', () => {
+      const table = afterTheClue();
+
+      table.play({
+        type: 'ManualAdjust',
+        adjustment: { kind: 'tokens', cardId: vault, token: 'clue', delta: 1 },
+      });
+
+      expect(table.state.cards[vault]?.tokens).toEqual({ clue: 2 });
+    });
   });
 });
 

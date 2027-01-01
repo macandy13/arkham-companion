@@ -153,6 +153,25 @@ export function isActiveInvestigator(state: GameState, id: InvestigatorId): bool
   return findInvestigator(state, id)?.status === 'active';
 }
 
+/**
+ * `state` as a card that investigates another location "as if you were at that location" (In the
+ * Know) counts it, costs and reactions included (Rules Reference, "As if"): `investigatorId` is at
+ * `locationId`. To read costs, conditions and values from only; the investigator doesn't move, so
+ * no event comes from it.
+ */
+export function asIfAt(
+  state: GameState,
+  investigatorId: InvestigatorId,
+  locationId: InstanceId,
+): GameState {
+  return {
+    ...state,
+    investigators: state.investigators.map((investigator) =>
+      investigator.id === investigatorId ? { ...investigator, locationId } : investigator,
+    ),
+  };
+}
+
 /** The investigator with `id`, in any status; rejects an unknown ID (`unknownInvestigator`). */
 export function requireInvestigator(state: GameState, id: InvestigatorId): Investigator {
   const investigator = findInvestigator(state, id);

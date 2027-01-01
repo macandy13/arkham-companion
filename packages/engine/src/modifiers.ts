@@ -177,7 +177,7 @@ export type Modifier = ModifierChange & { while?: AbilityCondition };
 type ModifierChange =
   | {
       value: LocationValue;
-      of: Extract<CardScope, 'self' | 'host' | 'eachLocation'>;
+      of: Extract<CardScope, 'self' | 'host' | 'itsLocation' | 'eachLocation'>;
       by: ModifierAmount;
       /**
        * Only the locations of the scope this matches ("while Relic of Ages is attached to a
@@ -201,7 +201,7 @@ type ModifierChange =
     }
   | {
       value: EnemyValue;
-      of: Exclude<CardScope, 'eachTreachery' | 'eachLocation' | 'currentAgenda'>;
+      of: Exclude<CardScope, 'eachTreachery' | 'itsLocation' | 'eachLocation' | 'currentAgenda'>;
       by: ModifierAmount;
       /**
        * Only the enemies of the scope this matches ("each [[Serpent]] enemy gets +1 evade",
@@ -215,7 +215,7 @@ type ModifierChange =
        */
       whileAtLocationWithout?: TokenKind;
     }
-  | { value: AgendaValue; of: 'self' | 'currentAgenda'; by: ModifierAmount }
+  | { value: AgendaValue; of: 'self' | 'currentAgenda' | 'host'; by: ModifierAmount }
   | { value: SkillName; of: InvestigatorScope; by: ModifierAmount }
   | { value: InvestigatorLimit; of: InvestigatorScope; by: ModifierAmount }
   | { value: InvestigatorValue; of: InvestigatorScope; by: ModifierAmount }
@@ -512,11 +512,21 @@ export function withModifiedLimits(
 /**
  * The hand size `investigator` discards down to in the upkeep phase: the printed 8
  * (`PRINTED_HAND_SIZE`) plus every active hand size modifier and the players' own change
- * (`Investigator.handSizeChange`), never below 0. The players keep
+ * (`Investigator.handSizeChange`), never below 0. Modifiers that lower it are left out for an
+ * investigator who ignores them (`CardStats.handSizeNotReducedIf`). The players keep
  * their hands, so only the investigator's view shows it (`InvestigatorView.handSize`).
  */
 export function handSize(ctx: EngineContext, state: GameState, investigator: Investigator): number {
-  const change = changeOf(ctx, state, investigator, 'handSize');
+  const ignoresReductions = cardsInPlay(state).some((source) => {
+    const { handSizeNotReducedIf: condition } = cardStats(ctx.cards, source.code);
+    return (
+      condition !== undefined &&
+      hasActiveAbilities(ctx, state, source) &&
+      constantConditionHolds(ctx, state, condition, source, investigator.id)
+    );
+  });
+  const changes = changesOf(ctx, state, investigator, 'handSize');
+  const change = sum(ignoresReductions ? changes.filter((by) => by > 0) : changes);
   return Math.max(0, PRINTED_HAND_SIZE + (investigator.handSizeChange ?? 0) + change);
 }
 
@@ -530,21 +540,19 @@ export function cardCostChange(
   state: GameState,
   investigator: Investigator,
 ): number {
-  return changeOf(ctx, state, investigator, 'cardCost');
+  return sum(changesOf(ctx, state, investigator, 'cardCost'));
 }
 
-/** What every active modifier of `value` changes for `investigator` together. */
-function changeOf(
+/** What each active modifier of `value` changes for `investigator`. */
+function changesOf(
   ctx: EngineContext,
   state: GameState,
   investigator: Investigator,
   value: InvestigatorValue,
-): number {
-  return sum(
-    modifiersOn(ctx, state, { kind: 'investigator', investigatorId: investigator.id })
-      .filter(({ modifier }) => modifier.value === value)
-      .map(({ by }) => by),
-  );
+): number[] {
+  return modifiersOn(ctx, state, { kind: 'investigator', investigatorId: investigator.id })
+    .filter(({ modifier }) => modifier.value === value)
+    .map(({ by }) => by);
 }
 
 /**

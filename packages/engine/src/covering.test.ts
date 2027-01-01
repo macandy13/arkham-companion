@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
+  afterASuccessfulExplorationFromItsLocation,
   afterSuccessfulExploration,
+  attachedTo,
+  move,
+  self,
   atLocation,
   beneath,
   blankEnemy,
@@ -130,7 +134,7 @@ describe('Explore seeking a matching symbol', () => {
 
   it('ends a successful exploration once Templo Mayor covers the Temple Ruins, so the top encounter card is shuffled in', () => {
     const shuffleInAfterExploring = blankScenarioCard('return_to_card', {
-      abilities: [afterSuccessfulExploration(shuffleEncounterTopInto(explorationDeck, 1))],
+      abilities: [afterSuccessfulExploration(...shuffleEncounterTopInto(explorationDeck, 1))],
     });
     const { context, state } = aliceAtTheRuins
       .withCard(instanceId('return_to_card'), shuffleInAfterExploring, nextToDeck('agenda'))
@@ -141,6 +145,24 @@ describe('Explore seeking a matching symbol', () => {
     const after = stateAfter(context, state, aliceExploresForTheRuinsSymbol);
 
     expect(idsIn(after, exploration)).toEqual(['encounter_top']);
+  });
+
+  it('puts the wilds attached to the Temple Ruins in the victory display once Templo Mayor covers them, as alice explored there', () => {
+    const wilds = instanceId('wilds');
+    const { context, state } = aliceAtTheRuins
+      .withCard(instanceId('templo_mayor'), temploMayor, exploration)
+      .withCard(
+        wilds,
+        blankTreachery('wilds', {
+          abilities: [afterASuccessfulExplorationFromItsLocation(move(self(), victoryDisplay))],
+        }),
+        attachedTo(templeRuins),
+      )
+      .start();
+
+    const after = stateAfter(context, state, aliceExploresForTheRuinsSymbol);
+
+    expect(idsIn(after, victoryDisplay)).toEqual(['wilds']);
   });
 });
 

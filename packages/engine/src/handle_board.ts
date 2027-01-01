@@ -34,7 +34,7 @@ import type {
 import { isInPlay } from './doom';
 import { readyEnemyEngagements } from './engagement';
 import { investigatorMoveEvents } from './investigator_moves';
-import { activeInvestigator, isActiveInvestigator } from './investigators';
+import { activeInvestigator, findInvestigator, isActiveInvestigator } from './investigators';
 import { isKeptInPlace } from './restrictions';
 import type {
   Event,
@@ -64,8 +64,15 @@ import {
   type MapSide,
 } from './map';
 import { CommandRejected } from './rejection';
-import { decisionId, type InstanceId, type InvestigatorId, type MapId, optionId } from './ids';
-import { requestDecision } from './decisions';
+import {
+  decisionId,
+  type InstanceId,
+  type InvestigatorId,
+  type MapId,
+  optionId,
+  targetOption,
+} from './ids';
+import { cardOptionLabels, requestDecision } from './decisions';
 import type { CardInstance, GameState } from './state';
 import { atLocation, attachedTo, outOfGame, victoryDisplay } from './zone';
 import { isCleared } from './victory';
@@ -266,12 +273,50 @@ export function handlePutLocationIntoPlay(
     cardStats(ctx.cards, card.code).explorerMovesLater &&
     isActiveInvestigator(state, card.exploredBy);
   if (waitsForItsAbility) return found;
+  // Should the players take the other one off by hand before it is placed, the move is theirs too.
+  const other = card.exploredAlongside && requireCard(inPlay.cards, card.exploredAlongside);
+  if (other?.exploredBy !== undefined) return found;
+  if (other !== undefined && isInPlay(inPlay, other)) {
+    const question = askWhichWay(ctx, inPlay, card.exploredBy, [other.id, card.id]);
+    if (question !== undefined) return [...found, ...question];
+  }
   const finished = handleFinishExploration(ctx, replay(revealed, inPlay), {
     type: 'FinishExploration',
     locationId: card.id,
     investigatorId: card.exploredBy,
   });
   return [...found, ...finished];
+}
+
+/**
+ * "Put both of those locations into play and choose 1 to move to" (Forked Path): the explorer's
+ * choice between the two found locations, whose answer ends the exploration. None for an explorer
+ * who can't move there, having left the game or being kept where they are.
+ */
+function askWhichWay(
+  ctx: EngineContext,
+  state: GameState,
+  explorer: InvestigatorId,
+  found: readonly InstanceId[],
+): DecisionRequested[] | undefined {
+  if (!isActiveInvestigator(state, explorer)) return undefined;
+  const { locationId } = activeInvestigator(state, explorer);
+  if (locationId === undefined || isKeptInPlace(ctx, state, activeInvestigator(state, explorer)))
+    return undefined;
+  const labels = cardOptionLabels(ctx, state, found);
+  return requestDecision(state, {
+    id: decisionId(`exploredWay:${locationId}`),
+    kind: 'chooseLocation',
+    subject: locationId,
+    decider: { kind: 'investigator', investigatorId: explorer },
+    prompt: 'decision.chooseLocationToMove',
+    options: found.map((id, i) => ({
+      id: targetOption(id),
+      label: labels[i] ?? id,
+      target: id,
+      commands: [{ type: 'FinishExploration', locationId: id, investigatorId: explorer }],
+    })),
+  });
 }
 
 /** `FinishExploration`: the explorer's move to the location they found, unless they stay, then the end. */
@@ -281,7 +326,16 @@ export function handleFinishExploration(
   { locationId, investigatorId, stays }: FinishExploration,
 ): Event[] {
   const moves = stays ? [] : explorerMoves(ctx, state, locationId, investigatorId);
-  return [...moves, { type: 'ExplorationEnded', cardId: locationId, investigatorId }];
+  const from = findInvestigator(state, investigatorId)?.locationId;
+  return [
+    ...moves,
+    {
+      type: 'ExplorationEnded',
+      cardId: locationId,
+      investigatorId,
+      ...(from !== undefined && { from }),
+    },
+  ];
 }
 
 /**

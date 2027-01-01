@@ -1,6 +1,14 @@
 import {
+  eachEnemy,
   eachInPlay,
+  eachInZone,
+  encounterDiscard,
   explorationDeck,
+  fixed,
+  move,
+  nearestEnemy,
+  placeDoomOn,
+  trait,
   GRID_CELLS_PER_CARD,
   scenarioDeck,
   scenarioId,
@@ -12,7 +20,12 @@ import {
   logSays,
   byHand,
 } from '@arkham/engine';
-import { referenceCard } from '../reference_card';
+import { asRevealed, ifYouFail, referenceCard, unlessYouPassBy } from '../reference_card';
+import {
+  becomePoisoned,
+  FORGOTTEN_AGE_CODES,
+  youArePoisoned,
+} from '../the_forgotten_age/encounter_sets';
 import { FORGOTTEN_AGE_STORY } from '../the_forgotten_age/story';
 import { theUntamedWilds } from '../the_untamed_wilds/scenario';
 import { NKAI, SHATTERED_AEONS_CODES, SHATTERED_AEONS_SETS, SHATTERED_LOCATIONS } from './cards';
@@ -79,6 +92,18 @@ function relicHere(otherwise: number, withRelic: number): CountedToken {
 }
 
 /**
+ * "Shuffle the topmost [[Hex]] treachery in the encounter discard pile into the exploration deck"
+ * of the elder thing.
+ */
+const topmostHexExplored = move(
+  eachInZone(encounterDiscard, { typeCode: 'treachery', trait: trait('Hex'), first: fixed(1) }),
+  scenarioDeck(explorationDeck),
+  'shuffled',
+);
+
+const cultist = { trait: trait('Cultist') };
+
+/**
  * Shattered Aeons, The Forgotten Age's finale, set up as the campaign guide describes: the Nexus
  * of N'kai in the middle of an empty map with everyone there; Ichtaca (Scion of Yig), Alejandro
  * Vela (Or, Is He?), Formless Spawn, the Relic of Ages (Unleash the Timestream), A Pocket in Time,
@@ -87,18 +112,33 @@ function relicHere(otherwise: number, withRelic: number): CountedToken {
  * encounter deck by the bag (`encounterDeck`). By hand: 2 fewer cards in each opening hand when
  * the braziers remain unlit, and the lead's cards with vengeance from Yig's Fury
  * (`vengeanceFromTheLeadsDeck`). Standalone the bag is The Forgotten Age's campaign setup bag, as
- * no standalone setup is printed for this scenario (FAQ 1.34). The reference card's skull reads
- * where the Relic of Ages is; the other tokens' effects are by hand, the tablet's too: this
- * scenario gathers no Poisoned, so one here comes from an investigator's own deck, which the app
- * doesn't track.
+ * no standalone setup is printed for this scenario (FAQ 1.34). The guide's setup names no Poisoned
+ * weakness, but the reference card's tablet reads who is poisoned and its Hard and Expert side
+ * puts "a set-aside Poisoned weakness" into play, so the four of them wait set aside too (our
+ * reading), and whoever brings one in their deck, which the app doesn't track, moves a copy into
+ * their threat area by hand.
  */
 export const shatteredAeons: ScenarioDefinition = {
   id: scenarioId('shattered-aeons'),
   chaosBag: theUntamedWilds.chaosBag,
   referenceCode: codes.reference,
   reference: referenceCard('shatteredAeons', {
-    easyStandard: { skull: relicHere(-2, -4), cultist: -2, tablet: -2, elderThing: -2 },
-    hardExpert: { skull: relicHere(-3, -5), cultist: -3, tablet: -3, elderThing: -3 },
+    easyStandard: {
+      skull: relicHere(-2, -4),
+      cultist: { value: -2, effects: [unlessYouPassBy(1, placeDoomOn(nearestEnemy(cultist), 1))] },
+      tablet: { value: -2, failsWhile: youArePoisoned },
+      elderThing: { value: -2, effects: [ifYouFail(topmostHexExplored)] },
+    },
+    hardExpert: {
+      skull: relicHere(-3, -5),
+      cultist: { value: -3, effects: [unlessYouPassBy(1, placeDoomOn(eachEnemy(cultist), 1))] },
+      tablet: {
+        value: -3,
+        failsWhile: youArePoisoned,
+        effects: [ifYouFail(...becomePoisoned())],
+      },
+      elderThing: { value: -3, effects: [asRevealed([topmostHexExplored])] },
+    },
   }),
   agendaDeck: [codes.threadsOfTime, codes.pendulousThreads, codes.snappedThreads],
   actDeck: [
@@ -137,6 +177,10 @@ export const shatteredAeons: ScenarioDefinition = {
         codes.paradiseLost,
         codes.timelock,
         ...SHATTERED_LOCATIONS,
+        FORGOTTEN_AGE_CODES.poisoned,
+        FORGOTTEN_AGE_CODES.poisoned,
+        FORGOTTEN_AGE_CODES.poisoned,
+        FORGOTTEN_AGE_CODES.poisoned,
       ],
     },
     {
@@ -153,6 +197,7 @@ export const shatteredAeons: ScenarioDefinition = {
     },
     { kind: 'shuffle', zone: scenarioDeck(explorationDeck) },
     vengeanceFromTheLeadsDeck,
+    byHandStep('poisoned'),
     encounterDeck,
   ],
   resolutions: shatteredAeonsResolutions,

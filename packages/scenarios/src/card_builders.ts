@@ -254,6 +254,8 @@ export interface LocationOptions {
   modifiers?: readonly Modifier[];
   /** The clues the investigators spend as a group to enter it while unrevealed (Underground Cistern). */
   enterCost?: GroupClueCost;
+  costWhileHere?: CardStats['costWhileHere'];
+  findsTwoWhile?: CardStats['findsTwoWhile'];
   /** The enemies that spawn here instead of at their normal location (Your House, the Ghoul Priest). */
   spawnsHere?: CardFilter;
   /** How tests here change their chaos tokens (Lakeside's additional token, `CardStats.tokenRule`). */
@@ -285,6 +287,8 @@ function location({
   restrictions,
   modifiers,
   enterCost,
+  costWhileHere,
+  findsTwoWhile,
   spawnsHere,
   tokenRule,
   leaveTest,
@@ -303,6 +307,7 @@ function location({
     ...(vengeance === undefined ? {} : { vengeance }),
     ...(vengeanceInDisplayWhile === undefined ? {} : { vengeanceInDisplayWhile }),
     ...(explorerMovesLater === undefined ? {} : { explorerMovesLater }),
+    ...(singleSided === undefined ? {} : { singleSided }),
     ...(abilities === undefined ? {} : { abilities }),
     ...(actions === undefined ? {} : { actions }),
     ...(symbol === undefined ? {} : { symbol }),
@@ -312,6 +317,8 @@ function location({
     ...(restrictions === undefined ? {} : { restrictions }),
     ...(modifiers === undefined ? {} : { modifiers }),
     ...(enterCost === undefined ? {} : { enterCost }),
+    ...(costWhileHere === undefined ? {} : { costWhileHere }),
+    ...(findsTwoWhile === undefined ? {} : { findsTwoWhile }),
     ...(spawnsHere === undefined ? {} : { spawnsHere }),
     ...(tokenRule === undefined ? {} : { tokenRule }),
     ...(leaveTest === undefined ? {} : { leaveTest }),
@@ -425,6 +432,8 @@ export interface TreacheryOptions {
   tokenReplacements?: CardStats['tokenReplacements'];
   /** "Treat all damage as direct damage and all horror as direct horror" (Light of Aforgomon, `CardStats.makesWoundsDirect`). */
   makesWoundsDirect?: true;
+  /** "If there are no clues on attached location: Discard [it]" (Nobody's Home, `CardStats.discardedIf`). */
+  discardedIf?: CardStats['discardedIf'];
   /** "As an additional cost to move into or out of attached location, test …" (Arcane Barrier, `CardStats.moveCostTest`). */
   moveCostTest?: CardStats['moveCostTest'];
   /**
@@ -475,6 +484,7 @@ function treachery({
   blanksLocation,
   tokenReplacements,
   makesWoundsDirect,
+  discardedIf,
   moveCostTest,
   byHand,
   usualPlaces,
@@ -504,6 +514,7 @@ function treachery({
     ...(blanksLocation ? { blanksLocation } : {}),
     ...(tokenReplacements ? { tokenReplacements } : {}),
     ...(makesWoundsDirect ? { makesWoundsDirect } : {}),
+    ...(discardedIf ? { discardedIf } : {}),
     ...(moveCostTest ? { moveCostTest } : {}),
     ...(byHand ? { byHand } : {}),
     ...(usualPlaces ? { usualPlaces } : {}),

@@ -22,6 +22,8 @@ import {
   outOfGame,
   resolutionId,
   atEndOfPhase,
+  forItsController,
+  whenPhaseBegins,
   atEndOfEachTurn,
   atEndOfRound,
   whenRoundEnds,
@@ -70,7 +72,9 @@ import {
   afterYouFail,
   afterEnemyDefeatedHere,
   afterYouDefeatOrEvadeHere,
+  afterDrawingThis,
   afterYouDraw,
+  drawEachCopyFrom,
   afterNthTokenPlaced,
   afterTheLastClueIsDiscovered,
   thisIsReady,
@@ -213,6 +217,7 @@ import { requireInvestigator } from './investigators';
 import {
   answer,
   cancelRevelation,
+  idsIn,
   pendingIds,
   rejectionFrom,
   resolveRevelation,
@@ -830,6 +835,127 @@ describe('trigger bus', () => {
 
         expect(during.cards[omen]?.tokens.doom).toBeUndefined();
         expect(after.cards[omen]?.tokens.doom).toBe(1);
+      },
+    );
+  });
+
+  describe('abilities when a phase begins', () => {
+    const bob = investigatorId('bob');
+    const omen = instanceId('omen');
+    const doom = instanceId('doom');
+
+    it.each<{ phase: Parameters<typeof whenPhaseBegins>[0]; before: string }>([
+      { phase: 'enemy', before: 'investigation' },
+      { phase: 'mythos', before: 'upkeep' },
+      { phase: 'investigation', before: 'setup' },
+    ])(
+      'places doom on the card as the $phase phase begins, none in the $before phase before it',
+      ({ phase, before }) => {
+        const omenCard = blankTreachery('omen', {
+          abilities: [whenPhaseBegins(phase, placeDoomOnSelf(1))],
+        });
+        const table = PlayTable.start(
+          newGame()
+            .withLocation(hall, blankLocation('hall'), { revealed: true })
+            .withInvestigator(alice, { locationId: hall })
+            .withCard(omen, omenCard, atLocation(hall)),
+        );
+        while (table.state.meta.phase !== before) {
+          table.nextPhase();
+          if (table.state.meta.phase !== 'investigation') continue;
+          table.startTurn(alice);
+          table.endTurn(alice);
+        }
+        const doomBefore = table.state.cards[omen]?.tokens.doom;
+
+        table.nextPhase();
+
+        expect(doomBefore).toBeUndefined();
+        expect(table.state.cards[omen]?.tokens.doom).toBe(1);
+      },
+    );
+
+    it('comes before the first step of the phase: the omen’s doom before the agenda’s in the mythos phase', () => {
+      const omenCard = blankTreachery('omen', {
+        abilities: [whenPhaseBegins('mythos', placeDoomOnSelf(1))],
+      });
+      const table = PlayTable.start(
+        newGame()
+          .withLocation(hall, blankLocation('hall'), { revealed: true })
+          .withInvestigator(alice, { locationId: hall })
+          .withAgenda(doom, blankAgenda('doom', fixed(5)))
+          .withCard(omen, omenCard, atLocation(hall))
+          .withTurnOf(alice),
+      );
+      table.endTurn(alice);
+
+      while (table.state.meta.phase !== 'mythos') table.nextPhase();
+
+      const doomPlacedOn = table.events.flatMap((event) =>
+        event.type === 'TokensChanged' && event.token === 'doom' && 'cardId' in event
+          ? [event.cardId]
+          : [],
+      );
+      expect(doomPlacedOn).toEqual([omen, doom]);
+    });
+
+    it('comes after the abilities at the end of the phase before', () => {
+      const dawn = instanceId('dawn');
+      const dusk = instanceId('dusk');
+      const table = PlayTable.start(
+        newGame()
+          .withLocation(hall, blankLocation('hall'), { revealed: true })
+          .withInvestigator(alice, { locationId: hall })
+          .withCard(
+            dawn,
+            blankTreachery('dawn', { abilities: [whenPhaseBegins('enemy', placeDoomOnSelf(1))] }),
+            atLocation(hall),
+          )
+          .withCard(
+            dusk,
+            blankTreachery('dusk', {
+              abilities: [atEndOfPhase('investigation', placeDoomOnSelf(1))],
+            }),
+            atLocation(hall),
+          )
+          .withTurnOf(alice),
+      );
+      table.endTurn(alice);
+
+      table.nextPhase();
+
+      const doomPlacedOn = table.events.flatMap((event) =>
+        event.type === 'TokensChanged' && event.token === 'doom' && 'cardId' in event
+          ? [event.cardId]
+          : [],
+      );
+      expect(doomPlacedOn).toEqual([dusk, dawn]);
+    });
+
+    it.each<{ guideIn: string; zone: Zone; asked: string }>([
+      { guideIn: 'alice’s play area', zone: playAreaOf(alice), asked: 'alice' },
+      { guideIn: 'the hall, controlled by nobody', zone: atLocation(hall), asked: 'nobody' },
+    ])(
+      'asks $asked to use a controller’s reaction with the guide in $guideIn',
+      ({ zone, asked }) => {
+        const guide = blankAsset('guide', {
+          abilities: [
+            forItsController(reaction(whenPhaseBegins('investigation', gainResources(1, you())))),
+          ],
+        });
+        const table = PlayTable.start(
+          newGame()
+            .withLocation(hall, blankLocation('hall'), { revealed: true })
+            .withInvestigator(bob, { locationId: hall })
+            .withInvestigator(alice, { locationId: hall })
+            .withCard(instanceId('guide'), guide, zone),
+        );
+
+        table.nextPhase();
+
+        expect(table.state.pending.map(({ decider }) => decider)).toEqual(
+          asked === 'nobody' ? [] : [{ kind: 'investigator', investigatorId: asked }],
+        );
       },
     );
   });
@@ -6787,6 +6913,34 @@ describe('a reaction after you defeat or evade a Serpent at its location, once p
     table.evade(alice, cobra);
 
     expect(asked(table)).toEqual([]);
+  });
+});
+
+describe('a forced ability after you draw the card itself', () => {
+  it('has alice draw the two adders in the victory display after she drew a third and it spawned', () => {
+    const hill = instanceId('hill');
+    const adderCard = blankEnemy('adder', {
+      abilities: [afterDrawingThis(drawEachCopyFrom(victoryDisplay, cardCode('adder')))],
+    });
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(hill, blankLocation('hill'), { revealed: true })
+        .withInvestigator(alice, { locationId: hill })
+        .withCard(instanceId('drawn_adder'), adderCard, encounterDeck)
+        .withCard(instanceId('bottom_rats'), blankEnemy('rats'), encounterDeck)
+        .withCard(instanceId('first_adder'), adderCard, victoryDisplay)
+        .withCard(instanceId('second_adder'), adderCard, victoryDisplay)
+        .withTurnOf(alice),
+    );
+
+    table.drawEncounterCard(alice);
+
+    expect(idsIn(table.state, engagedWith(alice))).toEqual([
+      'drawn_adder',
+      'first_adder',
+      'second_adder',
+    ]);
+    expect(idsIn(table.state, encounterDeck)).toEqual(['bottom_rats']);
   });
 });
 

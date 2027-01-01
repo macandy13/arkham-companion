@@ -23,6 +23,10 @@ import {
   itsLocation,
   newGame,
   onlyCopy,
+  self,
+  setAside,
+  thisLocation,
+  whenEntersPlay,
   trait,
   victoryDisplay,
   type Command,
@@ -80,6 +84,32 @@ describe('card effects that exhaust or defeat an enemy', () => {
   const ready = instanceId('ready_ghoul');
   const tired = instanceId('tired_ghoul');
   const ghoulCard = blankEnemy('ghoul');
+
+  it('exhausts each other enemy at its location as a queen enters play, not the queen herself', () => {
+    const queen = instanceId('queen');
+    const { context, state } = newGame()
+      .withLocation(attic, blankLocation('attic'), { revealed: true })
+      .withCard(ready, ghoulCard, atLocation(attic))
+      .withCard(
+        queen,
+        blankEnemy('queen', {
+          abilities: [
+            whenEntersPlay(exhaustCard(eachEnemy({ at: thisLocation(), except: self() }))),
+          ],
+        }),
+        setAside,
+      )
+      .start();
+
+    const after = stateAfter(context, state, {
+      type: 'SpawnEnemy',
+      enemyId: queen,
+      at: attic,
+    });
+
+    expect(after.cards[ready]?.exhausted).toBe(true);
+    expect(after.cards[queen]?.exhausted).toBe(false);
+  });
 
   it('exhausts each enemy at the entered location, leaving an exhausted one as it is', () => {
     /** "After you enter the attic: exhaust each enemy here." */

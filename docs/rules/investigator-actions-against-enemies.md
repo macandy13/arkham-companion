@@ -4,6 +4,10 @@
   Test: [`packages/engine/src/attacks_of_opportunity.test.ts › attacks of opportunity › asks the moving investigator to resolve the attack of a ready engaged enemy, at its printed damage and horror`](../../packages/engine/src/attacks_of_opportunity.test.ts#L78)
   Test: [`packages/engine/src/card_actions.test.ts › UseCardAction › with alice engaged with a ready ghoul › provokes none for Resign`](../../packages/engine/src/card_actions.test.ts#L458)
   Test: [`packages/engine/src/card_actions.test.ts › UseCardAction › with alice engaged with a ready ghoul › provokes none for a Parley, which adds the ghoul to the victory display`](../../packages/engine/src/card_actions.test.ts#L467)
+  - An "[action]: Evade." ability on an enemy is an evade action against it: only an investigator who could evade that enemy may take it, it provokes no attacks of opportunity, and what raises the cost of an evade raises its cost ([Action Designators](https://arkhamdb.com/rules#Action_Designators), [Evade](https://arkhamdb.com/rules#Evade_Action)).
+    Test: [`packages/engine/src/card_actions.test.ts › A card action with the Evade designator › is offered to alice, on a serpent $where: $offered`](../../packages/engine/src/card_actions.test.ts#L2568)
+    Test: [`packages/engine/src/card_actions.test.ts › A card action with the Evade designator › evades the serpent for 1 action, the ghoul engaged with alice making no attack of opportunity`](../../packages/engine/src/card_actions.test.ts#L2574)
+    Test: [`packages/engine/src/card_actions.test.ts › A card action with the Evade designator › costs alice 2 actions while her first evade of the round costs 1 more, and is that evade`](../../packages/engine/src/card_actions.test.ts#L2590)
   - The investigator picks the order.
   - The attacks happen after the action's costs are paid and before its effect, and the enemies don't exhaust.
     Test: [`packages/engine/src/attacks_of_opportunity.test.ts › attacks of opportunity › deals the printed damage and horror on confirm and leaves the enemy ready`](../../packages/engine/src/attacks_of_opportunity.test.ts#L113)

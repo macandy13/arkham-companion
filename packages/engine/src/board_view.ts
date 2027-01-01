@@ -891,12 +891,15 @@ export interface EncounterCardView {
  * the investigator whose Explore found it, who moves to it once the players place it,
  * unless a card keeps them where they are (`explorerStays`, No Turning Back); the location's own
  * text comes before that move (`CardStats.explorerMovesLater`, Snake Pit) with `explorerMovesLater`.
+ * One of two the same Explore found (Forked Path) has `explorerChooses`: once both are placed, the
+ * explorer chooses where to move.
  */
 export interface ExploredLocationView {
   card: EncounterCardView;
   explorer: InvestigatorId;
   explorerStays?: true;
   explorerMovesLater?: true;
+  explorerChooses?: true;
 }
 
 /**
@@ -1002,12 +1005,13 @@ export interface ReferenceView {
 export interface ReferenceRowView extends SymbolTokenEffect {
   token: SymbolToken;
   /**
-   * The token's effect reads how much the test failed by ("For each point you fail by", the
-   * tablet of In the Clutches of Chaos), so an answer of fail after a draw of it in the app needs
-   * the margin, even where the draw suggested a pass (`DecisionView.asksMargin` only knows the
-   * options' own effects).
+   * The outcomes whose margin the token's effect reads: a fail's ("For each point you fail by",
+   * the tablet of In the Clutches of Chaos), a pass's ("If you do not succeed by at least 1", the
+   * cultist of Shattered Aeons). That answer after a draw of it in the app needs the margin, even
+   * where the draw suggested the other outcome (`DecisionView.asksMargin` only knows the options'
+   * own effects). Absent when it reads none.
    */
-  failMarginMatters?: true;
+  marginMatters?: readonly SkillTestOutcome[];
 }
 
 /**
@@ -1456,6 +1460,7 @@ export class BoardView {
             ...(cardStats(this.ctx.cards, card.code).explorerMovesLater && {
               explorerMovesLater: true as const,
             }),
+            ...(card.exploredAlongside !== undefined && { explorerChooses: true as const }),
           },
         ];
       }),
@@ -1655,9 +1660,7 @@ export class BoardView {
       rows: SYMBOL_TOKENS.flatMap((token) => {
         const effect = effects[token];
         if (!effect) return [];
-        return [
-          { token, ...effect, ...(failMarginMatters(effect) ? { failMarginMatters: true } : {}) },
-        ];
+        return [{ token, ...effect, ...withMarginMatters(effect) }];
       }),
     };
   }
@@ -2731,9 +2734,16 @@ function dueAttacks(ctx: EngineContext, state: GameState): DueAttackView[] {
   }));
 }
 
-/** Whether a symbol token's effect reads the test's margin (`ReferenceRowView.failMarginMatters`). */
-function failMarginMatters(effect: SymbolTokenEffect): boolean {
-  return (effect.effects ?? []).some(({ effects }) => readsMargin(effects));
+/** `ReferenceRowView.marginMatters` of a symbol token's effect, left out when it reads no margin. */
+function withMarginMatters({ effects = [] }: SymbolTokenEffect): {
+  marginMatters?: readonly SkillTestOutcome[];
+} {
+  const reads: Record<SkillTestOutcome, boolean> = {
+    pass: effects.some(({ unlessPassedBy }) => unlessPassedBy !== undefined),
+    fail: effects.some((effect) => readsMargin(effect.effects)),
+  };
+  const marginMatters = SKILL_TEST_OUTCOMES.filter((outcome) => reads[outcome]);
+  return marginMatters.length > 0 ? { marginMatters } : {};
 }
 
 /**

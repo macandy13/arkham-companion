@@ -25,7 +25,8 @@ import {
   type TokenAmount,
 } from './cards';
 import type { ClueSpend, ExploreTarget, UseCardAction } from './commands';
-import { locationOf } from './enemies';
+import { cardActionCost } from './action_costs';
+import { isEvadableBy, locationOf } from './enemies';
 import type { CardActionUsed, CommandDeferred, ExhaustChanged, TokensChanged } from './events';
 import { exhaustChange } from './exhaustion';
 import { decisionId, type CardCode, type InstanceId, type InvestigatorId } from './ids';
@@ -42,7 +43,12 @@ import {
   objectiveLocations,
 } from './abilities/objectives';
 import { CommandRejected } from './rejection';
-import { isRestricted, isRestrictedFor, requireNotRestrictedFor } from './restrictions';
+import {
+  isEnemyRestricted,
+  isRestricted,
+  isRestrictedFor,
+  requireNotRestrictedFor,
+} from './restrictions';
 import type { CardInstance, GameState, Investigator, TokenKind } from './state';
 import { withinLimit, type UsageLimit } from './usage_limits';
 import { requireTurnOf } from './turns';
@@ -56,11 +62,14 @@ import { cosmosDeck, explorationDeck, type ScenarioDeck } from './zone';
  */
 export interface CardAction {
   /**
-   * The action's designator, for the two the rules single out: Resign and Parley never provoke
+   * The action's designator, for those the rules single out: Resign, Parley and Evade never provoke
    * attacks of opportunity (Rules Reference, "Attacks of Opportunity"); every other card action
-   * does. Absent for a plain action.
+   * does. "[action]: Evade." on an enemy (the Feathered Serpent) is an evade action against it, so
+   * only somebody who could evade it is offered it, and it costs what an evade costs
+   * (`cardActionCost`). "[action]: Draw." (Repossession) is a draw action: it provokes, costs what
+   * a draw costs, and who cannot take draw actions cannot take it. Absent for a plain action.
    */
-  readonly designator?: 'resign' | 'parley';
+  readonly designator?: 'resign' | 'parley' | 'evade' | 'draw';
   /**
    * A "[free]" ability, taken without spending an action in any player window (Rules Reference,
    * "[free]"): `UseCardAction` takes it outside the taker's turn too and not as an
@@ -188,8 +197,8 @@ export function payWith(...effects: readonly AbilityEffect[]): ActionCost {
 
 /**
  * Whether a card forbids `investigator` the action with `designator` on `card` (Narôgath's
- * "cannot Parley with Cultist enemies", `actions: parley`); a plain action or a Resign is never
- * forbidden this way.
+ * "cannot Parley with Cultist enemies", `actions: parley`; Cruel Interrogations' "cannot take the
+ * draw action", `actions: draw`); a plain action or a Resign is never forbidden this way.
  */
 function isDesignatorRestricted(
   ctx: EngineContext,
@@ -199,7 +208,8 @@ function isDesignatorRestricted(
   card: CardInstance,
 ): boolean {
   return (
-    designator === 'parley' && isRestrictedFor(ctx, state, investigator, 'parley', 'actions', card)
+    (designator === 'parley' || designator === 'draw') &&
+    isRestrictedFor(ctx, state, investigator, designator, 'actions', card)
   );
 }
 
@@ -551,6 +561,24 @@ export function explores(
 }
 
 /**
+ * "Continue exploring as if you had not drawn [it]" (Perils of Yoth): the same exploration goes on
+ * (`Explore.begun`), so neither the abilities "when you explore" nor a cost of the
+ * location come again. The locations passed over so far are already back in the shuffled deck, which
+ * changes nothing: none of them connects, so each is passed over again. A location found before
+ * the treachery counts as one of the 2 an explorer seeks (`CardStats.findsTwoWhile`), and an explorer
+ * the treachery defeated finds nothing more. The location's abilities "after you explore while at"
+ * it would resolve once for each part; no scenario has such a location and such a treachery.
+ */
+export function keepsExploring(deck: ScenarioDeck = explorationDeck): AbilityEffect {
+  return {
+    type: 'Explore',
+    investigatorId: { ref: 'windowInvestigator' },
+    deck,
+    begun: true,
+  };
+}
+
+/**
  * "[action] <cost>: Parley. <effects>": an action with the Parley designator, so it provokes no
  * attack of opportunity; the cost, limit and effects are the card's own, built from the usual
  * blocks (The Midnight Masks' cultists: `{ cost: { spend: 'clues', amount: 2 }, effects:
@@ -561,10 +589,22 @@ export function parleyAction(action: Omit<CardAction, 'designator'>): CardAction
 }
 
 /**
+ * Whether taking `action` provokes attacks of opportunity: not a [free] one, nor one whose
+ * designator the rules exempt (Rules Reference, "Attack of Opportunity"), which Draw is not.
+ */
+export function cardActionProvokes({
+  free,
+  designator,
+}: Pick<CardAction, 'free' | 'designator'>): boolean {
+  return free !== true && (designator === undefined || designator === 'draw');
+}
+
+/**
  * Whether `investigator` may take `action`, an action ability of `card` (Rules Reference, "Abilities"):
- * a revealed location's at that location or, marked `fromAnyLocation`, at any, an enemy's at its location (engaged with them or not),
+ * a revealed location's at that location or, marked `fromAnyLocation`, at any, an enemy's at its location (engaged with them or not, unless it is an Evade),
  * a card's in a threat area at its owner's location, a card's attached to a location at that
- * location (Locked Door) or, marked `alsoFromConnecting`, at one connecting to it, and the current agenda's and act's anyone.
+ * location (Locked Door) or, marked `alsoFromConnecting`, at one connecting to it, and the current
+ * agenda's and act's anyone, like the action of a card attached to one (Conspiracy of Blood).
  * An unrevealed location has only its unrevealed side's text, so it offers none. A card an
  * investigator controls (`playArea`) offers its controller the actions marked `whileControlled`,
  * which it offers nowhere else.
@@ -574,14 +614,21 @@ function offersActionsTo(
   state: GameState,
   card: CardInstance,
   {
+    designator,
     whileControlled,
     alsoFromConnecting,
     fromAnyLocation,
-  }: Pick<CardAction, 'whileControlled' | 'alsoFromConnecting' | 'fromAnyLocation'>,
+  }: Pick<CardAction, 'designator' | 'whileControlled' | 'alsoFromConnecting' | 'fromAnyLocation'>,
   investigator: Investigator,
 ): boolean {
   const { zone } = card;
   const here = investigator.locationId;
+  if (
+    designator === 'evade' &&
+    (!isEvadableBy(ctx, state, card, investigator) ||
+      isEnemyRestricted(ctx, state, card, 'beEvaded'))
+  )
+    return false;
   if (isBlank(ctx, state, card) || (whileControlled ?? false) !== (zone.kind === 'playArea'))
     return false;
   switch (zone.kind) {
@@ -602,6 +649,7 @@ function offersActionsTo(
     case 'attachedTo':
       return (
         here === zone.hostId ||
+        isCurrentCard(state, zone.hostId) ||
         (alsoFromConnecting === true &&
           here !== undefined &&
           neighbours(ctx, state, zone.hostId).includes(here))
@@ -609,11 +657,13 @@ function offersActionsTo(
     case 'playArea':
       return zone.investigatorId === investigator.id;
     default:
-      return (
-        currentCardIds(state, 'agenda').includes(card.id) ||
-        currentCardIds(state, 'act').includes(card.id)
-      );
+      return isCurrentCard(state, card.id);
   }
+}
+
+/** Whether `cardId` is a current agenda or act. */
+function isCurrentCard(state: GameState, cardId: InstanceId): boolean {
+  return (['agenda', 'act'] as const).some((deck) => currentCardIds(state, deck).includes(cardId));
 }
 
 /**
@@ -677,17 +727,9 @@ export function cardActionsOfferedTo(
     if (actions.length === 0) return [];
     const advance = advanceActionOf(ctx, card);
     return actions.flatMap((printed, action) => {
-      const {
-        designator,
-        free,
-        actions: actionCost,
-        label,
-        limit,
-        cost,
-        condition,
-        effects,
-      } = printed;
+      const { designator, free, label, limit, cost, condition, effects } = printed;
       const explores = exploredDeckOf(effects);
+      const actionCost = cardActionCost(ctx, state, investigator.id, printed);
       return offersActionsTo(ctx, state, card, printed, investigator) &&
         !isDesignatorRestricted(ctx, state, investigator.id, designator, card) &&
         !isTriggerRestricted(ctx, state, investigator.id, free, card) &&
@@ -701,7 +743,7 @@ export function cardActionsOfferedTo(
               action,
               ...(designator === undefined ? {} : { designator }),
               ...(free === undefined ? {} : { free }),
-              ...(actionCost === undefined ? {} : { actions: actionCost }),
+              ...(free || actionCost === 1 ? {} : { actions: actionCost }),
               ...(cost?.spend === 'groupClues'
                 ? { groupClues: groupClueAmount(state, cost.amount) }
                 : {}),
@@ -826,13 +868,8 @@ export function handleUseCardAction(
       cardId: cmd.cardId,
       investigatorId: investigator.id,
     });
-  if (isDesignatorRestricted(ctx, state, investigator.id, designator, card))
-    throw new CommandRejected({
-      code: 'restrictedFor',
-      cannot: 'parley',
-      what: 'actions',
-      investigatorId: investigator.id,
-    });
+  if (designator === 'parley' || designator === 'draw')
+    requireNotRestrictedFor(ctx, state, investigator.id, designator, 'actions', card);
   if (free !== true)
     requireNotRestrictedFor(ctx, state, investigator.id, 'trigger', 'actions', card);
   if (!actionWithinLimit(state, card, cmd.action, limit, investigator.id))

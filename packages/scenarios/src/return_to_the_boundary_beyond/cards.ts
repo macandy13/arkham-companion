@@ -1,6 +1,7 @@
 import {
   cardCode,
   cardDbWith,
+  discardHandWorth,
   encounterSetCode,
   explorationDeck,
   exploreAction,
@@ -79,10 +80,10 @@ const exploreOnTop = (): CardAction => exploreAction(explorationDeck, 'matchingS
  * location of its name. Rules are printed values, the Explores (Temple Ruins' after a successful
  * investigation, Xochimilco's after a successful fight or evade there, the others' actions,
  * Chapultepec Park's after a passed [agility] (3) test, the Cathedral's with 10 or more resources,
- * Coyoacán's with 5 or more damage and horror), Chapultepec Park's damage after a failed
- * [agility] test there and the Cathedral's "take 1 horror: gain 2 resources". By hand: the
- * Zócalo's discard of 4 skill icons and Coyoacán's ban on healing from your
- * cards. The scenario card only changes the setup and stays out of play.
+ * Coyoacán's with 5 or more damage and horror, the Zócalo's for 4 skill icons, which the players
+ * discard), Chapultepec Park's damage after a failed
+ * [agility] test there and the Cathedral's "take 1 horror: gain 2 resources". By hand:
+ * Coyoacán's ban on healing from your cards. The scenario card only changes the setup and stays out of play.
  */
 const returnToTheBoundaryBeyondOwnCardDefs: readonly CardStats[] = [
   build.location({
@@ -127,8 +128,7 @@ const returnToTheBoundaryBeyondOwnCardDefs: readonly CardStats[] = [
     cluesPerInvestigator: 0,
     symbol: 'diamond',
     connectsTo: ['heart', 'square', 'star', 'circle'],
-    // "Discard cards with a combined total of at least 4 skill icons from your hand": by the players.
-    actions: [exploreOnTop()],
+    actions: [{ ...exploreOnTop(), cost: payWith(discardHandWorth(4, 'skillIcons')) }],
   }),
   build.location({
     code: codes.xochimilco,

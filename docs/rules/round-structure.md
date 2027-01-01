@@ -26,6 +26,10 @@ In a window the players use free abilities and play fast cards, and a reaction i
   Test: [`packages/engine/src/phases.test.ts › the player windows of the enemy phase › refuses damage from a card that would defeat bob while the attacks are asked`](../../packages/engine/src/phases.test.ts#L1086)
 - Upkeep runs from 4.1 to 4.6 on one tap, so its window (4.1) is the pause after the last enemy attack: only the end of the enemy phase and the beginning of upkeep lie between (our simplification).
   Test: [`packages/engine/src/phases.test.ts › upkeep phase › ends the round (4.6) by discarding the cards that last until the end of the round`](../../packages/engine/src/phases.test.ts#L1272)
+- "When the [mythos, investigation or enemy] phase begins" abilities resolve once the phase before has ended, and before the new phase's first step: the omen's doom comes before the agenda's in the mythos phase ([Phase sequence](https://arkhamdb.com/rules#Phase_Sequence_Timing)).
+  Test: [`packages/engine/src/triggers.test.ts › trigger bus › abilities when a phase begins › places doom on the card as the $phase phase begins, none in the $before phase before it`](../../packages/engine/src/triggers.test.ts#L852)
+  Test: [`packages/engine/src/triggers.test.ts › trigger bus › abilities when a phase begins › comes before the first step of the phase: the omen’s doom before the agenda’s in the mythos phase`](../../packages/engine/src/triggers.test.ts#L878)
+  Test: [`packages/engine/src/triggers.test.ts › trigger bus › abilities when a phase begins › comes after the abilities at the end of the phase before`](../../packages/engine/src/triggers.test.ts#L902)
 
 ## Mythos
 

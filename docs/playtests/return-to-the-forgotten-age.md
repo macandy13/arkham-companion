@@ -28,7 +28,9 @@ Each scenario's own checklist holds for its Return to version too ([The Untamed 
 
 **Return to the Rainforest's new locations** (Return to The Untamed Wilds, Return to Heart of the Elders, Part 1)
 
+- [ ] Riverside Temple: after you discover clues there while nobody there has chalk in the campaign log, the app shuffles as many cards from the top of the encounter deck into the exploration deck (a standalone Return to The Untamed Wilds asks about the chalk).
 - [ ] Investigating Waterfall asks whether to use a rope while someone there has one in the campaign log: with it the shroud is 1 instead of 4. A failed investigation there reminds you to discard 1 card at random.
+- [ ] Trail of the Dead: after you investigate or explore from there, you take 1 horror while nobody there has binoculars in the campaign log. If you explored and moved on, your own binoculars no longer count.
 - [ ] Cloud Forest: while nobody there has torches in the campaign log, your attacks and effects deal its enemies no damage; damage you move onto them still lands.
 
 **Return to The Doom of Eztli**
@@ -53,6 +55,10 @@ Each scenario's own checklist holds for its Return to version too ([The Untamed 
 - [ ] With the log saying the Harbinger is still alive, the end replaces its damage with the damage on the new Harbinger now, or crosses the sentence out once it is in the victory display (also in Return to The Boundary Beyond and Return to Heart of the Elders Part 2, which set it aside with its logged damage and bring it out on agenda 1's reverse side).
 - [ ] The resolution reminds you that the act experience can't buy cards and goes to the Resupply Point first, where up to 10 experience buy supply points.
 
+**Return to Heart of the Elders, Part 1**
+
+- [ ] A Feathered Serpent shows alert and hunter while the Mouth of K'n-yan holds 3 or more pillar tokens. With the mysterious scepter in the campaign log, an investigator engaged with it is offered Evade on its card: no test, and another enemy at its location takes its damage.
+
 **Return to Heart of the Elders, Part 2**
 
 - [ ] Ruins of K'n-yan's and Treacherous Descent's actions and Subterranean Swamp's free one are offered only to whoever has a compass, a pickaxe and a canteen in the campaign log; the pickaxe lowers the shroud for the rest of the game.
@@ -60,7 +66,7 @@ Each scenario's own checklist holds for its Return to version too ([The Untamed 
 
 **Return to The City of Archives**
 
-- [ ] Cyclopean Vaults offers an action that puts "read about Earth" on the table as a reminder; take it only with an empty hand, which the app can't see.
+- [ ] Cyclopean Vaults offers three actions: the first tells you to discard each non-weakness card in your hand; the second puts "read about Earth" on the table as a reminder, take it only with an empty hand; the third costs two actions and tells you to draw until you have 5 cards, take it only with fewer. The app can't see your hand.
 - [ ] The Alien Conservatory's action asks for a willpower (1) test, then agility (2), then intellect (3), stops at the first that fails, and puts "saw a familiar specimen" on the table after the third; your hand size shows 2 less while you are there.
 - [ ] The Captive Subjects hunt, and are no longer aloof, once either of the two is on the table.
 - [ ] Act 2, Unrestricted Access, advances by itself with any three of its eight lines true.
@@ -73,5 +79,4 @@ Each scenario's own checklist holds for its Return to version too ([The Untamed 
 ## Left to the players
 
 - Turning act experience into supply points at the Resupply Point: the shop offers its usual points only, so add the bought points by hand (#2459).
-- Return to The City of Archives: Cyclopean Vaults' discard of each non-weakness card and its draw up to exactly 5 cards.
 - Everything each scenario's own checklist leaves to the players.

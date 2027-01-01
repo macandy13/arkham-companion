@@ -11,6 +11,7 @@ import type {
   CrossOffSupply,
   RecordCampaignStory,
   RecordSupply,
+  SufferTrauma,
   WriteNote,
 } from './commands';
 import type {
@@ -18,6 +19,7 @@ import type {
   NoteWritten,
   SupplyCrossedOff,
   SupplyRecorded,
+  TraumaSuffered,
 } from './events';
 import { CommandRejected } from './rejection';
 import type { InvestigatorId } from './ids';
@@ -82,6 +84,16 @@ export function handleCrossOffSupply(
 ): SupplyCrossedOff[] {
   const carried = teamMemberOf(state, investigatorId)?.supplies?.[supply] ?? 0;
   return carried > 0 ? [{ type: 'SupplyCrossedOff', investigatorId, supply }] : [];
+}
+
+/** `SufferTrauma`: 1 trauma for an investigator the game's campaign log lists. */
+export function handleSufferTrauma(
+  state: GameState,
+  { investigatorId, trauma }: SufferTrauma,
+): TraumaSuffered[] {
+  return teamMemberOf(state, investigatorId) === undefined
+    ? []
+    : [{ type: 'TraumaSuffered', investigatorId, trauma }];
 }
 
 /** The team member the game's campaign log lists for the investigator, none in a standalone game. */

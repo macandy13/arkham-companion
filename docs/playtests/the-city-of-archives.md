@@ -22,21 +22,24 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 
 **Play**
 
-- [ ] Agenda 1 advancing shuffles the encounter discard pile back and moves The Custodian, while nobody controls it, to the location with the most clues, asking the lead between equals (its search for Item assets is by hand); agenda 2 does the same.
+- [ ] Agenda 1 advancing hands each investigator the search of the top 9 cards of their deck for up to 2 Item assets, shuffles the encounter discard pile back and moves The Custodian, while nobody controls it, to the location with the most clues, asking the lead between equals; agenda 2 does the same without the search.
 - [ ] Act 1 advancing puts the Great Library, the Laboratory, the Yithian Orrery, the Deconstruction Room and the Towers of Pnakotus into play and The Custodian at a random one of them. The Yithian Observer is no longer aloof.
-- [ ] The Custodian's Parley (intellect 3) places 1 of your clues on it on a pass; with 1 clue per investigator on it, it moves to your play area. Its draw at the start of the investigation phase is by hand.
+- [ ] The Custodian's Parley (intellect 3) places 1 of your clues on it on a pass; with 1 clue per investigator on it, it moves to your play area. As each investigation phase begins, the app offers its controller 1 card for every investigator at their location.
 - [ ] The five task actions run: the Interview Room's Parley (intellect or combat 4, 2 horror on a fail), the Great Library (1 clue per investigator, intellect 3), the Yithian Orrery (two actions, no clues on it), the Laboratory (no clues on it, agility 3, a clue back on a fail) and the Deconstruction Room (combat 4 plus its clues). Each task done appears among the reminders.
 - [ ] With "found the process" or "realized what year it is" among the reminders a Keeper of the Great Library hunts and is no longer aloof; a Scientist of Yith does with "activated the device" or "dissected an organ". Removing the reminder makes them aloof again.
 - [ ] Cruel Interrogations goes into the drawer's threat area, with 1 horror and a surge once "interviewed a subject" is remembered; its holder has no draw action, and its action's willpower (2) test discards it on a pass.
 - [ ] Lost Humanity asks its willpower (5) test and hands you the removal of the top cards of your deck, one per point failed by. After a pass or a fail it asks whether fewer than 10 cards are left in your hand, deck and discard pile; with fewer you are defeated (note the insanity in the campaign log yourself).
 - [ ] Yithian Presence goes to your threat area; with a Yithian enemy at your location, Investigate is off for that location and no card action that costs an action is offered to you, its own included. Its action hands you the discard of 2 cards and discards it.
+- [ ] Scholar from Yith attacking you hands you the discard of 2 random cards before its horror. While it is ready and engaged with you, its Parley (intellect 3) gives you 1 card to draw and evades it on a pass, and on a fail it attacks you.
 - [ ] Captive Mind asks its willpower (0) test and hands you the discard: all but X cards after a pass, X being your skill value for the test, and your whole hand after an automatic failure.
 - [ ] Act 2 advances by itself once three are true: the tasks among the reminders, and The Custodian in someone's play area.
-- [ ] Under act 3 the Yithian Observers hunt; act 3's objective is by hand, and advancing it ends the game with Resolution 1.
+- [ ] Under act 3 the Yithian Observers hunt. Its Draw action costs 1 clue, hands you 2 cards to draw and asks whether you hold more cards than your maximum hand size; if you do, you draw 1 more. Its holder can't take it with Cruel Interrogations. Act 3's objective is by hand, and advancing it ends the game with Resolution 1.
+- [ ] As your turn begins in the Interview Room (Arrival Chamber) with a Yithian enemy there, the app offers you 1 card to draw; you may pass.
 - [ ] Agenda 3 advancing defeats everyone, so the game ends without a resolution.
-- [ ] Each investigator card shows hand size 6 under agenda 2 and 4 under agenda 3, and 2 more while in the Yithian Orrery. Under agenda 3 an investigator with a pendant corrects theirs by 4 on their card (agenda 2b).
+- [ ] Each investigator card shows hand size 6 under agenda 2 and 4 under agenda 3, and 2 more while in the Yithian Orrery. As agenda 2 advances, each investigator with a pendant is handed 2 cards to draw, and under agenda 3 theirs stays 8 (10 in the Yithian Orrery).
 - [ ] Entering the Interview Room (Ichor-Filled Chamber) tests willpower (3) and deals 1 horror for each point it fails by.
 - [ ] At the end of each round the Great Library gets clues up to 4 again.
+- [ ] The Towers of Pnakotus offer an action once per turn that hands you one task: discard any number of cards, shuffle your discard pile into your deck and draw 1 more than you discarded. In the Return box, Cyclopean Vaults offers its three actions by name: discard each non-weakness card, remember that you read about Earth, and, for two actions, draw up to 5 cards.
 - [ ] In a Halls of Pnakotus, during your turn, the location offers a move to another Halls of Pnakotus that costs no action: pick which one, then discard a card from your hand at the table. Each copy offers it once per turn.
 
 **End**

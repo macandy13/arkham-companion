@@ -13,10 +13,20 @@ import {
   PlayTable,
   scenario,
   scenarioDeck,
+  blankLocation,
+  blankTreachery,
+  type Zone,
   type Command,
   type GameState,
 } from '@arkham/engine';
-import { answer, cardIn, copiesOf, namesIn, stateAfter } from '@arkham/engine/test/utils';
+import {
+  answer,
+  cardIn,
+  copiesOf,
+  deferredCommands,
+  namesIn,
+  stateAfter,
+} from '@arkham/engine/test/utils';
 import {
   NKAI,
   RETURN_TO_SHATTERED_AEONS_CODES,
@@ -24,6 +34,7 @@ import {
   returnToShatteredAeons,
   returnToShatteredAeonsCards,
 } from '../index';
+import { UNKNOWABLE_PAST_DECISIONS } from './cards';
 import { daisyWalker, rolandBanks, zealotInvestigatorCards } from '../investigators';
 
 const ctx = {
@@ -63,7 +74,7 @@ describe('Return to Shattered Aeons setup', () => {
     ]);
   });
 
-  it('sets aside Buenos Aires and Ultima Thule with the six original Shattered locations', () => {
+  it('sets aside Buenos Aires and Ultima Thule with the six original Shattered locations and the Poisoned weaknesses', () => {
     expect(namesIn(ctx.cards, started(), { kind: 'setAside' }).sort()).toEqual([
       'A Pocket in Time',
       'Alejandro Vela',
@@ -75,6 +86,10 @@ describe('Return to Shattered Aeons setup', () => {
       'Paradise Lost',
       'Plateau of Leng',
       'Pnakotus',
+      'Poisoned',
+      'Poisoned',
+      'Poisoned',
+      'Poisoned',
       'Relic of Ages',
       'Ruins of New York',
       'Timelock',
@@ -185,5 +200,62 @@ describe('Return to Shattered Aeons Buenos Aires', () => {
     table.nextPhase();
 
     expect(table.state.cards[buenosAires]?.tokens.doom).toBe(1);
+  });
+});
+
+describe('Return to Shattered Aeons Unknowable Past', () => {
+  const alice = investigatorId('alice');
+  const past = instanceId('past');
+  const nexus = instanceId('nexus');
+  const eitherKey = 'scenario.returnToShatteredAeons.unknowablePast';
+  const symbolsKey = 'scenario.returnToShatteredAeons.unknowablePastSymbols';
+
+  /** Alice at the Nexus, the Unknowable Past on top of `deck`. */
+  const thePastOnTopOf = (deck: Zone) =>
+    PlayTable.start(
+      newGame()
+        .withLocation(nexus, blankLocation('Nexus'), { revealed: true })
+        .withInvestigator(alice, { locationId: nexus })
+        .withScenarioDecks([explorationDeck])
+        .withCard(past, cardIn(returnToShatteredAeonsCards, returnTo.unknowablePast), deck)
+        .withCard(instanceId('spare'), blankTreachery('spare'), encounterDeck),
+    );
+
+  it.each([
+    { symbols: 'none', wounds: { damage: 0, horror: 0 } },
+    { symbols: 'symbols1', wounds: { damage: 1, horror: 1 } },
+    { symbols: 'symbols4', wounds: { damage: 4, horror: 4 } },
+  ])('deals alice $wounds for 4 revealed tokens with “$symbols”', ({ symbols, wounds }) => {
+    const table = thePastOnTopOf(encounterDeck);
+
+    table.drawEncounterCard(alice);
+    table.resolveRevelation(past);
+    table.answerDecision(UNKNOWABLE_PAST_DECISIONS.either, `${eitherKey}.reveal`);
+    table.answerDecision(UNKNOWABLE_PAST_DECISIONS.symbols, `${symbolsKey}.${symbols}`);
+    if (wounds.damage > 0) table.takeWounds(alice);
+
+    expect(table.board.investigator(alice)).toMatchObject(wounds);
+  });
+
+  it('is shuffled into the exploration deck and has alice discard a card when she picks that', () => {
+    const table = thePastOnTopOf(encounterDeck);
+
+    table.drawEncounterCard(alice);
+    table.resolveRevelation(past);
+    table.answerDecision(UNKNOWABLE_PAST_DECISIONS.either, `${eitherKey}.discard`);
+
+    expect(table.state.cards[past]?.zone).toEqual(exploration);
+    expect(deferredCommands(table.events)).toMatchObject([
+      { type: 'DiscardFromHand', investigatorId: alice, amount: 1 },
+    ]);
+  });
+
+  it('asks alice for the tokens at once when her exploration drew it', () => {
+    const table = thePastOnTopOf(exploration);
+
+    table.play(explore(alice, explorationDeck));
+    table.resolveRevelation(past);
+
+    expect(table.state.pending.map(({ id }) => id)).toEqual([UNKNOWABLE_PAST_DECISIONS.symbols]);
   });
 });

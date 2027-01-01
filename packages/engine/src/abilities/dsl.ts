@@ -6,6 +6,7 @@ import type {
   CommandSource,
   DefeatEnemy,
   DiscardHandDownTo,
+  DiscardHandWorth,
   DisengageEnemy,
   EndScenario,
   ExhaustCard,
@@ -260,6 +261,24 @@ export function atEndOfPhase(phase: EndingPhase, ...effects: AbilityEffect[]): A
 }
 
 /**
+ * An ability "when the investigation phase begins" (or the mythos or enemy phase), written
+ * `whenPhaseBegins('investigation', drawCards(1))`.
+ */
+export function whenPhaseBegins(phase: EndingPhase, ...effects: AbilityEffect[]): Ability {
+  return { window: { on: 'phaseBegins', phase }, effects };
+}
+
+/**
+ * "If you control [this card]: …" on a card's reaction: `ability` for the investigator who
+ * controls it, and for nobody while no investigator does, written
+ * `forItsController(reaction(whenPhaseBegins('investigation', …)))` (The Custodian). A reaction
+ * asked of several investigators at once would need theirs in its question's id (`reaction:<card>`).
+ */
+export function forItsController(ability: Ability): Ability {
+  return forEachInvestigator(ability, { controlling: self() });
+}
+
+/**
  * A forced ability after a basic action's test against the card or its
  * host: "After attached location is successfully investigated: Discard
  * Obscuring Fog" is `afterTest('investigate', 'pass', discardSelf())`.
@@ -486,7 +505,7 @@ export function thisIsReady(): AbilityCondition {
 
 /**
  * A forced ability "after a successful exploration ends" (`ExplorationEnded`), written
- * `afterSuccessfulExploration(shuffleEncounterTopInto(explorationDeck, 1))` on a Return to The
+ * `afterSuccessfulExploration(...shuffleEncounterTopInto(explorationDeck, 1))` on a Return to The
  * Forgotten Age scenario card.
  */
 export function afterSuccessfulExploration(...effects: AbilityEffect[]): Ability {
@@ -501,6 +520,32 @@ export function afterSuccessfulExploration(...effects: AbilityEffect[]): Ability
  */
 export function afterYouExploreSuccessfully(...effects: AbilityEffect[]): Ability {
   return { window: { on: 'explored', of: 'yours' }, effects };
+}
+
+/**
+ * A forced ability "after you successfully explore at attached location", on a card at the location
+ * the exploration began at, which its explorer has left by then (`of: 'here'`):
+ * `afterASuccessfulExplorationFromItsLocation(move(self(), victoryDisplay))` (Resentful Wilds).
+ */
+export function afterASuccessfulExplorationFromItsLocation(...effects: AbilityEffect[]): Ability {
+  return { window: { on: 'explored', of: 'here' }, effects };
+}
+
+/**
+ * A forced ability "when you explore while at" the location it is on, before the first card is
+ * drawn, written `whenExploringFromHere(…)` (Broken Passage).
+ */
+export function whenExploringFromHere(...effects: AbilityEffect[]): Ability {
+  return { window: { on: 'explores' }, effects };
+}
+
+/**
+ * A forced ability "after you explore while at" the location it is on, whether or not a location
+ * was found: `afterExploringFromHere(…)` (Trail of the Dead). An explorer who found one has moved
+ * there by then.
+ */
+export function afterExploringFromHere(...effects: AbilityEffect[]): Ability {
+  return { window: { on: 'exploredFrom' }, effects };
 }
 
 /**
@@ -542,6 +587,15 @@ export function afterEnemyDefeatedHere(filter: CardFilter, ...effects: AbilityEf
  */
 export function afterYouDraw(filter: CardFilter, ...effects: AbilityEffect[]): Ability {
   return { window: { on: 'drawResolved', filter }, effects };
+}
+
+/**
+ * A forced ability "after you draw [this card]", once its whole draw is over (`drawResolved`), so an
+ * enemy has spawned by then: `afterDrawingThis(drawEachCopyFrom(victoryDisplay, code))` (Vengeful
+ * Serpent).
+ */
+export function afterDrawingThis(...effects: AbilityEffect[]): Ability {
+  return { window: { on: 'drawResolved', of: 'self' }, effects };
 }
 
 /**
@@ -1100,6 +1154,16 @@ export function attachToTheCurrentAgendaOrAct(): AbilityEffect {
   });
 }
 
+/** "Attach [it] to the current agenda" (Conspiracy of Blood); the lead picks when several are current. */
+export function attachToTheCurrentAgenda(): AbilityEffect {
+  return attachTo({
+    ref: 'pick',
+    among: eachInPlay({ typeCode: 'agenda' }),
+    attachable: true,
+    chooser: 'lead',
+  });
+}
+
 /**
  * "Choose a location … Place 1 doom on that location. Each investigator at the chosen location
  * takes 1 horror.": the card `pick` names, chosen once, then `effects` for it, each naming it as
@@ -1187,6 +1251,15 @@ export function discardSelf(): AbilityEffect {
  */
 export function discard(card: RelativeCard): AbilityEffect {
   return move(card, encounterDiscard, 'top');
+}
+
+/**
+ * "Place X doom on [[Cultist]] enemies in play, divided as evenly as possible" (`PlaceDoomEvenly`):
+ * `forEachPoint(placeDoomEvenly(1, { trait: trait('Cultist') }))` where X is the amount you failed
+ * by (From Another Time).
+ */
+export function placeDoomEvenly(amount: number, match: CardFilter): AbilityEffect {
+  return { type: 'PlaceDoomEvenly', amount, match };
 }
 
 /**
@@ -1308,6 +1381,19 @@ export function amountForEach(quantity: Quantity, ...effects: MultipliedEffect[]
 }
 
 /**
+ * "Take 1 damage and 1 horror. For each act deck the investigators have completed, … +1 damage and
+ * +1 horror" (The Secret Must Be Kept): each effect's amount once, and once more for each point of
+ * `quantity`, all dealt at once (`AbilityAmountPer.plus`), written
+ * `amountOnceAndForEach(howMany(…), takeDamageAndHorror({ damage: 1, horror: 1 }))`.
+ */
+export function amountOnceAndForEach(
+  quantity: Quantity,
+  ...effects: MultipliedEffect[]
+): AbilityEffect {
+  return { type: 'AmountPer', per: { kind: 'sum', of: quantity }, plus: 1, effects };
+}
+
+/**
  * "Take 1 direct damage": damage or horror that can't be assigned to assets, so it goes on the
  * investigator without asking them (`TakeDamageAndHorror.direct`), written
  * `direct(takeDamage(1))` (Fire!, Cosmic Evils).
@@ -1408,6 +1494,43 @@ export function discardHandDownTo(
   who: RelativeInvestigator = { ref: 'windowInvestigator' },
 ): AbilityEffect {
   return { type: 'DiscardHandDownTo', investigatorId: who, keep };
+}
+
+/**
+ * "Discard cards with a total combined cost of at least 5 from your hand", of `who`: written
+ * `payWith(discardHandWorth(5, 'cost'))` as an action's cost (Zócalo), with `'skillIcons'` for "a
+ * combined total of at least 4 skill icons" (its Return version). Left to the players
+ * (`DiscardHandWorth`).
+ */
+export function discardHandWorth(
+  atLeast: number,
+  of: DiscardHandWorth['of'],
+  who: RelativeInvestigator = { ref: 'windowInvestigator' },
+): AbilityEffect {
+  return { type: 'DiscardHandWorth', investigatorId: who, atLeast, of };
+}
+
+/** "Discard each non-weakness card in your hand" (Cyclopean Vaults), left to the players (`DiscardEachNonWeakness`). */
+export function discardEachNonWeakness(): AbilityEffect {
+  return { type: 'DiscardEachNonWeakness', investigatorId: { ref: 'windowInvestigator' } };
+}
+
+/**
+ * "Discard any number of cards from your hand. Shuffle your discard pile into your deck and draw
+ * cards equal to `extra` more than the number of cards you discarded" (Towers of Pnakotus, 1 more),
+ * left to the players (`DiscardAndRedraw`).
+ */
+export function discardAndRedraw({ extra }: { extra: number }): AbilityEffect {
+  return { type: 'DiscardAndRedraw', investigatorId: { ref: 'windowInvestigator' }, extra };
+}
+
+/**
+ * "If you have fewer than N cards in your hand: Draw cards until you have exactly N cards in your
+ * hand" (Cyclopean Vaults), left to the players (`DrawHandUpTo`), who also check whether they hold
+ * fewer.
+ */
+export function drawHandUpTo(cards: number): AbilityEffect {
+  return { type: 'DrawHandUpTo', investigatorId: { ref: 'windowInvestigator' }, cards };
 }
 
 /**
@@ -1512,6 +1635,18 @@ export function searchDeck(
     ...(top === undefined ? {} : { top }),
     ...(play === undefined ? {} : { play }),
   };
+}
+
+/**
+ * "Search the top 9 cards of your deck for up to 2 [[Item]] assets and draw them. Shuffle your
+ * deck" (City of the Great Race's reverse side): `searchTopForAssets(9, { upTo: 2, traits })`.
+ */
+export function searchTopForAssets(
+  top: number,
+  { upTo, traits }: { upTo: number; traits: readonly Trait[] },
+  who: RelativeInvestigator = { ref: 'windowInvestigator' },
+): AbilityEffect {
+  return { type: 'SearchDeck', investigatorId: who, traits, top, upToAssets: upTo };
 }
 
 /**
@@ -1835,6 +1970,14 @@ export function anEnemy(filter: { at?: RelativeCard } & EnemyFilter = {}): Picke
 }
 
 /**
+ * "You automatically evade the serpent" (`EvadeEnemy`), for the investigator the window names: no
+ * test, so no "successful" evade.
+ */
+export function evadeAutomatically(enemy: RelativeCard): AbilityEffect {
+  return { type: 'EvadeEnemy', enemyId: enemy, investigatorId: you() };
+}
+
+/**
  * "[Enemy] moves 1 location towards [location]" (`MoveEnemy` with `toward`), written
  * `moveEnemyTowards(eachEnemy({ trait: trait('Ghoul'), unengaged: true }), onlyCopy(codes.parlor))`.
  * With `forced`, an engaged enemy disengages and moves too ("Forced – When the round ends: each
@@ -1934,7 +2077,7 @@ export function whoeverResolvesIt(): PickedInvestigator {
  * "The investigator nearest to the Town Hall": the investigators with the fewest connections to
  * the location of the card `card` names (`distanceTo`); the lead investigator picks between
  * equally near ones (Rules Reference, "Choices"), and among all of them when that card is out of
- * play (Threads of Fate's act 3 backs handing over Ichtaca).
+ * play (Maria DeSilva, gone without a defeat, as Threads of Fate's act 3 hands over Ichtaca).
  */
 export function investigatorNearestTo(card: RelativeCard): PickedInvestigator {
   return {
@@ -2345,7 +2488,7 @@ export function host(): RelativeCard {
  */
 export function eachInZone(
   zone: Templated<Zone> | readonly Templated<Zone>[],
-  filter: CardFilter & { top?: number; first?: ScaledValue } = {},
+  filter: CardFilter & Pick<Extract<RelativeCard, { ref: 'eachInZone' }>, 'top' | 'first'> = {},
 ): Extract<RelativeCard, { ref: 'eachInZone' }> {
   return { ref: 'eachInZone', zone, ...filter };
 }
@@ -2782,13 +2925,21 @@ export function discardEncounterTop(count: number): AbilityEffect {
  * "Shuffle the top `count` cards of the encounter deck into the exploration deck": each moves into
  * the scenario deck `deck` and that deck is shuffled, fewer when the encounter deck holds fewer.
  * An empty exploration deck takes the card too: the rule against shuffling a single card into an
- * empty deck names only the player and encounter decks (`MoveCard.shuffled`).
+ * empty deck names only the player and encounter decks (`MoveCard.shuffled`). After a discovery,
+ * `'cluesDiscovered'` is "an equal number of cards" (Riverside Temple). An encounter deck it emptied
+ * takes its discard back as the last step (`refillEncounterDeck`).
  */
-export function shuffleEncounterTopInto(deck: ScenarioDeck, count: number): AbilityEffect {
-  return forEachCard(
-    eachInZone(encounterDeck, { top: count }),
-    move(thatCard(), scenarioDeck(deck), 'shuffled'),
-  );
+export function shuffleEncounterTopInto(
+  deck: ScenarioDeck,
+  count: number | 'cluesDiscovered',
+): AbilityEffect[] {
+  return [
+    forEachCard(
+      eachInZone(encounterDeck, { top: count }),
+      move(thatCard(), scenarioDeck(deck), 'shuffled'),
+    ),
+    refillEncounterDeck(),
+  ];
 }
 
 /**
@@ -3064,6 +3215,14 @@ export function actDecksInPlay(): Quantity {
 }
 
 /**
+ * How many cards `of` names, as a quantity: "+1 difficulty for each act deck the investigators have
+ * completed" is `plusDifficultyPer(howMany(eachInZone(outOfGame, { typeCode: 'act', stage: 3 })))`.
+ */
+export function howMany(of: Extract<Quantity, { kind: 'cards' }>['of']): Quantity {
+  return { kind: 'cards', of };
+}
+
+/**
  * The cards `filter` matches that `who` drew from the encounter deck this round, for `ifValue`:
  * "the first treachery you draw from the encounter deck each round" is
  * `{ kind: 'valueOf', value: drawnThisRound(you(), { typeCode: 'treachery' }), max: 1 }` in the
@@ -3084,11 +3243,11 @@ export function drawnThisPhase(filter: CardFilter): Quantity {
 }
 
 /**
- * The fight or evade of the enemy `of` names, modifiers included, for a test's difficulty: "test
+ * The fight, evade or damage of the enemy `of` names, modifiers included, for a test's difficulty: "test
  * [willpower] (X), where X is that enemy's fight value" is a test of 0 with
  * `plusDifficultyPer(enemyValueOf(thatCard(), 'fight'))` (Shadowed).
  */
-export function enemyValueOf(of: RelativeCard, value: 'fight' | 'evade'): Quantity {
+export function enemyValueOf(of: RelativeCard, value: 'fight' | 'evade' | 'damage'): Quantity {
   return { kind: 'enemyValue', value, of };
 }
 
@@ -3140,6 +3299,11 @@ export function playingInCampaignMode(): AbilityCondition {
  */
 export function crossOffSupply(supply: SupplyId, who: RelativeInvestigator = you()): AbilityEffect {
   return { type: 'CrossOffSupply', investigatorId: who, supply };
+}
+
+/** "…, he or she … suffers 1 physical trauma" without a defeat (`SufferTrauma`), nothing in a standalone game. */
+export function sufferTrauma(trauma: TraumaKind): AbilityEffect {
+  return { type: 'SufferTrauma', investigatorId: you(), trauma };
 }
 
 /** "Record 'sticky goop' in your supplies" (`RecordSupply`), nothing in a standalone game. */
@@ -3215,6 +3379,19 @@ export function resolveRevelationOf(card: RelativeCard): AbilityEffect {
 }
 
 /**
+ * "Draw each Vengeful Serpent in the victory display": the investigator the window names draws
+ * every copy of `code` in `zone`, one after the other.
+ */
+export function drawEachCopyFrom(zone: Templated<Zone>, code: CardCode): AbilityEffect {
+  return {
+    type: 'DrawCard',
+    investigatorId: { ref: 'windowInvestigator' },
+    from: zone,
+    pick: { card: eachInZone(zone, { code }) },
+  };
+}
+
+/**
  * "The lead investigator must search the encounter deck and discard pile for 1 [per_investigator]
  * copies of Fire! and draw them" (Searching for Dr. Armitage): one search finds up to `copies`
  * cards with `code`, deck first, and `who` draws each of them in turn (`DrawCard` with a `card`
@@ -3262,7 +3439,8 @@ export function drawTopEncounterCards(
  * "Search the encounter deck and discard pile for a [[Cultist]] enemy and
  * draw it": the investigator the window names draws the first card that
  * matches, deck first (`DrawCard` with `match`); nothing when none does.
- * The players would pick among the matches; the engine does not ask yet (#346).
+ * The players would pick among the matches; the engine does not ask yet (#346), unless the card uses
+ * `searchForChosenAndDraw`.
  */
 export function searchAndDraw(match: CardFilter): AbilityEffect {
   return {
@@ -3271,6 +3449,20 @@ export function searchAndDraw(match: CardFilter): AbilityEffect {
     from: [encounterDeck, encounterDiscard],
     pick: { match },
   };
+}
+
+/**
+ * The same search with the players' choice: the investigator the window names picks among the
+ * matches in the encounter deck and discard pile and draws that one (From Another Time); a single
+ * match is drawn without a question. Each copy of a card is an option of its own, so a search for
+ * copies of one named card stays with `searchAndDraw`.
+ */
+export function searchForChosenAndDraw(match: CardFilter): AbilityEffect {
+  const piles = [encounterDeck, encounterDiscard];
+  return onChosen(
+    { ref: 'pick', among: eachInZone(piles, match), chooser: 'you' },
+    { type: 'DrawCard', investigatorId: you(), from: piles, pick: { card: thatCard() } },
+  );
 }
 
 /**

@@ -10,6 +10,7 @@ import { cardsAtLocation, cardsOfType, currentCardIds, requireCard } from './loo
 import { preferredByPrey, preyAllows, preyPrompt } from './prey';
 import { replay } from './reducer';
 import { isEnemyRestricted } from './restrictions';
+import { vengeanceInDisplay } from './victory';
 import type { CardInstance, Decider, DecisionOption, GameState, Investigator } from './state';
 
 /** Active investigators standing at `locationId`, in seat order of `state.investigators`. */
@@ -124,6 +125,22 @@ export function engagementsOnceFactsChange(
       (event.type === 'ReminderRemoved' && event.textIsKey === true),
   );
   return changed ? readyEnemyEngagements(ctx, replay(events, state)) : [];
+}
+
+/**
+ * The engagements once the vengeance points in the victory display changed: an enemy that loses
+ * aloof for it ("While there are 3 or more vengeance points in the victory display, Serpent
+ * Guardian loses aloof", a `KeywordGrant` with `while`) is left ready next to an investigator and
+ * engages them (RR "Enemy Engagement"). `before` and `state` are the states before and after the
+ * change.
+ */
+export function engagementsOnceVengeanceChanges(
+  ctx: EngineContext,
+  before: GameState,
+  state: GameState,
+): Event[] {
+  const changed = vengeanceInDisplay(ctx, before) !== vengeanceInDisplay(ctx, state);
+  return changed ? readyEnemyEngagements(ctx, state) : [];
 }
 
 /**

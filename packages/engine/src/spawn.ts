@@ -1,20 +1,22 @@
 import { candidatesOf } from './abilities/references';
 import { locationsInPlay, locationsNamed, requireLocationInPlay } from './board';
-import type { CardStats, EngineContext } from './cards';
+import { cardStats, type CardStats, type EngineContext } from './cards';
 import type { SpawnEnemy } from './commands';
 import { chooseInvestigator, chooseLocation, engageEvents, isEmptyLocation } from './engagement';
 import type { Event } from './events';
 import { exhaustChange } from './exhaustion';
+import { handlePutLocationIntoPlay } from './handle_board';
 import { enemyOf, isEnemyOnTable } from './enemies';
 import { activeInvestigator, activeInvestigators, findInvestigator } from './investigators';
-import { type InstanceId, type InvestigatorId, optionId } from './ids';
-import { cardsNamed, locationOfCard, matchesStats, requireCard } from './lookup';
+import { type InstanceId, type InvestigatorId, type MapId, optionId } from './ids';
+import { cardsNamed, cardsOfType, locationOfCard, matchesStats, requireCard } from './lookup';
 import { cardMoved } from './placement';
 import { discardPileOf } from './player_cards';
 import { preferredByPrey, preyPrompt } from './prey';
 import { replay } from './reducer';
 import { CommandRejected } from './rejection';
 import { isClosedToSpawn } from './restrictions';
+import { nextInt } from './rng';
 import type { SpawnAlternative, SpawnInstruction } from './spawn_instruction';
 import type { CardInstance, DecisionOption, GameState, Investigator } from './state';
 import { pursuit, type Zone } from './zone';
@@ -106,6 +108,14 @@ export function spawnEvents(
       plan.unreadable ? [spawnByHand(enemyId)] : [],
     );
   if (plan.kind === 'pursuit') return [cardMoved(state, enemy, pursuit)];
+  if (plan.kind === 'atRandomSetAside') {
+    const { locationId, entered } = randomLocationEntered(ctx, state, plan);
+    const spawned = spawnEvents(ctx, replay(entered, state), enemyId, {
+      ...target,
+      at: locationId,
+    });
+    return [...entered, ...spawned];
+  }
   if (plan.kind === 'discard') {
     const blocked: Event[] =
       plan.notInPlay !== undefined
@@ -133,8 +143,7 @@ export function spawnEvents(
 
 /**
  * The option beside the locations of a spawn the engine cannot read: the enemy waits set aside
- * while the players do its spawn text by hand ("Put a random set-aside location into play and spawn
- * Eater of the Depths there").
+ * while the players do its spawn text by hand.
  */
 function spawnByHand(enemyId: InstanceId): DecisionOption {
   return {
@@ -156,13 +165,24 @@ type SpawnPlan =
   | { kind: 'at'; locationId: InstanceId; engageId?: InvestigatorId; whateverPrey?: boolean }
   /**
    * `unreadable`: the spawn text names nothing the engine can find, so the players may also set
-   * the enemy aside and do the text by hand (a set-aside location to put into play first).
+   * the enemy aside and do the text by hand.
    */
   | { kind: 'choose'; candidates: InstanceId[]; unreadable?: true }
   | { kind: 'chooseInvestigator'; candidates: Investigator[] }
   /** Out of play into the pursuit area instead of spawning (`SpawnAlternative` `pursuit`). */
   | { kind: 'pursuit' }
+  | AtRandomSetAside
   | Discard;
+
+/**
+ * At one of the set-aside `candidates`, at random, which enters play on map `mapId` first
+ * (`SpawnAlternative` `randomSetAsideLocation`).
+ */
+type AtRandomSetAside = {
+  kind: 'atRandomSetAside';
+  candidates: readonly InstanceId[];
+  mapId: MapId;
+};
 
 /**
  * `surge`: the instruction gives the enemy surge without a location (`SpawnAlternative` `surge`).
@@ -201,6 +221,7 @@ function spawnPlan(
     }
     case 'chooseInvestigator':
     case 'pursuit':
+    case 'atRandomSetAside':
     case 'discard':
       return plan;
   }
@@ -303,6 +324,8 @@ function alternativeSpawn(
       return alternative;
     case 'surge':
       return { kind: 'discard', surge: true };
+    case 'randomSetAsideLocation':
+      return randomSetAsideSpawn(ctx, state);
     case 'locationOfEnemy':
       return locationOfEnemySpawn(ctx, state, alternative.name);
     case 'location':
@@ -348,6 +371,45 @@ function locationOfEnemySpawn(ctx: EngineContext, state: GameState, name: string
     .map((other) => locationOfCard(state, other))
     .find((id) => id !== undefined);
   return locationId === undefined ? { kind: 'discard' } : { kind: 'at', locationId };
+}
+
+/**
+ * At a random set-aside location, put into play on the board's first map, the only one in the
+ * scenario that prints this. Like a location found by exploring it takes no cell: the map shows
+ * it beside the others.
+ */
+function randomSetAsideSpawn(ctx: EngineContext, state: GameState): SpawnPlan {
+  const candidates = cardsOfType(ctx, state, 'location')
+    .filter((card) => card.zone.kind === 'setAside')
+    .map((card) => card.id);
+  const [mapId] = Object.keys(state.board.maps) as MapId[];
+  if (candidates.length === 0 || mapId === undefined) return { kind: 'discard' };
+  return { kind: 'atRandomSetAside', candidates, mapId };
+}
+
+/**
+ * One of the plan's locations picked with the seeded RNG and put into play: unrevealed, or revealed
+ * with its clues when it is single-sided and so has no unrevealed side to show.
+ */
+function randomLocationEntered(
+  ctx: EngineContext,
+  state: GameState,
+  { candidates, mapId }: AtRandomSetAside,
+): { locationId: InstanceId; entered: Event[] } {
+  const [index, rngState] = nextInt(state.meta.rngState, candidates.length);
+  const locationId = candidates[index]!;
+  const placed = handlePutLocationIntoPlay(ctx, state, {
+    type: 'PutLocationIntoPlay',
+    locationId,
+    mapId,
+    ...(cardStats(ctx.cards, requireCard(state.cards, locationId).code).singleSided && {
+      withClues: true,
+    }),
+  });
+  return {
+    locationId,
+    entered: [{ type: 'PickedAtRandom', picked: { card: locationId }, rngState }, ...placed],
+  };
 }
 
 /** The first set-aside location with one of `names`, for a spawn its absence blocks. */

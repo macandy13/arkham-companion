@@ -354,6 +354,31 @@ describe('Heart of the Elders, Part 1 acts', () => {
       resolution: HEART_OF_THE_ELDERS_RESOLUTIONS.enteredKnYan,
     });
   });
+
+  it('leaves no question which of two Basilisks to shuffle in once the sixth pillar token ends it', () => {
+    const table = atActTwo(5);
+    const inEncounterDeck = (code: CardCode) =>
+      Object.values(table.state.cards).filter(
+        (card) => card.code === code && card.zone.kind === 'encounterDeck',
+      );
+    for (const { id } of inEncounterDeck(codes.basilisk))
+      table.play({ type: 'MoveCard', cardId: id, to: atLocation(mouth) });
+
+    table.useCardAction(roland, instanceId(`${codes.openingTheMaw}#1`));
+
+    expect(table.events).toContainEqual(
+      expect.objectContaining({
+        type: 'DecisionRequested',
+        decision: expect.objectContaining({
+          options: [
+            expect.objectContaining({ label: "Basilisk (Mouth of K'n-yan) 1" }),
+            expect.objectContaining({ label: "Basilisk (Mouth of K'n-yan) 2" }),
+          ],
+        }),
+      }),
+    );
+    expect(table.state.pending).toEqual([]);
+  });
 });
 
 describe('Heart of the Elders, Part 1 Mouth of K’n-yan', () => {

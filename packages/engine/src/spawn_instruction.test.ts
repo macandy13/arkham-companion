@@ -121,6 +121,30 @@ describe('parseSpawn', () => {
         { select: { among: { ...location, name: 'Rivertown' } } },
       ],
     },
+    {
+      text: 'Farthest location with at least 2 clues',
+      reads: [
+        { select: { among: { ...location, holding: { token: 'clue', min: 2 } }, best: farthest } },
+      ],
+    },
+    {
+      text: 'Put a random set-aside location into play and spawn Eater of the Depths there.',
+      reads: [{ kind: 'randomSetAsideLocation' }],
+    },
+    {
+      text: 'Location with the most [[Cultist]] enemies',
+      reads: [
+        {
+          select: {
+            among: location,
+            best: {
+              measure: { kind: 'enemies', of: { trait: trait('Cultist') } },
+              extreme: 'most',
+            },
+          },
+        },
+      ],
+    },
   ])('reads "$text"', ({ text, reads }) => {
     expect(parseSpawn(text)).toMatchObject(reads);
   });

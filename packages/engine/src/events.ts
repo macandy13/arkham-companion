@@ -58,6 +58,7 @@ export type Event =
   | CampaignStoryRecorded
   | SupplyRecorded
   | SupplyCrossedOff
+  | TraumaSuffered
   | NoteWritten
   | CardMoved
   | TokensChanged
@@ -83,6 +84,7 @@ export type Event =
   | MapLayoutShifted
   | EmptySpaceRemoved
   | LocationPutInFrontOf
+  | ExplorationBegan
   | LocationExplored
   | ExplorationEnded
   | LocationCovered
@@ -232,6 +234,13 @@ export interface SupplyCrossedOff {
   type: 'SupplyCrossedOff';
   investigatorId: InvestigatorId;
   supply: SupplyId;
+}
+
+/** An investigator suffered 1 trauma during a campaign game, without a defeat. Produced by `SufferTrauma`. */
+export interface TraumaSuffered {
+  type: 'TraumaSuffered';
+  investigatorId: InvestigatorId;
+  trauma: TraumaKind;
 }
 
 /** The players' own note in the game log, trimmed. Produced by `WriteNote`; changes no state. */
@@ -424,6 +433,17 @@ export interface LocationPutInFrontOf {
 }
 
 /**
+ * `investigatorId` begins to explore from the location `locationId`, before any card is drawn. It
+ * changes nothing itself: it opens the location's `explores` window ("When you explore while at
+ * Broken Passage"). Produced by `Explore`, only from a location with such an ability.
+ */
+export interface ExplorationBegan {
+  type: 'ExplorationBegan';
+  locationId: InstanceId;
+  investigatorId: InvestigatorId;
+}
+
+/**
  * `investigatorId`'s Explore found the location `cardId` (`CardInstance.exploredBy`). Produced by
  * `Explore` after the location's `CardMoved` to set aside.
  */
@@ -431,6 +451,8 @@ export interface LocationExplored {
   type: 'LocationExplored';
   cardId: InstanceId;
   investigatorId: InvestigatorId;
+  /** The other location the same Explore found (`CardInstance.exploredAlongside`). */
+  alongside?: InstanceId;
 }
 
 /**
@@ -438,12 +460,17 @@ export interface LocationExplored {
  * play and they moved to it (or had left the game). Produced last by `PutLocationIntoPlay` of an
  * explored card, and by an `Explore` seeking a matching symbol after it placed the found location on
  * top of the explorer's (`cardId` then is that place); it changes nothing itself and only opens the `explored` window ("After a successful
- * exploration ends", the Return to The Forgotten Age scenario cards).
+ * exploration ends", the Return to The Forgotten Age scenario cards) and, with `from`, the `exploredFrom` one.
  */
 export interface ExplorationEnded {
   type: 'ExplorationEnded';
   cardId: InstanceId;
   investigatorId: InvestigatorId;
+  /**
+   * The location the explorer was at as the found one was put into play; opens its `exploredFrom`
+   * window. Absent when what they found lies on top of it, and for one out of the game.
+   */
+  from?: InstanceId;
 }
 
 /**
@@ -583,7 +610,8 @@ export interface DecisionResolved {
 /**
  * A pending decision no longer fits the board and is taken back unanswered; removes it from
  * `GameState.pending`. Produced when an investigator leaves while the group still chooses a new
- * lead (`investigatorLeavesEvents`), which then asks again among those left.
+ * lead (`investigatorLeavesEvents`), which then asks again among those left, and for every question
+ * still open once the scenario has ended (`handle`), as nobody can answer it any more.
  */
 export interface DecisionWithdrawn {
   type: 'DecisionWithdrawn';
@@ -1070,7 +1098,7 @@ export interface ExhaustChanged {
 /**
  * The game is now in `phase` of `round` with `steps` outstanding (`GameMeta`).
  * Produced by `NextPhase` when the previous phase, `ended`, has no steps
- * left; it opens `phaseEnds` for `ended`.
+ * left; it opens `phaseEnds` for `ended`, then `phaseBegins` for `phase`.
  */
 export interface PhaseChanged {
   type: 'PhaseChanged';

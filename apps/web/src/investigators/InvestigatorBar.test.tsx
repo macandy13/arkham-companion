@@ -1249,6 +1249,28 @@ describe('InvestigatorBar', () => {
       expect(explore.textContent).toBe('Explore');
     });
 
+    it('names the act’s Draw action by its designator, apart from the basic draw', () => {
+      const table = PlayTable.start(
+        newGame()
+          .withLocation(study, blankLocation('study'), { revealed: true })
+          .withInvestigator(alder, { locationId: study })
+          .withAct(
+            instanceId('studies'),
+            blankAct('studies', { actions: [{ designator: 'draw', effects: [] }] }),
+          )
+          .withTurnOf(alder),
+      );
+
+      render(
+        <PlayingOn table={table}>
+          <InvestigatorBar board={table.board} />
+        </PlayingOn>,
+      );
+
+      const draw = within(panel('alder')).getByRole('button', { name: 'Draw · studies' });
+      expect(draw.textContent).toBe('Draw');
+    });
+
     it('names an action by the name the agenda’s data gives it', () => {
       const withBinoculars = 'scenario.heartOfTheEldersPartTwo.vastPassages.binoculars';
       const table = PlayTable.start(

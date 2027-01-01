@@ -178,6 +178,10 @@ export const appTexts = {
     counterChanged: '{{name}}: {{from}} → {{to}}',
     storyRecorded: 'Kampagnenlogbuch: {{text}}',
     supplyRecorded: '{{investigator}} notiert {{supply}} bei den Vorräten',
+    traumaSuffered: {
+      physical: '{{investigator}} erleidet 1 körperliches Trauma',
+      mental: '{{investigator}} erleidet 1 seelisches Trauma',
+    },
     supplyCrossedOff: '{{investigator}} streicht {{supply}} von den Vorräten',
     storyStruck: 'Kampagnenlogbuch: {{text}} gestrichen',
     storyCount: 'Kampagnenlogbuch: {{text}} {{count}}',
@@ -223,6 +227,15 @@ export const appTexts = {
       discardHandDownTo_other: '{{investigator}} wirft bis auf {{count}} Handkarten ab',
       discardHandDownToSkillValue:
         '{{investigator}} wirft bis auf so viele Handkarten ab, wie der Fertigkeitswert der Probe beträgt',
+      discardHandWorth: {
+        cost: '{{investigator}} wirft Handkarten mit Gesamtkosten von mindestens {{total}} ab',
+        skillIcons:
+          '{{investigator}} wirft Handkarten mit insgesamt mindestens {{total}} Fertigkeitssymbolen ab',
+      },
+      discardEachNonWeakness: '{{investigator}} wirft alle Handkarten außer Schwächen ab',
+      discardAndRedraw:
+        '{{investigator}} wirft beliebig viele Handkarten ab, mischt den eigenen Ablagestapel ins Deck und zieht {{count}} mehr als abgeworfen',
+      drawHandUpTo: '{{investigator}} zieht bis auf {{count}} Handkarten nach',
       discardFromDeck_one: '{{investigator}} wirft die oberste Karte des eigenen Decks ab',
       discardFromDeck_other:
         '{{investigator}} wirft die obersten {{count}} Karten des eigenen Decks ab',
@@ -468,6 +481,8 @@ export const appTexts = {
       '{{name}} hat {{card}} gefunden: bringe den Ort auf der Karte ins Spiel, dann geht {{name}} dorthin',
     foundPromptOwnText:
       '{{name}} hat {{card}} gefunden: bringe den Ort auf der Karte ins Spiel, dann sagt sein eigener Text, ob {{name}} dorthin geht',
+    foundPromptChoice:
+      '{{name}} hat {{card}} als einen von 2 Orten gefunden: bringe den Ort auf der Karte ins Spiel. Sind beide im Spiel, wählt {{name}}, wohin die Bewegung geht',
     foundPromptStays:
       '{{name}} hat {{card}} gefunden: bringe den Ort auf der Karte ins Spiel. {{name}} kann sich gerade nicht bewegen und bleibt am bisherigen Ort',
     place: {
@@ -708,6 +723,16 @@ export const appTexts = {
         'Wenn du mehr als {{count}} Karten auf der Hand hast, wähle Karten aus und wirf sie ab, bis du {{count}} hast',
       discardHandDownToSkillValue:
         'Wähle alle bis auf X Karten von deiner Hand und wirf sie ab. X ist dein modifizierter Fertigkeitswert bei dieser Probe',
+      discardHandWorth: {
+        cost: 'Wirf Karten mit Gesamtkosten von mindestens {{total}} aus deiner Hand ab',
+        skillIcons:
+          'Wirf Karten mit insgesamt mindestens {{total}} Fertigkeitssymbolen aus deiner Hand ab',
+      },
+      discardEachNonWeakness: 'Wirf jede Karte auf deiner Hand ab, die keine Schwäche ist',
+      discardAndRedraw:
+        'Wirf beliebig viele Karten von deiner Hand ab. Mische deinen Ablagestapel in dein Deck und ziehe dann {{count}} mehr, als du abgeworfen hast',
+      drawHandUpTo:
+        'Wenn du weniger als {{count}} Karten auf der Hand hast, ziehe Karten, bis du genau {{count}} hast',
       discardFromDeck_one: 'Wirf die oberste Karte deines Decks ab',
       discardFromDeck_other: 'Wirf die obersten {{count}} Karten deines Decks ab',
       removeFromDeck_one: 'Entferne die oberste Karte deines Decks aus dem Spiel',
@@ -717,6 +742,8 @@ export const appTexts = {
         'Durchsuche dein Deck nach einer Karte mit dem Merkmal {{traits}}, nimm sie auf die Hand und mische dein Deck',
       searchTop:
         'Durchsuche die obersten {{top}} Karten deines Decks nach einer Karte mit dem Merkmal {{traits}}, nimm sie auf die Hand und mische dein Deck',
+      searchTopForAssets:
+        'Durchsuche die obersten {{top}} Karten deines Decks nach bis zu {{upTo}} Vorteilskarten mit dem Merkmal {{traits}}, ziehe sie und mische dein Deck',
       searchAndPlay:
         'Durchsuche dein Deck nach einer Karte mit dem Merkmal {{traits}}, spiele sie (und bezahle ihre Kosten) und mische dein Deck',
       healAssetDamage:
@@ -1714,6 +1741,8 @@ export const appTexts = {
     cardAction: {
       resign: 'Aufgeben',
       parley: 'Verhandeln',
+      evade: '$t(terms.evade)',
+      draw: 'Ziehen',
       explore: 'Erkunden',
       plain: '$t(terms.action)',
     },
@@ -1849,6 +1878,7 @@ export const appTexts = {
     chooseKeyTaker: 'Wer hat {{card}} aus dem Spiel gebracht und übernimmt die Schlüssel?',
     keysToLocation: 'Niemand: Die Schlüssel bleiben an seinem Ort',
     keysStayOnIt: 'Niemand: Die Schlüssel bleiben auf ihm',
+    chooseMoreDoom: 'Welcher Gegner bekommt 1 Verderben mehr durch {{card}}?',
     chooseLocationToMove: 'Wohin bewegst du dich für {{card}}?',
     chooseLocationToAttach: 'Wo wird {{card}} angehängt?',
     chooseInvestigatorFor: 'Welchen Ermittler betrifft {{card}}?',

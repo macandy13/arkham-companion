@@ -113,9 +113,19 @@ export function applyBarriersChanged(state: GameState, e: BarriersChanged): Game
   return { ...state, board: withBarriers(state.board, e.between, e.to) };
 }
 
-/** A location found by exploring: the state after `LocationExplored` (`apply`). */
+/**
+ * A location found by exploring: the state after `LocationExplored` (`apply`). The one it was found
+ * alongside may have been found first, before anything named this one, so both name each other here.
+ */
 export function applyLocationExplored(state: GameState, e: LocationExplored): GameState {
-  return updateCard(state, e.cardId, (card) => ({ ...card, exploredBy: e.investigatorId }));
+  const explored = updateCard(state, e.cardId, (card) => ({
+    ...card,
+    exploredBy: e.investigatorId,
+    ...(e.alongside !== undefined && { exploredAlongside: e.alongside }),
+  }));
+  return e.alongside === undefined
+    ? explored
+    : updateCard(explored, e.alongside, (card) => ({ ...card, exploredAlongside: e.cardId }));
 }
 
 /** A location put in front of another: the state after `LocationPutInFrontOf` (`apply`). */

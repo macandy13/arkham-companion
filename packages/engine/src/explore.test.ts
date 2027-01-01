@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   atLocation,
   attachedTo,
+  afterDiscoveringClues,
   blankEnemy,
   cardCode,
   engagedWith,
@@ -32,11 +33,24 @@ import {
   scenarioDeck,
   explore,
   explorationDeck,
+  keepsExploring,
+  move,
+  not,
   setAside,
   shuffleEncounterTopInto,
   takeHorror,
   trait,
   whenEntersPlay,
+  afterExploringFromHere,
+  whenExploringFromHere,
+  decisionId,
+  PlayTable,
+  skillTest,
+  takeDamage,
+  tokensOn,
+  type CardStats,
+  whenRevealed,
+  youMustEither,
 } from './index';
 import { idsIn, rejectionFrom, stateAfter } from '../test/utils';
 
@@ -296,7 +310,7 @@ describe('PutLocationIntoPlay of an explored location', () => {
 describe('After a successful exploration ends', () => {
   /** The Return to scenario card's rule, beside the agenda deck: it is in play, so its ability fires. */
   const returnToCard = blankScenarioCard('return_to_the_untamed_wilds', {
-    abilities: [afterSuccessfulExploration(shuffleEncounterTopInto(explorationDeck, 1))],
+    abilities: [afterSuccessfulExploration(...shuffleEncounterTopInto(explorationDeck, 1))],
   });
   const aliceFindsTheRiverCanyon = aliceAtCamp
     .withCard(instanceId('return_to_card'), returnToCard, nextToDeck('agenda'))
@@ -336,6 +350,25 @@ describe('After a successful exploration ends', () => {
     expect(idsIn(after, exploration)).toEqual(['encounter_top']);
   });
 
+  it('turns the discarded snake bite into the encounter deck once the last encounter card went into the exploration deck', () => {
+    const { context, state } = aliceAtCamp
+      .withCard(instanceId('return_to_card'), returnToCard, nextToDeck('agenda'))
+      .withCard(instanceId('river_canyon'), riverCanyon, exploration)
+      .withCard(instanceId('encounter_last'), overgrowth, encounterDeck)
+      .withCard(instanceId('snake_bite'), blankTreachery('snake_bite'), encounterDiscard)
+      .start();
+
+    const after = stateAfter(
+      context,
+      state,
+      aliceExplores,
+      placeLocation(instanceId('river_canyon'), mapId('main'), { column: 4, row: 2 }),
+    );
+
+    expect(idsIn(after, exploration)).toEqual(['encounter_last']);
+    expect(idsIn(after, encounterDeck)).toEqual(['snake_bite']);
+  });
+
   it('waits while the found River Canyon is still set aside', () => {
     const { context, state } = aliceFindsTheRiverCanyon.start();
 
@@ -371,12 +404,76 @@ describe('After a successful exploration ends', () => {
   });
 });
 
+describe('“Shuffle an equal number of cards” after clues are discovered', () => {
+  const temple = instanceId('temple');
+  /** Alice at a temple with `clues` clues; the encounter deck is the snake, the vines and the mist from the top. */
+  const aliceAtTheTemple = (clues: number) =>
+    newGame()
+      .withLocation(
+        temple,
+        blankLocation('temple', {
+          abilities: [
+            afterDiscoveringClues(...shuffleEncounterTopInto(explorationDeck, 'cluesDiscovered')),
+          ],
+        }),
+        { revealed: true, clues },
+      )
+      .withInvestigator(alice, { locationId: temple })
+      .withScenarioDecks([explorationDeck])
+      .withCard(instanceId('snake'), blankTreachery('snake'), encounterDeck)
+      .withCard(instanceId('vines'), blankTreachery('vines'), encounterDeck)
+      .withCard(instanceId('mist'), blankTreachery('mist'), encounterDeck);
+
+  it.each([
+    { clues: 5, discovers: 2, shuffled: ['snake', 'vines'] },
+    { clues: 1, discovers: 2, shuffled: ['snake'] },
+    { clues: 5, discovers: 5, shuffled: ['snake', 'vines', 'mist'] },
+  ])(
+    'shuffles $shuffled in when alice discovers up to $discovers of $clues clues',
+    ({ clues, discovers, shuffled }) => {
+      const { context, state } = aliceAtTheTemple(clues).start();
+
+      const after = stateAfter(context, state, {
+        type: 'DiscoverClues',
+        investigatorId: alice,
+        locationId: temple,
+        amount: discovers,
+        // A passed investigation takes what the location holds, where a corrected amount is refused.
+        investigation: true,
+      });
+
+      expect(new Set(idsIn(after, exploration))).toEqual(new Set(shuffled));
+    },
+  );
+
+  it('turns the discard into the encounter deck once the 3 clues alice discovers have emptied it, the next clue shuffling in 1 more', () => {
+    const { context, state } = aliceAtTheTemple(5)
+      .withCard(instanceId('fever'), blankTreachery('fever'), encounterDiscard)
+      .withCard(instanceId('rats'), blankTreachery('rats'), encounterDiscard)
+      .start();
+    const threeClues = {
+      type: 'DiscoverClues',
+      investigatorId: alice,
+      locationId: temple,
+      amount: 3,
+      investigation: true,
+    } as const;
+
+    const emptied = stateAfter(context, state, threeClues);
+    const oneMore = stateAfter(context, emptied, { ...threeClues, amount: 1 });
+
+    expect(new Set(idsIn(emptied, encounterDeck))).toEqual(new Set(['fever', 'rats']));
+    expect(idsIn(emptied, encounterDiscard)).toEqual([]);
+    expect(idsIn(oneMore, exploration)).toHaveLength(4);
+  });
+});
+
 describe('An explored location whose explorer moves later', () => {
   const canyon = instanceId('river_canyon');
   const snake = instanceId('snake');
   /** Shuffles the encounter deck's top card into the exploration deck as an exploration ends. */
   const returnToCard = blankScenarioCard('return_to_the_doom_of_eztli', {
-    abilities: [afterSuccessfulExploration(shuffleEncounterTopInto(explorationDeck, 1))],
+    abilities: [afterSuccessfulExploration(...shuffleEncounterTopInto(explorationDeck, 1))],
   });
   /** Alice explores the River Canyon from the camp, where a snake spawns before `ending`. */
   const aliceFindsTheSnake = (ending: AbilityEffect) =>
@@ -525,5 +622,443 @@ describe('a camp that deals 1 horror for a move between it and a river location'
     expect(explored.investigators.find(({ id }) => id === alice)?.locationId).toBe(canyon);
     expect(horrorOfAlice(explored)).toBe(0);
     expect(horrorOfAlice(walkedBack)).toBe(1);
+  });
+});
+
+describe('A location with an ability on exploring while at it', () => {
+  const trail = instanceId('trail');
+  const canyon = instanceId('river_canyon');
+  const thicket = instanceId('thicket');
+  /** "When you explore while at the trail: Either take 1 damage or not." */
+  const eitherWound = decisionId('either_wound');
+  const askingTrail = blankLocation('trail', {
+    symbol: 'square',
+    connectsTo: ['circle'],
+    abilities: [
+      whenExploringFromHere(
+        youMustEither(eitherWound, 'a wound?', [
+          { id: 'wound', label: 'a wound', effects: [takeDamage(1)] },
+          { id: 'none', label: 'none', effects: [] },
+        ]),
+      ),
+    ],
+  });
+  /** "After you explore while at the trail: Take 1 horror." */
+  const tiringTrail = blankLocation('trail', {
+    symbol: 'square',
+    connectsTo: ['circle'],
+    abilities: [afterExploringFromHere(takeHorror(1))],
+  });
+  /** Alice on her turn at `trailCard`; the exploration deck is still empty. */
+  const aliceAt = (trailCard: CardStats) =>
+    newGame()
+      .withLocation(trail, trailCard, { revealed: true })
+      .withInvestigator(alice, { locationId: trail })
+      .withScenarioDecks([explorationDeck])
+      .withTurnOf(alice);
+
+  it('asks alice before a card is drawn, then has her find the River Canyon', () => {
+    const table = PlayTable.start(aliceAt(askingTrail).withCard(canyon, riverCanyon, exploration));
+
+    table.play(aliceExplores);
+    expect(idsIn(table.state, exploration)).toEqual([canyon]);
+    table.answerDecision(eitherWound, 'a wound');
+    table.takeWounds(alice);
+
+    expect(table.state.cards[canyon]).toMatchObject({ zone: setAside, exploredBy: alice });
+    expect(table.board.investigator(alice)).toMatchObject({ damage: 1 });
+    expect(table.state.pending).toEqual([]);
+  });
+
+  it('has alice take 1 horror once she has moved to the River Canyon she found, not before', () => {
+    const table = PlayTable.start(aliceAt(tiringTrail).withCard(canyon, riverCanyon, exploration));
+
+    table.play(aliceExplores);
+    expect(table.board.investigator(alice)).toMatchObject({ horror: 0 });
+    table.play(placeLocation(canyon, mapId('main'), { column: 4, row: 2 }));
+    table.takeWounds(alice);
+
+    expect(table.board.location(canyon).investigators).toEqual([alice]);
+    expect(table.board.investigator(alice)).toMatchObject({ horror: 1 });
+  });
+
+  it('has alice take 1 horror after the willpower test of the treachery she drew instead', () => {
+    const thicketCard = blankTreachery('thicket', {
+      abilities: [whenRevealed(skillTest('willpower', 3, {}))],
+    });
+    const table = PlayTable.start(
+      aliceAt(tiringTrail)
+        .withCard(thicket, thicketCard, exploration)
+        // An empty encounter deck would take the discarded thicket at once.
+        .withCard(instanceId('snake'), blankTreachery('snake'), encounterDeck),
+    );
+
+    table.play(aliceExplores);
+    table.resolveRevelation(thicket);
+    expect(table.state.pending).toMatchObject([{ kind: 'skillTestResult' }]);
+    table.resolveTest('pass');
+    expect(table.state.cards[thicket]?.zone).toEqual(encounterDiscard);
+    table.takeWounds(alice);
+
+    expect(table.board.investigator(alice)).toMatchObject({ horror: 1 });
+  });
+
+  it('has alice take 1 horror when the deck runs out without a connecting location', () => {
+    const table = PlayTable.start(
+      aliceAt(tiringTrail).withCard(instanceId('rope_bridge'), ropeBridge, exploration),
+    );
+
+    table.play(aliceExplores);
+    table.takeWounds(alice);
+
+    expect(table.board.investigator(alice)).toMatchObject({ horror: 1 });
+  });
+
+  it('leaves alice alone when she explores from the camp while bob is at the trail', () => {
+    const table = PlayTable.start(
+      aliceAtCamp
+        .withLocation(trail, tiringTrail, { revealed: true })
+        .withInvestigator(investigatorId('bob'), { locationId: trail })
+        .withCard(instanceId('rope_bridge'), ropeBridge, exploration)
+        .withTurnOf(alice),
+    );
+
+    table.play(aliceExplores);
+
+    expect(table.state.pending).toEqual([]);
+    expect(table.board.investigator(alice)).toMatchObject({ horror: 0 });
+  });
+});
+
+describe('A location whose explorer finds 2 connecting locations', () => {
+  const path = instanceId('forked_path');
+  const canyon = instanceId('river_canyon');
+  const temple = instanceId('temple');
+  const bridge = instanceId('rope_bridge');
+  const fern = instanceId('fern');
+  const exploredWay = decisionId(`exploredWay:${path}`);
+  const templeCard = blankLocation('temple', { symbol: 'circle' });
+  /** "If you have a map: find 2 connecting locations", having no doom standing for having the map. */
+  const forkedPath = blankLocation('forked_path', {
+    symbol: 'square',
+    connectsTo: ['circle'],
+    findsTwoWhile: { kind: 'valueOf', value: tokensOn(self(), 'doom'), max: 0 },
+  });
+  /** Alice on her turn at the forked path with `doom`; the exploration deck is still empty. */
+  const aliceAtThePath = ({ doom = 0 } = {}) =>
+    newGame()
+      .withLocation(path, forkedPath, { revealed: true, doom })
+      .withInvestigator(alice, { locationId: path })
+      .withScenarioDecks([explorationDeck])
+      .withTurnOf(alice);
+  const placeCanyon = placeLocation(canyon, mapId('main'), { column: 4, row: 2 });
+  const placeTemple = placeLocation(temple, mapId('main'), { column: 5, row: 2 });
+  /** The deck from the top: the canyon, a bridge that doesn't connect, the temple, a fern. */
+  const canyonAndTemple = (doom = 0) =>
+    PlayTable.start(
+      aliceAtThePath({ doom })
+        .withCard(canyon, riverCanyon, exploration)
+        .withCard(bridge, ropeBridge, exploration)
+        .withCard(temple, templeCard, exploration)
+        .withCard(fern, blankTreachery('fern'), exploration),
+    );
+
+  it('sets the canyon and the temple aside, past the bridge that doesn’t connect', () => {
+    const table = canyonAndTemple();
+
+    table.play(aliceExplores);
+
+    expect(table.state.cards[canyon]).toMatchObject({ zone: setAside, exploredBy: alice });
+    expect(table.state.cards[temple]).toMatchObject({ zone: setAside, exploredBy: alice });
+    expect(new Set(idsIn(table.state, exploration))).toEqual(new Set([bridge, fern]));
+  });
+
+  it('finds the canyon alone while its condition doesn’t hold', () => {
+    const table = canyonAndTemple(1);
+
+    table.play(aliceExplores);
+
+    expect(table.state.cards[canyon]).toMatchObject({ zone: setAside, exploredBy: alice });
+    expect(idsIn(table.state, exploration)).toEqual([bridge, temple, fern]);
+  });
+
+  it('finds the canyon alone while a gateway blanks the path', () => {
+    const table = PlayTable.start(
+      aliceAtThePath()
+        .withCard(canyon, riverCanyon, exploration)
+        .withCard(temple, templeCard, exploration)
+        .withCard(
+          instanceId('gateway'),
+          blankTreachery('gateway', { blanksLocation: 'exceptTraits' }),
+          attachedTo(path),
+        ),
+    );
+
+    table.play(aliceExplores);
+
+    expect(table.state.cards[canyon]).toMatchObject({ zone: setAside, exploredBy: alice });
+    expect(idsIn(table.state, exploration)).toEqual([temple]);
+  });
+
+  it.each([
+    { goesTo: canyon, placedFirst: 'canyon', first: placeCanyon, second: placeTemple },
+    { goesTo: temple, placedFirst: 'canyon', first: placeCanyon, second: placeTemple },
+    { goesTo: canyon, placedFirst: 'temple', first: placeTemple, second: placeCanyon },
+  ])(
+    'has alice stay until both are in play, the $placedFirst first, then move to the $goesTo she chooses',
+    ({ goesTo, first, second }) => {
+      const table = canyonAndTemple();
+      table.play(aliceExplores);
+
+      table.play(first);
+      expect(table.board.location(path).investigators).toEqual([alice]);
+      expect(table.state.pending).toEqual([]);
+      table.play(second);
+      expect(table.board.location(path).investigators).toEqual([alice]);
+      table.answerDecision(exploredWay, goesTo);
+
+      expect(table.board.location(goesTo).investigators).toEqual([alice]);
+      expect(table.board.location(canyon)).toMatchObject({ revealed: true });
+      expect(table.board.location(temple)).toMatchObject({ revealed: true });
+      expect(table.events.filter(({ type }) => type === 'ExplorationEnded')).toMatchObject([
+        { cardId: goesTo, investigatorId: alice, from: path },
+      ]);
+    },
+  );
+
+  it('ends with the canyon found once a fern is drawn, which resolves', () => {
+    const table = PlayTable.start(
+      aliceAtThePath()
+        .withCard(canyon, riverCanyon, exploration)
+        .withCard(fern, blankTreachery('fern'), exploration)
+        .withCard(temple, templeCard, exploration)
+        // An empty encounter deck would take the discarded fern at once.
+        .withCard(instanceId('snake'), blankTreachery('snake'), encounterDeck),
+    );
+
+    table.play(aliceExplores);
+    expect(table.state.cards[fern]?.zone).toEqual(encounterDiscard);
+    expect(idsIn(table.state, exploration)).toEqual([temple]);
+    table.play(placeCanyon);
+
+    expect(table.board.location(canyon).investigators).toEqual([alice]);
+    expect(table.events.filter(({ type }) => type === 'ExplorationEnded')).toMatchObject([
+      { cardId: canyon },
+    ]);
+    expect(table.state.pending).toEqual([]);
+  });
+
+  it('ends with the canyon found once the deck runs out', () => {
+    const table = PlayTable.start(
+      aliceAtThePath()
+        .withCard(canyon, riverCanyon, exploration)
+        .withCard(bridge, ropeBridge, exploration),
+    );
+
+    table.play(aliceExplores);
+    expect(idsIn(table.state, exploration)).toEqual([bridge]);
+    table.play(placeCanyon);
+
+    expect(table.board.location(canyon).investigators).toEqual([alice]);
+    expect(table.state.pending).toEqual([]);
+  });
+
+  it('has alice move to the temple without a choice once the canyon was taken off the map again by hand', () => {
+    const table = canyonAndTemple();
+
+    table.play(aliceExplores);
+    table.play(placeCanyon);
+    table.play({ type: 'MoveCard', cardId: canyon, to: setAside });
+    table.play(placeTemple);
+
+    expect(table.board.location(temple).investigators).toEqual([alice]);
+    expect(table.state.pending).toEqual([]);
+  });
+
+  it('leaves alice at the path, without a choice, while a cave-in lets nobody leave it', () => {
+    const table = PlayTable.start(
+      aliceAtThePath()
+        .withCard(canyon, riverCanyon, exploration)
+        .withCard(temple, templeCard, exploration)
+        .withCard(
+          instanceId('cave_in'),
+          blankTreachery('cave_in', { restrictions: [{ cannot: 'leave', of: 'host' }] }),
+          attachedTo(path),
+        ),
+    );
+
+    table.play(aliceExplores);
+    table.play(placeCanyon);
+    table.play(placeTemple);
+
+    expect(table.board.location(path).investigators).toEqual([alice]);
+    expect(table.state.pending).toEqual([]);
+    expect(table.events.filter(({ type }) => type === 'ExplorationEnded')).toHaveLength(1);
+  });
+
+  it('puts the temple into play without a choice when alice is defeated once the canyon is', () => {
+    const table = PlayTable.start(
+      aliceAtThePath()
+        .withCard(canyon, riverCanyon, exploration)
+        .withCard(temple, templeCard, exploration)
+        .withInvestigator(investigatorId('bob'), { locationId: path }),
+    );
+
+    table.play(aliceExplores);
+    table.play(placeCanyon);
+    table.play({ type: 'DefeatInvestigator', investigatorId: alice });
+    table.play(placeTemple);
+
+    expect(table.state.cards[temple]?.zone).toMatchObject({ kind: 'location' });
+    expect(table.state.pending).toEqual([]);
+  });
+});
+
+describe('A treachery whose revelation lets the exploration go on', () => {
+  const trail = instanceId('trail');
+  const canyon = instanceId('river_canyon');
+  const pitfall = instanceId('pitfall');
+  /** "Set it aside and continue exploring as if you had not drawn it." */
+  const pitfallCard = blankTreachery('pitfall', {
+    abilities: [whenRevealed(move(self(), setAside), keepsExploring())],
+  });
+  /** Alice on her turn at a trail with "when you explore while at the trail: Take 1 horror". */
+  const aliceAtTheTrail = newGame()
+    .withLocation(
+      trail,
+      blankLocation('trail', {
+        symbol: 'square',
+        connectsTo: ['circle'],
+        abilities: [whenExploringFromHere(direct(takeHorror(1)))],
+      }),
+      { revealed: true },
+    )
+    .withInvestigator(alice, { locationId: trail })
+    .withScenarioDecks([explorationDeck])
+    .withTurnOf(alice);
+
+  it('has alice find the canyon under it, past the bridge, with the trail’s horror taken once', () => {
+    const table = PlayTable.start(
+      aliceAtTheTrail
+        .withCard(pitfall, pitfallCard, exploration)
+        .withCard(instanceId('rope_bridge'), ropeBridge, exploration)
+        .withCard(canyon, riverCanyon, exploration),
+    );
+
+    table.play(aliceExplores);
+    table.resolveRevelation(pitfall);
+
+    expect(table.state.cards[canyon]).toMatchObject({ zone: setAside, exploredBy: alice });
+    expect(table.state.cards[pitfall]?.zone).toEqual(setAside);
+    expect(idsIn(table.state, exploration)).toEqual(['rope_bridge']);
+    expect(table.board.investigator(alice)).toMatchObject({ horror: 1 });
+  });
+
+  it('ends with nothing found when it was the last card of the exploration deck', () => {
+    const table = PlayTable.start(aliceAtTheTrail.withCard(pitfall, pitfallCard, exploration));
+
+    table.play(aliceExplores);
+    table.resolveRevelation(pitfall);
+
+    expect(table.state.cards[pitfall]?.zone).toEqual(setAside);
+    expect(table.state.pending).toEqual([]);
+  });
+
+  describe('from a path whose explorer finds 2 connecting locations', () => {
+    const path = instanceId('forked_path');
+    const temple = instanceId('temple');
+    const lagoon = instanceId('lagoon');
+    const connecting = (name: string) => blankLocation(name, { symbol: 'circle' });
+    /** From the top: the canyon, the pitfall, the temple and the lagoon, all three connecting. */
+    const aliceExploresPastThePitfall = () => {
+      const table = PlayTable.start(
+        newGame()
+          .withLocation(
+            path,
+            blankLocation('forked_path', {
+              symbol: 'square',
+              connectsTo: ['circle'],
+              findsTwoWhile: { kind: 'valueOf', value: tokensOn(self(), 'doom'), max: 0 },
+            }),
+            { revealed: true },
+          )
+          .withInvestigator(alice, { locationId: path })
+          .withScenarioDecks([explorationDeck])
+          .withTurnOf(alice)
+          .withCard(canyon, riverCanyon, exploration)
+          .withCard(pitfall, pitfallCard, exploration)
+          .withCard(temple, connecting('temple'), exploration)
+          .withCard(lagoon, connecting('lagoon'), exploration),
+      );
+      table.play(aliceExplores);
+      table.resolveRevelation(pitfall);
+      return table;
+    };
+
+    it('has alice find the temple as the second one, not the lagoon as a third', () => {
+      const table = aliceExploresPastThePitfall();
+
+      expect(table.state.cards[canyon]).toMatchObject({ zone: setAside, exploredBy: alice });
+      expect(table.state.cards[temple]).toMatchObject({ zone: setAside, exploredBy: alice });
+      expect(idsIn(table.state, exploration)).toEqual([lagoon]);
+    });
+
+    it('has alice choose the temple once both are in play, the canyon first', () => {
+      const table = aliceExploresPastThePitfall();
+
+      table.play(placeLocation(canyon, mapId('main'), { column: 4, row: 2 }));
+      expect(table.board.location(path).investigators).toEqual([alice]);
+      table.play(placeLocation(temple, mapId('main'), { column: 5, row: 2 }));
+      table.answerDecision(decisionId(`exploredWay:${path}`), temple);
+
+      expect(table.board.location(temple).investigators).toEqual([alice]);
+      expect(table.events.filter(({ type }) => type === 'ExplorationEnded')).toHaveLength(1);
+    });
+  });
+});
+
+describe('A treachery that asks whether it was drawn from the exploration deck', () => {
+  const mist = instanceId('mist');
+  /** "You must either take 1 damage or shuffle it into the exploration deck, unless it was drawn from there." */
+  const mistCard = blankTreachery('mist', {
+    abilities: [
+      whenRevealed(
+        youMustEither(decisionId('mist'), 'the mist', [
+          { id: 'damage', label: 'damage', effects: [direct(takeDamage(1))] },
+          {
+            id: 'shuffle',
+            label: 'shuffle',
+            when: not({ kind: 'drawnFrom', deck: explorationDeck }),
+            effects: [move(self(), exploration, 'shuffled')],
+          },
+        ]),
+      ),
+    ],
+  });
+
+  it('deals alice the damage without a choice as her exploration draws it', () => {
+    const table = PlayTable.start(aliceAtCamp.withCard(mist, mistCard, exploration));
+
+    table.play(aliceExplores);
+    table.resolveRevelation(mist);
+
+    expect(table.state.pending).toEqual([]);
+    expect(table.board.investigator(alice)).toMatchObject({ damage: 1 });
+  });
+
+  it('offers both once it is drawn from the encounter deck, though the exploration deck gave it before', () => {
+    const table = PlayTable.start(
+      aliceAtCamp
+        .withCard(mist, mistCard, exploration)
+        .withCard(instanceId('vines'), blankTreachery('vines'), encounterDeck),
+    );
+    table.play(aliceExplores);
+    table.resolveRevelation(mist);
+    table.play({ type: 'MoveCard', cardId: mist, to: encounterDeck, index: 0 });
+
+    table.drawEncounterCard(alice);
+    table.resolveRevelation(mist);
+
+    expect(table.state.pending).toMatchObject([{ options: [{ id: 'damage' }, { id: 'shuffle' }] }]);
   });
 });

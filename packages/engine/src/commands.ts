@@ -83,7 +83,11 @@ export type Command = AskedByCard &
     | DigForWeakness
     | ShuffleWeaknessIntoDeck
     | DiscardHandDownTo
+    | DiscardHandWorth
     | DiscardEachCardOfType
+    | DiscardEachNonWeakness
+    | DiscardAndRedraw
+    | DrawHandUpTo
     | DiscardAsset
     | HealAsset
     | DamageAsset
@@ -95,6 +99,7 @@ export type Command = AskedByCard &
     | SpendCluesAsGroup
     | TakeDamageAndHorror
     | TakeDividedWounds
+    | PlaceDoomEvenly
     | DefeatInvestigator
     | DiscoverClues
     | MoveTokens
@@ -137,6 +142,7 @@ export type Command = AskedByCard &
     | ChangeScenarioCounter
     | RecordCampaignStory
     | RecordSupply
+    | SufferTrauma
     | CrossOffSupply
     | WriteNote
     | RemoveScenarioCounter
@@ -350,7 +356,9 @@ export type Adjustment =
  * A location an Explore found (`CardInstance.exploredBy`) is revealed, its explorer moves to it
  * unless a card keeps them where they are (No Turning Back),
  * and `ExplorationEnded` comes last. One whose explorer moves later (`CardStats.explorerMovesLater`)
- * leaves both to `FinishExploration`.
+ * leaves both to `FinishExploration`. Of two found together (`CardInstance.exploredAlongside`), the
+ * first placed moves nobody, and placing the second asks the explorer which one they move to, whose
+ * answer is a `FinishExploration`.
  */
 export interface PutLocationIntoPlay {
   type: 'PutLocationIntoPlay';
@@ -745,8 +753,9 @@ export interface DrawCards extends ActionCommand {
 
 /**
  * "Search (the top `top` cards of) your deck for a card with one of `traits`, add it to your hand
- * and shuffle your deck", or "… and play it (paying its cost)" with `play` (Easttown). Left to
- * the players like `DrawCards`.
+ * and shuffle your deck", or "… and play it (paying its cost)" with `play` (Easttown), or "for up
+ * to 2 [[Item]] assets and draws them" with `upToAssets` (City of the Great Race). Left to the
+ * players like `DrawCards`.
  */
 export interface SearchDeck {
   type: 'SearchDeck';
@@ -754,6 +763,8 @@ export interface SearchDeck {
   traits: readonly Trait[];
   top?: number;
   play?: true;
+  /** The most assets with one of `traits` to find and draw, instead of one card; only with `top`. */
+  upToAssets?: number;
 }
 
 /**
@@ -807,6 +818,39 @@ export interface DiscardEachCardOfType {
 }
 
 /**
+ * "Discard each non-weakness card in your hand" (Cyclopean Vaults): the investigator keeps only
+ * the weaknesses they hold. The game holds no hands, so the players do it, like
+ * `DiscardFromHand`.
+ */
+export interface DiscardEachNonWeakness {
+  type: 'DiscardEachNonWeakness';
+  investigatorId: InvestigatorId;
+}
+
+/**
+ * "Discard any number of cards from your hand. Shuffle your discard pile into your deck and draw
+ * cards equal to 1 more than the number of cards you discarded" (Towers of Pnakotus): one task,
+ * since only the players know how many cards they chose to discard, which the draw counts.
+ */
+export interface DiscardAndRedraw {
+  type: 'DiscardAndRedraw';
+  investigatorId: InvestigatorId;
+  /** How many cards are drawn beyond one for each discarded. */
+  extra: number;
+}
+
+/**
+ * "If you have fewer than 5 cards in your hand: Draw cards until you have exactly 5 cards in your
+ * hand" (Cyclopean Vaults): the investigator draws up to `cards` in hand. The game doesn't know how
+ * many they hold, so the players check and draw, like `DiscardHandDownTo` the other way round.
+ */
+export interface DrawHandUpTo {
+  type: 'DrawHandUpTo';
+  investigatorId: InvestigatorId;
+  cards: number;
+}
+
+/**
  * "If you have 4 or more cards in your hand: Choose and discard cards from your hand until you have
  * 3 cards in your hand" (Town Hall): the investigator keeps `keep` cards. The game doesn't know how
  * many they hold, so the players check and discard, like `DiscardFromHand`.
@@ -820,6 +864,20 @@ export interface DiscardHandDownTo {
    * with, so the players, who just worked it out, count X themselves.
    */
   keep: number | 'testedSkillValue';
+}
+
+/**
+ * "Discard cards with a total combined cost of at least 5 from your hand" (Zócalo) or "with a
+ * combined total of at least 4 skill icons" (its Return version): the investigator picks as many
+ * cards as it takes to reach `atLeast`. The game holds no hands, so the players add up what the
+ * cards print and discard them, like `DiscardFromHand`.
+ */
+export interface DiscardHandWorth {
+  type: 'DiscardHandWorth';
+  investigatorId: InvestigatorId;
+  atLeast: number;
+  /** What is added up on the discarded cards. */
+  of: 'cost' | 'skillIcons';
 }
 
 /**
@@ -961,7 +1019,11 @@ export type PlayerCardCommand = AskedByCard &
     | DigForWeakness
     | ShuffleWeaknessIntoDeck
     | DiscardHandDownTo
+    | DiscardHandWorth
     | DiscardEachCardOfType
+    | DiscardEachNonWeakness
+    | DiscardAndRedraw
+    | DrawHandUpTo
     | DiscardAsset
     | HealAsset
     | DamageAsset
@@ -986,7 +1048,11 @@ export function takenAsAction(command: PlayerCardCommand): boolean {
     case 'DigForWeakness':
     case 'ShuffleWeaknessIntoDeck':
     case 'DiscardHandDownTo':
+    case 'DiscardHandWorth':
     case 'DiscardEachCardOfType':
+    case 'DiscardEachNonWeakness':
+    case 'DiscardAndRedraw':
+    case 'DrawHandUpTo':
     case 'DiscardAsset':
     case 'HealAsset':
     case 'DamageAsset':
@@ -1050,6 +1116,21 @@ export interface TakeDividedWounds extends AskedByCard {
   type: 'TakeDividedWounds';
   investigatorId: InvestigatorId;
   total: number;
+}
+
+/**
+ * "Place X doom on [[Cultist]] enemies in play, divided as evenly as possible" (From Another Time):
+ * `amount` doom from the pool on the enemies in play that `match`, each getting the same number and
+ * the rest 1 more. Who gets that 1 more the lead picks, one at a time (Rules Reference, "Choices"):
+ * `more` are the ones picked so far, each answer sending the command again with one added. Each
+ * enemy's doom is placed at once, so an ability "after doom is placed" on it is heard once. Nothing
+ * while no enemy matches.
+ */
+export interface PlaceDoomEvenly extends AskedByCard {
+  type: 'PlaceDoomEvenly';
+  amount: number;
+  match: CardFilter;
+  more?: readonly InstanceId[];
 }
 
 /**
@@ -1461,6 +1542,8 @@ export interface ShuffleEncounterDeck {
  * they are (No Turning Back); a treachery is drawn and
  * resolves as an encounter card (`DrawCard`), discarded to the encounter discard pile, since the
  * exploration deck has none. A deck that runs out ends the exploration with nothing found.
+ * From a location that has the explorer find 2 (`CardStats.findsTwoWhile`), the draw goes on after
+ * the first; a treachery or the deck's end still ends it, and leaves the one found.
  * Rejected for an empty deck, as exploring would change nothing (`nothingToDraw`). Produces the
  * found location's `CardMoved` and `LocationExplored`, or the treachery's
  * draw events, then a `DeckShuffled` when locations were passed over. Seeking a matching symbol, the
@@ -1472,6 +1555,14 @@ export interface Explore {
   investigatorId: InvestigatorId;
   deck: ScenarioDeck;
   seeking?: ExploreTarget;
+  /**
+   * The abilities of the explorer's location "when you explore while at" it have resolved. Absent,
+   * an Explore from a location with one only begins (`ExplorationBegan`) and goes on as this same
+   * command with it set.
+   */
+  begun?: true;
+  /** The cost of the explorer's location for it is paid or waived (`CardStats.costWhileHere`). */
+  costSettled?: true;
 }
 
 /**
@@ -1934,6 +2025,20 @@ export interface CrossOffSupply {
   type: 'CrossOffSupply';
   investigatorId: InvestigatorId;
   supply: SupplyId;
+}
+
+/**
+ * "The performing investigator … suffers 1 physical trauma" without being defeated (The Depths of
+ * Yoth's Endless Caverns): 1 trauma of `trauma` for `investigatorId`, which the resolution writes
+ * into the campaign log (`GameState.traumaSufferedInGame`, `proposeResolution`). It deals nothing
+ * now: trauma is damage or horror at the start of each later scenario (Rules Reference,
+ * "Trauma"). A defeat's own trauma is `DefeatInvestigator.trauma`. Nothing for an investigator no
+ * log lists, as in a standalone game. Produces `TraumaSuffered`.
+ */
+export interface SufferTrauma {
+  type: 'SufferTrauma';
+  investigatorId: InvestigatorId;
+  trauma: TraumaKind;
 }
 
 /**
@@ -2729,6 +2834,8 @@ export interface Investigate extends ActionCommand {
    * one to use; the answer is this command again with the choice made.
    */
   usesOptional?: boolean;
+  /** The cost of the investigated location for it is paid or waived (`CardStats.costWhileHere`). */
+  costSettled?: true;
 }
 
 /**

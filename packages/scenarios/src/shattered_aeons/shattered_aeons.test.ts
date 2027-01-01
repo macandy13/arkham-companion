@@ -143,7 +143,7 @@ describe('Shattered Aeons setup', () => {
     expect(state.investigators.map(({ locationId }) => locationId)).toEqual([nexus, nexus]);
   });
 
-  it('sets aside Ichtaca, Alejandro, Formless Spawn, the relic, A Pocket in Time, the other act 4 cards and the six Shattered locations', () => {
+  it('sets aside Ichtaca, Alejandro, Formless Spawn, the relic, A Pocket in Time, the other act 4 cards, the six Shattered locations and the four Poisoned weaknesses', () => {
     expect(namesIn(started(logWith({})), { kind: 'setAside' })).toEqual([
       'A Pocket in Time',
       'Alejandro Vela',
@@ -154,11 +154,19 @@ describe('Shattered Aeons setup', () => {
       'Paradise Lost',
       'Plateau of Leng',
       'Pnakotus',
+      'Poisoned',
+      'Poisoned',
+      'Poisoned',
+      'Poisoned',
       'Relic of Ages',
       'Ruins of New York',
       'Timelock',
       'Valusia',
     ]);
+  });
+
+  it('has whoever brings a Poisoned in their deck move a set-aside one into their threat area by hand', () => {
+    expect(byHandLines(logWith({}))).toContain(`${setupKey}.poisoned`);
   });
 
   it('shuffles the three Otherworld locations, Wracked by Time, Between Worlds and Ancient Evils into the exploration deck', () => {
@@ -287,6 +295,190 @@ describe('Shattered Aeons skull token in Roland’s test at the Nexus of N’kai
       expect(skullChange(relicHere ? stateAfter(ctx, state, relicAtTheNexus) : state)).toBe(change);
     },
   );
+});
+
+describe('Shattered Aeons cultist, tablet and elder thing tokens in Roland’s willpower test at the Nexus of N’kai', () => {
+  const alejandro = instanceId(`${codes.alejandroVela}#1`);
+  const acolyte = instanceId(`${MIDNIGHT_MASKS_CODES.acolyte}#1`);
+  const formlessSpawn = instanceId(`${codes.formlessSpawn}#1`);
+  const poisoned = instanceId(`${FORGOTTEN_AGE_CODES.poisoned}#1`);
+  const inRolandsThreatArea = { kind: 'threatArea', investigatorId: roland } as const;
+
+  /** Roland's and Daisy's campaign game on `difficulty` after `moves`. */
+  function gameOn(difficulty: Difficulty, ...moves: Command[]): GameState {
+    return stateAfter(ctx, started(makeCampaignLog({ ...logWith({}), difficulty })), ...moves);
+  }
+
+  /** `state` after Roland's willpower test against the Nexus ends in `result`, the app drawing `token`. */
+  function testedWith(
+    state: GameState,
+    token: ChaosToken,
+    { outcome, margin }: { outcome: 'pass' | 'fail'; margin: number },
+  ): GameState {
+    const asked = stateAfter(ctx, state, {
+      type: 'TestSkill',
+      investigatorId: roland,
+      cardId: nexus,
+      test: { skill: 'willpower', difficulty: 3 },
+      onPass: [],
+      onFail: [],
+    });
+    return stateAfter(ctx, asked, {
+      ...answer(`test:${nexus}`, outcome),
+      margin,
+      revealed: [token],
+    });
+  }
+  const failed = { outcome: 'fail', margin: 1 } as const;
+  const passed = { outcome: 'pass', margin: 2 } as const;
+
+  describe('cultist, with Alejandro, a Cultist, at the Nexus, the Acolyte, a Cultist, at A Pocket in Time and Formless Spawn, no Cultist, at the Nexus', () => {
+    const enemies: Command[] = [
+      { type: 'MoveCard', cardId: pocketInTime, to: { kind: 'location', mapId: NKAI } },
+      { type: 'MoveCard', cardId: alejandro, to: atLocation(nexus) },
+      { type: 'MoveCard', cardId: acolyte, to: atLocation(pocketInTime) },
+      { type: 'MoveCard', cardId: formlessSpawn, to: atLocation(nexus) },
+    ];
+
+    it.each<{
+      difficulty: Difficulty;
+      result: string;
+      ends: { outcome: 'pass' | 'fail'; margin: number };
+      doom: { alejandro: number; acolyte: number };
+    }>([
+      {
+        difficulty: 'standard',
+        result: 'a fail',
+        ends: { outcome: 'fail', margin: 1 },
+        doom: { alejandro: 1, acolyte: 0 },
+      },
+      {
+        difficulty: 'standard',
+        result: 'a pass by 0',
+        ends: { outcome: 'pass', margin: 0 },
+        doom: { alejandro: 1, acolyte: 0 },
+      },
+      {
+        difficulty: 'standard',
+        result: 'a pass by 1',
+        ends: { outcome: 'pass', margin: 1 },
+        doom: { alejandro: 0, acolyte: 0 },
+      },
+      {
+        difficulty: 'hard',
+        result: 'a fail',
+        ends: { outcome: 'fail', margin: 1 },
+        doom: { alejandro: 1, acolyte: 1 },
+      },
+      {
+        difficulty: 'hard',
+        result: 'a pass by 0',
+        ends: { outcome: 'pass', margin: 0 },
+        doom: { alejandro: 1, acolyte: 1 },
+      },
+      {
+        difficulty: 'hard',
+        result: 'a pass by 1',
+        ends: { outcome: 'pass', margin: 1 },
+        doom: { alejandro: 0, acolyte: 0 },
+      },
+    ])(
+      'places $doom.alejandro doom on Alejandro and $doom.acolyte on the Acolyte for $result on $difficulty',
+      ({ difficulty, ends, doom }) => {
+        const before = gameOn(difficulty, ...enemies);
+        const doomBefore = (id: InstanceId) => before.cards[id]?.tokens.doom ?? 0;
+
+        const after = testedWith(before, 'cultist', ends);
+
+        const doomPlaced = (id: InstanceId) => (after.cards[id]?.tokens.doom ?? 0) - doomBefore(id);
+        expect(doomPlaced(alejandro)).toBe(doom.alejandro);
+        expect(doomPlaced(acolyte)).toBe(doom.acolyte);
+        expect(doomPlaced(formlessSpawn)).toBe(0);
+      },
+    );
+  });
+
+  describe('tablet', () => {
+    it.each<{ difficulty: Difficulty; isPoisoned: boolean }>([
+      { difficulty: 'standard', isPoisoned: true },
+      { difficulty: 'standard', isPoisoned: false },
+      { difficulty: 'hard', isPoisoned: true },
+      { difficulty: 'hard', isPoisoned: false },
+    ])(
+      'fails the test automatically: $isPoisoned, on $difficulty with Roland poisoned: $isPoisoned',
+      ({ difficulty, isPoisoned }) => {
+        const state = gameOn(
+          difficulty,
+          ...(isPoisoned
+            ? [{ type: 'MoveCard', cardId: poisoned, to: inRolandsThreatArea } as const]
+            : []),
+        );
+
+        const { trace } = skillTestSuggestion(
+          ctx,
+          state,
+          { investigatorId: roland, skill: 'willpower', difficulty: 3, locationId: nexus },
+          { tokens: ['tablet'] },
+        );
+
+        expect(trace.some(({ source }) => source.kind === 'autoFail')).toBe(isPoisoned);
+      },
+    );
+
+    it.each<{
+      difficulty: Difficulty;
+      result: string;
+      ends: { outcome: 'pass' | 'fail'; margin: number };
+      threats: string[];
+    }>([
+      { difficulty: 'standard', result: 'fails', ends: failed, threats: [] },
+      { difficulty: 'hard', result: 'fails', ends: failed, threats: ['Poisoned'] },
+      { difficulty: 'hard', result: 'passes', ends: passed, threats: [] },
+    ])(
+      'leaves $threats in Roland’s threat area when he $result on $difficulty, not poisoned before',
+      ({ difficulty, ends, threats }) => {
+        const after = testedWith(gameOn(difficulty), 'tablet', ends);
+
+        expect(namesIn(after, inRolandsThreatArea)).toEqual(threats);
+      },
+    );
+  });
+
+  describe('elder thing, with Creeping Darkness (no Hex), Shattered Ages (Hex) and A Tear in Time (Hex) in the encounter discard pile, from the top', () => {
+    const tearInTime = instanceId(`${FORGOTTEN_AGE_CODES.aTearInTime}#1`);
+    const shatteredAges = instanceId(`${codes.shatteredAges}#1`);
+    const creepingDarkness = instanceId(`${codes.creepingDarkness}#1`);
+    const discardsTopFirst = [creepingDarkness, shatteredAges, tearInTime].map(
+      (cardId): Command => ({
+        type: 'MoveCard',
+        cardId,
+        to: encounterDiscard,
+      }),
+    );
+
+    it.each<{
+      difficulty: Difficulty;
+      result: string;
+      ends: { outcome: 'pass' | 'fail'; margin: number };
+      explored: boolean;
+    }>([
+      { difficulty: 'standard', result: 'fails', ends: failed, explored: true },
+      { difficulty: 'standard', result: 'passes', ends: passed, explored: false },
+      { difficulty: 'hard', result: 'fails', ends: failed, explored: true },
+      { difficulty: 'hard', result: 'passes', ends: passed, explored: true },
+    ])(
+      'puts only Shattered Ages into the exploration deck: $explored, when Roland $result on $difficulty',
+      ({ difficulty, ends, explored }) => {
+        const after = testedWith(gameOn(difficulty, ...discardsTopFirst), 'elderThing', ends);
+
+        const discard = namesIn(after, encounterDiscard);
+        expect(namesIn(after, exploration).includes('Shattered Ages')).toBe(explored);
+        expect(discard.includes('Shattered Ages')).toBe(!explored);
+        expect(discard).toContain('A Tear in Time');
+        expect(discard).toContain('Creeping Darkness');
+      },
+    );
+  });
 });
 
 describe('Shattered Aeons agendas', () => {
@@ -2523,6 +2715,7 @@ describe('Shattered Aeons tests at Mu, Roland there and Daisy at the Nexus of N�
     const log = logWith({});
     const setup = scenario.compileSetup(ctx, { seed: 1, investigators, campaign: log });
     const table = PlayTable.from(ctx, setup);
+    for (const key of byHandLines(log)) table.play(answer(`setupByHand:${key}`, 'done'));
     table.play({ type: 'PutLocationIntoPlay', locationId: mu, mapId: NKAI });
     table.play({
       type: 'MoveInvestigator',

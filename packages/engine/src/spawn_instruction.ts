@@ -30,6 +30,11 @@ export type SpawnAlternative =
    */
   | { kind: 'pursuit' }
   /**
+   * "Put a random set-aside location into play and spawn Eater of the Depths there": a location not
+   * in play yet, picked by the game; without a set-aside one, no legal location.
+   */
+  | { kind: 'randomSetAsideLocation' }
+  /**
    * "If there are no such locations in play, Temporal Devourer gains surge": without a location
    * the enemy is discarded all the same, and its drawer draws again.
    */
@@ -49,6 +54,8 @@ type SpawnSelector = Extract<RelativeCard, { ref: 'pick' }> & { among: EachInPla
  * - "Farthest [[Trait]] or [[Trait]] location" (or nearest): among the locations with any of them.
  * - "A. If there are no such locations in play, Temporal Devourer gains surge": A, otherwise surge.
  * - "Any [[Trait]] location", "Any empty [[Trait]] location", "Location with the most clues", "Any location connected to yours".
+ * - "Nearest / Farthest location with at least 1 clue" (or more, or other tokens).
+ * - "Location with the most [[Trait]] enemies": every location while none of them is in play.
  * - "A or B (whichever is nearest to you)".
  * - "Most breaches" / "Fewest breaches" (and clues or doom): the locations holding the most or the
  *   fewest of those tokens, none counting as fewest.
@@ -56,6 +63,7 @@ type SpawnSelector = Extract<RelativeCard, { ref: 'pick' }> & { among: EachInPla
  *   holding at least one of those tokens, otherwise B (Lodge Enforcer).
  * - "If Yig is in play, spawn Pit Warden at Yig's location": that enemy's location.
  * - "Place Pit Warden in the pursuit area": into The Depths of Yoth's pursuit area.
+ * - "Put a random set-aside location into play and spawn Eater of the Depths there".
  * - Anything else names a location ("Cellar"); `spawnPlan` lets the players choose when no location
  *   in the game has that name, as the text is then no instruction the engine can read.
  */
@@ -63,8 +71,9 @@ export function parseSpawn(detail: string): SpawnInstruction {
   return detail.split(OTHERWISE).flatMap((alternative) => parseAlternative(alternative.trim()));
 }
 
-/** The tokens a spawn instruction counts, by the plural it prints. */
-const TOKENS_BY_PLURAL: Readonly<Record<string, TokenKind | undefined>> = {
+/** The tokens a spawn instruction counts, by the word it prints. */
+const TOKENS_BY_WORD: Readonly<Record<string, TokenKind | undefined>> = {
+  clue: 'clue',
   clues: 'clue',
   doom: 'doom',
   breaches: 'breach',
@@ -101,7 +110,10 @@ const ELSE_SURGE = /\.\s*if there are no such locations in play, .+ gains surge$
 const EXTREME_OF_TRAITS = /^(nearest|farthest) \[\[(.+)\]\] location$/i;
 /** "Any empty location ([[Ancient]], if able)", with or without the trait's brackets. */
 const EMPTY_PREFERRING_TRAIT = /^any empty location \((?:\[\[)?([^\][(),]+)(?:\]\])?, if able\)$/i;
+const EXTREME_HOLDING = /^(nearest|farthest) location with at least (\d+) (\w+)$/;
+const MOST_ENEMIES = /^location with the most (?:\[\[)?([^\][]+)(?:\]\])? enemies$/i;
 const INTO_PURSUIT = /^place .+ in the pursuit area$/i;
+const AT_RANDOM_SET_ASIDE = /^put a random set-aside location into play and spawn .+ there$/i;
 
 function parseAlternative(text: string): readonly SpawnAlternative[] {
   const plain = stripTrailingDot(text);
@@ -121,11 +133,32 @@ function parseAlternative(text: string): readonly SpawnAlternative[] {
         extreme[1]!.toLowerCase() === 'nearest' ? NEAREST : FARTHEST,
       ),
     ];
+  const holding = EXTREME_HOLDING.exec(lower);
+  const token = holding && TOKENS_BY_WORD[holding[3]!];
+  if (holding && token)
+    return [
+      locations(
+        { holding: { token, min: Number(holding[2]) } },
+        holding[1] === 'nearest' ? NEAREST : FARTHEST,
+      ),
+    ];
+  const mostEnemies = MOST_ENEMIES.exec(plain);
+  if (mostEnemies)
+    return [
+      locations(
+        {},
+        {
+          measure: { kind: 'enemies', of: { trait: trait(mostEnemies[1]!) } },
+          extreme: 'most',
+        },
+      ),
+    ];
   const atEnemy = AT_ENEMYS_LOCATION.exec(plain);
   if (atEnemy && atEnemy[1] === atEnemy[2]) return [{ kind: 'locationOfEnemy', name: atEnemy[1]! }];
   if (INTO_PURSUIT.test(plain)) return [{ kind: 'pursuit' }];
+  if (AT_RANDOM_SET_ASIDE.test(plain)) return [{ kind: 'randomSetAsideLocation' }];
   const unlessNoneHold = splitUnlessNoneHold(plain);
-  const held = unlessNoneHold && TOKENS_BY_PLURAL[unlessNoneHold.tokens.toLowerCase()];
+  const held = unlessNoneHold && TOKENS_BY_WORD[unlessNoneHold.tokens.toLowerCase()];
   if (unlessNoneHold && held)
     return [
       ...parseAlternative(unlessNoneHold.first).map((alternative) =>
@@ -134,7 +167,7 @@ function parseAlternative(text: string): readonly SpawnAlternative[] {
       ...parseAlternative(unlessNoneHold.otherwise),
     ];
   const mostOrFewest = MOST_OR_FEWEST.exec(lower);
-  const counted = mostOrFewest && TOKENS_BY_PLURAL[mostOrFewest[2]!];
+  const counted = mostOrFewest && TOKENS_BY_WORD[mostOrFewest[2]!];
   if (mostOrFewest && counted)
     return [
       locations(

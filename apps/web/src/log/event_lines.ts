@@ -67,6 +67,7 @@ const SCENARIO_EVENTS = [
   'CampaignStoryRecorded',
   'SupplyRecorded',
   'SupplyCrossedOff',
+  'TraumaSuffered',
   'NoteWritten',
   'RevelationResolved',
   'PhaseChanged',
@@ -150,6 +151,7 @@ export function eventLine(
     case 'LayoutCellSet':
     case 'MapLayoutShifted':
     case 'LocationCovered':
+    case 'ExplorationBegan':
     case 'ExplorationEnded':
     case 'LocationPutInFrontOf':
     case 'ConnectionChanged':
@@ -241,6 +243,10 @@ function scenarioLine(
       return t('log.supplyCrossedOff', {
         investigator: names.investigator(event.investigatorId),
         supply: t(`supplies.${event.supply}`),
+      });
+    case 'TraumaSuffered':
+      return t(`log.traumaSuffered.${event.trauma}`, {
+        investigator: names.investigator(event.investigatorId),
       });
     case 'NoteWritten':
       return t('log.note', { text: event.text });
@@ -576,11 +582,22 @@ function playerCardLine(t: TFunction, names: Names, command: PlayerCardCommand):
       return command.keep === 'testedSkillValue'
         ? t('log.playerCards.discardHandDownToSkillValue', { investigator })
         : t('log.playerCards.discardHandDownTo', { investigator, count: command.keep });
+    case 'DiscardHandWorth':
+      return t(`log.playerCards.discardHandWorth.${command.of}`, {
+        investigator,
+        total: command.atLeast,
+      });
     case 'DiscardEachCardOfType':
       return t('log.playerCards.discardEachOfType', {
         investigator,
         cards: cardTypeList(t, command.types),
       });
+    case 'DiscardEachNonWeakness':
+      return t('log.playerCards.discardEachNonWeakness', { investigator });
+    case 'DiscardAndRedraw':
+      return t('log.playerCards.discardAndRedraw', { investigator, count: command.extra });
+    case 'DrawHandUpTo':
+      return t('log.playerCards.drawHandUpTo', { investigator, count: command.cards });
     case 'DiscardFromDeck':
       return t(
         command.removedFromGame === true

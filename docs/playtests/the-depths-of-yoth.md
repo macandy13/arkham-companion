@@ -1,7 +1,7 @@
 # Playtest: The Depths of Yoth
 
 A checklist for playing _The Depths of Yoth_ (the seventh scenario of _The Forgotten Age_) at the table with the app, and the interlude _The Darkness_ after it.
-The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario"): the app runs the random start, the exploration deck, the current depth level, act 1's objective and its flip back over, the rope at Steps of Yoth, the agendas Yig's Fury skips, the pursuit area (its own place in the header) with the agendas that bring enemies back from it, the Harbinger of Valusia, the resolutions, Pit Warden's spawn and each level's reset; the Eater's spawn and the Poisoned weaknesses are done by hand. Note what felt fiddly, so the automation picks the right cards first.
+The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario"): the app runs the random start, the exploration deck, the current depth level, act 1's objective and its flip back over, the rope at Steps of Yoth, the agendas Yig's Fury skips, the pursuit area (its own place in the header) with the agendas that bring enemies back from it, the Harbinger of Valusia, the resolutions, Pit Warden's and the Eater's spawn and each level's reset; the Poisoned weaknesses are done by hand. Note what felt fiddly, so the automation picks the right cards first.
 
 ## Before the game
 
@@ -26,7 +26,9 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 - [ ] Advancing adds 1 to the depth; with 5 clues per investigator and an investigator with rope at Steps of Yoth the app offers the rope for 1 more, once per game; it is gone from the supplies on the campaign log with the resolution. Then the app resets the level: investigators not at Steps of Yoth are left behind and defeated, the others lose their clues, each enemy in play goes to the pursuit area, the locations are set aside, a random one comes into play in the middle of the map as the new start with everyone there, a new exploration deck of Steps of Yoth and 4 others is shuffled, and act 1 flips back over.
 - [ ] As agendas 1 to 6 advance, the enemy in pursuit with the highest evade spawns at the location where the level began, without asking; agenda 4 first moves a set-aside Harbinger into pursuit, agenda 5 also spawns the set-aside Yig.
 - [ ] As agenda 2 advances the app asks an investigator with a canteen whether they collect the strange liquid, and nobody when there is no canteen; collecting it puts "Remember that you have collected a strange liquid" among the reminders for the rest of the game.
+- [ ] As agenda 3 advances the lead picks the scout. With rope in their supplies nothing more happens; without it the app asks them to test combat or agility (5), and a fail puts 1 physical trauma on the campaign log with the resolution.
 - [ ] The third doom on agenda 5 brings an enemy back from pursuit the same way, and so does each doom placed on agenda 6 and on agenda 7.
+- [ ] On agenda 7 the mythos phase starts with 1 extra encounter card for each doom in play, handed out one at a time in player order, before everyone's regular card.
 - [ ] In a campaign, reaching depth 5 ends the game with Resolution 2.
 - [ ] Abandoned Site's shroud and Eater of the Depths' evade follow the depth.
 - [ ] Caverns of Yoth enters play with its clues plus one per depth level.
@@ -35,9 +37,12 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 - [ ] Serpent's Ire surges while no Serpent is in pursuit; otherwise the Serpent in pursuit with the highest fight spawns engaged with the drawer, who tests agility against its fight and is attacked on a fail.
 - [ ] Bridge over N'kai's shroud rises by 1 for each vengeance point in the victory display.
 - [ ] Entering Bright Canyon while poisoned deals 1 damage. Its action discovers 2 clues there if you have binoculars, once each depth level for the group.
+- [ ] Exploring from Broken Passage without a pickaxe in the campaign log places 1 doom on it, before the first card is drawn.
+- [ ] Exploring from Forked Path with a map in the explorer's supplies finds up to 2 connecting locations; once both are on the map, the app asks which one to move to.
 - [ ] Drawing Pit Warden spawns it at Yig's location while Yig is in play, otherwise it goes into the pursuit area.
+- [ ] Failing a test with the cultist heals 2 damage from each Serpent enemy at your location or a connecting one.
 - [ ] Yig takes no damage while another ready Serpent enemy is at its location; each other Serpent there shows alert and retaliate.
-- [ ] Drawing Eater of the Depths offers to set it aside, so you can place it by hand.
+- [ ] Drawing Eater of the Depths puts a random set-aside location into play, revealed with its clues, with the Eater there; with none set aside the Eater is discarded.
 - [ ] Agenda 7 ends the game with Resolution 1.
 
 **End**

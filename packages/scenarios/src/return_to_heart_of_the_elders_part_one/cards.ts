@@ -1,4 +1,14 @@
 import {
+  onChosen,
+  thatCard,
+  timesValueOf,
+  dealDamageTo,
+  eachEnemy,
+  enemyValueOf,
+  evadeAutomatically,
+  itsLocation,
+  type AbilityCondition,
+  type CardAction,
   afterSuccessfulExploration,
   afterTokensPlacedOn,
   cardCode,
@@ -22,6 +32,8 @@ import {
   type CardDb,
   type CardStats,
 } from '@arkham/engine';
+import { mayHave } from '../the_forgotten_age/supply_checks';
+import { RETURN_TO_THE_FORGOTTEN_AGE_SUPPLIES } from '../the_forgotten_age/supplies';
 import { scenarioCard, setBuilders } from '../card_builders';
 import { returnToTheForgottenAgeEncounterCardDefs } from '../return_to_the_forgotten_age/encounter_sets';
 import {
@@ -44,6 +56,28 @@ export const RETURN_TO_HEART_OF_THE_ELDERS_PART_ONE_CODES = {
 const codes = RETURN_TO_HEART_OF_THE_ELDERS_PART_ONE_CODES;
 const build = setBuilders(RETURN_TO_PILLARS_OF_JUDGMENT_SET);
 
+/** The Feathered Serpent's X: "the number of pillar tokens on Mouth of K'n-yan", which are resources there. */
+const pillarTokens = tokensOn(onlyCopy(HEART_OF_THE_ELDERS_CODES.mouthOfKnYan), 'resource');
+
+const threePillarsOrMore: AbilityCondition = { kind: 'valueOf', value: pillarTokens, min: 3 };
+
+/**
+ * "[action]: Evade. Check your supplies. If you have a mysterious scepter, you automatically evade
+ * the serpent and command it to deal its damage to another enemy at its location." An investigator
+ * without the scepter isn't offered it, as it would change nothing.
+ */
+const evadeWithTheScepter: CardAction = {
+  designator: 'evade',
+  condition: mayHave(RETURN_TO_THE_FORGOTTEN_AGE_SUPPLIES.mysteriousScepter, 'you'),
+  effects: [
+    evadeAutomatically(self()),
+    onChosen(
+      { ref: 'pick', among: eachEnemy({ at: itsLocation() }), except: self(), chooser: 'you' },
+      timesValueOf(enemyValueOf(self(), 'damage'), dealDamageTo(thatCard(), 1)),
+    ),
+  ],
+};
+
 /** The new Winged Serpent's "Heal all damage from this enemy and exhaust it. It does not ready during the upkeep phase this round." */
 const healAndExhaust: readonly AbilityEffect[] = [
   removeTokens(self(), 'damage', 'all'),
@@ -56,18 +90,17 @@ const healAndExhaust: readonly AbilityEffect[] = [
  * instead, as the board has no place on the reference card, for its rule "Forced - After a
  * successful exploration ends: Shuffle the top card of the encounter deck into the exploration
  * deck." Rules are printed values, keywords, the Feathered Serpent's X fight (the pillar tokens
- * on the Mouth), the new act 1 turning over into the new Winged Serpent at the Mouth of K'n-yan,
+ * on the Mouth), its alert and hunter from 3 pillar tokens, its Mysterious Scepter evade, the new act 1 turning over into the new Winged Serpent at the Mouth of K'n-yan,
  * and that Serpent's "cannot make attacks of opportunity" and its healing and exhaustion after 5
  * damage or a pillar token; with no health it cannot be defeated, as the original. The scenario card's other rule is on the Mouth
- * (`mouthCheckedFromAnywhere`). By hand, from the cards' details: the Feathered Serpent's alert
- * and hunter from 3 pillar tokens and its Mysterious Scepter evade.
+ * (`mouthCheckedFromAnywhere`).
  */
 export const returnToHeartOfTheEldersPartOneCardDefs: readonly CardStats[] = [
   scenarioCard({
     code: codes.scenarioCard,
     name: 'Return to Heart of the Elders, Part 1',
     set: RETURN_TO_PILLARS_OF_JUDGMENT_SET,
-    abilities: [afterSuccessfulExploration(shuffleEncounterTopInto(explorationDeck, 1))],
+    abilities: [afterSuccessfulExploration(...shuffleEncounterTopInto(explorationDeck, 1))],
   }),
   build.act({
     code: codes.aFamiliarPattern,
@@ -105,15 +138,13 @@ export const returnToHeartOfTheEldersPartOneCardDefs: readonly CardStats[] = [
     name: 'Feathered Serpent',
     traits: ['Creature', 'Serpent'],
     quantity: 2,
-    // "X is the number of pillar tokens on Mouth of K'n-yan", which are resources there.
     fight: 0,
-    modifiers: [
-      {
-        value: 'fight',
-        of: 'self',
-        by: { per: tokensOn(onlyCopy(HEART_OF_THE_ELDERS_CODES.mouthOfKnYan), 'resource'), by: 1 },
-      },
+    modifiers: [{ value: 'fight', of: 'self', by: { per: pillarTokens, by: 1 } }],
+    keywordGrants: [
+      { gains: 'alert', of: 'self', while: threePillarsOrMore },
+      { gains: 'hunter', of: 'self', while: threePillarsOrMore },
     ],
+    actions: [evadeWithTheScepter],
     evade: 3,
     health: fixed(3),
     damage: 1,
