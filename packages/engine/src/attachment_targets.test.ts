@@ -226,24 +226,33 @@ describe('"this location" (thisLocation)', () => {
     },
   );
 
-  it('names nobody for a revealed treachery, which is on no location', () => {
-    const { context, state } = newGame()
-      .withLocation(hall, blankLocation('hall'), { revealed: true })
-      .withInvestigator(alice, { locationId: hall })
-      .withCard(
-        instanceId('scorching_revelation'),
-        blankTreachery('scorching_revelation', {
-          abilities: [
-            whenRevealed(direct(takeHorror(1, eachInvestigator({ at: thisLocation() })))),
-          ],
-        }),
-        encounterDeck,
-      )
-      .withCard(nextCard, plainTreachery, encounterDeck)
-      .start();
+  it.each([
+    { where: 'at this location', who: eachInvestigator({ at: thisLocation() }), horror: 0 },
+    { where: 'not at this location', who: eachInvestigator({ notAt: thisLocation() }), horror: 1 },
+  ])(
+    'is nowhere for a revealed treachery: alice, $where, takes $horror horror',
+    ({ who, horror }) => {
+      const { context, state } = newGame()
+        .withLocation(hall, blankLocation('hall'), { revealed: true })
+        .withInvestigator(alice, { locationId: hall })
+        .withCard(
+          instanceId('scorching_revelation'),
+          blankTreachery('scorching_revelation', {
+            abilities: [whenRevealed(direct(takeHorror(1, who)))],
+          }),
+          encounterDeck,
+        )
+        .withCard(nextCard, plainTreachery, encounterDeck)
+        .start();
 
-    const after = stateAfter(context, state, aliceDraws, resolveRevelation('scorching_revelation'));
+      const after = stateAfter(
+        context,
+        state,
+        aliceDraws,
+        resolveRevelation('scorching_revelation'),
+      );
 
-    expect(tokensOf(after, alice).horror).toBe(0);
-  });
+      expect(tokensOf(after, alice).horror).toBe(horror);
+    },
+  );
 });

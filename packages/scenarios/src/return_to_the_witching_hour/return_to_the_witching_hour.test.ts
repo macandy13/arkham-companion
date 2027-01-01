@@ -9,14 +9,13 @@ import {
   nextToDeck,
   resolutionId,
   scenario,
-  zoneKey,
-  type CardCode,
   type GameState,
   type ScenarioContext,
-  type Zone,
 } from '@arkham/engine';
 import {
+  codesIn,
   investigatorSeats,
+  namesIn,
   onlyCopyOf,
   runFrom,
   standardInvestigatorCards,
@@ -60,16 +59,6 @@ function started(seed = 1, devourerWoods: 'with' | 'without' = 'without'): GameS
     },
   });
   return execute(ctx, emptyState(), setup).state;
-}
-
-/** Card codes in `zone`, top first. */
-function codesIn(state: GameState, zone: Zone): CardCode[] {
-  return (state.order[zoneKey(zone)] ?? []).map((id) => state.cards[id]!.code);
-}
-
-/** Card names in `zone`, top first. */
-function namesIn(state: GameState, zone: Zone): string[] {
-  return codesIn(state, zone).map((code) => cardStats(ctx.cards, code).name);
 }
 
 describe('Return to The Witching Hour setup', () => {
@@ -122,7 +111,7 @@ describe('Return to The Witching Hour setup', () => {
   });
 
   it('builds the encounter deck with the new sets instead of the City of Sins, Witchcraft and Ancient Evils', () => {
-    const deck = namesIn(started(), { kind: 'encounterDeck' });
+    const deck = namesIn(ctx.cards, started(), { kind: 'encounterDeck' });
 
     expect(deck).toEqual(
       expect.arrayContaining([

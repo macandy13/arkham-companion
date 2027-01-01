@@ -26,7 +26,7 @@ import {
   FORGOTTEN_AGE_CODES,
   youArePoisoned,
 } from '../the_forgotten_age/encounter_sets';
-import { FORGOTTEN_AGE_STORY } from '../the_forgotten_age/story';
+import { FORGOTTEN_AGE_STORY, yigsFuryAtLeast } from '../the_forgotten_age/story';
 import { theUntamedWilds } from '../the_untamed_wilds/scenario';
 import { NKAI, SHATTERED_AEONS_CODES, SHATTERED_AEONS_SETS, SHATTERED_LOCATIONS } from './cards';
 import { shatteredAeonsResolutions } from './resolutions';
@@ -67,7 +67,7 @@ const encounterDeck: SetupStep = {
  */
 const vengeanceFromTheLeadsDeck: SetupStep = {
   kind: 'when',
-  condition: { kind: 'story', story: { kind: 'atLeastCount', key: story.yigsFury, count: 10 } },
+  condition: yigsFuryAtLeast(10),
   then: [byHandStep('vengeance')],
 };
 

@@ -14,11 +14,11 @@ import {
   type CardCode,
   type GameState,
   type ScenarioContext,
-  type Zone,
 } from '@arkham/engine';
 import {
   answer,
   investigatorSeats,
+  namesIn,
   runFrom,
   standardInvestigatorCards,
 } from '@arkham/engine/test/utils';
@@ -51,13 +51,6 @@ function started(seed = 1): GameState {
   return execute(ctx, emptyState(), setup).state;
 }
 
-/** Card names in `zone`, top first. */
-function namesIn(state: GameState, zone: Zone): string[] {
-  return (state.order[zoneKey(zone)] ?? []).map(
-    (id) => cardStats(ctx.cards, state.cards[id]!.code).name,
-  );
-}
-
 describe('The Secret Name setup', () => {
   it("lays out the Moldy Halls, Walter Gilman's Room and the three rooms behind the Decrepit Doors", () => {
     const state = started();
@@ -79,7 +72,7 @@ describe('The Secret Name setup', () => {
   });
 
   it("sets aside Nahab, the Site of the Sacrifice, Keziah's Room, The Black Book, Strange Geometry and Ghostly Presence", () => {
-    expect(namesIn(started(), { kind: 'setAside' }).sort()).toEqual([
+    expect(namesIn(ctx.cards, started(), { kind: 'setAside' }).sort()).toEqual([
       'Ghostly Presence',
       'Ghostly Presence',
       "Keziah's Room",
@@ -94,7 +87,10 @@ describe('The Secret Name setup', () => {
   it.each([1, 2, 3, 4, 5, 6])(
     'hides the Witch House Ruins among the bottom four of the seven Unknown Places, seed %i',
     (seed) => {
-      const places = namesIn(started(seed), { kind: 'scenarioDeck', deck: UNKNOWN_PLACES_DECK });
+      const places = namesIn(ctx.cards, started(seed), {
+        kind: 'scenarioDeck',
+        deck: UNKNOWN_PLACES_DECK,
+      });
 
       expect(places).toHaveLength(7);
       expect(places.slice(0, 3)).not.toContain('Witch House Ruins');
@@ -103,7 +99,7 @@ describe('The Secret Name setup', () => {
   );
 
   it('builds the encounter deck of its own set, City of Sins, Inexorable Fate, Realm of Death, Witchcraft and Rats', () => {
-    const deck = namesIn(started(), { kind: 'encounterDeck' });
+    const deck = namesIn(ctx.cards, started(), { kind: 'encounterDeck' });
 
     expect(deck).toContain('Brown Jenkin');
     expect(deck).toContain('Meddlesome Familiar');
@@ -295,7 +291,7 @@ describe('The Secret Name Twilight Abyss, put into play beside the Witch House',
       investigators: investigatorSeats(2),
     });
     const table = PlayTable.from(ctx, setup);
-    for (const key of setup.byHand ?? []) table.play(answer(`setupByHand:${key}`, 'done'));
+    table.doSetupByHand();
     table.nextPhase();
     table.play({ type: 'PutLocationIntoPlay', locationId: twilightAbyss, mapId: WITCH_HOUSE });
     table.play({

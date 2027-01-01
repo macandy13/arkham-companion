@@ -1,8 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
   cardDbWith,
-  emptyState,
-  execute,
   explore,
   explorationDeck,
   instanceId,
@@ -13,7 +11,7 @@ import {
   scenarioDeck,
   type GameState,
 } from '@arkham/engine';
-import { answer, codesIn, copiesOf, namesIn, stateAfter } from '@arkham/engine/test/utils';
+import { afterSetup, codesIn, copiesOf, namesIn, stateAfter } from '@arkham/engine/test/utils';
 import {
   HEART_OF_THE_ELDERS_PART_TWO_CODES,
   KNYAN,
@@ -40,11 +38,9 @@ const theDepthsBeneath = instanceId(`${original.theDepthsBeneath}#1`);
 
 /** Roland's and Daisy's standalone game with `seed`, each by-hand setup line marked done. */
 function started(seed = 1): GameState {
-  const setup = scenario.compileSetup(ctx, { seed, difficulty: 'standard', investigators });
-  return stateAfter(
+  return afterSetup(
     ctx,
-    execute(ctx, emptyState(), setup).state,
-    ...(setup.byHand ?? []).map((key) => answer(`setupByHand:${key}`, 'done')),
+    scenario.compileSetup(ctx, { seed, difficulty: 'standard', investigators }),
   );
 }
 

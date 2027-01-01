@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import {
   campaign,
   cardDbWith,
-  cardStats,
   emptyState,
   execute,
   explorationDeck,
@@ -17,7 +16,6 @@ import {
   scenario,
   scenarioDeck,
   skillTestSuggestion,
-  zoneKey,
   type CardCode,
   type ChaosToken,
   type Difficulty,
@@ -31,9 +29,10 @@ import {
 import {
   answer,
   makeCampaignLog,
+  namesIn,
   resolutionSummary,
-  stateAfter,
   standardInvestigatorCards,
+  stateAfter,
 } from '@arkham/engine/test/utils';
 import {
   DOOM_OF_EZTLI_CODES,
@@ -78,25 +77,20 @@ function started(difficulty: Difficulty = 'standard'): GameState {
   );
 }
 
-/** Card names in `zone`, top first. */
-function namesIn(state: GameState, zone: Zone): string[] {
-  return (state.order[zoneKey(zone)] ?? []).map(
-    (id) => cardStats(ctx.cards, state.cards[id]!.code).name,
-  );
-}
-
 describe('The Doom of Eztli setup', () => {
   it('puts the Entryway into play, revealed, with both investigators there', () => {
     const state = started();
     const entryway = instanceId(`${codes.entryway}#1`);
 
-    expect(namesIn(state, { kind: 'location', mapId: TEMPLE_RUINS })).toEqual(['Entryway']);
+    expect(namesIn(ctx.cards, state, { kind: 'location', mapId: TEMPLE_RUINS })).toEqual([
+      'Entryway',
+    ]);
     expect(state.cards[entryway]?.faceUp).toBe(true);
     expect(state.investigators.map(({ locationId }) => locationId)).toEqual([entryway, entryway]);
   });
 
   it('shuffles the five Ancient chambers and one copy of five treacheries into the exploration deck', () => {
-    expect(namesIn(started(), scenarioDeck(explorationDeck)).sort()).toEqual([
+    expect(namesIn(ctx.cards, started(), scenarioDeck(explorationDeck)).sort()).toEqual([
       'Ancient Hall',
       'Burial Pit',
       'Crypt Chill',
@@ -111,7 +105,7 @@ describe('The Doom of Eztli setup', () => {
   });
 
   it('sets aside the Harbinger of Valusia, the Chamber of Time, the Relic of Ages and the Poisoned weaknesses', () => {
-    expect(namesIn(started(), { kind: 'setAside' }).sort()).toEqual([
+    expect(namesIn(ctx.cards, started(), { kind: 'setAside' }).sort()).toEqual([
       'Chamber of Time',
       'Harbinger of Valusia',
       'Poisoned',
@@ -123,7 +117,7 @@ describe('The Doom of Eztli setup', () => {
   });
 
   it('builds the encounter deck of 29 from the rest of the gathered sets', () => {
-    const deck = namesIn(started(), { kind: 'encounterDeck' });
+    const deck = namesIn(ctx.cards, started(), { kind: 'encounterDeck' });
 
     expect(deck).toHaveLength(29);
     expect(deck.filter((name) => name === 'Crypt Chill')).toHaveLength(1);
@@ -250,8 +244,10 @@ describe('The Doom of Eztli act 1', () => {
   it('shuffles the set-aside Chamber of Time into the exploration deck as it advances', () => {
     const advanced = stateAfter(ctx, started(), { type: 'Advance', deck: 'act' });
 
-    expect(namesIn(advanced, scenarioDeck(explorationDeck))).toContain('Chamber of Time');
-    expect(namesIn(advanced, { kind: 'setAside' })).not.toContain('Chamber of Time');
+    expect(namesIn(ctx.cards, advanced, scenarioDeck(explorationDeck))).toContain(
+      'Chamber of Time',
+    );
+    expect(namesIn(ctx.cards, advanced, { kind: 'setAside' })).not.toContain('Chamber of Time');
   });
 
   it('adds its Vengeance 1 to Yig’s Fury once the players placed it in the victory display', () => {

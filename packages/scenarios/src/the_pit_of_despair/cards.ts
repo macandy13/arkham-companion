@@ -8,7 +8,6 @@ import {
   changeFloodLevel,
   defeatEachInvestigator,
   eachInPlay,
-  eachInvestigator,
   eachInZone,
   encounterDeck,
   encounterSetCode,
@@ -48,7 +47,6 @@ import {
   whenRevealed,
   you,
   type Ability,
-  type AbilityCondition,
   type AbilityEffect,
   type CardAction,
   type CardDb,
@@ -59,6 +57,7 @@ import {
   type MapSide,
   type RelativeCard,
 } from '@arkham/engine';
+import { investigatorsHere, youControl } from '../the_innsmouth_conspiracy/keys';
 import { DEVOURER_BELOW_SETS, theDevourerBelowCardDefs } from '../the_devourer_below/cards';
 import { GATHERING_SETS, theGatheringCardDefs } from '../the_gathering/cards';
 import { setBuilders } from '../card_builders';
@@ -127,13 +126,6 @@ const floodEachRevealedLocation = (change: FloodChange): AbilityEffect =>
     changeFloodLevel(change, thatCard()),
   );
 
-/** "You control the [colour] key." */
-const youControl = (key: Key): AbilityCondition => ({
-  kind: 'valueOf',
-  value: keysControlled(you(), { key }),
-  min: 1,
-});
-
 /**
  * A location's "[fast] If there are no clues on [it] and you control the [key] key: … Read
  * Flashback [n] in the Campaign Guide.", with what the flashback does: its memory under "Memories
@@ -155,9 +147,6 @@ const flashbackAction = (
     removeChaosToken(token, 'campaign'),
   ],
 });
-
-/** The investigators at this location, whose keys the Bone-Ridden Pit and the Altar read together. */
-const investigatorsHere = eachInvestigator({ at: self() });
 
 /**
  * Altar to Dagon's "[action] If investigators at Altar to Dagon control the blue key or three or

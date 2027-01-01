@@ -3,8 +3,6 @@ import {
   campaign,
   cardDbWith,
   cosmosDeck,
-  emptyState,
-  execute,
   GRID_CELLS_PER_CARD,
   locationAtCell,
   placeDoomOnAgenda,
@@ -27,6 +25,7 @@ import {
   onlyCopyOf,
   runFrom,
   standardInvestigatorCards,
+  afterSetup,
 } from '@arkham/engine/test/utils';
 import {
   BLACK_THRONE_CODES,
@@ -75,11 +74,7 @@ function started({
             position: 0,
           }),
         });
-  const setUp = execute(ctx, emptyState(), setup).state;
-  return runFrom(ctx, setUp, [
-    answer('setupByHand:scenario.beforeTheBlackThrone.setup.emptySpace', 'done'),
-    answer('setupByHand:scenario.beforeTheBlackThrone.setup.pathWinds', 'done'),
-  ]).state;
+  return afterSetup(ctx, setup);
 }
 
 /** The name of the card in the cell `column`, `row` (in whole cards) of the Cosmos. */

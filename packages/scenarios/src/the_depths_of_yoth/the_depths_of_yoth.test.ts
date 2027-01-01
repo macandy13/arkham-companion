@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
   campaign,
-  cardCode,
   boardView,
   byName,
   cardDbWith,
@@ -15,8 +14,6 @@ import {
   removeTokens,
   placeTokens,
   skillTestSuggestion,
-  emptyState,
-  execute,
   instanceId,
   investigatorId,
   scenarioDeck,
@@ -44,19 +41,20 @@ import {
   victoryDisplay,
 } from '@arkham/engine';
 import {
+  afterSetup,
   answer,
   cardIn,
-  codesIn,
-  logCarrying,
   daisyMember,
+  investigatorOf,
+  logCarrying,
   makeCampaignLog,
+  namesIn,
+  rejectionOf,
   resolutionSummary,
   rolandMember,
   stateAfter,
   takeWounds,
-  investigatorOf,
   tokensOf,
-  rejectionOf,
 } from '@arkham/engine/test/utils';
 import {
   CURRENT_DEPTH,
@@ -134,12 +132,7 @@ function campaignSetup(log: CampaignLog) {
 
 /** Roland's and Daisy's game once setup has run with seed 1: in a campaign whose log is `log`. */
 function started(log: CampaignLog): GameState {
-  const setup = campaignSetup(log);
-  return stateAfter(
-    ctx,
-    execute(ctx, emptyState(), setup).state,
-    ...(setup.byHand ?? []).map((key) => answer(`setupByHand:${key}`, 'done')),
-  );
+  return afterSetup(ctx, campaignSetup(log));
 }
 
 /**
@@ -147,29 +140,20 @@ function started(log: CampaignLog): GameState {
  * having chosen `tally` marks under Yig's Fury.
  */
 function startedStandalone(tally: number): GameState {
-  const setup = scenario.compileSetup(ctx, {
-    seed: 1,
-    difficulty: 'standard',
-    investigators,
-    choices: { [`${setupKey}.yigsFury`]: `${setupKey}.yigsFury${tally}` },
-  });
-  return stateAfter(
+  return afterSetup(
     ctx,
-    execute(ctx, emptyState(), setup).state,
-    ...(setup.byHand ?? []).map((key) => answer(`setupByHand:${key}`, 'done')),
+    scenario.compileSetup(ctx, {
+      seed: 1,
+      difficulty: 'standard',
+      investigators,
+      choices: { [`${setupKey}.yigsFury`]: `${setupKey}.yigsFury${tally}` },
+    }),
   );
 }
 
 /** The by-hand lines setup leaves the players with a campaign log of `log`. */
 function byHandLines(log: CampaignLog): readonly string[] {
   return scenario.compileSetup(ctx, { seed: 1, investigators, campaign: log }).byHand ?? [];
-}
-
-/** Card names in `zone`, sorted. */
-function namesIn(state: GameState, zone: Zone): string[] {
-  return codesIn(state, zone)
-    .map((code) => cardStats(ctx.cards, cardCode(code)).name)
-    .sort();
 }
 
 /** The name of the current card of `deck`. */
@@ -195,7 +179,9 @@ describe('The Depths of Yoth setup', () => {
   it('puts one of the nine locations other than Steps of Yoth into play at random, Roland and Daisy there', () => {
     const state = started(logWith({ [story.yigsFury]: count(3) }));
 
-    expect(namesIn(state, { kind: 'location', mapId: YOTH })).toEqual(['Bright Canyon']);
+    expect(namesIn(ctx.cards, state, { kind: 'location', mapId: YOTH }).sort()).toEqual([
+      'Bright Canyon',
+    ]);
     expect(state.investigators.map(({ locationId }) => locationId)).toEqual([
       brightCanyon,
       brightCanyon,
@@ -205,14 +191,14 @@ describe('The Depths of Yoth setup', () => {
   it('shuffles Steps of Yoth and 4 random others into the exploration deck and sets the other 4 aside with Yig, the relic and the Poisoned weaknesses', () => {
     const state = started(logWith({ [story.yigsFury]: count(3) }));
 
-    expect(namesIn(state, exploration)).toEqual([
+    expect(namesIn(ctx.cards, state, exploration).sort()).toEqual([
       'Abandoned Site',
       "Bridge over N'kai",
       'Caverns of Yoth',
       'City of the Serpents',
       'Steps of Yoth',
     ]);
-    expect(namesIn(state, { kind: 'setAside' })).toEqual([
+    expect(namesIn(ctx.cards, state, { kind: 'setAside' }).sort()).toEqual([
       'Broken Passage',
       'Crumbling Precipice',
       'Forked Path',
@@ -227,9 +213,9 @@ describe('The Depths of Yoth setup', () => {
   });
 
   it('builds the encounter deck from the six gathered sets, every copy of Pit Warden in it and Yig left out', () => {
-    const deck = namesIn(started(logWith({ [story.yigsFury]: count(3) })), {
+    const deck = namesIn(ctx.cards, started(logWith({ [story.yigsFury]: count(3) })), {
       kind: 'encounterDeck',
-    });
+    }).sort();
 
     expect(deck).toHaveLength(40);
     expect(deck.filter((name) => name === 'Pit Warden')).toHaveLength(3);
@@ -247,7 +233,7 @@ describe('The Depths of Yoth setup by Yig’s Fury', () => {
   it('removes each Pit Warden from the game and leaves Yig out when Yig’s Fury is 0', () => {
     const state = started(logWith({}));
 
-    expect(namesIn(state, { kind: 'outOfGame' })).toEqual([
+    expect(namesIn(ctx.cards, state, { kind: 'outOfGame' }).sort()).toEqual([
       'Pit Warden',
       'Pit Warden',
       'Pit Warden',
@@ -307,7 +293,7 @@ describe('The Depths of Yoth setup by Yig’s Fury', () => {
   ])('puts Yig $zone.kind when Yig’s Fury is $tally', ({ tally, zone }) => {
     const state = started(logWith({ [story.yigsFury]: count(tally) }));
 
-    expect(namesIn(state, zone)).toContain('Yig');
+    expect(namesIn(ctx.cards, state, zone)).toContain('Yig');
   });
 });
 
@@ -451,7 +437,7 @@ describe('The Depths of Yoth agenda 2, Horrific Descent, advancing', () => {
   /** The campaign game with `log` at agenda 2, which then advances. */
   function agenda2AdvancesWith(log: CampaignLog, ...before: Command[]): PlayTable {
     const table = PlayTable.from(ctx, campaignSetup(log));
-    for (const key of byHandLines(log)) table.play(answer(`setupByHand:${key}`, 'done'));
+    table.doSetupByHand();
     table.play(advanceAgenda);
     for (const command of before) table.play(command);
     table.play(advanceAgenda);
@@ -542,7 +528,7 @@ describe('The Depths of Yoth agenda 3, Endless Caverns, advancing', () => {
   function agenda3Advances(): PlayTable {
     const log = logWith({ [story.yigsFury]: count(11) }, { ...daisyMember, supplies: withRope });
     const table = PlayTable.from(ctx, campaignSetup(log));
-    for (const key of byHandLines(log)) table.play(answer(`setupByHand:${key}`, 'done'));
+    table.doSetupByHand();
     table.play({ type: 'MoveCard', cardId: yig, to: pursuit });
     table.play(advanceAgenda);
     return table;
@@ -1037,7 +1023,9 @@ describe('The Depths of Yoth act 1b resetting the level, Roland at Steps of Yoth
   it('puts Hall of Heresy, drawn at random, into play revealed in the middle of the map, Roland there', () => {
     const state = stateAfter(ctx, levelOne(), advanceAct);
 
-    expect(namesIn(state, { kind: 'location', mapId: YOTH })).toEqual(['Hall of Heresy']);
+    expect(namesIn(ctx.cards, state, { kind: 'location', mapId: YOTH }).sort()).toEqual([
+      'Hall of Heresy',
+    ]);
     expect(state.cards[hallOfHeresy]?.faceUp).toBe(true);
     expect(state.board.maps[YOTH]?.layout[hallOfHeresy]).toEqual({ column: 6, row: 6 });
     expect(investigatorOf(state, roland).locationId).toBe(hallOfHeresy);
@@ -1061,7 +1049,9 @@ describe('The Depths of Yoth act 1b resetting the level, Roland at Steps of Yoth
       advanceAct,
     );
 
-    expect(namesIn(state, { kind: 'location', mapId: YOTH })).toEqual(['Bright Canyon']);
+    expect(namesIn(ctx.cards, state, { kind: 'location', mapId: YOTH }).sort()).toEqual([
+      'Bright Canyon',
+    ]);
     expect(state.cards[brightCanyon]?.faceUp).toBe(true);
     expect(state.cards[brightCanyon]?.tokens).toEqual({ clue: 4 });
   });
@@ -1081,19 +1071,18 @@ describe('The Depths of Yoth act 1b resetting the level, Roland at Steps of Yoth
     ];
     const state = stateAfter(ctx, levelOne(), advanceAct);
 
-    expect(namesIn(state, exploration)).toEqual([
+    expect(namesIn(ctx.cards, state, exploration).sort()).toEqual([
       'Abandoned Site',
       'Broken Passage',
       'Crumbling Precipice',
       'Forked Path',
       'Steps of Yoth',
     ]);
-    expect(namesIn(state, setAside).filter((name) => caves.includes(name))).toEqual([
-      "Bridge over N'kai",
-      'Bright Canyon',
-      'Caverns of Yoth',
-      'City of the Serpents',
-    ]);
+    expect(
+      namesIn(ctx.cards, state, setAside)
+        .sort()
+        .filter((name) => caves.includes(name)),
+    ).toEqual(["Bridge over N'kai", 'Bright Canyon', 'Caverns of Yoth', 'City of the Serpents']);
   });
 });
 
@@ -1120,7 +1109,7 @@ describe('The Depths of Yoth Children of Valusia', () => {
 
   it('goes next to the agenda deck when Roland draws it', () => {
     const table = PlayTable.from(ctx, campaignSetup(log));
-    for (const key of byHandLines(log)) table.play(answer(`setupByHand:${key}`, 'done'));
+    table.doSetupByHand();
     table.play({ type: 'MoveCard', cardId: firstChildren, to: encounterDeck, index: 0 });
 
     table.drawEncounterCard(roland);
@@ -1162,7 +1151,7 @@ describe('The Depths of Yoth Children of Valusia', () => {
 
   it('discards only one of its two copies as the round ends', () => {
     const table = PlayTable.from(ctx, campaignSetup(log));
-    for (const key of byHandLines(log)) table.play(answer(`setupByHand:${key}`, 'done'));
+    table.doSetupByHand();
     table.play(nextToTheAgenda(firstChildren));
     table.play(nextToTheAgenda(secondChildren));
     table.nextPhase();
@@ -1187,8 +1176,7 @@ describe('The Depths of Yoth act 1’s Explore action', () => {
   /** Roland's turn in the investigation phase of the campaign game, at Bright Canyon with its 4 clues. */
   function rolandsTurn(): PlayTable {
     const table = PlayTable.from(ctx, campaignSetup(logWith({ [story.yigsFury]: count(3) })));
-    for (const key of byHandLines(logWith({ [story.yigsFury]: count(3) })))
-      table.play(answer(`setupByHand:${key}`, 'done'));
+    table.doSetupByHand();
     table.nextPhase();
     table.startTurn(roland);
     return table;
@@ -1317,7 +1305,7 @@ describe('The Depths of Yoth Bright Canyon, entered by Roland from Abandoned Sit
   function rolandAtTheSite(isPoisoned: boolean): PlayTable {
     const log = logWith({ [story.yigsFury]: count(3) });
     const table = PlayTable.from(ctx, campaignSetup(log));
-    for (const key of byHandLines(log)) table.play(answer(`setupByHand:${key}`, 'done'));
+    table.doSetupByHand();
     table.play({ type: 'PutLocationIntoPlay', locationId: abandonedSite, mapId: YOTH });
     table.play({ type: 'RevealLocation', locationId: abandonedSite });
     table.play({
@@ -1412,7 +1400,7 @@ describe('The Depths of Yoth Serpent’s Ire, drawn by Roland at Bright Canyon',
    */
   function rolandDrawsAfter(...before: Command[]): PlayTable {
     const table = PlayTable.from(ctx, campaignSetup(log));
-    for (const key of byHandLines(log)) table.play(answer(`setupByHand:${key}`, 'done'));
+    table.doSetupByHand();
     for (const command of before) table.play(command);
     table.play({ type: 'MoveCard', cardId: bathophobia, to: encounterDeck, index: 0 });
     table.play({ type: 'MoveCard', cardId: serpentsIre, to: encounterDeck, index: 0 });
@@ -1540,8 +1528,7 @@ describe('The Depths of Yoth Lightless Shadow and Bathophobia, drawn by Roland a
   /** Roland's draw of `card`, put on top of the encounter deck, at depth 3, its revelation resolving. */
   function rolandDraws(card: InstanceId): PlayTable {
     const table = PlayTable.from(ctx, campaignSetup(logWith({ [story.yigsFury]: count(3) })));
-    for (const key of byHandLines(logWith({ [story.yigsFury]: count(3) })))
-      table.play(answer(`setupByHand:${key}`, 'done'));
+    table.doSetupByHand();
     table.play({ type: 'ChangeScenarioCounter', name: CURRENT_DEPTH, by: 2 });
     table.play({ type: 'MoveCard', cardId: card, to: { kind: 'encounterDeck' }, index: 0 });
     table.drawEncounterCard(roland);
@@ -1594,7 +1581,7 @@ describe('The Depths of Yoth Bright Canyon’s binoculars', () => {
       ],
     };
     const table = PlayTable.from(ctx, campaignSetup(log));
-    for (const key of byHandLines(log)) table.play(answer(`setupByHand:${key}`, 'done'));
+    table.doSetupByHand();
     table.nextPhase();
     table.startTurn(roland);
     return table;
@@ -1703,7 +1690,7 @@ describe('The Depths of Yoth act 1’s objective and Steps of Yoth’s rope', ()
       ],
     };
     const table = PlayTable.from(ctx, campaignSetup(log));
-    for (const key of byHandLines(log)) table.play(answer(`setupByHand:${key}`, 'done'));
+    table.doSetupByHand();
     table.play({ type: 'PutLocationIntoPlay', locationId: stepsOfYoth, mapId: YOTH });
     table.play({
       type: 'MoveInvestigator',
@@ -1821,7 +1808,7 @@ describe('The Depths of Yoth agenda 7, Vengeance', () => {
   it('has Roland and Daisy draw 1 more card each in the mythos phase, for its doom and 1 doom at Bright Canyon', () => {
     const log = logWith({ [story.yigsFury]: count(21) });
     const table = PlayTable.from(ctx, campaignSetup(log));
-    for (const key of byHandLines(log)) table.play(answer(`setupByHand:${key}`, 'done'));
+    table.doSetupByHand();
     table.nextPhase();
     for (const investigator of [roland, daisy]) {
       table.startTurn(investigator);

@@ -62,6 +62,7 @@ import {
   thatCard,
   heal,
   type CardAction,
+  type AbilityCondition,
 } from '@arkham/engine';
 import { picturesOf, prey, setBuilders, spawn } from '../card_builders';
 import { FORGOTTEN_AGE_SUPPLIES } from './supplies';
@@ -206,6 +207,13 @@ const ancientRuins = ['Ancient', 'Ruins'];
  */
 export const becomePoisoned = (): AbilityEffect[] =>
   fromSetAside([codes.poisoned], threatAreaOf(you()));
+
+/** "If there are 3 or more vengeance points in the victory display" (The Doom of Eztli, The Depths of Yoth, Serpent Guardian). */
+export const threeVengeancePoints: AbilityCondition = {
+  kind: 'valueOf',
+  value: vengeancePoints(),
+  min: 3,
+};
 
 /** "If you are poisoned": a Poisoned weakness is in your threat area. */
 export const youArePoisoned = thereAre(eachInZone(threatAreaOf(you()), { code: codes.poisoned }), {

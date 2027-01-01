@@ -24,6 +24,7 @@ import {
 } from '@arkham/engine';
 import {
   answer,
+  codesIn,
   investigatorSeats,
   makeCampaignLog,
   onlyCopyOf,
@@ -85,11 +86,6 @@ function startedFromLog(story: CampaignLog['story'], seed = 1): GameState {
     }),
   });
   return execute(ctx, emptyState(), setup).state;
-}
-
-/** Card codes in `zone`, top first. */
-function codesIn(state: GameState, zone: Zone): CardCode[] {
-  return (state.order[zoneKey(zone)] ?? []).map((id) => state.cards[id]!.code);
 }
 
 /** The location on Hangman's Hill printed with `name`, whichever version or side shows. */

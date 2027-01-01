@@ -5,12 +5,11 @@ import {
   scenarioId,
   takeDamage,
   takeHorror,
-  type CountedToken,
   type MapLocation,
   type ScenarioDefinition,
   type SetupStep,
 } from '@arkham/engine';
-import { asRevealed, ifYouFail, referenceCard } from '../reference_card';
+import { asRevealed, ifYouFail, referenceCard, agendaNumber } from '../reference_card';
 import { GATHERING_SETS } from '../the_gathering/cards';
 import { INNSMOUTH_CODES, INNSMOUTH_SETS } from '../the_innsmouth_conspiracy/encounter_sets';
 import { MIDNIGHT_MASKS_CODES, MIDNIGHT_MASKS_SETS } from '../the_midnight_masks/cards';
@@ -41,13 +40,6 @@ export const STREETS: readonly MapLocation[] = [
   { code: codes.gilmanHouse, at: streetCell(1, 3) },
   { code: codes.fishStreetBridge, at: streetCell(3, 3) },
 ];
-
-/** "-X. X is the current agenda number", `plus` more on Hard and Expert. */
-const agendaNumber = (plus: number): CountedToken => ({
-  kind: 'minusX',
-  x: { kind: 'agendaNumber' },
-  plus,
-});
 
 /**
  * "Randomly choose one card from each pile (one [[Suspect]] enemy and one [[Hideout]] location)

@@ -8,9 +8,7 @@ import {
   scenarioId,
   takeHorror,
   trait,
-  vengeancePoints,
   yourLocation,
-  type AbilityCondition,
   type CardCode,
   type ScenarioDefinition,
   type SetupCondition,
@@ -20,9 +18,13 @@ import {
   byHand,
 } from '@arkham/engine';
 import { ifYouFail, referenceCard, revealAnother } from '../reference_card';
-import { FORGOTTEN_AGE_CODES, FORGOTTEN_AGE_SETS } from '../the_forgotten_age/encounter_sets';
+import {
+  FORGOTTEN_AGE_CODES,
+  FORGOTTEN_AGE_SETS,
+  threeVengeancePoints,
+} from '../the_forgotten_age/encounter_sets';
 import { STANDALONE_BAGS } from '../the_forgotten_age/standalone_bags';
-import { FORGOTTEN_AGE_STORY } from '../the_forgotten_age/story';
+import { FORGOTTEN_AGE_STORY, yigsFuryAtLeast } from '../the_forgotten_age/story';
 import { FORGOTTEN_AGE_SUPPLIES } from '../the_forgotten_age/supplies';
 import { THREADS_OF_FATE_CODES } from '../threads_of_fate/cards';
 import { DOOM_OF_EZTLI_CODES } from '../the_doom_of_eztli/cards';
@@ -44,10 +46,6 @@ const setupKey = 'scenario.theDepthsOfYoth.setup';
 const logged = (key: string, value = true): SetupCondition => ({
   kind: 'story',
   story: { kind: 'flag', key, value },
-});
-const furyAtLeast = (count: number): SetupCondition => ({
-  kind: 'story',
-  story: { kind: 'atLeastCount', key: story.yigsFury, count },
 });
 const byHandStep = (textKey: string): SetupStep => byHand(`${setupKey}.${textKey}`);
 
@@ -129,7 +127,7 @@ const startAfter = (removed: readonly CardCode[]): SetupStep[] => [
 /** Yig's Fury's agenda to begin at: from 6 marks on, agendas 1a and more leave the game. */
 const agendaToBeginAt: SetupStep = {
   kind: 'when',
-  condition: furyAtLeast(21),
+  condition: yigsFuryAtLeast(21),
   then: [
     ...startAfter([
       codes.theDescentBegins,
@@ -142,7 +140,7 @@ const agendaToBeginAt: SetupStep = {
   otherwise: [
     {
       kind: 'when',
-      condition: furyAtLeast(18),
+      condition: yigsFuryAtLeast(18),
       then: startAfter([
         codes.theDescentBegins,
         codes.horrificDescent,
@@ -152,22 +150,22 @@ const agendaToBeginAt: SetupStep = {
       otherwise: [
         {
           kind: 'when',
-          condition: furyAtLeast(15),
+          condition: yigsFuryAtLeast(15),
           then: startAfter([codes.theDescentBegins, codes.horrificDescent, codes.endlessCaverns]),
           otherwise: [
             {
               kind: 'when',
-              condition: furyAtLeast(11),
+              condition: yigsFuryAtLeast(11),
               then: startAfter([codes.theDescentBegins, codes.horrificDescent]),
               otherwise: [
                 {
                   kind: 'when',
-                  condition: furyAtLeast(6),
+                  condition: yigsFuryAtLeast(6),
                   then: startAfter([codes.theDescentBegins]),
                   otherwise: [
                     {
                       kind: 'when',
-                      condition: furyAtLeast(1),
+                      condition: yigsFuryAtLeast(1),
                       then: [],
                       otherwise: [{ kind: 'removeFromGame', codes: [codes.pitWarden] }],
                     },
@@ -190,12 +188,12 @@ const agendaToBeginAt: SetupStep = {
 const yigsFury: SetupStep[] = [
   {
     kind: 'when',
-    condition: furyAtLeast(21),
+    condition: yigsFuryAtLeast(21),
     then: [{ kind: 'setAside', codes: [codes.yig], inPursuit: true }],
     otherwise: [
       {
         kind: 'when',
-        condition: furyAtLeast(1),
+        condition: yigsFuryAtLeast(1),
         then: [{ kind: 'setAside', codes: [codes.yig] }],
       },
     ],
@@ -243,13 +241,6 @@ const otherLocations = [
   codes.brightCanyon,
 ] as const;
 
-/** "If there are 3 or more vengeance points in the victory display", on the reference card. */
-const atLeastThreeVengeance: AbilityCondition = {
-  kind: 'valueOf',
-  value: vengeancePoints(),
-  min: 3,
-};
-
 /**
  * The Depths of Yoth, The Forgotten Age's seventh scenario, set up as the campaign guide
  * describes: Ichtaca's choice from the introduction (`ichtacasChoice`); one of the nine locations
@@ -278,7 +269,7 @@ export const theDepthsOfYoth: ScenarioDefinition = {
         revealsAnother: revealAnother(),
         effects: [ifYouFail(placeCluesOn(yourLocation(), 1))],
       },
-      elderThing: { value: -2, failsWhile: atLeastThreeVengeance },
+      elderThing: { value: -2, failsWhile: threeVengeancePoints },
     },
     hardExpert: {
       skull: {
@@ -291,7 +282,7 @@ export const theDepthsOfYoth: ScenarioDefinition = {
         revealsAnother: revealAnother(),
         effects: [ifYouFail(placeCluesOn(yourLocation(), 1))],
       },
-      elderThing: { value: -4, failsWhile: atLeastThreeVengeance },
+      elderThing: { value: -4, failsWhile: threeVengeancePoints },
     },
   }),
   agendaDeck: [
@@ -358,7 +349,7 @@ export const theDepthsOfYoth: ScenarioDefinition = {
     },
     ...yigsFury,
     { kind: 'startCounter', name: CURRENT_DEPTH, value: 1 },
-    harbingerInTheDepths(DOOM_OF_EZTLI_CODES.harbingerOfValusia, furyAtLeast(18)),
+    harbingerInTheDepths(DOOM_OF_EZTLI_CODES.harbingerOfValusia, yigsFuryAtLeast(18)),
     byHandStep('poisoned'),
     { kind: 'when', condition: logged(story.theWayIsShut), then: [byHandStep('noMulligan')] },
   ],

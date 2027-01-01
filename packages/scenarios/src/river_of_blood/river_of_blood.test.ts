@@ -23,13 +23,13 @@ import {
   type ScenarioOutcome,
   type ResolutionId,
   type ScenarioContext,
-  type Zone,
 } from '@arkham/engine';
 import {
-  investigatorSeats,
-  standardInvestigatorCards,
   answer,
+  investigatorSeats,
+  namesIn,
   runFrom,
+  standardInvestigatorCards,
   startScenario,
 } from '@arkham/engine/test/utils';
 import {
@@ -56,13 +56,6 @@ function started(difficulty: Difficulty, players: number): GameState {
     investigators: investigatorSeats(players),
   });
   return execute(ctx, emptyState(), setup).state;
-}
-
-/** Card names in `zone`, top first. */
-function namesIn(state: GameState, zone: Zone): string[] {
-  return (state.order[zoneKey(zone)] ?? []).map(
-    (id) => cardStats(ctx.cards, state.cards[id]!.code).name,
-  );
 }
 
 /** The trait each location in play has for its time of day, Dawn or Dusk. */
@@ -94,7 +87,7 @@ describe('River of Blood’s set-aside The Blood Blight', () => {
     table.play({ type: 'DefeatInvestigator', investigatorId: tank });
 
     expect(table.state.cards[tanksBloodBlight]?.zone).toEqual({ kind: 'outOfGame' });
-    expect(namesIn(table.state, { kind: 'encounterDiscard' })).toEqual([]);
+    expect(namesIn(ctx.cards, table.state, { kind: 'encounterDiscard' })).toEqual([]);
   });
 });
 
@@ -107,7 +100,7 @@ describe('River of Blood setup', () => {
   ])('puts the eight $time locations into play on $difficulty', ({ difficulty, time }) => {
     const state = started(difficulty, 1);
 
-    expect(namesIn(state, { kind: 'location', mapId: WATERFRONT }).sort()).toEqual([
+    expect(namesIn(ctx.cards, state, { kind: 'location', mapId: WATERFRONT }).sort()).toEqual([
       'Back Alley',
       'Erwin Bridge',
       'Garrison Street',
@@ -154,9 +147,9 @@ describe('River of Blood setup', () => {
       );
 
       expect(julias.map((card) => [card.code, card.zone.kind])).toEqual([[julia, 'setAside']]);
-      expect(namesIn(state, { kind: 'setAside' }).filter((name) => name === feeders)).toHaveLength(
-        3,
-      );
+      expect(
+        namesIn(ctx.cards, state, { kind: 'setAside' }).filter((name) => name === feeders),
+      ).toHaveLength(3);
     },
   );
 
@@ -166,7 +159,7 @@ describe('River of Blood setup', () => {
   ])(
     'shuffles $gathered into the encounter deck on $difficulty, not $leftOut',
     ({ difficulty, gathered, leftOut }) => {
-      const deck = namesIn(started(difficulty, 1), { kind: 'encounterDeck' });
+      const deck = namesIn(ctx.cards, started(difficulty, 1), { kind: 'encounterDeck' });
 
       expect(deck).toContain(gathered);
       expect(deck).toContain('Burning Daylight');
@@ -204,10 +197,14 @@ describe('River of Blood setup', () => {
 
       expect(civilianLocations.sort()).toEqual(spawnedAt);
       expect(
-        namesIn(state, { kind: 'setAside' }).filter((name) => name === 'Waterfront Civilian'),
+        namesIn(ctx.cards, state, { kind: 'setAside' }).filter(
+          (name) => name === 'Waterfront Civilian',
+        ),
       ).toHaveLength(setAside);
       expect(
-        namesIn(state, { kind: 'encounterDeck' }).filter((name) => afflictedNames.includes(name)),
+        namesIn(ctx.cards, state, { kind: 'encounterDeck' }).filter((name) =>
+          afflictedNames.includes(name),
+        ),
       ).toHaveLength(afflicted);
     },
   );
@@ -216,9 +213,9 @@ describe('River of Blood setup', () => {
     const state = started('standard', 1);
 
     expect(
-      namesIn(state, { kind: 'setAside' }).filter((name) => name === 'The Blood Blight'),
+      namesIn(ctx.cards, state, { kind: 'setAside' }).filter((name) => name === 'The Blood Blight'),
     ).toHaveLength(4);
-    expect(namesIn(state, { kind: 'encounterDeck' })).not.toContain('The Blood Blight');
+    expect(namesIn(ctx.cards, state, { kind: 'encounterDeck' })).not.toContain('The Blood Blight');
   });
 
   it.each<{ difficulty: Difficulty; byHand: string[] }>([

@@ -15,12 +15,11 @@ import {
   scenario,
   type ScenarioContext,
   skillTestSuggestion,
-  type Zone,
-  zoneKey,
 } from '@arkham/engine';
 import {
   answer,
   makeCampaignLog,
+  namesIn,
   rolandMember,
   standardInvestigatorCards,
   startScenario,
@@ -50,13 +49,6 @@ const sewerCulvert = instanceId('12182#1');
 const overgrownTunnels = instanceId('12184#1');
 const fire = instanceId('12129#1');
 
-/** Card names in `zone`, top first. */
-function namesIn(state: GameState, zone: Zone): string[] {
-  return (state.order[zoneKey(zone)] ?? []).map(
-    (id) => cardStats(ctx.cards, state.cards[id]!.code).name,
-  );
-}
-
 /** The tank takes `clues` clues, to pay a location's cost to enter (Underground Cistern). */
 const tankTakesClues = (clues: number): Command => ({
   type: 'AdjustInvestigator',
@@ -72,18 +64,21 @@ describe('Queen of Ash setup', () => {
   it('puts the three agendas and the two acts into their decks in stage order', () => {
     const state = startScenario(ctx);
 
-    expect(namesIn(state, { kind: 'agendaDeck' })).toEqual([
+    expect(namesIn(ctx.cards, state, { kind: 'agendaDeck' })).toEqual([
       'A Gathering',
       'A Ritual',
       'Brethren of Ash',
     ]);
-    expect(namesIn(state, { kind: 'actDeck' })).toEqual(['Search the Sewers', 'Stop the Rite']);
+    expect(namesIn(ctx.cards, state, { kind: 'actDeck' })).toEqual([
+      'Search the Sewers',
+      'Stop the Rite',
+    ]);
   });
 
   it('puts Underground Cistern, the five Sewer Tunnels and Sewer Culvert into play', () => {
     const state = startScenario(ctx);
 
-    const inPlay = namesIn(state, { kind: 'location', mapId: SEWERS });
+    const inPlay = namesIn(ctx.cards, state, { kind: 'location', mapId: SEWERS });
     expect(inPlay.filter((name) => name === 'Sewer Tunnels')).toHaveLength(5);
     expect(inPlay).toContain('Underground Cistern');
     expect(inPlay).toContain('Sewer Culvert');
@@ -131,7 +126,7 @@ describe('Queen of Ash setup', () => {
   it('sets Sluice Control, the Fire! copies, both Collectors, Elokoss, her knight, her herald and the Servant of Flame aside', () => {
     const state = startScenario(ctx);
 
-    expect(namesIn(state, { kind: 'setAside' }).sort()).toEqual([
+    expect(namesIn(ctx.cards, state, { kind: 'setAside' }).sort()).toEqual([
       'Collector',
       'Collector',
       'Elokoss',
@@ -150,7 +145,7 @@ describe('Queen of Ash setup', () => {
   it('shuffles the other enemies and treacheries of the sets into the encounter deck', () => {
     const state = startScenario(ctx);
 
-    const deck = namesIn(state, { kind: 'encounterDeck' });
+    const deck = namesIn(ctx.cards, state, { kind: 'encounterDeck' });
 
     expect(deck).not.toContain('Fire!');
     expect(deck).not.toContain('Elokoss');
@@ -423,12 +418,12 @@ describe('Queen of Ash agendas and acts', () => {
     expect(state.cards[elokoss]?.zone).toEqual(atCistern);
     expect(state.cards[fire]?.zone).toEqual({ kind: 'attachedTo', hostId: undergroundCistern });
     expect(state.cards[sluiceControl]?.zone).toEqual({ kind: 'location', mapId: SEWERS });
-    expect(namesIn(state, { kind: 'setAside' }).sort()).toEqual([
+    expect(namesIn(ctx.cards, state, { kind: 'setAside' }).sort()).toEqual([
       'Collector',
       'Collector',
       'Servant of Flame',
     ]);
-    expect(namesIn(state, { kind: 'encounterDeck' })).toEqual(
+    expect(namesIn(ctx.cards, state, { kind: 'encounterDeck' })).toEqual(
       expect.arrayContaining(['Fire!', "Queen's Knight", 'Herald of Flame']),
     );
   });

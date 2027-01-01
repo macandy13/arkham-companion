@@ -3,12 +3,8 @@ import {
   atLocation,
   boardView,
   campaign,
-  cardCode,
   cardDbWith,
-  cardStats,
-  emptyState,
   engagedWith,
-  execute,
   instanceId,
   investigatorId,
   playAreaOf,
@@ -26,11 +22,12 @@ import {
   type Zone,
 } from '@arkham/engine';
 import {
+  afterSetup,
   answer,
-  codesIn,
   daisyMember,
   deferredCommands,
   makeCampaignLog,
+  namesIn,
   pendingIds,
   rejectionFrom,
   rejectionOf,
@@ -86,16 +83,14 @@ const logBefore: CampaignLog = makeCampaignLog({
  * intro's question with `answer` (`cooperate` or `resist`).
  */
 function started(captivity: 'cooperate' | 'resist'): GameState {
-  const setup = scenario.compileSetup(ctx, {
-    seed: 1,
-    investigators,
-    campaign: logBefore,
-    choices: { [`${setupKey}.captivity`]: `${setupKey}.${captivity}` },
-  });
-  return stateAfter(
+  return afterSetup(
     ctx,
-    execute(ctx, emptyState(), setup).state,
-    ...(setup.byHand ?? []).map((key) => answer(`setupByHand:${key}`, 'done')),
+    scenario.compileSetup(ctx, {
+      seed: 1,
+      investigators,
+      campaign: logBefore,
+      choices: { [`${setupKey}.captivity`]: `${setupKey}.${captivity}` },
+    }),
   );
 }
 
@@ -115,15 +110,8 @@ function startedTable(
     choices: { [`${setupKey}.captivity`]: `${setupKey}.${captivity}` },
   });
   const table = PlayTable.from(ctx, setup);
-  for (const key of setup.byHand ?? []) table.play(answer(`setupByHand:${key}`, 'done'));
+  table.doSetupByHand();
   return table;
-}
-
-/** Card names in `zone`, sorted. */
-function namesIn(state: GameState, zone: Zone): string[] {
-  return codesIn(state, zone)
-    .map((code) => cardStats(ctx.cards, cardCode(code)).name)
-    .sort();
 }
 
 describe('The City of Archives setup', () => {
@@ -159,14 +147,16 @@ describe('The City of Archives setup', () => {
       restrainingChamber,
       restrainingChamber,
     ]);
-    expect(namesIn(state, { kind: 'victoryDisplay' })).toEqual(['Yithian Observer']);
+    expect(namesIn(ctx.cards, state, { kind: 'victoryDisplay' }).sort()).toEqual([
+      'Yithian Observer',
+    ]);
     expect(state.storyRecordedInGame).toEqual([story.resistedCaptivity]);
   });
 
   it('puts the three Interview Rooms and the three Halls of Pnakotus into play, the other five locations, The Custodian and the four Out of Body Experience weaknesses set aside', () => {
     const state = started('resist');
 
-    expect(namesIn(state, { kind: 'location', mapId: PNAKOTUS })).toEqual([
+    expect(namesIn(ctx.cards, state, { kind: 'location', mapId: PNAKOTUS }).sort()).toEqual([
       'Halls of Pnakotus',
       'Halls of Pnakotus',
       'Halls of Pnakotus',
@@ -174,7 +164,7 @@ describe('The City of Archives setup', () => {
       'Interview Room',
       'Interview Room',
     ]);
-    expect(namesIn(state, { kind: 'setAside' })).toEqual([
+    expect(namesIn(ctx.cards, state, { kind: 'setAside' }).sort()).toEqual([
       'Deconstruction Room',
       'Great Library',
       'Laboratory of the Great Race',
@@ -194,7 +184,7 @@ describe('The City of Archives setup', () => {
   ])(
     'builds the encounter deck from the five gathered sets, with the one Yithian Observer setup left, when they $captivity',
     ({ captivity }) => {
-      const deck = namesIn(started(captivity), { kind: 'encounterDeck' });
+      const deck = namesIn(ctx.cards, started(captivity), { kind: 'encounterDeck' }).sort();
 
       expect(deck).toHaveLength(33);
       expect(deck).not.toContain('Out of Body Experience');
@@ -271,7 +261,7 @@ describe('The City of Archives act 1', () => {
       deck: 'act',
     });
 
-    expect(namesIn(state, { kind: 'location', mapId: PNAKOTUS })).toEqual([
+    expect(namesIn(ctx.cards, state, { kind: 'location', mapId: PNAKOTUS }).sort()).toEqual([
       'Deconstruction Room',
       'Great Library',
       'Halls of Pnakotus',

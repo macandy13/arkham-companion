@@ -54,6 +54,8 @@ import {
   type CardStats,
   type GridCell,
   type LocationSymbol,
+  oneOrTwoInvestigators,
+  threeOrFourInvestigators,
 } from '@arkham/engine';
 import { decisionTextKey, picturesOf, setBuilders, spawn } from '../card_builders';
 import { GATHERING_SETS, theGatheringCardDefs } from '../the_gathering/cards';
@@ -328,11 +330,6 @@ const lastClueAdvancesTheAct = ifCondition(
   },
   afterDiscoveringClues(advanceAct()),
 );
-
-/** "1 … (2 instead if there are 3 or 4 investigators in the game)": the smaller count. */
-const oneOrTwoInvestigators = thereAre(eachInvestigator(), { max: 2 });
-/** The larger count of the same sentence. */
-const threeOrFourInvestigators = thereAre(eachInvestigator(), { min: 3 });
 
 /**
  * Strange Signs: "Test [intellect] (3). If you fail, add 1 clue from the token pool to your

@@ -8,7 +8,6 @@ import {
   investigatorCode,
   investigatorId,
   scenario,
-  zoneKey,
   type CampaignLog,
   type CardCode,
   type Command,
@@ -17,11 +16,12 @@ import {
   type ResolutionId,
   type ScenarioContext,
   type ScenarioOutcome,
-  type Zone,
 } from '@arkham/engine';
 import {
+  codesIn,
   investigatorSeats,
   makeCampaignLog,
+  namesIn,
   onlyCopyOf,
   rolandMember,
   runFrom,
@@ -73,18 +73,6 @@ function startedFromLog(story: CampaignLog['story']): GameState {
   return execute(ctx, emptyState(), setup).state;
 }
 
-/** Card names in `zone`, top first. */
-function namesIn(state: GameState, zone: Zone): string[] {
-  return (state.order[zoneKey(zone)] ?? []).map(
-    (id) => cardStats(ctx.cards, state.cards[id]!.code).name,
-  );
-}
-
-/** The codes of the cards in `zone`. */
-function codesIn(state: GameState, zone: Zone): CardCode[] {
-  return (state.order[zoneKey(zone)] ?? []).map((id) => state.cards[id]!.code);
-}
-
 /** The names of the enemies at `location`, engaged ones where their investigator is. */
 function enemiesAt(state: GameState, location: CardCode): string[] {
   const locationId = onlyCopyOf(state, location);
@@ -109,7 +97,7 @@ describe('Blood Money setup', () => {
     const state = started('standard', 2);
     const foyer = onlyCopyOf(state, codes.foyer);
 
-    expect(namesIn(state, { kind: 'location', mapId: PENTHOUSE }).sort()).toEqual([
+    expect(namesIn(ctx.cards, state, { kind: 'location', mapId: PENTHOUSE }).sort()).toEqual([
       'Dining Hall',
       'Foyer',
       'Kitchen',
@@ -137,7 +125,9 @@ describe('Blood Money setup', () => {
         'Dining Hall': at(codes.diningHall),
       }).toEqual(guests);
       expect(
-        namesIn(state, { kind: 'encounterDeck' }).filter((name) => name === 'Suspicious Guest'),
+        namesIn(ctx.cards, state, { kind: 'encounterDeck' }).filter(
+          (name) => name === 'Suspicious Guest',
+        ),
       ).toHaveLength(3);
     },
   );
@@ -188,8 +178,8 @@ describe('Blood Money setup', () => {
 
   it('sets aside the Children of Blood, Spawn of Zburamoarte, Sanguine Rebirth, the Sanguine Secrets enemies and Chosen of Zburamoarte', () => {
     const state = started('standard', 1);
-    const setAside = namesIn(state, { kind: 'setAside' });
-    const deck = namesIn(state, { kind: 'encounterDeck' });
+    const setAside = namesIn(ctx.cards, state, { kind: 'setAside' });
+    const deck = namesIn(ctx.cards, state, { kind: 'encounterDeck' });
     const count = (name: string) => setAside.filter((each) => each === name).length;
 
     expect({
@@ -225,7 +215,7 @@ describe('Blood Money setup', () => {
   ])(
     'shuffles $afflicted Afflicted cards into the deck with $players investigators',
     ({ players, afflicted }) => {
-      const deck = namesIn(started('standard', players), { kind: 'encounterDeck' });
+      const deck = namesIn(ctx.cards, started('standard', players), { kind: 'encounterDeck' });
 
       expect(
         deck.filter((name) =>
@@ -251,7 +241,7 @@ describe('Blood Money setup in the campaign', () => {
       agendas: ['Party Without a Host', 'Feeding Frenzy (v. II)', 'Under a Blood Moon'],
     },
   ])('builds the agenda deck $agendas from the log', ({ story, agendas }) => {
-    expect(namesIn(startedFromLog(story), { kind: 'agendaDeck' })).toEqual(agendas);
+    expect(namesIn(ctx.cards, startedFromLog(story), { kind: 'agendaDeck' })).toEqual(agendas);
   });
 
   it.each<{ story: CampaignLog['story']; julia: number }>([
@@ -259,7 +249,7 @@ describe('Blood Money setup in the campaign', () => {
     { story: { [BLOOD_STORY.failedToStopJuliaStern]: yes }, julia: 1 },
     { story: { [BLOOD_STORY.killedJuliaStern]: yes }, julia: 0 },
   ])('sets $julia Julia Stern aside when the log says $story', ({ story, julia }) => {
-    const setAside = namesIn(startedFromLog(story), { kind: 'setAside' });
+    const setAside = namesIn(ctx.cards, startedFromLog(story), { kind: 'setAside' });
 
     expect(setAside.filter((name) => name === 'Julia Stern')).toHaveLength(julia);
   });

@@ -4,7 +4,6 @@ import {
   discardHandWorth,
   encounterSetCode,
   explorationDeck,
-  exploreAction,
   explores,
   gainResources,
   reaction,
@@ -16,7 +15,6 @@ import {
   takeHorror,
   you,
   type AbilityCondition,
-  type CardAction,
   type CardDb,
   type CardStats,
   payWith,
@@ -27,7 +25,7 @@ import {
   returnToTheDoomOfEztliCardDefs,
   RETURN_TO_THE_DOOM_OF_EZTLI_CODES,
 } from '../return_to_the_doom_of_eztli/cards';
-import { boundaryBeyondCards } from '../the_boundary_beyond/cards';
+import { boundaryBeyondCards, exploreOnTop } from '../the_boundary_beyond/cards';
 
 /** ArkhamDB encounter set code of Return to The Boundary Beyond's own set. */
 const RETURN_TO_THE_BOUNDARY_BEYOND_SET = encounterSetCode('return_to_the_boundary_beyond');
@@ -70,9 +68,6 @@ const fiveOrMoreDamageAndHorror: AbilityCondition = {
     ],
   })),
 };
-
-/** The same Explore as an action of the location. */
-const exploreOnTop = (): CardAction => exploreAction(explorationDeck, 'matchingSymbol');
 
 /**
  * The set's new Present-Day locations as printed, entered by hand from ArkhamDB, the connection

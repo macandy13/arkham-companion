@@ -4,11 +4,10 @@ import {
   type AddMapStep,
   type CardCode,
   type ScenarioDefinition,
-  type CountedToken,
   type SetupStep,
   byHand,
 } from '@arkham/engine';
-import { referenceCard } from '../reference_card';
+import { referenceCard, agendaNumber } from '../reference_card';
 import { AFFLICTED_COPIES, CHILDREN_OF_BLOOD_CODES } from '../children_of_blood/cards';
 import { RIVER_OF_BLOOD_CODES, RIVER_OF_BLOOD_SETS, WATERFRONT_CELLS } from './cards';
 import { riverOfBloodResolutions } from './resolutions';
@@ -94,11 +93,6 @@ function placeStreets(streets: Streets): readonly SetupStep[] {
 }
 
 const hardOrExpert = { kind: 'difficulty', in: ['hard', 'expert'] } as const;
-
-/** The skull token's "-X": X is the current agenda's number, `plus` more. */
-function agendaNumber(plus: number): CountedToken {
-  return { kind: 'minusX', x: { kind: 'agendaNumber' }, plus };
-}
 
 /** Each Julia Stern that the players don't play stays out of the encounter deck. */
 const allJulias = [

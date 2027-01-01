@@ -59,7 +59,7 @@ import {
 } from '../the_forgotten_age/treachery_check';
 import { mayHave, mayLack } from '../the_forgotten_age/supply_checks';
 import { FORGOTTEN_AGE_SUPPLIES } from '../the_forgotten_age/supplies';
-import { FORGOTTEN_AGE_STORY } from '../the_forgotten_age/story';
+import { FORGOTTEN_AGE_STORY, yigsFuryAtLeast } from '../the_forgotten_age/story';
 import { HEART_OF_THE_ELDERS_SETS, heartOfTheEldersOwnCardDefs } from './cards';
 
 /** ArkhamDB encounter set code of K'n-yan, Part 2's own set. */
@@ -254,14 +254,6 @@ const theScoutChecksForChalk = onChosen(
     },
   ]),
 );
-
-/** "If there are N or more tally marks under 'Yig's Fury'", read from the game's copy of the log. */
-function yigsFuryAtLeast(count: number): AbilityCondition {
-  return {
-    kind: 'story',
-    story: { kind: 'atLeastCount', key: FORGOTTEN_AGE_STORY.yigsFury, count },
-  };
-}
 
 /**
  * Hall of Idolatry's "Forced - After you put Hall of Idolatry into play by successfully exploring:

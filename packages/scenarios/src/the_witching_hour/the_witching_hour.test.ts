@@ -13,9 +13,13 @@ import {
   type CardCode,
   type GameState,
   type ScenarioContext,
-  type Zone,
 } from '@arkham/engine';
-import { investigatorSeats, runFrom, standardInvestigatorCards } from '@arkham/engine/test/utils';
+import {
+  investigatorSeats,
+  namesIn,
+  runFrom,
+  standardInvestigatorCards,
+} from '@arkham/engine/test/utils';
 import {
   CIRCLE_STORY,
   LOST_IN_THE_WOODS_DECISION,
@@ -42,13 +46,6 @@ function started(players = 2): GameState {
   return execute(ctx, emptyState(), setup).state;
 }
 
-/** Card names in `zone`, top first. */
-function namesIn(state: GameState, zone: Zone): string[] {
-  return (state.order[zoneKey(zone)] ?? []).map(
-    (id) => cardStats(ctx.cards, state.cards[id]!.code).name,
-  );
-}
-
 describe('The Witching Hour setup', () => {
   const woods = { kind: 'location', mapId: WITCHING_HOUR_WOODS } as const;
 
@@ -59,7 +56,7 @@ describe('The Witching Hour setup', () => {
         (id) => state.cards[id]?.inFrontOf === investigator,
       );
 
-    expect(namesIn(state, woods)).toEqual(Array(5).fill('Witch-Haunted Woods'));
+    expect(namesIn(ctx.cards, state, woods)).toEqual(Array(5).fill('Witch-Haunted Woods'));
     expect(inFrontOf('tank')).toHaveLength(3);
     expect(inFrontOf('seeker')).toHaveLength(2);
   });
@@ -74,7 +71,7 @@ describe('The Witching Hour setup', () => {
   });
 
   it('sets aside the six Arkham Woods, Anette Mason, the Witches’ Circle and both Agents sets', () => {
-    expect(namesIn(started(), { kind: 'setAside' }).sort()).toEqual([
+    expect(namesIn(ctx.cards, started(), { kind: 'setAside' }).sort()).toEqual([
       'Anette Mason',
       'Arkham Woods',
       'Arkham Woods',
@@ -95,7 +92,7 @@ describe('The Witching Hour setup', () => {
   });
 
   it('builds the encounter deck of the coven, witchcraft, city of sins, Ancient Evils and Striking Fear', () => {
-    const deck = namesIn(started(), { kind: 'encounterDeck' });
+    const deck = namesIn(ctx.cards, started(), { kind: 'encounterDeck' });
 
     expect(deck).toHaveLength(26);
     expect(deck).toContain('Coven Initiate');

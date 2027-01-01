@@ -7,7 +7,6 @@ import {
   execute,
   investigatorCode,
   instanceId,
-  zoneKey,
   investigatorId,
   mapId,
   neighbours,
@@ -21,7 +20,6 @@ import {
   type InstanceId,
   type ResolutionId,
   type ScenarioContext,
-  type Zone,
   scenarioDeck,
   scenarioDeckName,
 } from '@arkham/engine';
@@ -31,6 +29,7 @@ import {
   standardInvestigatorCards,
   startScenario,
   stateAfter,
+  namesIn,
 } from '@arkham/engine/test/utils';
 import {
   GATHERING_CODES,
@@ -56,20 +55,15 @@ function namesOf(state: GameState, cardIds: readonly InstanceId[]): string[] {
   return cardIds.map((id) => cardStats(ctx.cards, state.cards[id]!.code).name);
 }
 
-/** Names of the cards in `zone`, in zone order. */
-function namesIn(state: GameState, zone: Zone): string[] {
-  return namesOf(state, state.order[zoneKey(zone)] ?? []);
-}
-
 describe('The Midnight Masks setup', () => {
   it('puts the two agendas and the act into their decks', () => {
     const state = startScenario(ctx);
 
-    expect(namesIn(state, { kind: 'agendaDeck' })).toEqual([
+    expect(namesIn(ctx.cards, state, { kind: 'agendaDeck' })).toEqual([
       'Predator or Prey?',
       'Time Is Running Short',
     ]);
-    expect(namesIn(state, { kind: 'actDeck' })).toEqual(['Uncovering the Conspiracy']);
+    expect(namesIn(ctx.cards, state, { kind: 'actDeck' })).toEqual(['Uncovering the Conspiracy']);
   });
 
   it.each([1, 2, 3, 4, 5, 6])(
@@ -77,7 +71,7 @@ describe('The Midnight Masks setup', () => {
     (seed) => {
       const state = startScenario(ctx, { seed });
 
-      expect(namesIn(state, { kind: 'location', mapId: arkham }).sort()).toEqual([
+      expect(namesIn(ctx.cards, state, { kind: 'location', mapId: arkham }).sort()).toEqual([
         'Downtown',
         'Easttown',
         'Graveyard',
@@ -100,14 +94,14 @@ describe('The Midnight Masks setup', () => {
   it('shuffles the five cultists into the Cultist deck and sets aside The Masked Hunter', () => {
     const state = startScenario(ctx);
 
-    expect(namesIn(state, scenarioDeck(scenarioDeckName('cultist'))).sort()).toEqual([
+    expect(namesIn(ctx.cards, state, scenarioDeck(scenarioDeckName('cultist'))).sort()).toEqual([
       '"Wolf-Man" Drew',
       'Herman Collins',
       'Peter Warren',
       'Ruth Turner',
       'Victoria Devereux',
     ]);
-    expect(namesIn(state, { kind: 'setAside' })).toEqual(['The Masked Hunter']);
+    expect(namesIn(ctx.cards, state, { kind: 'setAside' })).toEqual(['The Masked Hunter']);
   });
 
   it.each([
@@ -137,7 +131,7 @@ describe('The Midnight Masks setup', () => {
   it('shuffles the rest of the five gathered sets into the encounter deck, without the Ghoul Priest', () => {
     const state = startScenario(ctx, { playerCount: 4 });
 
-    const deck = namesIn(state, { kind: 'encounterDeck' }).sort();
+    const deck = namesIn(ctx.cards, state, { kind: 'encounterDeck' }).sort();
 
     expect(deck).toEqual([
       ...['Crypt Chill', 'Crypt Chill'],
