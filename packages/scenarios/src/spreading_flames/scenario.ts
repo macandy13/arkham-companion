@@ -1,14 +1,9 @@
-import { cardCode, scenarioId, type ScenarioDefinition, type CountedToken } from '@arkham/engine';
-import { referenceCard } from '../reference_card';
+import { cardCode, scenarioId, type ScenarioDefinition } from '@arkham/engine';
+import { referenceCard, actNumber } from '../reference_card';
 import { CAMPUS, CAMPUS_CELLS, SPREADING_FLAMES_CODES, SPREADING_FLAMES_SETS } from './cards';
 import { spreadingFlamesResolutions } from './resolutions';
 
 const codes = SPREADING_FLAMES_CODES;
-
-/** The skull token's "-X": X is the current act's number, `plus` more. */
-function actNumber(plus: number): CountedToken {
-  return { kind: 'minusX', x: { kind: 'actNumber' }, plus };
-}
 
 /**
  * Spreading Flames (Core Set, 2026, scenario I of Brethren of Ash), set up as the campaign guide

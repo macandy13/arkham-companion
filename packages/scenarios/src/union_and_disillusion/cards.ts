@@ -13,7 +13,6 @@ import {
   decisionId,
   defeatEachInvestigator,
   discardFromHand,
-  eachInvestigator,
   eachInZone,
   encounterDeck,
   encounterSetCode,
@@ -39,7 +38,6 @@ import {
   spawnEnemyAt,
   takeDamage,
   thatCard,
-  thereAre,
   trait,
   whenAdvanced,
   youMustEither,
@@ -51,6 +49,8 @@ import {
   type CardStats,
   type GridCell,
   logSays,
+  oneOrTwoInvestigators,
+  threeOrFourInvestigators,
 } from '@arkham/engine';
 import { picturesOf, setBuilders } from '../card_builders';
 import { DEATHS_DOORSTEP_CODES, deathsDoorstepOwnCardDefs } from '../at_deaths_doorstep/cards';
@@ -211,11 +211,6 @@ const spellCast: AbilityCondition = {
 
 /** "If Josef is alive and well." */
 const josefIsAlive: AbilityCondition = logSays(CIRCLE_STORY.josefIsAlive);
-
-/** "1 … (2 instead if there are 3 or 4 investigators in the game)": the smaller count. */
-const oneOrTwoInvestigators = thereAre(eachInvestigator(), { max: 2 });
-/** The larger count of the same sentence. */
-const threeOrFourInvestigators = thereAre(eachInvestigator(), { min: 3 });
 
 /**
  * "Spawn 1 set-aside [enemy] at The Geist-Trap (2 instead if there are 3 or 4 investigators in the

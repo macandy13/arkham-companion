@@ -26,7 +26,7 @@ import {
 } from '@arkham/engine';
 import { RETURN_TO_THE_DOOM_OF_EZTLI_CODES } from '../return_to_the_doom_of_eztli/cards';
 import { DOOM_OF_EZTLI_CODES } from '../the_doom_of_eztli/cards';
-import { FORGOTTEN_AGE_STORY } from './story';
+import { FORGOTTEN_AGE_STORY, yigsFuryAtLeast } from './story';
 
 const story = FORGOTTEN_AGE_STORY;
 
@@ -203,11 +203,6 @@ export function harbingerSentFromAnotherTime(location: RelativeCard): Ability[] 
       condition: not(furious),
     },
   ];
-}
-
-/** "If there are `count` or more tally marks under Yig's Fury", read from the game's log. */
-function yigsFuryAtLeast(count: number): AbilityCondition {
-  return { kind: 'story', story: { kind: 'atLeastCount', key: story.yigsFury, count } };
 }
 
 /**

@@ -1,12 +1,8 @@
 import {
-  eachEnemy,
   GRID_CELLS_PER_CARD,
   scenarioId,
-  tokensOn,
-  trait,
   type AddMapStep,
   type CardCode,
-  type CountedToken,
   type SetupCondition,
   type ScenarioDefinition,
   type SetupStep,
@@ -15,7 +11,7 @@ import {
   record,
   yes,
 } from '@arkham/engine';
-import { referenceCard } from '../reference_card';
+import { referenceCard, mostDoomOnACultist } from '../reference_card';
 import { FORGOTTEN_AGE_STORY } from '../the_forgotten_age/story';
 import { MIDNIGHT_MASKS_CODES } from '../the_midnight_masks/cards';
 import { STANDALONE_BAGS } from '../the_forgotten_age/standalone_bags';
@@ -300,12 +296,6 @@ const ichtacaActDeck: SetupStep = {
       ],
     },
   ],
-};
-
-/** "-X. X is the highest number of doom on a [[Cultist]] enemy" (Easy/Standard). */
-const mostDoomOnACultist: CountedToken = {
-  kind: 'minusX',
-  x: { kind: 'highest', of: tokensOn(eachEnemy({ trait: trait('Cultist') }), 'doom') },
 };
 
 /**

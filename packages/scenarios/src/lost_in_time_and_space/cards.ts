@@ -55,7 +55,6 @@ import {
   yourLocation,
   youMustEither,
   type Ability,
-  type AbilityCondition,
   type AbilityEffect,
   type CardAction,
   type CardDb,
@@ -69,7 +68,7 @@ import {
 import { decisionTextKey, setBuilders, spawn } from '../card_builders';
 import { DEVOURER_BELOW_SETS, theDevourerBelowCardDefs } from '../the_devourer_below/cards';
 import { DUNWICH_SETS, dunwichEncounterCardDefs } from '../the_dunwich_legacy/encounter_sets';
-import { DUNWICH_STORY } from '../the_dunwich_legacy/story';
+import { DUNWICH_STORY, sacrificedAtLeast } from '../the_dunwich_legacy/story';
 
 /**
  * ArkhamDB encounter set codes of Lost in Time and Space, The Dunwich Legacy's Scenario VII: its
@@ -228,14 +227,6 @@ const aLocationForTheLead: AbilityEffect[] = [
  * dozen of the players' own allies, more than a game of the campaign gathers.
  */
 const MOST_SACRIFICED = 17;
-
-/** "At least `count` names are recorded under 'Sacrificed to Yog-Sothoth'". */
-function sacrificedAtLeast(count: number): AbilityCondition {
-  return {
-    kind: 'story',
-    story: { kind: 'atLeastNames', key: story.sacrificedToYogSothoth, count },
-  };
-}
 
 /**
  * Agenda 2a's reverse side: "Each investigator tests [willpower] (X), where X is the number of
