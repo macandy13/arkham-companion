@@ -35,7 +35,7 @@ export function piecePlaces(
       board.vehiclesAt(location.id),
       { near: level === 'near' },
     ).flatMap((placed) =>
-      'vehicle' in placed
+      'vehicle' in placed || 'card' in placed
         ? []
         : [
             {

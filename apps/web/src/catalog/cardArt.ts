@@ -85,6 +85,18 @@ export const ENEMY_AVATAR: ScanArea = {
 };
 
 /**
+ * The square round the figure in a story asset's art (a Bystander such as Maria DeSilva), for its
+ * token's avatar on the map (`StoryAssetToken`): an asset prints its art under its name, in the upper
+ * half, where the figure stands about a third of the way down, a little right of the middle.
+ */
+export const ASSET_AVATAR: ScanArea = {
+  x: 85 / 300,
+  y: 50 / 419,
+  width: 150 / 300,
+  height: 150 / 419,
+};
+
+/**
  * The SVG `viewBox` that shows `area` of a portrait scan drawn at `PORTRAIT_SCAN` size (or of a
  * landscape one at `LANDSCAPE_SCAN`, given as `scan`); with `preserveAspectRatio="xMidYMid slice"`
  * the art fills its window and keeps its proportions. Whole units are close enough for a crop and

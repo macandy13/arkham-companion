@@ -4,14 +4,12 @@ import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import {
   atLocation,
   attachedTo,
-  blankAsset,
   blankEnemy,
   blankLocation,
   blankTreachery,
   instanceId,
   investigatorId,
   newGame,
-  parleyAction,
   PlayTable,
   type InstanceId,
 } from '@arkham/engine';
@@ -125,29 +123,6 @@ describe('AttachedCards', () => {
 
     expect(table.board.cardFace(lockedDoor).blank).toBe(true);
     expect(screen.queryByRole('dialog', { name: 'Locked Door' })).toBeNull();
-  });
-
-  it('shows a story asset lying at the study, whose large view offers its Parley on alder’s turn', () => {
-    const alder = investigatorId('alder');
-    const table = PlayTable.start(
-      newGame()
-        .withLocation(study, blankLocation('study'))
-        .withInvestigator(alder, { locationId: study })
-        .withCard(
-          instanceId('maria'),
-          blankAsset('Maria DeSilva', { actions: [parleyAction({ effects: [] })] }),
-          atLocation(study),
-        )
-        .withTurnOf(alder),
-    );
-    renderAttachedCards(table, study);
-
-    tap('Read Maria DeSilva');
-
-    const zoom = screen.getByRole('dialog', { hidden: true, name: 'Maria DeSilva' });
-    expect(
-      within(zoom).getByRole('button', { hidden: true, name: 'Parley · Maria DeSilva' }),
-    ).toBeDefined();
   });
 
   it('fans the cards into the slot of the card dialog around it', () => {
