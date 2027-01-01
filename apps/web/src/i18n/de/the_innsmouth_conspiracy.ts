@@ -117,6 +117,41 @@ export const theInnsmouthConspiracyTexts = {
           'Bestimmt den Fahrer jedes Wagens, in dem 2 Ermittler sitzen: Der erste von ihnen in Spielerreihenfolge fährt, bis ihr das Steuer in den Details des Wagens übergebt.',
       },
     },
+    aLightInTheFog: {
+      setup: {
+        idol: 'Der Götze wurde zum Leuchtturm gebracht: Durchsucht die Sammlung nach Verwitterter Götze und legt ihn als nicht im Spiel befindlich beiseite.',
+        mantle:
+          'Der Mantel wurde zum Leuchtturm gebracht: Durchsucht die Sammlung nach Mantel des Erwachten und legt ihn als nicht im Spiel befindlich beiseite.',
+        headdress:
+          'Der Kopfschmuck wurde zum Leuchtturm gebracht: Durchsucht die Sammlung nach Kopfschmuck aus Y’ha-nthlei und legt ihn als nicht im Spiel befindlich beiseite.',
+      },
+      flashbackToken: {
+        prompt: 'Welchen Marker entfernt ihr für den Rest der Kampagne aus dem Chaosbeutel?',
+        cultist: 'Einen Kultisten-Marker entfernen',
+        tablet: 'Einen Steintafel-Marker entfernen',
+        elderThing: 'Einen Älteres-Wesen-Marker entfernen',
+      },
+      resignedFromTheMoonRoom:
+        'Denkt daran, dass ein Ermittler im Raum des Mondes aufgegeben hat: Notiert, wer, denn jeder von ihnen besitzt einen Taucheranzug.',
+      resolution: {
+        blackKey: {
+          question: 'Lag der schwarze Schlüssel bei Spielende auf dem aktuellen Szenenblatt?',
+          yes: 'Ja: Die Ermittler besitzen eine Karte von Y’ha-nthlei',
+          no: 'Nein',
+        },
+        redKey: {
+          question: 'Lag der rote Schlüssel bei Spielende auf dem aktuellen Szenenblatt?',
+          yes: 'Ja: Die Ermittler besitzen den Schlüssel nach Y’ha-nthlei',
+          no: 'Nein',
+        },
+        relics:
+          'Für jede beiseitegelegte Relikt-Storyvorteilskarte, die während dieses Szenarios der Hand eines Ermittlers hinzugefügt worden ist, darf ein beliebiger Ermittler wählen, sie seinem Deck hinzuzufügen. Sie zählt nicht gegen seine Deckgröße.',
+        divingSuit:
+          'Jeder Ermittler, der im Raum des Mondes aufgegeben hat, notiert im Kampagnenlogbuch, dass er einen Taucheranzug besitzt.',
+        doNotSpend:
+          'Notiert die Erfahrung unter „Nicht ausgegebene Erfahrung“, gebt aber noch nichts davon aus: Der Kampagnenleitfaden sagt euch, wann.',
+      },
+    },
   },
   scenarios: {
     thePitOfDespair: 'Die Grube der Verzweiflung',
@@ -124,6 +159,7 @@ export const theInnsmouthConspiracyTexts = {
     inTooDeep: 'Zu tief drin',
     devilReef: 'Das Teufelsriff',
     horrorInHighGear: 'Der reinste Schrecken',
+    aLightInTheFog: 'Ein Licht im Nebel',
   },
   campaigns: { theInnsmouthConspiracy: 'Die Innsmouth-Verschwörung' },
   // The campaign notes in our own words, not the campaign guide's.
@@ -178,6 +214,8 @@ export const theInnsmouthConspiracyTexts = {
       reachedFalconPointAfterSunrise: {
         yes: 'Die Ermittler haben Falcon Point nach Sonnenaufgang erreicht.',
       },
+      possessAMapOfYhanthlei: { yes: 'Die Ermittler besitzen eine Karte von Y’ha-nthlei.' },
+      possessTheKeyToYhanthlei: { yes: 'Die Ermittler besitzen den Schlüssel nach Y’ha-nthlei.' },
       interludes: {
         'puzzle-pieces': 'Puzzleteile',
         'the-syzygy': 'Das Syzygium',
