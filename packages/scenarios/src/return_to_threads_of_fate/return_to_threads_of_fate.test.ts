@@ -884,7 +884,7 @@ describe('Return to Threads of Fate resolution', () => {
   it('recruits the help of another expedition and offers Veda Whitsley when the "g/h" deck was completed, 3 experience each for its 3 acts', () => {
     expect(proposed(endedHaving([4]))).toEqual([
       // Stopping Ichtaca added a cultist token to the bag for the campaign.
-      'AddChaosToken',
+      'AddChaosToken cultist',
       `${story.relicIsMissing}: true`,
       `${story.alejandroIsMissing}: true`,
       `${story.ichtacaIsInTheDark}: true`,
