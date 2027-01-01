@@ -95,6 +95,10 @@ import { cityOfArchivesOwnCardDefs } from './the_city_of_archives/cards';
 import { depthsOfYothOwnCardDefs } from './the_depths_of_yoth/cards';
 import { inTooDeepOwnCardDefs } from './in_too_deep/cards';
 import { DEVIL_REEF_CODES, devilReefOwnCardDefs } from './devil_reef/cards';
+import {
+  HORROR_IN_HIGH_GEAR_CODES,
+  horrorInHighGearOwnCardDefs,
+} from './horror_in_high_gear/cards';
 import { SHATTERED_AEONS_CODES, shatteredAeonsOwnCardDefs } from './shattered_aeons/cards';
 import { returnToTheForgottenAgeEncounterCardDefs } from './return_to_the_forgotten_age/encounter_sets';
 import { returnToTheCircleUndoneEncounterCardDefs } from './return_to_the_circle_undone/encounter_sets';
@@ -237,6 +241,14 @@ const UNCHECKED_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   // `parseKeywords` reads the spawn line to the end, keywords and all; the agenda spawns it.
   [DEVIL_REEF_CODES.theTerrorOne]: ['hunter', 'massive', 'retaliate'],
   [DEVIL_REEF_CODES.theTerrorTwo]: ['hunter', 'massive', 'retaliate'],
+  // Horror in High Gear's Terror, the back of agenda 1 (v. I), opens with "Spawn - Rearmost
+  // location." too, and ArkhamDB parses none of its keywords.
+  [HORROR_IN_HIGH_GEAR_CODES.theTerror]: [
+    'hunter',
+    'massive',
+    'retaliate',
+    'spawn: rearmost location',
+  ],
 };
 
 /** `stats` without the keywords the check leaves out for its card (`UNCHECKED_KEYWORDS`). */
@@ -369,7 +381,8 @@ type CheckedPack =
   | 'rtdwl'
   | 'tic'
   | 'itd'
-  | 'def';
+  | 'def'
+  | 'hhg';
 
 /**
  * The cards of ArkhamDB pack `pack` as `pnpm carddata:fetch` cached them, or none when it hasn't
@@ -704,6 +717,11 @@ describe.each<{ campaign: string; pack: CheckedPack; cards: readonly CardStats[]
     pack: 'def',
     // The shared sets Devil Reef adds (Agents of Hydra, Malfunction) are in The Pit of Despair's pack.
     cards: devilReefOwnCardDefs,
+  },
+  {
+    campaign: 'Horror in High Gear',
+    pack: 'hhg',
+    cards: horrorInHighGearOwnCardDefs,
   },
 ])('the hand-entered $campaign cards', ({ pack, cards }) => {
   const fetched = cachedPack(pack);

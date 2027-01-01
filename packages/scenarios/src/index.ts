@@ -733,6 +733,24 @@ export {
 export { devilReefResolutions } from './devil_reef/resolutions';
 export { CHURNING_WATERS_CELL, ISLAND_CELLS, THE_REEF, devilReef } from './devil_reef/scenario';
 export {
+  HORROR_IN_HIGH_GEAR_CODES,
+  HORROR_IN_HIGH_GEAR_ENCOUNTER_SETS,
+  HORROR_IN_HIGH_GEAR_RESOLUTIONS,
+  HORROR_IN_HIGH_GEAR_SET,
+  horrorInHighGearCardDefs,
+  horrorInHighGearCards,
+  roadDeck,
+} from './horror_in_high_gear/cards';
+export { horrorInHighGearResolutions } from './horror_in_high_gear/resolutions';
+export {
+  FRONT,
+  REARMOST,
+  ROAD_CELLS,
+  ROAD_DECK_LOCATIONS,
+  THE_ROAD,
+  horrorInHighGear,
+} from './horror_in_high_gear/scenario';
+export {
   CHAMBER_CELL,
   FIRST_TUNNEL_CELLS,
   THE_PIT,
