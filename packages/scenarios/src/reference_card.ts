@@ -1,6 +1,9 @@
 import {
+  eachEnemy,
   searchAndDraw,
   shuffleEncounterDeck,
+  tokensOn,
+  trait,
   type AbilityCondition,
   type CountedToken,
   type ReferenceSide,
@@ -34,6 +37,22 @@ export type PrintedToken =
       readonly revealsAnother?: RevealsAnother;
       readonly failsWhile?: AbilityCondition;
     };
+
+/** "-X. X is the highest number of doom on a [[Cultist]] enemy": the most on one of them in play. */
+export const mostDoomOnACultist: CountedToken = {
+  kind: 'minusX',
+  x: { kind: 'highest', of: tokensOn(eachEnemy({ trait: trait('Cultist') }), 'doom') },
+};
+
+/** "-X. X is the current act's number", `plus` more where the card says so. */
+export function actNumber(plus: number): CountedToken {
+  return { kind: 'minusX', x: { kind: 'actNumber' }, plus };
+}
+
+/** "-X. X is the current agenda's number", `plus` more where the card says so. */
+export function agendaNumber(plus: number): CountedToken {
+  return { kind: 'minusX', x: { kind: 'agendaNumber' }, plus };
+}
 
 /**
  * The reference card of the scenario whose translations sit under `scenario.<textKey>`: each

@@ -1,12 +1,7 @@
-import {
-  byHand,
-  record,
-  victoryXp,
-  type ResolutionStep,
-  type ScenarioResolutions,
-} from '@arkham/engine';
+import { byHand, record, type ResolutionStep, type ScenarioResolutions } from '@arkham/engine';
+import { vengeanceVictoryAndPoison } from '../the_forgotten_age/resolution_steps';
 import { harbingerIsStillAlive } from '../the_forgotten_age/harbinger';
-import { FORGOTTEN_AGE_STORY } from '../the_forgotten_age/story';
+import { FORGOTTEN_AGE_STORY, yigsFuryAtLeast } from '../the_forgotten_age/story';
 import { DOOM_OF_EZTLI_CODES, DOOM_OF_EZTLI_RESOLUTIONS } from './cards';
 
 const story = FORGOTTEN_AGE_STORY;
@@ -14,23 +9,12 @@ const codes = DOOM_OF_EZTLI_CODES;
 
 /** Translation key prefix for the steps the players do by hand. */
 const byHandKeyPrefix = 'scenario.theDoomOfEztli.resolution';
-const fourOrMoreFury = {
-  kind: 'story',
-  story: { kind: 'atLeastCount', key: story.yigsFury, count: 4 },
-} as const;
+const fourOrMoreFury = yigsFuryAtLeast(4);
 
-/**
- * What R1, R2 and R5 end with: whether the Harbinger of Valusia is still alive and its damage
- * (`harbingerIsStillAlive`), the vengeance in the victory display
- * raising Yig's Fury, the victory points as experience, and each investigator who had a Poisoned
- * weakness in their threat area at the end, or as they left the game, adding it to their deck (by
- * hand: the app keeps no decks).
- */
+/** What R1, R2 and R5 end with. */
 const endOfScenario: readonly ResolutionStep[] = [
   harbingerIsStillAlive,
-  { kind: 'addVengeance', key: story.yigsFury },
-  victoryXp(),
-  byHand(`${byHandKeyPrefix}.poisoned`),
+  ...vengeanceVictoryAndPoison(byHandKeyPrefix),
 ];
 
 /** Resolution 1: the investigators escaped with the Relic of Ages. */

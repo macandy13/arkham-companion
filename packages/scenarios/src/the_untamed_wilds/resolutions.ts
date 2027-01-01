@@ -1,11 +1,5 @@
-import {
-  byHand,
-  no,
-  record,
-  victoryXp,
-  type ResolutionStep,
-  type ScenarioResolutions,
-} from '@arkham/engine';
+import { no, record, type ResolutionStep, type ScenarioResolutions } from '@arkham/engine';
+import { vengeanceVictoryAndPoison } from '../the_forgotten_age/resolution_steps';
 import { FORGOTTEN_AGE_STORY } from '../the_forgotten_age/story';
 import { UNTAMED_WILDS_CODES, UNTAMED_WILDS_RESOLUTIONS } from './cards';
 
@@ -36,17 +30,8 @@ const ichtacaWasFought: readonly ResolutionStep[] = [
   ...alejandroFollows,
 ];
 
-/**
- * What every resolution ends with: the vengeance in the victory display raises Yig's Fury,
- * everyone earns its victory points, and each investigator who had a Poisoned weakness in their
- * threat area at the end, or as they left the game, adds it to their deck (by hand: the app keeps
- * no decks).
- */
-const endOfScenario: readonly ResolutionStep[] = [
-  { kind: 'addVengeance', key: story.yigsFury },
-  victoryXp(),
-  byHand(`${byHandKeyPrefix}.poisoned`),
-];
+/** What every resolution ends with. */
+const endOfScenario = vengeanceVictoryAndPoison(byHandKeyPrefix);
 
 /**
  * The Untamed Wilds' resolutions, in the campaign guide's order of steps. Without a resolution

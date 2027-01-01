@@ -61,7 +61,8 @@ export const RETURN_TO_THE_DUNWICH_LEGACY_SET_SWAPS: ReadonlyMap<
 ]);
 
 const codes = RETURN_TO_THE_DUNWICH_LEGACY_CODES;
-const noRevelationWounds = { revelationTests: [], revelationWounds: [], revelationDoom: [] };
+/** A treachery whose revelation the app neither tests nor deals, for the players to do. */
+export const noRevelationWounds = { revelationTests: [], revelationWounds: [], revelationDoom: [] };
 const offTheTable = { threatArea: false, location: false };
 const onALocation = { threatArea: false, location: true };
 const inTheThreatArea = { threatArea: true, location: false };

@@ -115,7 +115,7 @@ import {
   FORGOTTEN_AGE_SETS,
   forgottenAgeEncounterCardDefs,
 } from '../the_forgotten_age/encounter_sets';
-import { FORGOTTEN_AGE_STORY } from '../the_forgotten_age/story';
+import { FORGOTTEN_AGE_STORY, yigsFuryAtLeast } from '../the_forgotten_age/story';
 import { discardSelfByTestOrSupply } from '../the_forgotten_age/treachery_check';
 
 /**
@@ -554,10 +554,7 @@ const parleyWithIchtaca = pleadForYourLife('cultist', {
   key: 'ichtaca',
   act: codes.paradiseLost,
   other: codes.alejandroVela,
-  madeIf: not({
-    kind: 'story',
-    story: { kind: 'atLeastCount', key: story.yigsFury, count: 16 },
-  }),
+  madeIf: not(yigsFuryAtLeast(16)),
 });
 
 const parleyWithAlejandro = pleadForYourLife('tablet', {

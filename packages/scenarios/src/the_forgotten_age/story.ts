@@ -1,3 +1,5 @@
+import type { AbilityCondition, SetupCondition } from '@arkham/engine';
+
 /**
  * The story record keys of The Forgotten Age's campaign log, shared by the scenario that writes a
  * record (its resolutions) and the ones whose setup reads it. A flag is named after the sentence
@@ -151,3 +153,11 @@ export const FORGOTTEN_AGE_STORY = {
   /** "The investigators sealed the Relic of Ages forever." (Turn Back Time, Resolution 1). */
   sealedTheRelicOfAgesForever: 'sealedTheRelicOfAgesForever',
 } as const;
+
+/** "If there are `count` or more tally marks under 'Yig's Fury'", for an ability, a setup step or a resolution. */
+export function yigsFuryAtLeast(count: number): AbilityCondition & SetupCondition {
+  return {
+    kind: 'story',
+    story: { kind: 'atLeastCount', key: FORGOTTEN_AGE_STORY.yigsFury, count },
+  };
+}

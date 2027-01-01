@@ -397,6 +397,8 @@ export {
   changeCounter,
   ifThereAre,
   thereAre,
+  oneOrTwoInvestigators,
+  threeOrFourInvestigators,
   youCarry,
   crossOffSupply,
   recordInYourSupplies,

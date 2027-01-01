@@ -62,6 +62,8 @@ import {
   type CardStats,
   type GridCell,
   resignAction,
+  oneOrTwoInvestigators,
+  threeOrFourInvestigators,
 } from '@arkham/engine';
 import { decisionTextKey, prey, setBuilders } from '../card_builders';
 import { theMidnightMasksCards } from '../the_midnight_masks/cards';
@@ -287,11 +289,11 @@ export const theDevourerBelowCardDefs: readonly CardStats[] = [
     abilities: [
       whenAnInvestigatorEnters(codes.ritualSite, advanceAct()),
       ifCondition(
-        { kind: 'countOf', of: eachInvestigator(), max: 2 },
+        oneOrTwoInvestigators,
         whenAdvanced(shuffleEncounterDiscard(), ...enemiesToTheRitualSite(1)),
       ),
       ifCondition(
-        { kind: 'countOf', of: eachInvestigator(), min: 3 },
+        threeOrFourInvestigators,
         whenAdvanced(shuffleEncounterDiscard(), ...enemiesToTheRitualSite(2)),
       ),
     ],

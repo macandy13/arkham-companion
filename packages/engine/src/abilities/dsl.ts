@@ -3339,6 +3339,12 @@ export function thereAre(of: RepeatedRef, range: StatRange): AbilityCondition {
   return { kind: 'countOf', of, ...range };
 }
 
+/** "1 … (2 instead if there are 3 or 4 investigators in the game)": the smaller count. */
+export const oneOrTwoInvestigators = thereAre(eachInvestigator(), { max: 2 });
+
+/** The larger count of the same sentence (`oneOrTwoInvestigators`). */
+export const threeOrFourInvestigators = thereAre(eachInvestigator(), { min: 3 });
+
 /**
  * "For each [[Ghoul]] enemy in the Hallway or Parlor, …": `ability`'s effects
  * resolve once per enemy `filter` matches as its window opens, written

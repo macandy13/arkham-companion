@@ -6,6 +6,7 @@ import {
   type ResolutionStep,
   type ScenarioResolutions,
 } from '@arkham/engine';
+import { yogSothothBreaksThrough } from '../the_dunwich_legacy/resolution_steps';
 import { DUNWICH_STORY } from '../the_dunwich_legacy/story';
 import { LOST_IN_TIME_AND_SPACE_RESOLUTIONS } from './cards';
 
@@ -31,16 +32,6 @@ const won: readonly ResolutionStep[] = [epilogue, { kind: 'endCampaign', result:
 const lostForever: readonly ResolutionStep[] = won;
 
 /**
- * Resolution 4: "Yog-Sothoth tore apart the barriers between worlds, and became one with all
- * reality"; each surviving investigator is driven insane and the investigators lose the campaign.
- */
-const becameOneWithReality: readonly ResolutionStep[] = [
-  record(story.yogSothothBecameOneWithAllReality),
-  { kind: 'markInsane', to: 'each' },
-  { kind: 'endCampaign', result: 'lost' },
-];
-
-/**
  * Lost in Time and Space's resolutions, in the campaign guide's order of steps. As the campaign's
  * last scenario, each one ends the campaign. Without a resolution the act that was current tells:
  * on act 4 the investigators are lost forever (R2), on any earlier act Yog-Sothoth breaks through
@@ -53,7 +44,7 @@ export const lostInTimeAndSpaceResolutions: ScenarioResolutions = {
       kind: 'when',
       condition: { kind: 'currentStage', deck: 'act', stages: [4] },
       then: lostForever,
-      otherwise: becameOneWithReality,
+      otherwise: yogSothothBreaksThrough,
     },
   ],
   byId: {
@@ -74,7 +65,7 @@ export const lostInTimeAndSpaceResolutions: ScenarioResolutions = {
     ],
     [resolutions.yogSothothBecameOneWithReality]: [
       { kind: 'markKilled', to: 'defeated' },
-      ...becameOneWithReality,
+      ...yogSothothBreaksThrough,
     ],
   },
 };
