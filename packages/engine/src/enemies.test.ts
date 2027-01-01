@@ -12,6 +12,8 @@ import {
   enemyAttackList,
   engagedWith,
   execute,
+  explorationDeck,
+  explore,
   fixed,
   instanceId,
   investigatorId,
@@ -24,6 +26,7 @@ import {
   zoneOf,
   perInvestigator,
   pursuit,
+  scenarioDeck,
   takeHorror,
   zoneKey,
   placeDoomOn,
@@ -2229,6 +2232,7 @@ describe('SpawnEnemy with "Put a random set-aside location into play and spawn E
   });
   const chasmCard = blankLocation('chasm');
   const lakeCard = blankLocation('lake');
+  const exploration = scenarioDeck(explorationDeck);
   const aliceDrawsTheEater: Command = {
     type: 'SpawnEnemy',
     enemyId: eater,
@@ -2285,6 +2289,37 @@ describe('SpawnEnemy with "Put a random set-aside location into play and spawn E
       expect(zoneOf(after, eater)).toEqual(atLocation(arrives));
       expect(zoneOf(after, staysAside)).toEqual(setAside);
       expect(after.meta.lastRandomPick?.pick).toEqual({ card: arrives });
+    },
+  );
+
+  it.each([
+    { lakeIs: 'set aside', lakeZone: setAside, goes: 'to the lake', eaterZone: atLocation(lake) },
+    {
+      lakeIs: 'in the exploration deck',
+      lakeZone: exploration,
+      goes: 'to the discard pile',
+      eaterZone: encounterDiscard,
+    },
+  ])(
+    'passes over the chasm alice found by exploring, which waits to be placed: the eater goes $goes with the lake $lakeIs',
+    ({ lakeZone, eaterZone }) => {
+      const { context, state } = aliceInHall
+        .withScenarioDecks([explorationDeck])
+        .withCard(eater, eaterCard, encounterDiscard)
+        .withCard(chasm, chasmCard, exploration)
+        .withCard(lake, lakeCard, lakeZone)
+        .start();
+      const found = stateAfter(
+        context,
+        state,
+        explore(alice, explorationDeck, { code: chasmCard.code }),
+      );
+
+      const after = stateAfter(context, found, aliceDrawsTheEater);
+
+      expect(found.cards[chasm]).toMatchObject({ zone: setAside, exploredBy: alice });
+      expect(zoneOf(after, eater)).toEqual(eaterZone);
+      expect(after.cards[chasm]).toMatchObject({ zone: setAside, exploredBy: alice });
     },
   );
 
