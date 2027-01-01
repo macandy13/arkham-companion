@@ -1,0 +1,25 @@
+{
+  "head": "9911edd068f5cdacd7a0318170deca38ddbb7718",
+  "behaviours": [
+    {
+      "texts": [],
+      "test": "play_map.spec.ts › drive on down the road",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-flow-picture_play_map.spec.ts_drive-on-down-the-road.png",
+        "after": "after-golden-flow-picture_play_map.spec.ts_drive-on-down-the-road.png"
+      },
+      "phone": {}
+    },
+    {
+      "texts": [],
+      "test": "game_screen.spec.ts › Roland Banks in the Fishing Vessel at Churning 60bd1 two unrevealed islands above it and three below",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-screenshot_shots_game_screen.spec.ts_Roland-Banks-in-the-Fishing-Vessel-at-Churning-60bd1-two-unrevealed-islands-above-it-and-three-below.png",
+        "after": "after-golden-screenshot_shots_game_screen.spec.ts_Roland-Banks-in-the-Fishing-Vessel-at-Churning-60bd1-two-unrevealed-islands-above-it-and-three-below.png"
+      },
+      "phone": {}
+    }
+  ]
+}
