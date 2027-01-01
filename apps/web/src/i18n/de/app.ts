@@ -645,6 +645,7 @@ export const appTexts = {
     sacrificed: 'Unter dem Agendadeck',
     tidalTunnel: 'Gezeitentunnel-Deck',
     unfathomableDepths: 'Unergründliche-Tiefen-Deck',
+    road: 'Straßendeck',
     leads: 'Spurendeck',
     beneathFindingAgentHarper: 'Unter „Agent Harper finden“',
   },

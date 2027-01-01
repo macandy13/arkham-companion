@@ -45,16 +45,17 @@ function afterThePit(memories: readonly InnsmouthMemory[]): CampaignLog {
 }
 
 describe('The Innsmouth Conspiracy campaign definition', () => {
-  it('plays The Pit of Despair, The Vanishing of Elina Harper, In Too Deep, then Devil Reef', () => {
+  it('plays The Pit of Despair, The Vanishing of Elina Harper, In Too Deep, Devil Reef, then Horror in High Gear', () => {
     expect(theInnsmouthConspiracy.scenarios).toEqual([
       scenarioId('the-pit-of-despair'),
       scenarioId('the-vanishing-of-elina-harper'),
       scenarioId('in-too-deep'),
       scenarioId('devil-reef'),
+      scenarioId('horror-in-high-gear'),
     ]);
   });
 
-  it('notes the mission’s outcome, each Suspect out for blood, the underlined Hideout, how In Too Deep and Devil Reef ended and what was brought to the lighthouse', () => {
+  it('notes the mission’s outcome, each Suspect out for blood, the underlined Hideout, how In Too Deep and Devil Reef ended and what was brought to the lighthouse and when Falcon Point was reached', () => {
     expect(theInnsmouthConspiracy.log.notes).toEqual([
       'theMissionFailed',
       'theMissionWasSuccessful',
@@ -78,6 +79,8 @@ describe('The Innsmouth Conspiracy campaign definition', () => {
       'theIdolWasBroughtToTheLighthouse',
       'theMantleWasBroughtToTheLighthouse',
       'theHeaddressWasBroughtToTheLighthouse',
+      'reachedFalconPointBeforeSunrise',
+      'reachedFalconPointAfterSunrise',
     ]);
   });
 
@@ -221,15 +224,21 @@ describe('Interlude III, Beneath the Waves', () => {
   const log = makeCampaignLog({ investigators: [rolandMember, daisyMember] });
 
   it('is due after Devil Reef', () => {
+    const throughDevilReef = [
+      scenarioId('the-pit-of-despair'),
+      scenarioId('the-vanishing-of-elina-harper'),
+      scenarioId('in-too-deep'),
+      scenarioId('devil-reef'),
+    ];
     const afterDevilReef = makeCampaignLog({
       investigators: [rolandMember, daisyMember],
       scenarioIds: theInnsmouthConspiracy.scenarios,
       playedInterludes: [PUZZLE_PIECES.id, THE_SYZYGY.id],
-      playedScenarios: theInnsmouthConspiracy.scenarios.map((scenarioId) => ({
-        scenarioId,
+      playedScenarios: throughDevilReef.map((played) => ({
+        scenarioId: played,
         outcome: { kind: 'noResolution' as const },
       })),
-      position: theInnsmouthConspiracy.scenarios.length,
+      position: throughDevilReef.length,
     });
 
     expect(campaign.findDueInterlude(theInnsmouthConspiracy, afterDevilReef)).toBe(

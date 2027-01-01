@@ -20,9 +20,11 @@ import {
   instanceId,
   investigatorId,
   lead,
+  moveTo,
   loseResources,
   newGame,
   PlayTable,
+  self,
   takeDamage,
   trait,
   whenRevealed,
@@ -698,6 +700,29 @@ describe('moving the hunters', () => {
     table.nextPhase();
 
     expect(table.board.enemiesAt(attic)).toMatchObject([{ name: 'terror' }]);
+    expect(brokenRule(before, table.board, next)).toBeUndefined();
+  });
+
+  it('accepts a hunter that stays with Alice after a forced move at the end of the investigation phase brought her to it', () => {
+    const table = afterTurns(
+      newGame()
+        .withLocation(
+          hallway,
+          blankLocation('hallway', {
+            abilities: [atEndOfPhase('investigation', moveTo(self(), eachInvestigator()))],
+          }),
+          { revealed: true },
+        )
+        .withLocation(study, blankLocation('study'), { revealed: true })
+        .withConnection(hallway, study)
+        .withInvestigator(alice, { locationId: study })
+        .withCard(ghoul, hunterGhoul, { kind: 'atLocation', locationId: hallway }),
+    );
+    const before = table.board;
+    table.nextPhase();
+
+    expect(table.board.locationOf(alice)).toBe(hallway);
+    expect(table.board.enemiesAt(hallway)).toMatchObject([{ name: 'ghoul' }]);
     expect(brokenRule(before, table.board, next)).toBeUndefined();
   });
 

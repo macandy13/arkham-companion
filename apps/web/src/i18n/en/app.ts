@@ -640,6 +640,7 @@ export const appTexts = {
     sacrificed: 'Underneath the agenda deck',
     tidalTunnel: 'Tidal Tunnel deck',
     unfathomableDepths: 'Unfathomable Depths deck',
+    road: 'Road deck',
     leads: 'Leads deck',
     beneathFindingAgentHarper: 'Beneath Finding Agent Harper',
   },
