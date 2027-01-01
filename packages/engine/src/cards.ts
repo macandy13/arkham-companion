@@ -255,11 +255,12 @@ export interface CardStats {
   stage?: CardStage;
   shroud?: number;
   /**
-   * Only on locations: the highest flood level it can reach ("Underground River cannot be fully
-   * flooded", The Innsmouth Conspiracy): a change that would take it higher leaves it at this
-   * level (`handleChangeFloodLevel`).
+   * Only on locations: the highest flood level it can reach, `partial` for "Underground River
+   * cannot be fully flooded" and `unflooded` for "Lantern Room cannot be flooded" (The Innsmouth
+   * Conspiracy): a change that would take it higher leaves it at this level
+   * (`handleChangeFloodLevel`).
    */
-  floodsAtMost?: 'partial';
+  floodsAtMost?: 'unflooded' | 'partial';
   /**
    * Only on locations: its keys are taken only by its own abilities, not by the [free] ability the
    * Rules Reference ("Keys") gives every cleared location (`TakeKeys`). Devil Reef's act: "Keys can

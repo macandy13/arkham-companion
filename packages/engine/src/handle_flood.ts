@@ -10,8 +10,8 @@ import type { GameState } from './state';
  * unflooded (Rules Reference, "Flood Tokens": "A fully flooded location cannot have its flood
  * level increased"), and at the location's own highest level (`CardStats.floodsAtMost`: "cannot be
  * fully flooded" sets "becomes fully flooded" to the nearest level it can have, partially flooded,
- * as the FAQ on Underground River rules), so a change that leaves it
- * where it is produces nothing.
+ * as the FAQ on Underground River rules; "cannot be flooded" keeps it unflooded), so a change that
+ * leaves it where it is produces nothing.
  */
 export function handleChangeFloodLevel(
   ctx: EngineContext,

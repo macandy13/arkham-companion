@@ -148,6 +148,28 @@ describe('a location that cannot be fully flooded', () => {
   });
 });
 
+describe('a location that cannot be flooded', () => {
+  /** "Lantern Room cannot be flooded." */
+  const lanternRoom = instanceId('lantern_room');
+  const lanternRoomCard = blankLocation('lantern_room', { floodsAtMost: 'unflooded' });
+
+  it.each<{ change: FloodChange }>([
+    { change: 'increase' },
+    { change: 'partial' },
+    { change: 'full' },
+  ])('leaves the Lantern Room unflooded after a $change', ({ change }) => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(lanternRoom, lanternRoomCard, { revealed: true })
+        .withInvestigator(alice, { locationId: lanternRoom }),
+    );
+
+    table.play({ type: 'ChangeFloodLevel', locationId: lanternRoom, change });
+
+    expect(table.board.location(lanternRoom).flood ?? 'unflooded').toBe('unflooded');
+  });
+});
+
 describe('the scenarios that flood', () => {
   it.each<{ scenario: string; game: GameBuilder; floods: boolean }>([
     {
