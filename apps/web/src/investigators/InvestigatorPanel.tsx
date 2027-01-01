@@ -15,7 +15,8 @@ import {
   type SoakAssetDef,
   type WeaknessDef,
 } from '@arkham/carddata';
-import { InvestigatorFace, type InvestigatorFaceShape } from './InvestigatorFace';
+import { InvestigatorArt } from './InvestigatorArt';
+import './investigator_portrait.css';
 import { PlayArea } from './PlayArea';
 import { AllyRows, alliesOf } from './AllyRows';
 import { PutAssetDialog } from './PutAssetIntoPlay';
@@ -32,18 +33,16 @@ import { Counters, statusLine } from './Counters';
 import { Skills } from './Skills';
 
 /**
- * One investigator: their threat area along the top edge of their card, the card drawn as the top
- * of the printed one (`InvestigatorFace`) with the name and subname on its plates, the four skills
- * on their chain and the counters on a strip of its notebook page. The players hold the card
+ * One investigator: their threat area over their portrait, the art of their card in a ring of roots
+ * with their name, their four skills and their counters beside it. The players hold the card
  * itself, so its abilities and flavour stay off the screen to leave the board its room; a tap on
- * the art shows the whole card with its text (`InvestigatorCard`). Then where they are and how their round goes, the
- * cards they control (`PlayArea`) and their turn controls. Before where they are, a pentagon marks
+ * the portrait shows the whole card with its text (`InvestigatorCard`). Then where they are and how
+ * their round goes (beside the name where the panel is `docked`, which keeps it low for the map), the cards they control (`PlayArea`) and their turn controls. Before where they are, a pentagon marks
  * the lead investigator, like the game's lead investigator token, and a bookmark that reminders
  * lie on them (MH.4d2, listed by the header's Reminders), then the keys they control as the chaos
  * tokens they are (`InvestigatorView.keys`, MC8.12b); whose turn it is needs no
- * marker, since their card glows (`data-turn`) and, on a phone, only their turn controls carry
- * the action arrows. Health and sanity show what is left of the printed value, like
- * the dials, while the damage and horror taken lie on them like the tokens on the card. Where the
+ * marker, since their portrait glows (`data-turn`) and, on a phone, only their turn controls carry
+ * the action arrows. Health and sanity show what is left of the printed value. Where the
  * turn dock holds the turn controls (`docked`), the panel leaves them out.
  */
 export function InvestigatorPanel({
@@ -57,7 +56,6 @@ export function InvestigatorPanel({
   focused,
   onShown,
   onOpen,
-  shape,
   whole,
   onTurn,
   lead,
@@ -87,8 +85,6 @@ export function InvestigatorPanel({
   onShown: (() => void) | undefined;
   /** Opens the phone's detail view on this panel, from a tap on the name. */
   onOpen: ((investigator: InvestigatorId) => void) | undefined;
-  /** The card's shape: the phone's compact view has room for the slim strip only. */
-  shape: InvestigatorFaceShape;
   /**
    * The whole card shows in place of the compact one (the phone's expanded bar); a tap on its art
    * opens its picture full screen to read (`CardZoom`, MF.5d), since the art is what the page leaves small.
@@ -120,12 +116,6 @@ export function InvestigatorPanel({
   // The ally rows end in a + of their own; without an ally the whole card offers it.
   const canAddFirst =
     allies.length === 0 && (assets?.length ?? 0) > 0 && investigator.status === 'active';
-  const stats = (
-    <>
-      <Skills board={board} investigator={investigator} />
-      <Counters board={board} investigator={investigator} />
-    </>
-  );
   // What a player card can do to the investigator that the panel has no control for.
   const canMoveByCard = onMoveByCard !== undefined && investigator.status === 'active';
   const cardEffects = ((weaknesses?.length ?? 0) > 0 || canMoveByCard || canAddFirst) && (
@@ -157,6 +147,25 @@ export function InvestigatorPanel({
     </footer>
   );
   const reminded = board.remindersOn({ investigator: investigator.id }).length;
+  const compact = docked && !whole;
+  const whereabouts = (
+    <p data-whereabouts="">
+      {lead && <span role="img" aria-label={t('investigators.lead')} data-marker="lead" />}
+      {reminded > 0 && (
+        <span
+          role="img"
+          aria-label={t('reminders.count', { count: reminded })}
+          data-marker="reminders"
+        />
+      )}
+      {investigator.keys?.map((key) => (
+        <span key={key} role="img" aria-label={keyName(key, t)} data-key="">
+          <KeyFace token={key} />
+        </span>
+      ))}
+      <span>{statusLine(investigator, onTurn, t)}</span>
+    </p>
+  );
   return (
     <section
       ref={section}
@@ -193,7 +202,8 @@ export function InvestigatorPanel({
               aria-label={t('cardZoom.open', { name: investigator.name })}
               onClick={() => setRead(true)}
             />
-            {stats}
+            <Skills board={board} investigator={investigator} />
+            <Counters board={board} investigator={investigator} />
           </WholeCard>
           {read && <CardZoom card={shownCardOf(investigator)} onClose={() => setRead(false)} />}
           {cardEffects}
@@ -208,14 +218,10 @@ export function InvestigatorPanel({
       ) : (
         <article
           data-card="investigator"
-          data-picture={picture?.shown ? 'shown' : undefined}
-          data-shape={shape}
+          data-shape="portrait"
+          data-class={classOf(printed?.factionCode)}
         >
-          <InvestigatorFace
-            picture={picture}
-            investigatorClass={classOf(printed?.factionCode)}
-            shape={shape}
-          />
+          <InvestigatorArt image={investigator.image} />
           <button
             type="button"
             data-full-card=""
@@ -232,9 +238,10 @@ export function InvestigatorPanel({
                 investigator.name
               )}
             </h3>
-            {printed?.subname && <p>{printed.subname}</p>}
+            {compact && whereabouts}
           </header>
-          {stats}
+          <Skills board={board} investigator={investigator} />
+          <Counters board={board} investigator={investigator} look="tokens" />
         </article>
       )}
       {zoomed && (
@@ -270,22 +277,7 @@ export function InvestigatorPanel({
           <Counters board={board} investigator={investigator} whole />
         </InvestigatorCard>
       )}
-      <p data-whereabouts="">
-        {lead && <span role="img" aria-label={t('investigators.lead')} data-marker="lead" />}
-        {reminded > 0 && (
-          <span
-            role="img"
-            aria-label={t('reminders.count', { count: reminded })}
-            data-marker="reminders"
-          />
-        )}
-        {investigator.keys?.map((key) => (
-          <span key={key} role="img" aria-label={keyName(key, t)} data-key="">
-            <KeyFace token={key} />
-          </span>
-        ))}
-        <span>{statusLine(investigator, onTurn, t)}</span>
-      </p>
+      {!compact && whereabouts}
       <AllyRows board={board} investigator={investigator} cards={allies} assets={assets} />
       <PlayArea
         board={board}

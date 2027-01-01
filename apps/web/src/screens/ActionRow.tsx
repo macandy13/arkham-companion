@@ -12,7 +12,10 @@ import { useCluePayment } from './CluePaymentDialog';
 import './action_row.css';
 import { usePlay } from './PlayContext';
 
-/** The icons an `ActionButton` shows, each a mask in `action_row.css`. */
+/**
+ * What an `ActionButton` does (`data-icon`), which `action_row.css` styles it by: fight, evade and
+ * investigate are gems with the symbol of the skill they test, every other one a word in a pen outline.
+ */
 export type ActionIcon =
   | 'fight'
   | 'evade'
@@ -67,8 +70,8 @@ export function ActionGroup({ title, children }: { title: string; children: Reac
 }
 
 /**
- * A button of the action row: its icon over a short `caption`, named in full by `name` (which
- * contains the caption, so speech input finds it by the word it shows); `actions` marks the ones
+ * A button of the action row: a short `caption`, named in full by `name` (which contains the
+ * caption, so speech input finds it by the word it shows); `actions` marks the ones
  * that count off actions with one of the game's action arrows per action (two for a raised cost,
  * Frozen in Fear's, `BoardView.actionCost`), and those that take none with its free-ability symbol
  * (action_row.css).

@@ -126,6 +126,10 @@
   background: var(--skin-playmat) center / cover no-repeat;
 }
 
+#settings label[data-skin='deep'] {
+  --skin-playmat: var(--playmat-deep);
+}
+
 #settings label[data-skin='nightAndBrass'] {
   --skin-playmat: var(--playmat-night-and-brass);
 }

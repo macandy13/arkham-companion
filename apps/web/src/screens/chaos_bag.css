@@ -332,6 +332,6 @@
   background: var(--color-accent);
   color: var(--color-accent-text);
   font-size: var(--font-size-note);
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
   line-height: var(--space-3);
 }

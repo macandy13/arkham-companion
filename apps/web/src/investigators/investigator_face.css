@@ -1,10 +1,10 @@
 /*
- * An investigator's card (InvestigatorBar), drawn as the printed one: the face (InvestigatorFace)
+ * An investigator's whole card (WholeCard), drawn as the printed one: the face (InvestigatorFace)
  * fills the card's width, and the HTML lies over its places, sized in the face's scan units
  * (`--scan-unit`, a 419th of the card's width) so it scales with the card.
  */
 /* A landscape scan is 419 units wide (LANDSCAPE_SCAN), as the scenario face divides by its 300. */
-#investigators [data-card='investigator'] {
+#investigators [data-shape='full'] {
   --scan-unit: calc(100cqw / 419);
   container-type: inline-size;
   position: relative;
@@ -24,7 +24,7 @@
   fill: var(--color-card-face);
 }
 
-#investigators [data-card='investigator']:not([data-picture]) svg[data-face='investigator'] image {
+#investigators [data-shape='full']:not([data-picture]) svg[data-face='investigator'] image {
   visibility: hidden;
 }
 
@@ -109,15 +109,8 @@
   stroke: none;
 }
 
-#investigators svg[data-face='investigator'] :is([data-part='chain-band'], [data-part='frame']) {
+#investigators svg[data-face='investigator'] [data-part='chain-band'] {
   fill: var(--color-face-frame);
-}
-
-/* The portrait's rim on the strip, in the ornament's colour like the chain's links. */
-#investigators svg[data-face='investigator'] [data-part='rim'] {
-  fill: none;
-  stroke: var(--color-face-ornament);
-  stroke-width: var(--face-link-width);
 }
 
 #investigators svg[data-face='investigator'] :is([data-part='link'], [data-part='ring'] circle) {
@@ -164,7 +157,7 @@
 }
 
 /* The name and subname on their plates, in the card title's face. */
-#investigators [data-card='investigator'] > header > :is(h3, p) {
+#investigators [data-shape='full'] > header > :is(h3, p) {
   position: absolute;
   display: grid;
   place-items: center;
@@ -176,7 +169,7 @@
   white-space: nowrap;
 }
 
-#investigators [data-card='investigator'] > header > h3 {
+#investigators [data-shape='full'] > header > h3 {
   left: calc(var(--investigator-name-left) * var(--scan-unit));
   top: calc(var(--investigator-name-top) * var(--scan-unit));
   width: calc(var(--investigator-name-width) * var(--scan-unit));
@@ -184,7 +177,7 @@
   font-size: calc(var(--investigator-name-size) * var(--scan-unit));
 }
 
-#investigators [data-card='investigator'] > header > p {
+#investigators [data-shape='full'] > header > p {
   left: calc(var(--investigator-subname-left) * var(--scan-unit));
   top: calc(var(--investigator-subname-top) * var(--scan-unit));
   width: calc(var(--investigator-subname-width) * var(--scan-unit));
@@ -193,7 +186,7 @@
 }
 
 /* The plate is the name's button already, so the phone's name button keeps only its text. */
-#investigators [data-card='investigator'] > header > h3 > button {
+#investigators [data-shape='full'] > header > h3 > button {
   min-width: 0;
   min-height: 0;
   padding: 0;
@@ -208,7 +201,7 @@
  * the skill's icon, a lasting boost in a small dark badge on the plate's upper right. Two ids' worth,
  * so they beat the home screen's padded `#app > main ul > li` cards.
  */
-#investigators [data-card='investigator'] > ul {
+#investigators [data-shape='full'] > ul {
   position: absolute;
   left: calc(var(--investigator-skills-left) * var(--scan-unit));
   top: calc(var(--investigator-skills-top) * var(--scan-unit));
@@ -220,7 +213,7 @@
   list-style: none;
 }
 
-#investigators [data-card='investigator'] > ul > li {
+#investigators [data-shape='full'] > ul > li {
   position: relative;
   display: flex;
   padding: 0;
@@ -228,7 +221,7 @@
   background: none;
 }
 
-#investigators [data-card='investigator'] > ul > li > button:first-child {
+#investigators [data-shape='full'] > ul > li > button:first-child {
   position: relative;
   display: grid;
   grid-template-columns: calc(var(--investigator-skill-value-width) * var(--scan-unit));
@@ -251,7 +244,7 @@
   line-height: 1;
 }
 
-#investigators [data-card='investigator'] > ul > li > button:first-child > data + data {
+#investigators [data-shape='full'] > ul > li > button:first-child > data + data {
   position: absolute;
   top: 0;
   left: calc(var(--investigator-skill-value-width) * var(--scan-unit));
@@ -267,7 +260,7 @@
  * The art under the plates is a button that shows the whole card (InvestigatorCard), where the players
  * read its abilities; it covers the art left of the page and below the plates.
  */
-#investigators [data-card='investigator'] > [data-full-card] {
+#investigators [data-shape='full'] > [data-full-card] {
   position: absolute;
   left: 0;
   top: calc(var(--investigator-art-button-top) * var(--scan-unit));
@@ -281,28 +274,19 @@
   background: none;
 }
 
-/* On the strip, the art button is the round portrait. */
-#investigators [data-card='investigator'][data-shape='strip'] > [data-full-card] {
-  left: calc(var(--investigator-portrait-left) * var(--scan-unit));
-  top: calc(var(--investigator-portrait-top) * var(--scan-unit));
-  width: calc(var(--investigator-portrait-size) * var(--scan-unit));
-  height: calc(var(--investigator-portrait-size) * var(--scan-unit));
-  border-radius: var(--radius-round);
-}
-
 /*
- * The counters on the page's strip, as the printed card has its heart and brain at the page's
+ * The counters at the page's foot, as the printed card has its heart and brain at the page's
  * foot, with the clue token and the resource coin either side. Each sits on its centre; its name stays for
  * screen readers.
  */
-#investigators [data-card='investigator'] > dl > div {
+#investigators [data-shape='full'] > dl > div {
   position: absolute;
   left: calc(var(--counter-x) * var(--scan-unit));
   top: calc(var(--investigator-counters-y) * var(--scan-unit));
   translate: -50% -50%;
 }
 
-#investigators [data-card='investigator'] > dl dt {
+#investigators [data-shape='full'] > dl dt {
   position: absolute;
   width: var(--hidden-size);
   height: var(--hidden-size);
@@ -311,61 +295,53 @@
   white-space: nowrap;
 }
 
-#investigators [data-card='investigator'] [data-stat='clues'] {
+#investigators [data-shape='full'] [data-stat='clues'] {
   --counter-x: var(--investigator-clues-x);
 }
 
-#investigators [data-card='investigator'] [data-stat='health'] {
+#investigators [data-shape='full'] [data-stat='health'] {
   --counter-x: var(--investigator-health-x);
 }
 
-#investigators [data-card='investigator'] [data-stat='sanity'] {
+#investigators [data-shape='full'] [data-stat='sanity'] {
   --counter-x: var(--investigator-sanity-x);
 }
 
-#investigators [data-card='investigator'] [data-stat='resources'] {
+#investigators [data-shape='full'] [data-stat='resources'] {
   --counter-x: var(--investigator-resources-x);
 }
 
-#investigators [data-card='investigator'] [data-stat='handSize'] {
+#investigators [data-shape='full'] [data-stat='handSize'] {
   --counter-x: var(--investigator-hand-x);
   top: calc(var(--investigator-hand-y) * var(--scan-unit));
 }
 
-/* On the phone's strip doom takes the hand size's place at the end, so the hand moves in beside it. */
-#investigators
-  [data-card='investigator'][data-shape='strip']
-  > dl:has([data-stat='doom'])
-  [data-stat='handSize'] {
-  --counter-x: var(--investigator-hand-beside-doom-x);
-}
-
-#investigators [data-card='investigator'] [data-stat='doom'] {
+#investigators [data-shape='full'] [data-stat='doom'] {
   --counter-x: var(--investigator-doom-x);
   top: calc(var(--investigator-doom-y) * var(--scan-unit));
 }
 
 /* On the card, the tokens, the printed symbols and their counts take the face's sizes. */
-#investigators [data-card='investigator'] {
+#investigators [data-shape='full'] {
   --stat-token-size: calc(var(--investigator-token-size) * var(--scan-unit));
   --stat-hand-width: calc(var(--investigator-hand-width) * var(--scan-unit));
   --stat-token-count-size: calc(var(--investigator-token-count-size) * var(--scan-unit));
 }
 
-#investigators [data-card='investigator'] > dl {
+#investigators [data-shape='full'] > dl {
   margin: 0;
 }
 
-#investigators [data-card='investigator'] dd > [data-game-token] {
+#investigators [data-shape='full'] dd > [data-game-token] {
   --token-count-font-size: calc(var(--investigator-token-number-size) * var(--scan-unit));
 }
 
-#investigators [data-card='investigator'] dd > [data-printed] {
+#investigators [data-shape='full'] dd > [data-printed] {
   width: calc(var(--investigator-symbol-size) * var(--scan-unit));
   height: calc(var(--investigator-symbol-size) * var(--scan-unit));
 }
 
-#investigators [data-card='investigator'] dd > [data-printed] > data {
+#investigators [data-shape='full'] dd > [data-printed] > data {
   font-size: calc(var(--investigator-symbol-number-size) * var(--scan-unit));
 }
 
@@ -381,14 +357,14 @@
   padding-block-start: calc(var(--dialog-close-inset) + var(--touch-target));
 }
 
-#investigators dialog[data-dialog='investigator-card'] > [data-card='investigator'] {
+#investigators dialog[data-dialog='investigator-card'] > [data-shape='full'] {
   width: var(--layout-zoom-landscape-width);
   max-width: 100%;
   filter: var(--piece-shadow);
 }
 
 /* The text on the notebook page, as printed: traits in bold italics, abilities, flavour in italics. */
-#investigators [data-card='investigator'] > [data-page] {
+#investigators [data-shape='full'] > [data-page] {
   position: absolute;
   left: calc(var(--investigator-page-left) * var(--scan-unit));
   top: calc(var(--investigator-page-top) * var(--scan-unit));
@@ -403,84 +379,52 @@
   text-align: start;
 }
 
-#investigators [data-card='investigator'] > [data-page][data-length='long'] {
+#investigators [data-shape='full'] > [data-page][data-length='long'] {
   font-size: calc(var(--investigator-long-text-size) * var(--scan-unit));
 }
 
-#investigators [data-card='investigator'] > [data-page][data-length='longest'] {
+#investigators [data-shape='full'] > [data-page][data-length='longest'] {
   font-size: calc(var(--investigator-longest-text-size) * var(--scan-unit));
 }
 
-#investigators [data-card='investigator'] > [data-page] :is(p, blockquote) {
+#investigators [data-shape='full'] > [data-page] :is(p, blockquote) {
   margin: 0;
 }
 
-#investigators [data-card='investigator'] > [data-page] > [data-traits] {
+#investigators [data-shape='full'] > [data-page] > [data-traits] {
   font-size: calc(var(--investigator-traits-size) * var(--scan-unit));
 }
 
-#investigators [data-card='investigator'] > [data-page] > blockquote {
+#investigators [data-shape='full'] > [data-page] > blockquote {
   margin-block-start: calc(4 * var(--scan-unit));
   font-style: italic;
   text-align: center;
 }
 
 /*
- * The card pictures theme (`data-card-theme`): once the scan has loaded, the banner and the whole
- * card show the scan itself, as the other faces do, and our drawing gives way to what the scan
- * prints (frame, shield, plates, skill chain, page and its text). The banner's scan drops back to
- * its place (`art.lift` in INVESTIGATOR_FACE, `--investigator-art-lift`), so its plates and skills
- * lie under the HTML's places, and the banner keeps its page strip, as the counters would
- * otherwise sit on the printed abilities. The name stays for screen readers but shows only from
- * the scan. Every skill's value covers the printed number, boosted or not, so the four look alike:
- * a patch of the plate's paper that fades at its edges, so the printed skill icon beside it stays
- * visible (`--investigator-printed-value-*`), the value set in the book serif closest to the
- * printed digits. The counters stay live over the scan, on the whole card where it prints health
- * and sanity. The phone's strip has no printed counterpart and keeps its drawing.
+ * The card pictures theme (`data-card-theme`): once the scan has loaded, the card shows the scan
+ * itself, as the other faces do, and our drawing gives way to what the scan prints (shield, plates,
+ * skill chain, page and its text). The name stays for screen readers but shows only from the scan.
+ * Every skill's value covers the printed number, boosted or not, so the four look alike: a patch of
+ * the plate's paper that fades at its edges, so the printed skill icon beside it stays visible
+ * (`--investigator-printed-value-*`), the value set in the book serif closest to the printed digits.
+ * The counters stay live over the scan where it prints health and sanity.
  */
 :root[data-card-theme='pictures']
   #investigators
-  [data-card='investigator'][data-picture]:not([data-shape='strip'])
-  svg[data-face='investigator']
-  > image {
-  transform: translateY(var(--investigator-art-lift));
-}
-
-:root[data-card-theme='pictures']
-  #investigators
-  [data-card='investigator'][data-picture][data-shape='full']
-  svg[data-face='investigator']
-  > image {
-  transform: none;
-}
-
-:root[data-card-theme='pictures']
-  #investigators
-  [data-card='investigator'][data-picture][data-shape='banner']
-  svg[data-face='investigator']
-  > :not(
-    image,
-    defs,
-    [data-part^='page'],
-    [data-part='rules'],
-    [data-part^='spiral'],
-    [data-night-sky]
-  ),
-:root[data-card-theme='pictures']
-  #investigators
-  [data-card='investigator'][data-picture][data-shape='full']
+  [data-shape='full'][data-picture]
   svg[data-face='investigator']
   > :not(image, defs),
 :root[data-card-theme='pictures']
   #investigators
-  [data-card='investigator'][data-picture]:not([data-shape='strip'])
+  [data-shape='full'][data-picture]
   > :is(header, [data-page]) {
   visibility: hidden;
 }
 
 :root[data-card-theme='pictures']
   #investigators
-  [data-card='investigator'][data-picture]:not([data-shape='strip'])
+  [data-shape='full'][data-picture]
   > ul
   > li
   > button:first-child {
@@ -496,7 +440,7 @@
 
 :root[data-card-theme='pictures']
   #investigators
-  [data-card='investigator'][data-picture]:not([data-shape='strip'])
+  [data-shape='full'][data-picture]
   > ul
   > li
   > button:first-child
@@ -511,27 +455,18 @@
     0;
 }
 
-:root[data-card-theme='pictures']
-  #investigators
-  [data-card='investigator'][data-picture][data-shape='banner']
-  svg[data-face='investigator']
-  > :is([data-part^='page'], [data-part='rules'], [data-night-sky]) {
-  transform-origin: 0 calc(var(--investigator-page-top-y) * 1px);
-  scale: 1 var(--investigator-pictures-page-stretch);
-}
-
 /*
  * Health and sanity show the printed heart and brain without their number (`PRINTED_ART` in
  * Counters) in place of our drawing, the count left on them in the printed digits' white book
  * serif, so they look like the card's own.
  */
-#investigators [data-card='investigator'] dd > [data-printed] [data-printed-art] {
+#investigators [data-shape='full'] dd > [data-printed] [data-printed-art] {
   display: none;
 }
 
 :root[data-card-theme='pictures']
   #investigators
-  [data-card='investigator'][data-picture]:not([data-shape='strip'])
+  [data-shape='full'][data-picture]
   dd
   > [data-printed]
   [data-printed-art] {
@@ -540,7 +475,7 @@
 
 :root[data-card-theme='pictures']
   #investigators
-  [data-card='investigator'][data-picture]:not([data-shape='strip'])
+  [data-shape='full'][data-picture]
   dd
   > [data-printed]
   [data-symbol] {
@@ -549,7 +484,7 @@
 
 :root[data-card-theme='pictures']
   #investigators
-  [data-card='investigator'][data-picture]:not([data-shape='strip'])
+  [data-shape='full'][data-picture]
   dd
   > [data-printed]
   > data {

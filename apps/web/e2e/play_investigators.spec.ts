@@ -1,12 +1,14 @@
 import { expect, test } from './fixtures/test';
 import { readNewLocation } from './fixtures/location_pages';
 import { dragTo } from './fixtures/drag';
+import { stepInvestigatorCounter } from './fixtures/counter_bubble';
 import { takeTheWounds } from './fixtures/wounds';
 import {
   ghoulPriestInCellarExport,
   houseOpenedExport,
   inTheParlorExport,
   resumeImportedGame,
+  rolandSurroundedExport,
   rolandThreatenedExport,
 } from './fixtures/saved_games';
 import { startQuickGame } from './fixtures/wizard';
@@ -127,6 +129,43 @@ test('resign at the Parlor', async ({ page }) => {
   await test.step('Resign', async () => {
     await roland.getByRole('button', { name: 'Resign · Parlor' }).click();
     await expect(roland.getByText('Resigned')).toBeVisible();
+  });
+});
+
+// Journey: a fight started from an engaged enemy's photograph in the threat area. The players lower
+// its question, pay a resource for a card on Roland Banks' panel, which the strip leaves free, and
+// raise the question again.
+test('pay a resource during a fight started from the threat area', async ({ page }) => {
+  const roland = page.getByRole('region', { name: 'Roland Banks', exact: true });
+  const fight = page.getByRole('dialog', { name: 'Fight Ghoul Priest' });
+
+  await test.step('Open the engaged Ghoul Priest and fight it', async () => {
+    await resumeImportedGame(page, 'Surrounded', rolandSurroundedExport('Surrounded'));
+    await roland
+      .getByRole('list', { name: 'Threat area' })
+      .getByRole('button', { name: /Ghoul Priest/ })
+      .click();
+    await page
+      .getByRole('dialog', { name: 'Ghoul Priest' })
+      .getByRole('button', { name: 'Fight · 1 action' })
+      .click();
+    await expect(fight.getByRole('button', { name: 'Draw a token' })).toBeVisible();
+  });
+
+  await test.step('Lower the question: it lies over the panel, not on it', async () => {
+    await fight.getByRole('button', { name: 'Lower to reach the board' }).click();
+    await expect(fight.getByRole('heading', { name: 'Fight Ghoul Priest' })).toBeInViewport();
+    const strip = (await fight.boundingBox())!;
+    expect(strip.y + strip.height).toBeLessThanOrEqual((await roland.boundingBox())!.y + 1);
+  });
+
+  await test.step('Spend a resource on the panel', async () => {
+    await stepInvestigatorCounter(page, 'Roland Banks', 'resources', 'Spend a resource', 1);
+  });
+
+  await test.step('Raise the question again', async () => {
+    await fight.getByRole('button', { name: 'Raise the dialog' }).click();
+    await expect(fight.getByRole('button', { name: 'Draw a token' })).toBeVisible();
   });
 });
 

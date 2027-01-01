@@ -1,0 +1,447 @@
+/*
+ * The header's agenda and act as papers from the case file (PaperFace): the agenda a clipping from
+ * the town's newspaper, its picture the clipping's photograph, the act a telegram. The card's name
+ * is set in the paper's own type and the count written on it by hand, in red for doom and blue for
+ * clues. The card pictures theme shows the whole picture instead, as does a card shown whole and
+ * the details dialog, so the rules here leave out both. The scenario card is their case folder.
+ */
+:root[data-card-theme='pictures']
+  #board
+  [data-paper]
+  > :is([data-part='masthead'], [data-part='photo']),
+#board
+  [data-card]
+  > [data-token]
+  > :is([data-part='tally'], [data-part='pips'], [data-part='written']) {
+  display: none;
+}
+
+:root:not([data-card-theme='pictures']) #board > header [data-paper] > :is(svg[data-face], img) {
+  display: none;
+}
+
+:root:not([data-card-theme='pictures']) #board > header [data-paper] {
+  display: grid;
+  grid-template:
+    'masthead masthead' auto
+    'photo name' 1fr
+    'photo token' auto / auto minmax(0, 1fr);
+  gap: 0 var(--space-2);
+  align-items: center;
+  justify-content: stretch;
+  height: var(--header-paper-height);
+  padding: var(--header-paper-padding);
+  border: 0;
+  border-radius: 0;
+  background: var(--ornament-clipping) center / 100% 100% no-repeat;
+  color: var(--color-newsprint);
+  overflow: visible;
+  aspect-ratio: var(--header-clipping-ratio);
+  filter: var(--paper-shadow);
+  rotate: var(--header-clipping-turn);
+}
+
+:root:not([data-card-theme='pictures']) #board > header [data-paper][data-card='act'] {
+  grid-template:
+    'masthead masthead' auto
+    'name name' 1fr
+    'token plate' auto / minmax(0, 1fr) auto;
+  height: var(--header-telegram-height);
+  background-image: var(--ornament-telegram);
+  aspect-ratio: var(--header-telegram-ratio);
+  rotate: var(--header-telegram-turn);
+}
+
+/* The paper's head: its name and what the card is, between two printer's rules. */
+#board > header [data-paper] > [data-part='masthead'] {
+  display: flex;
+  grid-area: masthead;
+  justify-content: space-between;
+  gap: var(--space-2);
+  border-block: var(--border-width) solid currentcolor;
+  border-block-start-width: var(--border-width-line);
+  font-size: var(--header-masthead-size);
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+#board > header [data-card='act'] > [data-part='masthead'] {
+  border-block-start: 0;
+  font-family: var(--font-family-typewriter);
+}
+
+#board > header [data-card='act'] > [data-part='masthead'] > span:first-child {
+  text-transform: uppercase;
+}
+
+/* The art as the newspaper would print it: black and white, hard light. The telegram has none. */
+#board > header [data-paper] > [data-part='photo'] {
+  grid-area: photo;
+  width: var(--header-photo-width);
+  height: 100%;
+  min-height: 0;
+  background: var(--color-newsprint);
+  filter: var(--newspaper-photo-filter);
+}
+
+#board > header [data-card='act'] > [data-part='photo'],
+#board > header [data-paper]:not([data-picture]) > [data-part='photo'] image {
+  display: none;
+}
+
+:root:not([data-card-theme='pictures']) #board > header [data-paper] > h2 {
+  position: static;
+  grid-area: name;
+  align-self: center;
+  padding: 0;
+  color: inherit;
+  font-family: var(--font-family-newspaper);
+  font-size: var(--header-name-size);
+  font-style: normal;
+  line-height: 1.02;
+  text-align: start;
+}
+
+:root:not([data-card-theme='pictures']) #board > header [data-paper][data-card='act'] > h2 {
+  font-family: var(--font-family-typewriter);
+  line-height: 1.1;
+}
+
+:root:not([data-card-theme='pictures']) #board > header [data-paper] > h2 > button {
+  text-align: start;
+}
+
+/* The count: a token, then what a player wrote beside it. */
+:root:not([data-card-theme='pictures']) #board > header [data-paper] > [data-token] {
+  position: static;
+  display: flex;
+  flex-direction: row;
+  grid-area: token;
+  justify-content: start;
+  align-items: center;
+  gap: 0 0.3em;
+  width: auto;
+  height: var(--header-tally-size);
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  transform: none;
+  color: var(--color-ink-red);
+  font-family: var(--font-family-hand);
+  font-size: var(--header-tally-text-size);
+  white-space: nowrap;
+}
+
+:root:not([data-card-theme='pictures']) #board > header [data-paper] > [data-token='clue'] {
+  color: var(--color-pen);
+}
+
+:root:not([data-card-theme='pictures'])
+  #board
+  > header
+  [data-paper]
+  > [data-token]
+  > :is(data, span) {
+  display: inline;
+  font: inherit;
+  font-weight: bold;
+}
+
+:root:not([data-card-theme='pictures'])
+  #board
+  > header
+  [data-paper]
+  > [data-token]
+  > [data-part='doom-mark'] {
+  display: none;
+}
+
+:root:not([data-card-theme='pictures']) #board > header [data-paper] [data-part='tally'] {
+  order: -1;
+  display: inline-block;
+  width: var(--header-tally-size);
+}
+
+/* The telegram says what the clues are for in its own type, before the count. */
+:root:not([data-card-theme='pictures'])
+  #board
+  > header
+  [data-paper]
+  > [data-token='clue']
+  > [data-part='written'] {
+  order: -1;
+  color: var(--color-newsprint);
+  font-family: var(--font-family-typewriter);
+  font-size: var(--header-typed-size);
+  font-weight: normal;
+}
+
+:root:not([data-card-theme='pictures'])
+  #board
+  > header
+  [data-paper]
+  [data-token='clue']
+  [data-part='tally'] {
+  display: none;
+}
+
+/* A low threshold ticks itself off, so the figures give way; screen readers hear the label. */
+:root:not([data-card-theme='pictures'])
+  #board
+  > header
+  [data-paper]
+  > [data-token]:has(> [data-part='pips'])
+  > :is(data, data + span, [data-part='tally']) {
+  position: absolute;
+  width: var(--hidden-size);
+  height: var(--hidden-size);
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+:root:not([data-card-theme='pictures'])
+  #board
+  > header
+  [data-paper]
+  > [data-token]
+  > [data-part='pips'] {
+  display: flex;
+  gap: 0.2em;
+}
+
+#board > header [data-paper] [data-part='pips'] > span {
+  box-sizing: border-box;
+  width: var(--header-tally-size);
+  height: var(--header-tally-size);
+}
+
+#board > header [data-paper] [data-part='pips'] > [data-part='empty'] {
+  border: var(--focus-ring-width) dashed var(--color-newsprint-faint);
+  border-radius: var(--radius-round);
+}
+
+/* The act's Advance, stamped on the telegram's foot; the tokens a card put there lie across. */
+:root:not([data-card-theme='pictures']) #board > header [data-paper] > footer {
+  position: static;
+  grid-area: plate;
+  align-self: center;
+  max-width: none;
+  padding: 0;
+}
+
+:root:not([data-card-theme='pictures']) #board > header [data-paper] > footer:empty {
+  display: none;
+}
+
+:root:not([data-card-theme='pictures']) #board > header [data-paper] > footer > button {
+  border: var(--border-width-line) solid currentcolor;
+  border-radius: var(--tick-box-radius);
+  background: none;
+  color: var(--color-stamp);
+  font-family: var(--font-family-typewriter);
+  font-size: var(--header-advance-size);
+}
+
+/* With Advance on its foot the telegram has room for the count, not for what it is for as well. */
+:root:not([data-card-theme='pictures'])
+  #board
+  > header
+  [data-paper]:has(> footer > button)
+  > [data-token='clue']
+  > [data-part='written'] {
+  position: absolute;
+  width: var(--hidden-size);
+  height: var(--hidden-size);
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+:root:not([data-card-theme='pictures']) #board > header [data-paper] > footer > button:disabled {
+  border-color: transparent;
+  color: var(--color-newsprint-faint);
+}
+
+:root:not([data-card-theme='pictures']) #board > header [data-paper] > [data-held-tokens] {
+  position: absolute;
+  inset-block: auto calc(-1 * var(--space-1));
+  inset-inline: auto var(--space-2);
+}
+
+/*
+ * The scenario card is the case folder the papers came out of: "Scenario" on its tab, its name typed
+ * on the front over the side its difficulty plays with. The rows are for the dialog a tap opens. The
+ * phone's detail view keeps the printed card, which has the room for them.
+ */
+#board [data-folder] > [data-part='tab'] {
+  display: none;
+}
+
+:root:not([data-card-theme='pictures'])
+  #board:not([data-view='cards'])
+  > header
+  > section
+  > [data-folder] {
+  align-items: stretch;
+  justify-content: center;
+  gap: var(--space-1);
+  height: var(--header-folder-height);
+  padding: var(--header-folder-padding);
+  border: 0;
+  border-radius: 0;
+  background: var(--ornament-case-folder) center / 100% 100% no-repeat;
+  color: var(--color-newsprint);
+  overflow: visible;
+  aspect-ratio: var(--header-folder-ratio);
+  filter: var(--paper-shadow);
+  rotate: var(--header-folder-turn);
+}
+
+:root:not([data-card-theme='pictures'])
+  #board:not([data-view='cards'])
+  > header
+  > section
+  > [data-folder]
+  > :is(svg[data-face], img) {
+  display: none;
+}
+
+:root:not([data-card-theme='pictures'])
+  #board:not([data-view='cards'])
+  > header
+  > section
+  > [data-folder]
+  > [data-part='tab'] {
+  position: absolute;
+  inset: var(--header-folder-tab);
+  display: block;
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-family-typewriter);
+  font-size: var(--header-masthead-size);
+  line-height: 1;
+}
+
+:root:not([data-card-theme='pictures'])
+  #board:not([data-view='cards'])
+  > header
+  > section
+  > [data-folder]
+  > h1 {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-family-typewriter);
+  font-size: var(--header-folder-name-size);
+  font-style: normal;
+  line-height: 1.1;
+}
+
+:root:not([data-card-theme='pictures'])
+  #board:not([data-view='cards'])
+  > header
+  > section
+  > [data-folder]
+  > p {
+  position: static;
+  width: auto;
+  height: auto;
+  clip-path: none;
+  font-family: var(--font-family-typewriter);
+  font-size: var(--header-masthead-size);
+  font-weight: normal;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+/* The papers' heads already say which is the agenda and which the act, the folder's tab the scenario. */
+:root:not([data-card-theme='pictures'])
+  #board:not([data-view='cards'])
+  > header
+  > section:has(> :is([data-paper], [data-folder]))
+  > p {
+  position: absolute;
+  width: var(--hidden-size);
+  height: var(--hidden-size);
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/*
+ * A phone's compact header: the two papers share the room its other cards leave, each only its name
+ * over its count, as the place says what it is and there is no room for a photograph.
+ */
+@media (orientation: portrait) and (max-width: 40rem),
+  (orientation: landscape) and (max-height: 30rem) {
+  :root:not([data-card-theme='pictures']) #board:not([data-view='cards']) > header [data-paper] {
+    --header-tally-size: var(--header-tally-size-compact);
+    --header-tally-text-size: var(--header-tally-size-compact);
+    --header-name-size: var(--header-name-size-compact);
+
+    grid-template: 'name' 1fr 'token' auto / minmax(0, 1fr);
+    width: 100%;
+    height: var(--layout-header-card-height);
+    padding: var(--space-1) var(--space-2);
+    aspect-ratio: auto;
+  }
+
+  #board:not([data-view='cards'])
+    > header
+    [data-paper]
+    > :is([data-part='masthead'], [data-part='photo']),
+  :root:not([data-card-theme='pictures'])
+    #board:not([data-view='cards'])
+    > header
+    [data-paper]
+    > [data-token]
+    > [data-part='written'] {
+    display: none;
+  }
+
+  #board:not([data-view='cards']) > header > section:has(> [data-paper]) {
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: var(--header-paper-width-compact);
+  }
+
+  :root:not([data-card-theme='pictures'])
+    #board:not([data-view='cards'])
+    > header
+    [data-paper]
+    > h2 {
+    overflow: hidden;
+    max-height: 2.1em;
+    padding: 0;
+    font-size: var(--header-name-size);
+  }
+
+  /* The folder's front has room for its name only. */
+  :root:not([data-card-theme='pictures'])
+    #board:not([data-view='cards'])
+    > header
+    > section
+    > [data-folder] {
+    height: var(--layout-header-card-height);
+    padding: var(--space-3) 0 0;
+    aspect-ratio: 5 / 7;
+    rotate: none;
+  }
+
+  :root:not([data-card-theme='pictures'])
+    #board:not([data-view='cards'])
+    > header
+    > section
+    > [data-folder]
+    > :is([data-part='tab'], p) {
+    display: none;
+  }
+
+  :root:not([data-card-theme='pictures'])
+    #board:not([data-view='cards'])
+    > header
+    > section
+    > [data-folder]
+    > h1 {
+    font-family: var(--font-family-title);
+    font-size: var(--header-scenario-font-size);
+  }
+}

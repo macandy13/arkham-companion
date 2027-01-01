@@ -26,10 +26,10 @@ import { turnIsTheStep } from '../investigators/turnSteps';
  * log at any time, and "End the scenario" with a
  * resolution the players pick (`EndScenarioDialog`), for an ending the engine leaves to them. The board's counts change in place
  * through their − / + bubbles (`CounterBubble`, M6.10), so there is no mode for corrections.
- * Next is the row's primary (`data-primary`, the brass pill) unless an investigator's turn is the
- * step at hand (`turnIsTheStep`, MI.13): then their panel's Start turn or End is the one brass step
- * and Next an outlined pill. Its buttons wait while a step is queued (`OpenGame.busy`), since a second tap would act
- * on whatever the first one leaves open; the log opens meanwhile, only its going back and writing
+ * Next is the row's primary (`data-primary`, the amber gem) unless an investigator's turn is the
+ * step at hand (`turnIsTheStep`, MI.13): then the turn's own Start turn or End is the one gem and
+ * Next a word in a pen outline. Its buttons wait while a step is queued (`OpenGame.busy`), since a
+ * second tap would act on whatever the first one leaves open; the log opens meanwhile, only its going back and writing
  * wait. The log takes the players' own notes (`WriteNote`), also while a question is asked or
  * after the game ended, as a note reports what the players see.
  * `board` is the open game's `OpenGame.board`.

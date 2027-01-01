@@ -1,4 +1,23 @@
 /* Design tokens: the only place for raw values (docs/coding-guidelines.md §5). Dark is the default theme. */
+
+/*
+ * The figures of the title face: its own are old-style ones whose 1 reads as an I, so the digits
+ * alone come from Alegreya, whose lining figures `body` asks for.
+ */
+@font-face {
+  font-family: 'Lining Figures';
+  font-style: normal;
+  src: url('@fontsource/alegreya/files/alegreya-latin-400-normal.woff2') format('woff2');
+  unicode-range: U+30-39;
+}
+
+@font-face {
+  font-family: 'Lining Figures';
+  font-style: italic;
+  src: url('@fontsource/alegreya/files/alegreya-latin-400-italic.woff2') format('woff2');
+  unicode-range: U+30-39;
+}
+
 :root {
   color-scheme: dark;
 
@@ -14,12 +33,11 @@
   --color-accent: #c9a45c;
   --color-accent-text: #1b1408;
   /*
-   * The accent's light and deep shades, for the table's own primary button (`--table-button`); a
-   * table skin tints them, while the paper's brass buttons stay brass on every table.
+   * The accent's light and deep shades: what is lit on the table (the current phase, Next, the
+   * card-action words) and a tab's underline. A table skin tints them.
    */
   --color-accent-light: var(--color-brass-light);
   --color-accent-deep: var(--color-brass-deep);
-  --table-button: linear-gradient(var(--color-accent-light), var(--color-accent-deep));
   /* Resources stay gold on every table, whatever the skin's accent; darker on parchment. */
   --color-resource: #c9a45c;
   /*
@@ -52,6 +70,7 @@
    * Every table's playmat, our own drawings, for the skins and the Settings page's
    * previews of them; `--playmat` lies behind every screen.
    */
+  --playmat-deep: url('./playmat_deep.webp');
   --playmat-night-and-brass: url('./playmat.svg');
   --playmat-stars: url('./playmat_stars.svg');
   --playmat-rlyeh: url('./playmat_rlyeh.svg');
@@ -132,7 +151,6 @@
   --color-card-edge: #3d2b19;
   /* The thin gilt rules on a printed card's dark frame (the map's location tiles). */
   --color-card-gilt: #d8c48e;
-  /* The shroud token, a dark disc like the printed shroud icon's. */
   --color-token-shroud: #2c2c33;
   /*
    * A card face in the Exact card theme (M3.10, catalog/cardFace.tsx and the location face in
@@ -179,15 +197,6 @@
   --color-face-bead: #d9d2bb;
   /* An agenda's and act's open book: its dark cover, its page edges, the threshold discs. */
   --color-face-cover: #2a1f16;
-  /*
-   * The encounter card back: its aged paper and the paper's darker edge, the pale light and stars,
-   * the near-black ink of the sky, body and tentacles, and the rust-brown ground.
-   */
-  --color-face-back-paper: #e6d6b4;
-  --color-face-back-paper-edge: #a88a5c;
-  --color-face-back-light: #f1e7cd;
-  --color-face-back-ink: #17120e;
-  --color-face-back-ground: #6a3624;
   --color-face-page-edge: #d9cdb0;
   --color-face-page-edge-shade: #b9ab8e;
   --color-face-agenda-disc: #5c4630;
@@ -212,12 +221,6 @@
   --color-key-rim: #2a2218;
   --color-key-glyph: #f4efe2;
   --color-key-glyph-dark: #2a2218;
-  /* A location's flood level (The Innsmouth Conspiracy, `FloodWater`): water over the art, waves. */
-  --color-flood-water: #2f5f73;
-  --color-flood-wave: #e4eef0;
-  --flood-water-opacity: 0.5;
-  --flood-wave-opacity: 0.8;
-  --flood-wave-width: 1.4px;
   /*
    * The ornament lines (the scrolls on enemy and treachery frames: a dark outline, the pale body,
    * a fine highlight), the printed heart and brain with their pale coronary lines, and an enemy's
@@ -245,6 +248,38 @@
   /* The skill symbols on those tiles, pale paper in every card theme. */
   --color-skill-symbol: #ebdfc2;
 
+  /*
+   * The ornaments (styles/ornaments/): our own renders, roots and tentacles grown round what the
+   * game's table is made of. Used sparingly, one or two to a view, so they stay special: the ring of
+   * roots round a portrait, a round button or the chaos token, the gems as primary buttons, one
+   * tentacle gripping a dialog's paper and one drawn line under its title.
+   */
+  --ornament-ring: url('./ornaments/root_ring.webp');
+  --ornament-gem: url('./ornaments/amber_gem.webp');
+  --ornament-gem-green: url('./ornaments/green_gem.webp');
+  --ornament-gem-red: url('./ornaments/red_gem.webp');
+  --ornament-grip: url('./ornaments/tentacle_grip.webp');
+  --ornament-rule: url('./ornaments/tentacle_rule.webp');
+  --ornament-page: url('./ornaments/torn_page.webp');
+  /* A long sheet's torn edge, and the same sheet's foot alone for what stays pinned at it. */
+  --sheet-edge: var(--ornament-page) 80 fill / 2.5rem stretch;
+  --sheet-foot: var(--ornament-page) 760 80 80 fill / 0 2.5rem 2.5rem stretch;
+  --ornament-paper-clip: url('./ornaments/paper_clip.webp');
+  --ornament-deck: url('./ornaments/deck_back.webp');
+  --ornament-clipping: url('./ornaments/newspaper_clipping.webp');
+  --ornament-telegram: url('./ornaments/telegram.webp');
+  --ornament-case-folder: url('./ornaments/case_folder.webp');
+  /*
+   * A gem as a border image: its rooted ends 130 of the picture's 417 pixels wide, drawn a little
+   * past the button's box so the stone, not the roots, fills it.
+   */
+  --gem-end: 2.35rem;
+  --gem-reach: 0.3rem;
+  --gem: var(--ornament-gem) 0 130 fill / 0 var(--gem-end) / var(--gem-reach) stretch;
+  --gem-padding: 1.75rem;
+  --gem-text-shadow: 0 1px 3px rgb(40 15 0 / 90%), 0 0 8px rgb(60 25 0 / 60%);
+  --color-gem-text: #fff3d6;
+
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 1rem;
@@ -262,15 +297,29 @@
 
   /*
    * The cards' type for names and labels on their faces (IM Fell English SC), and the UI type for
-   * everything else (Alegreya Sans), OFL fonts self-hosted through `@fontsource` (App.tsx). The
-   * app's own titles, labels and kickers take the campaign guide's fonts (`--font-family-print`,
-   * `--font-family-label`) instead. A card's name takes `--font-family-card-title`, the display
+   * everything else (Alegreya, whose lining figures stay legible where the old-style ones of the
+   * title face read as letters), OFL fonts self-hosted through `@fontsource` (App.tsx). The app's
+   * own titles, its phase names and its buttons take the slanted face of an old printer's title
+   * page (`--font-family-title`), labels and kickers the campaign guide's fonts instead. A card's name takes `--font-family-card-title`, the display
    * type unless the card theme sets another.
    */
-  --font-family: 'Alegreya Sans', 'Segoe UI', system-ui, sans-serif;
+  --font-family: 'Alegreya', Georgia, 'Times New Roman', serif;
+  --font-family-title: 'Lining Figures', 'IM Fell Double Pica', 'IM Fell English', Georgia, serif;
+  --font-family-kicker: 'IM Fell English SC', Georgia, serif;
+  /* The agenda's newspaper clipping and the act's telegram (`PaperFace`). */
+  --font-family-newspaper: 'Limelight', Georgia, serif;
+  --font-family-typewriter: 'Special Elite', 'Courier New', monospace;
   --font-family-display: 'IM Fell English SC', 'IM Fell English', Georgia, serif;
   --font-family-card-title: var(--font-family-display);
   --font-size-body: 1rem;
+  /* The current phase in the status row, the largest words on the table. */
+  --font-size-phase: 1.875rem;
+  /* Words lying straight on the table stand out from the playmat by a dark halo. */
+  --table-text-shadow: 0 1px 4px var(--color-background);
+  /* The words on a gem and on a dialog's plain buttons, the title face running small. */
+  --font-size-button: 1.25rem;
+  --font-size-word: 1.0625rem;
+  --font-size-kicker: 1.0625rem;
   --font-size-title: 1.5rem;
   --font-size-subtitle: 1.125rem;
   --font-size-note: 0.75rem;
@@ -325,6 +374,8 @@
   --touch-target: 2.75rem;
   /* Buttons on a card (the act's advance), small so the card stays compact. */
   --button-compact: 1.75rem;
+  /* The status row's bare icon buttons, between that and a whole touch target. */
+  --button-status: 2.25rem;
   /* How long a new location takes to slide in, in the phone's location mode. */
   --duration-slide: 0.25s;
   /* A pawn or enemy that goes to another location glides there on the map (M6.5b, `useGlides`). */
@@ -359,6 +410,12 @@
   --spinner-tick-width: 9;
   /* The keyboard focus ring, in the accent colour. */
   --focus-ring-width: 2px;
+  /*
+   * The map's drawing and the shade over it where it runs on under the controls, both below
+   * everything else on the board: the controls, the map's buttons and any dialog.
+   */
+  --layer-map-drawing: -2;
+  --layer-controls-shade: -1;
   /* The play screen's menu, above the map and its floating controls. */
   --layer-menu: 2;
   /* A card dialog lowered out of the board's way (card_dialog.css), over the board's own layers. */
@@ -373,26 +430,61 @@
   --layer-token-ghost: 5;
 
   --layout-content-width: 60rem;
-  /* The status row's phase track at most (game.css), the current phase's segment taking the rest. */
-  --layout-phase-track-width: 26rem;
   /* The app bar over the screens outside play (MD.3a): its height and its title's tight lines. */
   --app-bar-height: 3.5rem;
   --app-bar-title-line-height: 1.1;
-  /* An investigator's panel below the map in portrait, as wide as the prototype's column. */
-  --layout-board-panel-width: 23rem;
-  /*
-   * The investigators' column beside the map in landscape (MI.21): up to 30rem, since the turn dock
-   * took the turn controls out of it, but narrower on a short screen, so four investigators' cards
-   * (each about 0.31 of its width tall) still fit under the header and status row without scrolling;
-   * never narrower than a panel below the map.
-   */
-  --layout-investigator-column-width: clamp(
-    var(--layout-board-panel-width),
-    (100dvh - 15.5rem) * 0.76,
-    30rem
+  /* The investigators' column at the side of a tall map (`ControlsPlace`), with the turn dock at its foot. */
+  --layout-investigator-column-width: clamp(22rem, 36vw, 27.5rem);
+  /* How far the shade at the foot fades in, over the map's edge, so it is full behind the names. */
+  --controls-shade-reach: 2rem;
+  /* The shade the investigators and the turn dock stand on, from clear at the map to nearly black. */
+  --controls-shade-foot: linear-gradient(
+    to bottom,
+    transparent,
+    rgb(1 7 7 / 84%) var(--controls-shade-reach)
   );
+  --controls-shade-side: linear-gradient(to right, transparent, rgb(1 7 7 / 72%) 30%);
+  /*
+   * An investigator on the table (`InvestigatorPanel`): the portrait in its ring of roots, whose
+   * hole is this share of the ring's picture, large where one investigator has the panel's room.
+   */
+  --portrait-size: 6.5rem;
+  --portrait-size-foot: 6.25rem;
+  --portrait-row-height-foot: 2rem;
+  --portrait-size-side: 10.5rem;
+  /* The investigators whose panel is put away (`OtherInvestigators`). */
+  --other-portrait-size: 3rem;
+  --portrait-size-phone: 4.75rem;
+  --portrait-ring-inset: 0.13;
+  --portrait-name-size: 1.5rem;
+  --portrait-name-size-large: 1.75rem;
+  --portrait-number-size: 1.5rem;
+  --portrait-icon-size: 1.625rem;
+  --portrait-row-height: 2.25rem;
+  --portrait-gap: 0.875rem;
+  /* Room for a two-digit count beside its token. */
+  --portrait-count-room: 1.625rem;
+  --portrait-glow: drop-shadow(0 0 1rem rgb(255 160 60 / 35%));
+  --portrait-shadow: drop-shadow(0 0.5rem 0.6rem rgb(0 0 0 / 70%));
+  /* A basic action: a glowing amber sign in a small ring of roots, its name under it. */
+  --action-ring-size: 4.25rem;
+  --action-icon-size: 1.75rem;
+  --action-caption-size: 0.8125rem;
+  --action-ring-hole: radial-gradient(
+    circle closest-side at center,
+    rgb(120 60 14 / 75%),
+    rgb(6 8 8 / 94%) 72%,
+    transparent 76%
+  );
+  --color-action-icon: #ffc36a;
   /* The round portrait of whose turn it is, or who may start one, in the turn dock (TurnDock). */
   --turn-portrait-size: 2.5rem;
+  /* Next in the status row while it is the step to take: the turn dock's gem in small. */
+  --gem-next-height: 3rem;
+  --gem-next-font-size: 1.375rem;
+  --gem-turn-width: 9rem;
+  --gem-turn-height: 3.375rem;
+  --gem-turn-font-size: 1.375rem;
   --layout-portrait-width: 9rem;
   --layout-sheet-width: 22rem;
   /*
@@ -402,14 +494,16 @@
   --dialog-width-narrow: 27.5rem;
   --dialog-width: 37.5rem;
   --dialog-width-wide: 55rem;
-  --dialog-padding: 2.125rem var(--space-5);
+  --sheet-padding-block: 2.125rem;
+  --sheet-padding-inline: var(--space-5);
+  --dialog-padding: var(--sheet-padding-block) var(--sheet-padding-inline);
   /*
    * A card dialog (MD.2a, card_dialog.css): its card beside the page, turned a little and laid
    * over the page's edge by the overlap; a sideways card (agenda, act) over the page; the
    * investigator who acts, large over a page without a card or small in the kicker.
    */
   --card-dialog-card-width: 20.625rem;
-  --card-dialog-landscape-width: 26.25rem;
+  --card-dialog-landscape-width: min(26.25rem, 46dvh);
   --card-dialog-overlap: 2.5rem;
   /* The attached-card fan under a details page (AttachedCards): each card's width, the part of it
      the next one covers, and how far each is turned. */
@@ -426,14 +520,12 @@
    * part of the portrait over the sheet.
    */
   --card-dialog-sheet-radius: 1.125rem;
+  --card-dialog-sheet-paper: 104% calc(100% + 1.5rem);
   --card-dialog-grab-width: 2.5rem;
   --card-dialog-grab-height: 0.25rem;
   --card-dialog-peek: 7.375rem;
   --card-dialog-peek-portrait: 2.875rem;
   --card-dialog-peek-portrait-title-height: 3.5rem;
-  /* The lower control's chevron (MI.16b): the back chevron turned to point down, or up when lowered. */
-  --card-dialog-lower-turn: -90deg;
-  --card-dialog-raise-turn: 90deg;
   /* The phone's location mode's paper sheet grows to half the screen, then scrolls. */
   --location-sheet-max-height: 50dvh;
   /*
@@ -448,6 +540,7 @@
    * A card dialog lowered out of the board's way (CardDialog `lowerable`): only this much of its
    * page shows along the bottom, its handle, kicker and title.
    */
+  --card-dialog-lower-size: 1.625rem;
   --card-dialog-lowered-height: 7.5rem;
   /*
    * The cards waiting behind a card dialog's card (`DecisionView.waiting`): each one further out
@@ -468,9 +561,15 @@
    */
   --test-skill-icon-size: 1.625rem;
   /* A value's printed symbol on a card's page (CardStats): its disc and the glyph cut out of it. */
-  --card-stat-disc-size: 2.25rem;
-  --card-stat-glyph-size: 1.375rem;
-  --card-stat-disc-shadow: 0 1px 2px rgb(0 0 0 / 35%);
+  --card-stat-size: 2.25rem;
+  --card-stat-glyph-size: 2rem;
+  /* An enemy's health as moons (HealthMoons): one line of them, or two when it has more. */
+  --moon-line-height: 1.75rem;
+  --color-moon: #a3170f;
+  --color-moon-light: #ff7a55;
+  --color-moon-ring: #7a5a34;
+  --moon-ring-width: 0.7;
+  --moon-glow: drop-shadow(0 0 5px rgb(200 40 20 / 45%));
   /*
    * A chaos token (`ChaosTokenFace`, MD.8c): its size where nothing else sets it, its numbers' and
    * symbol's size as a share of it per set (each kept inside the resin star's diamond or the
@@ -500,20 +599,57 @@
   --chaos-cardboard-symbol-share: 48%;
   --color-chaos-ink: #f4efe2;
   --chaos-numeral-shadow: 0 1px 1px rgb(0 0 0 / 60%);
-  --test-token-size: 3.25rem;
+  --test-token-size: 4rem;
   /* The drawn tokens' size from the fourth and from the sixth on, so they keep to one line. */
   --test-token-crowded-scale: 0.75;
   --test-token-packed-scale: 0.55;
-  --test-calculation-width: 7rem;
-  --test-outcome-line-height: 1.1;
-  --test-outcome-letter-spacing: 0.08em;
+  --test-calculation-width: 9rem;
+  /* The skill value and the difficulty in big print, either side of the token. */
+  --test-number-size: 3.25rem;
+  --test-step-width: 2rem;
+  /* The ring of roots round a lone token, as a share of the token's width. */
+  --test-ring-scale: 2.1;
+  /* The red pencil round a skill tested: its colour and how far it reaches past the button. */
+  --color-pencil: #a3191a;
+  --pencil-reach: -0.125rem -0.375rem;
+  /* The outcome's rubber stamp: a frame in a frame, set down by hand. */
+  --color-stamp: #a5211b;
+  --color-stamp-fail: #3a2a1c;
+  --stamp-size: 2rem;
+  --stamp-turn: -6deg;
+  --stamp-frame: 3px;
+  --stamp-outline: 1.5px;
+  --stamp-radius: 7px;
+  --stamp-line-height: 1.35;
+  /* The outcome not picked: a blank of its stamp, and the room between the two. */
+  --color-stamp-blank: #6b5842;
+  --stamp-gap: 3rem;
+  /* The scenario's name on its small card in a phone's header. */
+  --header-scenario-font-size: calc(var(--font-size-caption) * 0.88);
   /* A decision's choice row (MD.2c), at least this tall, its key in a column this wide. */
   --decision-row-height: 3.25rem;
   --decision-key-width: 1.375rem;
   /* A card of the tray of cards drawn from the Cosmos: wide enough for its "Cosmos –" line. */
   --cosmos-tray-card: 15rem;
-  /* The room the × keeps free in a dialog's top corner, and how far it sits from the edge. */
+  /*
+   * The bronze tentacle that grips a card dialog's paper at its top right corner, reaching a little
+   * over both edges, and the × in the hollow of its curl, clear of it.
+   */
+  --dialog-grip-size: 10.5rem;
+  --dialog-grip-reach-top: 1.75rem;
+  --dialog-grip-reach-side: 1.25rem;
+  --dialog-grip-shadow: drop-shadow(0 4px 5px rgb(0 0 0 / 45%));
   --dialog-close-inset: var(--space-3);
+  --dialog-close-top: 1.75rem;
+  --dialog-close-side: 3.5rem;
+  --dialog-close-above-side: 1.75rem;
+  --dialog-title-inset: 5rem;
+  /* A dialog's title and the tentacle drawn as a line under it. */
+  --dialog-title-size: 2.25rem;
+  /* A question's title, which can run to a whole sentence. */
+  --dialog-question-size: 1.625rem;
+  --dialog-rule-width: 21rem;
+  --dialog-rule-ratio: 1040 / 120;
   /* A clue token to tap in the clue payment dialog. */
   --clue-token-size: var(--touch-target);
   /* A card drawn in full in a dialog (the enemy details), like the prototype's zoomed card. */
@@ -526,8 +662,39 @@
   --layout-neighbour-side-width: 2.75rem;
   /* A neighbour's connection symbol in the location mode. */
   --layout-neighbour-symbol: 1.5rem;
-  /* Connection lines on the map, in its SVG user units (mapLayout.ts TILE). */
-  --map-line-width: 3px;
+  /*
+   * The red string between the pinned photographs, and the light on its twist, in the map's SVG user
+   * units (mapLayout.ts TILE).
+   */
+  --string-width: 6px;
+  --string-twist-width: 1.8px;
+  --string-twist-dash: 5px 4px;
+  --color-string: #a3191a;
+  --color-string-light: #f07a68;
+  --string-shadow: drop-shadow(1px 5px 2px rgb(0 0 0 / 60%));
+  /*
+   * A location's photograph: its corners and shadow, the name written on it, the figures on its
+   * discs (in face units), and the gold frame and glow of the one the players are at.
+   */
+  --photo-radius: 1.5px;
+  /* A card's photograph in a dialog: its paper border and the clip that holds it to the page. */
+  --photo-border: 0.625rem;
+  --photo-dialog-shadow: 0.375rem 0.875rem 1.375rem 0.375rem rgb(0 0 0 / 55%);
+  --photo-clip-width: 2.75rem;
+  --photo-clip-reach: -1.75rem;
+  --photo-clip-inset: 12%;
+  --photo-caption-size: 1.375rem;
+  --photo-caption-height: 2.75rem;
+  --photo-shadow: drop-shadow(2px 6px 6px rgb(0 0 0 / 60%));
+  --photo-name-size: 60px;
+  --photo-number-size: 46px;
+  --photo-count-size: 24px;
+  --unrevealed-mark-opacity: 0.55;
+  --color-here: #d9a04a;
+  --here-width: 5px;
+  --here-glow: drop-shadow(0 0 16px rgb(255 178 80 / 85%));
+  --color-pawn-rim: #d9a950;
+  --color-enemy-rim: #b3241a;
   /* A connection with barriers on it (In Too Deep) is dashed: closed to investigators. */
   --map-barred-dash: 6px 5px;
   /*
@@ -550,15 +717,8 @@
   --face-disc-line-width: 1.6px;
   /* A scenario reference card's dark frame (half of it shows inside the card) and its wheel's lines. */
   --face-reference-frame-width: 16px;
-  /* The encounter card back's falling beams and the rays round its eye, in scan units. */
-  --face-back-beam-width: 1px;
-  --face-back-ray-width: 4px;
-  /* How much of the paper shows through the light under the eye. */
-  --face-back-light-opacity: 0.55;
   --face-wheel-line-width: 1.2px;
   --face-name-size: 19px;
-  /* A location tile's name, larger on its wide name plate (ML.1). */
-  --face-location-name-size: 24px;
   --face-type-size: 10px;
   --face-type-spacing: 1.4px;
   --face-number-size: 28px;
@@ -656,6 +816,12 @@
   --layout-header-card-height: 8rem;
   /* With a second agenda or act deck in the header, its cards are this tall so the row still fits. */
   --layout-header-card-height-crowded: 5.5rem;
+  --paper-shadow: drop-shadow(0 3px 5px rgb(0 0 0 / 55%));
+  --newspaper-photo-filter: grayscale(1) contrast(1.25) brightness(1.5) sepia(0.25);
+  --color-newsprint: #2a1c12;
+  --color-newsprint-faint: #7a4a3a;
+  --color-pencil-line: rgb(92 75 51 / 55%);
+  --color-ink-red: #8d1a1a;
   /* The token pool's tokens as small placeholders in the phone's compact header (GameHeader). */
   --compact-pool-token-size: 1rem;
   /* The chaos bag's "?" token in the bag dialog, dark like the cloth of the bag. */
@@ -673,6 +839,11 @@
   --header-token-shadow: 0 2px 6px rgb(0 0 0 / 0.45);
   /* The count on an agenda's or act's threshold disc, a small circle like the map's count circles. */
   --header-count-size: 1rem;
+  /* The header's corner the token pool takes, kept clear of the cards. */
+  --header-pool-room: 10rem;
+  --header-gap: 1.5rem;
+  --deck-edge: 0 2px 0 #2a1c0c, 0 4px 0 #1a1208, 0 10px 16px rgb(0 0 0 / 70%);
+  --deck-count-shadow: 0 0 8px #000, 0 1px 2px #000;
   /*
    * Where the HTML on an agenda's face sits, in fractions of the card (BookFace `BOOK_FACE`): the
    * name's top and its insets from the page's art side and outer edge, the full card's text
@@ -742,23 +913,26 @@
   --investigator-printed-value-cover-solid: 85%;
   /* The printed digits' size, which the book serif matches a little smaller than the drawing's. */
   --investigator-printed-value-size: 21;
-  --investigator-counters-y: 92;
+  --investigator-counters-y: 256;
   --investigator-clues-x: 256;
   --investigator-health-x: 298;
   --investigator-sanity-x: 346;
   --investigator-resources-x: 394;
-  --investigator-doom-x: 204;
-  --investigator-doom-y: 106;
-  --investigator-hand-x: 204;
-  --investigator-hand-y: 72;
+  --investigator-doom-x: 256;
+  --investigator-doom-y: 220;
+  --investigator-hand-x: 394;
+  --investigator-hand-y: 220;
   --investigator-hand-width: 18;
-  /*
-   * The banner's scan lift (INVESTIGATOR_FACE `art.lift`), undone in the card pictures theme, and
-   * how far its page strip stretches there to the card's foot, over the scan's abilities.
-   */
-  --investigator-art-lift: 20px;
-  --investigator-pictures-page-stretch: 1.09;
-  --investigator-page-top-y: 52;
+  /* The text on the notebook page: its box, and its sizes, smaller for a long text (`data-length`). */
+  --investigator-page-left: 244;
+  --investigator-page-top: 64;
+  --investigator-page-width: 160;
+  --investigator-page-height: 166;
+  --investigator-text-size: 13;
+  --investigator-long-text-size: 11.5;
+  --investigator-longest-text-size: 10;
+  --investigator-traits-size: 11.5;
+  /* The art, a button that opens the picture full screen (on the phone's expanded bar). */
   --investigator-art-button-top: 46;
   --investigator-art-button-width: 226;
   --investigator-art-button-height: 84;
@@ -829,6 +1003,7 @@
   --stat-number-shadow: 0 0 2px var(--color-face-setting), 0 0 1px var(--color-face-setting);
   /* An empty header pile's symbol: a small card outline this tall. */
   --layout-pile-symbol-height: 2rem;
+  --pile-empty-opacity: 0.45;
   /* Once it holds cards, a header pile fans its top cards this tall, with its count on a disc. */
   --layout-pile-height: 3.5rem;
   --pile-count-size: 1.5rem;
@@ -868,6 +1043,23 @@
   --action-pip-size: 0.875rem;
   /* The action arrow in the corner of a button that costs an action. */
   --action-mark-size: 0.625rem;
+  --action-mark-opacity: 0.7;
+  /* The action row's gems and words (action_row.css). */
+  --more-width: 2rem;
+  --action-gem-height: 3.25rem;
+  --action-gem-icon-size: 1.375rem;
+  /*
+   * What marks a control on the paper: an outline drawn with a pen, a little uneven, round words
+   * (`--pen-round`) or a single sign (`--pen-ring`), both drawn inside the finger's larger target; and one in
+   * pencil dashes round a choice that is not taken.
+   */
+  --pen-line: 1.25px solid currentcolor;
+  --pen-round: 1.5rem 1.1rem 1.4rem 1.2rem / 1.2rem 1.5rem 1.1rem 1.4rem;
+  --pen-ring: 52% 48% 55% 45% / 47% 54% 46% 53%;
+  --pen-inset: 0.3125rem;
+  --pen-padding: 0.75rem;
+  --pen-ring-inset: 0.4375rem;
+  --pencil-line: 1.5px dashed var(--color-pencil-line);
   /* An action already spent on the turn row: its arrow stays, faded. */
   --action-spent-opacity: 0.3;
   /* The icon before the name of an investigator's counter. */
@@ -886,20 +1078,29 @@
   /* Controls floating over the map, above its panned drawing. */
   --layer-map-controls: 1;
   /*
-   * The threat area along the top of an investigator's card: its treacheries and engaged enemies
-   * as small upright cards, this many side by side before the row scrolls (`THREAT_CARDS_SHOWN`).
+   * The cards in an investigator's threat and play areas (ThreatArea, PlayArea): small photographs
+   * with their name written on the foot, this many side by side before the threat area's row
+   * scrolls, each turned a little. `THREAT_CARDS_SHOWN` is the fewest any layout shows; the
+   * stylesheet hides the arrows where more fit. The column at the side of a tall map is narrower.
    */
-  --threat-card-width: 3.5rem;
-  --threat-card-height: 4.9rem;
-  --threat-cards-shown: 4;
+  --threat-card-width: 6.75rem;
+  --threat-card-width-side: 6.375rem;
+  --threat-card-height: 5.25rem;
+  --threat-cards-shown: 3;
+  --threat-card-border: 0.3rem;
+  --threat-card-turn: 1.2deg;
+  --action-lit: brightness(1.3);
+  --threat-enemy-rim-width: 2px;
+  --threat-card-shadow: 2px 5px 8px rgb(0 0 0 / 60%);
+  --font-size-photo-name: 0.9375rem;
   /*
    * A small card face's art strip (ThreatArea `SmallCardArt`), and where each card type's art
    * starts on its scan, in fractions of the scan's height (as `TREACHERY_ART`, `ENEMY_ART` in
    * cardArt.ts; an enemy's lower, at its figure like `ENEMY_AVATAR`, an asset's under its name).
    */
-  --small-card-art-height: 2.6rem;
+  --small-card-art-height: 3.4rem;
   /* How far the picture is enlarged in the strip, so the art fills it rather than the frame. */
-  --small-card-art-zoom: 1.5;
+  --small-card-art-zoom: 1.12;
   --small-card-treachery-art-y: 0;
   --small-card-enemy-art-y: 0.55;
   --small-card-asset-art-y: 0.1;
@@ -992,7 +1193,7 @@
     var(--color-paper);
   --guide-paper-shadow: 0 var(--space-1) var(--space-4) rgb(0 0 0 / 45%);
   /*
-   * Buttons on the paper (MD.1b): the one primary of a view is a brass pill, a destructive confirm
+   * Buttons on the paper (MD.1b): the one primary of a view is an amber gem, a destructive confirm
    * a red one in the stamp's colour, a disabled primary fades.
    */
   --color-brass-light: #d9b86e;
@@ -1139,73 +1340,13 @@
 }
 
 /*
- * The whole investigator card (`InvestigatorCard`, the face's `full` shape): the counters back at
- * the foot of the full page, doom above the clue token, and the page's text (its box on the page,
- * the text sizes, smaller for a long text, `data-length`), in the banner's scan units.
- */
-[data-card='investigator'][data-shape='full'] {
-  --investigator-counters-y: 256;
-  --investigator-doom-x: 256;
-  --investigator-doom-y: 220;
-  --investigator-hand-x: 394;
-  --investigator-hand-y: 220;
-  --investigator-page-left: 244;
-  --investigator-page-top: 64;
-  --investigator-page-width: 160;
-  --investigator-page-height: 166;
-  --investigator-text-size: 13;
-  --investigator-long-text-size: 11.5;
-  --investigator-longest-text-size: 10;
-  --investigator-traits-size: 11.5;
-}
-
-/*
  * The whole card in the card pictures theme: the counters on the scan's printed heart and brain
  * (measured on Roland Banks' scan), so the damage and horror taken sit on the printed maximum.
  */
-:root[data-card-theme='pictures'] [data-card='investigator'][data-shape='full'][data-picture] {
+:root[data-card-theme='pictures'] [data-card='investigator'][data-picture] {
   --investigator-counters-y: 257;
   --investigator-health-x: 306;
   --investigator-sanity-x: 350;
-}
-
-/*
- * The phone's slim strip (`INVESTIGATOR_STRIP`, InvestigatorFace): the same places as the banner's
- * above, in its scan units, where the strip scales the plates (by 0.8) and the chain (by 0.85) to
- * the top row, the counters on the paper strip under them and the art button on the round portrait.
- */
-[data-card='investigator'][data-shape='strip'] {
-  --investigator-name-left: 89;
-  --investigator-name-top: 4;
-  --investigator-name-width: 138;
-  --investigator-name-height: 21;
-  --investigator-name-size: 16;
-  --investigator-subname-left: 100;
-  --investigator-subname-top: 25;
-  --investigator-subname-width: 115;
-  --investigator-subname-height: 11;
-  --investigator-subname-size: 10;
-  --investigator-skills-left: 251;
-  --investigator-skills-top: 6.5;
-  --investigator-skill-step: 41.2;
-  --investigator-skill-width: 37.4;
-  --investigator-skill-height: 30.6;
-  --investigator-skill-value-width: 23.8;
-  --investigator-skill-size: 20;
-  --investigator-boost-size: 9;
-  --investigator-counters-y: 65;
-  --investigator-clues-x: 130;
-  --investigator-health-x: 196;
-  --investigator-sanity-x: 262;
-  --investigator-resources-x: 328;
-  --investigator-doom-x: 394;
-  --investigator-doom-y: 65;
-  --investigator-hand-x: 394;
-  --investigator-hand-y: 65;
-  --investigator-hand-beside-doom-x: 361;
-  --investigator-portrait-left: 6;
-  --investigator-portrait-top: 8;
-  --investigator-portrait-size: 72;
 }
 
 :root[data-theme='light'] {
@@ -1234,12 +1375,38 @@
   --menu-shadow: 0 var(--space-2) var(--space-4) rgb(40 30 15 / 30%);
   --playmat: var(--playmat-parchment);
   --header-shade: linear-gradient(to bottom, rgb(250 245 232 / 90%), rgb(250 245 232 / 35%));
+  --controls-shade-foot: linear-gradient(
+    to bottom,
+    transparent,
+    rgb(250 245 232 / 86%) var(--controls-shade-reach)
+  );
+  --controls-shade-side: linear-gradient(to right, transparent, rgb(250 245 232 / 78%) 30%);
+  /* On a light table what is lit is darker, not lighter. */
+  --color-accent-light: #6b4f1c;
 }
 
 /*
  * The dark table skins (MD.7, `TableSkin`): each brings its playmat and table colours. Paper, cards
  * and the game's colours stay as they are. Each playmat is fetched only where it is shown.
  */
+:root[data-skin='deep'] {
+  /* From the deep: dark water with tentacles coiling out of it, lines and lights in amber. */
+  --color-background: #04100f;
+  --color-surface: rgb(4 20 20 / 82%);
+  --color-border: rgb(217 178 106 / 34%);
+  --color-text: #ece4cd;
+  --color-text-muted: #b3b9a4;
+  --color-accent: #e0ae5c;
+  --color-accent-text: #1a1005;
+  --color-scrim: rgb(1 7 7 / 78%);
+  --color-menu: #08201f;
+  --color-menu-hover: rgb(224 174 92 / 16%);
+  --header-shade: linear-gradient(to bottom, rgb(2 10 10 / 55%), transparent);
+  --playmat: var(--playmat-deep);
+  --color-accent-light: #f0c987;
+  --color-accent-deep: #b57f2c;
+}
+
 :root[data-skin='stars'] {
   /* The Stars Are Right: a star chart in the night sky, a nebula, lines in pale violet. */
   --color-background: #0a0820;
@@ -1305,14 +1472,82 @@
 }
 
 /*
- * Two agenda or act decks side by side (Black Stars Rise) make the header's row two cards longer:
- * on a header as wide as a landscape tablet, with the token pool apart in its corner, the cards
- * shrink so the row still fits beside it. A narrower header wraps its row instead.
+ * On the board rather than the root, since its sizes are shares of the paper's height, which a
+ * crowded header lowers (below).
+ */
+#board {
+  /*
+   * The agenda's clipping and the act's telegram (header_papers.css): taller than the cards beside
+   * them, whose room the labels take, but narrowing with the screen so the row stays one line.
+   */
+  --header-paper-height: clamp(7rem, 10.9vw, 9.5rem);
+  --header-telegram-height: calc(var(--header-paper-height) * 0.89);
+  --header-clipping-ratio: 2.05;
+  --header-telegram-ratio: 2.05;
+  --header-clipping-turn: -1.2deg;
+  --header-telegram-turn: 1.4deg;
+  /*
+   * The scenario's case folder: its height, shape and turn, and as shares of its height the tab's
+   * place and the room its front leaves round the typing.
+   */
+  --header-folder-height: calc(var(--header-paper-height) * 0.98);
+  --header-folder-ratio: 1.08;
+  --header-folder-turn: -0.8deg;
+  --header-folder-tab: calc(var(--header-folder-height) * 0.035) auto auto
+    calc(var(--header-folder-height) * 0.1);
+  --header-folder-padding: calc(var(--header-folder-height) * 0.23)
+    calc(var(--header-folder-height) * 0.09) calc(var(--header-folder-height) * 0.08);
+  --header-folder-name-size: calc(var(--header-paper-height) * 0.145);
+  --header-paper-padding: calc(var(--header-paper-height) * 0.09)
+    calc(var(--header-paper-height) * 0.13);
+  --header-photo-width: calc(var(--header-paper-height) * 0.54);
+  --header-tally-size-compact: 1.125rem;
+  --header-name-size-compact: 0.8125rem;
+  --header-paper-width-compact: 9rem;
+  --header-masthead-size: calc(var(--header-paper-height) * 0.09);
+  --header-name-size: calc(var(--header-paper-height) * 0.165);
+  --header-tally-size: calc(var(--header-paper-height) * 0.19);
+  --header-tally-text-size: calc(var(--header-paper-height) * 0.165);
+  --header-typed-size: calc(var(--header-paper-height) * 0.1);
+  --header-advance-size: min(1rem, calc(var(--header-paper-height) * 0.13));
+}
+
+/*
+ * The header is one row on every tablet, however many decks the scenario has, so it never takes the
+ * map's height: its cards and papers shrink with the screen instead of wrapping. A second encounter
+ * deck, a scenario's own deck or the pursuit area leaves them less room, two agenda or act decks
+ * side by side (Black Stars Rise) the least. An upright tablet's row holds the token pool too, which
+ * a wider screen keeps apart in its corner. The widths are measured in play_header.spec.ts.
  */
 @media (min-width: 64rem) {
+  #board:has(> header :is([data-encounter-deck], [data-scenario-deck], [data-pile='pursuit'])) {
+    --header-gap: clamp(0.5rem, 3.6vw - 1.75rem, 1.5rem);
+    --layout-header-card-height: clamp(5.5rem, 9.4vw, 7.5rem);
+    --header-paper-height: clamp(5rem, 8.2vw, 9.5rem);
+  }
+
   #board:has(> header > [data-slot='agenda'] ~ [data-slot='agenda']),
   #board:has(> header > [data-slot='act'] ~ [data-slot='act']) {
+    --header-gap: clamp(0.5rem, 3.6vw - 1.75rem, 1.5rem);
     --layout-header-card-height: var(--layout-header-card-height-crowded);
+    --header-paper-height: clamp(4rem, 6.7vw, 9.5rem);
+  }
+}
+
+@media (min-width: 40rem) and (max-width: 63.99rem) {
+  #board {
+    --header-gap: 0.5rem;
+    --layout-header-card-height: 11.5vw;
+    --header-paper-height: 11.4vw;
+  }
+
+  #board:has(> header :is([data-encounter-deck], [data-scenario-deck], [data-pile='pursuit'])) {
+    --header-paper-height: 8.4vw;
+  }
+
+  #board:has(> header > [data-slot='agenda'] ~ [data-slot='agenda']),
+  #board:has(> header > [data-slot='act'] ~ [data-slot='act']) {
+    --header-paper-height: 6.4vw;
   }
 }
 
@@ -1334,9 +1569,25 @@
     --picker-columns: 3;
     --picker-badge-size: 1.125rem;
     --picker-badge-inset: 0.125rem;
-    --dialog-padding: var(--space-4) var(--space-3);
-    --test-token-size: 2.625rem;
-    --test-calculation-width: 5.75rem;
+    --sheet-padding-block: var(--space-4);
+    --sheet-padding-inline: var(--space-3);
+    --test-token-size: 3rem;
+    --test-calculation-width: 6.5rem;
+    --test-number-size: 2.5rem;
+    --stamp-size: 1.625rem;
+    --dialog-title-size: 1.75rem;
+    --dialog-question-size: 1.375rem;
+    --gem-end: 1.75rem;
+    --gem-padding: 1.125rem;
+    --moon-line-height: 1.375rem;
+    --card-stat-size: 1.875rem;
+    --card-stat-glyph-size: 1.625rem;
+    --dialog-grip-size: 7rem;
+    --dialog-grip-reach-top: 1.125rem;
+    --dialog-grip-reach-side: 0.75rem;
+    --dialog-close-top: 1rem;
+    --dialog-close-side: 1.75rem;
+    --dialog-title-inset: 4rem;
     --test-skill-icon-size: 1.375rem;
     --home-title-width: var(--home-title-width-phone);
   }
@@ -1384,11 +1635,6 @@
   --color-face-footer: #070b0a;
   --color-face-bead: #c29a5b;
   --color-face-cover: #0b100f;
-  --color-face-back-paper: #2a3a36;
-  --color-face-back-paper-edge: #101917;
-  --color-face-back-light: #c29a5b;
-  --color-face-back-ink: #070b0a;
-  --color-face-back-ground: #3e2a1a;
   --color-face-page-edge: #3a4a45;
   --color-face-page-edge-shade: #26332f;
   --color-face-act-disc: #3e5a3a;
@@ -1426,11 +1672,6 @@
   --color-face-footer: #030207;
   --color-face-bead: #9ef0c4;
   --color-face-cover: #05040a;
-  --color-face-back-paper: #1d1630;
-  --color-face-back-paper-edge: #07060d;
-  --color-face-back-light: #9ef0c4;
-  --color-face-back-ink: #030207;
-  --color-face-back-ground: #24423b;
   --color-face-page-edge: #2a2240;
   --color-face-page-edge-shade: #1a1428;
   --color-face-agenda-disc: #4a1530;

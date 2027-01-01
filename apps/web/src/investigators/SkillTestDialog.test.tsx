@@ -151,10 +151,10 @@ describe('SkillTestDialog', () => {
   });
 
   it.each<{ bag: ChaosToken[]; raises: number; shown: string }>([
-    { bag: ['+1'], raises: 0, shown: 'Pass 4 ≥ 3 by 1' },
-    { bag: ['+1'], raises: 1, shown: 'Pass 4 ≥ 4 by 0' },
-    { bag: ['-2'], raises: 0, shown: 'Fail 1 < 3 by 2' },
-    { bag: ['autoFail'], raises: 0, shown: 'Fail 0 < 3 by 3' },
+    { bag: ['+1'], raises: 0, shown: 'Passed 4 ≥ 3 by 1' },
+    { bag: ['+1'], raises: 1, shown: 'Passed 4 ≥ 4 by 0' },
+    { bag: ['-2'], raises: 0, shown: 'Failed 1 < 3 by 2' },
+    { bag: ['autoFail'], raises: 0, shown: 'Failed 0 < 3 by 3' },
   ])(
     'drawing from $bag with the difficulty raised $raises times from 3 shows "$shown"',
     ({ bag, raises, shown }) => {
@@ -175,7 +175,7 @@ describe('SkillTestDialog', () => {
 
     expect(pressedSkills()).toEqual(['Willpower 3', 'Agility 4']);
     expect(calculation()).toEqual(['Willpower 3', 'Agility +4', '7']);
-    expect(outcome()).toBe('Pass 5 ≥ 3 by 2');
+    expect(outcome()).toBe('Passed 5 ≥ 3 by 2');
   });
 
   it('tests another skill once the tapped one is dropped', () => {
@@ -186,7 +186,7 @@ describe('SkillTestDialog', () => {
     fireEvent.click(button('Draw a token'));
 
     expect(pressedSkills()).toEqual(['Agility 4']);
-    expect(outcome()).toBe('Pass 4 ≥ 3 by 1');
+    expect(outcome()).toBe('Passed 4 ≥ 3 by 1');
   });
 
   it("adds the players' modifier", () => {
@@ -262,7 +262,7 @@ describe('SkillTestDialog', () => {
       fireEvent.click(button('Change −2'));
       fireEvent.click(button('Ignore'));
 
-      expect(outcome()).toBe('Pass 3 ≥ 3 by 0');
+      expect(outcome()).toBe('Passed 3 ≥ 3 by 0');
     });
 
     it('resolves an ignored token again', () => {
@@ -274,7 +274,7 @@ describe('SkillTestDialog', () => {
       fireEvent.click(button('Change −2'));
       fireEvent.click(button('Resolve'));
 
-      expect(outcome()).toBe('Fail 1 < 3 by 2');
+      expect(outcome()).toBe('Failed 1 < 3 by 2');
     });
 
     it('redraws the −2: back in the bag, the +1 comes out in its place', () => {
@@ -287,7 +287,7 @@ describe('SkillTestDialog', () => {
       fireEvent.click(button('Change −2'));
       fireEvent.click(button('Redraw'));
 
-      expect(outcome()).toBe('Pass 4 ≥ 3 by 1');
+      expect(outcome()).toBe('Passed 4 ≥ 3 by 1');
     });
 
     it('replaces the skull with the +1 still in the bag', () => {
@@ -301,7 +301,7 @@ describe('SkillTestDialog', () => {
       fireEvent.click(button('Replace with +1'));
 
       expect(drawnTokens()).toEqual(['+1']);
-      expect(outcome()).toBe('Pass 4 ≥ 3 by 1');
+      expect(outcome()).toBe('Passed 4 ≥ 3 by 1');
     });
 
     it('puts the replaced skull back in the bag, so the next token revealed is the skull', () => {
@@ -372,7 +372,7 @@ describe('SkillTestDialog', () => {
       fireEvent.click(button('Resolve'));
 
       expect(drawnTokens()).toEqual(['Bless +2', '−1']);
-      expect(outcome()).toBe('Pass 4 ≥ 3 by 1');
+      expect(outcome()).toBe('Passed 4 ≥ 3 by 1');
     });
 
     it('offers no other token while a bless still waits for its own', () => {
@@ -391,7 +391,7 @@ describe('SkillTestDialog', () => {
 
       fireEvent.click(button('Reveal another'));
 
-      expect(outcome()).toBe('Pass 3 ≥ 3 by 0');
+      expect(outcome()).toBe('Passed 3 ≥ 3 by 0');
       expect(screen.queryByRole('button', { name: 'Reveal another' })).toBeNull();
     });
   });

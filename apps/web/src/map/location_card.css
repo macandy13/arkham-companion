@@ -1,10 +1,11 @@
 /*
- * The location's portrait card (LocationCard) in the card theme's colours, in scan units. The
- * frame's band, plate, pendant, rules, disc settings and edge, the shroud disc, the name's ink and
- * the art's hatch come from the map tile's look (map.css, `data-ornament`, `data-face`); here are
- * the parts only the portrait card has: the page's paper shaded towards its edges, its dark setting
- * with the band's colour along its arched edge, the footer strip, the name at the printed cards'
- * size, and on the page the traits in bold italics, the game text and the Victory.
+ * The location's portrait card (LocationCard) in the card theme's colours, in scan units: its
+ * frame's band, plate, pendant, rules, disc settings and edge, the page's paper shaded towards its
+ * edges, its dark setting with the band's colour along its arched edge, the shroud disc, the footer
+ * strip, the name at the printed cards' size, and on the page the traits in bold italics, the game
+ * text and the Victory. It lies in a dialog on the board, so nothing here comes from the map's own
+ * styles, whose tiles are photographs; only the gradients of the art and the plate are shared
+ * (`CardPatterns`, coloured in map.css).
  */
 #board svg[data-location-card] {
   width: var(--layout-zoom-card-width);
@@ -28,6 +29,61 @@
   fill: url(#card-art-unrevealed);
 }
 
+#board svg[data-location-card] pattern rect {
+  fill: var(--color-card-face);
+}
+
+#board svg[data-location-card] pattern path {
+  stroke: var(--color-card-line);
+  stroke-width: var(--card-pattern-line-width);
+}
+
+#board svg[data-location-card] [data-card='location'] {
+  --card-band: var(--color-face-frame);
+}
+
+#board svg[data-location-card] [data-card='location'][data-side='unrevealed'] {
+  --card-band: var(--color-face-frame-back);
+}
+
+/* An SVG shape without a fill is black, so each part of the frame names its own. */
+#board svg[data-location-card] [data-ornament] > :is(path, circle) {
+  fill: none;
+  stroke: none;
+  stroke-linejoin: round;
+}
+
+#board svg[data-location-card] [data-ornament] :is([data-part='frame'], [data-part='pendant']) {
+  fill: var(--card-band);
+}
+
+#board svg[data-location-card] [data-ornament] [data-part='plate'] {
+  fill: url(#card-plate);
+}
+
+#board svg[data-location-card] [data-ornament] :is([data-part='rule'], [data-part='pendant']) {
+  stroke: var(--color-face-ornament);
+  stroke-width: var(--face-rule-width);
+}
+
+#board svg[data-location-card] [data-ornament] [data-part='dark-rule'] {
+  stroke: var(--color-face-setting);
+  stroke-width: var(--face-setting-width);
+}
+
+#board svg[data-location-card] [data-ornament] [data-part='disc-setting'] {
+  fill: var(--color-face-setting);
+}
+
+#board svg[data-location-card] [data-side='unrevealed'] [data-part='disc-setting'] {
+  display: none;
+}
+
+#board svg[data-location-card] [data-ornament] [data-part='edge'] {
+  stroke: var(--color-face-setting);
+  stroke-width: var(--card-border-width);
+}
+
 #board svg[data-location-card] [data-ornament] [data-part='page'] {
   fill: url(#location-card-page);
 }
@@ -46,10 +102,42 @@
   fill: var(--color-face-footer);
 }
 
-#board svg[data-location-card] [data-face] > text {
-  font-size: var(--face-name-size);
+#board svg[data-location-card] text {
   text-anchor: middle;
   dominant-baseline: middle;
+}
+
+#board svg[data-location-card] [data-face] > text {
+  fill: var(--color-face-ink);
+  font-family: var(--font-family-card-title);
+  font-size: var(--face-name-size);
+}
+
+/* The shroud disc, as on the map's photographs: a changed number stands with its change on a badge. */
+#board svg[data-location-card] [data-token='shroud'] circle {
+  fill: var(--color-face-shroud);
+  stroke: var(--color-face-ornament);
+  stroke-width: var(--face-disc-line-width);
+}
+
+#board svg[data-location-card] [data-token='shroud'] text {
+  fill: var(--color-token-text);
+  font-size: var(--face-number-size);
+  font-weight: bold;
+}
+
+#board svg[data-location-card] [data-token='shroud'][data-modified] > text {
+  fill: var(--color-face-shroud-modified);
+}
+
+#board svg[data-location-card] [data-token='shroud'] [data-part='change'] circle {
+  fill: var(--color-danger);
+  stroke: var(--color-token-text);
+}
+
+#board svg[data-location-card] [data-token='shroud'] [data-part='change'] text {
+  fill: var(--color-token-text);
+  font-size: var(--face-count-size);
 }
 
 #board svg[data-location-card] foreignObject > * {

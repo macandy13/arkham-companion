@@ -38,8 +38,9 @@ const LANDSCAPE: ReadonlySet<CardType> = new Set<CardType>(['agenda', 'act', 'in
  * page of the guide with the title, its kicker and the dialog's own content (`children`). On a
  * tablet the card stands beside the page, a sideways card (agenda, act, investigator) over it;
  * without a card, the investigator who acts (`actor`) stands large over the page instead, and with
- * one they sit small in the kicker. In a game (`board`), the actor's counters stand under the title
- * (`ActorCounters`), so a cost a card asks for in the middle of the dialog is paid there. On a phone held upright the
+ * one they sit small in the kicker. With `board`, for a dialog that can't be lowered, the actor's
+ * counters stand under the title (`ActorCounters`), so a cost a card asks for in the middle of the
+ * dialog is paid there. On a phone held upright the
  * page is a sheet along the bottom with the card peeking out beside its title (card_dialog.css).
  * The card is a button that opens it whole (`CardZoom`), since on a phone only its top shows;
  * a dialog that shows its card whole already (`whole`: the details of a location, an agenda or an
@@ -66,6 +67,7 @@ export function CardDialog({
   whole = false,
   justDrawn = false,
   waiting = [],
+  caption,
   actor,
   board,
   above,
@@ -100,6 +102,11 @@ export function CardDialog({
   justDrawn?: boolean;
   /** The cards behind `card`, next first (`DecisionView.waiting`). */
   waiting?: readonly CardFaceView[];
+  /**
+   * What the players noted on the card's photograph (`photoCaption`): a tablet shows it written on
+   * the paper under the card, a phone, whose card is a thumbnail, leaves it out.
+   */
+  caption?: string | undefined;
   actor?: InvestigatorView;
   /**
    * The game's board, in a dialog of the play screen: the actor's counters then stand on the page,
@@ -115,7 +122,7 @@ export function CardDialog({
   onCancel: (event: SyntheticEvent<HTMLDialogElement>) => void;
   /** For a dialog the players may leave: the × in the page's corner. */
   onClose?: () => void;
-  /** Whether the dialog is lowered to a strip along the bottom, where the board takes taps. */
+  /** Whether the dialog is lowered to a strip at the foot of the map, where the board takes taps. */
   lowered?: boolean;
   /**
    * For a dialog that must be answered but leaves the board in reach (a decision): its grab handle
@@ -177,6 +184,7 @@ export function CardDialog({
           ) : (
             <SubjectCard card={card} side={side} drawn={drawn} onOpen={() => setZoomed(true)} />
           )}
+          {caption !== undefined && <figcaption>{caption}</figcaption>}
         </figure>
       )}
       {card === undefined && actor && <InvestigatorArt image={actor.image} />}

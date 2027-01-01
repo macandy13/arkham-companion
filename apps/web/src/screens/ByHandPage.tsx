@@ -37,7 +37,7 @@ import { usePlay } from './PlayContext';
  * each one tap (`UsualDoom`), then a treachery's usual moves, each one tap (`UsualMoves`), then
  * Move to… (every place, these too; a tap discards it) and Remind, which asks
  * where the reminder goes, since the card itself leaves play once done (`byHandHolders`). Done,
- * the brass primary, answers the decision: the game places a card still where it was drawn
+ * the primary, answers the decision: the game places a card still where it was drawn
  * (discarded) and goes on. Undo takes back the last step, as on every decision page.
  */
 export function ByHandPage({ board, decision }: { board: BoardView; decision: DecisionView }) {

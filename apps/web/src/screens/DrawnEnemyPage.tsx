@@ -9,7 +9,7 @@ import { usePlay } from './PlayContext';
  * The page a drawn enemy waits on before it spawns (the engine's `drawnEnemyDecision`, in games
  * started in the app): its text and keywords (`ResolvingCard`), the Hand over pill in the Adjust
  * group for a card that has another investigator draw it instead (`HandOverAction`), and Undo and
- * Done, the brass primary, at the foot, as on the page of any card drawn. Done answers the
+ * Done, the primary, at the foot, as on the page of any card drawn. Done answers the
  * decision, and the enemy spawns for whoever drew it by then. The kicker above names the phase and
  * the drawer (`decisionHeading`).
  */

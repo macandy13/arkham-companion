@@ -1,50 +1,36 @@
 /*
- * The investigators (InvestigatorBar): a panel per investigator, side by side along the foot of the
- * board, scrolling sideways when they do not fit; in landscape stacked in the column beside the map,
- * scrolling down, as in the prototype. Two ids here and on the panels, so they beat the home
- * screen's `#app > main section` row.
+ * The investigators (InvestigatorBar): side by side along the foot of the table, or in a column at
+ * the side of a tall map (`ControlsPlace`), scrolling when they do not fit. Two ids here and on the
+ * panels, so they beat the home screen's `#app > main section` row.
  */
 #board > #investigators {
   display: flex;
   flex-wrap: nowrap;
   gap: var(--space-3);
-  align-items: start;
+  align-items: end;
 }
 
-@media (orientation: landscape) {
-  #board > #investigators {
-    flex-direction: column;
-    align-items: stretch;
-  }
+#board[data-controls='side'] > #investigators {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-3);
 }
 
 /*
- * A panel holds the investigator's threat area, their card and, on a phone, their turn controls
- * under it (elsewhere the turn dock holds them, TurnDock). The card carries the look, so the panel
- * has no frame of its own. Below the map a panel is as wide as the prototype's column, or the
- * screen when that is narrower, so a phone shows one whole card at a time.
+ * A panel holds the investigator's threat area, their portrait with their name, skills and counters
+ * (investigator_portrait.css) and the cards they control.
  */
 #board > #investigators > section {
+  /* Holds its labels for screen readers, which otherwise widen the page past a phone's row of panels. */
+  position: relative;
   display: flex;
   flex: none;
-  width: min(var(--layout-board-panel-width), 100%);
+  max-width: 100%;
   flex-direction: column;
   flex-wrap: nowrap;
   gap: var(--space-1);
   align-items: stretch;
   padding: 0;
-}
-
-/* In the landscape column each card takes its whole width (`--layout-investigator-column-width`). */
-@media (orientation: landscape) {
-  #board > #investigators > section {
-    width: auto;
-  }
-}
-
-/* The investigator whose turn it is stands out, their card glowing in the accent colour. */
-#board > #investigators > section[data-turn] > article {
-  box-shadow: var(--turn-glow);
 }
 
 /* A defeated or resigned investigator has left the game, so their panel steps back. */
@@ -66,7 +52,9 @@
     #shelf li[data-initial],
     #wizard > dl > dd li > [data-initial],
     #turn > header,
-    #turn li > button
+    #turn li > button,
+    #investigators > nav > button,
+    #investigators [data-shape='portrait']
   )
   > picture
   > img {
@@ -85,7 +73,9 @@
     #shelf li[data-initial],
     #wizard > dl > dd li > [data-initial],
     #turn > header,
-    #turn li > button
+    #turn li > button,
+    #investigators > nav > button,
+    #investigators [data-shape='portrait']
   )
   > picture:not([data-picture])
   > img {
@@ -114,71 +104,13 @@
 :is(#shelf > li > ul > li, #wizard > dl > dd li > [data-initial])::before {
   content: attr(data-initial);
   color: var(--color-text-muted);
-  font-family: var(--font-family-print);
+  font-family: var(--font-family-title);
 }
 
 :is(#shelf > li > ul > li, #wizard > dl > dd li > [data-initial]) > picture {
   position: absolute;
   inset: 0;
   display: block;
-}
-
-/*
- * Where the investigator is and how their round goes, a line under their card in the table's
- * colours, after the lead marker: a pentagon like the game's lead investigator token. The turn
- * needs no marker, since the turn controls' action arrows show whose turn it is.
- */
-#board > #investigators > section > p[data-whereabouts] {
-  display: flex;
-  gap: var(--space-1);
-  align-items: center;
-  margin: 0;
-  color: var(--color-text-muted);
-  font-size: var(--font-size-note);
-}
-
-/*
- * Off the phone the turn dock holds the turn controls (TurnDock), so where they are lies on the
- * card's art, a paper label at its foot like the card's plates, and the panel is the card alone
- * (MI.21): the threat area over it, the cards they control under it. The phone keeps the line in
- * its row with the turn controls (below).
- */
-@media not all and (orientation: portrait) and (max-width: 40rem) {
-  #board > #investigators > section {
-    display: grid;
-    grid-template: 'threat' auto 'card' auto 'play' auto / minmax(0, 1fr);
-  }
-
-  #board > #investigators > section > div {
-    grid-area: threat;
-  }
-
-  #board > #investigators > section > :is(article, p[data-whereabouts]) {
-    grid-area: card;
-  }
-
-  #board > #investigators > section > ul {
-    grid-area: play;
-  }
-
-  /* The ally rows come first under the card; the small cards they control follow on a row of their own. */
-  #board > #investigators > section:has(> ul[data-allies]) > ul:not([data-allies]) {
-    grid-area: auto;
-    grid-row: 4;
-  }
-
-  /* Over the art's button, which still opens the whole card under it. */
-  #board > #investigators > section > p[data-whereabouts] {
-    z-index: 1;
-    align-self: end;
-    justify-self: start;
-    margin: var(--space-1);
-    padding: 0 var(--space-2);
-    border-radius: var(--radius-pill);
-    background: var(--color-face-plate);
-    color: var(--color-face-ink);
-    pointer-events: none;
-  }
 }
 
 /* A hand size a card changes, after where they are. */
@@ -241,14 +173,31 @@
 }
 
 /*
- * The turn controls follow the design language's buttons (base.css): the actions are outlined
- * pills, and "Start turn" and "End", the turn's own steps, are a brass pill like Next (game.css).
+ * The turn controls lie on the table: the turn's own step is a gem (game.css), a card's action a
+ * line of slanted words, and a basic action (below) a sign in a ring of roots.
  */
-#board > #investigators > section > button,
-#investigators [role='group'] > button,
-#turn [role='group'] > button {
-  padding-inline: var(--space-2);
-  border-radius: var(--radius-pill);
+:is(#investigators, #turn) [role='group'] > menu > li > button {
+  border-color: transparent;
+  background: none;
+  color: var(--color-accent-light);
+  font-family: var(--font-family-title);
+  font-size: var(--font-size-button);
+  font-style: italic;
+  text-shadow: var(--table-text-shadow);
+}
+
+#app #board :is(#investigators, #turn) [role='group'] > menu {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#app #board :is(#investigators, #turn) [role='group'] > menu > li {
+  padding: 0;
+  border: none;
   background: none;
 }
 
@@ -427,30 +376,48 @@
 }
 
 /*
- * The basic actions are icons with a one-word caption under them, like the details windows'
- * action row (action_row.css), so a new player needn't guess the crate and the hand.
+ * The basic actions: a sign glowing amber in a small ring of roots, its one-word caption under it,
+ * so a new player needn't guess the crate and the hand.
  */
 :is(#investigators, #turn) [role='group'] > button[data-icon] {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
   align-items: center;
-  padding: var(--space-1);
-  border-radius: var(--radius);
-  font-size: var(--font-size-caption);
+  min-width: var(--action-ring-size);
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background:
+    var(--ornament-ring) center top / var(--action-ring-size) no-repeat,
+    var(--action-ring-hole) center top / var(--action-ring-size) var(--action-ring-size) no-repeat;
+  color: var(--color-text);
+  font-family: var(--font-family-title);
+  font-size: var(--action-caption-size);
+  line-height: 1.2;
+  text-shadow: var(--table-text-shadow);
   white-space: nowrap;
 }
 
 :is(#investigators, #turn) [role='group'] > button[data-icon]::before {
+  flex: none;
+  width: var(--action-ring-size);
+  height: var(--action-ring-size);
   margin: 0;
+  background: var(--color-action-icon);
+  mask-size: var(--action-icon-size);
+}
+
+/* Lit under the pointer, dark while the action can't be taken. */
+:is(#investigators, #turn) [role='group'] > button[data-icon]:hover:enabled {
+  filter: var(--action-lit);
 }
 
 :is(#investigators, #turn) button[data-icon='investigate']::before {
-  mask-image: url('./icons/investigate.svg');
+  mask-image: url('../symbols/intellect.svg');
 }
 
 :is(#investigators, #turn) button[data-icon='takeResource']::before {
-  mask-image: url('./icons/resource.svg');
+  mask-image: url('../tokens/glyphs/resource.svg');
 }
 
 :is(#investigators, #turn) button[data-icon='drawCard']::before {
@@ -474,40 +441,106 @@
 
 #board > #investigators > section > div > ul {
   display: flex;
-  gap: var(--space-1);
+  gap: var(--space-2);
   max-width: calc(
     var(--threat-cards-shown) * var(--threat-card-width) + (var(--threat-cards-shown) - 1) *
-      var(--space-1)
+      var(--space-2)
   );
   margin: 0;
-  padding: 0;
+  /* Room for the photographs' turned corners and rims, which the row's scrolling would cut off. */
+  padding: var(--space-1);
   list-style: none;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
 }
 
+/* The arrows are there for a row of two (below); a row that shows every card has no use for them. */
+#board > #investigators > section > [data-strip]:not(:has(li:nth-child(4))) > button {
+  display: none;
+}
+
+/* Three photographs fit the column at the side of a tall map too, a little narrower. */
+#board[data-controls='side'] > #investigators {
+  --threat-card-width: var(--threat-card-width-side);
+}
+
 /*
- * A small card face (`SmallCard`, the engaged enemies' too) in the card theme's colours: an art
- * strip over a name plate, framed in its card type's colour. The card's picture lies at the card's
- * width, slid up by the type's art place (`--small-card-art-y`) so its art fills the strip; the
- * plate covers the rest. Two ids, so they beat the home screen's padded `#app > main ul > li` cards.
+ * At the foot of a wide table there is room between the portrait and the turn dock: the cards by
+ * the investigator, their threat area first, lie there, and the map keeps the height.
+ */
+@media (orientation: portrait), (min-width: 70rem) {
+  #board[data-controls='foot'] > #investigators > section {
+    display: grid;
+    flex: 0 1 auto;
+    min-width: 0;
+    grid-template-columns: max-content minmax(0, auto);
+    column-gap: var(--space-4);
+    align-items: center;
+  }
+
+  #board[data-controls='foot'] > #investigators > section > * {
+    grid-column: 2;
+  }
+
+  #board[data-controls='foot'] > #investigators > section > article {
+    grid-area: 1 / 1 / span 3;
+  }
+
+  /* Where the turn dock needs the room, the threat area gives way and scrolls. */
+  #board[data-controls='foot'] > #investigators > section > [data-strip] > ul {
+    min-width: 0;
+  }
+}
+
+/*
+ * On an upright tablet and beside the turn dock of a landscape one two cards are sure to fit, so the
+ * arrows show from the third on.
+ */
+@media (orientation: portrait) and (min-width: 40rem),
+  (orientation: landscape) and (min-width: 70rem) and (max-width: 80rem) {
+  #board[data-controls='foot'] > #investigators {
+    --threat-cards-shown: 2;
+  }
+
+  #board[data-controls='foot']
+    > #investigators
+    > section
+    > [data-strip]:has(li:nth-child(3))
+    > button {
+    display: inline-flex;
+  }
+}
+
+/*
+ * A small card (`SmallCard`, the engaged enemies' too) is a photograph like the map's: the card's
+ * art over a foot of photo paper with its name in handwriting, turned a little. The card's picture
+ * lies a little wider than the strip, slid up by the type's art place (`--small-card-art-y`) so its
+ * art fills the strip; the foot covers the rest. Two ids, so they beat the home screen's padded
+ * `#app > main ul > li` cards.
  */
 #board > #investigators > section li[data-card] {
   position: relative;
   display: grid;
   flex: none;
-  grid-template-rows: var(--small-card-art-height) 1fr;
+  grid-template-rows: var(--small-card-art-height) minmax(0, 1fr);
   box-sizing: border-box;
   width: var(--threat-card-width);
   height: var(--threat-card-height);
   padding: 0;
   overflow: hidden;
-  border: var(--card-border-width) solid var(--color-card-treachery);
-  border-radius: var(--radius);
+  rotate: calc(-1 * var(--threat-card-turn));
+  border: var(--threat-card-border) solid var(--color-face-plate);
+  border-block-end: none;
+  border-radius: var(--photo-radius);
   background: var(--card-art-pattern), var(--color-face-frame);
+  box-shadow: var(--threat-card-shadow);
   color: var(--color-face-ink);
   scroll-snap-align: start;
+}
+
+#board > #investigators > section li[data-card]:nth-child(even) {
+  rotate: var(--threat-card-turn);
 }
 
 #board > #investigators > section li[data-card] > img {
@@ -532,11 +565,11 @@
   display: grid;
   place-items: center;
   margin: 0;
-  padding: 1px;
-  border-block-start: var(--border-width) solid var(--color-face-ornament);
   background: var(--color-face-plate);
-  font-size: var(--font-size-caption);
-  line-height: 1;
+  font-family: var(--font-family-hand);
+  font-size: var(--font-size-photo-name);
+  font-weight: 700;
+  line-height: 0.9;
   text-align: center;
   /* Long names hyphenate where the browser knows the language, else break anywhere. */
   hyphens: auto;
@@ -606,7 +639,8 @@
   border: none;
   background: none;
   color: inherit;
-  font-family: var(--font-family-print);
+  font-family: var(--font-family-title);
+  font-style: italic;
   text-align: start;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -617,7 +651,7 @@
   flex: none;
   gap: calc(var(--space-1) / 2);
   align-items: center;
-  font-family: var(--font-family-print);
+  font-family: var(--font-family);
   font-variant-numeric: lining-nums;
 }
 
@@ -652,21 +686,6 @@
   --small-card-art-y: var(--small-card-asset-art-y);
 }
 
-/* In the card pictures theme the whole scan is the card, its printed name on it. */
-:root[data-card-theme='pictures'] #board > #investigators > section li[data-card] > img {
-  inset: 0;
-  width: 100%;
-}
-
-:root[data-card-theme='pictures']
-  #board
-  > #investigators
-  > section
-  li[data-card]:has(> img[data-shown])
-  > p {
-  visibility: hidden;
-}
-
 /*
  * The play area: the cards the investigator controls, a row of the same small cards under their
  * card, as they lie beside it on the table.
@@ -680,13 +699,9 @@
   list-style: none;
 }
 
-#board > #investigators > section li[data-card='asset'] {
-  border-color: var(--color-card-asset);
-}
-
-/* An engaged enemy's card is framed in the doom colour, its health left at its foot. */
+/* An engaged enemy's photograph is outlined in red, like its rim on the map. */
 #board > #investigators > section li[data-card='enemy'] {
-  border-color: var(--color-doom);
+  outline: var(--threat-enemy-rim-width) solid var(--color-enemy-rim);
 }
 
 /* An enemy's health left stands on the corner of its art, as a token on the card. */
@@ -696,8 +711,10 @@
   inset-inline-end: var(--space-1);
   padding-inline: var(--space-1);
   border-radius: var(--radius-pill);
-  background: var(--color-face-plate);
-  font-family: var(--font-family-display);
+  background: var(--color-token-count);
+  color: var(--color-count-rim);
+  font-family: var(--font-family);
+  font-weight: bold;
   font-size: var(--font-size-note);
 }
 
@@ -739,8 +756,6 @@
   height: var(--icon-size);
   background: var(--color-accent);
   mask: url('../screens/icons/remind.svg') center / contain no-repeat;
-  /* The pictures theme hides the plate under the scan's printed name; the bookmark still shows. */
-  visibility: visible;
 }
 
 #board > #investigators > section li[data-card][data-exhausted] {
@@ -749,7 +764,7 @@
 
 /* An exhausted enemy's card greys out like its token on the map, frame and picture. */
 #board > #investigators > section li[data-card='enemy'][data-exhausted] {
-  border-color: var(--color-enemy-exhausted);
+  outline-color: var(--color-enemy-exhausted);
 }
 
 #board > #investigators > section li[data-card='enemy'][data-exhausted] > img {
@@ -780,31 +795,49 @@
   }
 
   /*
-   * The lead marker and the turn controls share one row under the card, so the map keeps
-   * the height; the status line's words give way to the controls (the map shows where everyone
-   * is), and stay for screen readers. Dense packing lifts the controls, after the cards in play
-   * in the markup, into the markers' row.
+   * The marks (the lead, reminders, keys) lie on the foot of the portrait, so the turn controls keep
+   * the panel's width; the status line's words give way below (the map shows where everyone is) and
+   * stay for screen readers.
    */
-  #board:not([data-view='investigators']) > #investigators > section {
+  #board:not([data-view='investigators'])
+    > #investigators
+    > section[data-status='active']
+    > p[data-whereabouts] {
+    z-index: 1;
+    margin-block-start: calc(-1 * (var(--stat-icon-size) + var(--space-1)));
+    min-height: var(--stat-icon-size);
+  }
+
+  #board:not([data-view='investigators']) > #investigators > section > [role='group'] {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    grid-auto-flow: row dense;
-    align-items: center;
-    column-gap: var(--space-2);
+    grid-template-columns: auto repeat(4, var(--action-ring-size)) 1fr;
+    align-self: stretch;
   }
 
-  #board:not([data-view='investigators']) > #investigators > section > * {
+  #board:not([data-view='investigators']) > #investigators > section > [role='group'] > menu {
+    grid-row: 1;
     grid-column: 1 / -1;
+    justify-content: end;
   }
 
-  #board:not([data-view='investigators']) > #investigators > section > p[data-whereabouts] {
-    grid-column: 1;
+  #board:not([data-view='investigators'])
+    > #investigators
+    > section
+    > [role='group']
+    > :not(menu, dialog) {
+    grid-row: 2;
   }
 
-  /* The controls keep to the right, apart from the marker. */
-  #board:not([data-view='investigators']) > #investigators > section > :is(button, [role='group']) {
-    grid-column: 2;
+  #board:not([data-view='investigators'])
+    > #investigators
+    > section
+    > [role='group']
+    > button[data-primary] {
     justify-self: end;
+  }
+
+  #board:not([data-view='investigators']) > #investigators > section > button {
+    align-self: end;
   }
 
   /* The dots over a panel: one per investigator, its own filled, like the detail view's. */
@@ -851,14 +884,19 @@
     > section
     > [role='group']
     > button[data-icon] {
-    padding: 0;
-    border-radius: var(--radius-round);
     font-size: 0;
+  }
+
+  #board:not([data-view='investigators']) > #investigators {
+    --action-ring-size: 3rem;
+    --action-pip-size: 0.75rem;
+    --action-icon-size: 1.375rem;
+    --threat-card-width: 6.125rem;
   }
 
   #board:not([data-view='investigators'])
     > #investigators
-    > section:has(> :is(button, [role='group']))
+    > section[data-status='active']
     > p[data-whereabouts]
     > span:not([data-marker]) {
     position: absolute;

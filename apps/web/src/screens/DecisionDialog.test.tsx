@@ -114,6 +114,16 @@ describe('DecisionDialog', () => {
     expect(optionButtons()).toEqual(['Passed', 'Failed']);
   });
 
+  it('leaves the counters of who is tested to the table, which its lower control gives free', () => {
+    const table = aldersTurnInTheStudy();
+    table.investigate(alder, { result: 'open' });
+
+    renderFirstDecision(table);
+
+    expect(screen.getByRole('button', { name: 'Lower to reach the board' })).toBeDefined();
+    expect(screen.queryByText('Resources')).toBeNull();
+  });
+
   it('names the card that raises the shroud under the test line', () => {
     const fog = instanceId('fog');
     const table = PlayTable.start(
@@ -569,7 +579,7 @@ describe('DecisionDialog', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Draw a token' }));
 
       const result = screen.getByRole('region', { name: 'Result' });
-      expect(within(result).getByRole('status').textContent).toBe('Fail 1 < 2 by 1');
+      expect(within(result).getByRole('status').textContent).toBe('Failed 1 < 2 by 1');
       expect(pickedOutcome()).toBe('Failed');
       expect(answered).not.toHaveBeenCalled();
     });

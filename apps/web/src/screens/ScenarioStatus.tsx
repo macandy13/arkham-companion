@@ -205,7 +205,9 @@ function ReferenceRows({
  * a reference card shows only the title. In the card pictures theme the side's picture lies over
  * it all once loaded (`data-picture`), and the stylesheet hides what the picture prints; the
  * rows stay beneath it for assistive technology. Drawn as a dialog's card (`decorative`), whose
- * page repeats its rows, it is hidden from assistive technology.
+ * page repeats its rows, it is hidden from assistive technology. In the header (`data-folder`) the
+ * stylesheet makes it the case folder the agenda's and the act's papers came out of, with a tab
+ * that says what it is, since its rows would be too small to read there (`header_papers.css`).
  */
 function ScenarioCard({
   reference,
@@ -225,6 +227,7 @@ function ScenarioCard({
   return (
     <div
       data-card="scenario"
+      data-folder={decorative ? undefined : ''}
       data-picture={picture?.shown ? 'shown' : undefined}
       aria-hidden={decorative || undefined}
       onClick={
@@ -235,6 +238,11 @@ function ScenarioCard({
       }
     >
       <ScenarioFace set={reference?.encounterSet} />
+      {!decorative && (
+        <span data-part="tab" aria-hidden="true">
+          {t('header.scenario')}
+        </span>
+      )}
       {children}
       {reference && (
         <>

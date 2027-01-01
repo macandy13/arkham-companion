@@ -1,5 +1,9 @@
-import { expect, test } from './fixtures/test';
-import { pilesFilledExport, resumeImportedGame } from './fixtures/saved_games';
+import { expect, test, waitUntilSettled } from './fixtures/test';
+import {
+  midnightMasksForTwoExport,
+  pilesFilledExport,
+  resumeImportedGame,
+} from './fixtures/saved_games';
 
 // The landscape tablets the play screen is laid out for (M3.9): the larger one the other specs run
 // on (playwright.config.ts) and the smaller one, where the room runs out first.
@@ -27,3 +31,58 @@ for (const viewport of tablets) {
     expect(widths.scrollWidth).toBe(widths.clientWidth);
   });
 }
+
+// Journey: two investigators share the foot of the table. Only Roland, whose turn it is, has his
+// panel there; the players zoom into Arkham, which runs on dimmed under the controls, drag it from
+// a gap between them, and tap the Fake Seeker's portrait to see their numbers.
+test('look at the other investigator over a map that runs on under the controls', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'a phone swipes between the panels');
+  await resumeImportedGame(page, 'Two in Arkham', midnightMasksForTwoExport('Two in Arkham'));
+  const investigators = page.getByRole('region', { name: 'Investigators' });
+  const roland = investigators.getByRole('region', { name: 'Roland Banks' });
+  const seeker = investigators.getByRole('region', { name: 'Fake Seeker' });
+  const southside = page.getByRole('figure', { name: 'Arkham' }).locator('[data-location]').last();
+
+  await test.step('Only Roland Banks, whose turn it is, has his panel at the foot', async () => {
+    await expect(roland).toBeVisible();
+    await expect(seeker).toHaveCount(0);
+  });
+
+  await test.step('Zoomed in, the map runs on under the panel', async () => {
+    // Each zoom and the drag below come to rest first, so every run ends on the same stretch of map.
+    await page.getByRole('button', { name: 'Zoom in' }).click();
+    await waitUntilSettled(page);
+    await page.getByRole('button', { name: 'Zoom in' }).click();
+    await waitUntilSettled(page);
+    const panelTop = (await roland.boundingBox())!.y;
+    await expect
+      .poll(async () => {
+        const tile = (await southside.boundingBox())!;
+        return tile.y + tile.height > panelTop;
+      })
+      .toBe(true);
+  });
+
+  await test.step('A drag from the gap between the panel and the turn dock moves the map', async () => {
+    const before = (await southside.boundingBox())!.y;
+    const panel = (await roland.boundingBox())!;
+    const gap = { x: panel.x + panel.width + 40, y: panel.y + panel.height / 2 };
+    await page.mouse.move(gap.x, gap.y);
+    await page.mouse.down();
+    await page.mouse.move(gap.x, gap.y - 80, { steps: 5 });
+    // A finger that rests before it lifts, or the map glides on by as much as the last step was fast.
+    await waitUntilSettled(page);
+    await page.mouse.move(gap.x, gap.y - 81);
+    await page.mouse.up();
+    await expect.poll(async () => (await southside.boundingBox())!.y).toBeLessThan(before - 40);
+  });
+
+  await test.step('A tap on the Fake Seeker’s portrait brings their panel up', async () => {
+    await investigators.getByRole('button', { name: 'Show Fake Seeker' }).click();
+    await expect(seeker).toBeVisible();
+    await expect(roland).toHaveCount(0);
+  });
+});

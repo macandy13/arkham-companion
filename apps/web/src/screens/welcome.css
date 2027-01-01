@@ -38,7 +38,7 @@
   padding-block: var(--space-2);
   border-bottom: var(--border-width) solid var(--color-border);
   color: var(--color-text);
-  font-family: var(--font-family-print);
+  font-family: var(--font-family-title);
   font-size: var(--font-size-subtitle);
   text-decoration: none;
 }

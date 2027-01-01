@@ -1,21 +1,21 @@
 import { PORTRAIT_SCAN } from '../catalog/cardArt';
-import { LocationFaceCorners } from './cardOrnament';
-import { CONTENT } from './mapLayout';
+
+/** How far apart the hatch's lines lie, in a tile's units. */
+const HATCH_SIZE = 20;
 
 /**
  * The fills of a tile drawn in the printed cards' style: a hatch for the art area while it has no
  * card image, one per side of a location card, so a revealed tile reads apart from an unrevealed
- * one at a glance; the shading of the name plate (`card-plate`, darker towards its foot); the
- * paper's grain (`card-paper`, a pattern the size of a scan filled by the `card-paper-grain` noise
- * filter: large faint foxing and a fine grain); and the clip that rounds a tile face's corners
- * (`LocationFaceCorners`). They are
+ * one at a glance; the shading of the photograph's paper (`card-plate`, darker towards its foot); and
+ * the paper's grain (`card-paper`, a pattern the size of a scan filled by the `card-paper-grain` noise
+ * filter: large faint foxing and a fine grain). They are
  * drawn once per map drawing, in its `defs`; the stylesheet fills each tile's parts by these ids
  * and colours the gradients' stops. The ids are fixed rather than `useId`, since the
  * stylesheet must name them; two drawings mounted at once would repeat them, which is harmless
  * because the patterns are the same.
  */
 export function CardPatterns() {
-  const size = 2 * CONTENT.inset;
+  const size = HATCH_SIZE;
   return (
     <>
       <pattern id="card-art-revealed" width={size} height={size} patternUnits="userSpaceOnUse">
@@ -56,7 +56,6 @@ export function CardPatterns() {
         <stop offset="0" />
         <stop offset="1" />
       </linearGradient>
-      <LocationFaceCorners />
     </>
   );
 }

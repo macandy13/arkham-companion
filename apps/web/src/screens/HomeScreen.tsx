@@ -16,7 +16,6 @@ import { LoadGameLabel } from './LoadGameLabel';
 import { shelfEntries } from './shelf';
 import type { PortraitImages } from './TeamPortraits';
 import { WelcomePage } from './WelcomePage';
-import '@fontsource/caveat/latin-500.css';
 import './home.css';
 
 /**

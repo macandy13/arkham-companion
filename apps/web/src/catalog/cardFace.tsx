@@ -32,7 +32,7 @@ export const SCAN_TO_TILE = `scale(${TILE_PER_SCAN})`;
  * The outline of a card face `size` units large, its corners rounded like the printed card's. A
  * path rather than a rounded `rect`, since the map's stylesheet rounds every `rect` its own way.
  */
-export function outlineOf({ width, height }: ScanSize): string {
+function outlineOf({ width, height }: ScanSize): string {
   const c = 12;
   const corner = `A ${c} ${c} 0 0 1`;
   return [
@@ -81,7 +81,7 @@ export function CountCircle({
         centre={centre}
         radius={radius}
         count={value}
-        countRadius={COUNT_DISC_RADIUS}
+        countRadius={Math.max(COUNT_DISC_RADIUS, radius * LARGE_COUNT_SHARE)}
       />
       <RisingDelta change={change} x={centre.x} y={centre.y - radius} />
     </g>
@@ -118,6 +118,9 @@ const COUNT_RADIUS = 11;
 
 /** Its count disc's radius in scan units: room for two digits at `--face-count-size`. */
 const COUNT_DISC_RADIUS = 8;
+
+/** On a large token (a map photograph's clues) the disc grows with it: its share of the token's radius. */
+const LARGE_COUNT_SHARE = 0.45;
 
 /**
  * The icon of an encounter set (`set`, its `CardStats.encounterCode`) centred on `x`, `y` and
@@ -381,9 +384,9 @@ function pathPoints(d: string): Point[] {
 /**
  * A tentacle as a filled outline round its centre line `d` (a path of straight segments, as
  * `scrollPath` draws it), `width` wide at its root and tapering to a point at its tip: the
- * encounter back's tentacles and the Eldritch card theme's ornament. A stroke keeps one width.
+ * Eldritch card theme's ornament. A stroke keeps one width.
  */
-export function tapered(d: string, width: number): string {
+function tapered(d: string, width: number): string {
   const points = pathPoints(d);
   const last = points.length - 1;
   const edge = (side: 1 | -1) =>
