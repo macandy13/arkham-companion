@@ -181,7 +181,7 @@ describe('the deck bot', () => {
     table.fight(alice, ghoul, { result: 'open' });
     const superman = new DeckBot(
       new Map([[cardName('alice'), [playerCard(cardName('Overpower'))]]]),
-      true,
+      { superman: true },
     );
 
     expect(superman.step(table, random)).toEqual({

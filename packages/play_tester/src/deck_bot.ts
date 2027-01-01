@@ -59,18 +59,20 @@ interface Seat {
  */
 export class DeckBot {
   private readonly seats = new Map<CardName, Seat>();
+  private readonly superman: boolean;
   private readonly queue: Step[] = [];
   private round = 0;
   private turn: { investigator?: CardName; plays: number } = { plays: 0 };
 
   /**
    * A bot for the investigators named in `decks`, each drawing an opening hand off the top of
-   * their deck; `superman` investigators pass every test (`supermanAnswer`).
+   * their deck; with `superman`, they pass every test (`supermanAnswer`).
    */
   constructor(
     decks: ReadonlyMap<CardName, readonly PlayerCard[]>,
-    private readonly superman = false,
+    { superman = false }: { superman?: boolean } = {},
   ) {
+    this.superman = superman;
     for (const [name, cards] of decks) {
       const deck = [...cards];
       this.seats.set(name, {
@@ -90,7 +92,7 @@ export class DeckBot {
   static forRun(run: Run, random: SeededRandom): DeckBot {
     return new DeckBot(
       new Map(run.seats.map((name) => [name, mulligan(deckFor(name, random), random)])),
-      PLAY_STYLES[run.style].superman,
+      { superman: PLAY_STYLES[run.style].superman },
     );
   }
 
@@ -131,7 +133,7 @@ export class DeckBot {
    * look ahead plays its fork with one (`outlook`), so it plans with the hand without spending it.
    */
   clone(): DeckBot {
-    const copy = new DeckBot(new Map(), this.superman);
+    const copy = new DeckBot(new Map(), { superman: this.superman });
     for (const [name, seat] of this.seats)
       copy.seats.set(name, {
         ...seat,

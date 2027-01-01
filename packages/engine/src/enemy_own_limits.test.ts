@@ -122,14 +122,6 @@ describe('an enemy whose defeat its own text replaces', () => {
     expect(table.board.enemy(terror).exhausted).toBe(true);
   });
 
-  it("shows the Terror as one that does not ready in this round's upkeep", () => {
-    const table = engagedWithAlice();
-
-    table.play({ type: 'DefeatEnemy', enemyId: terror });
-
-    expect(table.board.enemy(terror).exhaustedThroughUpkeep).toBe(true);
-  });
-
   it('leaves the Terror exhausted through the upkeep phase of the round', () => {
     const table = engagedWithAlice();
     table.play({ type: 'DefeatEnemy', enemyId: terror });
