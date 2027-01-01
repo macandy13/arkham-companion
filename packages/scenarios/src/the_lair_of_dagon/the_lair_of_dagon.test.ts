@@ -457,9 +457,9 @@ describe('The Lair of Dagon halls', () => {
   });
 });
 
-/** Roland and Daisy in the caves: act 1 advanced, Roland's turn at the Grand Entryway. */
-function inTheCaves(recovered: readonly string[] = []): PlayTable {
-  const table = rolandsTurn(recovered);
+/** Roland and Daisy in the caves with `clues` clues each: act 1 advanced, Roland's turn at the Grand Entryway. */
+function inTheCaves(recovered: readonly string[] = [], clues = 3): PlayTable {
+  const table = rolandsTurn(recovered, clues);
   table.play({ type: 'Advance', deck: 'act' });
   return table;
 }
@@ -559,9 +559,9 @@ describe('The Lair of Dagon act 2, The Second Oath', () => {
   });
 });
 
-/** Roland and Daisy at the Lair of Dagon with 3 clues each: acts 1 and 2 advanced, Roland's turn. */
-function atTheLair(recovered: readonly string[] = []): PlayTable {
-  const table = inTheCaves(recovered);
+/** Roland and Daisy at the Lair of Dagon with `clues` clues each: acts 1 and 2 advanced, Roland's turn. */
+function atTheLair(clues = 3): PlayTable {
+  const table = inTheCaves([], clues);
   table.play({ type: 'Advance', deck: 'act' });
   for (const investigatorId of [roland, daisy]) {
     table.play({ type: 'MoveInvestigator', investigatorId, to: doorway });
@@ -572,7 +572,7 @@ function atTheLair(recovered: readonly string[] = []): PlayTable {
 
 describe('The Lair of Dagon act 3, The Third Oath', () => {
   it("lets Roland pass the Lair of Dagon's willpower test to place 1 of his clues on the act, and spend the red key for 1 more", () => {
-    const table = atTheLair();
+    const table = atTheLair(3);
     table.play({ type: 'MoveKey', key: 'red', to: heldBy(roland) });
 
     table.useCardAction(roland, lair);
@@ -706,6 +706,7 @@ describe('The Lair of Dagon agendas', () => {
   });
 
   it('defeats Roland and Daisy with 1 mental trauma each, records that Dagon has awakened and ends in R1 as The Ritual Advances advances', () => {
+    // With Dawson already in play, What Lurks Below is v. I and asks no one to take him.
     const table = rolandsTurn([memories.aDecisionToStickTogether]);
     table.play({ type: 'Advance', deck: 'agenda' });
     table.play({ type: 'Advance', deck: 'agenda' });
