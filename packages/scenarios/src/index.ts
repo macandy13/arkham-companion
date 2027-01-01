@@ -765,6 +765,20 @@ export {
 export { lightInTheFogResolutions } from './a_light_in_the_fog/resolutions';
 export { aLightInTheFog } from './a_light_in_the_fog/scenario';
 export {
+  CAVE_CELLS,
+  HALL_CELLS,
+  LAIR_CELL,
+  LAIR_OF_DAGON_CODES,
+  LAIR_OF_DAGON_FACTS,
+  LAIR_OF_DAGON_RESOLUTIONS,
+  ORDER_HALL,
+  TIDAL_TUNNELS,
+  lairOfDagonCardDefs,
+  lairOfDagonCards,
+} from './the_lair_of_dagon/cards';
+export { lairOfDagonResolutions } from './the_lair_of_dagon/resolutions';
+export { theLairOfDagon } from './the_lair_of_dagon/scenario';
+export {
   CHAMBER_CELL,
   FIRST_TUNNEL_CELLS,
   THE_PIT,

@@ -371,7 +371,7 @@ describe('Turn Back Time resolutions', () => {
     expect(
       resolutionSummary(campaign.proposeResolution(ctx, ended(), turnBackTimeResolutions, outcome)),
     ).toEqual([
-      'AddChaosToken',
+      'AddChaosToken elderThing',
       `${story.sealedTheRelicOfAgesForever}: true`,
       'AwardXp 2',
       'AwardXp 2',
@@ -387,7 +387,7 @@ describe('Turn Back Time resolutions', () => {
         }),
       ),
     ).toEqual([
-      'AddChaosToken',
+      'AddChaosToken elderThing',
       `${story.fabricOfTimeUnwoven}: true`,
       'MarkInsane',
       'MarkInsane',

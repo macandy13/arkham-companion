@@ -4,7 +4,6 @@ import {
   type CampaignDefinition,
   type InterludeDefinition,
   type InterludeStep,
-  type LogCondition,
   logSays,
   record,
 } from '@arkham/engine';
@@ -23,17 +22,10 @@ import {
   INNSMOUTH_MEMORIES,
   INNSMOUTH_STORY,
   outForBlood,
+  recovered,
   underlinedHideout,
   type InnsmouthMemory,
 } from './story';
-
-/** "If <memory> is listed under 'Memories Recovered'". */
-function recovered(memory: InnsmouthMemory): LogCondition {
-  return {
-    kind: 'story',
-    story: { kind: 'listsName', key: INNSMOUTH_STORY.memoriesRecovered, name: memory },
-  };
-}
 
 /** "The conspiracy deepens. Every investigator records 1 additional experience" for `memory`. */
 function deepensFor(memory: InnsmouthMemory): InterludeStep {

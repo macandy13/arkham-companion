@@ -79,7 +79,7 @@ import {
   innsmouthEncounterCardDefs,
   TIDAL_TUNNEL,
 } from '../the_innsmouth_conspiracy/encounter_sets';
-import { investigatorsHere, youControl } from '../the_innsmouth_conspiracy/keys';
+import { investigatorsHere, keyOnSelf, youControl } from '../the_innsmouth_conspiracy/keys';
 import {
   INNSMOUTH_MEMORIES,
   INNSMOUTH_STORY,
@@ -503,13 +503,6 @@ const flashbackAction = (
   ],
 });
 
-/** "Forced – After [this location] is revealed: Place the set-aside [key] key on it." */
-const keyOnReveal = (key: Key): AbilityEffect => ({
-  type: 'MoveKey',
-  key,
-  to: { kind: 'card', cardId: self() },
-});
-
 /** A Falcon Point location: "[It] cannot be fully flooded", one row of the lighthouse grounds. */
 const falconPoint = (options: Omit<Parameters<typeof build.location>[0], 'traits'>): CardStats => ({
   ...build.location({ ...options, traits: ['Falcon Point'] }),
@@ -631,7 +624,7 @@ export const lightInTheFogOwnCardDefs: readonly CardStats[] = [
       victory: 1,
       symbol: 'triangle',
       connectsTo: ['double_slash'],
-      abilities: [whenRevealed(keyOnReveal('white'))],
+      abilities: [whenRevealed(keyOnSelf('white'))],
     }),
     floodsAtMost: 'unflooded',
   },
@@ -652,7 +645,7 @@ export const lightInTheFogOwnCardDefs: readonly CardStats[] = [
     shroud: 4,
     cluesPerInvestigator: 2,
     victory: 1,
-    abilities: [whenRevealed(keyOnReveal('yellow'))],
+    abilities: [whenRevealed(keyOnSelf('yellow'))],
   }),
   build.location({
     code: codes.upperDepths,
@@ -709,7 +702,7 @@ export const lightInTheFogOwnCardDefs: readonly CardStats[] = [
         },
       },
     ],
-    abilities: [whenRevealed(keyOnReveal('red'))],
+    abilities: [whenRevealed(keyOnSelf('red'))],
   }),
   tidalTunnel({
     code: codes.deepOneNursery,
@@ -740,7 +733,7 @@ export const lightInTheFogOwnCardDefs: readonly CardStats[] = [
         while: thereAre(eachInPlay({ itself: true, flooded: 'any' }), { min: 1 }),
       },
     ],
-    abilities: [whenRevealed(changeFloodLevel('full'), keyOnReveal('black'))],
+    abilities: [whenRevealed(changeFloodLevel('full'), keyOnSelf('black'))],
   }),
   tidalTunnel({
     code: codes.pumpRoom,

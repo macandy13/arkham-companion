@@ -1,3 +1,4 @@
+import type { LogCondition } from '@arkham/engine';
 import type { HideoutName, SuspectName } from '../the_vanishing_of_elina_harper/cards';
 
 /**
@@ -38,6 +39,14 @@ export const INNSMOUTH_STORY = {
   possessAMapOfYhanthlei: 'possessAMapOfYhanthlei',
   /** "The investigators possess the key to Y'ha-nthlei." (A Light in the Fog: the red key on the act.) */
   possessTheKeyToYhanthlei: 'possessTheKeyToYhanthlei',
+  /** "Dagon has awakened." (The Lair of Dagon: agenda 3b, act 3b with Dagon awake, no resolution.) */
+  dagonHasAwakened: 'dagonHasAwakened',
+  /** "Dagon still slumbers." (The Lair of Dagon: act 3b with Dagon asleep.) */
+  dagonStillSlumbers: 'dagonStillSlumbers',
+  /** "The Order's ritual was disrupted." (The Lair of Dagon, act 3b.) */
+  theOrdersRitualWasDisrupted: 'theOrdersRitualWasDisrupted',
+  /** "The gatekeeper has been defeated." (The Lair of Dagon: a Suspect in the victory display.) */
+  theGatekeeperHasBeenDefeated: 'theGatekeeperHasBeenDefeated',
 } as const;
 
 /**
@@ -79,3 +88,14 @@ export const INNSMOUTH_MEMORIES = {
 
 /** One of the memories a flashback records (`INNSMOUTH_MEMORIES`). */
 export type InnsmouthMemory = (typeof INNSMOUTH_MEMORIES)[keyof typeof INNSMOUTH_MEMORIES];
+
+/**
+ * "If <memory> is listed under 'Memories Recovered'": a condition of setup, an interlude, a
+ * resolution, and of a card's ability (`AbilityCondition` `story`).
+ */
+export function recovered(memory: InnsmouthMemory) {
+  return {
+    kind: 'story',
+    story: { kind: 'listsName', key: INNSMOUTH_STORY.memoriesRecovered, name: memory },
+  } as const satisfies LogCondition;
+}

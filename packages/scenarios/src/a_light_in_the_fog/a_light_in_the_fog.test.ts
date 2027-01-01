@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import {
-  campaign,
   cardDbWith,
   cardSteps,
   instanceId,
@@ -11,9 +10,7 @@ import {
   setFloodLevel,
   victoryDisplay,
   yes,
-  type CardCode,
   type ChaosToken,
-  type GameState,
   type Key,
   type ScenarioOutcome,
   type GridCell,
@@ -27,8 +24,9 @@ import {
   heldBy,
   makeCampaignLog,
   rejectionOf,
-  resolutionSummary,
+  proposedResolution,
   rolandMember,
+  firstCopy,
 } from '@arkham/engine/test/utils';
 import {
   aLightInTheFog,
@@ -55,20 +53,18 @@ const rolandAndDaisy = [
   { id: daisy, code: daisyWalker.code },
 ];
 
-/** The one copy of `code` in the game. */
-const theCopy = (code: CardCode): InstanceId => instanceId(`${code}#1`);
-const gatehouse = theCopy(codes.falconPointGatehouse);
-const cliffside = theCopy(codes.falconPointCliffside);
-const stairwell = theCopy(codes.lighthouseStairwell);
-const cottage = theCopy(codes.lighthouseKeepersCottage);
-const lanternRoom = theCopy(codes.lanternRoom);
-const basement = theCopy(codes.upperDepths);
-const holdingCells = theCopy(codes.holdingCells);
-const oceiros = theCopy(codes.oceirosMarsh);
-const moonRoom = theCopy(codes.theMoonRoom);
-const shrineToHydra = theCopy(codes.shrineToHydra);
-const sunkenArchives = theCopy(codes.sunkenArchives);
-const deepOneNursery = theCopy(codes.deepOneNursery);
+const gatehouse = firstCopy(codes.falconPointGatehouse);
+const cliffside = firstCopy(codes.falconPointCliffside);
+const stairwell = firstCopy(codes.lighthouseStairwell);
+const cottage = firstCopy(codes.lighthouseKeepersCottage);
+const lanternRoom = firstCopy(codes.lanternRoom);
+const basement = firstCopy(codes.upperDepths);
+const holdingCells = firstCopy(codes.holdingCells);
+const oceiros = firstCopy(codes.oceirosMarsh);
+const moonRoom = firstCopy(codes.theMoonRoom);
+const shrineToHydra = firstCopy(codes.shrineToHydra);
+const sunkenArchives = firstCopy(codes.sunkenArchives);
+const deepOneNursery = firstCopy(codes.deepOneNursery);
 /** Holding Cells' one printed action, as the card action the engine offers a yellow-key holder. */
 const breakTheBarsWithTheYellowKey = 1;
 
@@ -279,8 +275,8 @@ describe('A Light in the Fog act 2 and the Lighthouse Basement', () => {
     expect(table.board.act?.name).toBe('Worshippers of the Deep');
     expect(table.board.agenda?.name).toBe('The Tide Rises');
     expect([2, 3, 4].map((row) => rowOf(table, row).length)).toEqual([4, 4, 4]);
-    expect(rowOf(table, 3)[2]).toBe(theCopy(codes.lowerDepths));
-    expect(rowOf(table, 4)[2]).toBe(theCopy(codes.finalDepths));
+    expect(rowOf(table, 3)[2]).toBe(firstCopy(codes.lowerDepths));
+    expect(rowOf(table, 4)[2]).toBe(firstCopy(codes.finalDepths));
     expect(codesIn(table.state, victoryDisplay)).toContain(codes.oceirosMarsh);
   });
 });
@@ -653,9 +649,7 @@ describe('A Light in the Fog flashbacks', () => {
 describe('A Light in the Fog resolutions', () => {
   /** The changes a resolution proposes once the game of `table` has ended with `outcome`, answering the key questions with `answers`. */
   function proposed(table: PlayTable, outcome: ScenarioOutcome, answers: number[]): string[] {
-    const ended: GameState = { ...table.state, meta: { ...table.state.meta, ended: true } };
-    const proposal = campaign.askResolution(ctx, ended, lightInTheFogResolutions, outcome, answers);
-    return resolutionSummary(proposal?.kind === 'changes' ? proposal.changes : undefined);
+    return proposedResolution(ctx, table.state, lightInTheFogResolutions, outcome, answers);
   }
   const yesBlackNoRed = [0, 1];
   const noBlackYesRed = [1, 0];
