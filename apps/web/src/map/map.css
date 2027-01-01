@@ -57,9 +57,21 @@
   mask-image: url('./icons/fit.svg');
 }
 
-#map [role='tab'][aria-selected='true'] {
-  background: var(--color-accent);
-  color: var(--color-accent-text);
+/* The maps' names, written on the table and the shown one underlined, as a dialog's tabs. */
+#map > [role='tablist'] > button[role='tab'] {
+  border: none;
+  border-block-end: var(--focus-ring-width) solid transparent;
+  border-radius: 0;
+  background: none;
+  font-family: var(--font-family-title);
+  font-size: var(--font-size-button);
+  font-style: italic;
+  text-shadow: var(--table-text-shadow);
+}
+
+#map > [role='tablist'] > button[aria-selected='true'] {
+  border-block-end-color: var(--color-accent-light);
+  color: var(--color-accent-light);
 }
 
 /* With tabs the shown map sits in the panel, which takes the space left and centres it. */
@@ -359,8 +371,8 @@
 
 /*
  * The shroud disc on a face: a dark disc with a white number, ringed in the ornament line. When a
- * card changes it (`data-modified`), the number turns to the danger colour's light tint and a red
- * badge on the rim shows the change.
+ * card changes it (`data-modified`), the printed number stands struck and small beside the one now,
+ * which is red or green as the change hurts or helps (`ChangedNumber`'s colours on the dark disc).
  */
 #map svg [data-face] [data-token] circle {
   fill: var(--color-face-shroud);
@@ -383,18 +395,23 @@
   --svg-token-count-size: var(--photo-count-size);
 }
 
-#map svg [data-face] [data-token][data-modified] > text {
-  fill: var(--color-face-shroud-modified);
+#map svg [data-face] [data-token] > text[data-change='helps'] {
+  fill: var(--color-change-helps-dark);
 }
 
-#map svg [data-face] [data-token] [data-part='change'] circle {
-  fill: var(--color-danger);
-  stroke: var(--color-token-text);
+#map svg [data-face] [data-token] > text[data-change='hurts'] {
+  fill: var(--color-change-hurts-dark);
 }
 
-#map svg [data-face] [data-token] [data-part='change'] text {
-  fill: var(--color-token-text);
-  font-size: var(--photo-count-size);
+#map svg [data-face] [data-token] [data-part='printed'] text {
+  font-size: var(--photo-printed-number-size);
+  font-weight: normal;
+  opacity: var(--change-printed-opacity);
+}
+
+#map svg [data-face] [data-token] [data-part='printed'] line {
+  stroke: var(--color-change-hurts-dark);
+  stroke-width: var(--face-disc-line-width);
 }
 
 /*
@@ -459,7 +476,7 @@
   stroke-width: var(--border-width);
 }
 
-/* A dialog opened from the map colours its own (an enemy's moons, HealthMoons). */
+/* A dialog opened from the map colours its own (an enemy's health, PointsLeft). */
 #map svg:not(dialog *) circle {
   fill: var(--color-accent);
 }
@@ -1029,9 +1046,9 @@
   width: 100%;
   min-height: var(--touch-target);
   padding: 0 var(--space-2);
-  border: var(--border-width) dashed var(--color-border);
-  border-radius: var(--radius);
-  background: var(--color-surface);
+  border: var(--button-line);
+  border-radius: var(--pen-round);
+  background: var(--button-face);
   color: var(--color-text);
   font: inherit;
   text-align: start;
@@ -1136,21 +1153,16 @@
  * Empty space in the Cosmos (`EmptySpaceTile`): a facedown card in the tile's place, dark under
  * the revealed tiles' hatch, its caption faint, so it reads as a card back and not a location.
  */
-#map svg g[data-empty-space] > rect:first-child {
-  fill: var(--color-card-face);
-  stroke: var(--color-border);
-  stroke-width: var(--border-width);
-  rx: var(--empty-space-radius);
-}
-
-#map svg g[data-empty-space] > rect + rect {
-  fill: url(#card-art-revealed);
-  stroke: none;
-  rx: var(--empty-space-radius);
+#map svg g[data-empty-space] > image {
+  clip-path: inset(0 round var(--empty-space-radius));
+  filter: var(--piece-shadow);
 }
 
 #map svg g[data-empty-space] > text {
-  fill: var(--color-text-muted);
+  fill: var(--color-token-text);
+  stroke: var(--color-face-shroud);
+  stroke-width: var(--empty-space-caption-halo);
+  paint-order: stroke;
   font-size: var(--empty-space-caption);
   font-style: italic;
   text-anchor: middle;
@@ -1219,10 +1231,10 @@
   max-width: calc(100% - 2 * var(--space-3));
   margin: 0 auto;
   padding: var(--space-1) var(--space-3);
-  border: var(--border-width) solid var(--color-accent);
-  border-radius: var(--radius-pill);
-  background: var(--color-accent);
-  color: var(--color-accent-text);
+  border: var(--border-width) solid var(--color-paper-rim);
+  border-radius: var(--slip-round);
+  background: var(--guide-paper);
+  color: var(--color-ink);
   font-size: var(--font-size-note);
   text-align: center;
 }
@@ -1238,8 +1250,7 @@
 }
 
 #map svg g[data-free-place][data-priced] > g > foreignObject > p {
-  background: var(--color-surface);
-  color: var(--color-text);
+  opacity: var(--disabled-opacity);
 }
 
 /*
@@ -1253,19 +1264,20 @@
 }
 
 /*
- * A lane of the locations in front of one investigator (`MapLane`, MC8.21): a faint frame behind
+ * A lane of the locations in front of one investigator (`MapLane`, MC8.21): a shaded patch of table behind
  * its tiles with the investigator's portrait and name in its head, in the table's own colours
- * rather than a card's. While the investigator whose turn it is can't enter it, the frame is
- * dashed, the head names who can't, and a scrim greys the tiles (`LaneShade`), letting taps through.
+ * rather than a card's. While the investigator whose turn it is can't enter it, the patch is
+ * outlined in dashes, the head names who can't, and a scrim greys the tiles (`LaneShade`), letting taps through.
  */
 #map svg [data-lane] > rect[data-part='frame'] {
   fill: var(--lane-fill);
-  stroke: var(--color-border);
-  stroke-width: var(--lane-stroke);
+  stroke: none;
   rx: var(--lane-radius);
 }
 
 #map svg [data-lane][data-blocked] > rect[data-part='frame'] {
+  stroke: var(--color-border);
+  stroke-width: var(--lane-stroke);
   stroke-dasharray: var(--free-place-dash);
 }
 

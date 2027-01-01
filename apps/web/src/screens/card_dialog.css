@@ -369,40 +369,27 @@
   mask: var(--stat-symbol) center / contain no-repeat;
 }
 
-/* An enemy's health is its moons, which need no symbol beside them. */
-#app dialog[data-shell] > article > dl > div:has(> dd > svg) {
+/* An enemy's health is what is left on the printed heart, which needs no symbol beside it. */
+#app dialog[data-shell] > article > dl > div:has([data-points]) {
   grid-template-areas: 'value' 'label';
   grid-template-columns: auto;
 }
 
-#app dialog[data-shell] > article > dl > div[data-stat-symbol]:has(> dd > svg)::after {
+#app dialog[data-shell] > article > dl > div[data-stat-symbol]:has([data-points])::after {
   content: none;
 }
 
-#app dialog[data-shell] > article > dl dd > svg {
-  --moon-lines: 1;
-  display: block;
-  height: calc(var(--moon-line-height) * var(--moon-lines));
-  min-height: var(--card-stat-size);
-  filter: var(--moon-glow);
+#app dialog[data-shell] > article > dl [data-points] {
+  --points-size: var(--points-size-page);
 }
 
-#app dialog[data-shell] > article > dl dd > svg[data-lines='2'] {
-  --moon-lines: 2;
-}
-
-#app dialog[data-shell] > article > dl dd > svg stop {
-  stop-color: var(--color-moon-light);
-}
-
-#app dialog[data-shell] > article > dl dd > svg stop:last-child {
-  stop-color: var(--color-moon);
-}
-
-#app dialog[data-shell] > article > dl dd > svg > circle[data-empty] {
-  fill: none;
-  stroke: var(--color-moon-ring);
-  stroke-width: var(--moon-ring-width);
+/* On paper a changed number and the ring take darker colours, and what is taken a brown shade of the page. */
+#app dialog[data-shell] > article {
+  --color-points-health: var(--color-points-health-paper);
+  --color-points-sanity: var(--color-points-sanity-paper);
+  --color-points-taken: var(--color-points-taken-paper);
+  --color-change-helps: var(--color-change-helps-paper);
+  --color-change-hurts: var(--color-change-hurts-paper);
 }
 
 #app dialog[data-shell] > article > dl > div[data-stat-symbol='fight'] {

@@ -1,6 +1,6 @@
 /*
  * The counters of the investigator a dialog is about (ActorCounters), under its title: the panel's
- * tokens and printed heart and brain in one centred row, small enough to leave the page to the
+ * tokens and heart and brain (PointsLeft) in one centred row, small enough to leave the page to the
  * dialog's own content. Their names stay for screen readers only, as on the investigator card.
  */
 #app [data-counters] > dl {
@@ -18,19 +18,4 @@
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
-}
-
-/*
- * The heart and brain as printed on the investigator card, in every card theme: the page is one of
- * the case's papers, not a card drawn in the theme's colours. Their number takes the printed digits'
- * white book serif, as on the investigator card in the card pictures theme (investigator_face.css).
- */
-#app [data-counters] dd > [data-printed] [data-symbol] {
-  display: none;
-}
-
-#app [data-counters] dd > [data-printed] > data {
-  color: var(--color-scan-symbol-number);
-  font-family: var(--font-family-label);
-  font-weight: normal;
 }

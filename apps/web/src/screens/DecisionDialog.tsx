@@ -16,12 +16,7 @@ import {
 } from '@arkham/engine';
 import { assertNever, sum } from '@arkham/util';
 import { ResolvingCard } from '../encounter/ResolvingCard';
-import {
-  DifficultyTerms,
-  SkillTestBlock,
-  Stepper,
-  useSkillTest,
-} from '../investigators/TestCalculation';
+import { SkillTestBlock, Stepper, useSkillTest } from '../investigators/TestCalculation';
 import type { ClueSpend, DecisionAmounts } from '../state/gameActions';
 import { CardDialog } from './CardDialog';
 import { CosmosCardNote } from './CosmosCardNote';
@@ -320,7 +315,6 @@ function AnswerPage({
           {t('decision.test', { skill: t(`skill.${test.skill}`), difficulty: test.difficulty })}
         </p>
       )}
-      {run && <DifficultyTerms board={board} trace={run.result.trace} />}
       {run && tested !== undefined && (
         <SkillTestBlock board={board} investigator={board.investigator(tested)} run={run} />
       )}

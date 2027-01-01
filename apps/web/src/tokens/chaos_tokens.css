@@ -3,19 +3,20 @@
  * like the game's tokens (`game_tokens.css`); the symbol or number lies on it.
  */
 :root,
-[data-token-set='resin'] {
-  --chaos-face-number: url('./resin/chaos_number.svg');
-  --chaos-face-skull: url('./resin/chaos_skull.svg');
-  --chaos-face-cultist: url('./resin/chaos_cultist.svg');
-  --chaos-face-tablet: url('./resin/chaos_tablet.svg');
-  --chaos-face-elder-thing: url('./resin/chaos_elder_thing.svg');
-  --chaos-face-auto-fail: url('./resin/chaos_auto_fail.svg');
-  --chaos-face-elder-sign: url('./resin/chaos_elder_sign.svg');
-  --chaos-face-bless: url('./resin/chaos_bless.svg');
-  --chaos-face-curse: url('./resin/chaos_curse.svg');
-  --chaos-face-frost: url('./resin/chaos_frost.svg');
-  --chaos-numeral-share: var(--chaos-resin-numeral-share);
-  --chaos-symbol-share: var(--chaos-resin-symbol-share);
+[data-token-set='enamel'] {
+  --chaos-face-number: url('./enamel/chaos_number.webp');
+  --chaos-face-skull: url('./enamel/chaos_skull.webp');
+  --chaos-face-cultist: url('./enamel/chaos_cultist.webp');
+  --chaos-face-tablet: url('./enamel/chaos_tablet.webp');
+  --chaos-face-elder-thing: url('./enamel/chaos_elder_thing.webp');
+  --chaos-face-auto-fail: url('./enamel/chaos_auto_fail.webp');
+  --chaos-face-elder-sign: url('./enamel/chaos_elder_sign.webp');
+  --chaos-face-bless: url('./enamel/chaos_bless.webp');
+  --chaos-face-curse: url('./enamel/chaos_curse.webp');
+  --chaos-face-frost: url('./enamel/chaos_frost.webp');
+  --chaos-numeral-share: var(--chaos-enamel-numeral-share);
+  --chaos-symbol-share: var(--chaos-enamel-symbol-share);
+  --chaos-ink: var(--color-chaos-ink-enamel);
 }
 
 /* Cardboard: every token the same black disc, as in the box. */
@@ -32,6 +33,7 @@
   --chaos-face-frost: var(--chaos-face-number);
   --chaos-numeral-share: var(--chaos-cardboard-numeral-share);
   --chaos-symbol-share: var(--chaos-cardboard-symbol-share);
+  --chaos-ink: var(--color-chaos-ink);
 }
 
 [data-chaos-face] {
@@ -44,7 +46,7 @@
   width: var(--chaos-token-size);
   height: var(--chaos-token-size);
   background: var(--chaos-face) center / contain no-repeat;
-  color: var(--color-chaos-ink);
+  color: var(--chaos-ink);
   font-family: var(--font-family-print);
   font-size: calc(var(--chaos-token-size) * var(--chaos-numeral-share));
   font-weight: bold;

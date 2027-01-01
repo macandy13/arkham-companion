@@ -172,7 +172,7 @@ describe('InvestigatorBar', () => {
     rerender(bar());
 
     const health = within(panel('alder')).getByRole('img', { name: '3/7' });
-    expect(health.getAttribute('data-delta')).toBe('−1');
+    expect(health.querySelector('data')?.dataset.delta).toBe('−1');
   });
 
   it('shows the four skills in the printed order, each named for screen readers', () => {
@@ -202,7 +202,7 @@ describe('InvestigatorBar', () => {
     ]);
   });
 
-  it('shows a boosted skill with its boost beside it, the printed value told apart', () => {
+  it('shows a boosted skill in green beside its printed value, struck', () => {
     const table = PlayTable.start(
       newGame()
         .withLocation(study, blankLocation('study'))
@@ -223,12 +223,48 @@ describe('InvestigatorBar', () => {
     );
 
     const combat = within(panel('alder')).getByRole('button', { name: 'Combat 3, boosted +2' });
-    expect(
-      [...combat.querySelectorAll('data')].map((data) => [data.value, data.textContent]),
-    ).toEqual([
-      ['3', '3'],
-      ['2', '+2'],
-    ]);
+    expect(combat.querySelector('s')?.textContent).toBe('1');
+    const now = combat.querySelector('data');
+    expect(now?.textContent).toBe('3');
+    expect(now?.dataset.change).toBe('helps');
+  });
+
+  it('strikes the printed skill, not the boosted one, when a card in the threat area lowers it', () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(study, blankLocation('study'))
+        .withInvestigator(alder, {
+          locationId: study,
+          skills: { willpower: 4, intellect: 3, combat: 3, agility: 2 },
+        })
+        .withCard(
+          instanceId('dread'),
+          blankTreachery('dread', {
+            modifiers: [
+              { value: 'willpower', of: 'threatArea', by: -1 },
+              { value: 'combat', of: 'threatArea', by: -1 },
+            ],
+          }),
+          threatAreaOf(alder),
+        ),
+    );
+    table.play({
+      type: 'ManualAdjust',
+      adjustment: { kind: 'skillBoost', investigatorId: alder, skill: 'combat', delta: 1 },
+    });
+
+    render(
+      <PlayingOn table={table}>
+        <InvestigatorBar board={table.board} />
+      </PlayingOn>,
+    );
+
+    const willpower = within(panel('alder')).getByRole('button', { name: 'Willpower 3' });
+    expect(willpower.querySelector('s')?.textContent).toBe('4');
+    expect(willpower.querySelector('data')?.dataset.change).toBe('hurts');
+    // The boost makes up for the card, so the skill is the printed 3 again.
+    const combat = within(panel('alder')).getByRole('button', { name: 'Combat 3, boosted +1' });
+    expect(combat.textContent).toBe('3');
   });
 
   it('shows the card picture once it has loaded, landscape like the card', async () => {
@@ -1977,10 +2013,7 @@ describe('InvestigatorBar', () => {
 
       const threatArea = within(panel('alder')).getByRole('list', { name: 'Threat area' });
       const cards = within(threatArea).getAllByRole('listitem');
-      expect(cards.map((card) => card.textContent)).toEqual([
-        'dissonant_voices',
-        'ghoul_minion1/3',
-      ]);
+      expect(cards.map((card) => card.textContent)).toEqual(['dissonant_voices', 'ghoul_minion1']);
       expect(cards[1]?.getAttribute('aria-label')).toBe(
         'ghoul_minion, 1 of 3 health left, 2 damage',
       );
@@ -2049,7 +2082,7 @@ describe('InvestigatorBar', () => {
 
       const threatArea = within(panel('alder')).getByRole('list', { name: 'Threat area' });
       const healthLeft = within(threatArea).getByRole('listitem').querySelector('data');
-      expect(healthLeft?.textContent).toBe('2/3');
+      expect(healthLeft?.textContent).toBe('2');
       expect(healthLeft?.dataset.delta).toBe('−1');
     });
 

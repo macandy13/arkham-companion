@@ -21,10 +21,11 @@ export function isLightSkin(skin: TableSkin): boolean {
 }
 
 /**
- * How the game's tokens look (MD.8, `GameToken`): `resin` the fans' resin domes, glossy with a
- * bronze rim; `cardboard` the box's matte die-cut tokens, its resources hexagons.
+ * How the game's tokens look (MD.8, `GameToken`): `enamel` dark enamel in a thin bronze
+ * rim, the default, which a device that saved the former resin domes falls back to; `cardboard`
+ * the box's matte die-cut tokens, its resources hexagons.
  */
-export const TOKEN_SETS = ['resin', 'cardboard'] as const;
+export const TOKEN_SETS = ['enamel', 'cardboard'] as const;
 export type TokenSet = (typeof TOKEN_SETS)[number];
 
 /**
@@ -117,7 +118,7 @@ export const DEFAULT_SETTINGS: Settings = {
   ownedPacks: [],
   cardLanguage: 'en',
   tableSkin: 'deep',
-  tokenSet: 'resin',
+  tokenSet: 'enamel',
   cardTheme: 'exact',
   enemyTokens: 'art',
   chaosDraw: 'app',

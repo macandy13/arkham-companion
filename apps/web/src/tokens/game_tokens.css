@@ -1,24 +1,25 @@
 /*
  * The game's tokens (MD.8a, `GameToken`): each face is our own drawing of the token on the table,
- * in the player's token set. A set is a group of custom properties on the nearest
+ * in the player's token set; the enamel damage and horror hold the printed heart and brain cut from
+ * scans (`symbols/printed_heart.png`, `printed_brain.png`). A set is a group of custom properties on the nearest
  * `data-token-set`, so a preview of the other set (Settings) can sit inside the chosen one; the
- * root carries the resin dome set until the settings say otherwise (`applySettings`).
+ * root carries the enamel set until the settings say otherwise (`applySettings`).
  */
 :root,
-[data-token-set='resin'] {
-  --token-face-clue: url('./resin/clue.svg');
-  --token-face-doom: url('./resin/doom.svg');
-  --token-face-damage: url('./resin/damage.svg');
-  --token-face-horror: url('./resin/horror.svg');
-  --token-face-resource: url('./resin/resource.svg');
-  --token-face-breach: url('./resin/breach.svg');
-  --token-plain-clue: url('./resin/clue_plain.svg');
-  --token-plain-doom: url('./resin/doom_plain.svg');
-  --token-plain-damage: url('./resin/damage_plain.svg');
-  --token-plain-horror: url('./resin/horror_plain.svg');
-  --token-plain-resource: url('./resin/resource_plain.svg');
-  --token-plain-breach: url('./resin/breach_plain.svg');
-  --token-drawn-resin: inline;
+[data-token-set='enamel'] {
+  --token-face-clue: url('./enamel/clue.webp');
+  --token-face-doom: url('./enamel/doom.webp');
+  --token-face-damage: url('./enamel/damage.webp');
+  --token-face-horror: url('./enamel/horror.webp');
+  --token-face-resource: url('./enamel/resource.webp');
+  --token-face-breach: url('./enamel/breach.webp');
+  --token-plain-clue: url('./enamel/clue_plain.webp');
+  --token-plain-doom: url('./enamel/doom_plain.webp');
+  --token-plain-damage: url('./enamel/damage_plain.webp');
+  --token-plain-horror: url('./enamel/horror_plain.webp');
+  --token-plain-resource: url('./enamel/resource_plain.webp');
+  --token-plain-breach: url('./enamel/breach_plain.webp');
+  --token-drawn-enamel: inline;
   --token-drawn-cardboard: none;
 }
 
@@ -36,7 +37,7 @@
   --token-plain-horror: url('./cardboard/horror_plain.svg');
   --token-plain-resource: url('./cardboard/resource_plain.svg');
   --token-plain-breach: url('./cardboard/breach_plain.svg');
-  --token-drawn-resin: none;
+  --token-drawn-enamel: none;
   --token-drawn-cardboard: inline;
 }
 
@@ -139,8 +140,8 @@
  * A token in a drawing (`SvgGameToken`) carries the faces of both sets, since an SVG image takes
  * its file from markup; each set shows only its own.
  */
-[data-svg-game-token] > image[data-token-face='resin'] {
-  display: var(--token-drawn-resin);
+[data-svg-game-token] > image[data-token-face='enamel'] {
+  display: var(--token-drawn-enamel);
 }
 
 [data-svg-game-token] > image[data-token-face='cardboard'] {

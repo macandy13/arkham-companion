@@ -15,9 +15,7 @@ import { deltaText, useCountChange } from '../screens/countChange';
 import type { TokenDragHandlers } from '../screens/useTokenDrag';
 import { useReturnToPool } from '../screens/useReturnToPool';
 import { GameToken, type GameTokenKind } from '../tokens/GameToken';
-import { PipRing } from './PipRing';
-import printedHeart from '../symbols/printed_heart.png';
-import printedBrain from '../symbols/printed_brain.png';
+import { PointsLeft, PrintedSymbol } from './PointsLeft';
 import { useClueDrag } from './useClueDrag';
 import { CounterBubble, type BubbleSide } from '../screens/CounterBubble';
 import { useDoubleTap } from '../screens/useDoubleTap';
@@ -38,14 +36,14 @@ export function Counters({
   board,
   investigator,
   whole = false,
-  look = 'printed',
+  look = 'card',
 }: {
   /** The board a clue dragged off the card lands on (`useClueDrag`). */
   board: BoardView;
   investigator: InvestigatorView;
   /** On the whole card (`InvestigatorCard`), which shows the hand size even at the printed 8. */
   whole?: boolean;
-  look?: HealthLook;
+  look?: CounterLook;
 }) {
   const { actions, busy } = usePlay();
   const { t } = useTranslation();
@@ -138,7 +136,7 @@ export function Counters({
           label={t('investigators.health')}
           value={health - damage}
           shown={t('investigators.left', { left: health - damage, max: health })}
-          {...(look === 'printed' && { printed: { max: health, taken: damage } })}
+          printed={{ max: health, taken: damage, look }}
           drag={dragOff(damage, damageBack.handlers)}
           {...bubbleFor('health')}
         />
@@ -147,7 +145,7 @@ export function Counters({
           label={t('investigators.sanity')}
           value={sanity - horror}
           shown={t('investigators.left', { left: sanity - horror, max: sanity })}
-          {...(look === 'printed' && { printed: { max: sanity, taken: horror } })}
+          printed={{ max: sanity, taken: horror, look }}
           drag={dragOff(horror, horrorBack.handlers)}
           {...bubbleFor('sanity')}
         />
@@ -225,11 +223,11 @@ export function statusLine(
 }
 
 /**
- * How the counters show health and sanity: `printed`, the card's heart and brain in a ring of a pip
- * per point (`PipRing`), or as `tokens` beside a number like the other counters, on the panel's
- * portrait, which has no printed card under it.
+ * How the counters show health and sanity: on the drawn `card`, whose themes choose between our
+ * drawing of the heart and brain and the printed ones, or `bare` on the table and on paper, the
+ * printed ones as on every other card (`PointsLeft`).
  */
-type HealthLook = 'printed' | 'tokens';
+export type CounterLook = 'card' | 'bare';
 
 /**
  * The counters of an investigator's panel, which the stylesheet gives their icons by. A double tap
@@ -249,8 +247,8 @@ interface Bubble {
 
 /**
  * The token each counter counts (MD.8b), which it shows its count on. Health and sanity count the
- * damage and horror taken, but show what is left, on their printed symbol instead of the token where
- * the card is drawn (`HealthLook`).
+ * damage and horror taken, but show what is left, so they show their printed symbol instead of the
+ * token (`PointsLeft`, `PrintedSymbol`).
  */
 const STAT_TOKENS: Record<Exclude<StatKind, 'handSize'>, GameTokenKind> = {
   health: 'damage',
@@ -267,8 +265,8 @@ const STAT_TOKENS: Record<Exclude<StatKind, 'handSize'>, GameTokenKind> = {
  * token (`GameToken`, `STAT_TOKENS`). With `printed`, health and sanity show as the card prints them:
  * an anatomical heart or a brain with what is left on it, in a ring of a pip per point of the
  * printed maximum whose last pips, the damage or horror taken, are greyed (`PipRing`); the whole is
- * one image named by `shown` ("4/7"). The symbol also holds the printed heart or brain without
- * its number (`PRINTED_ART`), which the card pictures theme shows in place of our drawing. A
+ * one image named by `shown` ("4/7"). The symbol holds our drawing for the whole card and the
+ * printed heart or brain without its number for everywhere else (`PrintedSymbol`). A
  * change of the count while it shows plays its effect (`useCountChange`).
  */
 function Stat({
@@ -286,7 +284,7 @@ function Stat({
   short?: string;
   value: number;
   shown?: string;
-  printed?: { max: number; taken: number };
+  printed?: { max: number; taken: number; look: CounterLook };
   /**
    * Makes a token draggable off the count (`useTokenDrag`), marked `data-drag` with its kind: off
    * the printed heart or brain for health and sanity, where the damage or horror lies.
@@ -305,7 +303,15 @@ function Stat({
     <div data-stat={kind}>
       <dt>{short ? <abbr title={label}>{short}</abbr> : label}</dt>
       <dd>
-        {printed ? (
+        {printed?.look === 'bare' ? (
+          <span role="img" aria-label={shown} data-drag={drag && kind} {...drag} {...bubble}>
+            <PointsLeft
+              kind={kind === 'health' ? 'health' : 'sanity'}
+              left={value}
+              max={printed.max}
+            />
+          </span>
+        ) : printed ? (
           <span
             role="img"
             aria-label={shown}
@@ -314,18 +320,18 @@ function Stat({
             {...drag}
             {...bubble}
           >
-            <svg viewBox={PRINTED_SYMBOL_VIEW_BOX} aria-hidden="true">
-              {kind === 'health' ? (
-                <Heart centre={origin} scale={1} />
-              ) : (
-                <Brain centre={origin} scale={1} />
-              )}
-              <image
-                data-printed-art=""
-                {...PRINTED_ART[kind === 'health' ? 'health' : 'sanity']}
-              />
-              <PipRing max={printed.max} taken={printed.taken} radius={PIP_RING_RADIUS} />
-            </svg>
+            <PrintedSymbol
+              kind={kind === 'health' ? 'health' : 'sanity'}
+              max={printed.max}
+              taken={printed.taken}
+              drawing={
+                kind === 'health' ? (
+                  <Heart centre={origin} scale={1} />
+                ) : (
+                  <Brain centre={origin} scale={1} />
+                )
+              }
+            />
             <data key={change?.key} value={value} data-delta={deltaText(change)}>
               {value}
             </data>
@@ -351,56 +357,4 @@ function Stat({
       </dd>
     </div>
   );
-}
-
-/** The square around the heart's and brain's drawings (`Heart`, `Brain`), centred on the origin. */
-const PRINTED_SYMBOL_VIEW_BOX = '-15 -15 30 30';
-
-/** The pips' circle round the heart or brain, in its drawing's units: just clear of the symbol. */
-const PIP_RING_RADIUS = 17;
-
-/** The symbol's size in scan units, which must stay in step with `--investigator-symbol-size`. */
-const SYMBOL_SCAN_SIZE = 36;
-
-/** The width of the symbol's own units (`PRINTED_SYMBOL_VIEW_BOX`). */
-const SYMBOL_UNITS = 30;
-
-/**
- * How many scan units (`--scan-unit`, a 419th of the card's width) one unit of the symbol is, on
- * the banner and the whole card alike.
- */
-const SCAN_UNITS_PER_SYMBOL_UNIT = SYMBOL_SCAN_SIZE / SYMBOL_UNITS;
-
-/**
- * The printed heart and brain without their number, for the card pictures theme: combined from
- * the ArkhamDB scans of 56 investigators, each pixel taken from the scans whose printed maximum
- * leaves it uncovered. Each is placed by the box it was cut from on the scan (in scan units),
- * relative to where the scan prints the symbol's centre, so on the whole card it lies exactly
- * over the printed one and covers its maximum.
- */
-const PRINTED_ART = {
-  health: printedArt(
-    printedHeart,
-    { left: 289, top: 240, right: 321, bottom: 275 },
-    { x: 305, y: 258 },
-  ),
-  sanity: printedArt(
-    printedBrain,
-    { left: 328, top: 242, right: 367, bottom: 275 },
-    { x: 347, y: 259 },
-  ),
-};
-
-function printedArt(
-  href: string,
-  box: { left: number; top: number; right: number; bottom: number },
-  centre: { x: number; y: number },
-) {
-  return {
-    href,
-    x: (box.left - centre.x) / SCAN_UNITS_PER_SYMBOL_UNIT,
-    y: (box.top - centre.y) / SCAN_UNITS_PER_SYMBOL_UNIT,
-    width: (box.right - box.left) / SCAN_UNITS_PER_SYMBOL_UNIT,
-    height: (box.bottom - box.top) / SCAN_UNITS_PER_SYMBOL_UNIT,
-  };
 }
