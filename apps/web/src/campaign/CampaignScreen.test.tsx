@@ -553,6 +553,21 @@ describe('CampaignScreen', () => {
     click.mockRestore();
   });
 
+  it('opens the history of the log from the app bar menu', async () => {
+    const { gameStore, campaignId } = await storeCampaign(() => [
+      { type: 'XpChanged', code: roland, account: 'earned', delta: 2 },
+    ]);
+    renderLog(gameStore, `/campaign/${campaignId}`);
+    const appBar = screen.getByRole('banner');
+    await screen.findByRole('heading', { name: 'Night of the Zealot' });
+
+    fireEvent.click(within(appBar).getByRole('button', { name: 'Menu' }));
+    fireEvent.click(within(appBar).getByRole('button', { name: 'History' }));
+
+    const history = await screen.findByRole('dialog', { name: 'Campaign log history' });
+    expect(history.textContent).toContain('Roland Banks earns 2 experience');
+  });
+
   it('leads its way back to the game whose menu opened it', async () => {
     const { gameStore, campaignId } = await storeCampaign(() => []);
 

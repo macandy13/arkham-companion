@@ -179,6 +179,69 @@ export function childrenOfBloodInterludeDueEvents(
 }
 
 /**
+ * A Night of the Zealot campaign on Easy with `team` as the steps the app stored (`StoredStep`):
+ * started, then The Gathering's resolution 1 written three hours later, each earning the 4
+ * victory points of the Ghoul Priest, Attic and Cellar plus its 2 bonus experience, then the
+ * first investigator's spending of 3 experience written by hand the next morning.
+ */
+export function gatheringWonSteps(
+  campaignId: string,
+  team: readonly LoggedInvestigator[],
+): StoredStep[] {
+  const r1 = {
+    kind: 'resolution',
+    scenarioId: 'the-gathering',
+    outcome: { kind: 'resolution', id: 'R1' },
+  };
+  const ghoulPriest = '01116';
+  const attic = '01113';
+  const cellar = '01114';
+  const from = {
+    printed: 2,
+    victory: [
+      { card: ghoulPriest, points: 2 },
+      { card: attic, points: 1 },
+      { card: cellar, points: 1 },
+    ],
+    perCard: 0,
+  };
+  const [first] = team;
+  return [
+    { minutesAfter: 0, events: [zealotStarted(campaignId, team)] },
+    {
+      minutesAfter: 180,
+      cause: r1,
+      events: [
+        { type: 'StoryRecorded', key: 'houseStillStanding', value: { kind: 'flag', value: false } },
+        ...team.map(({ code }) => ({
+          type: 'XpChanged',
+          code,
+          account: 'earned',
+          delta: 6,
+          from,
+        })),
+        { type: 'ScenarioPlayed', scenarioId: 'the-gathering', outcome: r1.outcome },
+        { type: 'ScenarioPositionChanged', position: 1 },
+      ],
+    },
+    {
+      minutesAfter: 900,
+      events: first ? [{ type: 'XpChanged', code: first.code, account: 'spent', delta: 3 }] : [],
+    },
+  ];
+}
+
+/**
+ * One undo group of a stored campaign log: its events, written `minutesAfter` the campaign's first
+ * step (`STORED_AT`), for `cause` (a resolution or an interlude; none for the players' own).
+ */
+export interface StoredStep {
+  readonly minutesAfter: number;
+  readonly cause?: unknown;
+  readonly events: readonly unknown[];
+}
+
+/**
  * When every stored campaign event happened. Fixed, because the log's "Campaign over" heading
  * prints the date the campaign ended, and a screenshot of it must not change with the day.
  */
@@ -194,6 +257,20 @@ export async function openStoredCampaign(
   title: string,
   events: (campaignId: string) => unknown[],
 ): Promise<void> {
+  await openStoredCampaignSteps(page, title, (campaignId) => [
+    { minutesAfter: 0, events: events(campaignId) },
+  ]);
+}
+
+/**
+ * `openStoredCampaign` for a log stored as several steps (`StoredStep`), each its own undo group
+ * with its time and cause, as the log's history shows them.
+ */
+export async function openStoredCampaignSteps(
+  page: Page,
+  title: string,
+  steps: (campaignId: string) => StoredStep[],
+): Promise<void> {
   await page.goto('/#/');
   // Dexie's schema version 3 is IndexedDB version 30.
   await page.waitForFunction(async () =>
@@ -203,7 +280,7 @@ export async function openStoredCampaign(
   );
   const campaignId = 'e2e-campaign';
   await page.evaluate(
-    async ({ campaignId, title, events, now }) => {
+    async ({ campaignId, title, steps, now }) => {
       const db = await new Promise<IDBDatabase>((resolve, reject) => {
         const request = indexedDB.open('arkham-companion');
         request.onsuccess = () => resolve(request.result);
@@ -215,20 +292,27 @@ export async function openStoredCampaign(
         title,
         createdAt: now,
         updatedAt: now,
-        lastSeq: events.length,
+        lastSeq: steps.flatMap((step) => step.events).length,
       });
-      events.forEach((event, i) =>
-        write
-          .objectStore('campaignEvents')
-          .put({ campaignId, seq: i + 1, timestamp: now, commandId: 'e2e', event }),
-      );
+      steps
+        .flatMap(({ minutesAfter, cause, events }, step) =>
+          events.map((event) => ({
+            timestamp: now + minutesAfter * 60_000,
+            commandId: `e2e-${step}`,
+            event,
+            ...(cause === undefined ? {} : { cause }),
+          })),
+        )
+        .forEach((stored, i) =>
+          write.objectStore('campaignEvents').put({ campaignId, seq: i + 1, ...stored }),
+        );
       await new Promise<void>((resolve, reject) => {
         write.oncomplete = () => resolve();
         write.onerror = () => reject(write.error ?? new Error('Could not store the campaign'));
       });
       db.close();
     },
-    { campaignId, title, events: events(campaignId), now: STORED_AT },
+    { campaignId, title, steps: steps(campaignId), now: STORED_AT },
   );
   await page.goto(`/#/campaign/${campaignId}`);
   await waitUntilSettled(page);
