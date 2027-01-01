@@ -361,6 +361,25 @@ describe('In Too Deep streets', () => {
 
     expect(table.board.locationOf(roland)).toBe(house);
   });
+
+  it('offers Roland, holding a key at Marsh Refinery, the House on Water Street and Fish Street Bridge but not New Church Green behind its barriers', () => {
+    const table = started();
+    rolandsTurn(table);
+    rolandAt(table, marsh);
+    table.play({
+      type: 'MoveKey',
+      key: 'red',
+      to: { kind: 'investigator', investigatorId: roland },
+    });
+    table.play({ type: 'ChangeBarriers', between: [marsh, house], delta: -1 });
+
+    table.useCardAction(roland, marsh);
+
+    expect(table.board.decisions.at(-1)?.options).toEqual([
+      'The House on Water Street',
+      'Fish Street Bridge',
+    ]);
+  });
 });
 
 describe('In Too Deep cards that move investigators and barriers', () => {
