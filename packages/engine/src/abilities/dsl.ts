@@ -3766,14 +3766,26 @@ export function turnOver(card: InstanceId | RelativeCard): FlipCard & AbilityEff
 
 /**
  * "Replace it with its Spectral version": `version`, out of play, takes the card's place
- * (`SwapCard`), the card's tokens leaving with it unless `tokens` moves them.
+ * (`SwapCard`), the card's tokens leaving with it unless `tokens` moves them. On a card the two
+ * are references: "find the set-aside Spectral version of the Entry Hall and swap them" is
+ * `swapFor(onlyCopy(entryHall), setAsideCopy(spectralEntryHall), 'move')`.
  */
 export function swapFor(
   card: InstanceId,
   version: InstanceId,
+  tokens?: NonNullable<SwapCard['tokens']>,
+): SwapCard;
+export function swapFor(
+  card: RelativeCard,
+  version: RelativeCard,
+  tokens?: NonNullable<SwapCard['tokens']>,
+): AbilityEffect;
+export function swapFor(
+  card: InstanceId | RelativeCard,
+  version: InstanceId | RelativeCard,
   tokens: NonNullable<SwapCard['tokens']> = 'leave',
-): SwapCard {
-  return { type: 'SwapCard', cardId: card, versionId: version, tokens };
+): SwapCard & AbilityEffect {
+  return { type: 'SwapCard', cardId: card, versionId: version, tokens } as SwapCard & AbilityEffect;
 }
 
 /**

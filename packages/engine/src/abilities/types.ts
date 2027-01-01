@@ -856,6 +856,7 @@ export type AbilityCommand =
           | 'MoveCard'
           | 'RevealLocation'
           | 'FlipCard'
+          | 'SwapCard'
           | 'SpawnEnemy'
           | 'DefeatEnemy'
           | 'MoveEnemy'

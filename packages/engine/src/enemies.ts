@@ -15,6 +15,7 @@ import type { InstanceId, InvestigatorId } from './ids';
 import { cardsInZone, matchesCard, requireCard, traitsOf, type CardFilter } from './lookup';
 import { playerOrder, findInvestigator } from './investigators';
 import { cardHasKeyword } from './card_keywords';
+import type { KeywordName } from './keywords';
 import { CommandRejected } from './rejection';
 import { pursuit, victoryDisplay } from './zone';
 import { isEnemyRestricted } from './restrictions';
@@ -239,8 +240,10 @@ export function enemiesAt(
  * with `exhausted` ("while there is an exhausted enemy at Canals of Tenochtitlán"), only those without
  * any `withoutToken` ("the nearest enemy with no doom on it") and only those with at least one
  * `withToken` ("the [[Cultist]] enemy with the most doom on it", when none of them has any, means
- * none), and only those doom can be placed on with `takesDoom` (Arousing Suspicions' "if no doom was
- * placed": Handcuffs keeps it off, `isEnemyRestricted`). Card data adds where they are and
+ * none), only those doom can be placed on with `takesDoom` (Arousing Suspicions' "if no doom was
+ * placed": Handcuffs keeps it off, `isEnemyRestricted`), and only those with `keyword` now,
+ * printed or given (`cardHasKeyword`: "each ready [[Silver Twilight]] enemy with the aloof
+ * keyword", Escape the Cage). Card data adds where they are and
  * whom they are engaged with (`EachEnemyFilter`).
  */
 export interface EnemyFilter extends CardFilter {
@@ -250,6 +253,7 @@ export interface EnemyFilter extends CardFilter {
   withoutToken?: TokenKind;
   withToken?: TokenKind;
   takesDoom?: true;
+  keyword?: KeywordName;
 }
 
 /** The enemies on the table that `filter` matches, in card order. */
@@ -266,7 +270,8 @@ export function enemiesMatching(
       (filter.exhausted === undefined || card.exhausted) &&
       (filter.withoutToken === undefined || (card.tokens[filter.withoutToken] ?? 0) === 0) &&
       (filter.withToken === undefined || (card.tokens[filter.withToken] ?? 0) > 0) &&
-      (filter.takesDoom === undefined || !isEnemyRestricted(ctx, state, card, 'placeDoom')),
+      (filter.takesDoom === undefined || !isEnemyRestricted(ctx, state, card, 'placeDoom')) &&
+      (filter.keyword === undefined || cardHasKeyword(ctx, state, card, filter.keyword)),
   );
 }
 

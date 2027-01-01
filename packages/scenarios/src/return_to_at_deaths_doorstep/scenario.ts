@@ -1,7 +1,6 @@
 import {
   perInvestigator,
   scenarioId,
-  type CardCode,
   type ScenarioDefinition,
   type SetupStep,
 } from '@arkham/engine';
@@ -14,22 +13,12 @@ import {
   RETURN_TO_THE_CIRCLE_UNDONE_SET_SWAPS,
 } from '../return_to_the_circle_undone/encounter_sets';
 import { withWineCellar } from '../return_to_the_circle_undone/meiger_manor';
-import { RETURN_TO_DEATHS_DOORSTEP_CODES } from './cards';
+import { RETURN_TO_DEATHS_DOORSTEP_CODES, UNSTABLE_REALM_FOR } from './cards';
 
 const core = DEATHS_DOORSTEP_CODES;
 const shared = RETURN_TO_THE_CIRCLE_UNDONE_CODES;
 const codes = RETURN_TO_DEATHS_DOORSTEP_CODES;
 const sets = RETURN_TO_THE_CIRCLE_UNDONE_SETS;
-
-/**
- * The Realm of Death's cards the original sets aside for act 1's back, each with the Unstable
- * Realm's card that waits instead ("Set the Unstable Realm encounter set aside … instead of the
- * Realm of Death encounter set"): both sets hold two cards of two copies each.
- */
-const UNSTABLE_REALM_FOR: ReadonlyMap<CardCode, CardCode> = new Map([
-  [core.realmOfTorment, shared.unstableEnergies],
-  [core.shapesInTheMist, shared.fromTheOtherSide],
-]);
 
 /** One of At Death's Doorstep's setup steps as the Return to scenario card changes it. */
 function returnToStep(step: SetupStep): SetupStep[] {
