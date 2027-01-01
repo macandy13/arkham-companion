@@ -293,3 +293,27 @@ describe('an agenda that hands its doom on (OnAdvance.passesOn), advanced or ski
     expect(after.cards[unchanging]?.tokens.doom).toBe(4);
   });
 });
+
+describe('an act that hands its breaches on (OnAdvance.passesOn), skipped (SkipToStage)', () => {
+  it('moves the 2 breaches on the first act onto the third as it skips to act 3', () => {
+    const firstAct = instanceId('first_act');
+    const thirdAct = instanceId('third_act');
+    const { context, state } = newGame()
+      .withAct(
+        firstAct,
+        blankAct('first_act', { stage: { number: 1 }, onAdvance: { passesOn: ['breach'] } }),
+      )
+      .withAct(instanceId('second_act'), blankAct('second_act', { stage: { number: 2 } }))
+      .withAct(thirdAct, blankAct('third_act', { stage: { number: 3 } }))
+      .start();
+
+    const after = stateAfter(context, state, placeTokens(firstAct, 'breach', 2), {
+      type: 'SkipToStage',
+      deck: 'act',
+      stage: 3,
+    });
+
+    expect(after.act.current).toBe(thirdAct);
+    expect(after.cards[thirdAct]?.tokens.breach).toBe(2);
+  });
+});
