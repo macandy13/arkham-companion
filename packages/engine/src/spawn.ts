@@ -376,11 +376,12 @@ function locationOfEnemySpawn(ctx: EngineContext, state: GameState, name: string
 /**
  * At a random set-aside location, put into play on the board's first map, the only one in the
  * scenario that prints this. Like a location found by exploring it takes no cell: the map shows
- * it beside the others.
+ * it beside the others. A location an Explore found is no candidate: it only waits set aside for the
+ * players to put it into play (`CardInstance.exploredBy`).
  */
 function randomSetAsideSpawn(ctx: EngineContext, state: GameState): SpawnPlan {
   const candidates = cardsOfType(ctx, state, 'location')
-    .filter((card) => card.zone.kind === 'setAside')
+    .filter((card) => card.zone.kind === 'setAside' && card.exploredBy === undefined)
     .map((card) => card.id);
   const [mapId] = Object.keys(state.board.maps) as MapId[];
   if (candidates.length === 0 || mapId === undefined) return { kind: 'discard' };
