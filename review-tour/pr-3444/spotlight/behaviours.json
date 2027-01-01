@@ -1,0 +1,40 @@
+{
+  "head": "e18bcf8643d3c308dbc457cf963575a0bfaee151",
+  "behaviours": [
+    {
+      "texts": [
+        "Look at the other side",
+        "Look at the other side of {{name}}?",
+        "Its back tells what happens when it advances. Look only if the game tells you to, or if you do not mind spoilers."
+      ],
+      "test": "game_screen.spec.ts › The Barrier’s back shows in place once the players said yes",
+      "tablet": {
+        "after": "after-spotlight-5270e11b7df01d3e6458-26b60db82efe91498b29-0-6.png"
+      },
+      "phone": {
+        "before": "before-spotlight-phone-5270e11b7df01d3e6458-f0e9546285fe476c0f6e-0-end.png",
+        "after": "after-spotlight-phone-5270e11b7df01d3e6458-f0e9546285fe476c0f6e-0-end.png"
+      }
+    },
+    {
+      "texts": [
+        "Back to the side in play"
+      ],
+      "test": "game_screen.spec.ts › The Barrier’s back shows in place once the players said yes",
+      "tablet": {
+        "after": "after-spotlight-5270e11b7df01d3e6458-26b60db82efe91498b29-0-end.png"
+      },
+      "phone": {}
+    },
+    {
+      "texts": [],
+      "test": "game_screen.spec.ts › the Attic’s connections ticked in the menu its 1838f s the Parlor connected as a card connects them",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-screenshot_shots_game_screen.spec.ts_the-Attic_s-connections-ticked-in-the-menu-its-1838f-s-the-Parlor-connected-as-a-card-connects-them.png",
+        "after": "after-golden-screenshot_shots_game_screen.spec.ts_the-Attic_s-connections-ticked-in-the-menu-its-1838f-s-the-Parlor-connected-as-a-card-connects-them.png"
+      },
+      "phone": {}
+    }
+  ]
+}
