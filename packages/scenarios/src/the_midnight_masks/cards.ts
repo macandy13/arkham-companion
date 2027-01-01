@@ -9,7 +9,6 @@ import {
   atEndOfPhase,
   cardCode,
   cardDbWith,
-  cardImagePath,
   disengageFromEachEnemy,
   drawCards,
   drawCard,
@@ -156,17 +155,14 @@ const cultist = ['Humanoid', 'Cultist'];
  * agenda 1's reverse side.
  */
 export const theMidnightMasksCardDefs: readonly CardStats[] = [
-  {
-    ...build.agenda({
-      code: '01121a',
-      name: 'Predator or Prey?',
-      stage: 1,
-      doom: 6,
-      actions: [resignAction()],
-    }),
-    // Agenda 1's reverse side is The Masked Hunter (01121b), not an agenda back of its own.
-    backImageSrc: cardImagePath('/bundles/cards/01121b.png'),
-  },
+  build.agenda({
+    code: '01121a',
+    name: 'Predator or Prey?',
+    stage: 1,
+    doom: 6,
+    actions: [resignAction()],
+    reverseCard: '01121b',
+  }),
   build.agenda({
     code: '01122',
     name: 'Time Is Running Short',

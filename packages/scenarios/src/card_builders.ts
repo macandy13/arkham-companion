@@ -66,6 +66,11 @@ export interface AgendaOptions {
   onAdvance?: OnAdvance;
   /** The vengeance points it gains in the victory display (Shattered Aeons), as on an act. */
   vengeance?: number;
+  /**
+   * The card its reverse side is printed as, where that is a card of its own (an enemy, a location,
+   * a Bystander; `CardStats.reverseCard`): its back picture is that card's.
+   */
+  reverseCard?: string;
 }
 
 /** Card stats for a hand-entered agenda of `set`, with both printed sides. */
@@ -82,9 +87,11 @@ function agenda({
   pictures,
   onAdvance,
   vengeance,
+  reverseCard,
 }: AgendaOptions): CardStats {
   return {
     ...singleCard(code, name, set, pictures),
+    ...reverseSideOf(reverseCard, pictures),
     typeCode: 'agenda',
     stage: { number: stage },
     ...(doom === undefined ? {} : { doom: typeof doom === 'number' ? fixed(doom) : doom }),
@@ -163,6 +170,11 @@ interface ActPrintedValues {
    * carry it all along.
    */
   vengeance?: number;
+  /**
+   * The card its reverse side is printed as, where that is a card of its own (an enemy, a location,
+   * a Bystander; `CardStats.reverseCard`): its back picture is that card's.
+   */
+  reverseCard?: string;
 }
 
 /** Card stats for a hand-entered act of `set`, with both printed sides. */
@@ -181,6 +193,7 @@ function act({
   actions,
   pictures,
   vengeance,
+  reverseCard,
 }: ActOptions): CardStats {
   const threshold =
     clues === undefined
@@ -201,6 +214,7 @@ function act({
         });
   return withAdvance({
     ...singleCard(code, name, set, pictures),
+    ...reverseSideOf(reverseCard, pictures),
     typeCode: 'act',
     stage: { number: stage },
     ...(abilities ? { abilities } : {}),
@@ -208,6 +222,21 @@ function act({
     ...(rule ? { advance: rule } : {}),
     ...(vengeance === undefined ? {} : { vengeance }),
   });
+}
+
+/**
+ * The reverse side of an agenda or act printed as the card `code` of its own: that card, and its
+ * picture as the back's in place of `<code>b`, which ArkhamDB doesn't have for such a card.
+ */
+function reverseSideOf(
+  code: string | undefined,
+  pictures: PictureFormat = 'png',
+): Pick<CardStats, 'reverseCard' | 'backImageSrc'> {
+  if (code === undefined) return {};
+  return {
+    reverseCard: cardCode(code),
+    backImageSrc: cardImagePath(`/bundles/cards/${code}.${pictures}`),
+  };
 }
 
 /** Printed values of a location whose clues scale per investigator. */

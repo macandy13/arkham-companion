@@ -12,7 +12,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import type { CardSide } from '@arkham/carddata';
 import type { BoardView, CardFaceView, CardType, InvestigatorView } from '@arkham/engine';
-import type { ShownCard } from '../catalog/cardFace';
+import { printedSideOf, type ShownCard } from '../catalog/cardFace';
 import { useCardPicture } from '../catalog/cardImages';
 import { ActorCounters } from '../investigators/ActorCounters';
 import { InvestigatorArt } from '../investigators/InvestigatorArt';
@@ -147,7 +147,7 @@ export function CardDialog({
   }, [lowered]);
   const [zoomed, setZoomed] = useState(false);
   const [tucked, setTucked] = useState<HTMLElement | null>(null);
-  const layout = card === undefined ? (actor ? 'portrait' : 'page') : orientationOf(card);
+  const layout = card === undefined ? (actor ? 'portrait' : 'page') : orientationOf(card, side);
   const [page, setPage] = useState<TurnedPageHeading>();
   const [slot, setSlot] = useState<HTMLElement | null>(null);
   const turner = useMemo<PageTurner>(() => ({ slot, turn: setPage }), [slot]);
@@ -241,9 +241,12 @@ export function CardDialog({
   );
 }
 
-/** Whether `card` stands beside the page or, sideways, lies over it. */
-function orientationOf(card: ShownCard): 'beside' | 'above' {
-  return LANDSCAPE.has(card.type) ? 'above' : 'beside';
+/**
+ * Whether `side` of `card` stands beside the page or, sideways, lies over it: an act's back printed
+ * as a Bystander of its own stands upright (`printedSideOf`).
+ */
+function orientationOf(card: ShownCard, side: CardSide): 'beside' | 'above' {
+  return LANDSCAPE.has(printedSideOf(card, side).type) ? 'above' : 'beside';
 }
 
 /** A card waiting behind the subject: its picture once it has loaded, else its name. */
