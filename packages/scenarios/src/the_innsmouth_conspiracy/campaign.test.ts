@@ -14,6 +14,7 @@ import {
   roland,
   rolandMember,
 } from '@arkham/engine/test/utils';
+import { theLairOfDagon } from '../the_lair_of_dagon/scenario';
 import { VANISHING_OF_ELINA_HARPER_CODES } from '../the_vanishing_of_elina_harper/cards';
 import { describe, expect, it } from 'vitest';
 import {
@@ -338,6 +339,7 @@ describe('Interlude III, Beneath the Waves', () => {
 
 describe('Interlude IV, Hidden Truths', () => {
   const yesADeckHoldsOne = 0;
+  const noDeckHoldsOne = 1;
   const flag = { kind: 'flag', value: true } as const;
 
   /** Roland's and Daisy's log holding `records` and the memories `recovered`. */
@@ -394,19 +396,36 @@ describe('Interlude IV, Hidden Truths', () => {
     },
   );
 
-  it('asks, once the gatekeeper has been defeated, whether a deck holds one of the three relics, and records that the gateway recognizes the investigators if one does', () => {
+  it('comes after The Lair of Dagon', () => {
+    expect(HIDDEN_TRUTHS.afterScenario).toBe(theLairOfDagon.id);
+  });
+
+  it('asks, once the gatekeeper has been defeated, whether a deck holds one of the three relics', () => {
     const log = logWith([INNSMOUTH_STORY.theGatekeeperHasBeenDefeated]);
 
     expect(campaign.proposeInterlude(log, HIDDEN_TRUTHS, [])).toMatchObject({
       kind: 'question',
       question: { questionKey: 'story.theInnsmouthConspiracy.hiddenTruths.relic.question' },
     });
-    expect(campaign.proposeInterlude(log, HIDDEN_TRUTHS, [yesADeckHoldsOne])).toEqual({
-      kind: 'changes',
-      changes: [
-        recording(INNSMOUTH_STORY.theGatewayRecognizesYouAsItsRightfulKeeper),
-        ...reminders,
-      ],
-    });
   });
+
+  it.each<{ answer: string; index: number; recognized: boolean }>([
+    { answer: 'yes', index: yesADeckHoldsOne, recognized: true },
+    { answer: 'no', index: noDeckHoldsOne, recognized: false },
+  ])(
+    'records that the gateway recognizes the investigators: $recognized, when the players answer $answer',
+    ({ index, recognized }) => {
+      const log = logWith([INNSMOUTH_STORY.theGatekeeperHasBeenDefeated]);
+
+      expect(campaign.proposeInterlude(log, HIDDEN_TRUTHS, [index])).toEqual({
+        kind: 'changes',
+        changes: [
+          ...(recognized
+            ? [recording(INNSMOUTH_STORY.theGatewayRecognizesYouAsItsRightfulKeeper)]
+            : []),
+          ...reminders,
+        ],
+      });
+    },
+  );
 });
