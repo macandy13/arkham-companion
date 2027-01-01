@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { permutationsOf } from '@arkham/util';
 import {
   campaign,
   encounterDeck,
@@ -322,59 +323,31 @@ describe('Devil Reef islands', () => {
     ]).toEqual(['Tidal Tunnel', 'Tidal Tunnel', 'Unfathomable Depths', undefined, undefined]);
   });
 
-  it.each([0, 1, 2, 3, 4])(
-    'keeps each island’s tunnels and depths apart from the other groups and from Churning Waters, with the islands dealt to the places turned by %i',
-    (turn) => {
+  it('keeps each island’s tunnels and depths off the other groups and off Churning Waters, in every deal of the five islands to their places', () => {
+    const islands = [lonelyIsle, hiddenCove, waveWornIsland, saltMarshes, blackReef];
+    const deals = permutationsOf(ISLAND_CELLS);
+    // Each group's own links: Lonely Isle 2, Hidden Cove 2, Waveworn Island 3, Salt Marshes 1
+    // and Black Reef 4 (its depths lies beside both its tunnels). Any more cards touching would
+    // show two groups, or a group and Churning Waters, as adjacent on the table.
+    const touchingInEachDeal = deals.map((places) => {
       const table = started();
-      const islands = [lonelyIsle, hiddenCove, waveWornIsland, saltMarshes, blackReef];
+      // MoveLocationOnMap refuses a taken cell, so every island leaves the places first.
       islands.forEach((island, index) =>
-        table.play({
-          type: 'MoveLocationOnMap',
-          locationId: island,
-          at: { column: 60 + 3 * index, row: 60 },
-        }),
+        table.play({ type: 'MoveLocationOnMap', locationId: island, at: parkingPlace(index) }),
       );
       islands.forEach((island, index) =>
         table.play({
           type: 'MoveLocationOnMap',
           locationId: island,
-          at: ISLAND_CELLS[(index + turn) % ISLAND_CELLS.length] ?? farBelow,
+          at: places[index] ?? farBelow,
         }),
       );
-
       for (const island of islands) table.play({ type: 'RevealLocation', locationId: island });
+      return touchingPairs(Object.values(table.state.board.maps[THE_REEF]?.layout ?? {}));
+    });
 
-      // Each group's own links: Lonely Isle 2, Hidden Cove 2, Waveworn Island 3, Salt Marshes 1
-      // and Black Reef 4 (its depths lies beside both its tunnels). One more would join two
-      // groups, or a group to Churning Waters.
-      const layout = table.state.board.maps[THE_REEF]?.layout ?? {};
-      const placed = Object.keys(layout).map(instanceId);
-      const added = placed.filter((id) => id !== churningWaters && !islands.includes(id));
-      const links = new Set(
-        added.flatMap((id) =>
-          table.board.connectedTo(id).map((other) => [id, other].sort().join(' – ')),
-        ),
-      );
-      // Cards less than a card step apart both ways would lie over one another.
-      const overlapping = placed.flatMap((id, index) =>
-        placed.slice(index + 1).filter((other) => {
-          const [one, two] = [layout[id], layout[other]];
-          return (
-            one !== undefined &&
-            two !== undefined &&
-            Math.abs(one.column - two.column) < GRID_CELLS_PER_CARD &&
-            Math.abs(one.row - two.row) < GRID_CELLS_PER_CARD
-          );
-        }),
-      );
-      expect({
-        added: added.length,
-        links: links.size,
-        churningWatersLinks: table.board.connectedTo(churningWaters).length,
-        overlapping: overlapping.length,
-      }).toEqual({ added: 11, links: 12, churningWatersLinks: 5, overlapping: 0 });
-    },
-  );
+    expect(touchingInEachDeal).toEqual(deals.map(() => ({ touching: 12, overlapping: 0 })));
+  });
 
   it('puts an Unfathomable Depths below Waveworn Island as it is revealed', () => {
     const table = startedWith(waveWornIsland, farBelow);
@@ -789,3 +762,28 @@ describe('Devil Reef resolutions', () => {
     },
   );
 });
+
+/** A cell far off the reef, one card step apart per index, where an island waits to be placed. */
+function parkingPlace(index: number): GridCell {
+  return { column: 60 + GRID_CELLS_PER_CARD * index, row: 60 };
+}
+
+/**
+ * Counts the card pairs whose edges touch, lined up or not, and the pairs lying over one
+ * another: on the table, touching cards read as adjacent.
+ */
+function touchingPairs(cells: readonly GridCell[]): { touching: number; overlapping: number } {
+  const pairs = cells.flatMap((one, index) =>
+    cells.slice(index + 1).map((two) => ({
+      across: Math.abs(one.column - two.column),
+      down: Math.abs(one.row - two.row),
+    })),
+  );
+  const card = GRID_CELLS_PER_CARD;
+  return {
+    touching: pairs.filter(
+      ({ across, down }) => (across === card && down < card) || (down === card && across < card),
+    ).length,
+    overlapping: pairs.filter(({ across, down }) => across < card && down < card).length,
+  };
+}

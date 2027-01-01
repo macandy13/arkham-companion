@@ -35,18 +35,18 @@ export const CHURNING_WATERS_CELL = cardSteps(10 / 3, 3);
 
 /**
  * The five islands' places, shuffled into them, all close round Churning Waters: two just above
- * it and three below, the middle one a row lower so the outer two can come in over its row. Each
+ * it and three below, the middle one lower so the outer two can come in over its row. Each
  * island's Tidal Tunnels and Unfathomable Depths grow away from Churning Waters (the islands'
- * `awayFromChurningWaters`), up from the islands above, and places a third of a card apart keep
- * those of two islands from ever touching, even where every island puts cards on every side it
- * can. The guide spreads the islands round Churning Waters and lets the players find room.
+ * `awayFromChurningWaters`), up from the islands above. The places keep at least a third of a card
+ * between the cards of two islands, and between them and Churning Waters, even where every island
+ * puts cards on every side it can: on the table, cards that touch read as adjacent, even offset. The guide spreads the islands round Churning Waters and lets the players find room.
  */
 export const ISLAND_CELLS = [
-  cardSteps(5 / 3, 2),
-  cardSteps(15 / 3, 2),
+  cardSteps(5 / 3, 5 / 3),
+  cardSteps(15 / 3, 5 / 3),
   cardSteps(3 / 3, 4),
   cardSteps(17 / 3, 4),
-  cardSteps(10 / 3, 5),
+  cardSteps(10 / 3, 16 / 3),
 ];
 
 /**
