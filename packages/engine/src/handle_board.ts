@@ -66,7 +66,7 @@ import {
 import { CommandRejected } from './rejection';
 import { decisionId, type InstanceId, type InvestigatorId, type MapId, optionId } from './ids';
 import { requestDecision } from './decisions';
-import type { GameState } from './state';
+import type { CardInstance, GameState } from './state';
 import { atLocation, attachedTo, outOfGame, victoryDisplay } from './zone';
 import { isCleared } from './victory';
 import { investigatorLeavesEvents } from './elimination';
@@ -372,7 +372,8 @@ function redirectedDestination(
 }
 
 /**
- * `RemoveLocation`: each active investigator at the location moves to `moveTo` as a card effect
+ * `RemoveLocation`: each active investigator at the location moves to `moveTo`, or to a location
+ * in play that takes moves into it instead (`redirectedDestination`, Realms Beyond), as a card effect
  * moves them (`investigatorMoveEvents`, ignoring connections: an unrevealed destination is
  * revealed), without paying its cost to enter, as the removal is a mandatory instruction (RR
  * "Additional Costs"). Then each enemy still there is placed at `moveTo`. A card that keeps
