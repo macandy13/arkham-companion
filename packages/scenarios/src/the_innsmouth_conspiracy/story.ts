@@ -47,6 +47,10 @@ export const INNSMOUTH_STORY = {
   theOrdersRitualWasDisrupted: 'theOrdersRitualWasDisrupted',
   /** "The gatekeeper has been defeated." (The Lair of Dagon: a Suspect in the victory display.) */
   theGatekeeperHasBeenDefeated: 'theGatekeeperHasBeenDefeated',
+  /** "The guardian of Y'ha-nthlei is dispatched." (Hidden Truths.) */
+  theGuardianOfYhanthleiIsDispatched: 'theGuardianOfYhanthleiIsDispatched',
+  /** "The gateway to Y'ha-nthlei recognizes you as its rightful keeper." (Hidden Truths.) */
+  theGatewayRecognizesYouAsItsRightfulKeeper: 'theGatewayRecognizesYouAsItsRightfulKeeper',
 } as const;
 
 /**
