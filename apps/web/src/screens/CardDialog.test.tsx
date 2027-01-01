@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import {
   cardImagePath,
@@ -14,7 +14,6 @@ import {
 } from '@arkham/engine';
 import { initI18n } from '../i18n';
 import { CardDialog } from './CardDialog';
-import { DOUBLE_TAP_MS } from './useDoubleTap';
 
 const study = instanceId('study');
 const alder = investigatorId('alder');
@@ -113,11 +112,7 @@ describe('CardDialog', () => {
   });
 
   describe('showing its card whole, as the details of a location, agenda or act do', () => {
-    afterEach(() => {
-      vi.useRealTimers();
-    });
-
-    /** The details of the Study, its drawing beside the page, the Study's back named or not. */
+    /** The details of the revealed Study, its drawing beside the page, the Study's back named or not. */
     function renderStudy(back: boolean) {
       const card = {
         ...board().cardFace(study),
@@ -137,34 +132,51 @@ describe('CardDialog', () => {
       );
     }
 
-    it('turns a card with a back over in place on a tap, opening no second view', () => {
-      vi.useFakeTimers();
+    it('turns a card with a back over in place with its button, opening no second view', () => {
       renderStudy(true);
 
-      fireEvent.click(screen.getByRole('button', { name: 'Turn it over' }));
-      act(() => vi.advanceTimersByTime(DOUBLE_TAP_MS));
+      fireEvent.click(screen.getByRole('button', { name: 'Look at the other side' }));
 
-      expect(screen.getByRole('button', { name: 'Turn it back' })).toBeDefined();
+      expect(screen.getByRole('button', { name: 'Back to the side in play' })).toBeDefined();
       expect(screen.queryByLabelText("the Study's card")).toBeNull();
       expect(screen.getAllByRole('dialog')).toHaveLength(1);
     });
 
-    it('leaves the card as it is on a double tap, which a drawing keeps for its tokens', () => {
-      vi.useFakeTimers();
+    it('leaves the card as it is on a tap on the card itself', () => {
       renderStudy(true);
 
-      fireEvent.click(screen.getByRole('button', { name: 'Turn it over' }));
-      fireEvent.click(screen.getByRole('button', { name: 'Turn it over' }));
-      act(() => vi.advanceTimersByTime(DOUBLE_TAP_MS));
+      fireEvent.click(screen.getByLabelText("the Study's card"));
 
       expect(screen.getByLabelText("the Study's card")).toBeDefined();
+      expect(screen.getByRole('button', { name: 'Look at the other side' })).toBeDefined();
     });
 
-    it('shows a card without a back as no button at all', () => {
+    it('shows a card without a back with no button at all', () => {
       renderStudy(false);
 
       expect(screen.getByLabelText("the Study's card")).toBeDefined();
-      expect(screen.queryByRole('button', { name: /Read|Turn/ })).toBeNull();
+      expect(screen.queryByRole('button', { name: /Read|other side/ })).toBeNull();
+    });
+
+    it('asks before it shows the back of the agenda, whose back would spoil what comes next', () => {
+      const card = {
+        ...board().cardFace(instanceId('agenda')),
+        backImage: cardImagePath('/bundles/cards/agenda_back.png'),
+      };
+      render(
+        <CardDialog name="book" card={card} whole title="What's Going On?!" onCancel={() => {}}>
+          <p>The page</p>
+        </CardDialog>,
+      );
+
+      fireEvent.click(screen.getByRole('button', { name: 'Look at the other side' }));
+      const question = screen.getByRole('alertdialog', {
+        name: "Look at the other side of What's Going On?!?",
+      });
+      fireEvent.click(within(question).getByRole('button', { name: 'Look at the other side' }));
+
+      expect(screen.getByRole('button', { name: 'Back to the side in play' })).toBeDefined();
+      expect(screen.queryByRole('alertdialog')).toBeNull();
     });
   });
 

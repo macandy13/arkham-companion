@@ -142,6 +142,16 @@
   filter: none;
 }
 
+/*
+ * A whole card's Look at the other side (`CardDialog`): a pill under the title rather than the card itself, so
+ * no tap on the picture turns it by mistake and spoils its other side.
+ */
+#app dialog[data-shell] > article > button[data-part='turn'] {
+  align-self: center;
+  min-height: var(--touch-target);
+  padding-inline: var(--space-4);
+}
+
 /* The next card nearest, over the one after it, each turned and shifted further out. */
 #app dialog[data-shell] > figure > ul > li:first-child {
   z-index: 1;

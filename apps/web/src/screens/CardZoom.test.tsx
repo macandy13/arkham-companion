@@ -35,7 +35,7 @@ describe('CardZoom', () => {
     const zoom = within(screen.getByRole('dialog', { name: 'plain_curse' }));
     expect(zoom.getByRole('heading', { name: 'plain_curse' })).toBeTruthy();
     expect(zoom.getByText('Treachery · Curse. Omen.')).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Turn it over' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Look at the other side' })).toBeNull();
   });
 
   it("shows a treachery's picture upright once it has loaded, its ArkhamDB page linked under its text", () => {
@@ -74,7 +74,7 @@ describe('CardZoom', () => {
     };
     render(<CardZoom card={twoSidedCurse} onClose={() => {}} />);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Turn it over' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Look at the other side' }));
 
     const back = screen.getByRole('img', { name: 'The back of two_sided_curse' });
     const shownBeforeLoad = back.closest('figure')?.hasAttribute('data-picture');
@@ -82,7 +82,62 @@ describe('CardZoom', () => {
     expect(back.getAttribute('src')).toBe('https://arkhamdb.com/bundles/cards/curse_back.png');
     expect(shownBeforeLoad).toBe(false);
     expect(back.closest('figure')?.getAttribute('data-picture')).toBe('shown');
-    expect(screen.getByRole('button', { name: 'Turn it back' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Back to the side in play' })).toBeTruthy();
+  });
+
+  describe('asking before it shows a side that would spoil the story', () => {
+    const lockedDoor: CardFaceView = {
+      id: instanceId('locked_door_agenda'),
+      code: cardCode('locked_door_agenda'),
+      name: cardName('Locked Door'),
+      type: 'agenda',
+      traits: [],
+      backImage: cardImagePath('/bundles/cards/locked_door_back.png'),
+    };
+
+    it('keeps the front of the agenda when the players cancel the question', () => {
+      render(<CardZoom card={lockedDoor} onClose={() => {}} />);
+
+      fireEvent.click(screen.getByRole('button', { name: 'Look at the other side' }));
+      const question = screen.getByRole('alertdialog', {
+        name: 'Look at the other side of Locked Door?',
+      });
+      fireEvent.click(within(question).getByRole('button', { name: 'Cancel' }));
+
+      expect(screen.queryByRole('alertdialog')).toBeNull();
+      expect(screen.queryByRole('img', { name: 'The back of Locked Door' })).toBeNull();
+    });
+
+    it('turns the agenda freely back and forth once the players said yes', () => {
+      render(<CardZoom card={lockedDoor} onClose={() => {}} />);
+
+      fireEvent.click(screen.getByRole('button', { name: 'Look at the other side' }));
+      const question = screen.getByRole('alertdialog');
+      fireEvent.click(within(question).getByRole('button', { name: 'Look at the other side' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Back to the side in play' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Look at the other side' }));
+
+      expect(screen.getByRole('img', { name: 'The back of Locked Door' })).toBeTruthy();
+      expect(screen.queryByRole('alertdialog')).toBeNull();
+    });
+
+    it("asks before it shows an unrevealed location's revealed side", () => {
+      const hiddenCellar: CardFaceView = {
+        id: instanceId('hidden_cellar'),
+        code: cardCode('hidden_cellar'),
+        name: cardName('Hidden Cellar'),
+        type: 'location',
+        traits: [],
+        backImage: cardImagePath('/bundles/cards/hidden_cellar_back.png'),
+      };
+      render(<CardZoom card={hiddenCellar} side="back" onClose={() => {}} />);
+
+      fireEvent.click(screen.getByRole('button', { name: 'Look at the other side' }));
+
+      expect(
+        screen.getByRole('alertdialog', { name: 'Look at the other side of Hidden Cellar?' }),
+      ).toBeTruthy();
+    });
   });
 
   describe('with the card catalog loaded', () => {
@@ -109,7 +164,7 @@ describe('CardZoom', () => {
       const zoom = within(screen.getByRole('dialog', { name: 'lost_road' }));
       const front = zoom.getAllByRole('paragraph').map((line) => line.textContent);
 
-      fireEvent.click(zoom.getByRole('button', { name: 'Turn it over' }));
+      fireEvent.click(zoom.getByRole('button', { name: 'Look at the other side' }));
 
       expect(front).toEqual(['Location', 'Front words.', 'Front ability.']);
       expect(zoom.getByText('Back words.')).toBeTruthy();
@@ -127,7 +182,7 @@ describe('CardZoom', () => {
       const zoom = within(screen.getByRole('dialog', { name: 'lost_road' }));
 
       expect(zoom.getByText('Back words.')).toBeTruthy();
-      expect(zoom.getByRole('button', { name: 'Turn it back' })).toBeTruthy();
+      expect(zoom.getByRole('button', { name: 'Look at the other side' })).toBeTruthy();
     });
 
     it("prints a treachery's game text as plain text under its type and traits", () => {
