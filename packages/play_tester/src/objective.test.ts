@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   advanceAct,
+  resignAction,
+  whenEachUndefeatedInvestigatorResigned,
   atLocation,
   blankAct,
   blankEnemy,
@@ -103,5 +105,105 @@ describe("the act's objective", () => {
     moved.moveTo(alice, crypt);
 
     expect(objectivePoints(table, moved, [])).toBe(0);
+  });
+});
+
+describe('an escape by resigning', () => {
+  const station = instanceId('station');
+  const square = instanceId('square');
+  /**
+   * Alice in the square, next to the station that offers "[action] Resign."; the act advances once
+   * each undefeated investigator resigned (In Too Deep); `barriers` stand between the two.
+   */
+  const escape = (barriers: number) => {
+    const game = newGame()
+      .withLocation(square, blankLocation('square'), { revealed: true })
+      .withLocation(station, blankLocation('station', { actions: [resignAction()] }), {
+        revealed: true,
+      })
+      .withConnection(square, station)
+      .withAct(
+        instanceId('act'),
+        blankAct('through_the_labyrinth', {
+          abilities: [whenEachUndefeatedInvestigatorResigned(advanceAct())],
+        }),
+      )
+      .withAct(instanceId('next_act'), blankAct('next_act'))
+      .withInvestigator(alice, { locationId: square })
+      .withTurnOf(alice);
+    return PlayTable.start(barriers > 0 ? game.withBarriers([square, station], barriers) : game);
+  };
+
+  it('has the station as its objective', () => {
+    expect(actObjective(escape(0))).toEqual({ locations: [{ code: 'station' }], enemies: [] });
+  });
+
+  it('scores a barrier removed on the way like a move closer', () => {
+    const table = escape(1);
+    const cleared = table.fork();
+    cleared.play({ type: 'ChangeBarriers', between: [square, station], delta: -1 });
+
+    // From two moves (one move past one barrier) to one, at 6 points each.
+    expect(objectivePoints(table, cleared, [])).toBe(6);
+  });
+
+  it('scores resigning at the station as the escape', () => {
+    const table = escape(0);
+    table.moveTo(alice, station);
+    const resigned = table.fork();
+    const logged = resigned.events.length;
+    resigned.play({ type: 'Resign', investigatorId: alice });
+
+    // 100 for the escape; the act advancing is the look ahead's own progress, not the objective's.
+    expect(objectivePoints(table, resigned, resigned.events.slice(logged))).toBe(100);
+  });
+});
+
+describe('objective enemies hidden beneath a location', () => {
+  const cultist = instanceId('elite_cultist');
+  const eliteCultist = blankEnemy('elite_cultist', { traits: [trait('Elite')] });
+  /**
+   * Alice in the hall, next to the crypt; the act advances once 6 Elite enemies are in the victory
+   * display (Smoke and Mirrors), and an Elite cultist lies beneath the crypt or, drawn out, at it.
+   */
+  const table = (cultistAt: 'beneath' | 'drawn') =>
+    PlayTable.start(
+      newGame()
+        .withLocation(hall, blankLocation('hall'), { revealed: true })
+        .withLocation(crypt, blankLocation('crypt'), { revealed: true })
+        .withConnection(hall, crypt)
+        .withCard(
+          cultist,
+          eliteCultist,
+          cultistAt === 'beneath' ? { kind: 'beneath', hostId: crypt } : atLocation(crypt),
+        )
+        .withAct(
+          instanceId('act'),
+          blankAct('augurs', {
+            abilities: [
+              whenVictoryDisplayHolds(
+                { ref: 'eachInZone', zone: { kind: 'victoryDisplay' }, trait: trait('Elite') },
+                6,
+                advanceAct(),
+              ),
+            ],
+          }),
+        )
+        .withAct(instanceId('next_act'), blankAct('next_act'))
+        .withInvestigator(alice, { locationId: hall })
+        .withTurnOf(alice),
+    );
+
+  it('scores drawing the cultist out from beneath the crypt', () => {
+    // 50 for the cultist uncovered; the crypt stays one move away, as its host or its location.
+    expect(objectivePoints(table('beneath'), table('drawn'), [])).toBe(50);
+  });
+
+  it('scores a move towards the crypt the cultist lies beneath', () => {
+    const before = table('beneath');
+    const moved = before.fork();
+    moved.moveTo(alice, crypt);
+
+    expect(objectivePoints(before, moved, [])).toBe(6);
   });
 });

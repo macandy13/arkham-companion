@@ -1,5 +1,5 @@
 import { unique } from '@arkham/util';
-import type { InvestigatorView, PlayTable } from '@arkham/engine';
+import type { BoardView, InstanceId, InvestigatorView, PlayTable } from '@arkham/engine';
 import { answersByDraw } from './test_answers';
 import {
   actionCostOf,
@@ -20,10 +20,16 @@ const CORRECTION_VERBS: readonly InvestigatorVerb[] = [
   'gainResources',
 ];
 
-/** The verbs of the turn's investigator, besides moves, enemy and card actions. */
+/**
+ * The verbs of the turn's investigator, besides moves, enemy and card actions and taking keys,
+ * which only a location with keys and no clues offers (`keysToTake`).
+ */
 const TURN_VERBS: readonly InvestigatorVerb[] = INVESTIGATOR_VERBS.filter(
   (verb) =>
-    verb !== 'startTurn' && !ANYTIME_VERBS.includes(verb) && !CORRECTION_VERBS.includes(verb),
+    verb !== 'startTurn' &&
+    verb !== 'takeKeys' &&
+    !ANYTIME_VERBS.includes(verb) &&
+    !CORRECTION_VERBS.includes(verb),
 );
 
 /**
@@ -74,11 +80,24 @@ export function offeredSteps(table: PlayTable): Step[] {
           .map(({ name }): Step => ({ verb: 'startTurn', investigator: name }))
       : []),
     ...(turn === undefined ? [] : turnSteps(table, turn)),
+    ...board.encounter.explored.map(({ card }): Step => ({
+      verb: 'placeExplored',
+      location: card.id,
+    })),
     ...active.flatMap(({ name }) =>
       [...ANYTIME_VERBS, ...CORRECTION_VERBS].map((verb): Step => ({ verb, investigator: name })),
     ),
     { verb: 'placeDoom' },
   ];
+}
+
+/**
+ * Whether location `at` holds keys an investigator there may take: once it has no clues, as a
+ * [free] ability (Rules Reference, "Keys"; `TakeKeys`).
+ */
+function keysToTake(board: BoardView, at: InstanceId | undefined): boolean {
+  const location = board.locations.find(({ id }) => id === at);
+  return (location?.keys?.length ?? 0) > 0 && location?.clues === 0;
 }
 
 /** Corrections by hand, encounter cards a card effect draws, and undo: what players do seldom. */
@@ -129,6 +148,10 @@ function turnSteps(table: PlayTable, investigator: InvestigatorView): Step[] {
       board
         .enemyActions(id, enemy.id)
         .map((verb): Step => ({ verb, investigator: name, enemy: enemy.id })),
+    ),
+    ...(keysToTake(board, at) ? [{ verb: 'takeKeys', investigator: name } as const] : []),
+    ...(at === undefined || investigator.vehicle !== undefined ? [] : board.vehiclesAt(at)).map(
+      ({ card }): Step => ({ verb: 'enterVehicle', investigator: name, vehicle: card.id }),
     ),
     ...board.cardActions(id).map(({ cardId, action }): Step => ({
       verb: 'useCardAction',

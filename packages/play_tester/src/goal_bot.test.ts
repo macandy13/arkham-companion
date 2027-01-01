@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  advanceAct,
   blankAct,
   blankAgenda,
   decisionId,
@@ -14,7 +15,10 @@ import {
   newGame,
   PlayTable,
   blankTreachery,
+  resignAction,
   takeDamage,
+  takeHorror,
+  whenEachUndefeatedInvestigatorResigned,
   whenRevealed,
 } from '@arkham/engine';
 import { goalWeights } from './goal_bot';
@@ -227,5 +231,62 @@ describe('the steps the goal bot wants', () => {
         { verb: 'takeDamage', investigator: cardName('alice') },
       ]),
     );
+  });
+});
+
+describe('the card actions the goal bot wants', () => {
+  /** A hall with a card action (take 1 horror) and the Resign action; no clues anywhere. */
+  const hallWithActions = blankLocation('hall', {
+    actions: [{ effects: [takeHorror(1)] }, resignAction()],
+  });
+  const takesHorror: Step = {
+    verb: 'useCardAction',
+    investigator: cardName('alice'),
+    card: hall,
+    action: 0,
+  };
+  const resigns: Step = {
+    verb: 'useCardAction',
+    investigator: cardName('alice'),
+    card: hall,
+    action: 1,
+  };
+  const game = newGame()
+    .withLocation(hall, hallWithActions, { revealed: true })
+    .withInvestigator(alice, { locationId: hall })
+    .withTurnOf(alice);
+  const weightOf = (table: PlayTable, step: Step) => {
+    const offered = offeredSteps(table);
+    return goalWeights(table, offered)[
+      offered.findIndex((one) => JSON.stringify(one) === JSON.stringify(step))
+    ];
+  };
+
+  it('uses a card action when no clues are left to investigate or move towards, but never resigns', () => {
+    const table = PlayTable.start(game);
+
+    expect(wanted(table)).toContainEqual(takesHorror);
+    expect(weightOf(table, resigns)).toBe(0);
+  });
+
+  it('leaves the card action for the clues while the hall still has some', () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(hall, hallWithActions, { revealed: true, clues: 1 })
+        .withInvestigator(alice, { locationId: hall })
+        .withTurnOf(alice),
+    );
+
+    expect(wanted(table)).not.toContainEqual(takesHorror);
+  });
+
+  it('resigns when the act advances once every investigator has resigned (an escape)', () => {
+    /** "Objective – If each undefeated investigator has resigned, advance." */
+    const escape = blankAct('escape', {
+      abilities: [whenEachUndefeatedInvestigatorResigned(advanceAct())],
+    });
+    const table = PlayTable.start(game.withAct(instanceId('escape'), escape));
+
+    expect(wanted(table)).toContainEqual(resigns);
   });
 });

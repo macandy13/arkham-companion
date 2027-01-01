@@ -4,6 +4,7 @@ import {
   cardName,
   fixed,
   instanceId,
+  setAside,
   investigatorId,
   newGame,
   PlayTable,
@@ -154,11 +155,19 @@ describe("a look ahead with the deck bot's hand", () => {
 });
 
 describe('how the lookahead bot scores a change of the board', () => {
-  /** Alice, health 9 and sanity 3, at a study with 2 clues. */
+  const cellar = instanceId('cellar');
+  const attic = instanceId('attic');
+  /**
+   * Alice, health 9 and sanity 3, at a study with 2 clues; an unrevealed attic without clues; a
+   * cellar without clues set aside; the red key set aside.
+   */
   const start = () =>
     PlayTable.start(
       newGame()
         .withLocation(easy_study, blankLocation('easy_study'), { revealed: true, clues: 2 })
+        .withLocation(attic, blankLocation('attic', { cluesPerInvestigator: 0 }))
+        .withCard(cellar, blankLocation('cellar'), setAside)
+        .withSetAsideKeys(['red'])
         .withInvestigator(alice, {
           locationId: easy_study,
           health: 9,
@@ -182,6 +191,29 @@ describe('how the lookahead bot scores a change of the board', () => {
       change: '2 horror of 3 sanity, both within 2 of defeat',
       play: (table: PlayTable) => table.takeHorror(alice, 2),
       points: -50,
+    },
+    {
+      change: "the set-aside cellar put into play on the study's map, as an Explore finds one",
+      play: (table: PlayTable) => {
+        const zone = table.state.cards[easy_study]!.zone;
+        if (zone.kind === 'location') table.putLocationIntoPlay(cellar, zone.mapId);
+      },
+      points: 20,
+    },
+    {
+      change: 'the red key taken by alice',
+      play: (table: PlayTable) =>
+        table.play({
+          type: 'MoveKey',
+          key: 'red',
+          to: { kind: 'investigator', investigatorId: alice },
+        }),
+      points: 30,
+    },
+    {
+      change: 'the attic revealed, without clues',
+      play: (table: PlayTable) => table.play({ type: 'RevealLocation', locationId: attic }),
+      points: 10,
     },
     {
       change: 'the defeat of the only investigator, by 3 horror',
