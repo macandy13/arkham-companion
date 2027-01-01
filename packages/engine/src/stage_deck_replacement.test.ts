@@ -293,3 +293,18 @@ describe('an agenda that hands its doom on (OnAdvance.passesOn), advanced or ski
     expect(after.cards[unchanging]?.tokens.doom).toBe(4);
   });
 });
+
+describe('advancing the act to a set-aside act (Advance.to)', () => {
+  it('turns The Return Trip, set aside face down, face up as it becomes the current act', () => {
+    const { context, state } = newGame()
+      .withAgenda(barrier, blankAgenda('the_barrier_is_thin', fixed(5)))
+      .withAct(crossing, blankAct('crossing_the_threshold'))
+      .withCard(returnTrip, returnTripCard, setAside, { faceUp: false })
+      .start();
+
+    const after = stateAfter(context, state, { type: 'Advance', deck: 'act', to: returnTrip });
+
+    expect(after.act.current).toBe(returnTrip);
+    expect(after.cards[returnTrip]?.faceUp).toBe(true);
+  });
+});

@@ -343,7 +343,7 @@ export function completeAdvance(
   // Its reverse side already placed it ("Place this act in the victory display", Turn Back
   // Time's acts): it stays there instead of leaving the game.
   const placed = !sameZone(card.zone, deckZone(cmd));
-  const replaced: (TokensChanged | CardMoved | CurrentCardChanged)[] = [
+  const replaced: (TokensChanged | CardMoved | CardFlipped | CurrentCardChanged)[] = [
     // RR "Leaves Play": all attachments on the card are discarded (Light of Aforgomon).
     ...cardsInZone(state, attachedTo(card.id)).flatMap((id) =>
       discardEncounterCard(ctx, state, id),
@@ -465,7 +465,7 @@ function toTopOfDeck(
   ref: DeckRef,
   advancing: InstanceId,
   cardId: InstanceId,
-): CardMoved[] {
+): (CardMoved | CardFlipped)[] {
   const card = requireCard(state.cards, cardId);
   const inDeck = cardsInZone(state, deckZone(ref)).filter((id) => id !== advancing);
   const stage = stageNumber(ctx, state, cardId);
@@ -477,6 +477,9 @@ function toTopOfDeck(
   return [
     ...skipped.map((id) => moveCardEvent(requireCard(state.cards, id), { kind: 'outOfGame' })),
     moveCardEvent(card, deckZone(ref), 0),
+    // A set-aside card comes in face down; as the current card it shows its front, whose
+    // abilities the current act or agenda hears (`objectiveCards`).
+    ...(card.faceUp ? [] : [{ type: 'CardFlipped' as const, cardId, faceUp: true }]),
   ];
 }
 

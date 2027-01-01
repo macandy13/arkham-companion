@@ -113,6 +113,7 @@ import {
   engagedWith,
   duringAct,
   defeatEnemy,
+  advanceAgenda,
   endScenario,
   execute,
   fixed,
@@ -3401,6 +3402,35 @@ describe('objectives on the current agenda and act', () => {
     const { state } = execute(context, started, { type: 'DefeatEnemy', enemyId: priest });
 
     expect(state.act.current).toBe(act1);
+  });
+
+  it('is not heard on the reverse side of the advancing agenda, which defeats the cultist', () => {
+    /**
+     * "Forced – When an enemy is defeated: Advance this agenda", and on its reverse side "Defeat the
+     * cultist", like A Light in the Fog's agenda 2, whose back captures everyone.
+     */
+    const advancesOnDefeatAgenda = blankAgenda('advances_on_defeat', fixed(3), {
+      abilities: [
+        whenEnemyDefeated({ typeCode: 'enemy' }, advanceAgenda()),
+        whenAdvanced(defeatEnemy(onlyCopy(cardCode('cultist')))),
+      ],
+    });
+    const agenda3 = instanceId('agenda3');
+    const { context, state: started } = newGame()
+      .withAgenda(agenda1, advancesOnDefeatAgenda)
+      .withAgenda(agenda2, secondAgendaCard)
+      .withAgenda(agenda3, blankAgenda('third_agenda', fixed(7), { stage: { number: 3 } }))
+      .withAct(act1, firstActCard)
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withCard(priest, priestCard, atLocation(hall), { faceUp: true })
+      .withCard(cultist, blankEnemy('cultist'), atLocation(hall), { faceUp: true })
+      .withInvestigator(alice, { locationId: hall })
+      .start();
+
+    const { state } = execute(context, started, { type: 'DefeatEnemy', enemyId: priest });
+
+    expect(state.cards[cultist]?.zone).toEqual({ kind: 'encounterDiscard' });
+    expect(state.agenda.current).toBe(agenda2);
   });
 });
 

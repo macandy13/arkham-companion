@@ -23,7 +23,7 @@ An `Ability` is:
     - `self`, the card the event is about (for a test, also the cards attached to it);
     - `yours`, the named investigator's threat area, then their location;
     - `inPlay`, every card in play with active abilities;
-    - `currentActOrAgenda`, the current agenda, then act, for objectives;
+    - `currentActOrAgenda`, the current agenda, then act, for objectives; one turned to its reverse side as it advances is left out until that side has resolved, so its front's abilities don't answer events its back causes;
     - `here`, every card at the location the window names (`cardsWhoseLocationIs`), for "at [this card]'s location".
   - A window without `of` takes the event's usual listeners (`defaultScope`): `yours` for `turnBegins`, `turnEnds`, `drawResolved` and `failed`, `inPlay` for `phaseEnds`, `phaseBegins`, `whenRoundEnds`, `roundEnds`, `enemiesAttack`, `explored`, `spawnBlocked` and `noEmptyLocation`, `currentActOrAgenda` for `addedToVictoryDisplay` and `eliminated`, `here` for `succeeded` and `tokenRevealed`, otherwise `self`.
   - One matcher (`hears`) fires an ability when the event matches (with its phase, action, outcome or token), the scope matches, and the filter matches the event's card (`OpenedWindow.subjectId`).
