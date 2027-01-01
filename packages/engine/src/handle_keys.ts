@@ -1,4 +1,4 @@
-import type { GiveKeys, MoveKey, RandomKey, TakeKeys } from './commands';
+import type { GiveKeys, HeldKeys, MoveKey, RandomKey, TakeKeys } from './commands';
 import { cardStats, type EngineContext } from './cards';
 import { isInPlay } from './doom';
 import { isEnemyCardOnTable } from './enemies';
@@ -27,6 +27,12 @@ import type { AnswerableCommand, GameState } from './state';
 export function handleMoveKey(state: GameState, cmd: MoveKey): (KeyMoved | PickedAtRandom)[] {
   if (cmd.to.kind === 'card') requireCard(state.cards, cmd.to.cardId);
   if (cmd.to.kind === 'investigator') activeInvestigator(state, cmd.to.investigatorId);
+  if (isHeldKeys(cmd.key)) {
+    const { only } = cmd.key;
+    return keysControlledBy(state, activeInvestigator(state, cmd.key.heldBy).id)
+      .filter((key) => only === undefined || only.includes(key))
+      .map((key) => keyMoved(state, key, cmd.to));
+  }
   if (isRandomKey(cmd.key)) {
     const candidates = cmd.key.faceDown ? setAsideFaceDownKeys(state) : setAsideKeys(state);
     if (candidates.length === 0) return [];
@@ -40,7 +46,11 @@ export function handleMoveKey(state: GameState, cmd: MoveKey): (KeyMoved | Picke
 }
 
 function isRandomKey(key: MoveKey['key']): key is RandomKey {
-  return typeof key === 'object';
+  return typeof key === 'object' && 'random' in key;
+}
+
+function isHeldKeys(key: MoveKey['key']): key is HeldKeys {
+  return typeof key === 'object' && 'heldBy' in key;
 }
 
 /** `TakeKeys`: see the command. */
