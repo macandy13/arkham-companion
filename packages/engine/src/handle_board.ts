@@ -27,6 +27,7 @@ import type {
   RemoveEmptySpace,
   PutLocationIntoPlay,
   PutLocationsBeside,
+  PutColumnAhead,
   RemoveConnection,
   RemoveLocation,
   RevealLocation,
@@ -48,10 +49,13 @@ import type {
   LocationPutInFrontOf,
   MapAdded,
   MapLayoutShifted,
+  PickedAtRandom,
   TokensChanged,
 } from './events';
 import { clearTokensEvents, discardEncounterCard, moveCardEvent, shuffleZone } from './placement';
 import { cardsInZone, requireCard } from './lookup';
+import { pickDistinct } from './rng';
+import { setAside } from './zone';
 import { replay } from './reducer';
 import {
   cellBeside,
@@ -59,6 +63,8 @@ import {
   hasEmptySpace,
   layoutOf,
   locationAtCell,
+  mapLocations,
+  GRID_CELLS_PER_CARD,
   type Edge,
   type GridCell,
   sideAwayFrom,
@@ -187,6 +193,45 @@ export function handlePutLocationsBeside(
     const placed = putLocationIntoPlayAt(ctx, current, top, mapId, cellBeside(cell, side));
     events.push(...placed);
     current = replay(placed, current);
+  }
+  return events;
+}
+
+/** `PutColumnAhead`: see the command. */
+export function handlePutColumnAhead(
+  ctx: EngineContext,
+  state: GameState,
+  cmd: PutColumnAhead,
+): Event[] {
+  const location = requireLocationInPlay(state, cmd.locationId);
+  const mapId = location.zone.kind === 'location' ? location.zone.mapId : undefined;
+  const layout = mapId === undefined ? undefined : state.board.maps[mapId]?.layout;
+  const at = layout?.[location.id];
+  if (mapId === undefined || layout === undefined || at === undefined)
+    throw new CommandRejected({ code: 'notALocation', cardId: location.id });
+  const ahead = mapLocations(state, mapId).some((id) => (layout[id]?.column ?? 0) > at.column);
+  if (ahead) return [];
+  const top = cardsInZone(state, cmd.first).slice(0, 1);
+  const fill = cardsInZone(state, setAside)
+    .filter((id) => requireCard(state.cards, id).code === cmd.fillWith)
+    .slice(0, cmd.count - 1);
+  const cards = [...top, ...fill];
+  // The column centres on the revealed location's row, one card height between its places.
+  const above = Math.floor(((cards.length - 1) * GRID_CELLS_PER_CARD) / 2);
+  const events: Event[] = [];
+  let current = state;
+  const picks = pickDistinct(cards, cards.length, state.meta.rngState);
+  for (const [index, [card, rngState]] of picks.entries()) {
+    const picked: PickedAtRandom = { type: 'PickedAtRandom', picked: { card }, rngState };
+    // Read afresh: a place above the first row shifts the map, the revealed location with it.
+    const from = current.board.maps[mapId]?.layout[location.id] ?? at;
+    const cell = {
+      column: from.column + GRID_CELLS_PER_CARD,
+      row: from.row - above + index * GRID_CELLS_PER_CARD,
+    };
+    const placed = putLocationIntoPlayAt(ctx, replay([picked], current), card, mapId, cell);
+    events.push(picked, ...placed);
+    current = replay([picked, ...placed], current);
   }
   return events;
 }

@@ -62,6 +62,7 @@ export type Command = AskedByCard &
     | PutLocationIntoPlay
     | FinishExploration
     | PutLocationsBeside
+    | PutColumnAhead
     | MoveLocationOnMap
     | PlaceEmptySpace
     | RemoveEmptySpace
@@ -398,6 +399,29 @@ export interface PutLocationsBeside {
    * "adjacent" and leaves the map to choose: Devil Reef's islands grow away from Churning Waters.
    */
   awayFrom?: InstanceId;
+}
+
+/**
+ * "Road X. Each time a location with the Road X keyword is revealed, if there are no locations
+ * ahead of the just revealed location, put X new locations into play in a new column in front of
+ * it … The first of these locations must be the top location of the Road deck. Each of the
+ * remaining locations … are taken from among the set-aside Long Way Around locations (if there are
+ * not enough …, use as many as you can). Shuffle each of those locations so that the players do not
+ * know which is which" (Horror in High Gear): while no location of `locationId`'s map lies in a
+ * column right of it, the top card of `first` and up to `count` − 1 set-aside copies of
+ * `fillWith` go into play unrevealed, one card step right of it, stacked one above the other
+ * around its row; an empty `first` leaves its place out (our reading: the card names no
+ * replacement for "the top location of the Road deck"). Which card takes which place is picked at
+ * random, one `PickedAtRandom` per place. Nothing with a location ahead already or with no card to put; rejected for a location not
+ * on a map's layout (`notALocation`).
+ */
+export interface PutColumnAhead {
+  type: 'PutColumnAhead';
+  locationId: InstanceId;
+  /** The X of "Road X", at least 1: how many places the new column has. */
+  count: number;
+  first: ZoneOf<'scenarioDeck'>;
+  fillWith: CardCode;
 }
 
 /**

@@ -3806,6 +3806,27 @@ export function finishExploration({ stays }: { stays?: true } = {}): AbilityEffe
 }
 
 /**
+ * "Road X" (Horror in High Gear's road locations, as they are revealed): with no location ahead of
+ * `location`, a new column of `count` locations in front of it, the top card of `deck` and
+ * set-aside copies of `fillWith` in random places (`PutColumnAhead`), written
+ * `whenRevealed(putColumnAhead(self(), 2, roadDeck, longWayAround))`.
+ */
+export function putColumnAhead(
+  location: RelativeCard,
+  count: number,
+  deck: ScenarioDeck,
+  fillWith: CardCode,
+): AbilityEffect {
+  return {
+    type: 'PutColumnAhead',
+    locationId: location,
+    count,
+    first: scenarioDeck(deck),
+    fillWith,
+  };
+}
+
+/**
  * "Put locations from the top of the Tidal Tunnel deck into play below, to the left, and to the
  * right of that location" (The Pit of Despair's act 2): one top card of `deck` for each free
  * place on those `sides` of `location` (`PutLocationsBeside`), written

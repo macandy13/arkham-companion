@@ -507,7 +507,7 @@ describe('a scenario whose locations connect to the next column behind and ahead
     expect([...neighbours(context, state, from)].sort()).toEqual(connected);
   });
 
-  it('connects the study to the attic once the column between them is gone', () => {
+  it('connects the study to the attic when no column lies between them', () => {
     const { context, state } = newGame()
       .withColumnConnections()
       .withLocation(study, studyCard, { at: { column: 0, row: 3 } })

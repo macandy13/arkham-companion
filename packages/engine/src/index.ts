@@ -357,6 +357,7 @@ export {
   putIntoPlayConnectedToYourLocation,
   finishExploration,
   putTopLocationsBeside,
+  putColumnAhead,
   afterALocationIsRevealed,
   randomCard,
   removeLocationOutright,
