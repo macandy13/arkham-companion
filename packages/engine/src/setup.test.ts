@@ -34,6 +34,7 @@ import {
   spawnZone,
   type AddMapStep,
   type CampaignLog,
+  type Key,
   type Rejection,
   type SetupStep,
   type StartScenario,
@@ -2654,6 +2655,86 @@ describe('compileSetup setAsideKeys with the black key on the underlined hideout
       { black: { kind: 'card', cardId: instanceId('jail#1') } },
       [],
     ]);
+  });
+});
+
+describe('compileSetup setAsideKeys when at least some of several log entries hold', () => {
+  const intoTheMaelstrom = scenarioId('into_the_maelstrom');
+  const possessed = (key: string) =>
+    ({ kind: 'story', story: { kind: 'flag', key, value: true } }) as const;
+  const keysPossessed = [
+    possessed('possessTheKeyToYhanthlei'),
+    possessed('possessAMapOfYhanthlei'),
+    possessed('guardianOfYhanthleiIsDispatched'),
+  ];
+  /** One face-down key more for each of the three entries the log holds: purple, then white, then black. */
+  const def = makeDefinition({
+    id: intoTheMaelstrom,
+    setup: [
+      {
+        kind: 'when',
+        condition: { kind: 'atLeastOf', count: 1, conditions: keysPossessed },
+        then: [{ kind: 'setAsideKeys', keys: ['purple'], faceDown: true }],
+      },
+      {
+        kind: 'when',
+        condition: { kind: 'atLeastOf', count: 2, conditions: keysPossessed },
+        then: [{ kind: 'setAsideKeys', keys: ['white'], faceDown: true }],
+      },
+      {
+        kind: 'when',
+        condition: { kind: 'atLeastOf', count: 3, conditions: keysPossessed },
+        then: [{ kind: 'setAsideKeys', keys: ['black'], faceDown: true }],
+      },
+    ],
+  });
+  const ctx = { cards: cardDbFrom([investigatorCardStats(roland)]), scenario: def };
+
+  it.each<{ log: string; story: CampaignLog['story']; keys: readonly Key[] }>([
+    { log: 'records none of the three', story: {}, keys: [] },
+    {
+      log: 'records only the key to Y’ha-nthlei',
+      story: { possessTheKeyToYhanthlei: { kind: 'flag', value: true } },
+      keys: ['purple'],
+    },
+    {
+      log: 'records the map, and the guardian as not dispatched',
+      story: {
+        possessAMapOfYhanthlei: { kind: 'flag', value: true },
+        guardianOfYhanthleiIsDispatched: { kind: 'flag', value: false },
+      },
+      keys: ['purple'],
+    },
+    {
+      log: 'records the key and the guardian dispatched',
+      story: {
+        possessTheKeyToYhanthlei: { kind: 'flag', value: true },
+        guardianOfYhanthleiIsDispatched: { kind: 'flag', value: true },
+      },
+      keys: ['purple', 'white'],
+    },
+    {
+      log: 'records all three',
+      story: {
+        possessTheKeyToYhanthlei: { kind: 'flag', value: true },
+        possessAMapOfYhanthlei: { kind: 'flag', value: true },
+        guardianOfYhanthleiIsDispatched: { kind: 'flag', value: true },
+      },
+      keys: ['purple', 'white', 'black'],
+    },
+  ])('sets aside the face-down keys $keys when the log $log', ({ story, keys }) => {
+    const command = scenario.compileSetup(ctx, {
+      seed: 1,
+      investigators: [{ id: investigatorId('roland'), code: roland.code }],
+      campaign: makeCampaignLog({
+        investigators: [rolandMember],
+        story,
+        scenarioIds: [intoTheMaelstrom],
+        position: 0,
+      }),
+    });
+
+    expect([...(command.faceDownKeys ?? [])].sort()).toEqual([...keys].sort());
   });
 });
 
