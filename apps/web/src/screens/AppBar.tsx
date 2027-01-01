@@ -1,6 +1,7 @@
 import { createContext, useContext, useLayoutEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, NavLink, useLocation, type Location } from 'react-router';
+import { MenuEntries, type CoverAction } from './CoverMenu';
 import { Menu } from './Menu';
 import { OfflineMark } from './OfflineMark';
 import './app_bar.css';
@@ -25,6 +26,19 @@ export interface AppBarContent {
    * `up` only when no link said where from (a deep link).
    */
   readonly returns?: boolean;
+  /**
+   * The screen's own entries in the ⋮ menu, above the app's places, as the play screen's menu
+   * heads the game's entries with its name (the campaign log's export). Keep it stable between
+   * renders (`useMemo`), since a new one hands the bar its content again.
+   */
+  readonly actions?: ScreenActions;
+}
+
+/** A screen's own entries in the app bar's menu (`AppBarContent.actions`), under a heading. */
+export interface ScreenActions {
+  /** Names what the entries act on: the campaign's name. */
+  readonly heading: string;
+  readonly entries: readonly CoverAction[];
 }
 
 /**
@@ -69,13 +83,13 @@ const AppBarContext = createContext<(content: AppBarContent | undefined) => void
  * Names the open screen in the app bar while it is mounted. The bar sits outside the screen's
  * paper page (`#app > main`), so the screen hands its title up instead of drawing it.
  */
-export function useAppBar({ title, subtitle, up, heading, returns }: AppBarContent) {
+export function useAppBar({ title, subtitle, up, heading, returns, actions }: AppBarContent) {
   const show = useContext(AppBarContext);
   // Before paint, so a screen never shows a frame of the app's title without its chevron.
   useLayoutEffect(() => {
-    show({ title, subtitle, up, heading, returns });
+    show({ title, subtitle, up, heading, returns, actions });
     return () => show(undefined);
-  }, [show, title, subtitle, up, heading, returns]);
+  }, [show, title, subtitle, up, heading, returns, actions]);
 }
 
 /**
@@ -111,15 +125,18 @@ export function AppBarFrame({ children }: { readonly children: ReactNode }) {
           {content?.subtitle && <p>{content.subtitle}</p>}
         </div>
         <OfflineMark />
-        <AppMenu key={key} />
+        <AppMenu key={key} actions={content?.actions} />
       </header>
       {children}
     </AppBarContext.Provider>
   );
 }
 
-/** The app bar's ⋮ menu: the app's places (Your games, Settings, About). */
-function AppMenu() {
+/**
+ * The app bar's ⋮ menu: the screen's own `actions` under their heading, if it has any, then the
+ * app's places (Your games, Settings, About).
+ */
+function AppMenu({ actions }: { readonly actions: ScreenActions | undefined }) {
   const { t } = useTranslation();
   const here = useReturnHere();
   const location = useLocation();
@@ -127,25 +144,38 @@ function AppMenu() {
   const backFrom = (path: string) => (location.pathname === path ? returnStateOf(location) : here);
   return (
     <Menu icon="more" label={t('header.menu')} navLabel={t('nav.label')}>
-      {() => (
-        <ul>
-          <li>
-            <NavLink to="/" end data-icon="games">
-              {t('appBar.games')}
-            </NavLink>
-          </li>
-          <li>
-            <NavLink to="/settings" state={backFrom('/settings')} data-icon="settings">
-              {t('settings.title')}
-            </NavLink>
-          </li>
-          <li>
-            <NavLink to="/about" state={backFrom('/about')} data-icon="about">
-              {t('about.title')}
-            </NavLink>
-          </li>
-        </ul>
-      )}
+      {(close) => {
+        const places = (
+          <ul>
+            <li>
+              <NavLink to="/" end data-icon="games">
+                {t('appBar.games')}
+              </NavLink>
+            </li>
+            <li>
+              <NavLink to="/settings" state={backFrom('/settings')} data-icon="settings">
+                {t('settings.title')}
+              </NavLink>
+            </li>
+            <li>
+              <NavLink to="/about" state={backFrom('/about')} data-icon="about">
+                {t('about.title')}
+              </NavLink>
+            </li>
+          </ul>
+        );
+        if (!actions) return places;
+        return (
+          <div>
+            <section aria-labelledby="app-menu-screen">
+              <h3 id="app-menu-screen">{actions.heading}</h3>
+              <MenuEntries actions={actions.entries} close={close} />
+            </section>
+            <hr />
+            {places}
+          </div>
+        );
+      }}
     </Menu>
   );
 }

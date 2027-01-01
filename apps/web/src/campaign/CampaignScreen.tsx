@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router';
 import { useStore } from 'zustand';
@@ -26,7 +26,8 @@ import {
   scenarioCardName,
 } from '../scenarios/scenarioCatalog';
 import { assertNever, range } from '@arkham/util';
-import { useAppBar } from '../screens/AppBar';
+import { useAppBar, type ScreenActions } from '../screens/AppBar';
+import { downloadCampaignExport } from '../screens/downloadFile';
 import { ColumnBubble, type ColumnField } from './ColumnBubble';
 import { CampaignSheets } from './CampaignSheets';
 import { InterludeDialog } from './InterludeDialog';
@@ -49,6 +50,8 @@ import { Spinner } from '../brand/AppMark';
  * (`NextScenarioDialog`), and
  * after a resolution or an interlude was written a toast offers to take it back (`ResolutionUndo`).
  * Opened from the play screen's menu, its way back returns to the game (`AppBarContent.returns`).
+ * The app bar's menu exports the campaign with its games under its title, as its cover on home
+ * does, so the players can back it up or carry it to another device from the log itself.
  */
 export function CampaignScreen({
   store,
@@ -68,11 +71,33 @@ export function CampaignScreen({
   const shown = opened?.campaignId === campaignId ? opened : undefined;
   const entry = shown && findCampaign(shown.log.definitionId);
   const name = shown && (entry ? t(entry.nameKey) : shown.title);
+  const title = shown?.title;
+  const actions = useMemo<ScreenActions | undefined>(
+    () =>
+      title === undefined
+        ? undefined
+        : {
+            heading: title || t('appBar.campaignLog'),
+            entries: [
+              {
+                label: t('games.export'),
+                icon: 'export',
+                onSelect: () => {
+                  downloadCampaignExport(store, campaignId, title).catch((error: unknown) => {
+                    console.warn(`The campaign ${campaignId} could not be exported.`, error);
+                  });
+                },
+              },
+            ],
+          },
+    [t, store, campaignId, title],
+  );
   useAppBar({
     title: name ?? t('appBar.campaignLog'),
     subtitle: name && t('appBar.campaignLog'),
     up: '/',
     returns: true,
+    actions,
   });
 
   useEffect(() => {

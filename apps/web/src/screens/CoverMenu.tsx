@@ -29,25 +29,40 @@ export function CoverMenu({
   const { t } = useTranslation();
   return (
     <Menu icon="more" label={t('home.more', { title })}>
-      {(close) => (
-        <ul>
-          {actions.map(({ label, icon, danger, onSelect }) => (
-            <li key={label}>
-              <button
-                type="button"
-                data-icon={icon}
-                data-danger={danger}
-                onClick={() => {
-                  close();
-                  onSelect();
-                }}
-              >
-                {label}
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
+      {(close) => <MenuEntries actions={actions} close={close} />}
     </Menu>
+  );
+}
+
+/**
+ * A menu's action entries as one list, each with its line icon and Delete in red; choosing one
+ * closes the menu (`close`) before it acts. A cover's menu and a screen's entries in the app bar's
+ * (`AppBarContent.actions`) share it.
+ */
+export function MenuEntries({
+  actions,
+  close,
+}: {
+  readonly actions: readonly CoverAction[];
+  readonly close: () => void;
+}) {
+  return (
+    <ul>
+      {actions.map(({ label, icon, danger, onSelect }) => (
+        <li key={label}>
+          <button
+            type="button"
+            data-icon={icon}
+            data-danger={danger}
+            onClick={() => {
+              close();
+              onSelect();
+            }}
+          >
+            {label}
+          </button>
+        </li>
+      ))}
+    </ul>
   );
 }

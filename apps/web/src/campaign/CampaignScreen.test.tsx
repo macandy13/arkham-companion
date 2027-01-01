@@ -531,6 +531,41 @@ describe('CampaignScreen', () => {
     expect(within(appBar).getByRole('link', { name: 'Back' }).getAttribute('href')).toBe('/');
   });
 
+  it("exports the campaign from the app bar's menu, under its title, as a campaign export file", async () => {
+    const files: Blob[] = [];
+    Object.assign(URL, {
+      createObjectURL: vi.fn((file: Blob) => {
+        files.push(file);
+        return 'blob:test';
+      }),
+      revokeObjectURL: vi.fn(),
+    });
+    const downloaded: string[] = [];
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+      this: HTMLAnchorElement,
+    ) {
+      downloaded.push(this.download);
+    });
+    const { gameStore, campaignId } = await storeCampaign(() => []);
+    renderLog(gameStore, `/campaign/${campaignId}`);
+    const appBar = screen.getByRole('banner');
+    await screen.findByRole('heading', { name: 'Night of the Zealot' });
+
+    fireEvent.click(within(appBar).getByRole('button', { name: 'Menu' }));
+    const entries = within(appBar).getByRole('region', { name: 'Zealot – Roland' });
+    fireEvent.click(within(entries).getByRole('button', { name: 'Export' }));
+
+    await waitFor(() => expect(downloaded).toEqual(['Zealot-Roland.arkham.json']));
+    const exported = JSON.parse(await files[0]!.text()) as {
+      format: string;
+      campaign: { title: string };
+    };
+    expect(exported.format).toBe('arkham-companion-campaign');
+    expect(exported.campaign.title).toBe('Zealot – Roland');
+    expect(within(appBar).queryByRole('region', { name: 'Zealot – Roland' })).toBeNull();
+    click.mockRestore();
+  });
+
   it('leads its way back to the game whose menu opened it', async () => {
     const { gameStore, campaignId } = await storeCampaign(() => []);
 
