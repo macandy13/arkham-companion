@@ -94,8 +94,14 @@
 
 #board:not([data-view])::after {
   grid-area: header / 1 / status / -1;
-  margin-block-end: calc(-1 * var(--controls-shade-reach));
+  /* No further than the fitted map keeps clear of the status row, so the top tile stays lit. */
+  margin-block-end: calc(-1 * var(--space-2));
   background: var(--controls-shade-head);
+}
+
+/* Shown large on a phone, the header has no map behind it, so only its own shade. */
+#board[data-view] > header {
+  background: var(--header-shade);
 }
 
 #board:not([data-view], [data-controls='side'])::before {
