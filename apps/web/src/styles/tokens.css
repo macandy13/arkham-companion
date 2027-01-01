@@ -369,6 +369,9 @@
    * draining line shows.
    */
   --pinned-note-width: 16rem;
+  --pinned-note-width-phone: 12rem;
+  /* The arrow on the map's edge towards a place panned out of view (MT.2). */
+  --pinned-edge-size: 1.25rem;
   --pinned-notes-closes: 5s;
   /* The radio mark on a ruled line of the settings form ("What the app tells you", MD.3g). */
   --form-mark-size: 1.125rem;

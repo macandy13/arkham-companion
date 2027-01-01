@@ -48,6 +48,50 @@
   pointer-events: none;
 }
 
+/*
+ * A place the map has panned out of view (MT.2): an arrow on the map's edge, pointing beyond it
+ * towards the place (`data-side`), drawn as a wedge in the accent colour where the ring would be.
+ */
+[data-part='pinned-edge'] {
+  position: fixed;
+  inset-inline-start: var(--ring-left);
+  inset-block-start: var(--ring-top);
+  z-index: var(--layer-bubble);
+  inline-size: var(--pinned-edge-size);
+  block-size: var(--pinned-edge-size);
+  background: var(--color-accent);
+  filter: drop-shadow(var(--turn-glow));
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+  /* Its tip on the edge, turning about the tip for the other sides. */
+  translate: -100% -50%;
+  transform-origin: 100% 50%;
+  pointer-events: none;
+}
+
+[data-part='pinned-edge'][data-side='left'] {
+  rotate: 180deg;
+}
+
+[data-part='pinned-edge'][data-side='top'] {
+  rotate: -90deg;
+}
+
+[data-part='pinned-edge'][data-side='bottom'] {
+  rotate: 90deg;
+}
+
+/* On a phone the notes are smaller, as they hang over a narrower table. */
+@media (max-width: 40rem) {
+  [data-bubble='note'] {
+    max-inline-size: var(--pinned-note-width-phone);
+    font-size: var(--font-size-note);
+  }
+
+  [data-bubble='note'] > h2 {
+    font-size: var(--font-size-note);
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   [data-bubble='note']::before {
     animation: pinned-notes-drain var(--pinned-notes-closes) linear forwards;

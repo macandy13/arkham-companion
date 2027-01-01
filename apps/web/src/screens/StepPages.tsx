@@ -269,6 +269,7 @@ export function StepPages({
         onClosed={done}
         onOpen={() => setPagedAt(told)}
         onUnpinnable={() => setPagedAt(told)}
+        mapOf={(card) => board.mapOfCard(card)}
       />
     );
   }

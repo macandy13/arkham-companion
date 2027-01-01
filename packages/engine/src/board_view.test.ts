@@ -645,6 +645,22 @@ describe('locations', () => {
     ]);
   });
 
+  it.each([
+    ['the attic, its own map', 'attic', mapId('upstairs')],
+    ['the rats standing in the attic, its map', 'rats', mapId('upstairs')],
+    ['the cloud attached to the attic, its map', 'cloud', mapId('upstairs')],
+    ['the ghoul set aside, none', 'ghoul', undefined],
+  ])('names the map a card lies on for %s', (_, card, map) => {
+    const attic = instanceId('attic');
+    const { context, state } = house
+      .withCard(instanceId('rats'), blankEnemy('rats'), atLocation(attic))
+      .withCard(instanceId('cloud'), blankTreachery('cloud'), attachedTo(attic))
+      .withCard(instanceId('ghoul'), blankEnemy('ghoul'), { kind: 'setAside' })
+      .start();
+
+    expect(boardView(context, state).mapOfCard(instanceId(card))).toBe(map);
+  });
+
   it('counts the facedown cards beneath a location, never naming them', () => {
     const { context, state } = house
       .withCard(

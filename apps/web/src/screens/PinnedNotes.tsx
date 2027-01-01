@@ -1,9 +1,11 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type RefObject } from 'react';
+import { assertNever } from '@arkham/util';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import type { LogLine } from '../log/gameLog';
 import { lengthInPixels } from './PaperBubble';
-import { pinTarget, placeSelectors } from './pinned_places';
+import type { InstanceId, MapId } from '@arkham/engine';
+import { anchorOf, type Anchor } from './pinned_places';
 import './pinned_notes.css';
 
 /**
@@ -12,9 +14,9 @@ import './pinned_notes.css';
  */
 export const PINNED_NOTES_MS = 5000;
 
-/** The lines pinned to one element of the screen, in the order the step did them. */
+/** The lines pinned to one place on the screen, in the order the step did them. */
 interface Note {
-  readonly target: Element;
+  readonly anchor: Anchor;
   readonly lines: readonly LogLine[];
 }
 
@@ -27,9 +29,10 @@ interface Note {
  * on one holds them all until it leaves. A tap on a slip opens the step's page (`onOpen`), to read
  * it whole or set something right by hand.
  *
- * Every line needs a place the screen shows (`placeSelectors`, `pinTarget`); when one has none (the
- * line between two locations, a tile panned out of view), `onUnpinnable` says so before anything
- * is drawn, and the page tells the step instead.
+ * Every line needs a place on the screen (`anchorOf`: the place itself, the map's edge towards a
+ * tile panned out of view, another map's tab, the middle of the line between two locations); when
+ * one has none (a card that left play), `onUnpinnable` says so before anything is drawn, and the
+ * page tells the step instead.
  */
 export function PinnedNotes({
   lines,
@@ -37,6 +40,7 @@ export function PinnedNotes({
   onClosed,
   onOpen,
   onUnpinnable,
+  mapOf,
 }: {
   lines: readonly LogLine[];
   /** The round and phase the step ended in ("Round 2, Mythos"), over each note's lines. */
@@ -44,17 +48,21 @@ export function PinnedNotes({
   onClosed: () => void;
   onOpen: () => void;
   onUnpinnable: () => void;
+  /** The map a card lies on, to pin a change on a map not shown to that map's tab. */
+  mapOf: (card: InstanceId) => MapId | undefined;
 }) {
   const [notes, setNotes] = useState<readonly Note[]>();
   const unpinnable = useRef(onUnpinnable);
+  const mapOfNow = useRef(mapOf);
   useEffect(() => {
     unpinnable.current = onUnpinnable;
+    mapOfNow.current = mapOf;
   });
   // Looked for in the next frame, once the board this step changed is laid out: a place the step
   // brought in (an enemy spawned) has no element before that.
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
-      const found = notesOf(lines, document);
+      const found = notesOf(lines, document, mapOfNow.current);
       if (found === undefined) unpinnable.current();
       else setNotes(found);
     });
@@ -109,32 +117,36 @@ export function PinnedNotes({
  * The step's lines grouped by the element each is pinned to, in the order the step first touched
  * each place; `undefined` as soon as one line has none on the screen.
  */
-function notesOf(lines: readonly LogLine[], root: ParentNode): readonly Note[] | undefined {
-  const notes: { target: Element; lines: LogLine[] }[] = [];
+function notesOf(
+  lines: readonly LogLine[],
+  root: ParentNode,
+  mapOf: (card: InstanceId) => MapId | undefined,
+): readonly Note[] | undefined {
+  const notes: { anchor: Anchor; lines: LogLine[] }[] = [];
   for (const line of lines) {
-    const target = line.place && pinTarget(placeSelectors(line.place), root);
-    if (target === undefined) return undefined;
-    const note = notes.find((each) => each.target === target);
+    const anchor = line.place && anchorOf(line.place, root, mapOf);
+    if (anchor === undefined) return undefined;
+    const note = notes.find((each) => each.anchor.key === anchor.key);
     if (note) note.lines.push(line);
-    else notes.push({ target, lines: [line] });
+    else notes.push({ anchor, lines: [line] });
   }
   return notes;
 }
 
 /**
  * One note: the kicker over its lines on a slip below its place (above where there is no room
- * below), kept on the screen, its point on the place, and the ring around the place. Placed
+ * below), kept on the screen, its point on the place, and its mark: a ring around the place, or an arrow on the map's edge towards it. Placed
  * by custom properties, as a paper bubble is (`PaperBubble`).
  */
 function PinnedNote({ note, kicker, onOpen }: { note: Note; kicker: string; onOpen: () => void }) {
   const { t } = useTranslation();
   const heading = useId();
   const slip = useRef<HTMLElement>(null);
-  const ring = useRef<HTMLSpanElement>(null);
+  const mark = useRef<HTMLSpanElement>(null);
   useLayoutEffect(() => {
     const element = slip.current;
     if (!element) return;
-    const target = note.target.getBoundingClientRect();
+    const target = note.anchor.box();
     const { width, height } = element.getBoundingClientRect();
     const margin = lengthInPixels(getComputedStyle(element).getPropertyValue('--bubble-margin'));
     const centre = target.left + target.width / 2;
@@ -147,14 +159,14 @@ function PinnedNote({ note, kicker, onOpen }: { note: Note; kicker: string; onOp
     );
     element.style.setProperty('--bubble-arrow', `${centre - left}px`);
     element.toggleAttribute('data-below', below);
-    ring.current?.style.setProperty('--ring-left', `${target.left}px`);
-    ring.current?.style.setProperty('--ring-top', `${target.top}px`);
-    ring.current?.style.setProperty('--ring-width', `${target.width}px`);
-    ring.current?.style.setProperty('--ring-height', `${target.height}px`);
+    mark.current?.style.setProperty('--ring-left', `${target.left}px`);
+    mark.current?.style.setProperty('--ring-top', `${target.top}px`);
+    mark.current?.style.setProperty('--ring-width', `${target.width}px`);
+    mark.current?.style.setProperty('--ring-height', `${target.height}px`);
   });
   return (
     <>
-      <span ref={ring} data-part="pinned-ring" />
+      <Mark mark={note.anchor.mark} at={mark} />
       <aside ref={slip} aria-labelledby={heading} data-bubble="note">
         <h2 id={heading}>{kicker}</h2>
         <button type="button" title={t('pinnedNotes.open')} onClick={onOpen}>
@@ -171,4 +183,21 @@ function PinnedNote({ note, kicker, onOpen }: { note: Note; kicker: string; onOp
       </aside>
     </>
   );
+}
+
+/**
+ * The mark beside a note's place: a ring around it, an arrow on the map's edge pointing towards it,
+ * or none (the middle of the line between two locations).
+ */
+function Mark({ mark, at }: { mark: Anchor['mark']; at: RefObject<HTMLSpanElement | null> }) {
+  switch (mark.kind) {
+    case 'ring':
+      return <span ref={at} data-part="pinned-ring" />;
+    case 'edge':
+      return <span ref={at} data-part="pinned-edge" data-side={mark.side} />;
+    case 'none':
+      return null;
+    default:
+      return assertNever(mark);
+  }
 }
