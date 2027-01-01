@@ -142,8 +142,13 @@ describe('isValidStoryValue', () => {
     { name: 'an empty list', value: { kind: 'list', entries: [] }, valid: true },
     { name: 'a list of distinct names', value: { kind: 'list', entries: ['a', 'b'] }, valid: true },
     {
-      name: 'a list with a repeated name',
+      name: 'a list naming one card twice, once per copy',
       value: { kind: 'list', entries: ['a', 'a'] },
+      valid: true,
+    },
+    {
+      name: 'a list with a blank name',
+      value: { kind: 'list', entries: [' '] },
       valid: false,
     },
     {

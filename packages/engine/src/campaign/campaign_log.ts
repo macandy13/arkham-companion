@@ -116,7 +116,7 @@ export type StoryValue =
   | { readonly kind: 'flag'; readonly value: boolean }
   /** A non-negative count, e.g. "doubt" marks. */
   | { readonly kind: 'count'; readonly value: number }
-  /** Names written under a heading, each at most once. */
+  /** Names written under a heading; one card may be named once per copy (the jungle watches). */
   | { readonly kind: 'list'; readonly entries: readonly string[] }
   /** Names written under a heading that later scenarios may cross out again. */
   | { readonly kind: 'crossableList'; readonly entries: readonly CrossableEntry[] };

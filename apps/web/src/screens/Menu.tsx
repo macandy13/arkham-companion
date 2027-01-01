@@ -1,6 +1,18 @@
 import { useState, type ReactNode } from 'react';
 import { useDismiss } from './useDismiss';
 
+/** The line icons a menu's action entries take (base.css draws each). */
+type MenuActionIcon = 'campaign-log' | 'rename' | 'duplicate' | 'export' | 'delete';
+
+/** One action entry of a menu: a cover's ⋮ or a screen's own in the app bar's (`MenuEntries`). */
+export interface MenuAction {
+  readonly label: string;
+  readonly icon: MenuActionIcon;
+  /** Removes something, so the entry is red. */
+  readonly danger?: true;
+  readonly onSelect: () => void;
+}
+
 /**
  * A ⋮ or ☰ menu (MU.7): a round icon button that opens its entries under it (`children`, given
  * the way to close the menu as an entry acts), drawn by base.css's menu rule. It closes like every
@@ -49,5 +61,38 @@ export function Menu({
     <nav ref={hold} aria-label={navLabel} onKeyDown={onKeyDown}>
       {content}
     </nav>
+  );
+}
+
+/**
+ * A menu's action entries as one list, each with its line icon and Delete in red; choosing one
+ * closes the menu (`close`) before it acts. A cover's menu and a screen's entries in the app bar's
+ * (`AppBarContent.actions`) share it.
+ */
+export function MenuEntries({
+  actions,
+  close,
+}: {
+  readonly actions: readonly MenuAction[];
+  readonly close: () => void;
+}) {
+  return (
+    <ul>
+      {actions.map(({ label, icon, danger, onSelect }) => (
+        <li key={label}>
+          <button
+            type="button"
+            data-icon={icon}
+            data-danger={danger}
+            onClick={() => {
+              close();
+              onSelect();
+            }}
+          >
+            {label}
+          </button>
+        </li>
+      ))}
+    </ul>
   );
 }
