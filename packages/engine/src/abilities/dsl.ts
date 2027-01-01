@@ -3863,6 +3863,20 @@ export function putColumnAhead(
 }
 
 /**
+ * "Move the placement of each location to form a straight line, with <left> on the left and
+ * <right> on the right", the others between them from the fewest `fewestFirst` tokens to the most
+ * (`LayLocationsInLine`, The Doom of Eztli's act 2), written
+ * `layLocationsInLine({ left: onlyCopy(chamberOfTime), right: onlyCopy(entryway), fewestFirst: 'doom' })`.
+ */
+export function layLocationsInLine(line: {
+  left: RelativeCard;
+  right: RelativeCard;
+  fewestFirst: TokenKind;
+}): AbilityEffect {
+  return { type: 'LayLocationsInLine', ...line };
+}
+
+/**
  * "Starting with the rearmost location, set each location with no vehicles, enemies, or
  * investigators aside …" (Horror in High Gear's agendas): the empty road behind the investigators
  * leaves play (`SetAsideRoadBehind`), written `atEndOfRound(setAsideRoadBehind())`.

@@ -38,7 +38,7 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 - [ ] The acts' Explore action explores for the investigator taking it.
 - [ ] Act 1 advancing shuffles the Chamber of Time into the exploration deck. With chalk in anyone's supplies by the campaign log the act leaves the game, without it goes to the victory display, where its Vengeance 1 counts for Yig's Fury.
 - [ ] The Chamber of Time, put into play, takes the Relic of Ages attached and 1 doom.
-- [ ] Act 2's clues may be spent only in the Chamber of Time; as it advances the lead picks an investigator there, who takes control of the Relic of Ages; laying the locations out in a line is done by hand.
+- [ ] Act 2's clues may be spent only in the Chamber of Time; as it advances the lead picks an investigator there, who takes control of the Relic of Ages. The locations then move into one line, the Chamber of Time left and the Entryway right, the others between them from the least doom to the most; the lead picks the order of those with equally much doom.
 - [ ] With act 3 in play and 3 or more vengeance points in the victory display (Underground Ruins with an enemy there counts), each Serpent enemy has +1 evade.
 - [ ] Act 3's objective: once every undefeated investigator has resigned at the Entryway, the game ends.
 

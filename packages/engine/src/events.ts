@@ -386,7 +386,8 @@ export interface MapAdded {
 
 /**
  * The location `cardId` is drawn in cell `at` of map `mapId` (`GameMap.layout`).
- * Produced by `PutLocationIntoPlay`, after the location's `CardMoved`, and by `MoveLocationOnMap`.
+ * Produced by `PutLocationIntoPlay`, after the location's `CardMoved`, and by `MoveLocationOnMap`
+ * and `LayLocationsInLine`.
  */
 export interface LayoutCellSet {
   type: 'LayoutCellSet';
