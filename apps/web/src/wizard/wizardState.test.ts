@@ -146,6 +146,7 @@ describe('offeredTargets', () => {
         'the-vanishing-of-elina-harper',
         'in-too-deep',
         'devil-reef',
+        'horror-in-high-gear',
       ],
     },
     {
@@ -255,6 +256,7 @@ describe('offeredTargets', () => {
         'the-vanishing-of-elina-harper',
         'in-too-deep',
         'devil-reef',
+        'horror-in-high-gear',
       ],
     },
     { owned: ['ptc'], scenarios: [] },

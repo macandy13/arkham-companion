@@ -90,12 +90,40 @@ export const theInnsmouthConspiracyTexts = {
           'Leave the purple, white and black keys where they are: the next interlude asks where each of them ended.',
       },
     },
+    horrorInHighGear: {
+      setup: {
+        vehicles: {
+          question:
+            'Which car do you board? Thomas Dawson’s Car and Elina Harper’s Car are alike but for their names, and each takes up to two investigators.',
+          thomas: 'Thomas Dawson’s Car',
+          elina: 'Elina Harper’s Car',
+          oneEach: 'One car each, the lead investigator in Thomas Dawson’s Car',
+        },
+        whoRidesAlone: {
+          question:
+            'Each car takes at most two investigators. Who rides alone, in Elina Harper’s Car? The other two board Thomas Dawson’s Car.',
+          lead: 'The lead investigator',
+          second: 'The second investigator in player order',
+          third: 'The third investigator in player order',
+        },
+        whoRidesWithTheLead: {
+          question:
+            'Each car takes two investigators. Who rides with the lead investigator in Thomas Dawson’s Car? The other two board Elina Harper’s Car.',
+          second: 'The second investigator in player order',
+          third: 'The third investigator in player order',
+          fourth: 'The fourth investigator in player order',
+        },
+        drivers:
+          'Choose the driver of each car that two investigators share: the first of them in player order drives until you hand the wheel over in the car’s details.',
+      },
+    },
   },
   scenarios: {
     thePitOfDespair: 'The Pit of Despair',
     theVanishingOfElinaHarper: 'The Vanishing of Elina Harper',
     inTooDeep: 'In Too Deep',
     devilReef: 'Devil Reef',
+    horrorInHighGear: 'Horror in High Gear',
   },
   campaigns: { theInnsmouthConspiracy: 'The Innsmouth Conspiracy' },
   // The campaign notes in our own words, not the campaign guide's.
@@ -137,6 +165,12 @@ export const theInnsmouthConspiracyTexts = {
       theMantleWasBroughtToTheLighthouse: { yes: 'The mantle was brought to the lighthouse.' },
       theHeaddressWasBroughtToTheLighthouse: {
         yes: 'The headdress was brought to the lighthouse.',
+      },
+      reachedFalconPointBeforeSunrise: {
+        yes: 'The investigators reached Falcon Point before sunrise.',
+      },
+      reachedFalconPointAfterSunrise: {
+        yes: 'The investigators reached Falcon Point after sunrise.',
       },
       interludes: {
         'puzzle-pieces': 'Puzzle Pieces',

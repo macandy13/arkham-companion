@@ -9,6 +9,7 @@ import {
   record,
 } from '@arkham/engine';
 import { devilReef } from '../devil_reef/scenario';
+import { horrorInHighGear } from '../horror_in_high_gear/scenario';
 import { inTooDeep } from '../in_too_deep/scenario';
 import { thePitOfDespair } from '../the_pit_of_despair/scenario';
 import {
@@ -174,16 +175,23 @@ const OUT_FOR_BLOOD = (
 
 /**
  * The Innsmouth Conspiracy, as far as it is imported: The Pit of Despair, Interlude I, Puzzle
- * Pieces, The Vanishing of Elina Harper, Interlude II, The Syzygy, In Too Deep, Devil Reef and
- * Interlude III, Beneath the Waves. Its bag is the campaign guide's, the same in every scenario.
+ * Pieces, The Vanishing of Elina Harper, Interlude II, The Syzygy, In Too Deep, Devil Reef,
+ * Interlude III, Beneath the Waves, and Horror in High Gear. Its bag is the campaign guide's, the same in every scenario.
  * The log lists the memories the flashbacks recovered ("Memories Recovered"), which later
  * scenarios count and read by name, and notes the mission's outcome, each Suspect out for blood,
  * the Hideout underlined under "Possible Hideouts", how In Too Deep ended, the tide and The Terror
- * of Devil Reef's fate, and which story assets were brought to the lighthouse.
+ * of Devil Reef's fate, which story assets were brought to the lighthouse, and whether the
+ * investigators reached Falcon Point before sunrise.
  */
 export const theInnsmouthConspiracy: CampaignDefinition = {
   id: campaignDefinitionId('the-innsmouth-conspiracy'),
-  scenarios: [thePitOfDespair.id, theVanishingOfElinaHarper.id, inTooDeep.id, devilReef.id],
+  scenarios: [
+    thePitOfDespair.id,
+    theVanishingOfElinaHarper.id,
+    inTooDeep.id,
+    devilReef.id,
+    horrorInHighGear.id,
+  ],
   chaosBag: thePitOfDespair.chaosBag,
   interludes: [PUZZLE_PIECES, THE_SYZYGY, BENEATH_THE_WAVES],
   log: {
@@ -200,6 +208,8 @@ export const theInnsmouthConspiracy: CampaignDefinition = {
       INNSMOUTH_STORY.theIdolWasBroughtToTheLighthouse,
       INNSMOUTH_STORY.theMantleWasBroughtToTheLighthouse,
       INNSMOUTH_STORY.theHeaddressWasBroughtToTheLighthouse,
+      INNSMOUTH_STORY.reachedFalconPointBeforeSunrise,
+      INNSMOUTH_STORY.reachedFalconPointAfterSunrise,
     ],
     sheets: [{ kind: 'nameList', record: INNSMOUTH_STORY.memoriesRecovered }],
   },

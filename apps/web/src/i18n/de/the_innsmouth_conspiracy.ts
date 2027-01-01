@@ -90,12 +90,40 @@ export const theInnsmouthConspiracyTexts = {
           'Lasst den lila, den weißen und den schwarzen Schlüssel, wo sie sind: Das nächste Zwischenspiel fragt, wo jeder von ihnen geendet hat.',
       },
     },
+    horrorInHighGear: {
+      setup: {
+        vehicles: {
+          question:
+            'In welchen Wagen steigt ihr ein? Thomas Dawsons Wagen und Elina Harpers Wagen gleichen sich bis auf den Namen, und in jeden passen bis zu 2 Ermittler.',
+          thomas: 'Thomas Dawsons Wagen',
+          elina: 'Elina Harpers Wagen',
+          oneEach: 'Jeder einen Wagen, der Ermittlungsleiter in Thomas Dawsons Wagen',
+        },
+        whoRidesAlone: {
+          question:
+            'In jeden Wagen passen höchstens 2 Ermittler. Wer fährt allein in Elina Harpers Wagen? Die anderen beiden steigen in Thomas Dawsons Wagen.',
+          lead: 'Der Ermittlungsleiter',
+          second: 'Der zweite Ermittler in Spielerreihenfolge',
+          third: 'Der dritte Ermittler in Spielerreihenfolge',
+        },
+        whoRidesWithTheLead: {
+          question:
+            'In jeden Wagen passen 2 Ermittler. Wer fährt mit dem Ermittlungsleiter in Thomas Dawsons Wagen? Die anderen beiden steigen in Elina Harpers Wagen.',
+          second: 'Der zweite Ermittler in Spielerreihenfolge',
+          third: 'Der dritte Ermittler in Spielerreihenfolge',
+          fourth: 'Der vierte Ermittler in Spielerreihenfolge',
+        },
+        drivers:
+          'Bestimmt den Fahrer jedes Wagens, in dem 2 Ermittler sitzen: Der erste von ihnen in Spielerreihenfolge fährt, bis ihr das Steuer in den Details des Wagens übergebt.',
+      },
+    },
   },
   scenarios: {
     thePitOfDespair: 'Die Grube der Verzweiflung',
     theVanishingOfElinaHarper: 'Das Verschwinden der Elina Harper',
     inTooDeep: 'Zu tief drin',
     devilReef: 'Das Teufelsriff',
+    horrorInHighGear: 'Der reinste Schrecken',
   },
   campaigns: { theInnsmouthConspiracy: 'Die Innsmouth-Verschwörung' },
   // The campaign notes in our own words, not the campaign guide's.
@@ -143,6 +171,12 @@ export const theInnsmouthConspiracyTexts = {
       theMantleWasBroughtToTheLighthouse: { yes: 'Der Mantel wurde zum Leuchtturm gebracht.' },
       theHeaddressWasBroughtToTheLighthouse: {
         yes: 'Der Kopfschmuck wurde zum Leuchtturm gebracht.',
+      },
+      reachedFalconPointBeforeSunrise: {
+        yes: 'Die Ermittler haben Falcon Point vor Sonnenaufgang erreicht.',
+      },
+      reachedFalconPointAfterSunrise: {
+        yes: 'Die Ermittler haben Falcon Point nach Sonnenaufgang erreicht.',
       },
       interludes: {
         'puzzle-pieces': 'Puzzleteile',
