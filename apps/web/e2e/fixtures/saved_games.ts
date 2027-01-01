@@ -1121,6 +1121,24 @@ export function midnightMasksStartedExport(title: string): Buffer {
 }
 
 /**
+ * Like `midnightMasksStartedExport`, at a table that reads each back (`SetupOptions.atTable`), as in
+ * a game started in the app, once agenda 1, Predator or Prey?, has advanced by hand: it is printed
+ * with The Masked Hunter on its back, which the game opens on for the players to read.
+ */
+export function maskedHunterTurnedExport(title: string): Buffer {
+  const table = PlayTable.setUp(
+    {
+      cards: cardDbWith(theMidnightMasksCards, [investigatorCardStats(roland)]),
+      scenario: theMidnightMasks,
+    },
+    { investigators: [{ id: rolandId, code: roland.code }], seed: 3, atTable: true },
+  );
+  table.nextPhase();
+  table.play({ type: 'Advance', deck: 'agenda' });
+  return exportOf(title, table, 'masked_hunter_turned');
+}
+
+/**
  * An export file of a solo game of The Wages of Sin titled `title`, set up from the hand-entered
  * scenario cards with seed 3: Roland Banks at Hangman's Brook, the Spectral encounter deck beside
  * the standard one with its 20 cards, Trapped Spirits on top, and both discard piles empty.

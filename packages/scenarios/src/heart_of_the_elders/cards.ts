@@ -328,6 +328,7 @@ export const heartOfTheEldersOwnCardDefs: readonly CardStats[] = [
   }),
   build.act({
     code: codes.searchForThePattern,
+    reverseCard: codes.theWingedSerpent,
     name: 'Search for the Pattern',
     stage: 1,
     cluesPerInvestigator: 2,

@@ -1,7 +1,8 @@
 import { createContext, useContext } from 'react';
 import { useTranslation } from 'react-i18next';
-import { sideTextOf } from '@arkham/carddata';
+import { sideTextOf, type SideText } from '@arkham/carddata';
 import type { DecisionView } from '@arkham/engine';
+import { printedSideOf } from '../catalog/cardFace';
 import { cardLines, printedLength, printedText } from '../catalog/cardText';
 import { useCardTexts } from '../catalog/cardTexts';
 import type { LogLine } from '../log/gameLog';
@@ -26,7 +27,7 @@ export const DoneByAppContext = createContext<readonly LogLine[]>([]);
 export function ReadReverseSidePage({ decision }: { decision: DecisionView }) {
   const { t } = useTranslation();
   const { actions, busy } = usePlay();
-  const text = sideTextOf(useCardTexts(decision.card?.code), 'back');
+  const text = useBackText(decision);
   const [next] = decision.options;
   return (
     <>
@@ -71,7 +72,7 @@ export function ReverseSidePage({ decision }: { decision: DecisionView }) {
   const { t } = useTranslation();
   const { actions, busy } = usePlay();
   const doneByApp = useContext(DoneByAppContext);
-  const { text, flavor } = sideTextOf(useCardTexts(decision.card?.code), 'back');
+  const { text, flavor } = useBackText(decision);
   // Done, which lets the advance go on, comes first (`reverseSideDecision`).
   const [done, ...others] = decision.options;
   return (
@@ -140,4 +141,13 @@ export function ReverseSidePage({ decision }: { decision: DecisionView }) {
       </footer>
     </>
   );
+}
+
+/**
+ * What the back of the decision's agenda or act prints, from the card catalog: the card its back is
+ * printed as where that is a card of its own (`printedSideOf`: Threads of Fate's act 1s).
+ */
+function useBackText({ card }: DecisionView): SideText {
+  const printed = card && printedSideOf(card, 'back');
+  return sideTextOf(useCardTexts(printed?.code), printed?.side ?? 'back');
 }
