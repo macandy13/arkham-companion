@@ -21,8 +21,7 @@ import { CardPickDialog } from './CardPickDialog';
 import { PileFan } from '../encounter/PileFan';
 
 /**
- * The cards attached to a location, an enemy, the agenda or the act (`host`), and those lying at a location such as a
- * story asset an act put into play there (`BoardView.cardsOnLocation`), fanned as small cards across the bottom
+ * The cards attached to a location, an enemy, the agenda or the act (`host`), fanned as small cards across the bottom
  * edge of its details, half outside the page, like cards tucked under it (ME.31b): in a card
  * dialog they go to its `TuckedCardsContext` slot, since the scrolling page would cut them off;
  * in the phone's location mode they stay in place. A card opens large to read, its picture saying
@@ -39,10 +38,7 @@ export function AttachedCards({ board, host }: { board: BoardView; host: Instanc
   const tucked = useContext(TuckedCardsContext);
   const [zoomed, setZoomed] = useState<CardFaceView>();
   const attach = useAttachCard(board, host);
-  const cards =
-    board.cardFace(host).type === 'location'
-      ? board.cardsOnLocation(host)
-      : board.cardsIn({ kind: 'attachedTo', hostId: host });
+  const cards = board.cardsIn({ kind: 'attachedTo', hostId: host });
   if (cards.length === 0 && !attach.open) return null;
   const fan = (
     <section aria-labelledby={titleId} data-part="attached">
@@ -105,10 +101,11 @@ export function AttachedPile({
 }
 
 /**
- * An attached card opened large to read (`CardZoom`), with its reminders (`CardReminders`), the
- * actions it offers the investigator whose turn it is (`cardActionsOn`: a Bystander's Parley) and
- * what the players do to it by hand under it (`CardAdjustments`); shared by the fan and the slips on the location's card in the
- * phone's location mode (`InteractiveLocationCard`).
+ * An attached card, or a story asset lying at a location (`StoryAssetToken`), opened large to read
+ * (`CardZoom`), with its reminders (`CardReminders`), the actions it offers the investigator whose
+ * turn it is (`cardActionsOn`: a Bystander's Parley) and what the players do to it by hand under it
+ * (`CardAdjustments`); shared by the fan, the slips on the location's card in the phone's location
+ * mode (`InteractiveLocationCard`) and the map's card tokens.
  */
 export function AttachedCardZoom({
   board,

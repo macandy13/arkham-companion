@@ -9,6 +9,7 @@ import {
   floodedHouseExport,
   frozenInFearOnAgendaExport,
   inTheFishingVesselExport,
+  litaInTheParlorExport,
   barriersInHouseExport,
   cosmicGatePickedExport,
   cosmosDrawnExport,
@@ -644,6 +645,19 @@ test('the Hallway fully flooded and the Attic partially, water nearly to the top
   await expect(
     house.getByRole('group', { name: 'Attic' }).getByRole('img', { name: 'Partially flooded' }),
   ).toBeVisible();
+});
+
+test('Lita Chantler standing in the Parlor with 2 clues, under a Ghoul Minion, as a pale-ringed token', async ({
+  page,
+  pictureOf,
+  isMobile,
+}) => {
+  test.skip(isMobile, SAME_ON_A_PHONE);
+  const parlor = page.getByRole('figure', { name: 'House' }).getByRole('group', { name: 'Parlor' });
+  pictureOf(parlor);
+  await resumeImportedGame(page, 'Lita in the Parlor', litaInTheParlorExport('Lita in the Parlor'));
+
+  await expect(parlor.getByRole('button', { name: 'Lita Chantler, 2 clues' })).toBeVisible();
 });
 
 test('Roland Banks in the Fishing Vessel at Churning Waters, two unrevealed islands above it and three below', async ({

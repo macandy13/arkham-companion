@@ -443,7 +443,7 @@
  * ringed in red, both with a shadow, so they stand out on the art, the parchment and
  * the dark foot alike (a dragged piece's copy gets the same look).
  */
-#map svg :is([data-pawn], [data-enemy]) {
+#map svg :is([data-pawn], [data-enemy], [data-story-card]) {
   filter: var(--piece-shadow);
 }
 
@@ -502,6 +502,24 @@
 }
 
 /*
+ * A story asset lying at a location (`StoryAssetToken`, a Bystander): a token like an enemy's, ringed in
+ * pale paper rather than the doom colour, so it reads as a person there, not a threat.
+ */
+#map svg [data-story-card] > circle {
+  fill: var(--color-card-face);
+  stroke: var(--color-story-asset-rim);
+  stroke-width: var(--piece-ring-width);
+}
+
+#map svg [data-story-card] > circle + text {
+  fill: var(--color-card-text);
+}
+
+#map svg [data-story-card][role='button'] {
+  cursor: pointer;
+}
+
+/*
  * A vehicle (`VehicleToken`, MC7.10b): a brass plate down the pawns' column, under the pawns of
  * those in it, and on its top a square token with the vehicle's initial, apart from the round
  * pawns and enemies; the plate is half see-through, so the art shows the vehicle's place.
@@ -548,15 +566,21 @@
  * stays beneath until then and for good when the picture fails. An exhausted enemy's avatar lies
  * on its side like its initial and loses its colour, so it can't pass for a ready one.
  */
-#map svg :is([data-pawn], [data-enemy]) > [data-part='avatar']:not([data-picture]) {
+#map
+  svg
+  :is([data-pawn], [data-enemy], [data-story-card])
+  > [data-part='avatar']:not([data-picture]) {
   display: none;
 }
 
-#map svg :is([data-pawn], [data-enemy]):has(> [data-part='avatar'][data-picture]) > text {
+#map
+  svg
+  :is([data-pawn], [data-enemy], [data-story-card]):has(> [data-part='avatar'][data-picture])
+  > text {
   display: none;
 }
 
-#map svg :is([data-pawn], [data-enemy]) > [data-part='avatar'] > circle {
+#map svg :is([data-pawn], [data-enemy], [data-story-card]) > [data-part='avatar'] > circle {
   fill: inherit;
   stroke: none;
 }
@@ -868,18 +892,18 @@
   cursor: pointer;
 }
 
-#map svg g[role='button'] circle {
+#map svg g[data-part='details'] circle {
   fill: var(--color-parchment);
   stroke: var(--color-ink);
   stroke-width: var(--border-width);
 }
 
-#map svg g[role='button'] circle + text {
+#map svg g[data-part='details'] circle + text {
   fill: var(--color-ink);
 }
 
 /* A tap on the photograph opens the same details, so the button shows only when it is reached for. */
-#map svg [data-card='location'] > g[role='button']:not(:hover, :focus-visible) {
+#map svg [data-card='location'] > g[data-part='details']:not(:hover, :focus-visible) {
   opacity: 0;
 }
 
@@ -1348,12 +1372,19 @@
   opacity: 0;
 }
 
-#map svg[data-level='far'] :is([data-pawn], [data-enemy]) > :is(text, [data-part='avatar']) {
+#map
+  svg[data-level='far']
+  :is([data-pawn], [data-enemy], [data-story-card])
+  > :is(text, [data-part='avatar']) {
   display: none;
 }
 
 #map svg[data-level='far'] [data-enemy] > circle {
   fill: var(--color-doom);
+}
+
+#map svg[data-level='far'] [data-story-card] > circle {
+  fill: var(--color-story-asset-rim);
 }
 
 /* A pawn's dot takes its investigator's class colour, so the players tell whose is whose. */
