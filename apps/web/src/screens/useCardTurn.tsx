@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { CardSide } from '@arkham/carddata';
 import type { CardType } from '@arkham/engine';
+import { assertNever } from '@arkham/util';
 import type { ShownCard } from '../catalog/cardFace';
 import { ConfirmDialog } from './ConfirmDialog';
 
@@ -19,8 +20,19 @@ export function hidesNextSide(type: CardType, shown: CardSide): boolean {
     case 'location':
     case 'enemy_location':
       return shown === 'back';
-    default:
+    // A player card's or an enemy's other side is no secret of the scenario's.
+    case 'investigator':
+    case 'asset':
+    case 'event':
+    case 'skill':
+    case 'treachery':
+    case 'enemy':
+    case 'story':
+    case 'scenario':
+    case 'key':
       return false;
+    default:
+      return assertNever(type);
   }
 }
 
@@ -34,6 +46,16 @@ interface CardTurn {
   question: ReactNode;
 }
 
+/** What `useCardTurn` keeps while its view is open, for the side in play it opened on (`inPlay`). */
+interface TurnState {
+  inPlay: CardSide;
+  side: CardSide;
+  /** Whether the spoiler question is open. */
+  asking: boolean;
+  /** Whether the players may look at the other side without being asked (again). */
+  allowed: boolean;
+}
+
 /**
  * The side a card view shows (`CardZoom`, a dialog's whole card), starting on `firstSide`, the
  * side the card is in play on; a dialog without a card (`card` undefined) never turns. Turning it to a side the players must not see yet
@@ -43,27 +65,29 @@ interface CardTurn {
  */
 export function useCardTurn(card: ShownCard | undefined, firstSide: CardSide): CardTurn {
   const { t } = useTranslation();
-  const [side, setSide] = useState<CardSide>(firstSide);
-  const [asking, setAsking] = useState(false);
-  const [allowed, setAllowed] = useState(
-    card === undefined || !hidesNextSide(card.type, firstSide),
-  );
+  const fresh = (): TurnState => ({
+    inPlay: firstSide,
+    side: firstSide,
+    asking: false,
+    allowed: card === undefined || !hidesNextSide(card.type, firstSide),
+  });
+  const [kept, setState] = useState<TurnState>(fresh);
+  // The side in play may change while the view is open (Reveal in the location's details): the
+  // view then starts over on the new side, as if it had just opened.
+  const state = kept.inPlay === firstSide ? kept : fresh();
+  const { side, asking, allowed } = state;
   const other: CardSide = side === 'front' ? 'back' : 'front';
   const turn = () => {
-    if (other !== firstSide && !allowed) setAsking(true);
-    else setSide(other);
+    if (other !== firstSide && !allowed) setState({ ...state, asking: true });
+    else setState({ ...state, side: other });
   };
   const question = asking && card && (
     <ConfirmDialog
       kicker={t(`cardZoom.type.${card.type}`)}
       title={t('cardZoom.spoiler.title', { name: card.name })}
       confirmLabel={t('cardZoom.showBack')}
-      onConfirm={() => {
-        setAsking(false);
-        setAllowed(true);
-        setSide(other);
-      }}
-      onCancel={() => setAsking(false)}
+      onConfirm={() => setState({ ...state, asking: false, allowed: true, side: other })}
+      onCancel={() => setState({ ...state, asking: false })}
     >
       <p>
         {t(
