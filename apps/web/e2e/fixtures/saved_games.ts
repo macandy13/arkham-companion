@@ -1014,6 +1014,19 @@ export function rolandWithAlliesExport(title: string): Buffer {
 }
 
 /**
+ * Like `houseOpenedExport`, but Roland Banks controls one ally, the invented catalog's Fake Hound,
+ * with 1 damage: a row of its own beside the portrait, as the players have at the start.
+ */
+export function rolandWithOneAllyExport(title: string): Buffer {
+  const table = houseOpened(theGathering, [fakeHound, fakeConstable]);
+  table.play(putAssetIntoPlay(rolandId, fakeHound.code));
+  const [hound] = table.board.cardsIn({ kind: 'playArea', investigatorId: rolandId });
+  if (hound === undefined) throw new Error('Roland controls the Fake Hound');
+  table.play(placeTokens(hound.id, 'damage', 1));
+  return exportOf(title, table, 'roland_with_one_ally');
+}
+
+/**
  * Like `rolandWithAlliesExport`, but the Ghoul Priest has spawned in the Hallway, by hand to keep
  * the script short, so it is engaged with Roland Banks and attacks when an action provokes it.
  */

@@ -25,6 +25,7 @@ import {
   dissonantVoicesReminderExport,
   rolandThreatenedExport,
   rolandWithAlliesExport,
+  rolandWithOneAllyExport,
   rolandWithAlliesEngagedExport,
   houseOpenedExport,
   pathOfThornsFoundExport,
@@ -129,6 +130,22 @@ test('Roland Banks with two allies in slim rows side by side, the Fake Hound one
   await expect(
     allies.getByRole('button', { name: 'Put an ally or asset into play' }),
   ).toBeVisible();
+});
+
+test('Roland Banks with one ally, its name and health and sanity in full beside the portrait', async ({
+  page,
+  pictureOf,
+}) => {
+  await resumeImportedGame(page, 'One ally', rolandWithOneAllyExport('One ally'));
+
+  const roland = page.getByRole('region', { name: 'Roland Banks' });
+  pictureOf(roland);
+  const allies = roland.getByRole('list', { name: 'Allies and assets' });
+  const name = allies.getByRole('button', { name: 'Read Fake Hound' });
+  await expect(name).toHaveText('Fake Hound');
+  // Cut short to an ellipsis, the name is narrower than its text.
+  expect(await name.evaluate((button) => button.scrollWidth <= button.clientWidth)).toBe(true);
+  await expect(allies.getByRole('img', { name: '2 of 3 health left' })).toBeVisible();
 });
 
 test('the allies to put into play, opened from the + after Roland Banks’ allies', async ({

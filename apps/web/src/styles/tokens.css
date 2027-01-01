@@ -1104,6 +1104,11 @@
   --icon-size: 1.25rem;
   /* An ally's slim row under the investigator's card (AllyRows) and the token faces in it. */
   --ally-row-height: 2.25rem;
+  /*
+   * Its width beside the portrait at the foot of a wide table, where the row has no width to share:
+   * room for a name like "Fake Constable" and both values.
+   */
+  --ally-row-width: 13rem;
   --ally-token-size: 1.375rem;
   /* One − token count + stepper in the wound placement dialog's rows (PlaceWoundsDialog). */
   --wound-stepper-width: calc(
