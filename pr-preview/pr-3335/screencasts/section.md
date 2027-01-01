@@ -1,14 +1,22 @@
 <!-- screencasts:start -->
 
-_The goldens this PR changes, as of c755b7b, from the PR preview workflow; updated on every push that changes `apps/web`._
+_The goldens this PR changes, as of ab0ad8e, from the PR preview workflow; updated on every push that changes `apps/web`._
 
 ## Screenshots
+
+### Roland Banks in the Fishing Vessel at Churning Waters, two unrevealed islands above it and three below
+
+<table>
+<tr><th></th><th>Desktop</th><th>Phone</th></tr>
+<tr><th>Before</th><td>New</td><td>Unchanged</td></tr>
+<tr><th>After</th><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-3335/screencasts/roland-banks-in-the-fishing-vessel-at-churning-waters-two-unrevealed-islands-above-it-and-three-below-desktop-after.png?v=ab0ad8e" alt="Desktop after" width="560"></td><td>Unchanged</td></tr>
+</table>
 
 ### Roland Banks in the Fishing Vessel at Churning e9f35 de the tile holding his pawn the map zoomed in
 
 <table>
 <tr><th></th><th>Desktop</th><th>Phone</th></tr>
-<tr><th>Before</th><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-3335/screencasts/roland-banks-in-the-fishing-vessel-at-churning-e9f35-de-the-tile-holding-his-pawn-the-map-zoomed-in-desktop-before.png?v=c755b7b" alt="Desktop before" width="560"></td><td>Unchanged</td></tr>
+<tr><th>Before</th><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-3335/screencasts/roland-banks-in-the-fishing-vessel-at-churning-e9f35-de-the-tile-holding-his-pawn-the-map-zoomed-in-desktop-before.png?v=ab0ad8e" alt="Desktop before" width="560"></td><td>Unchanged</td></tr>
 <tr><th>After</th><td>Removed</td><td>Unchanged</td></tr>
 </table>
 
