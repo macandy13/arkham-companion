@@ -16,6 +16,7 @@ import type {
   FlipCard,
   SwapCard,
   StageDeck,
+  DeckNumber,
   SpawnEnemy,
   ShuffleEncounterDeck,
   ShuffleEncounterDiscard,
@@ -2893,6 +2894,19 @@ export function removeConnection(from: RelativeCard, to: RelativeCard): AbilityE
 /** "Replace the current act and agenda with this card", on an agenda's reverse side (Vengeance Awaits). */
 export function becomeActAndAgenda(): AbilityEffect {
   return { type: 'BecomeActAndAgenda' };
+}
+
+/**
+ * "Put the set-aside City of the Deep (v.II) into play next to the current act" (`OpenStageDeck`):
+ * `card` becomes the current card of the further deck `number`, beside the current one, written
+ * `putIntoPlayNextToCurrent('act', 2, setAsideCopy(codes.cityOfTheDeepTwo))`.
+ */
+export function putIntoPlayNextToCurrent(
+  deck: StageDeck,
+  number: DeckNumber,
+  card: RelativeCard,
+): AbilityEffect {
+  return { type: 'OpenStageDeck', deck, number, with: card };
 }
 
 /**
