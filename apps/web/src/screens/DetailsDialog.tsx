@@ -107,6 +107,7 @@ function DetailsOnShell({
   hosted,
   name,
   card,
+  side,
   drawn,
   whole,
   actor,
@@ -130,7 +131,7 @@ function DetailsOnShell({
   children: ReactNode;
 } & Pick<
   ComponentProps<typeof CardDialog>,
-  'name' | 'drawn' | 'whole' | 'actor' | 'kicker' | 'title'
+  'name' | 'side' | 'drawn' | 'whole' | 'actor' | 'kicker' | 'title'
 >) {
   const { t } = useTranslation();
   // Lowered belongs to one decision, so the next opens raised, as the screen's dialog does.
@@ -142,6 +143,7 @@ function DetailsOnShell({
       <CardDialog
         name={name}
         {...(card ? { card } : {})}
+        {...(side ? { side } : {})}
         // A card shown whole has its values on the page, so the note would only repeat them.
         caption={card && !whole ? photoCaption(t, board, card) : undefined}
         drawn={drawn}
@@ -163,6 +165,7 @@ function DetailsOnShell({
     <CardDialog
       name="decision"
       {...(shown ? { card: shown, caption: photoCaption(t, board, shown) } : {})}
+      {...(own && side ? { side } : {})}
       drawn={own ? drawn : undefined}
       whole={own && whole}
       {...decisionHeading(t, board, view)}

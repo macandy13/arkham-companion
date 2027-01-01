@@ -301,10 +301,7 @@ test('Trapped’s full card offline, its story printed on its page above its obj
 
   await page.getByRole('region', { name: 'Act' }).getByRole('button', { name: 'Trapped' }).click();
 
-  // The card is the button that turns it over, so its text is no part of the button's name.
-  const card = page
-    .getByRole('dialog', { name: 'Trapped' })
-    .getByRole('button', { name: 'Turn it over' });
+  const card = page.getByRole('dialog', { name: 'Trapped' }).locator('[data-part="subject"]');
   pictureOf(card);
   await expect(card.locator('blockquote')).toHaveText(
     "A mock story for the screenshots, not the printed card's, told above its objective.",
@@ -1549,7 +1546,7 @@ test('On a phone the expanded Barrier opens full screen to read from a tap', asy
   await expect(face).toHaveAttribute('data-picture', 'shown');
 });
 
-test('The Barrier’s details show its picture whole, and a tap turns it over in place', async ({
+test('The Barrier’s details show its picture whole, and its button asks before it turns it over', async ({
   page,
   pictureOf,
   isMobile,
@@ -1566,9 +1563,40 @@ test('The Barrier’s details show its picture whole, and a tap turns it over in
   const details = page.getByRole('dialog', { name: 'The Barrier' });
   await expect(details.locator('[data-card="act"][data-picture]')).toBeVisible();
 
-  await details.getByRole('button', { name: 'Turn it over' }).click();
+  // A tap on the card itself turns nothing, so no slip of the finger spoils the act's back.
+  await details.locator('[data-part="subject"]').click();
+  await details.getByRole('button', { name: 'Look at the other side' }).click();
 
-  const back = details.getByRole('button', { name: 'Turn it back' });
+  const question = page.getByRole('alertdialog', {
+    name: 'Look at the other side of The Barrier?',
+  });
+  pictureOf(question);
+  await expect(question).toContainText('Its back tells what happens when it advances.');
+});
+
+test('The Barrier’s back shows in place once the players said yes', async ({
+  page,
+  pictureOf,
+  isMobile,
+}) => {
+  test.skip(
+    isMobile,
+    'On a phone the expanded header shows the act in full, with no dialog to read it from.',
+  );
+  await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
+  await page
+    .getByRole('region', { name: 'Act' })
+    .getByRole('button', { name: 'The Barrier' })
+    .click();
+  const details = page.getByRole('dialog', { name: 'The Barrier' });
+  await details.getByRole('button', { name: 'Look at the other side' }).click();
+  await page
+    .getByRole('alertdialog', { name: 'Look at the other side of The Barrier?' })
+    .getByRole('button', { name: 'Look at the other side' })
+    .click();
+
+  await expect(details.getByRole('button', { name: 'Back to the side in play' })).toBeVisible();
+  const back = details.locator('[data-part="subject"]');
   pictureOf(back);
   await expect(back).toHaveAttribute('data-picture', 'shown');
   // The details stay the one dialog: no card zoom opens over them.

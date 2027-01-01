@@ -271,6 +271,25 @@ p[data-offline]::before {
   mask: url('../screens/icons/offline_mark.svg') center / contain no-repeat;
 }
 
+/*
+ * The arrow in a card's lower right corner that turns it over like a page (`TurnCorner`, in a card
+ * dialog's whole card and the card zoom): a round button of the card's paper on the card itself,
+ * placed by the view that holds the card.
+ */
+button[data-part='turn'] {
+  width: var(--touch-target);
+  height: var(--touch-target);
+  padding: 0;
+  border-radius: var(--radius-round);
+  background: var(--color-face-plate);
+  color: var(--color-face-ink);
+  filter: var(--piece-shadow);
+}
+
+button[data-part='turn']::before {
+  mask-image: url('../screens/icons/turn_over.svg');
+}
+
 /* The menus' line icons. */
 :is(a, button)[data-icon='games']::before {
   mask-image: url('../screens/icons/games.svg');
