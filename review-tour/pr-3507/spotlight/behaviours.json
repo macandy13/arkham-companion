@@ -1,0 +1,36 @@
+{
+  "head": "66633c1d8c8db5be57ebf15d3334ac5696270268",
+  "behaviours": [
+    {
+      "texts": [
+        "What the game did",
+        "Pinned to the table",
+        "On a page",
+        "Pinned, each change shows for a few seconds on a note beside the card or investigator it changed, and a tap on a note opens the whole page. On a page, it waits for Done."
+      ],
+      "test": "game_screen.spec.ts › each table with its own playmat › the house map on the Night and brass table",
+      "tablet": {
+        "before": "before-spotlight-5270e11b7df01d3e6458-e7825c31aebe59441a79-0-3.png",
+        "after": "after-spotlight-5270e11b7df01d3e6458-e7825c31aebe59441a79-0-3.png"
+      },
+      "phone": {
+        "before": "before-spotlight-phone-a67bb132fb446797a059-ede97cb7812d8a8fff0f-0-3.png",
+        "after": "after-spotlight-phone-a67bb132fb446797a059-ede97cb7812d8a8fff0f-0-3.png"
+      }
+    },
+    {
+      "texts": [
+        "Open the whole page"
+      ],
+      "test": "game_screen.spec.ts › the Ghoul Minion drawn for Roland Banks, handed over to Daisy Walker before it spawns",
+      "tablet": {
+        "before": "before-spotlight-a67bb132fb446797a059-72e048d1cb77d4dc45d7-0-end.png",
+        "after": "after-spotlight-a67bb132fb446797a059-72e048d1cb77d4dc45d7-0-end.png"
+      },
+      "phone": {
+        "before": "before-spotlight-phone-a67bb132fb446797a059-6a04d5d271e515008a60-0-end.png",
+        "after": "after-spotlight-phone-a67bb132fb446797a059-6a04d5d271e515008a60-0-end.png"
+      }
+    }
+  ]
+}
