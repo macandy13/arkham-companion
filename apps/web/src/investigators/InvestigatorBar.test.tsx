@@ -229,6 +229,44 @@ describe('InvestigatorBar', () => {
     expect(now?.dataset.change).toBe('helps');
   });
 
+  it('strikes the printed skill, not the boosted one, when a card in the threat area lowers it', () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(study, blankLocation('study'))
+        .withInvestigator(alder, {
+          locationId: study,
+          skills: { willpower: 4, intellect: 3, combat: 3, agility: 2 },
+        })
+        .withCard(
+          instanceId('dread'),
+          blankTreachery('dread', {
+            modifiers: [
+              { value: 'willpower', of: 'threatArea', by: -1 },
+              { value: 'combat', of: 'threatArea', by: -1 },
+            ],
+          }),
+          threatAreaOf(alder),
+        ),
+    );
+    table.play({
+      type: 'ManualAdjust',
+      adjustment: { kind: 'skillBoost', investigatorId: alder, skill: 'combat', delta: 1 },
+    });
+
+    render(
+      <PlayingOn table={table}>
+        <InvestigatorBar board={table.board} />
+      </PlayingOn>,
+    );
+
+    const willpower = within(panel('alder')).getByRole('button', { name: 'Willpower 3' });
+    expect(willpower.querySelector('s')?.textContent).toBe('4');
+    expect(willpower.querySelector('data')?.dataset.change).toBe('hurts');
+    // The boost makes up for the card, so the skill is the printed 3 again.
+    const combat = within(panel('alder')).getByRole('button', { name: 'Combat 3, boosted +1' });
+    expect(combat.textContent).toBe('3');
+  });
+
   it('shows the card picture once it has loaded, landscape like the card', async () => {
     // jsdom loads no images: the probe the picture hook reads an SVG picture's shape with
     // loads at once, at the size of a landscape scan.

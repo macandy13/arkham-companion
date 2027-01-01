@@ -1002,7 +1002,7 @@
   --change-strike-width: 2px;
   --color-change-helps-dark: #7fd29a;
   --color-change-hurts-dark: #ff7d6b;
-  --color-change-helps-paper: #1f6a3a;
+  --color-change-helps-paper: #17592f;
   --color-change-hurts-paper: #a3231c;
   --color-change-helps: var(--color-change-helps-dark);
   --color-change-hurts: var(--color-change-hurts-dark);
@@ -1212,8 +1212,6 @@
   --color-paper: #dccaa2;
   --color-paper-rim: #bba06e;
   --color-paper-surface: rgb(255 248 230 / 30%);
-  /* A button's face on the paper (a decision's answer), lighter than a framed surface. */
-  --color-paper-tile: rgb(255 250 236 / 55%);
   /* The row of a slip's menu under the pointer. */
   --color-menu-hover: rgb(138 106 44 / 14%);
   --color-paper-rule: rgb(44 34 22 / 30%);

@@ -19,7 +19,6 @@ const alder = investigatorId('alder');
 const button = (name: string) => screen.getByRole<HTMLButtonElement>('button', { name });
 const result = () => screen.queryByRole('region', { name: 'Result' });
 const outcome = () => within(result()!).getByRole('status').textContent;
-/** The terms of the skill value before any token, and their sum, as the strip's left column lists them. */
 /** The skill value's terms, then the value that counts, as read out: without the printed one struck. */
 const calculation = () =>
   within(screen.getByRole('list', { name: 'Skill value' }))

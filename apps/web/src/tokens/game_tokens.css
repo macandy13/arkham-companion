@@ -1,6 +1,7 @@
 /*
  * The game's tokens (MD.8a, `GameToken`): each face is our own drawing of the token on the table,
- * in the player's token set. A set is a group of custom properties on the nearest
+ * in the player's token set; the enamel damage and horror hold the printed heart and brain cut from
+ * scans (`symbols/printed_heart.png`, `printed_brain.png`). A set is a group of custom properties on the nearest
  * `data-token-set`, so a preview of the other set (Settings) can sit inside the chosen one; the
  * root carries the enamel set until the settings say otherwise (`applySettings`).
  */

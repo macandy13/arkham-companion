@@ -52,6 +52,7 @@ export function Skills({
         {SKILL_NAMES.map((skill) => {
           const boost = boosts?.[skill] ?? 0;
           const value = skillValues[skill];
+          const printed = investigator.skills[skill];
           const name = t(`skill.${skill}`);
           return (
             <li key={skill} data-skill={skill}>
@@ -73,7 +74,7 @@ export function Skills({
                 }
               >
                 {look === 'bare' ? (
-                  <ChangedNumber printed={value - boost} value={value} helps={boost > 0} />
+                  <ChangedNumber printed={printed} value={value} helps={value > printed} />
                 ) : (
                   <>
                     <data value={value}>{value}</data>
