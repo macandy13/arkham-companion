@@ -454,9 +454,37 @@ describe('proposeResolution', () => {
       resolutions,
     );
 
+    const from = {
+      printed: 2,
+      victory: [{ card: cardCode('ghoul_priest'), points: 2 }],
+      perCard: 0,
+    };
     expect(proposal).toEqual([
-      { kind: 'command', command: { type: 'AwardXp', code: aliceCode, amount: 4 } },
-      { kind: 'command', command: { type: 'AwardXp', code: bobCode, amount: 4 } },
+      { kind: 'command', command: { type: 'AwardXp', code: aliceCode, amount: 4, from } },
+      { kind: 'command', command: { type: 'AwardXp', code: bobCode, amount: 4, from } },
+    ]);
+  });
+
+  it('keeps no sources on experience the resolution prints alone', () => {
+    const resolutions: ScenarioResolutions = {
+      byId: { [r1]: [{ kind: 'awardXp', to: 'each', amount: 2 }] },
+      none: [],
+    };
+    const { context, state } = table
+      .withCard(instanceId('ghoul_priest'), blankEnemy('ghoul_priest', { victory: 2 }), {
+        kind: 'victoryDisplay',
+      })
+      .start();
+
+    const proposal = campaign.proposeResolution(
+      context,
+      stateAfter(context, state, endWith(r1)),
+      resolutions,
+    );
+
+    expect(proposal).toEqual([
+      { kind: 'command', command: { type: 'AwardXp', code: aliceCode, amount: 2 } },
+      { kind: 'command', command: { type: 'AwardXp', code: bobCode, amount: 2 } },
     ]);
   });
 
@@ -1968,6 +1996,7 @@ describe('proposeResolution with steps that read the cards beneath the act', () 
   });
 
   it('still finds them beneath the act once it advanced out of the game', () => {
+    const threeBeneathTheAct = { printed: 0, victory: [], perCard: 3 };
     const { context, state } = suspectsTable.start();
     const advanced = stateAfter(context, state, { type: 'Advance', deck: 'act' });
 
@@ -1995,8 +2024,14 @@ describe('proposeResolution with steps that read the cards beneath the act', () 
         kind: 'command',
         command: { type: 'RecordStory', key: 'scoured', value: { kind: 'flag', value: true } },
       },
-      { kind: 'command', command: { type: 'AwardXp', code: aliceCode, amount: 3 } },
-      { kind: 'command', command: { type: 'AwardXp', code: bobCode, amount: 3 } },
+      {
+        kind: 'command',
+        command: { type: 'AwardXp', code: aliceCode, amount: 3, from: threeBeneathTheAct },
+      },
+      {
+        kind: 'command',
+        command: { type: 'AwardXp', code: bobCode, amount: 3, from: threeBeneathTheAct },
+      },
     ]);
   });
 
@@ -2029,9 +2064,10 @@ describe('proposeResolution with steps that read the cards beneath the act', () 
       perCardIn: eachInZone(beneathTheAct),
     });
 
+    const from = { printed: 1, victory: [], perCard: 3 };
     expect(proposal).toEqual([
-      { kind: 'command', command: { type: 'AwardXp', code: aliceCode, amount: 4 } },
-      { kind: 'command', command: { type: 'AwardXp', code: bobCode, amount: 4 } },
+      { kind: 'command', command: { type: 'AwardXp', code: aliceCode, amount: 4, from } },
+      { kind: 'command', command: { type: 'AwardXp', code: bobCode, amount: 4, from } },
     ]);
   });
 });

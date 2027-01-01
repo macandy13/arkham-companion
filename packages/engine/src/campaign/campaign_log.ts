@@ -13,6 +13,7 @@ import {
 } from '../ids';
 import { CommandRejected } from '../rejection';
 import type { ChaosToken, Difficulty } from '../state';
+import type { VictoryPointCard } from '../victory';
 import type { RecordStory } from './campaign_commands';
 import type { LogSheet } from './campaign_definition';
 
@@ -31,6 +32,19 @@ export type TraumaKind = 'physical' | 'mental';
 
 /** The two XP totals the campaign log keeps per investigator. */
 export type XpAccount = 'earned' | 'spent';
+
+/**
+ * Where the experience a resolution awarded came from (`AwardXp.from`, kept on `XpChanged`), so the
+ * log's history can show how the victory display became experience: the resolution's printed
+ * amount ("2 bonus experience"), each card of the victory display with its victory points, and the
+ * cards a step counts one each for ("1 bonus experience for each enemy beneath the act",
+ * `perCardIn`). Left out where the printed amount is all there is.
+ */
+export interface XpEarnedFrom {
+  readonly printed: number;
+  readonly victory: readonly VictoryPointCard[];
+  readonly perCard: number;
+}
 
 /**
  * One investigator's line in the campaign log, identified by the ArkhamDB
@@ -102,7 +116,7 @@ export type StoryValue =
   | { readonly kind: 'flag'; readonly value: boolean }
   /** A non-negative count, e.g. "doubt" marks. */
   | { readonly kind: 'count'; readonly value: number }
-  /** Names written under a heading, each at most once. */
+  /** Names written under a heading; one card may be named once per copy (the jungle watches). */
   | { readonly kind: 'list'; readonly entries: readonly string[] }
   /** Names written under a heading that later scenarios may cross out again. */
   | { readonly kind: 'crossableList'; readonly entries: readonly CrossableEntry[] };

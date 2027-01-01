@@ -15,6 +15,7 @@ import type {
   StoryValue,
   TraumaKind,
   XpAccount,
+  XpEarnedFrom,
 } from './campaign_log';
 
 /**
@@ -93,11 +94,15 @@ export interface RemoveChaosToken {
   readonly token: ChaosToken;
 }
 
-/** Gives a living team member XP (positive integer). Produces `XpChanged` on `earned`. */
+/**
+ * Gives a living team member XP (positive integer). Produces `XpChanged` on `earned`, which keeps
+ * `from`: what a resolution's table added up to `amount`.
+ */
 export interface AwardXp {
   readonly type: 'AwardXp';
   readonly code: InvestigatorCode;
   readonly amount: number;
+  readonly from?: XpEarnedFrom;
 }
 
 /**

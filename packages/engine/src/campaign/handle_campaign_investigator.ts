@@ -33,7 +33,8 @@ import type { CampaignContext } from './handle_campaign';
 export function handleAwardXp(log: CampaignLog, command: AwardXp): CampaignEvent[] {
   requireAmount(command.amount);
   requireAlive(log, command.code);
-  return [{ type: 'XpChanged', code: command.code, account: 'earned', delta: command.amount }];
+  const { code, amount, from } = command;
+  return [{ type: 'XpChanged', code, account: 'earned', delta: amount, ...(from && { from }) }];
 }
 
 /** `SpendXp`: records spent XP, at most what the investigator has available. */
