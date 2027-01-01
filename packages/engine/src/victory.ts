@@ -19,7 +19,12 @@ import { victoryDisplay } from './zone';
  * the ended game stays as it was played. Resolutions turn it into experience.
  */
 export function victoryPoints(ctx: EngineContext, state: GameState): number {
-  return sum(victoryPointCards(ctx, state).map(({ points }) => points));
+  return totalVictory(victoryPointCards(ctx, state));
+}
+
+/** The victory points `cards` are worth together. */
+export function totalVictory(cards: readonly VictoryPointCard[]): number {
+  return sum(cards.map(({ points }) => points));
 }
 
 /**

@@ -3,6 +3,7 @@ import type { AbilityCondition, RepeatedRef } from '../abilities';
 import type { CardCode, InvestigatorCode, ScenarioId, SupplyId } from '../ids';
 import type { CardFilter } from '../lookup';
 import type { ChaosToken, TokenKind } from '../state';
+import { totalVictory } from '../victory';
 import type { CampaignCommand } from './campaign_commands';
 import type {
   CampaignResult,
@@ -554,7 +555,7 @@ function proposeStep<S extends StepSource>(
       return [command({ type: 'RemoveChaosToken', token: step.token })];
     case 'awardXp': {
       const { victory, perCard } = reader.tableXp(step);
-      const amount = step.amount + sum(victory.map(({ points }) => points)) + perCard;
+      const amount = step.amount + totalVictory(victory) + perCard;
       // `AwardXp` takes only positive amounts; earning nothing is no change to confirm.
       if (amount <= 0) return [];
       // A printed amount says where it came from; what the table added is worth keeping.
