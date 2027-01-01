@@ -1,0 +1,19 @@
+{
+  "head": "10428aa8b473a75d9642a030eb5b581580f92504",
+  "behaviours": [
+    {
+      "texts": [
+        "Horror in High Gear"
+      ],
+      "test": "game_screen.spec.ts › the exploration deck open in The Untamed Wilds, its label still clear of the encounter deck’s",
+      "tablet": {
+        "before": "before-spotlight-a67bb132fb446797a059-771f659d0db6dff6d6fd-0-4.png",
+        "after": "after-spotlight-a67bb132fb446797a059-771f659d0db6dff6d6fd-0-4.png"
+      },
+      "phone": {
+        "before": "before-spotlight-phone-1f1785dee40219527314-267b79578d05751f04f7-0-3.png",
+        "after": "after-spotlight-phone-1f1785dee40219527314-267b79578d05751f04f7-0-3.png"
+      }
+    }
+  ]
+}
