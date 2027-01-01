@@ -98,3 +98,23 @@ export function useCardTurn(card: ShownCard | undefined, firstSide: CardSide): C
   );
   return { side, turn, question };
 }
+
+/**
+ * The arrow in a card's lower right corner that turns it to its other side and back, as one turns
+ * a page (`useCardTurn`), in a dialog's whole card and the card zoom; named for assistive
+ * technology by what a tap shows.
+ */
+export function TurnCorner({ turned, onTurn }: { turned: boolean; onTurn: () => void }) {
+  const { t } = useTranslation();
+  const label = t(turned ? 'cardZoom.showFront' : 'cardZoom.showBack');
+  return (
+    <button
+      type="button"
+      data-part="turn"
+      data-icon="turnOver"
+      aria-label={label}
+      title={label}
+      onClick={onTurn}
+    />
+  );
+}

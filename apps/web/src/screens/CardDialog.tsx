@@ -17,7 +17,7 @@ import { useCardPicture } from '../catalog/cardImages';
 import { ActorCounters } from '../investigators/ActorCounters';
 import { InvestigatorArt } from '../investigators/InvestigatorArt';
 import { CardZoom } from './CardZoom';
-import { useCardTurn } from './useCardTurn';
+import { TurnCorner, useCardTurn } from './useCardTurn';
 import { useDoubleTap } from './useDoubleTap';
 import { PageTurnContext, type PageTurner, type TurnedPageHeading } from './TurnedPage';
 import './card_dialog.css';
@@ -47,7 +47,7 @@ const LANDSCAPE: ReadonlySet<CardType> = new Set<CardType>(['agenda', 'act', 'in
  * a dialog that shows its card whole already (`whole`: the details of a location, an agenda or an
  * act, which open only on a tablet or desktop, as a phone shows those in its location mode and
  * detail view) opens no second view: its card shows the card's picture over the drawing once
- * loaded, in every theme, and a Look at the other side button under the title turns a card with a back over
+ * loaded, in every theme, and the arrow in its lower right corner (`TurnCorner`) turns a card with a back over
  * in place, asking first where its other side would spoil the story (`useCardTurn`).
  * The cards of the decisions that wait after this one (`waiting`, the next enemies to attack) fan
  * out behind it, and a card just drawn (`justDrawn`) deals in.
@@ -97,8 +97,8 @@ export function CardDialog({
    */
   drawn?: ReactNode;
   /**
-   * Whether the dialog shows `card` whole, as its picture over `drawn`, with a button under the
-   * title to turn it over in place rather than opening the card zoom.
+   * Whether the dialog shows `card` whole, as its picture over `drawn`, with an arrow in its
+   * corner to turn it over in place rather than opening the card zoom.
    */
   whole?: boolean;
   /** Whether `card` was just drawn, so it deals in (card_dialog.css) rather than standing there. */
@@ -189,6 +189,7 @@ export function CardDialog({
           ) : (
             <SubjectCard card={card} side={side} drawn={drawn} onOpen={() => setZoomed(true)} />
           )}
+          {turnable && <TurnCorner turned={turning.side !== side} onTurn={turning.turn} />}
           {caption !== undefined && <figcaption>{caption}</figcaption>}
         </figure>
       )}
@@ -227,11 +228,6 @@ export function CardDialog({
           <h2 id={titleId}>{page ? page.title : title}</h2>
           {subtitle !== undefined && !page && <p>{subtitle}</p>}
         </hgroup>
-        {turnable && (
-          <button type="button" data-part="turn" onClick={turning.turn}>
-            {t(turning.side === side ? 'cardZoom.showBack' : 'cardZoom.showFront')}
-          </button>
-        )}
         {board && actor && <ActorCounters board={board} investigator={actor} />}
         <PageTurnContext.Provider value={turner}>
           <TuckedCardsContext.Provider value={tucked}>{children}</TuckedCardsContext.Provider>
@@ -292,7 +288,7 @@ function SubjectCard({
 }
 
 /**
- * The card a dialog shows whole (`whole`), on the `side` the dialog's Look at the other side button shows
+ * The card a dialog shows whole (`whole`), on the `side` the arrow in its corner shows
  * (`useCardTurn`): its drawing (`drawn`) on the side it is in play on (`firstSide`), which lays the
  * picture over itself once loaded, else the side's picture, or its name on its pattern until that
  * has loaded. A tap on it does nothing, so no slip of the finger turns it over.

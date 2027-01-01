@@ -142,14 +142,12 @@
   filter: none;
 }
 
-/*
- * A whole card's Look at the other side (`CardDialog`): a pill under the title rather than the card itself, so
- * no tap on the picture turns it by mistake and spoils its other side.
- */
-#app dialog[data-shell] > article > button[data-part='turn'] {
-  align-self: center;
-  min-height: var(--touch-target);
-  padding-inline: var(--space-4);
+/* A whole card's arrow for turning it over (`TurnCorner`), in its lower right corner. */
+#app dialog[data-shell] > figure > button[data-part='turn'] {
+  z-index: 3;
+  align-self: end;
+  justify-self: end;
+  margin: var(--space-2);
 }
 
 /* The next card nearest, over the one after it, each turned and shifted further out. */

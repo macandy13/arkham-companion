@@ -1,7 +1,7 @@
 /*
  * The card zoom (CardZoom), a card's information screen like ArkhamDB's card page: the × in the
- * corner, the card's picture upright as big as a zoomed card, the button that turns it over, then
- * what the card prints as plain text (its name, type and traits, its game and flavour text) and
+ * corner, the card's picture upright as big as a zoomed card with the arrow in its corner that
+ * turns it over, then what the card prints as plain text (its name, type and traits, its game and flavour text) and
  * the link to its ArkhamDB page, and the caller's actions under it (an attached card's Discard).
  * It lies in the top layer as a child of the board (CardZoom), so the place it opens from lends it
  * nothing; it sets the text the board would otherwise pass down.
@@ -53,6 +53,13 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+/* The arrow for turning the card over (`TurnCorner`), in its lower right corner. */
+#board dialog[data-dialog='card-zoom'] > figure > button[data-part='turn'] {
+  position: absolute;
+  right: var(--space-2);
+  bottom: var(--space-2);
 }
 
 #board dialog[data-dialog='card-zoom'] > figure:not([data-picture]) > img {
