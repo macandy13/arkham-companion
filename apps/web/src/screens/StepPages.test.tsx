@@ -515,6 +515,27 @@ describe('StepPages', () => {
       expect(screen.queryByRole('complementary', { name: 'Round 1, Upkeep' })).toBeNull();
     });
 
+    it('gives the next step’s note, the mythos doom, its full time, though the last one nearly closed', () => {
+      rolandsPanel();
+      const agenda = document.createElement('section');
+      agenda.dataset.tokenCard = 'agenda';
+      document.body.append(agenda);
+      panels.push(agenda);
+      const table = beforeUpkeep();
+      const { rerender } = render(pagesFor(table, { pinned: true }));
+      table.nextPhase();
+      rerender(pagesFor(table, { pinned: true }));
+      act(() => vi.advanceTimersToNextFrame());
+      act(() => vi.advanceTimersByTime(PINNED_NOTES_MS - 100));
+
+      table.nextPhase();
+      rerender(pagesFor(table, { pinned: true }));
+      act(() => vi.advanceTimersToNextFrame());
+      act(() => vi.advanceTimersByTime(1000));
+
+      expect(screen.getByRole('complementary', { name: 'Round 2, Mythos' })).toBeTruthy();
+    });
+
     it('opens the page of what the game did on a tap on the note', () => {
       rolandsPanel();
       const table = beforeUpkeep();

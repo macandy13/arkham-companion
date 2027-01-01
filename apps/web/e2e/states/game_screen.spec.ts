@@ -564,9 +564,10 @@ test('the Ghoul Minion drawn for Roland Banks, handed over to Daisy Walker befor
   await expect(minion.getByText(/drawn for Daisy Walker/)).toBeVisible();
   await minion.getByRole('button', { name: 'Done' }).click();
 
+  // What its spawn did is pinned to the table, not a page.
   await expect(
     page
-      .getByRole('dialog', { name: 'What the game did' })
+      .getByRole('complementary', { name: /Mythos/ })
       .getByText('Ghoul Minion engages Daisy Walker', { exact: false }),
   ).toBeVisible();
 });

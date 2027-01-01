@@ -22,23 +22,6 @@ export type NoticePlace =
   | { readonly kind: 'scenario' }
   | { readonly kind: 'map'; readonly mapId: MapId };
 
-/**
- * The zones whose cards lie in sight on the table, so a card moved there is pinned to itself; a
- * card moved anywhere else is pinned to the pile it went to. A card beneath another shows as its
- * host, which `placeOfMove` names instead.
- */
-const IN_SIGHT: ReadonlySet<Zone['kind']> = new Set<Zone['kind']>([
-  'location',
-  'atLocation',
-  'engaged',
-  'threatArea',
-  'playArea',
-  'attachedTo',
-  'nextToDeck',
-  'agendaDeck',
-  'actDeck',
-]);
-
 function card(cardId: InstanceId): NoticePlace {
   return { kind: 'card', cardId };
 }
@@ -47,9 +30,38 @@ function investigator(investigatorId: InvestigatorId): NoticePlace {
   return { kind: 'investigator', investigatorId };
 }
 
+/**
+ * Where a card moved to `to` shows: itself where it lies in sight on the table, its host when it
+ * went beneath another card, else the pile or deck it went to (the agenda and act decks too, as a
+ * card put into one may lie facedown or below the current card).
+ */
 function placeOfMove(cardId: InstanceId, to: Zone): NoticePlace {
-  if (to.kind === 'beneath') return card(to.hostId);
-  return IN_SIGHT.has(to.kind) ? card(cardId) : { kind: 'zone', zone: to };
+  switch (to.kind) {
+    case 'beneath':
+      return card(to.hostId);
+    case 'location':
+    case 'atLocation':
+    case 'engaged':
+    case 'threatArea':
+    case 'playArea':
+    case 'attachedTo':
+    case 'nextToDeck':
+      return card(cardId);
+    case 'agendaDeck':
+    case 'actDeck':
+    case 'encounterDeck':
+    case 'encounterDiscard':
+    case 'victoryDisplay':
+    case 'setAside':
+    case 'pursuit':
+    case 'scenarioDeck':
+    case 'outOfGame':
+    case 'resolving':
+    case 'drawn':
+      return { kind: 'zone', zone: to };
+    default:
+      return assertNever(to);
+  }
 }
 
 function placeOfKey(to: KeyPlace): NoticePlace {

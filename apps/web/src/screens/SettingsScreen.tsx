@@ -33,11 +33,11 @@ interface SettingsScreenProps {
  * label in a column of spaced capitals and its fields as written lines. The collection is one line
  * that opens its own page (`CollectionScreen`); the table is picked by its playmat, the token set
  * by a row of its tokens, who draws the chaos tokens is a segmented choice, and what the app tells
- * the players (`Settings.reliance`, the level new games start with) is a ruled list, with whether
- * how a step that only changed things is told (`Settings.changesShown`: pinned notes or its page),
- * whether the pages telling what the game did close by themselves (`Settings.pagesClose`) as a segmented
- * choice under it, and whether the small pages keep the board free (`Settings.smallPages`) as
- * another; whether the screen stays on while nobody touches it is another segmented choice. Every change is saved at once (`useSettings`).
+ * the players (`Settings.reliance`, the level new games start with) is a ruled list, with how a
+ * step that only changed things is told (`Settings.changesShown`: pinned notes or its page) and
+ * whether the pages telling what the game did close by themselves (`Settings.pagesClose`) as
+ * segmented choices under it, and whether the small pages keep the board free
+ * (`Settings.smallPages`) as another; whether the screen stays on while nobody touches it is another segmented choice. Every change is saved at once (`useSettings`).
  */
 export function SettingsScreen({ packs = [] }: SettingsScreenProps) {
   const { t, i18n } = useTranslation();

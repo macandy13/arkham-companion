@@ -262,6 +262,8 @@ export function StepPages({
   if (pins && page.kind === 'changes') {
     return (
       <PinnedNotes
+        // A new step starts its notes afresh: their places, their hold and their full time.
+        key={told}
         lines={page.changes.lines}
         kicker={phaseOf(board, t)}
         onClosed={done}
