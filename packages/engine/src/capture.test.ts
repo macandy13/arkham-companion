@@ -11,6 +11,7 @@ import {
   capture,
   eachInvestigator,
   engagedWith,
+  engagesYou,
   fixed,
   freeInvestigator,
   instanceId,
@@ -133,6 +134,28 @@ describe('an investigator being captured (CaptureInvestigator)', () => {
     );
 
     table.play({ type: 'EngageReadyEnemies' });
+
+    expect(table.board.enemy(nursemaid).engagedWith).toBeUndefined();
+  });
+
+  it('leaves the nursemaid unengaged when a card says it engages captured Alice', () => {
+    const table = aliceCaptured(
+      lighthouseGame()
+        .withCard(nursemaid, blankEnemy('nursemaid'), atLocation(holdingCells))
+        .withAgenda(
+          instanceId('lullaby'),
+          blankAgenda('lullaby', fixed(9), {
+            abilities: [
+              whenAdvanced(
+                engagesYou(onlyCopy(cardCode('nursemaid')), eachInvestigator({ captured: true })),
+              ),
+            ],
+          }),
+        )
+        .withAgenda(instanceId('calm_sea'), blankAgenda('calm_sea', fixed(9))),
+    );
+
+    table.play({ type: 'Advance', deck: 'agenda' });
 
     expect(table.board.enemy(nursemaid).engagedWith).toBeUndefined();
   });
