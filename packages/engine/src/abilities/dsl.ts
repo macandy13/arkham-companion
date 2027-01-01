@@ -3537,6 +3537,26 @@ export function placeRandomFaceDownKey(card: RelativeCard = self()): AbilityEffe
 }
 
 /**
+ * "Place each of your keys on [card]" (A Light in the Fog's Oceiros Marsh and Taken Captive): each
+ * key `who` controls, the investigator the window names by default, goes onto `card` (`MoveKey` of
+ * `HeldKeys`); with `only`, just those keys: "If you control the black or red keys, place each one
+ * you control on the current act".
+ */
+export function placeYourKeysOn(
+  card: RelativeCard,
+  {
+    who = { ref: 'windowInvestigator' },
+    only,
+  }: { who?: RelativeInvestigator; only?: readonly Key[] } = {},
+): AbilityEffect {
+  return {
+    type: 'MoveKey',
+    key: { heldBy: who, ...(only && { only }) },
+    to: { kind: 'card', cardId: card },
+  };
+}
+
+/**
  * "Place N breaches on [location]": breaches from the token pool, one at a time, an incursion
  * instead of any 4th (`MoveTokens`, `breaches.ts`); with `{ upTo }`, as many as bring it to that
  * count ("place breaches on attached location until there are exactly 3", Primordial Gateway).

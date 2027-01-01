@@ -1707,14 +1707,25 @@ export interface UncoverLocation {
  * Puts `key` at `to`: set aside at setup, on a card ("place the [skull] key on …"), or under an
  * investigator's control, as a card effect or the players by hand say. With `RandomKey`, one of
  * the set-aside keys picked with the game's RNG ("place 1 random set-aside key on it"), nothing
- * when none is set aside. Produces `KeyMoved`, after a random pick's `PickedAtRandom`; rejected for
- * a key the scenario has none of when `to` is not set aside (`keyNotThere`), and for a card not in
- * play or an investigator out of the game.
+ * when none is set aside; with `HeldKeys`, each key an investigator controls, nothing when they
+ * control none. Produces `KeyMoved` (one per key), after a random pick's `PickedAtRandom`;
+ * rejected for a key the scenario has none of when `to` is not set aside (`keyNotThere`), and for
+ * a card not in play or an investigator out of the game.
  */
 export interface MoveKey {
   type: 'MoveKey';
-  key: Key | RandomKey;
+  key: Key | RandomKey | HeldKeys;
   to: KeyPlace;
+}
+
+/**
+ * The keys `MoveKey` takes from an investigator: each one `heldBy` controls ("place each of your
+ * keys on Holding Cells", A Light in the Fog), or with `only` just those of them ("if you control
+ * the black or red keys, place each one you control on the current act").
+ */
+export interface HeldKeys {
+  heldBy: InvestigatorId;
+  only?: readonly Key[];
 }
 
 /**

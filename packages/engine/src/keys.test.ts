@@ -10,12 +10,16 @@ import {
   encounterDiscard,
   fixed,
   blankLocation,
+  cardCode,
   engagedWith,
   instanceId,
   investigatorId,
   newGame,
   placeRandomFaceDownKey,
   placeRandomKey,
+  placeYourKeysOn,
+  eachInvestigator,
+  onlyCopy,
   sameKeyPlace,
   PlayTable,
   whenAdvanced,
@@ -294,6 +298,84 @@ describe('a location that places a key as it is revealed', () => {
     table.play({ type: 'RevealLocation', locationId: lobby });
 
     expect(table.board.keys).toEqual([{ key: 'elderThing', place: onCard(lobby) }]);
+  });
+});
+
+describe('placing each key an investigator controls (placeYourKeysOn)', () => {
+  /**
+   * Agenda "Seized" places each key Alice controls on the Vault as it advances; agenda "Resigned"
+   * after it, only her black and red ones; agenda "Calm" follows.
+   */
+  const seizedLodge = () =>
+    PlayTable.start(
+      newGame()
+        .withLocation(lobby, blankLocation('lobby'), { revealed: true })
+        .withLocation(vault, blankLocation('vault'), { revealed: true })
+        .withInvestigator(alice, { locationId: lobby })
+        .withSetAsideKeys(['red', 'blue', 'black'])
+        .withAgenda(
+          instanceId('seized'),
+          blankAgenda('seized', fixed(9), {
+            abilities: [
+              whenAdvanced(
+                placeYourKeysOn(onlyCopy(cardCode('vault')), { who: eachInvestigator() }),
+              ),
+            ],
+          }),
+        )
+        .withAgenda(
+          instanceId('resigned'),
+          blankAgenda('resigned', fixed(9), {
+            abilities: [
+              whenAdvanced(
+                placeYourKeysOn(onlyCopy(cardCode('vault')), {
+                  who: eachInvestigator(),
+                  only: ['black', 'red'],
+                }),
+              ),
+            ],
+          }),
+        )
+        .withAgenda(instanceId('calm'), blankAgenda('calm', fixed(9))),
+    );
+
+  it('puts the red and blue keys Alice controls on the Vault, the black one still set aside', () => {
+    const table = seizedLodge();
+    moveKeys(table, ['red', 'blue'], heldBy(alice));
+
+    table.play({ type: 'Advance', deck: 'agenda' });
+
+    expect(table.board.keys).toEqual([
+      { key: 'red', place: onCard(vault) },
+      { key: 'blue', place: onCard(vault) },
+      { key: 'black', place: { kind: 'setAside' } },
+    ]);
+  });
+
+  it('places nothing on the Vault while Alice controls no key, all three still set aside', () => {
+    const table = seizedLodge();
+
+    table.play({ type: 'Advance', deck: 'agenda' });
+
+    expect(table.board.keys).toEqual([
+      { key: 'red', place: { kind: 'setAside' } },
+      { key: 'blue', place: { kind: 'setAside' } },
+      { key: 'black', place: { kind: 'setAside' } },
+    ]);
+  });
+
+  it('puts only the red key on the Vault when only black and red count, Alice keeping the blue one', () => {
+    const table = seizedLodge();
+    table.play({ type: 'Advance', deck: 'agenda' });
+    moveKeys(table, ['red', 'blue'], heldBy(alice));
+
+    table.play({ type: 'Advance', deck: 'agenda' });
+
+    expect(table.board.keys).toEqual([
+      { key: 'red', place: onCard(vault) },
+      { key: 'blue', place: heldBy(alice) },
+      { key: 'black', place: { kind: 'setAside' } },
+    ]);
   });
 });
 

@@ -431,6 +431,7 @@ export {
   setForTheGame,
   shuffleEncounterDeck,
   placeRandomKey,
+  placeYourKeysOn,
   placeRandomFaceDownKey,
   changeFloodLevel,
   raiseBottommostFloods,
