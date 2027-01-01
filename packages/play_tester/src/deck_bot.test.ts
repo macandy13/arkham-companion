@@ -172,6 +172,44 @@ describe('the deck bot', () => {
     expect(bot.step(table, random)).toMatchObject({ verb: 'resolveTest', result: { failedBy: 4 } });
   });
 
+  it('as a superman passes a fight it would fail, without committing its cards, dealing the 3 damage that defeat the ghoul', () => {
+    const table = PlayTable.start(
+      game
+        .withChaosBag(['autoFail'])
+        .withCard(ghoul, blankEnemy('ghoul', { fight: 4, health: fixed(3) }), engagedWith(alice)),
+    );
+    table.fight(alice, ghoul, { result: 'open' });
+    const superman = new DeckBot(
+      new Map([[cardName('alice'), [playerCard(cardName('Overpower'))]]]),
+      true,
+    );
+
+    expect(superman.step(table, random)).toEqual({
+      verb: 'resolveTest',
+      investigator: 'alice',
+      tokens: ['autoFail'],
+      result: 'pass',
+      amount: 3,
+    });
+  });
+
+  it('still pays for Stray Cat but evades nothing once the ghoul it was to evade has left play after its attack of opportunity', () => {
+    const table = PlayTable.start(
+      game.withCard(ghoul, blankEnemy('ghoul', { health: fixed(3) }), engagedWith(alice)),
+    );
+    const bot = botWithHand('Stray Cat');
+    playStep(table, bot.step(table, random));
+    playStep(table, { verb: 'answer', about: ghoul, option: 'attack' });
+    table.play({ type: 'DefeatEnemy', enemyId: ghoul });
+
+    expect(bot.step(table, random)).toEqual({
+      verb: 'playerCard',
+      investigator: 'alice',
+      card: 'Stray Cat',
+      effects: [{ kind: 'pay', resources: 1 }],
+    });
+  });
+
   it('plays the card that discovers clues before one that only gains resources', () => {
     const table = PlayTable.start(game);
     const bot = botWithHand('Emergency Cache', 'Working a Hunch');
