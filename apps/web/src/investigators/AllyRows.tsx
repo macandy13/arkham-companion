@@ -129,22 +129,10 @@ function AllyRow({
         {card.name}
       </button>
       {health !== undefined && (
-        <Left
-          kind="damage"
-          left={health - damage}
-          max={health}
-          low={healthLow}
-          onDoubleTap={setBubbleAnchor}
-        />
+        <Left kind="damage" left={health - damage} max={health} onDoubleTap={setBubbleAnchor} />
       )}
       {sanity !== undefined && (
-        <Left
-          kind="horror"
-          left={sanity - horror}
-          max={sanity}
-          low={sanityLow}
-          onDoubleTap={setBubbleAnchor}
-        />
+        <Left kind="horror" left={sanity - horror} max={sanity} onDoubleTap={setBubbleAnchor} />
       )}
       {bubbleAnchor && (
         <TokenBubble
@@ -174,21 +162,18 @@ function AllyRow({
 
 /**
  * What is left of an ally's health (`damage`) or sanity (`horror`): the
- * printed heart or brain with the number left (`PointsLeft`), named in words for screen readers;
- * the number turns red while it is `low`, one wound from defeat. A double tap on it opens the ally's bubble
- * (`onDoubleTap`), where the players look for its damage and horror rather than on its name.
+ * printed heart or brain with the number left (`PointsLeft`), named in words for screen readers. A
+ * double tap on it opens the ally's bubble (`onDoubleTap`), where the players look for its damage and horror rather than on its name.
  */
 function Left({
   kind,
   left,
   max,
-  low,
   onDoubleTap,
 }: {
   kind: 'damage' | 'horror';
   left: number;
   max: number;
-  low: boolean;
   onDoubleTap: (value: HTMLElement) => void;
 }) {
   const { t } = useTranslation();
@@ -199,7 +184,6 @@ function Left({
       onClick={tap}
       aria-label={t(`allies.${kind}Left`, { left, max })}
       data-left={kind}
-      data-low={low || undefined}
     >
       <PointsLeft kind={kind === 'damage' ? 'health' : 'sanity'} left={left} max={max} />
     </span>

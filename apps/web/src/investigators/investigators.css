@@ -610,7 +610,12 @@
   background: none;
 }
 
+/* A row is a paper slip on any table, so its rings of pips take the paper's colours. */
 #app #board > #investigators > section > ul[data-allies] > li[data-token-card] {
+  --color-points-health: var(--color-points-health-paper);
+  --color-points-sanity: var(--color-points-sanity-paper);
+  --color-points-taken: var(--color-points-taken-paper);
+
   display: flex;
   flex: 0 1 calc((100% - var(--ally-row-height) - 2 * var(--space-1)) / 2);
   gap: var(--space-1);
@@ -663,10 +668,6 @@
 
 #board > #investigators > section > ul[data-allies] > li > [data-left] > [data-points] {
   --points-size: var(--points-size-row);
-}
-
-#board > #investigators > section > ul[data-allies] > li > [data-left][data-low] data {
-  color: var(--color-ink-doom);
 }
 
 #board > #investigators > section > ul[data-allies] > li > button[data-icon] {
