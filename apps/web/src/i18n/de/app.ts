@@ -450,6 +450,8 @@ export const appTexts = {
     beneathAct_other: 'Unter dem Akt, {{count}} Karten',
     nextToAct_one: 'Neben dem Aktdeck, {{count}} Karte',
     nextToAct_other: 'Neben dem Aktdeck, {{count}} Karten',
+    attachedToCard_one: '{{count}} Karte an {{card}} angehängt',
+    attachedToCard_other: '{{count}} Karten an {{card}} angehängt',
     nextToAgenda_one: 'Neben dem Agendadeck, {{count}} Karte',
     nextToAgenda_other: 'Neben dem Agendadeck, {{count}} Karten',
     pursuitArea: 'Verfolgung',

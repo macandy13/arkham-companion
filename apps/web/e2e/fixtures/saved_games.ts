@@ -949,6 +949,25 @@ function rolandThreatened(): PlayTable {
 }
 
 /**
+ * Roland Banks threatened (`rolandThreatenedExport`) with one Frozen in Fear attached to the current
+ * agenda by hand, as Conspiracy of Blood attaches itself in Threads of Fate: the agenda fans it at
+ * its corner.
+ */
+export function frozenInFearOnAgendaExport(title: string): Buffer {
+  const table = rolandThreatened();
+  const frozen = Object.values(table.state.cards).find(({ code }) => code === FROZEN_IN_FEAR)!;
+  table.play({
+    type: 'ManualAdjust',
+    adjustment: {
+      kind: 'moveCard',
+      cardId: frozen.id,
+      to: { kind: 'attachedTo', hostId: table.board.agendas[0]!.id },
+    },
+  });
+  return exportOf(title, table, 'frozen_in_fear_on_agenda');
+}
+
+/**
  * Roland Banks threatened (`rolandThreatenedExport`) with Frozen in Fear discarded, on his turn,
  * with a reminder on Dissonant Voices in his threat area that comes back as his turn ends (MF.20):
  * ending it shows its page.
