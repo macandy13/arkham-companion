@@ -2,6 +2,15 @@
 
 The sections dated up to 2026-10-22 were released as 1.0.0 to 1.8.0 by mistake: Release Please starts at 1.0.0 by default. Versioning restarted at 0.1.0 (see "Versions" in docs/product.md).
 
+## [0.1.88](https://github.com/macandy13/arkham-companion/compare/arkham-companion-v0.1.87...arkham-companion-v0.1.88) (2027-01-01)
+
+
+### Features
+
+* **engine:** a location can take in whoever a removed location sends elsewhere (MC4.15h) ([#3339](https://github.com/macandy13/arkham-companion/issues/3339)) ([0b24c81](https://github.com/macandy13/arkham-companion/commit/0b24c81cc883284f99ca44069f268170fa6d35b2))
+* **scenarios:** import Return to Lost in Time and Space (MC4.15h) ([#3400](https://github.com/macandy13/arkham-companion/issues/3400)) ([57f4b81](https://github.com/macandy13/arkham-companion/commit/57f4b815640b7a21c7ea384a4fbcc6be55ef2364))
+* **web:** play Return to The Dunwich Legacy (MC4.15i) ([#3404](https://github.com/macandy13/arkham-companion/issues/3404)) ([38b53a8](https://github.com/macandy13/arkham-companion/commit/38b53a8c8c2efd2b69001b96db7e74c18102c28c))
+
 ## [0.1.87](https://github.com/macandy13/arkham-companion/compare/arkham-companion-v0.1.86...arkham-companion-v0.1.87) (2027-01-01)
 
 
