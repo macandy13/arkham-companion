@@ -12,17 +12,16 @@ import type {
   InvestigatorRestricted,
   ModifierAdded,
   EventType,
-  PlayerCardCommand,
   SealHolder,
   SkillTestResolved,
   TokenKind,
   Zone,
 } from '@arkham/engine';
-import { campaign, isInPlay, shownName, type StoryValue, weaknessTraits } from '@arkham/engine';
-import { assertNever, romanNumeral } from '@arkham/util';
+import { campaign, isInPlay, shownName, type StoryValue } from '@arkham/engine';
+import { assertNever } from '@arkham/util';
 import { plainCardText } from '../catalog/cardText';
-import { cardTypeList } from '../catalog/card_type_list';
 import { reminderWords } from '../screens/reminder_words';
+import { playerCardTexts } from './player_card_texts';
 
 /** Printed names of the cards and investigators an event refers to. */
 export interface Names {
@@ -455,7 +454,8 @@ function investigatorOrEnemyLine(
           })
         : undefined;
     case 'CommandDeferred':
-      return playerCardLine(t, names, event.command);
+      return playerCardTexts(t, names.investigator(event.command.investigatorId), event.command)
+        .line;
     case 'CluesDiscovered':
       return t('log.discovered', {
         investigator: names.investigator(event.investigatorId),
@@ -565,84 +565,6 @@ function restrictedLine(t: TFunction, names: Names, event: InvestigatorRestricte
       ? t('log.restricted.anyCards')
       : types.map((type) => t(`log.restricted.cardTypes.${type}`)).join(t('log.restricted.or'));
   return t(key, { investigator, cards });
-}
-
-/** What an investigator does with their own cards, which the players carry out at the table. */
-function playerCardLine(t: TFunction, names: Names, command: PlayerCardCommand): string {
-  const investigator = names.investigator(command.investigatorId);
-  switch (command.type) {
-    case 'DrawCards':
-      return t('log.playerCards.draw', { investigator, count: command.amount });
-    case 'DiscardFromHand':
-      return t(command.atRandom ? 'log.playerCards.discardAtRandom' : 'log.playerCards.discard', {
-        investigator,
-        count: command.amount,
-      });
-    case 'DiscardHandDownTo':
-      return command.keep === 'testedSkillValue'
-        ? t('log.playerCards.discardHandDownToSkillValue', { investigator })
-        : t('log.playerCards.discardHandDownTo', { investigator, count: command.keep });
-    case 'DiscardHandWorth':
-      return t(`log.playerCards.discardHandWorth.${command.of}`, {
-        investigator,
-        total: command.atLeast,
-      });
-    case 'DiscardEachCardOfType':
-      return t('log.playerCards.discardEachOfType', {
-        investigator,
-        cards: cardTypeList(t, command.types),
-      });
-    case 'DiscardEachNonWeakness':
-      return t('log.playerCards.discardEachNonWeakness', { investigator });
-    case 'DiscardAndRedraw':
-      return t('log.playerCards.discardAndRedraw', { investigator, count: command.extra });
-    case 'DrawHandUpTo':
-      return t('log.playerCards.drawHandUpTo', { investigator, count: command.cards });
-    case 'DiscardFromDeck':
-      return t(
-        command.removedFromGame === true
-          ? 'log.playerCards.removeFromDeck'
-          : 'log.playerCards.discardFromDeck',
-        { investigator, count: command.amount },
-      );
-    case 'DigForWeakness':
-      return t('log.playerCards.digForWeakness', { investigator });
-    case 'ShuffleWeaknessIntoDeck':
-      return t('log.playerCards.shuffleWeakness', { investigator });
-    case 'DiscardAsset':
-      return t('log.playerCards.discardAsset', { investigator });
-    case 'PlayCard':
-      return t('log.playerCards.play', { investigator });
-    case 'SearchDeck':
-      return t('log.playerCards.search', { investigator });
-    case 'HealAsset':
-      return t('log.playerCards.healAsset', { investigator });
-    case 'DamageAsset':
-      return t('log.playerCards.damageAsset', { investigator });
-    case 'ShuffleAssetIntoDeck':
-      return t(
-        command.damagedNow === true
-          ? 'log.playerCards.shuffleDamagedAssets'
-          : 'log.playerCards.shuffleAsset',
-        { investigator },
-      );
-    case 'ReadCodexEntry':
-      return t('log.playerCards.codex', { investigator, entry: command.entry });
-    case 'ReadFlashback':
-      return t('log.playerCards.flashback', {
-        investigator,
-        flashback: romanNumeral(command.flashback),
-      });
-    case 'TakeRandomBasicWeakness':
-      return t(
-        command.into === 'deck'
-          ? 'log.playerCards.randomWeaknessIntoDeck'
-          : 'log.playerCards.randomWeakness',
-        { investigator, trait: weaknessTraits(command).join(t('skipped.deferred.or')) },
-      );
-    default:
-      return assertNever(command);
-  }
 }
 
 /** "2 doom", "1 clue": `delta` tokens of `token`, whichever way they went. */

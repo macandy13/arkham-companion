@@ -156,5 +156,6 @@ The whole investigator card is parchment on every table, like the printed cards 
 ## Extension points
 
 - **A new event:** its line (or `undefined` for bookkeeping) in [`event_lines.ts`](../../apps/web/src/log/event_lines.ts): its type joins one family's list (the scenario and round, cards and tokens on the table, or investigators and enemies) and that family's `switch`, or the bookkeeping cases in `eventLine`, which fails to compile until it has one, with en and de strings under `log`.
+- **A new step left to the players** (`PlayerCardCommand`): a case in [`playerCardTexts`](../../apps/web/src/log/player_card_texts.ts), which words both its job on the "At the table" page and its game log line, with en and de strings under `skipped.deferred` and `log.playerCards`.
 - **A new game symbol:** cut it from the symbol sheet into `symbols/<name>.svg` (one path, 100×100 box, no colour) and draw it with `mask: url(...)`.
 - **A part that changes on a phone:** add its rules to the phone block of its stylesheet (same query as in `tokens.css`), and a size to the phone block of `tokens.css`; hide what the phone leaves out rather than rendering per screen size.
