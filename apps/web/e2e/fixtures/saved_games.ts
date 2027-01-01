@@ -42,6 +42,8 @@ import {
   DEVOURER_BELOW_CODES,
   FORGOTTEN_AGE_CODES,
   GATHERING_CODES,
+  horrorInHighGear,
+  horrorInHighGearCards,
   laboratoryAssistant,
   MIDNIGHT_MASKS_CODES,
   RETURN_TO_THE_DEVOURER_BELOW_CODES,
@@ -1193,6 +1195,33 @@ export function inTheFishingVesselExport(title: string): Buffer {
   }
   table.nextPhase();
   return exportOf(title, table, 'in_the_fishing_vessel');
+}
+
+/**
+ * An export file of a solo game of Horror in High Gear titled `title`, set up with seed 1: Roland
+ * Banks sits in Thomas Dawson's Car at revealed Cliffside Road, with two unrevealed Old Innsmouth
+ * Roads behind it and one ahead. His first turn is over, so the next step ends the investigation
+ * phase, when the car drives on.
+ */
+export function onTheRoadExport(title: string): Buffer {
+  const table = PlayTable.setUp(
+    {
+      cards: cardDbWith(horrorInHighGearCards, [investigatorCardStats(roland)]),
+      scenario: horrorInHighGear,
+    },
+    {
+      investigators: [{ id: rolandId, code: roland.code }],
+      seed: 1,
+      choices: {
+        'scenario.horrorInHighGear.setup.vehicles.question':
+          'scenario.horrorInHighGear.setup.vehicles.thomas',
+      },
+    },
+  );
+  table.nextPhase();
+  table.startTurn(rolandId);
+  table.endTurn(rolandId);
+  return exportOf(title, table, 'on_the_road');
 }
 
 /**

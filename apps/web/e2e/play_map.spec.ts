@@ -4,6 +4,7 @@ import {
   ghoulMinionToSpawnExport,
   ghoulPriestInCellarExport,
   houseOpenedExport,
+  onTheRoadExport,
   resumeImportedGame,
   downtownVersionAsideExport,
   studyCluesTakenExport,
@@ -688,5 +689,51 @@ test('swap Downtown for its set-aside version and reveal it', async ({ page }) =
     await expect(
       details.getByRole('button', { name: 'Swap for the set-aside Downtown' }),
     ).toBeVisible();
+  });
+});
+
+// Journey: drive down Old Innsmouth Road in Horror in High Gear. As the investigation phase ends,
+// Roland Banks picks where his car drives on; the road location it reaches is revealed and puts a
+// new one ahead of it, and as the round ends the empty road more than one location behind him
+// leaves the map.
+test('drive on down the road', async ({ page, pictureOf }) => {
+  pictureOf(page.getByRole('region', { name: 'Map' }));
+  const road = page.getByRole('figure', { name: 'Old Innsmouth Road' });
+  const place = (name: string) => road.getByRole('group', { name, exact: true });
+  const car = "Thomas Dawson's Car with Roland Banks in it";
+
+  await test.step('Import a game in which Roland Banks’ first turn is over, his car at Cliffside Road', async () => {
+    await resumeImportedGame(page, 'On the road', onTheRoadExport('On the road'));
+    await expect(place('Cliffside Road').getByRole('button', { name: car })).toBeVisible();
+    await expect(place('Old Innsmouth Road')).toHaveCount(3);
+  });
+
+  await test.step('End the investigation phase: Roland Banks drives on to the road ahead, Dimly Lit Road, whose Road 1 puts one more ahead', async () => {
+    await page.getByRole('button', { name: 'Next' }).click();
+    await page
+      .getByRole('dialog', { name: 'Which location does Pedal to the Metal affect?' })
+      .getByRole('button', { name: 'Old Innsmouth Road 2' })
+      .click();
+    await page
+      .getByRole('dialog', { name: 'What the game did' })
+      .getByRole('button', { name: 'Continue' })
+      .click();
+    await readNewLocation(page, 'Dimly Lit Road', 'Continue');
+    await readNewLocation(page, 'Old Innsmouth Road');
+    await expect(place('Dimly Lit Road').getByRole('button', { name: car })).toBeVisible();
+    await expect(place('Old Innsmouth Road')).toHaveCount(3);
+  });
+
+  await test.step('Play the enemy phase and the upkeep: as the round ends, the road more than one location behind Roland Banks leaves the map', async () => {
+    const upkeep = page.getByRole('dialog', { name: 'Upkeep phase' });
+    // The answer ended the investigation phase, so the first Next only runs the enemy phase's
+    // steps, which find no enemy and show nothing (#3405); the second goes on to the upkeep.
+    await page.getByRole('button', { name: 'Next' }).click();
+    await page.getByRole('button', { name: 'Next' }).click();
+    await upkeep.getByRole('button', { name: 'Done' }).click();
+    await expect(upkeep).toBeHidden();
+    await expect(place('Cliffside Road')).toBeVisible();
+    await expect(place('Dimly Lit Road').getByRole('button', { name: car })).toBeVisible();
+    await expect(place('Old Innsmouth Road')).toHaveCount(1);
   });
 });
