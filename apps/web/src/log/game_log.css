@@ -34,9 +34,13 @@
   max-inline-size: 100%;
 }
 
-/* The sections scroll on their own, under the title. */
+/*
+ * The sections scroll on their own, under the title, stacked from the top: a short log leaves the
+ * space under its last section empty instead of spreading its sections over the page.
+ */
 :is(#board, #campaign-log) dialog[data-dialog='log'] > article > ol {
   flex: 1;
+  align-content: start;
   min-block-size: 0;
   overflow-y: auto;
 }

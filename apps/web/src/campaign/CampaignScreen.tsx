@@ -13,12 +13,15 @@ import {
   type GameSummary,
   type InterludeDefinition,
   type PlayedScenario,
+  type ScenarioId,
   type ScenarioOutcome,
+  type StoredCampaignEvent,
   type SupplyId,
 } from '@arkham/engine';
 import type { CatalogSource } from '../catalog/useCatalog';
 import type { AppState, GameLogSource } from '../state/app_state';
 import { GameLogDialog } from '../log/GameLogDialog';
+import { CampaignHistoryDialog } from './CampaignHistoryDialog';
 import {
   findCampaign,
   findScenario,
@@ -50,8 +53,9 @@ import { Spinner } from '../brand/AppMark';
  * (`NextScenarioDialog`), and
  * after a resolution or an interlude was written a toast offers to take it back (`ResolutionUndo`).
  * Opened from the play screen's menu, its way back returns to the game (`AppBarContent.returns`).
- * The app bar's menu exports the campaign with its games under its title, as its cover on home
- * does, so the players can back it up or carry it to another device from the log itself.
+ * The app bar's menu opens the log's history (`CampaignHistoryDialog`), every change written into
+ * it with when and why, and exports the campaign with its games under its title, as its cover on
+ * home does, so the players can back it up or carry it to another device from the log itself.
  */
 export function CampaignScreen({
   store,
@@ -68,6 +72,8 @@ export function CampaignScreen({
   const [correcting, setCorrecting] = useState(false);
   const [reading, setReading] = useState<GameSummary>();
   const stopReading = useCallback(() => setReading(undefined), []);
+  const [readingHistory, setReadingHistory] = useState(false);
+  const stopReadingHistory = useCallback(() => setReadingHistory(false), []);
   const shown = opened?.campaignId === campaignId ? opened : undefined;
   const entry = shown && findCampaign(shown.log.definitionId);
   const name = shown && (entry ? t(entry.nameKey) : shown.title);
@@ -79,6 +85,11 @@ export function CampaignScreen({
         : {
             heading: title || t('appBar.campaignLog'),
             entries: [
+              {
+                label: t('campaignHistory.open'),
+                icon: 'log',
+                onSelect: () => setReadingHistory(true),
+              },
               {
                 label: t('games.export'),
                 icon: 'export',
@@ -152,6 +163,16 @@ export function CampaignScreen({
       </section>
       <ScenarioList log={log} games={games} onReadLog={setReading} />
       {reading && <PlayedGameLog store={store} game={reading} onClose={stopReading} />}
+      {readingHistory && (
+        <CampaignHistory
+          store={store}
+          campaignId={campaignId}
+          campaignName={name ?? shown.title}
+          storyKey={shown.storyKey}
+          scenarioIds={log.scenarioIds}
+          onClose={stopReadingHistory}
+        />
+      )}
       {entry && (
         <CampaignSheets
           log={log}
@@ -463,6 +484,54 @@ function PlayedGameLog({
     <GameLogDialog
       log={log}
       scenario={scenario ? t(scenario.nameKey) : game.title}
+      onClose={onClose}
+    />
+  );
+}
+
+/**
+ * The campaign log's history (`CampaignHistoryDialog`), its stored steps read from the store as it
+ * opens.
+ */
+function CampaignHistory({
+  store,
+  campaignId,
+  campaignName,
+  storyKey,
+  scenarioIds,
+  onClose,
+}: {
+  store: StoreApi<AppState>;
+  campaignId: CampaignId;
+  campaignName: string;
+  storyKey: string | undefined;
+  scenarioIds: readonly ScenarioId[];
+  onClose: () => void;
+}) {
+  const [stored, setStored] = useState<readonly StoredCampaignEvent[]>();
+  useEffect(() => {
+    let current = true;
+    store
+      .getState()
+      .readCampaignHistory(campaignId)
+      .then((read) => {
+        if (current) setStored(read);
+      })
+      .catch((error: unknown) => {
+        console.warn(`The history of campaign ${campaignId} could not be read.`, error);
+        if (current) onClose();
+      });
+    return () => {
+      current = false;
+    };
+  }, [store, campaignId, onClose]);
+  if (!stored) return null;
+  return (
+    <CampaignHistoryDialog
+      stored={stored}
+      campaignName={campaignName}
+      storyKey={storyKey}
+      scenarioIds={scenarioIds}
       onClose={onClose}
     />
   );
