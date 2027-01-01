@@ -208,7 +208,7 @@ const ancientRuins = ['Ancient', 'Ruins'];
 export const becomePoisoned = (): AbilityEffect[] =>
   fromSetAside([codes.poisoned], threatAreaOf(you()));
 
-/** "If there are 3 or more vengeance points in the victory display" (The Depths of Yoth, Serpent Guardian). */
+/** "If there are 3 or more vengeance points in the victory display" (The Doom of Eztli, The Depths of Yoth, Serpent Guardian). */
 export const threeVengeancePoints: AbilityCondition = {
   kind: 'valueOf',
   value: vengeancePoints(),

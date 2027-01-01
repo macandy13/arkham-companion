@@ -44,12 +44,12 @@ export const mostDoomOnACultist: CountedToken = {
   x: { kind: 'highest', of: tokensOn(eachEnemy({ trait: trait('Cultist') }), 'doom') },
 };
 
-/** "-X. X is the current act's number", `plus` more where the card says so. */
+/** "-X. X is the current act number", `plus` more where the card says so. */
 export function actNumber(plus: number): CountedToken {
   return { kind: 'minusX', x: { kind: 'actNumber' }, plus };
 }
 
-/** "-X. X is the current agenda's number", `plus` more where the card says so. */
+/** "-X. X is the current agenda number", `plus` more where the card says so. */
 export function agendaNumber(plus: number): CountedToken {
   return { kind: 'minusX', x: { kind: 'agendaNumber' }, plus };
 }

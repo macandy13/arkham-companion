@@ -3339,7 +3339,7 @@ export function thereAre(of: RepeatedRef, range: StatRange): AbilityCondition {
   return { kind: 'countOf', of, ...range };
 }
 
-/** "1 … (2 instead if there are 3 or 4 investigators in the game)": the smaller count. */
+/** "1 … (2 instead if there are 3 or 4 investigators in the game)", or "3 or more players": the smaller count. */
 export const oneOrTwoInvestigators = thereAre(eachInvestigator(), { max: 2 });
 
 /** The larger count of the same sentence (`oneOrTwoInvestigators`). */
