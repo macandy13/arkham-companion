@@ -128,6 +128,13 @@ export interface ScenarioDefinition {
    */
   connectsAdjacent?: true;
   /**
+   * "During this scenario, each location is connected to each location behind or ahead of it, but
+   * not to any other location on its column" (Horror in High Gear's road): every location connects
+   * to each location in the nearest layout column left of it and the nearest one right of it on
+   * its map, and to none in its own column (`columnConnections`).
+   */
+  connectsNextColumns?: true;
+  /**
    * The guide's Standalone Mode box says "You have no supplies" (The Forgotten Age): a standalone
    * game knows that nobody carries any (`GameMeta.withoutSupplies`). Absent where the guide has no
    * such box, so the players choose what they carry (FAQ 1.34) and the cards ask them.

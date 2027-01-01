@@ -482,6 +482,42 @@ describe('a card that connects each location to its neighbours in its row (conne
   });
 });
 
+describe('a scenario whose locations connect to the next column behind and ahead (connectsNextColumns)', () => {
+  /**
+   * A road: the study alone in column 0 (the rear), the hall and the cellar one above the other in
+   * column 3, the attic alone in column 6 (the front).
+   */
+  const road = () =>
+    newGame()
+      .withColumnConnections()
+      .withLocation(study, studyCard, { at: { column: 0, row: 3 } })
+      .withLocation(hall, hallCard, { at: { column: 3, row: 0 } })
+      .withLocation(cellar, cellarCard, { at: { column: 3, row: 6 } })
+      .withLocation(attic, atticCard, { at: { column: 6, row: 3 } })
+      .start();
+
+  it.each([
+    { from: study, connected: [cellar, hall] },
+    { from: hall, connected: [attic, study] },
+    { from: cellar, connected: [attic, study] },
+    { from: attic, connected: [cellar, hall] },
+  ])('connects $from to $connected, none in its own column', ({ from, connected }) => {
+    const { context, state } = road();
+
+    expect([...neighbours(context, state, from)].sort()).toEqual(connected);
+  });
+
+  it('connects the study to the attic once the column between them is gone', () => {
+    const { context, state } = newGame()
+      .withColumnConnections()
+      .withLocation(study, studyCard, { at: { column: 0, row: 3 } })
+      .withLocation(attic, atticCard, { at: { column: 6, row: 3 } })
+      .start();
+
+    expect(neighbours(context, state, study)).toEqual([attic]);
+  });
+});
+
 describe('MoveLocationOnMap', () => {
   const alice = investigatorId('alice');
   const fire = instanceId('fire');

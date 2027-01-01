@@ -163,6 +163,7 @@ type ScenarioRules = Partial<
     | 'floods'
     | 'hasBarriers'
     | 'connectsAdjacent'
+    | 'connectsNextColumns'
   >
 >;
 
@@ -429,6 +430,14 @@ export class GameBuilder {
   }
 
   /**
+   * The table playing a scenario whose locations connect to each one in the next column behind and
+   * ahead (`ScenarioDefinition.connectsNextColumns`, Horror in High Gear's road).
+   */
+  withColumnConnections(): GameBuilder {
+    return this.withRules({ connectsNextColumns: true });
+  }
+
+  /**
    * A context whose card db holds the definition of every card on the table,
    * and a scenario when `withReferenceCard`, `withResolutions`, `withStandIns`,
    * `withScenarioDecks`, `withSecondEncounterDeck`, `withScenarioTokens`, `withFloods` or `withAdjacentConnections`
@@ -579,6 +588,7 @@ function scenarioOf({
   floods,
   hasBarriers,
   connectsAdjacent,
+  connectsNextColumns,
 }: ScenarioRules): ScenarioDefinition {
   return {
     id: CUSTOM_SCENARIO,
@@ -597,6 +607,7 @@ function scenarioOf({
     ...(floods ? { floods } : {}),
     ...(hasBarriers ? { hasBarriers } : {}),
     ...(connectsAdjacent ? { connectsAdjacent } : {}),
+    ...(connectsNextColumns ? { connectsNextColumns } : {}),
   };
 }
 

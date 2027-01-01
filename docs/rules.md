@@ -51,6 +51,7 @@ Each topic page links to its section on [ArkhamDB's copy of the Rules Reference]
 - [Flood levels](rules/flood.md)
 - [Barriers](rules/barriers.md)
 - [Vehicles](rules/vehicles.md)
+- [The road](rules/road.md)
 
 ## Card rulings
 
