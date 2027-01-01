@@ -607,6 +607,13 @@ export {
   RETURN_TO_WHERE_DOOM_AWAITS_CODES,
   returnToWhereDoomAwaitsCards,
 } from './return_to_where_doom_awaits/cards';
+export {
+  RETURN_TO_LOST_IN_TIME_AND_SPACE_CODES,
+  TOWERING_LUMINOSITY_DECISION,
+  UNSTABLE_VORTEX_DECISION,
+  returnToLostInTimeAndSpaceCards,
+} from './return_to_lost_in_time_and_space/cards';
+export { returnToLostInTimeAndSpace } from './return_to_lost_in_time_and_space/scenario';
 export { returnToWhereDoomAwaits } from './return_to_where_doom_awaits/scenario';
 export { theEssexCountyExpressResolutions } from './the_essex_county_express/resolutions';
 export {
