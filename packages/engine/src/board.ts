@@ -91,6 +91,7 @@ export function openConnections(ctx: EngineContext, state: GameState): Edge[] {
     ...inFrontConnections(ctx, state),
     ...adjacentConnections(ctx, state),
     ...rowConnections(ctx, state),
+    ...columnConnections(ctx, state),
   ];
   return joinSamePairs([...printed, ...made]);
 }
@@ -114,7 +115,7 @@ function cardInPlayLinking(
 
 /**
  * Each location of `map` (map `mapId`) that has a layout cell, with that cell, in zone order: the
- * locations the layout-derived connections (`adjacentConnections`, `rowConnections`) link.
+ * locations the layout-derived connections (`adjacentConnections`, `rowConnections`, `columnConnections`) link.
  */
 function placedLocations(
   state: GameState,
@@ -143,6 +144,26 @@ function rowConnections(ctx: EngineContext, state: GameState): Edge[] {
         to: right.id,
         oneWay: false,
       })),
+    );
+  });
+}
+
+/**
+ * The road's connections (`ScenarioDefinition.connectsNextColumns`, Horror in High Gear): one
+ * two-way edge between each location and each one in the nearest occupied column right of it on
+ * its map, whatever their rows, and none within a column. Derived from the layout, so a new column
+ * put in front or the rear column set aside connects the road at once.
+ */
+function columnConnections(ctx: EngineContext, state: GameState): Edge[] {
+  if (!ctx.scenario?.connectsNextColumns) return [];
+  return (Object.entries(state.board.maps) as [MapId, GameMap][]).flatMap(([mapId, map]) => {
+    const columns = groupBy(placedLocations(state, mapId, map), ({ at }) => at.column).sort(
+      (left, right) => left.key - right.key,
+    );
+    return neighbourPairs(columns).flatMap(([behind, ahead]) =>
+      behind.items.flatMap((from) =>
+        ahead.items.map((to) => ({ from: from.id, to: to.id, oneWay: false })),
+      ),
     );
   });
 }
