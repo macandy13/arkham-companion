@@ -1,5 +1,5 @@
 {
-  "head": "1939ebb2ad974ed35001af4011327336729ab6b3",
+  "head": "aa0ed40dd55cd368b93cc3e24cbecedaf8731f9d",
   "behaviours": [
     {
       "texts": [],
@@ -8,16 +8,6 @@
       "tablet": {
         "before": "before-golden-flow-picture_campaign_adjust.spec.ts_correct-Yig-s-Fury-on-The-Forgotten-Age-s-campaign-log-page.png",
         "after": "after-golden-flow-picture_campaign_adjust.spec.ts_correct-Yig-s-Fury-on-The-Forgotten-Age-s-campaign-log-page.png"
-      },
-      "phone": {}
-    },
-    {
-      "texts": [],
-      "test": "lifecycle.spec.ts › a game is started resumed managed and backed up",
-      "goldens": 1,
-      "tablet": {
-        "before": "before-golden-flow-picture_lifecycle.spec.ts_a-game-is-started-resumed-managed-and-backed-up.png",
-        "after": "after-golden-flow-picture_lifecycle.spec.ts_a-game-is-started-resumed-managed-and-backed-up.png"
       },
       "phone": {}
     }
