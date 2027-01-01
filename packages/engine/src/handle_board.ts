@@ -61,6 +61,7 @@ import {
   locationAtCell,
   type Edge,
   type GridCell,
+  sideAwayFrom,
   type MapSide,
 } from './map';
 import { CommandRejected } from './rejection';
@@ -163,6 +164,11 @@ export function handlePutLocationsBeside(
   const at = mapId === undefined ? undefined : state.board.maps[mapId]?.layout[location.id];
   if (mapId === undefined || at === undefined)
     throw new CommandRejected({ code: 'notALocation', cardId: location.id });
+  if (cmd.awayFrom !== undefined) {
+    const { awayFrom, ...rest } = cmd;
+    const sides = cmd.sides.map((side) => sideAwayFrom(state, location.id, side, awayFrom));
+    return handlePutLocationsBeside(ctx, state, { ...rest, sides });
+  }
   const free = cmd.sides.filter(
     (side) => locationAtCell(state, mapId, cellBeside(at, side)) === undefined,
   );

@@ -581,9 +581,11 @@ export type EachInPlayRef = {
   /**
    * Only the location one card step to `side` of the location `of` names on its map
    * (`cellBeside`): "the connecting location to the east" is `{ of: yourLocation(), side: 'right' }`
-   * with `connectedTo`. None while it names none or has no place on a map.
+   * with `connectedTo`. With `awayFrom`, `side` is first turned away from that location
+   * (`sideAwayFrom`), as `PutLocationsBeside.awayFrom` put it. None while it names none or has no
+   * place on a map.
    */
-  beside?: { of: RelativeCard; side: MapSide };
+  beside?: { of: RelativeCard; side: MapSide; awayFrom?: RelativeCard };
   /**
    * Only locations further to `side` of the location `of` names, in its row (left, right) or
    * column (above, below), at any distance (`locationsBeyond`): "each location to the east of

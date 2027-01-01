@@ -630,7 +630,7 @@ test('the Hallway fully flooded and the Attic partially, water nearly to the top
   ).toBeVisible();
 });
 
-test('Roland Banks in the Fishing Vessel at Churning Waters, three unrevealed islands above it and two below', async ({
+test('Roland Banks in the Fishing Vessel at Churning Waters, two unrevealed islands above it and three below', async ({
   page,
   pictureOf,
   isMobile,

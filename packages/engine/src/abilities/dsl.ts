@@ -3812,14 +3812,22 @@ export function finishExploration({ stays }: { stays?: true } = {}): AbilityEffe
  * "Put locations from the top of the Tidal Tunnel deck into play below, to the left, and to the
  * right of that location" (The Pit of Despair's act 2): one top card of `deck` for each free
  * place on those `sides` of `location` (`PutLocationsBeside`), written
- * `putTopLocationsBeside(tidalTunnelDeck, itsLocation(), ['below', 'left', 'right'])`.
+ * `putTopLocationsBeside(tidalTunnelDeck, itsLocation(), ['below', 'left', 'right'])`. With
+ * `awayFrom`, the sides turn away from that location first (`PutLocationsBeside.awayFrom`).
  */
 export function putTopLocationsBeside(
   deck: ScenarioDeck,
   location: RelativeCard,
   sides: readonly MapSide[],
+  { awayFrom }: { awayFrom?: RelativeCard } = {},
 ): AbilityEffect {
-  return { type: 'PutLocationsBeside', from: scenarioDeck(deck), locationId: location, sides };
+  return {
+    type: 'PutLocationsBeside',
+    from: scenarioDeck(deck),
+    locationId: location,
+    sides,
+    ...(awayFrom !== undefined && { awayFrom }),
+  };
 }
 
 /**

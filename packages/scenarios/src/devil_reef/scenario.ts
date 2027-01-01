@@ -30,21 +30,23 @@ const codes = DEVIL_REEF_CODES;
 /** The waters off Innsmouth: Churning Waters, the five islands and what comes up beside them. */
 export const THE_REEF = mapId('devilReef');
 
-/** Churning Waters' place: between the two rows of islands, below the middle one of the top row. */
-export const CHURNING_WATERS_CELL = cardSteps(5, 4);
+/** Churning Waters' place: in the middle of the reef, with two islands above it and three below. */
+export const CHURNING_WATERS_CELL = cardSteps(10 / 3, 3);
 
 /**
- * The five islands' places, shuffled into them: three in a row above Churning Waters and two in a
- * row below it, set between the top ones, so the reef is about as wide as it is tall. Each island
- * keeps room for the Tidal Tunnels and Unfathomable Depths its reveal puts to its left, its right
- * and up to two below it: islands in a row stand four card steps apart and the rows leave a free
- * row on either side of Churning Waters, so none of them ever lies beside another island's, nor
- * beside Churning Waters. The guide spreads them round Churning Waters and lets the players find
- * room.
+ * The five islands' places, shuffled into them, all close round Churning Waters: two just above
+ * it and three below, the middle one a row lower so the outer two can come in over its row. Each
+ * island's Tidal Tunnels and Unfathomable Depths grow away from Churning Waters (the islands'
+ * `awayFromChurningWaters`), up from the islands above, and places a third of a card apart keep
+ * those of two islands from ever touching, even where every island puts cards on every side it
+ * can. The guide spreads the islands round Churning Waters and lets the players find room.
  */
 export const ISLAND_CELLS = [
-  ...[1, 5, 9].map((column) => cardSteps(column, 0)),
-  ...[3, 7].map((column) => cardSteps(column, 6)),
+  cardSteps(5 / 3, 2),
+  cardSteps(15 / 3, 2),
+  cardSteps(3 / 3, 4),
+  cardSteps(17 / 3, 4),
+  cardSteps(10 / 3, 5),
 ];
 
 /**
@@ -120,7 +122,7 @@ const tablet = (timing: 'failed' | 'revealed'): TokenEffect => ({
  * Devil Reef, The Innsmouth Conspiracy's fourth scenario, set up as the campaign guide describes:
  * the purple, white and black keys set aside face up, the other four face down; Churning Waters in
  * play fully flooded, the Fishing Vessel there with every investigator in it; the five islands
- * unrevealed around it in random order, three above and two below; the three story assets set aside; one version of
+ * unrevealed around it in random order, two above and three below; the three story assets set aside; one version of
  * each Unfathomable Depths in a shuffled deck of their own; the Tidal Tunnel deck of the eight
  * Tidal Tunnels; agenda 1's version by Memories Recovered; the encounter deck. Locations side by
  * side are connected (`connectsAdjacent`) and they flood (`floods`). The campaign's chaos bag is

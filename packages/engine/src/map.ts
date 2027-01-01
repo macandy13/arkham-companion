@@ -107,6 +107,38 @@ export function cellBeside(cell: GridCell, side: MapSide): GridCell {
   return { column: cell.column + SIDE_STEPS[side].column, row: cell.row + SIDE_STEPS[side].row };
 }
 
+/** The side opposite `side`: left for right, above for below. */
+const OPPOSITE: Readonly<Record<MapSide, MapSide>> = {
+  right: 'left',
+  left: 'right',
+  above: 'below',
+  below: 'above',
+};
+
+/**
+ * `side` of `location` turned to face away from the location `awayFrom` on the same map: a card
+ * that says only "adjacent" may leave its sides to the map, which then grows outwards instead of
+ * into the locations round it (Devil Reef's islands, away from Churning Waters). Above and below
+ * swap for a location above `awayFrom`, left and right for one to its right; a location in its row
+ * or column keeps that pair as printed. `side` itself while either has no cell on that map.
+ */
+export function sideAwayFrom(
+  state: GameState,
+  location: InstanceId,
+  side: MapSide,
+  awayFrom: InstanceId,
+): MapSide {
+  const zone = state.cards[location]?.zone;
+  if (zone?.kind !== 'location') return side;
+  const layout = state.board.maps[zone.mapId]?.layout ?? {};
+  const at = layout[location];
+  const from = layout[awayFrom];
+  if (at === undefined || from === undefined) return side;
+  const vertical = side === 'above' || side === 'below';
+  const flipped = vertical ? at.row < from.row : at.column > from.column;
+  return flipped ? OPPOSITE[side] : side;
+}
+
 /**
  * The location one card step to `side` of `location` on its map's layout (`cellBeside`): "the
  * connecting location to the east" is the one to its right. None for a location off the map or

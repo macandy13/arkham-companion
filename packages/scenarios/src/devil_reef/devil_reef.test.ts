@@ -87,8 +87,10 @@ const shapesInTheWater = instanceId(`${codes.shapesInTheWater}#1`);
 const draggedUnder = instanceId(`${codes.draggedUnder}#1`);
 const setupKey = 'scenario.devilReef.setup';
 const advanceAgenda: Command = { type: 'Advance', deck: 'agenda' };
-/** A free place far below the islands (the bottom row's reach ends at card row 8), for a location the tests bring into play by hand. */
+/** A free place far below the islands and left of Churning Waters, for a location the tests bring into play or move there by hand. */
 const farBelow: GridCell = { column: 0, row: 12 * GRID_CELLS_PER_CARD };
+/** A free place far above the islands and right of Churning Waters, where an island's cards grow up and to the right. */
+const farAboveRight: GridCell = { column: 12 * GRID_CELLS_PER_CARD, row: GRID_CELLS_PER_CARD };
 
 /** Answers the by-hand setup steps for Elina Harper and Thomas Dawson as done. */
 function withPlayerCardsSorted(table: PlayTable): PlayTable {
@@ -153,10 +155,11 @@ function cellOf(table: PlayTable, location: InstanceId): GridCell {
   return cell;
 }
 
-/** The cell one card step to the left, right or below `cell`. */
-function beside(cell: GridCell, side: 'left' | 'right' | 'below'): GridCell {
+/** The cell one card step to the left, right, above or below `cell`. */
+function beside(cell: GridCell, side: 'left' | 'right' | 'above' | 'below'): GridCell {
   const step = GRID_CELLS_PER_CARD;
   if (side === 'below') return { column: cell.column, row: cell.row + step };
+  if (side === 'above') return { column: cell.column, row: cell.row - step };
   return { column: cell.column + (side === 'left' ? -step : step), row: cell.row };
 }
 
@@ -191,7 +194,7 @@ describe('Devil Reef setup', () => {
     ]);
   });
 
-  it('puts the five islands unrevealed in the island places above and below Churning Waters', () => {
+  it('puts the five islands unrevealed in the island places round Churning Waters, two above and three below', () => {
     const table = started();
     const islands = [lonelyIsle, hiddenCove, waveWornIsland, saltMarshes, blackReef];
 
@@ -263,21 +266,31 @@ describe('Devil Reef setup', () => {
 });
 
 describe('Devil Reef islands', () => {
+  /** The game with `island` moved to `place` before anything is revealed. */
+  function startedWith(island: InstanceId, place: GridCell): PlayTable {
+    const table = started();
+    table.play({ type: 'MoveLocationOnMap', locationId: island, at: place });
+    return table;
+  }
+
   it.each<{ island: string; location: InstanceId; sides: ('left' | 'right' | 'below')[] }>([
     { island: 'Lonely Isle', location: lonelyIsle, sides: ['left', 'right'] },
     { island: 'Hidden Cove', location: hiddenCove, sides: ['below'] },
     { island: 'Waveworn Island', location: waveWornIsland, sides: ['left', 'right'] },
     { island: 'Salt Marshes', location: saltMarshes, sides: ['below'] },
     { island: 'Black Reef', location: blackReef, sides: ['left', 'below'] },
-  ])('puts a Tidal Tunnel $sides of $island as it is revealed', ({ location, sides }) => {
-    const table = started();
+  ])(
+    'puts a Tidal Tunnel $sides of $island, below and left of Churning Waters, as it is revealed',
+    ({ location, sides }) => {
+      const table = startedWith(location, farBelow);
 
-    table.play({ type: 'RevealLocation', locationId: location });
+      table.play({ type: 'RevealLocation', locationId: location });
 
-    expect(sides.map((side) => nameAt(table, beside(cellOf(table, location), side)))).toEqual(
-      sides.map(() => 'Tidal Tunnel'),
-    );
-  });
+      expect(sides.map((side) => nameAt(table, beside(cellOf(table, location), side)))).toEqual(
+        sides.map(() => 'Tidal Tunnel'),
+      );
+    },
+  );
 
   it.each<{ island: string; location: InstanceId; tunnel: 'left' | 'below' }>([
     { island: 'Hidden Cove', location: hiddenCove, tunnel: 'below' },
@@ -285,7 +298,7 @@ describe('Devil Reef islands', () => {
   ])(
     'puts an Unfathomable Depths below the Tidal Tunnel $tunnel of $island',
     ({ location, tunnel }) => {
-      const table = started();
+      const table = startedWith(location, farBelow);
 
       table.play({ type: 'RevealLocation', locationId: location });
 
@@ -294,8 +307,77 @@ describe('Devil Reef islands', () => {
     },
   );
 
+  it('turns Black Reef’s cards away from Churning Waters when it lies above and right of it: tunnels right and above, the Depths above the right one', () => {
+    const table = startedWith(blackReef, farAboveRight);
+
+    table.play({ type: 'RevealLocation', locationId: blackReef });
+
+    const reef = cellOf(table, blackReef);
+    expect([
+      nameAt(table, beside(reef, 'right')),
+      nameAt(table, beside(reef, 'above')),
+      nameAt(table, beside(beside(reef, 'right'), 'above')),
+      nameAt(table, beside(reef, 'left')),
+      nameAt(table, beside(reef, 'below')),
+    ]).toEqual(['Tidal Tunnel', 'Tidal Tunnel', 'Unfathomable Depths', undefined, undefined]);
+  });
+
+  it.each([0, 1, 2, 3, 4])(
+    'keeps each island’s tunnels and depths apart from the other groups and from Churning Waters, with the islands dealt to the places turned by %i',
+    (turn) => {
+      const table = started();
+      const islands = [lonelyIsle, hiddenCove, waveWornIsland, saltMarshes, blackReef];
+      islands.forEach((island, index) =>
+        table.play({
+          type: 'MoveLocationOnMap',
+          locationId: island,
+          at: { column: 60 + 3 * index, row: 60 },
+        }),
+      );
+      islands.forEach((island, index) =>
+        table.play({
+          type: 'MoveLocationOnMap',
+          locationId: island,
+          at: ISLAND_CELLS[(index + turn) % ISLAND_CELLS.length] ?? farBelow,
+        }),
+      );
+
+      for (const island of islands) table.play({ type: 'RevealLocation', locationId: island });
+
+      // Each group's own links: Lonely Isle 2, Hidden Cove 2, Waveworn Island 3, Salt Marshes 1
+      // and Black Reef 4 (its depths lies beside both its tunnels). One more would join two
+      // groups, or a group to Churning Waters.
+      const layout = table.state.board.maps[THE_REEF]?.layout ?? {};
+      const placed = Object.keys(layout).map(instanceId);
+      const added = placed.filter((id) => id !== churningWaters && !islands.includes(id));
+      const links = new Set(
+        added.flatMap((id) =>
+          table.board.connectedTo(id).map((other) => [id, other].sort().join(' – ')),
+        ),
+      );
+      // Cards less than a card step apart both ways would lie over one another.
+      const overlapping = placed.flatMap((id, index) =>
+        placed.slice(index + 1).filter((other) => {
+          const [one, two] = [layout[id], layout[other]];
+          return (
+            one !== undefined &&
+            two !== undefined &&
+            Math.abs(one.column - two.column) < GRID_CELLS_PER_CARD &&
+            Math.abs(one.row - two.row) < GRID_CELLS_PER_CARD
+          );
+        }),
+      );
+      expect({
+        added: added.length,
+        links: links.size,
+        churningWatersLinks: table.board.connectedTo(churningWaters).length,
+        overlapping: overlapping.length,
+      }).toEqual({ added: 11, links: 12, churningWatersLinks: 5, overlapping: 0 });
+    },
+  );
+
   it('puts an Unfathomable Depths below Waveworn Island as it is revealed', () => {
-    const table = started();
+    const table = startedWith(waveWornIsland, farBelow);
 
     table.play({ type: 'RevealLocation', locationId: waveWornIsland });
 

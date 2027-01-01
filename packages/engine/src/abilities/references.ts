@@ -40,11 +40,18 @@ import {
 } from '../lookup';
 import { type CardInstance, type Decision, type GameState, type Investigator } from '../state';
 import { beneath, threatAreaOf, type Zone } from '../zone';
-import { locationAtCell, locationBeside, locationsBeyond } from '../map';
+import {
+  locationAtCell,
+  locationBeside,
+  locationsBeyond,
+  sideAwayFrom,
+  type MapSide,
+} from '../map';
 import { suppliesOf } from '../campaign/campaign_log';
 import { barriersBetween, refusesBarriers } from '../barriers';
 import {
   type AbilityEffect,
+  type EachInPlayRef,
   type PickedRef,
   type PickMeasure,
   type RelativeCard,
@@ -534,7 +541,7 @@ export function eachId(
       const besideIt =
         each.beside === undefined || besideOf === undefined
           ? undefined
-          : locationBeside(state, besideOf, each.beside.side);
+          : locationBeside(state, besideOf, besideSide(state, besideOf, each.beside, refs));
       if (each.beside !== undefined && besideIt === undefined) return [];
       const beyondOf =
         each.beyond === undefined
@@ -779,6 +786,23 @@ function mayAttach(
   location: CardInstance,
 ): boolean {
   return !limitReached(ctx, state, cardId, { kind: 'attachedTo', hostId: location.id });
+}
+
+/**
+ * The side an `EachInPlayRef.beside` looks to from `of`: its `side`, turned away from the location
+ * its `awayFrom` names when it names one (`sideAwayFrom`).
+ */
+function besideSide(
+  state: GameState,
+  of: InstanceId,
+  beside: NonNullable<EachInPlayRef['beside']>,
+  refs: ResolvedRefs,
+): MapSide {
+  const awayFrom =
+    beside.awayFrom === undefined
+      ? undefined
+      : (resolveRefs(beside.awayFrom, refs) as InstanceId | undefined);
+  return awayFrom === undefined ? beside.side : sideAwayFrom(state, of, beside.side, awayFrom);
 }
 
 /**

@@ -412,6 +412,11 @@ export interface PutLocationsBeside {
   from: ZoneOf<'scenarioDeck'>;
   locationId: InstanceId;
   sides: readonly MapSide[];
+  /**
+   * Turns `sides` away from this location first (`sideAwayFrom`), for a card that says only
+   * "adjacent" and leaves the map to choose: Devil Reef's islands grow away from Churning Waters.
+   */
+  awayFrom?: InstanceId;
 }
 
 /**

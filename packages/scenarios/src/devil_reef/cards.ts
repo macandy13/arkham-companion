@@ -158,20 +158,28 @@ const youControl = (key: Key): AbilityCondition => ({
   min: 1,
 });
 
+/**
+ * Where an island's cards grow: the cards say only "adjacent", so each side turns away from
+ * Churning Waters (`PutLocationsBeside.awayFrom`), and the reef grows outwards from the middle
+ * instead of into the islands round it. The sides the islands below Churning Waters take are our
+ * reading; the islands above and to the right mirror them.
+ */
+const awayFromChurningWaters = { awayFrom: onlyCopy(codes.churningWaters) };
+
 /** "Put [locations from the Tidal Tunnel deck] into play, each adjacent to [`location`]" on `sides`. */
 const tunnelsBeside = (location: RelativeCard, sides: readonly MapSide[]): AbilityEffect =>
-  putTopLocationsBeside(tidalTunnelDeck, location, sides);
+  putTopLocationsBeside(tidalTunnelDeck, location, sides, awayFromChurningWaters);
 
 /** "Put 1 random set-aside Unfathomable Depths into play adjacent to [`location`]" on `side`. */
 const depthsBeside = (location: RelativeCard, side: MapSide): AbilityEffect =>
-  putTopLocationsBeside(unfathomableDepthsDeck, location, [side]);
+  putTopLocationsBeside(unfathomableDepthsDeck, location, [side], awayFromChurningWaters);
 
 /**
  * The location on `side` of this one, which an island's forced ability has just put into play,
  * for its "then, put 1 … into play adjacent to that Tidal Tunnel".
  */
 const theOneOn = (side: MapSide): ReturnType<typeof eachInPlay> =>
-  eachInPlay({ typeCode: 'location', beside: { of: self(), side } });
+  eachInPlay({ typeCode: 'location', beside: { of: self(), side, ...awayFromChurningWaters } });
 
 /**
  * The Unfathomable Depths' "[fast] If investigators at this location control both the [first]
