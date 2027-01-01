@@ -5,22 +5,30 @@ import {
   blankAgenda,
   blankAsset,
   blankEnemy,
+  decisionId,
   defeatEnemy,
   eachEnemy,
+  eachInvestigator,
   encounterDiscard,
   fixed,
   blankLocation,
   cardCode,
   engagedWith,
+  gainResources,
   instanceId,
   investigatorId,
+  keysControlled,
+  keysSpent,
   newGame,
   placeRandomFaceDownKey,
   placeRandomKey,
   placeYourKeysOn,
-  eachInvestigator,
   onlyCopy,
   sameKeyPlace,
+  self,
+  spendKey,
+  spendOneOf,
+  youControlOneOf,
   PlayTable,
   whenAdvanced,
   whenRevealed,
@@ -627,7 +635,146 @@ describe('telling key places apart', () => {
     { case: 'both with Alice', a: heldBy(alice), b: heldBy(alice), same: true },
     { case: 'with Alice and with Bob', a: heldBy(alice), b: heldBy(bob), same: false },
     { case: 'set aside and on the Lobby', a: { kind: 'setAside' }, b: onCard(lobby), same: false },
+    { case: 'both spent', a: { kind: 'spent' }, b: { kind: 'spent' }, same: true },
+    { case: 'spent and set aside', a: { kind: 'spent' }, b: { kind: 'setAside' }, same: false },
   ])('calls two places $case the same: $same', ({ a, b, same }) => {
     expect(sameKeyPlace(a, b)).toBe(same);
+  });
+});
+
+describe('spending keys onto the scenario reference card (spendOneOf, spendKey)', () => {
+  const altarId = instanceId('altar');
+  const spendAKey = decisionId('altar.spendAKey');
+  /** "[action] Spend the blue, red, white, or yellow key: Gain 2 resources." */
+  const altar = blankLocation('altar', {
+    actions: [
+      {
+        condition: youControlOneOf(['blue', 'red', 'white', 'yellow']),
+        effects: [spendOneOf(spendAKey, ['blue', 'red', 'white', 'yellow']), gainResources(2)],
+      },
+    ],
+  });
+  /** "[action] Investigators at the Lobby spend the purple key: Gain 1 resource." */
+  const purpleDoor = blankLocation('lobby', {
+    actions: [
+      {
+        condition: {
+          kind: 'valueOf',
+          value: keysControlled(eachInvestigator({ at: self() }), {
+            key: 'purple',
+            together: true,
+          }),
+          min: 1,
+        },
+        effects: [spendKey('purple'), gainResources(1)],
+      },
+    ],
+  });
+  /** Alice at the altar on her turn, Bob in the Lobby, the keys set aside. */
+  const atTheAltar = () =>
+    PlayTable.start(
+      newGame()
+        .withLocation(altarId, altar, { revealed: true })
+        .withLocation(lobby, purpleDoor, { revealed: true })
+        .withInvestigator(alice, { locationId: altarId, tokens: { resource: 0 } })
+        .withInvestigator(bob, { locationId: lobby })
+        .withSetAsideKeys(['blue', 'red', 'green', 'purple'])
+        .withTurnOf(alice),
+    );
+  const placeOf = (table: PlayTable, key: Key) =>
+    table.board.keys.find((view) => view.key === key)?.place;
+
+  it('spends Alice’s red key, the only one of the four she controls, without asking', () => {
+    const table = atTheAltar();
+    moveKeys(table, ['red', 'green'], heldBy(alice));
+
+    table.useCardAction(alice, altarId);
+
+    expect(placeOf(table, 'red')).toEqual({ kind: 'spent' });
+    expect(placeOf(table, 'green')).toEqual(heldBy(alice));
+    expect(table.board.investigator(alice).resources).toBe(2);
+  });
+
+  it('asks Alice, who controls the blue and red keys, which to spend, and spends the blue one', () => {
+    const table = atTheAltar();
+    moveKeys(table, ['blue', 'red'], heldBy(alice));
+
+    table.useCardAction(alice, altarId);
+    table.answerDecision(spendAKey, 'keys.spend.blue');
+
+    expect(placeOf(table, 'blue')).toEqual({ kind: 'spent' });
+    expect(placeOf(table, 'red')).toEqual(heldBy(alice));
+  });
+
+  it('refuses Alice the action while she controls only the green key', () => {
+    const table = atTheAltar();
+    moveKeys(table, ['green'], heldBy(alice));
+
+    expect(rejectionOf(() => table.useCardAction(alice, altarId))).toMatchObject({
+      code: 'cardActionConditionUnmet',
+    });
+  });
+
+  it('spends the purple key Bob controls in the Lobby as Alice, who joined him, opens the door', () => {
+    const table = atTheAltar();
+    moveKeys(table, ['purple'], heldBy(bob));
+    table.play({
+      type: 'MoveInvestigator',
+      investigatorId: alice,
+      to: lobby,
+      ignoreConnections: true,
+    });
+
+    table.useCardAction(alice, lobby);
+
+    expect(placeOf(table, 'purple')).toEqual({ kind: 'spent' });
+    expect(table.board.investigator(bob).keys).toBeUndefined();
+  });
+});
+
+describe('a skull that counts the keys spent onto the scenario reference card (keysSpent)', () => {
+  const study = instanceId('study');
+  /** Alice (intellect 3) investigating the study (shroud 2), the skull -1 for each spent key. */
+  const investigatingWith = (spent: readonly Key[]) => {
+    const table = PlayTable.start(
+      newGame()
+        .withDifficulty('standard')
+        .withReferenceCard({
+          easyStandard: {
+            skull: {
+              effectKey: 'skull',
+              counted: { kind: 'minusX', x: { kind: 'sum', of: keysSpent() } },
+            },
+          },
+          hardExpert: {},
+        })
+        .withLocation(study, blankLocation('study', { shroud: 2 }), { revealed: true })
+        .withInvestigator(alice, {
+          locationId: study,
+          skills: { willpower: 3, intellect: 3, combat: 1, agility: 4 },
+        })
+        .withSetAsideKeys(['red', 'blue'])
+        .withChaosBag(['skull'])
+        .withTurnOf(alice),
+    );
+    moveKeys(table, spent, { kind: 'spent' });
+    return table;
+  };
+
+  it.each<{ spent: Key[]; outcome: 'pass' | 'fail' }>([
+    { spent: [], outcome: 'pass' },
+    { spent: ['red'], outcome: 'pass' },
+    { spent: ['red', 'blue'], outcome: 'fail' },
+  ])('makes Alice $outcome the study’s shroud 2 with $spent spent', ({ spent, outcome }) => {
+    const table = investigatingWith(spent);
+
+    const result = table.board.skillTest(
+      alice,
+      { skill: 'intellect', difficulty: 2, action: 'investigate' },
+      { tokens: ['skull'] },
+      study,
+    );
+
+    expect(result).toMatchObject({ outcome });
   });
 });

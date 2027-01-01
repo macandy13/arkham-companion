@@ -3557,6 +3557,56 @@ export function placeYourKeysOn(
 }
 
 /**
+ * "Spend the purple key" (The Lair of Dagon): the key goes from whoever controls it onto the
+ * scenario reference card ("Only an investigator in control of a key may spend it. Spent keys are
+ * placed on the scenario reference card"). The ability's `condition` says who must control it:
+ * `youControlOneOf(['red'])` for "Spend the red key:", the investigators at a location for
+ * "Investigators at the Grand Entryway spend the purple key … as a group".
+ */
+export function spendKey(key: Key): AbilityEffect {
+  return { type: 'MoveKey', key, to: { kind: 'spent' } };
+}
+
+/**
+ * "Spend the blue, red, white, or yellow key" or "Spend 1 key" (The Lair of Dagon): the
+ * investigator the window names spends one of `keys` they control, choosing under `id` when they
+ * control several (`spendKey`); one they control alone is spent without asking. Pair it with
+ * `youControlOneOf(keys)` as the ability's condition, so it is offered only to someone who can pay.
+ */
+export function spendOneOf(id: DecisionId, keys: readonly Key[]): AbilityEffect {
+  return youMustEither(
+    id,
+    'decision.spendKey',
+    keys.map((key) => ({
+      id: key,
+      label: `keys.spend.${key}`,
+      when: youControlOneOf([key]),
+      effects: [spendKey(key)],
+    })),
+  );
+}
+
+/** "If you control the red key", or any one of several keys: what spending one of them needs. */
+export function youControlOneOf(keys: readonly Key[]): AbilityCondition {
+  return {
+    kind: 'anyOf',
+    conditions: keys.map((key) => ({
+      kind: 'valueOf' as const,
+      value: keysControlled(you(), { key }),
+      min: 1,
+    })),
+  };
+}
+
+/**
+ * The keys spent onto the scenario reference card, for a token's modifier and `ifValue`: "[skull]:
+ * -1 for each key on this card" (The Lair of Dagon).
+ */
+export function keysSpent(): Quantity {
+  return { kind: 'spentKeys' };
+}
+
+/**
  * "Place N breaches on [location]": breaches from the token pool, one at a time, an incursion
  * instead of any 4th (`MoveTokens`, `breaches.ts`); with `{ upTo }`, as many as bring it to that
  * count ("place breaches on attached location until there are exactly 3", Primordial Gateway).

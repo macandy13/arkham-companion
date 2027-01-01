@@ -724,6 +724,11 @@ describe('gameLog', () => {
       to: { kind: 'investigator', investigatorId: roland },
       line: 'Roland Banks takes control of the Tablet key',
     },
+    {
+      case: 'spent',
+      to: { kind: 'spent' },
+      line: 'The Tablet key is spent onto the scenario reference card',
+    },
   ])('tells that the Tablet key was $case', ({ to, line }) => {
     const table = PlayTable.start(rolandsTurn.withSetAsideKeys(['tablet']));
 

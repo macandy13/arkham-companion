@@ -28,13 +28,16 @@ export function isKeyColour(key: Key): key is KeyColour {
 }
 
 /**
- * Where a key is: set aside out of play, on a card in play (a location, enemy or story asset), or
- * controlled by an investigator, on their investigator card.
+ * Where a key is: set aside out of play, on a card in play (a location, enemy or story asset),
+ * controlled by an investigator, on their investigator card, or spent: "Spent keys are placed on
+ * the scenario reference card" (The Lair of Dagon), out of every investigator's control, where the
+ * reference card counts them (`keysSpent`).
  */
 export type KeyPlace =
   | { kind: 'setAside' }
   | { kind: 'card'; cardId: InstanceId }
-  | { kind: 'investigator'; investigatorId: InvestigatorId };
+  | { kind: 'investigator'; investigatorId: InvestigatorId }
+  | { kind: 'spent' };
 
 /** Whether `a` and `b` are the same place: both set aside, on one card or with one investigator. */
 export function sameKeyPlace(a: KeyPlace, b: KeyPlace): boolean {
@@ -45,6 +48,8 @@ export function sameKeyPlace(a: KeyPlace, b: KeyPlace): boolean {
       return b.kind === 'card' && b.cardId === a.cardId;
     case 'investigator':
       return b.kind === 'investigator' && b.investigatorId === a.investigatorId;
+    case 'spent':
+      return b.kind === 'spent';
     default:
       return assertNever(a);
   }
@@ -77,6 +82,11 @@ export function keysControlledBy(state: GameState, investigatorId: InvestigatorI
     const place = keyPlace(state, key);
     return place?.kind === 'investigator' && place.investigatorId === investigatorId;
   });
+}
+
+/** The keys spent onto the scenario reference card, in `keysOf` order. */
+export function spentKeys(state: GameState): Key[] {
+  return keysOf(state).filter((key) => keyPlace(state, key)?.kind === 'spent');
 }
 
 /** The set-aside keys, in `keysOf` order. */
