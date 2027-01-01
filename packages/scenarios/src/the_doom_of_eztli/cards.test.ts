@@ -712,6 +712,33 @@ describe('Into the Ruins and Magic and Science, acts 1 and 2', () => {
     expect(neighbours(table.ctx, table.state, camp)).toEqual([chamberOfTime, pit]);
     expect(neighbours(table.ctx, table.state, pit)).toEqual([camp, entryway]);
   });
+
+  it('advances act 2 without a line when the players advance it with the Chamber of Time still in the exploration deck', () => {
+    const entryway = instanceId('entryway');
+    const escapeTheRuins = instanceId('escape_the_ruins');
+    const table = PlayTable.start(
+      newGame()
+        .withScenarioDecks([explorationDeck])
+        .withLocation(entryway, cardIn(doomOfEztliCards, DOOM_OF_EZTLI_CODES.entryway), {
+          revealed: true,
+        })
+        .withCard(
+          chamberOfTime,
+          cardIn(doomOfEztliCards, DOOM_OF_EZTLI_CODES.chamberOfTime),
+          scenarioDeck(explorationDeck),
+        )
+        .withInvestigator(alice, { locationId: entryway })
+        .withAct(
+          instanceId('magic_and_science'),
+          cardIn(doomOfEztliCards, DOOM_OF_EZTLI_CODES.magicAndScience),
+        )
+        .withAct(escapeTheRuins, cardIn(doomOfEztliCards, DOOM_OF_EZTLI_CODES.escapeTheRuins)),
+    );
+
+    table.play({ type: 'Advance', deck: 'act' });
+
+    expect(table.state.act.current).toBe(escapeTheRuins);
+  });
 });
 
 describe('Escape the Ruins, act 3, its evade for Serpents', () => {

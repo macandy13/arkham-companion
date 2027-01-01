@@ -474,7 +474,7 @@ export interface MoveLocationOnMap {
  * fewest `fewestFirst` tokens leftmost. The lead picks the next one among equally many, one at a
  * time. Like `MoveLocationOnMap`, only where the map draws them changes. Produces a
  * `LayoutCellSet` per location once the order is settled. Nothing unless `left` and `right` are
- * two locations of one map.
+ * in play on one map, so an act the players advance without one of them still advances.
  */
 export interface LayLocationsInLine {
   type: 'LayLocationsInLine';

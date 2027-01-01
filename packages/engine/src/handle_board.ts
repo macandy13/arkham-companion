@@ -458,9 +458,9 @@ export function handleLayLocationsInLine(
   state: GameState,
   cmd: LayLocationsInLine,
 ): (LayoutCellSet | DecisionRequested)[] {
-  const { zone } = requireLocationInPlay(state, cmd.left);
-  const mapId = zone.kind === 'location' ? zone.mapId : undefined;
-  if (mapId === undefined || cmd.left === cmd.right) return [];
+  const { zone } = requireCard(state.cards, cmd.left);
+  if (zone.kind !== 'location') return [];
+  const { mapId } = zone;
   const onMap = mapLocations(state, mapId);
   if (!onMap.includes(cmd.right)) return [];
   const settled = cmd.settled ?? [];

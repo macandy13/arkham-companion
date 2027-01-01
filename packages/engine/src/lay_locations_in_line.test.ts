@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { blankLocation, instanceId, investigatorId, mapId, newGame, PlayTable } from './index';
+import {
+  atLocation,
+  blankEnemy,
+  blankLocation,
+  instanceId,
+  investigatorId,
+  mapId,
+  newGame,
+  PlayTable,
+  setAside,
+} from './index';
 
 const alice = investigatorId('alice');
 const chamber = instanceId('chamber');
@@ -64,6 +74,49 @@ describe('laying a map’s locations out in a line by their doom (LayLocationsIn
       ruins: { column: 6, row: 0 },
       hall: { column: 9, row: 0 },
       entryway: { column: 12, row: 0 },
+    });
+  });
+
+  it('counts the doom on a location only, not the 3 on an enemy at the pit', () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(entryway, blankLocation('entryway'), { at: { column: 6, row: 0 } })
+        .withLocation(chamber, blankLocation('chamber'), { at: { column: 0, row: 6 } })
+        .withLocation(hall, blankLocation('hall'), { doom: 1, at: { column: 3, row: 3 } })
+        .withLocation(pit, blankLocation('pit'), { doom: 0, at: { column: 6, row: 3 } })
+        .withCard(instanceId('cultist'), blankEnemy('cultist'), atLocation(pit), {
+          tokens: { doom: 3 },
+        })
+        .withInvestigator(alice, { locationId: entryway }),
+    );
+
+    table.play(fromChamberToEntryway);
+
+    expect(layout(table)).toEqual({
+      chamber: { column: 0, row: 0 },
+      pit: { column: 3, row: 0 },
+      hall: { column: 6, row: 0 },
+      entryway: { column: 9, row: 0 },
+    });
+  });
+
+  it.each([
+    { missing: 'left end', inPlay: entryway, outOfPlay: chamber },
+    { missing: 'right end', inPlay: chamber, outOfPlay: entryway },
+  ])('moves nothing while the $missing is set aside', ({ inPlay, outOfPlay }) => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(inPlay, blankLocation('end_in_play'), { at: { column: 6, row: 0 } })
+        .withLocation(hall, blankLocation('hall'), { at: { column: 3, row: 3 } })
+        .withCard(outOfPlay, blankLocation('end_out_of_play'), setAside)
+        .withInvestigator(alice, { locationId: hall }),
+    );
+
+    table.play(fromChamberToEntryway);
+
+    expect(layout(table)).toEqual({
+      [inPlay]: { column: 6, row: 0 },
+      hall: { column: 3, row: 3 },
     });
   });
 
