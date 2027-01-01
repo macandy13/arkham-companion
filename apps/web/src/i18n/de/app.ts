@@ -1120,7 +1120,6 @@ export const appTexts = {
     usualName: 'Probe auf {{skill}} ({{difficulty}})',
     title: 'Fertigkeitsprobe',
     difficulty: 'Schwierigkeit',
-    printed: 'Aufgedruckt',
     modifier: 'Modifikator',
     nothingAdded: 'nichts dazu',
     lower: '{{what}} senken',
@@ -1560,7 +1559,6 @@ export const appTexts = {
     search: 'Verbündete und Vorteile suchen',
     none: 'Kein Verbündeter oder Vorteil mit diesem Namen.',
     level: '{{name}} ({{xp}})',
-    of: '/{{max}}',
     damageLeft: '{{left}} von {{max}} Ausdauer übrig',
     horrorLeft: '{{left}} von {{max}} geistiger Gesundheit übrig',
     group: {
@@ -1805,7 +1803,7 @@ export const appTexts = {
     chaosDrawNote:
       'Mit eurem eigenen Beutel zeigt die Fertigkeitsprobe keinen Ziehen-Knopf, nur euren Wert für den Marker, den ihr zieht.',
     tokenSet: 'Markerset',
-    tokenSets: { resin: 'Harzkuppel', cardboard: 'Pappe' },
+    tokenSets: { enamel: 'Emaille und Bronze', cardboard: 'Pappe' },
     cardTheme: 'Kartenstil',
     cardThemes: {
       exact: 'Exakt',

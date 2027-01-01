@@ -65,11 +65,9 @@ describe('text contrast', () => {
         ['--color-text-muted', '--color-background'],
         ['--color-accent', '--color-background'],
         ['--color-accent-light', '--color-background'],
-        ['--color-text', '--color-menu'],
-        ['--color-text-muted', '--color-menu'],
-        ['--color-accent', '--color-menu'],
         ['--color-accent-text', '--color-accent'],
-        ['--color-menu-danger', '--color-menu'],
+        ['--color-change-helps', '--color-background'],
+        ['--color-change-hurts', '--color-background'],
       ].map(([text, ground]) => ({ skin, text: text!, ground: ground! })),
     ),
   )('on the $skin table, $text on $ground reaches 4.5', ({ skin, text, ground }) => {
@@ -86,6 +84,8 @@ describe('text contrast', () => {
     '--color-ink-doom',
     '--color-ink-health',
     '--color-ink-sanity',
+    '--color-change-helps-paper',
+    '--color-change-hurts-paper',
   ])('on the paper, %s reaches 4.5', (ink) => {
     expect(contrast(root[ink]!, root['--color-paper']!)).toBeGreaterThanOrEqual(4.5);
   });

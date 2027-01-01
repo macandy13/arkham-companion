@@ -7,14 +7,17 @@ import './game_tokens.css';
  * The plain faces (MD.8a) by set and kind, as asset URLs: a drawing has no `::before` to take a
  * face from the stylesheet, so it names the files itself.
  */
-const PLAIN_FACES = import.meta.glob<string>('./*/*_plain.svg', {
+const PLAIN_FACES = import.meta.glob<string>('./*/*_plain.{svg,webp}', {
   eager: true,
   query: '?url',
   import: 'default',
 });
 
+/** The file type of a set's faces: the cardboard is drawn in shapes, the enamel is our own render. */
+const FACE_FILE: Record<TokenSet, 'svg' | 'webp'> = { enamel: 'webp', cardboard: 'svg' };
+
 function plainFace(set: TokenSet, kind: GameTokenKind): string {
-  const face = PLAIN_FACES[`./${set}/${kind}_plain.svg`];
+  const face = PLAIN_FACES[`./${set}/${kind}_plain.${FACE_FILE[set]}`];
   if (face === undefined) throw new Error(`No ${set} face for the ${kind} token`);
   return face;
 }
