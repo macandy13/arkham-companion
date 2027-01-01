@@ -21,7 +21,7 @@ export function ActorCounters({
 }) {
   return (
     <section data-counters="">
-      <Counters board={board} investigator={investigator} />
+      <Counters board={board} investigator={investigator} look="bare" />
     </section>
   );
 }

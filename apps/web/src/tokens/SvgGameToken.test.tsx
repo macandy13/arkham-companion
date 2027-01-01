@@ -15,7 +15,7 @@ describe('SvgGameToken', () => {
 
     const faces = [...container.querySelectorAll('[data-svg-game-token="damage"] > image')];
     expect(faces.map((face) => face.getAttribute('data-token-face'))).toEqual([
-      'resin',
+      'enamel',
       'cardboard',
     ]);
     // Each set draws its own face; tests may get them inlined rather than as file URLs.

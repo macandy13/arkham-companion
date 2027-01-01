@@ -1,6 +1,6 @@
 /*
  * The campaign log (CampaignScreen.tsx), after the Core Set's campaign log sheet: torn sheets of
- * paper on a starfield. The index card holds the investigators, the napkin the scenarios,
+ * paper laid out on the table. The index card holds the investigators, the napkin the scenarios,
  * notepad pages the campaign notes and the campaign's own sheets (CampaignSheets.tsx), a
  * newspaper clipping the killed and insane, and a second index card the chaos bag. The
  * paper, inks and fonts are tokens (tokens.css) so dialogs can take the same look.
@@ -14,9 +14,11 @@
   align-items: start;
   gap: var(--space-4);
   padding: var(--space-4) var(--space-3);
-  border-radius: var(--radius);
-  background: var(--space-glow), var(--color-space);
   color: var(--color-print);
+
+  /* The sheets' buttons are outlined by pen, as on every paper (base.css). */
+  --button-line: var(--pen-line);
+  --button-face: none;
 }
 
 /*
@@ -219,8 +221,8 @@
   min-width: var(--button-compact);
   min-height: var(--button-compact);
   padding: 0;
-  border: var(--sheet-rule-width) solid currentcolor;
-  border-radius: var(--radius-round);
+  border: var(--pen-line);
+  border-radius: var(--pen-ring);
   background: none;
   color: var(--color-print);
 }
@@ -378,8 +380,8 @@
   min-width: var(--button-compact);
   min-height: var(--button-compact);
   padding: 0;
-  border: var(--sheet-rule-width) solid currentcolor;
-  border-radius: var(--radius-round);
+  border: var(--pen-line);
+  border-radius: var(--pen-ring);
   background: none;
   color: var(--color-print);
 }
@@ -495,7 +497,6 @@
 
 #campaign-notes > form > button {
   min-height: var(--button-compact);
-  background: none;
   color: var(--color-print);
 }
 

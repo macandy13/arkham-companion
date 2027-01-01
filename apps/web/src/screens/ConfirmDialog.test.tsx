@@ -24,4 +24,24 @@ describe('ConfirmDialog', () => {
     const question = screen.getByRole('alertdialog', { name: 'Delete “The house is open”?' });
     expect(within(question).getByText('Your games')).toBeDefined();
   });
+
+  it.each([
+    { question: 'Delete the game?', removes: true, look: 'the red gem', danger: 'true' },
+    { question: 'Move anyway?', removes: false, look: 'the amber gem', danger: undefined },
+  ])('answers "$question" with $look', ({ question, removes, danger }) => {
+    render(
+      <ConfirmDialog
+        kicker="Your games"
+        title={question}
+        confirmLabel="Yes"
+        removes={removes}
+        onConfirm={() => {}}
+        onCancel={() => {}}
+      >
+        <p>Really?</p>
+      </ConfirmDialog>,
+    );
+
+    expect(screen.getByRole('button', { name: 'Yes' }).dataset['danger']).toBe(danger);
+  });
 });

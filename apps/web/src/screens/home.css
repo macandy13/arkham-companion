@@ -40,7 +40,7 @@
   gap: var(--space-2);
 }
 
-/* The ways in and a cover's button are pills. */
+/* The ways in and a cover's button, as large as a footer's. */
 #app > main > nav > :is(a, label),
 #shelf footer > a {
   display: inline-flex;
@@ -49,19 +49,18 @@
   min-height: var(--touch-target);
   padding-inline: var(--space-4);
   box-sizing: border-box;
-  border-width: var(--border-width);
-  border-style: solid;
-  border-radius: var(--radius-pill);
   font-family: var(--font-family-title);
   text-decoration: none;
   cursor: pointer;
 }
 
-/* The primary takes its brass from base.css; the others are outlined. */
+/* The primary is the amber gem (base.css), the others are outlined by pen. */
 #app > main > nav > :is(a, label):not([data-primary]),
 #shelf footer > a:not([data-primary]) {
-  border-color: var(--color-border);
+  border: var(--button-line);
+  border-radius: var(--pen-round);
   color: var(--color-text);
+  font-style: italic;
 }
 
 #app > main > nav > label {
@@ -189,14 +188,16 @@
   background: none;
 }
 
-/* The cover played last wears a brass ribbon across its top corner. */
+/* A typed label is stuck across the top corner of the cover played last. */
 #shelf > li > p[data-ribbon] {
   position: absolute;
   top: var(--space-2);
   right: calc(-1 * var(--space-1));
   margin: 0;
   padding: var(--space-1) var(--space-2);
-  background: var(--brass-button);
+  rotate: var(--label-turn);
+  border-radius: var(--slip-round);
+  background: var(--guide-paper);
   box-shadow: var(--button-lift);
   color: var(--color-ink);
   font-family: var(--font-family-label);
