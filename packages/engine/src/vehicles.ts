@@ -4,10 +4,22 @@ import type { DriverChosen, Event, VehicleLeft } from './events';
 import type { InstanceId, InvestigatorId } from './ids';
 import { floodLevelOf, type FloodLevel } from './flood';
 import { activeInvestigator, activeInvestigators, findInvestigator } from './investigators';
-import { requireCard } from './lookup';
+import { cardsInZone, requireCard } from './lookup';
 import { CommandRejected } from './rejection';
 import { requireNotRestrictedFor } from './restrictions';
 import type { CardInstance, GameState, Investigator } from './state';
+import { atLocation } from './zone';
+
+/** The vehicles (`CardStats.vehicle`) at the location `locationId`. */
+export function vehiclesAt(
+  ctx: EngineContext,
+  state: GameState,
+  locationId: InstanceId,
+): InstanceId[] {
+  return cardsInZone(state, atLocation(locationId)).filter(
+    (cardId) => cardStats(ctx.cards, requireCard(state.cards, cardId).code).vehicle !== undefined,
+  );
+}
 
 /** The active investigators in the vehicle `vehicleId`, in seat order. */
 function passengersOf(state: GameState, vehicleId: InstanceId): Investigator[] {

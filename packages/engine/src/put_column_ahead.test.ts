@@ -178,6 +178,14 @@ describe('putting a new column of road locations ahead of a location (Road X)', 
     expect(placesOf(table, [topOfRoadDeck, firstDetour])).toEqual(['scenarioDeck', 'setAside']);
   });
 
+  it('puts nothing ahead for a Road 0, which asks for no location at all', () => {
+    const table = PlayTable.start(roadWithDetours());
+
+    table.play(columnAheadCommand(0, frontRoad));
+
+    expect(placesOf(table, [topOfRoadDeck, firstDetour])).toEqual(['scenarioDeck', 'setAside']);
+  });
+
   it('refuses a card still in the Road deck', () => {
     const table = PlayTable.start(roadWithDetours());
 
