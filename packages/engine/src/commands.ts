@@ -2237,11 +2237,11 @@ export interface ChooseDriver {
 /**
  * "You are captured" (A Light in the Fog: Oceiros Marsh's attack, Taken Captive, agenda 2's back):
  * the investigator is removed from their location and placed at `locationId` (Holding Cells,
- * which the scenario puts into play on the first capture), no move, so nothing enters or leaves.
- * Their engaged enemies stay where they were, disengaged, as a captured investigator "cannot be
- * engaged", and they leave a vehicle they are in. Then they "cannot move, fight, or be engaged"
+ * which the scenario puts into play on the first capture), no move. Their engaged enemies stay
+ * where they were, disengaged, as enemies cannot enter Holding Cells and an enemy is always at a
+ * location, and engage anyone still there; they leave a vehicle they are in. Then they "cannot move, fight, or be engaged"
  * until freed (`FreeInvestigator`). Produces `EnemyDisengaged` per engaged enemy, `VehicleLeft`,
- * then `InvestigatorCaptured`; rejected for an investigator not in the game or a card that is no
+ * `InvestigatorCaptured`, then `EnemyEngaged` for those left behind; rejected for an investigator not in the game or a card that is no
  * location in play.
  */
 export interface CaptureInvestigator {

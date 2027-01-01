@@ -1,15 +1,23 @@
 import { requireLocationInPlay } from './board';
+import type { EngineContext } from './cards';
 import type { CaptureInvestigator, FreeInvestigator } from './commands';
 import type { EnemyDisengaged, Event, InvestigatorCaptured, VehicleLeft } from './events';
+import { arrivalEngagements } from './engagement';
 import { activeInvestigator } from './investigators';
 import { cardsInZone } from './lookup';
+import { replay } from './reducer';
 import type { GameState } from './state';
 
 /**
  * `CaptureInvestigator`: the investigator's engaged enemies stay at their old location, disengaged,
- * they leave their vehicle, and they are placed at the location, captured.
+ * they leave their vehicle, and they are placed at the location, captured. A ready enemy left
+ * behind then engages whoever is still there (RR "Enemy Engagement"), as after an elimination.
  */
-export function handleCaptureInvestigator(state: GameState, cmd: CaptureInvestigator): Event[] {
+export function handleCaptureInvestigator(
+  ctx: EngineContext,
+  state: GameState,
+  cmd: CaptureInvestigator,
+): Event[] {
   const investigator = activeInvestigator(state, cmd.investigatorId);
   const location = requireLocationInPlay(state, cmd.locationId);
   const from = investigator.locationId;
@@ -30,7 +38,10 @@ export function handleCaptureInvestigator(state: GameState, cmd: CaptureInvestig
     investigatorId: investigator.id,
     locationId: location.id,
   };
-  return [...disengaged, ...left, captured];
+  const events: Event[] = [...disengaged, ...left, captured];
+  return from === undefined
+    ? events
+    : [...events, ...arrivalEngagements(ctx, replay(events, state), from)];
 }
 
 /** `FreeInvestigator`: a captured investigator is captured no longer; nothing for a free one. */

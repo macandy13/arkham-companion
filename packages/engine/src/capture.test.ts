@@ -52,13 +52,25 @@ const aliceCaptured = (game: GameBuilder = lighthouseGame()) => {
 };
 
 describe('an investigator being captured (CaptureInvestigator)', () => {
-  it('places Alice in Holding Cells, captured, and leaves the hatchling at the Lighthouse, unengaged', () => {
+  it('places Alice in Holding Cells, captured, and leaves the hatchling at the Lighthouse, where it engages Bob', () => {
     const table = aliceCaptured();
 
     expect(table.board.investigator(alice)).toMatchObject({
       at: 'holding_cells',
       captured: true,
     });
+    expect(table.board.enemy(hatchling)).toMatchObject({ at: 'lighthouse', engagedWith: bob });
+  });
+
+  it('leaves the hatchling unengaged at the Lighthouse when nobody else is there', () => {
+    const table = aliceCaptured(
+      newGame()
+        .withLocation(lighthouse, blankLocation('lighthouse'), { revealed: true })
+        .withLocation(holdingCells, blankLocation('holding_cells'), { revealed: true })
+        .withInvestigator(alice, { locationId: lighthouse })
+        .withCard(hatchling, blankEnemy('hatchling'), engagedWith(alice)),
+    );
+
     expect(table.board.enemy(hatchling)).toMatchObject({ at: 'lighthouse' });
     expect(table.board.enemy(hatchling).engagedWith).toBeUndefined();
   });
@@ -124,9 +136,13 @@ describe('an investigator being captured (CaptureInvestigator)', () => {
 
   it('lets Bob, who is free, be engaged by the nursemaid as he comes into the cells', () => {
     const table = aliceCaptured(
-      lighthouseGame()
-        .withCard(nursemaid, blankEnemy('nursemaid'), atLocation(holdingCells))
-        .withConnection(lighthouse, holdingCells),
+      newGame()
+        .withLocation(lighthouse, blankLocation('lighthouse'), { revealed: true })
+        .withLocation(holdingCells, blankLocation('holding_cells'), { revealed: true })
+        .withConnection(lighthouse, holdingCells)
+        .withInvestigator(alice, { locationId: lighthouse })
+        .withInvestigator(bob, { locationId: lighthouse })
+        .withCard(nursemaid, blankEnemy('nursemaid'), atLocation(holdingCells)),
     );
     table.endTurn(alice);
     table.startTurn(bob);

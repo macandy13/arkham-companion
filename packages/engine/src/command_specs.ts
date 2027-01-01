@@ -583,15 +583,12 @@ const COMMAND_SPECS: CommandSpecs = {
   },
   RaiseBottommostFloods: { handle: handleRaiseBottommostFloods },
   ChangeBarriers: { handle: barriersChangedEvents, byHand: true },
-  // The Vehicles rule's [fast] ability, which an investigator may use in any player window.
-  CaptureInvestigator: {
-    handle: (_ctx, state, cmd) => handleCaptureInvestigator(state, cmd),
-    byHand: true,
-  },
+  CaptureInvestigator: { handle: handleCaptureInvestigator, byHand: true },
   FreeInvestigator: {
     handle: (_ctx, state, cmd) => handleFreeInvestigator(state, cmd),
     byHand: true,
   },
+  // The Vehicles rule's [fast] ability, which an investigator may use in any player window.
   EnterVehicle: { handle: handleEnterVehicle, inPlayerWindow: true },
   LeaveVehicle: { handle: handleLeaveVehicle, inPlayerWindow: true },
   ChooseDriver: { handle: handleChooseDriver, byHand: true },
