@@ -210,6 +210,13 @@ export type TokenRuleEffect =
 export interface ConnectionRule {
   readonly link?: 'inFront' | 'adjacent' | 'sameRow' | 'wholeRow';
   readonly replacesPrinted?: true;
+  /**
+   * On a location: "[This location] is connected to each [[Cave]] location, and vice versa" (The
+   * Lair of Dagon's Grand Entryway): one two-way connection between it and each other location in
+   * play with this trait, also one that enters play later, as the Tidal Tunnels do once act 1
+   * advances.
+   */
+  readonly toEachWithTrait?: Trait;
 }
 
 /**

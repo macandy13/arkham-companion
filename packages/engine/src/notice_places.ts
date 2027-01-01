@@ -72,6 +72,9 @@ function placeOfKey(to: KeyPlace): NoticePlace {
       return card(to.cardId);
     case 'investigator':
       return investigator(to.investigatorId);
+    // A spent key lies on the scenario reference card, which the scenario's own place stands for.
+    case 'spent':
+      return { kind: 'scenario' };
     default:
       return assertNever(to);
   }

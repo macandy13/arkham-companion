@@ -20,6 +20,11 @@ describe('noticePlaceOf', () => {
       place: { kind: 'investigator', investigatorId: alice },
     },
     {
+      name: 'a key spent onto the scenario reference card pins to the scenario',
+      event: { type: 'KeyMoved', key: 'red', to: { kind: 'spent' } },
+      place: { kind: 'scenario' },
+    },
+    {
       name: 'an enemy readied pins to the enemy',
       event: { type: 'ExhaustChanged', cardId: ghoul, exhausted: false },
       place: { kind: 'card', cardId: ghoul },
