@@ -10,6 +10,7 @@ import { useTranslation } from 'react-i18next';
 import { range } from '@arkham/util';
 import type {
   CardFaceView,
+  CardTokens,
   InstanceId,
   InvestigatorView,
   LocationSymbol,
@@ -116,8 +117,8 @@ export function LocationTile({
   vehicles = [],
   onOpenVehicle,
   lying,
-  cluesOn,
-  onOpenLying,
+  tokensOn,
+  onTapLying,
   turnOrder,
   attached,
   remindersOn,
@@ -158,10 +159,10 @@ export function LocationTile({
   onOpenVehicle?: (vehicle: VehicleView) => void;
   /** The story assets lying at the location (`BoardView.cardsLyingAt`), each a token (`StoryAssetToken`). */
   lying?: readonly CardFaceView[];
-  /** The clues on a lying card, its token's badge (`BoardView.tokensOn`). */
-  cluesOn?: (card: InstanceId) => number;
-  /** Opens a lying card large, with its actions; without it the token is no button. */
-  onOpenLying?: (card: CardFaceView) => void;
+  /** The tokens on a lying card, its token's badges (`BoardView.tokensOn`). */
+  tokensOn?: (card: InstanceId) => CardTokens;
+  /** A tap on a lying card's token, with the token and its time; without it the token is no button. */
+  onTapLying?: (card: CardFaceView, token: Element, timeStamp: number) => void;
   turnOrder: TurnOrder;
   dragOf: (piece: TilePiece) => DragHandlers | undefined;
   onOpen?: () => void;
@@ -331,9 +332,12 @@ export function LocationTile({
           <StoryAssetToken
             key={piece.card.id}
             card={piece.card}
-            clues={cluesOn?.(piece.card.id) ?? 0}
+            tokens={tokensOn?.(piece.card.id) ?? {}}
             centre={piece.centre}
-            {...(onOpenLying && { onOpen: () => onOpenLying(piece.card) })}
+            {...(onTapLying && {
+              onTap: (token: Element, timeStamp: number) =>
+                onTapLying(piece.card, token, timeStamp),
+            })}
           />
         ) : 'investigator' in piece ? (
           <Pawn

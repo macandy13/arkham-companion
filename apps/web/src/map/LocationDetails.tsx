@@ -791,9 +791,10 @@ function LocationDrawing({
         attached={board.cardsIn({ kind: 'attachedTo', hostId: location.id })}
         remindersOn={(holder) => board.remindersOn(holder)}
         {...(stripActions ? { stripActions } : {})}
-        {...(stripActions && !stripActions.disabled && { onOpenLying: stripActions.onOpen })}
+        {...(stripActions &&
+          !stripActions.disabled && { onTapLying: (card) => stripActions.onOpen(card) })}
         lying={board.cardsLyingAt(location.id)}
-        cluesOn={(card) => board.tokensOn(card).clue ?? 0}
+        tokensOn={(card) => board.tokensOn(card)}
         enemies={board.enemiesAt(location.id)}
         investigators={board.investigatorsAt(location.id)}
         turnOrder={board}

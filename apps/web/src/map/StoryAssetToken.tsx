@@ -1,10 +1,10 @@
 import type { KeyboardEvent, MouseEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { CardFaceView } from '@arkham/engine';
+import type { CardFaceView, CardTokens } from '@arkham/engine';
 import { ASSET_AVATAR, PORTRAIT_SCAN } from '../catalog/cardArt';
-import { useCountChange } from '../screens/countChange';
+import { heldTokens } from '../tokens/GameToken';
 import { Badge } from './EnemyToken';
-import { CONTENT, damageBadgeCentre, type Point } from './mapLayout';
+import { CONTENT, otherBadgeCentre, type Point } from './mapLayout';
 import { TokenPicture } from './TokenPicture';
 
 /**
@@ -12,39 +12,44 @@ import { TokenPicture } from './TokenPicture';
  * at the Curiositie Shoppe) as a round token with its initial and its figure from its card's
  * picture over it once loaded (`TokenPicture`, `ASSET_AVATAR`), centred on `centre` like an enemy
  * token but ringed in the asset colour (`data-story-card`), since the players see such a person
- * as a figure at the location rather than a card tucked under it. A badge on its rim counts the
- * `clues` on it (a Bystander's Parley places them). A tap opens the card (`onOpen`) at once,
- * without the tile's wait for a second tap, like a vehicle's plate; its accessible name says the
- * clues too.
+ * as a figure at the location rather than a card tucked under it. A badge in a free corner of its
+ * rim counts each kind of token on it (`tokens`, `BoardView.tokensOn`: the clues a Bystander's
+ * Parley places), which its accessible name says too. Each tap reports itself (`onTap`, with the
+ * token and the event's time), so the map can tell a single tap (the card) from a double one (the
+ * token bubble) as it does for enemies; Enter or Space counts as a tap. Without `onTap` it is no
+ * button.
  */
 export function StoryAssetToken({
   card,
-  clues,
+  tokens,
   centre,
-  onOpen,
+  onTap,
 }: {
   card: CardFaceView;
-  clues: number;
+  tokens: CardTokens;
   centre: Point;
-  onOpen?: () => void;
+  onTap?: (token: Element, timeStamp: number) => void;
 }) {
   const { t } = useTranslation();
-  const clueChange = useCountChange(clues);
-  const label = clues > 0 ? `${card.name}, ${t('terms.clueCount', { count: clues })}` : card.name;
+  const held = heldTokens(tokens);
+  const label = [
+    card.name,
+    ...held.map(([kind, count]) => t(`tokens.${kind}.count`, { count })),
+  ].join(', ');
   const onKeyDown = (event: KeyboardEvent<SVGGElement>) => {
     if (event.key !== 'Enter' && event.key !== ' ') return;
     event.preventDefault();
-    onOpen?.();
+    onTap?.(event.currentTarget, event.timeStamp);
   };
   const onClick = (event: MouseEvent<SVGGElement>) => {
     event.stopPropagation();
-    onOpen?.();
+    onTap?.(event.currentTarget, event.timeStamp);
   };
   return (
     <>
       <g
         data-story-card={card.id}
-        {...(onOpen ? { role: 'button', tabIndex: 0, onKeyDown, onClick } : { role: 'img' })}
+        {...(onTap ? { role: 'button', tabIndex: 0, onKeyDown, onClick } : { role: 'img' })}
         aria-label={label}
       >
         <circle cx={centre.x} cy={centre.y} r={CONTENT.pawnRadius} />
@@ -59,9 +64,15 @@ export function StoryAssetToken({
           radius={CONTENT.pawnRadius}
         />
       </g>
-      {clues > 0 && (
-        <Badge kind="clue" value={clues} change={clueChange} centre={damageBadgeCentre(centre)} />
-      )}
+      {held.map(([kind, count], i) => (
+        <Badge
+          key={kind}
+          kind={kind}
+          value={count}
+          change={undefined}
+          centre={otherBadgeCentre(centre, i)}
+        />
+      ))}
     </>
   );
 }
