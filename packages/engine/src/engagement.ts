@@ -9,13 +9,24 @@ import { cardHasKeyword } from './card_keywords';
 import { cardsAtLocation, cardsOfType, currentCardIds, requireCard } from './lookup';
 import { preferredByPrey, preyAllows, preyPrompt } from './prey';
 import { replay } from './reducer';
-import { isEnemyRestricted } from './restrictions';
+import { isEnemyRestricted, isRestrictedFor } from './restrictions';
 import { vengeanceInDisplay } from './victory';
 import type { CardInstance, Decider, DecisionOption, GameState, Investigator } from './state';
 
 /** Active investigators standing at `locationId`, in seat order of `state.investigators`. */
 export function investigatorsAt(state: GameState, locationId: InstanceId): Investigator[] {
   return activeInvestigators(state).filter((inv) => inv.locationId === locationId);
+}
+
+/** Those of `investigatorsAt` an enemy may engage: not those who "cannot be engaged" (captured). */
+function engageableAt(
+  ctx: EngineContext,
+  state: GameState,
+  locationId: InstanceId,
+): Investigator[] {
+  return investigatorsAt(state, locationId).filter(
+    (inv) => !isRestrictedFor(ctx, state, inv.id, 'engage', 'self'),
+  );
 }
 
 /**
@@ -60,7 +71,7 @@ export function engageEvents(
   )
     return [];
   // Rules Reference, "Prey": with "only" the enemy engages nobody else, not even the drawer.
-  const present = investigatorsAt(state, enemy.zone.locationId);
+  const present = engageableAt(ctx, state, enemy.zone.locationId);
   const drawer = (whateverPrey ? present : preyAllows(ctx, state, enemy, present)).find(
     (inv) => inv.id === drawerId,
   );
@@ -69,7 +80,7 @@ export function engageEvents(
     ctx,
     state,
     enemy,
-    investigatorsAt(state, enemy.zone.locationId),
+    engageableAt(ctx, state, enemy.zone.locationId),
   );
   const [only] = preferred;
   if (only === undefined) return [];

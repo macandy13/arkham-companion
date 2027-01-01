@@ -2037,6 +2037,7 @@ export function eachInvestigator(
     | 'withEnemy'
     | 'others'
     | 'inVehicle'
+    | 'captured'
   > = {},
 ): Extract<RelativeInvestigator, { ref: 'eachInvestigator' }> {
   return { ref: 'eachInvestigator', ...filter };
@@ -2128,6 +2129,22 @@ export function enterVehicle(
   who: RelativeInvestigator = { ref: 'windowInvestigator' },
 ): AbilityEffect {
   return { type: 'EnterVehicle', investigatorId: who, vehicleId: vehicle };
+}
+
+/**
+ * "You are captured" (A Light in the Fog): `who` (the investigator the window names by default)
+ * is placed at `at` (Holding Cells), captured (`CaptureInvestigator`).
+ */
+export function capture(
+  at: RelativeCard,
+  who: RelativeInvestigator = { ref: 'windowInvestigator' },
+): AbilityEffect {
+  return { type: 'CaptureInvestigator', investigatorId: who, locationId: at };
+}
+
+/** "Free an investigator who is captured here" (Holding Cells): `who` is captured no longer (`FreeInvestigator`). */
+export function freeInvestigator(who: RelativeInvestigator): AbilityEffect {
+  return { type: 'FreeInvestigator', investigatorId: who };
 }
 
 /**

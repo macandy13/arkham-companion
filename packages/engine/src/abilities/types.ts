@@ -660,6 +660,11 @@ export type EachInvestigatorRef = {
    */
   inVehicle?: boolean;
   /**
+   * Only those captured (`true`) or free (`false`, `Investigator.captured`): "an investigator who
+   * is captured here" (Holding Cells).
+   */
+  captured?: boolean;
+  /**
    * "Each other investigator": all but the one the window names (the drawer), as Arrows from the
    * Trees' "Each other investigator at an [[Ancient]] location must also resolve that effect".
    */
@@ -859,6 +864,8 @@ export type AbilityCommand =
           | 'ChangeBarriers'
           | 'EnterVehicle'
           | 'LeaveVehicle'
+          | 'CaptureInvestigator'
+          | 'FreeInvestigator'
           | 'MarkCard'
           | 'AddReminder'
           | 'ResolveHauntedAbilities'

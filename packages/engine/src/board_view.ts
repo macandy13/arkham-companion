@@ -248,6 +248,8 @@ export interface InvestigatorView {
   at?: CardName;
   /** The printed name of the vehicle they are in (`Investigator.vehicle`), left out while in none. */
   vehicle?: CardName;
+  /** Whether they are captured (`Investigator.captured`, A Light in the Fog), left out while free. */
+  captured?: true;
   clues: number;
   resources: number;
   /** The health `damage` counts down from: the printed one, changed by the cards in play (`withModifiedLimits`). */
@@ -2248,6 +2250,7 @@ function freshInvestigatorView(
     status: investigator.status,
     ...(at === undefined ? {} : { at }),
     ...(vehicle === undefined ? {} : { vehicle }),
+    ...(investigator.captured ? { captured: true as const } : {}),
     clues: heldTokens(investigator, 'clue'),
     resources: heldTokens(investigator, 'resource'),
     health: limits.health,

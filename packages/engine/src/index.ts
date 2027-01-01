@@ -388,6 +388,8 @@ export {
   moveIgnoringBarriers,
   enterVehicle,
   leaveYourVehicle,
+  capture,
+  freeInvestigator,
   rememberedOf,
   actDecksInPlay,
   howMany,

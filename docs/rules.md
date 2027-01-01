@@ -67,4 +67,5 @@ Each topic page links to its section on [ArkhamDB's copy of the Rules Reference]
 - [Bless and curse tokens](rules/cards/bless-and-curse.md)
 - [Haunted](rules/cards/haunted.md)
 - [Poison](rules/cards/poison.md)
+- [Captured investigators](rules/cards/captured.md)
 - [Scenario tokens (breaches)](rules/cards/scenario-tokens.md)

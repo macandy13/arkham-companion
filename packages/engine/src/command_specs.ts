@@ -31,6 +31,7 @@ import { handleResolveHauntedAbilities } from './handle_haunted';
 import { handleExhaustCard, handleReadyCard } from './handle_exhaust';
 import { barriersChangedEvents } from './barriers';
 import { handleChangeFloodLevel, handleRaiseBottommostFloods } from './handle_flood';
+import { handleCaptureInvestigator, handleFreeInvestigator } from './handle_capture';
 import { handleChooseDriver, handleEnterVehicle, handleLeaveVehicle } from './vehicles';
 import { handlePickAtRandom, handleResolveAtRandom, pickedOutcome } from './handle_random';
 import { handleConnectFromCosmos, handleDrawFromCosmos } from './cosmos';
@@ -583,6 +584,14 @@ const COMMAND_SPECS: CommandSpecs = {
   RaiseBottommostFloods: { handle: handleRaiseBottommostFloods },
   ChangeBarriers: { handle: barriersChangedEvents, byHand: true },
   // The Vehicles rule's [fast] ability, which an investigator may use in any player window.
+  CaptureInvestigator: {
+    handle: (_ctx, state, cmd) => handleCaptureInvestigator(state, cmd),
+    byHand: true,
+  },
+  FreeInvestigator: {
+    handle: (_ctx, state, cmd) => handleFreeInvestigator(state, cmd),
+    byHand: true,
+  },
   EnterVehicle: { handle: handleEnterVehicle, inPlayerWindow: true },
   LeaveVehicle: { handle: handleLeaveVehicle, inPlayerWindow: true },
   ChooseDriver: { handle: handleChooseDriver, byHand: true },

@@ -488,6 +488,7 @@ function eachInvestigatorId(
     checkOf(each.maySpendClues, () => (inv) => maySpendClues(ctx, state, inv.id)),
     checkOf(each.withEnemy, (filter) => (inv) => isWithEnemy(ctx, state, inv, filter)),
     checkOf(each.inVehicle, (inVehicle) => (inv) => (inv.vehicle !== undefined) === inVehicle),
+    checkOf(each.captured, (captured) => (inv) => (inv.captured === true) === captured),
     checkOf(each.others, () => (inv) => inv.id !== refs.windowInvestigator),
     checkOf(
       each.resolving,

@@ -70,7 +70,10 @@ export const LOCATION_RESTRICTIONS = [
  * resource action is refused, while the upkeep's resource and a card effect give none. Dragged
  * Under's "You cannot enter vehicles" is `vehicles: enter` (`EnterVehicle`). The VIP Area's "you
  * cannot draw cards … during the upkeep phase" is `cards: draw` while in the upkeep phase: the
- * upkeep's draw skips them; a player card's draw then is the players' to refuse. A new
+ * upkeep's draw skips them; a player card's draw then is the players' to refuse. A captured
+ * investigator "cannot move, fight, or be engaged" (A Light in the Fog's Captured!): `self: move,
+ * fight, engage`, from their own state rather than a card (`capturedForbids`); `engage` also keeps
+ * enemies from engaging them. A new
  * "cannot" (healing horror) adds its verb, or its noun and verbs, here and a check in the handler that does it.
  */
 const RESTRICTED_VERBS = {
@@ -79,7 +82,7 @@ const RESTRICTED_VERBS = {
   cards: ['play', 'commit', 'draw'],
   actions: ['draw', 'resource', 'parley', 'trigger'],
   reactions: ['trigger'],
-  self: ['move', 'explore', 'disengage', 'investigate'],
+  self: ['move', 'explore', 'disengage', 'investigate', 'fight', 'engage'],
   enemies: ['damage'],
   vehicles: ['enter'],
 } as const;
@@ -706,10 +709,28 @@ export function isRestrictedFor<N extends RestrictedNoun>(
   on?: CardInstance,
 ): boolean {
   return (
+    capturedForbids(state, investigator, cannot, what) ||
     restrictingCardFor(ctx, state, investigator, cannot, what, on) !== undefined ||
     lastingRestrictionsOf(state, investigator).some((restriction) =>
       forbidsStep(ctx, state, restriction, cannot, what, on),
     )
+  );
+}
+
+/** What a captured investigator cannot do ("cannot move, fight, or be engaged", Captured!). */
+const CAPTURED_FORBIDS: readonly RestrictedVerbs['self'][] = ['move', 'fight', 'engage'];
+
+/** Whether `investigator` is captured (`Investigator.captured`) and that forbids `cannot` to `what`. */
+function capturedForbids<N extends RestrictedNoun>(
+  state: GameState,
+  investigator: InvestigatorId,
+  cannot: RestrictedVerbs[N],
+  what: N,
+): boolean {
+  return (
+    what === 'self' &&
+    findInvestigator(state, investigator)?.captured === true &&
+    (CAPTURED_FORBIDS as readonly string[]).includes(cannot)
   );
 }
 
