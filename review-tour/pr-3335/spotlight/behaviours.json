@@ -1,4 +1,18 @@
 {
-  "head": "1500fbccc856b1001058d170baa041f82e955cf2",
-  "behaviours": []
+  "head": "176450ba64334113d55e6e97f8f91400f673a1a8",
+  "behaviours": [
+    {
+      "texts": [],
+      "test": "new_game_screen.spec.ts › a quick game s first step with Return to The Gathering after The Devourer Below",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-screenshot_shots_new_game_screen.spec.ts_a-quick-game-s-first-step-with-Return-to-The-Gathering-after-The-Devourer-Below.png",
+        "after": "after-golden-screenshot_shots_new_game_screen.spec.ts_a-quick-game-s-first-step-with-Return-to-The-Gathering-after-The-Devourer-Below.png"
+      },
+      "phone": {
+        "before": "before-golden-screenshot-phone_shots_new_game_screen.spec.ts_a-quick-game-s-first-step-with-Return-to-The-Gathering-after-The-Devourer-Below.png",
+        "after": "after-golden-screenshot-phone_shots_new_game_screen.spec.ts_a-quick-game-s-first-step-with-Return-to-The-Gathering-after-The-Devourer-Below.png"
+      }
+    }
+  ]
 }
