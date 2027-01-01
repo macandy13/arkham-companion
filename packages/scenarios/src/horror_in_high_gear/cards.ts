@@ -15,6 +15,8 @@ import {
   lead,
   leftmostLocation,
   move,
+  not,
+  onlyCopy,
   putColumnAhead,
   resolutionId,
   scenarioDeckName,
@@ -37,6 +39,7 @@ import {
   youDriveIt,
   you,
   type Ability,
+  type AbilityCondition,
   type AbilityEffect,
   type CardAction,
   type CardDb,
@@ -151,18 +154,38 @@ const theRoadFallsBehind: Ability = atEndOfRound(setAsideRoadBehind());
 /** Both cars' running sides. */
 const RUNNING_CARS = [codes.thomasDawsonsCarRunning, codes.elinaHarpersCarRunning] as const;
 
+/** Whether the running car `running` is at a Long Way Around. */
+const onALongWayAround = (running: (typeof RUNNING_CARS)[number]): AbilityCondition =>
+  thereAre(eachInPlay({ code: codes.longWayAround, at: locationOf(onlyCopy(running)) }), {
+    min: 1,
+  });
+
 /**
  * Pedal to the Metal: "Forced – At the end of each investigation phase: Each vehicle that is
- * running must move to a connecting [[Road]] location of the driver's choice."
+ * running must move to a connecting [[Road]] location of the driver's choice." A car at a Long Way
+ * Around may have to stay ("That vehicle cannot leave Long Way Around until the end of the next
+ * round"), a hold the players keep by hand: there its driver may also pick the car's own location.
  */
-const runningCarsDriveOn: readonly AbilityEffect[] = RUNNING_CARS.map((running) =>
-  forEachCard(
-    eachInPlay({ code: running }),
-    move(
-      thatCard(),
-      atLocation(aLocationOfTheDriversChoice({ connectedTo: locationOf(thatCard()), trait: road })),
+const runningCarsDriveOn: readonly Ability[] = RUNNING_CARS.flatMap((running) =>
+  [false, true].map((held): Ability => ({
+    ...atEndOfPhase(
+      'investigation',
+      forEachCard(
+        eachInPlay({ code: running }),
+        move(
+          thatCard(),
+          atLocation(
+            aLocationOfTheDriversChoice({
+              connectedTo: locationOf(thatCard()),
+              trait: road,
+              ...(held ? { orThere: true } : {}),
+            }),
+          ),
+        ),
+      ),
     ),
-  ),
+    condition: held ? onALongWayAround(running) : not(onALongWayAround(running)),
+  })),
 );
 
 /** "Flip over each vehicle that is running, so that it is stopped." */
@@ -268,12 +291,14 @@ const byHandTreachery = (
  *   investigators, the lead drawing the first Vehicle enemy or Malfunction discarded; agenda 2b
  *   defeating everyone with 1 physical trauma;
  * - act 1 giving each enemy hunter, moving each running car to a connecting Road location of its
- *   driver's choice at the end of each investigation phase, advancing once each undefeated
- *   investigator is at Falcon Point Approach, and going to R1;
+ *   driver's choice at the end of each investigation phase (where a car at a Long Way Around may
+ *   also stay), and going to R1; it also carries Falcon Point Approach's objective, advancing once
+ *   each undefeated investigator is at Falcon Point Approach, since the act is what advances;
  * - each road location's Road X (`putColumnAhead`);
  * - the cars' running and stopped sides, their drive and the flip between them;
  * - the Vehicle enemies' "Spawn – Rearmost location", The Terror's averted defeat.
- * By hand: the road locations' forced effects as a vehicle leaves or enters them, Fork in the
+ * By hand: the road locations' forced effects as a vehicle leaves or enters them (Long Way
+ * Around's doom and its hold on the car), Fork in the
  * Road's and Intersection's look ahead, the reference card's cultist, tablet and elder thing
  * effects, Pursuing Motorcar's attacks, Hit Van's and Hybrid Assassin's hunter rules, and the four
  * treacheries.
@@ -320,7 +345,7 @@ export const horrorInHighGearOwnCardDefs: readonly CardStats[] = [
       name: 'Pedal to the Metal',
       stage: 1,
       abilities: [
-        atEndOfPhase('investigation', ...runningCarsDriveOn),
+        ...runningCarsDriveOn,
         ...whenEachInvestigatorIsAt(codes.falconPointApproach, advanceAct()),
         whenAdvanced(endScenario(HORROR_IN_HIGH_GEAR_RESOLUTIONS.safeAtLast)),
       ],

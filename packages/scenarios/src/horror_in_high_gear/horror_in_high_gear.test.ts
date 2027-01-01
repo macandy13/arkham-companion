@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  blankEnemy,
+  blankLocation,
   campaign,
   cardDbWith,
   decisionId,
@@ -7,6 +9,7 @@ import {
   encounterDiscard,
   instanceId,
   investigatorId,
+  newGame,
   PlayTable,
   scenarioDeck,
   setAside,
@@ -21,6 +24,7 @@ import {
   type Zone,
 } from '@arkham/engine';
 import {
+  cardIn,
   codesIn,
   idsIn,
   rejectionOf,
@@ -244,6 +248,31 @@ describe('Horror in High Gear on the road', () => {
     expect(theRoad(table).at(-1)).toEqual([intersection, false]);
   });
 
+  it('lets Roland, the driver, keep the car on Long Way Around, which can hold it, at the end of the investigation phase', () => {
+    const table = rolandDrivingAlone();
+    const longWayAround = instanceId(`${codes.longWayAround}#1`);
+    table.play({
+      type: 'PutLocationIntoPlay',
+      locationId: longWayAround,
+      mapId: THE_ROAD,
+      at: { column: 12, row: 0 },
+    });
+    table.play({ type: 'RevealLocation', locationId: longWayAround });
+    table.play({
+      type: 'MoveCard',
+      cardId: thomasDawsonsCar,
+      to: { kind: 'atLocation', locationId: longWayAround },
+    });
+    table.nextPhase();
+    table.startTurn(roland);
+    table.endTurn(roland);
+    table.nextPhase();
+
+    table.answerOnly('Long Way Around');
+
+    expect(codesAt(table, longWayAround)).toEqual([codes.thomasDawsonsCarRunning]);
+  });
+
   it("lets Roland, the driver, draw the top encounter card and drive on with the car's action, once a round", () => {
     const table = rolandDrivingAlone();
     table.nextPhase();
@@ -336,18 +365,18 @@ describe('Horror in High Gear agendas and act', () => {
     expect(codesAt(table, rearRoad)).toEqual([codes.theTerror]);
   });
 
-  it('with three investigators, The Chase is On! (v. II) stops both cars, shuffles the encounter discard pile back and has Roland draw the first Vehicle enemy or Malfunction discarded', () => {
+  it('with three investigators, Wendy riding alone, The Chase is On! (v. II) stops both cars, shuffles the encounter discard pile back and has Roland draw the first Vehicle enemy or Malfunction discarded', () => {
     const table = PlayTable.setUp(ctx, {
       seed: 1,
       investigators: threePlayers,
-      choices: anySeating,
+      choices: seated(`${whoRidesAlone}.third`),
       campaign: makeCampaignLog({
         investigators: [rolandMember, daisyMember, wendyMember],
         scenarioIds: [horrorInHighGear.id],
         story: { [INNSMOUTH_STORY.theTerrorOfDevilReefIsDead]: yes },
       }),
     });
-    table.answerDecision(driversStep, 'setup by hand done');
+    table.doSetupByHand();
     // Every Vehicle enemy and Malfunction goes to the discard pile first, so Roland can only draw
     // one after the pile is shuffled back.
     const sought: string[] = [
@@ -379,6 +408,29 @@ describe('Horror in High Gear agendas and act', () => {
     expect(sought).toContain(drawn[0]?.[1]);
   });
 
+  it('with two investigators, The Chase is On! (v. II) stops the car and shuffles the encounter discard pile back, but draws nothing', () => {
+    const table = PlayTable.setUp(ctx, {
+      seed: 1,
+      investigators: rolandAndDaisy,
+      choices: seated(`${vehiclesKey}.thomas`),
+      campaign: makeCampaignLog({
+        investigators: [rolandMember, daisyMember],
+        scenarioIds: [horrorInHighGear.id],
+        story: { [INNSMOUTH_STORY.theTerrorOfDevilReefIsDead]: yes },
+      }),
+    });
+    table.doSetupByHand();
+    const eventsBefore = table.events.length;
+
+    table.play({ type: 'Advance', deck: 'agenda' });
+
+    expect(codesAt(table, cliffsideRoad)).toEqual([codes.thomasDawsonsCarStopped]);
+    expect(idsIn(table.state, encounterDiscard)).toEqual([]);
+    expect(
+      table.events.slice(eventsBefore).filter((event) => event.type === 'EncounterCardDrawn'),
+    ).toEqual([]);
+  });
+
   it('defeats each investigator with 1 physical trauma as Hot Pursuit advances', () => {
     const table = rolandDrivingAlone();
     table.play({ type: 'Advance', deck: 'agenda' });
@@ -388,6 +440,23 @@ describe('Horror in High Gear agendas and act', () => {
     expect(table.state.investigators.map(({ status, defeat }) => ({ status, defeat }))).toEqual([
       { status: 'defeated', defeat: { cause: 'cardEffect', trauma: 'physical' } },
     ]);
+  });
+
+  it('gives hunter to an enemy that prints none while Pedal to the Metal is the current act', () => {
+    const street = instanceId('street');
+    const unhurriedRat = instanceId('unhurried_rat');
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(street, blankLocation('street'), { revealed: true })
+        .withInvestigator(roland, { locationId: street })
+        .withAct(instanceId('pedal_to_the_metal'), cardIn(ctx.cards, codes.pedalToTheMetal))
+        .withCard(unhurriedRat, blankEnemy('unhurried_rat'), {
+          kind: 'atLocation',
+          locationId: street,
+        }),
+    );
+
+    expect(table.board.enemyStats(unhurriedRat).keywords).toEqual([{ name: 'hunter' }]);
   });
 
   it('makes a move out of the car cost Roland 2 more actions', () => {
