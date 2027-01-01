@@ -92,6 +92,7 @@ export function openConnections(ctx: EngineContext, state: GameState): Edge[] {
     ...adjacentConnections(ctx, state),
     ...rowConnections(ctx, state),
     ...columnConnections(ctx, state),
+    ...traitConnections(ctx, state),
   ];
   return joinSamePairs([...printed, ...made]);
 }
@@ -146,6 +147,23 @@ function rowConnections(ctx: EngineContext, state: GameState): Edge[] {
       const pairs = wholeRow ? combinations(row, 2) : neighbourPairs(row);
       return pairs.map(([left, right]) => ({ from: left!.id, to: right!.id, oneWay: false }));
     });
+  });
+}
+
+/**
+ * The connections of each location in play, not blank, that is "connected to each [[Cave]]
+ * location, and vice versa" (`ConnectionRule.toEachWithTrait`, The Lair of Dagon's Grand
+ * Entryway): one two-way edge to each other location in play with that trait, derived each time,
+ * so a Cave put into play later connects at once.
+ */
+function traitConnections(ctx: EngineContext, state: GameState): Edge[] {
+  const locations = locationsInPlay(ctx, state);
+  return locations.flatMap((hub) => {
+    const trait = cardStats(ctx.cards, hub.code).connections?.toEachWithTrait;
+    if (trait === undefined || isBlank(ctx, state, hub)) return [];
+    return locations
+      .filter((other) => other.id !== hub.id && matchesCard(ctx, state, other, { trait }))
+      .map((other) => ({ from: hub.id, to: other.id, oneWay: false }));
   });
 }
 
