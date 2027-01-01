@@ -420,8 +420,9 @@ function passesAll<Candidate>(checks: Checks<Candidate>): Check<Candidate> {
 
 /**
  * The check a reference's `filter` asks for, none when it leaves the filter out. `check` is called
- * once, so what the filter's own references stand for is worked out once for all candidates; where
- * they name nothing (a card out of play), its check passes nobody.
+ * once, so what the filter's own references stand for is worked out once for all candidates. Where
+ * they name nothing (a card out of play), a filter that asks for it passes nobody, and one that
+ * leaves it out (`notAt`, `except`) passes everybody.
  */
 function checkOf<Filter, Candidate>(
   filter: Filter | undefined,
