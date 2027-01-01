@@ -255,6 +255,32 @@ describe('an agenda that hands its doom on (OnAdvance.passesOn), advanced or ski
     expect(after.cards[unchanging]?.tokens.doom).toBe(2);
   });
 
+  it('hands none of its 2 doom on when the skipped agenda passes doom on but keeps none of its own', () => {
+    const fates = instanceId('three_fates');
+    const { context, state } = newGame()
+      .withAgenda(
+        fates,
+        blankAgenda('three_fates', fixed(4), {
+          stage: { number: 1 },
+          onAdvance: { passesOn: ['doom'] },
+        }),
+      )
+      .withAgenda(
+        unchanging,
+        blankAgenda('unchanging_as_the_sea', fixed(7), { stage: { number: 2 } }),
+      )
+      .start();
+
+    const after = stateAfter(context, state, placeTokens(fates, 'doom', 2), {
+      type: 'SkipToStage',
+      deck: 'agenda',
+      stage: 2,
+    });
+
+    expect(after.agenda.current).toBe(unchanging);
+    expect(after.cards[unchanging]?.tokens.doom ?? 0).toBe(0);
+  });
+
   it('moves the 4 doom on Fog on the Bay onto Unchanging as the Sea as it advances by its doom', () => {
     const { context, state } = fogAndSea.start();
 

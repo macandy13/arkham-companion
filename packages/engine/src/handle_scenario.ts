@@ -282,17 +282,20 @@ export function handleSkipToStage(
   );
   if (target === undefined || deck.indexOf(target) <= deck.indexOf(current.id)) return [];
   // An agenda deck advancing removes all doom from each card in play (Rules Reference, "Act Deck
-  // and Agenda Deck"); the skipped agenda's own tokens are cleared or handed on just above.
-  const doomElsewhere =
-    cmd.deck === 'agenda'
-      ? doomRemoval(ctx, state, current).filter(
-          (event) => !('cardId' in event) || event.cardId !== current.id,
-        )
-      : [];
+  // and Agenda Deck"), the skipped agenda's own too unless it keeps it (`keepsDoomOn`); only
+  // doom it keeps can be handed on, as on an ordinary advance.
+  const doomCleared = cmd.deck === 'agenda' ? doomRemoval(ctx, state, current) : [];
+  const ownDoomGoes = doomCleared.some((event) => 'cardId' in event && event.cardId === current.id);
+  const handedOn = passedTokens(ctx, current, target).filter(
+    (event) => !(ownDoomGoes && event.token === 'doom'),
+  );
+  const ownTokens = advancingTokensRemoval(ctx, current).filter(
+    (event) => !(cmd.deck === 'agenda' && event.token === 'doom'),
+  );
   return [
-    ...passedTokens(ctx, current, target),
-    ...advancingTokensRemoval(ctx, current),
-    ...doomElsewhere,
+    ...handedOn,
+    ...ownTokens,
+    ...doomCleared,
     ...deck
       .slice(0, deck.indexOf(target))
       .map((id) => moveCardEvent(requireCard(state.cards, id), { kind: 'outOfGame' })),
