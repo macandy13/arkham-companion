@@ -358,6 +358,7 @@ export {
   finishExploration,
   putTopLocationsBeside,
   putColumnAhead,
+  layLocationsInLine,
   setAsideRoadBehind,
   afterALocationIsRevealed,
   randomCard,

@@ -68,7 +68,11 @@ const aliceNextToParlor = (revealed: boolean) =>
 describe('a location nobody may move into while it is unrevealed (the Parlor)', () => {
   it.each([
     { move: 'the move action', command: { asAction: true } as const },
-    { move: 'a card effect that ignores connections', command: { ignoreConnections: true } },
+    { move: 'a move by hand that ignores connections', command: { ignoreConnections: true } },
+    {
+      move: "a card's effect",
+      command: { source: { cardId: hall, window: 'revealed' } } as const,
+    },
   ])('rejects $move into it while unrevealed', ({ command }) => {
     const { context, state } = aliceNextToParlor(false).start();
 
@@ -406,7 +410,7 @@ describe('a treachery whose attached location nobody can leave (No Turning Back)
 
   it.each([
     { move: 'the move action', command: { asAction: true } as const },
-    { move: 'a card effect that ignores connections', command: { ignoreConnections: true } },
+    { move: 'a move by hand that ignores connections', command: { ignoreConnections: true } },
   ])('rejects $move for alice', ({ command }) => {
     const { context, state } = aliceBlockedInHall.start();
 
@@ -418,6 +422,19 @@ describe('a treachery whose attached location nobody can leave (No Turning Back)
         ...command,
       }),
     ).toEqual(cannotLeaveTheHall);
+  });
+
+  it("leaves alice in the hall when a card's effect would move her out", () => {
+    const { context, state } = aliceBlockedInHall.start();
+
+    const moved = stateAfter(context, state, {
+      type: 'MoveInvestigator',
+      investigatorId: alice,
+      to: parlor,
+      source: { cardId: parlor, window: 'revealed' },
+    });
+
+    expect(investigatorOf(moved, alice).locationId).toBe(hall);
   });
 
   it('rejects swapping alice with a ghoul in the parlor', () => {
@@ -475,7 +492,7 @@ describe('a treachery whose investigator cannot move (Lost in the Wilds)', () =>
 
   it.each([
     { move: 'the move action', command: { asAction: true } as const },
-    { move: 'a card effect that ignores connections', command: { ignoreConnections: true } },
+    { move: 'a move by hand that ignores connections', command: { ignoreConnections: true } },
   ])('rejects $move for alice', ({ command }) => {
     const { context, state } = lostOnAlice.start();
 
@@ -493,6 +510,19 @@ describe('a treachery whose investigator cannot move (Lost in the Wilds)', () =>
       investigatorId: alice,
       cardId: instanceId('lost'),
     });
+  });
+
+  it("leaves alice in the hall when a card's effect would move her", () => {
+    const { context, state } = lostOnAlice.start();
+
+    const moved = stateAfter(context, state, {
+      type: 'MoveInvestigator',
+      investigatorId: alice,
+      to: parlor,
+      source: { cardId: parlor, window: 'revealed' },
+    });
+
+    expect(investigatorOf(moved, alice).locationId).toBe(hall);
   });
 
   it('moves alice to the parlor anyway when a card removes the hall', () => {

@@ -157,8 +157,8 @@ export function LocationContent({
  * card offers them (`CardActions`, such as the Parlor's Resign), then the Adjust group every
  * card's details share (`CardAdjustments`, MU.8, without Move to): Reveal for an unrevealed one,
  * Reposition for one not in front of an investigator, which asks for a free place of its map
- * (the `moveLocation` map pick, `MoveLocationOnMap`), as a card can have the players move the
- * placement of locations (The Doom of Eztli's act 2, Magic and Science), Flood, whose menu sets the location's flood level (`ChangeFloodLevel`; in a scenario that floods, `BoardView.floods`, or on a flooded location), Barriers, whose menu places one toward each connected location or removes one that stands there (`ChangeBarriers`; in a scenario with barriers, `BoardView.hasBarriers`), and Remove, whose menu names the other locations, connected ones first, where what stands there goes
+ * (the `moveLocation` map pick, `MoveLocationOnMap`), to put a location where it lies at the
+ * table, Flood, whose menu sets the location's flood level (`ChangeFloodLevel`; in a scenario that floods, `BoardView.floods`, or on a flooded location), Barriers, whose menu places one toward each connected location or removes one that stands there (`ChangeBarriers`; in a scenario with barriers, `BoardView.hasBarriers`), and Remove, whose menu names the other locations, connected ones first, where what stands there goes
  * as the location leaves play (`removeLocation`, MH.3c), then Turn over for one with a back of its own and Swap for
  * one with set-aside versions, and Remind (MH.4c, listed above the row by `CardReminders`), all as a
  * card can tell the players to

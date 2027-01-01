@@ -186,3 +186,35 @@ test('the campaign notes with a line and a tally the players wrote on the log pa
   await expect(page.getByRole('button', { name: 'Undo' })).toBeHidden();
   await expect(notes.getByRole('button', { name: 'Doubt: 1, change' })).toBeVisible();
 });
+
+test("The Forgotten Age's investigator column, its supplies on a line of their own", async ({
+  page,
+  pictureOf,
+  isMobile,
+}) => {
+  test.skip(isMobile, SAME_ON_A_PHONE);
+  const investigators = page.locator('#campaign-investigators');
+  pictureOf(investigators);
+  await page.goto('/#/new');
+  await page.getByRole('link', { name: 'New campaign' }).click();
+  await page.getByRole('radio', { name: 'The Forgotten Age', exact: true }).click();
+  await page.getByRole('button', { name: 'Next: Setup' }).click();
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page
+    .getByRole('list', { name: 'Investigators' })
+    .getByRole('button', { name: /Fake Seeker/ })
+    .click();
+  await page.getByRole('button', { name: 'Select', exact: true }).click();
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('button', { name: 'Start game' }).click();
+  await page.getByRole('button', { name: 'Read the interlude Prologue' }).click();
+  const shop = page.getByRole('dialog', { name: 'Into the campaign log' });
+  for (const supply of ['Canteen', 'Compass', 'Binoculars']) {
+    await shop.getByRole('checkbox', { name: new RegExp(`^${supply}`) }).check();
+  }
+  await page.getByRole('button', { name: 'Write into the log' }).click();
+  // Writing the interlude leaves the page scrolled down to the next scenario's button.
+  await investigators.scrollIntoViewIfNeeded();
+
+  await expect(investigators).toContainText('Canteen');
+});

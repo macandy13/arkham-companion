@@ -65,6 +65,7 @@ export type Command = AskedByCard &
     | PutColumnAhead
     | SetAsideRoadBehind
     | MoveLocationOnMap
+    | LayLocationsInLine
     | PlaceEmptySpace
     | RemoveEmptySpace
     | RemoveLocation
@@ -451,7 +452,7 @@ export interface SetAsideRoadBehind {
 
 /**
  * Moves the location `locationId`, in play on a map, to the free layout cell `at` of the same map
- * ("Move the placement of each location to form a straight line", The Doom of Eztli's act 2): only
+ * by hand (a card that moves them all does it with `LayLocationsInLine`): only
  * where the map draws it changes, so its tokens, attachments and the pieces there go with it.
  * Connections follow the printed symbols and the declared edges, not the layout, so they stay
  * unless a card connects adjacent locations (`ConnectionRule` `adjacent`). A cell another location
@@ -462,6 +463,26 @@ export interface MoveLocationOnMap {
   type: 'MoveLocationOnMap';
   locationId: InstanceId;
   at: GridCell;
+}
+
+/**
+ * "Move the placement of each location to form a straight line, with the Chamber of Time on the
+ * left and the Entryway on the right. Each other location is placed from left to right in between
+ * these two locations, in order of how much doom is on them, from lowest to highest (in the event
+ * of a tie, you may decide the order)" (The Doom of Eztli's act 2): every location of `left`'s map
+ * goes into one row, `left` first, `right` last, and the others between them, those with the
+ * fewest `fewestFirst` tokens leftmost. The lead picks the next one among equally many, one at a
+ * time. Like `MoveLocationOnMap`, only where the map draws them changes. Produces a
+ * `LayoutCellSet` per location once the order is settled. Nothing unless `left` and `right` are
+ * in play on one map, so an act the players advance without one of them still advances.
+ */
+export interface LayLocationsInLine {
+  type: 'LayLocationsInLine';
+  left: InstanceId;
+  right: InstanceId;
+  fewestFirst: TokenKind;
+  /** The locations between the two whose places are settled, from the left; set by the lead's picks. */
+  settled?: readonly InstanceId[];
 }
 
 /**
@@ -1431,12 +1452,15 @@ export interface ReplaceStageDeck {
 }
 
 /**
- * "If it is act 1a, skip directly to act 2a" (Sealed Passage): the first card of `deck` with the
- * printed stage number `stage` becomes current. The current card, its tokens back to the pool, and
- * any between leave the game without turning to their reverse sides, as nothing advances; the later
- * cards stay in the deck. Changes nothing when that stage is current already or lies behind it.
- * Produces `TokensChanged` for the current card's tokens, `CardMoved` for each card leaving, then
- * `CurrentCardChanged`.
+ * "If it is act 1a, skip directly to act 2a" (Sealed Passage), "Advance the agenda directly to
+ * agenda 2a (do not resolve agenda 1b)" (A Light in the Fog's act 1b): the first card of `deck`
+ * with the printed stage number `stage` becomes current. The current card and any between leave the
+ * game without turning to their reverse sides; the later cards stay in the deck. A skipped act's
+ * tokens go back to the pool. A skipped agenda still advances, so the doom on each card in play is
+ * removed as on any agenda advance (`doomRemoval`) and the agenda hands on the doom it keeps
+ * (`OnAdvance.passesOn`, "Move all doom on it to the next agenda"). Changes nothing when that
+ * stage is current already or lies behind it. Produces `TokensChanged` for the tokens removed or
+ * handed on, `CardMoved` for each card leaving, then `CurrentCardChanged`.
  */
 export interface SkipToStage {
   type: 'SkipToStage';

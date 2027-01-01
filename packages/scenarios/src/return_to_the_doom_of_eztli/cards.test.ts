@@ -23,6 +23,7 @@ import {
   scenarioDeck,
   self,
   setAside,
+  threatAreaOf,
   victoryDisplay,
   whenAdvanced,
   type InstanceId,
@@ -128,6 +129,40 @@ describe('Return to The Doom of Eztli card data', () => {
     expect(cardIn(returnToTheDoomOfEztliCards, '04058').advance).toMatchObject({
       kind: 'spendClues',
       location: '53027',
+    });
+  });
+
+  it('lays the line out from the new Chamber of Time (53027) to the new Entryway (53019) as act 2 advances', () => {
+    const chamberOfTime = instanceId('chamber_of_time');
+    const hall = instanceId('hall');
+    const entryway = instanceId('entryway');
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(entryway, cardIn(returnToTheDoomOfEztliCards, '53019'), {
+          revealed: true,
+          map: TEMPLE_RUINS,
+          at: { column: 6, row: 0 },
+        })
+        .withLocation(hall, blankLocation('hall'), {
+          map: TEMPLE_RUINS,
+          at: { column: 6, row: 3 },
+        })
+        .withLocation(chamberOfTime, cardIn(returnToTheDoomOfEztliCards, '53027'), {
+          revealed: true,
+          map: TEMPLE_RUINS,
+          at: { column: 6, row: 6 },
+        })
+        .withInvestigator(investigatorId('alice'), { locationId: chamberOfTime })
+        .withAct(instanceId('magic_and_science'), cardIn(returnToTheDoomOfEztliCards, '04058'))
+        .withAct(instanceId('escape_the_ruins'), cardIn(returnToTheDoomOfEztliCards, '04059')),
+    );
+
+    table.play({ type: 'Advance', deck: 'act' });
+
+    expect(table.state.board.maps[TEMPLE_RUINS]?.layout).toEqual({
+      chamber_of_time: { column: 0, row: 0 },
+      hall: { column: 3, row: 0 },
+      entryway: { column: 6, row: 0 },
     });
   });
 });
@@ -765,6 +800,36 @@ describe('Tomb of the Ancients', () => {
     expect(whereIs(table, alice)).toBe(bridge);
     bobsTurnInRoundTwo(table);
     expect(rejectionOf(() => table.moveTo(bob, bridge)).code).toBe('notConnected');
+  });
+
+  it('leaves an Entombed alice in the tomb but still connects the bridge, as she cannot move', () => {
+    const entombed = instanceId('entombed');
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(
+          tomb,
+          cardIn(returnToTheDoomOfEztliCards, RETURN_TO_THE_DOOM_OF_EZTLI_CODES.tombOfTheAncients),
+          { revealed: true },
+        )
+        .withLocation(stairs, blankLocation('stairs'), { revealed: true })
+        .withLocation(bridge, blankLocation('bridge'), { revealed: true })
+        .withConnection(tomb, stairs)
+        .withConnection(stairs, bridge)
+        .withInvestigator(alice, { locationId: tomb })
+        .withCard(
+          entombed,
+          cardIn(cardDbFrom(forgottenAgeEncounterCardDefs), FORGOTTEN_AGE_CODES.entombed),
+          threatAreaOf(alice),
+        )
+        .withCampaign(logCarrying({ alice: [rope] }))
+        .withTurnOf(alice),
+    );
+
+    table.useCardAction(alice, tomb);
+    table.answerOnly('bridge');
+
+    expect(whereIs(table, alice)).toBe(tomb);
+    expect(neighbours(table.ctx, table.state, tomb)).toContain(bridge);
   });
 
   it('refuses bob the action in the round alice took it, and lets him take it in the next', () => {
