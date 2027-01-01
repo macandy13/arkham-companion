@@ -157,7 +157,7 @@ describe('a location that cannot be flooded', () => {
     { change: 'increase' },
     { change: 'partial' },
     { change: 'full' },
-  ])('leaves the Lantern Room unflooded after a $change', ({ change }) => {
+  ])('leaves the Lantern Room unflooded where a change would take it to $change', ({ change }) => {
     const table = PlayTable.start(
       newGame()
         .withLocation(lanternRoom, lanternRoomCard, { revealed: true })
