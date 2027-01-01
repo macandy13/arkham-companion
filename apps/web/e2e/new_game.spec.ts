@@ -210,7 +210,7 @@ test('start The Dunwich Legacy: its prologue picks The House Always Wins to play
   await test.step('Choose The Dunwich Legacy and its team, then start it', async () => {
     await page.goto('/#/new');
     await page.getByRole('link', { name: 'New campaign' }).click();
-    await page.getByRole('radio', { name: 'The Dunwich Legacy' }).click();
+    await page.getByRole('radio', { name: 'The Dunwich Legacy', exact: true }).click();
     await page.getByRole('button', { name: 'Next: Setup' }).click();
     await page.getByRole('button', { name: 'Next' }).click();
     await page
