@@ -438,12 +438,8 @@
     transparent,
     rgb(1 7 7 / 84%) var(--controls-shade-reach)
   );
-  /* The same over the map behind the header and the status row, clear at its foot. */
-  --controls-shade-head: linear-gradient(
-    to top,
-    transparent,
-    rgb(1 7 7 / 84%) var(--controls-shade-reach)
-  );
+  /* The same behind the header and the status row, fading in faster, so it is full behind the phases. */
+  --controls-shade-head: linear-gradient(to top, transparent, rgb(1 7 7 / 84%) var(--space-3));
   --controls-shade-side: linear-gradient(to right, transparent, rgb(1 7 7 / 72%) 30%);
   /*
    * An investigator on the table (`InvestigatorPanel`): the portrait in its ring of roots, whose
@@ -1425,7 +1421,7 @@
   --controls-shade-head: linear-gradient(
     to top,
     transparent,
-    rgb(250 245 232 / 86%) var(--controls-shade-reach)
+    rgb(250 245 232 / 86%) var(--space-3)
   );
   --controls-shade-side: linear-gradient(to right, transparent, rgb(250 245 232 / 78%) 30%);
   /* On a light table what is lit is darker, not lighter. */
