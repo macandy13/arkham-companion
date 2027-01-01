@@ -31,6 +31,7 @@ import {
   RETURN_TO_LOST_IN_TIME_AND_SPACE_CODES,
   TOWERING_LUMINOSITY_DECISION,
   UNSTABLE_VORTEX_DECISION,
+  lostInTimeAndSpace,
   returnToLostInTimeAndSpace,
   returnToLostInTimeAndSpaceCards,
 } from '../index';
@@ -370,5 +371,11 @@ describe('Return to Lost in Time and Space locations from the encounter deck', (
 
     expect(table.state.cards[vortex]?.zone).toEqual(encounterDeck);
     expect(table.board.investigator(tank).at).toBe('Realms Beyond');
+  });
+});
+
+describe('Return to Lost in Time and Space resolutions', () => {
+  it('are Lost in Time and Space’s, which read The Dunwich Legacy’s epilogue', () => {
+    expect(returnToLostInTimeAndSpace.resolutions).toBe(lostInTimeAndSpace.resolutions);
   });
 });
