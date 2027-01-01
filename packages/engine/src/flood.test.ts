@@ -231,14 +231,14 @@ describe('which locations count as flooded', () => {
 });
 
 describe('which locations can have their flood levels increased (floodable)', () => {
-  it.each<{ level: FloodLevel; highest: 'full' | 'partial'; doom: number | undefined }>([
-    { level: 'unflooded', highest: 'full', doom: 1 },
-    { level: 'partial', highest: 'full', doom: 1 },
-    { level: 'full', highest: 'full', doom: undefined },
-    { level: 'partial', highest: 'partial', doom: undefined },
+  it.each<{ level: FloodLevel; highest: 'full' | 'partial'; floodable: boolean }>([
+    { level: 'unflooded', highest: 'full', floodable: true },
+    { level: 'partial', highest: 'full', floodable: true },
+    { level: 'full', highest: 'full', floodable: false },
+    { level: 'partial', highest: 'partial', floodable: false },
   ])(
-    'counts a $level Harbour that floods at most $highest as floodable when it gets $doom doom',
-    ({ level, highest, doom }) => {
+    'counts a $level Harbour that floods at most $highest as floodable: $floodable',
+    ({ level, highest, floodable }) => {
       const highTide = blankAgenda('high_tide', fixed(1), {
         abilities: [
           whenAdvanced(
@@ -265,7 +265,7 @@ describe('which locations can have their flood levels increased (floodable)', ()
 
       table.play({ type: 'Advance', deck: 'agenda' });
 
-      expect(table.board.location(harbour).doom).toBe(doom);
+      expect(table.board.location(harbour).doom).toBe(floodable ? 1 : undefined);
     },
   );
 });

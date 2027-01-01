@@ -569,8 +569,8 @@ export type EachInPlayRef = {
   flooded?: FloodedFilter;
   /**
    * Only locations whose flood level "can be increased" (`canFloodHigher`): neither fully flooded
-   * nor at their own highest (`CardStats.floodsAtMost`). With none left, A Light in the Fog's
-   * last agenda ends the scenario ("If you cannot, proceed to (→R3)").
+   * nor at their own highest (`CardStats.floodsAtMost`): the set A Light in the Fog's last agenda
+   * checks for "If you cannot, proceed to (→R3)".
    */
   floodable?: true;
   /**
