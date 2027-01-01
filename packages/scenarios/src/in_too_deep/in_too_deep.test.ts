@@ -70,6 +70,7 @@ const pulledBack = instanceId(`${codes.pulledBack}#1`);
 const square = instanceId(`${codes.innsmouthSquare}#1`);
 const grocery = instanceId(`${codes.firstNationalGrocery}#1`);
 const marsh = instanceId(`${codes.marshRefinery}#1`);
+const churchGreen = instanceId(`${codes.newChurchGreen}#1`);
 const station = instanceId(`${codes.railroadStation}#1`);
 const shoggoth = instanceId(`${codes.innsmouthShoggoth}#1`);
 const inundated = instanceId(`${codes.inundated}#1`);
@@ -362,7 +363,7 @@ describe('In Too Deep streets', () => {
     expect(table.board.locationOf(roland)).toBe(house);
   });
 
-  it('offers Roland, holding a key at Marsh Refinery, the House on Water Street and Fish Street Bridge but not New Church Green behind its barriers', () => {
+  it('offers Roland, holding a key at Marsh Refinery, New Church Green and the House on Water Street, cleared, but not Fish Street Bridge behind 1 barrier', () => {
     const table = started();
     rolandsTurn(table);
     rolandAt(table, marsh);
@@ -371,13 +372,15 @@ describe('In Too Deep streets', () => {
       key: 'red',
       to: { kind: 'investigator', investigatorId: roland },
     });
+    table.play({ type: 'ChangeBarriers', between: [marsh, churchGreen], delta: -3 });
     table.play({ type: 'ChangeBarriers', between: [marsh, house], delta: -1 });
+    table.play({ type: 'ChangeBarriers', between: [marsh, bridge], delta: 1 });
 
     table.useCardAction(roland, marsh);
 
     expect(table.board.decisions.at(-1)?.options).toEqual([
+      'New Church Green',
       'The House on Water Street',
-      'Fish Street Bridge',
     ]);
   });
 });
