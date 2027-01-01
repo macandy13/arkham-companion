@@ -1,6 +1,7 @@
 import {
   requireLocationInPlay,
   allConnections,
+  locationsInPlay,
   allowsEveryMove,
   allowsSomeMove,
   printedCluesPlaced,
@@ -72,7 +73,7 @@ import {
   targetOption,
 } from './ids';
 import { cardOptionLabels, requestDecision } from './decisions';
-import type { GameState } from './state';
+import type { CardInstance, GameState } from './state';
 import { atLocation, attachedTo, outOfGame, victoryDisplay } from './zone';
 import { isCleared } from './victory';
 import { investigatorLeavesEvents } from './elimination';
@@ -406,7 +407,27 @@ function explorerMoves(
 }
 
 /**
- * `RemoveLocation`: each active investigator at the location moves to `moveTo` as a card effect
+ * Where the people at a removed location go: `destination`, or another location in play that takes
+ * the moves into it instead (`CardStats.takesMovesInto`, Realms Beyond), other than `removed`.
+ */
+function redirectedDestination(
+  ctx: EngineContext,
+  state: GameState,
+  destination: CardInstance,
+  removed: CardInstance,
+): CardInstance {
+  return (
+    locationsInPlay(ctx, state).find(
+      (location) =>
+        location.id !== removed.id &&
+        cardStats(ctx.cards, location.code).takesMovesInto === destination.code,
+    ) ?? destination
+  );
+}
+
+/**
+ * `RemoveLocation`: each active investigator at the location moves to `moveTo`, or to a location
+ * in play that takes moves into it instead (`redirectedDestination`, Realms Beyond), as a card effect
  * moves them (`investigatorMoveEvents`, ignoring connections: an unrevealed destination is
  * revealed), without paying its cost to enter, as the removal is a mandatory instruction (RR
  * "Additional Costs"). Then each enemy still there is placed at `moveTo`. A card that keeps
@@ -426,7 +447,9 @@ export function handleRemoveLocation(
 ): Event[] {
   const location = requireLocationInPlay(state, cmd.locationId);
   const destination =
-    cmd.moveTo === undefined ? undefined : requireLocationInPlay(state, cmd.moveTo);
+    cmd.moveTo === undefined
+      ? undefined
+      : redirectedDestination(ctx, state, requireLocationInPlay(state, cmd.moveTo), location);
   if (destination?.id === location.id)
     throw new CommandRejected({ code: 'removedLocationIsDestination', locationId: location.id });
   // Decided before anyone is defeated there: a defeated investigator's clues land on their

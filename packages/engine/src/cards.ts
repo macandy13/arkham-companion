@@ -556,6 +556,14 @@ export interface CardStats {
    */
   unrevealedConnectsTo?: readonly LocationSymbol[];
   /**
+   * Only on locations: "When a forced effect would move an investigator or enemy to <location>:
+   * Move them here instead" (Realms Beyond, for Another Dimension). While this location is in play,
+   * a location that leaves play (`RemoveLocation` with `moveTo` that location) sends whoever stood
+   * there here instead. The location leaving play is not redirected to itself, which also covers
+   * a card that removes it and "ignores its text" (Breaking Through (v. II)).
+   */
+  takesMovesInto?: CardCode;
+  /**
    * The picture of its front on ArkhamDB, only for the views to show; no rule reads it. A
    * location's front is its revealed side.
    */

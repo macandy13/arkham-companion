@@ -5,11 +5,11 @@ Card rulings: [Objectives and special acts and agendas](cards/objectives.md).
 
 - When an investigator first enters an unrevealed location, it is revealed and gets clues equal to its clue value, which is usually per investigator. An enemy moving into an unrevealed location does **not** reveal it.
   Test: [`packages/engine/src/investigators.test.ts › MoveInvestigator › moves along a connection and reveals the destination with its clues`](../../packages/engine/src/investigators.test.ts#L53)
-  Test: [`packages/engine/src/board.test.ts › RevealLocation › flips the location and places clues %s`](../../packages/engine/src/board.test.ts#L1110)
+  Test: [`packages/engine/src/board.test.ts › RevealLocation › flips the location and places clues %s`](../../packages/engine/src/board.test.ts#L1275)
   - A card's "reveal" of a location that is already revealed does nothing, and the rest of its ability still resolves ([Effects](https://arkhamdb.com/rules#Effects): resolve as much as possible). The players may have flipped it by hand, as the Parlor before The Barrier advances. The players' own reveal of a revealed location is refused.
-    Test: [`packages/engine/src/board.test.ts › RevealLocation › does nothing when a card's effect reveals a location that is face up already`](../../packages/engine/src/board.test.ts#L1134)
+    Test: [`packages/engine/src/board.test.ts › RevealLocation › does nothing when a card's effect reveals a location that is face up already`](../../packages/engine/src/board.test.ts#L1299)
     Test: [`packages/engine/src/triggers.test.ts › a card's reveal of a location that is face up already › reveals nothing and still resolves the rest of the act, the 1 doom it places on the agenda`](../../packages/engine/src/triggers.test.ts#L6316)
-    Test: [`packages/engine/src/board.test.ts › RevealLocation › rejects revealing a location twice`](../../packages/engine/src/board.test.ts#L1119)
+    Test: [`packages/engine/src/board.test.ts › RevealLocation › rejects revealing a location twice`](../../packages/engine/src/board.test.ts#L1284)
   - Turning an unrevealed location over by hand (`FlipCard`) reveals it with its clues. A revealed location is not turned face down: no card asks for it, and revealing it again would place its clues a second time, which the rules give only to a location that left play and came back ([Re-revealing Locations](https://arkhamdb.com/rules#Re-revealing_Locations)). A location with two revealed sides (Hemlock Vale's Day and Night, a back of its own) flips without new clues.
     Test: [`packages/engine/src/card_sides.test.ts › FlipCard › reveals an unrevealed location and places its clues, as a reveal does`](../../packages/engine/src/card_sides.test.ts#L77)
     Test: [`packages/engine/src/card_sides.test.ts › FlipCard › turns a revealed day location to its night side, with its clues and no new ones`](../../packages/engine/src/card_sides.test.ts#L87)
