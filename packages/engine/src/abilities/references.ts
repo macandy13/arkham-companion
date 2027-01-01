@@ -1,5 +1,5 @@
 import { isClosedToEnemy, isRestricted } from '../restrictions';
-import { matchesFlooded } from '../flood';
+import { canFloodHigher, matchesFlooded } from '../flood';
 import { assertNever } from '@arkham/util';
 import { comparableName, resolveAmount, type EngineContext } from '../cards';
 import type { Command, RequestDecision, ResolveAtRandom, ResolveEffect } from '../commands';
@@ -636,6 +636,10 @@ function conditionChecks(
     checkOf(each.ready, () => (card) => !card.exhausted),
     checkOf(each.unengaged, () => (card) => card.zone.kind !== 'engaged'),
     checkOf(each.flooded, (flooded) => (card) => matchesFlooded(card, flooded)),
+    checkOf(
+      each.floodable,
+      () => (card) => card.zone.kind === 'location' && canFloodHigher(ctx, card),
+    ),
     checkOf(
       each.controlled,
       (controlled) => (card) => (card.zone.kind === 'playArea') === controlled,

@@ -230,6 +230,46 @@ describe('which locations count as flooded', () => {
   );
 });
 
+describe('which locations can have their flood levels increased (floodable)', () => {
+  it.each<{ level: FloodLevel; highest: 'full' | 'partial'; doom: number | undefined }>([
+    { level: 'unflooded', highest: 'full', doom: 1 },
+    { level: 'partial', highest: 'full', doom: 1 },
+    { level: 'full', highest: 'full', doom: undefined },
+    { level: 'partial', highest: 'partial', doom: undefined },
+  ])(
+    'counts a $level Harbour that floods at most $highest as floodable when it gets $doom doom',
+    ({ level, highest, doom }) => {
+      const highTide = blankAgenda('high_tide', fixed(1), {
+        abilities: [
+          whenAdvanced(
+            forEachCard(
+              eachInPlay({ typeCode: 'location', floodable: true }),
+              placeDoomOn(thatCard(), 1),
+            ),
+          ),
+        ],
+      });
+      const harbourCard = blankLocation(
+        'harbour',
+        highest === 'partial' ? { floodsAtMost: 'partial' } : {},
+      );
+      const table = PlayTable.start(
+        newGame()
+          .withLocation(harbour, harbourCard, { revealed: true })
+          .withInvestigator(alice, { locationId: harbour })
+          .withAgenda(instanceId('high_tide'), highTide)
+          .withAgenda(instanceId('ebb_tide'), blankAgenda('ebb_tide', fixed(9))),
+      );
+      if (level !== 'unflooded')
+        table.play({ type: 'ChangeFloodLevel', locationId: harbour, change: level });
+
+      table.play({ type: 'Advance', deck: 'agenda' });
+
+      expect(table.board.location(harbour).doom).toBe(doom);
+    },
+  );
+});
+
 describe('a flooded location leaving play', () => {
   it('takes its flood token off the Slums as it is set aside, so it comes back unflooded', () => {
     const table = PlayTable.start(

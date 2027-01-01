@@ -1839,6 +1839,7 @@ export const appTexts = {
       goesBackUnnamed: "Can't connect: it goes back and no one moves",
     },
     chooseCosmosNeighbour: 'Next to which location does {{card}} connect?',
+    chooseLocationToFlood: 'The tide rises: which location of this row floods next?',
     choosePlaceBeside:
       "Too few cards left: where next to {{card}} does the deck's top location go?",
     placeBeside: {
