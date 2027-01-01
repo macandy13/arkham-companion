@@ -390,6 +390,7 @@ export {
   leaveYourVehicle,
   capture,
   freeInvestigator,
+  whenAnInvestigatorIsCaptured,
   rememberedOf,
   actDecksInPlay,
   howMany,

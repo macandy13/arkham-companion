@@ -200,6 +200,12 @@ export type WindowEvent =
    */
   | { on: 'controlTaken' }
   /**
+   * An investigator was captured (`InvestigatorCaptured`), heard by the current agenda and act,
+   * naming that investigator: "Forced – When an investigator is captured: Advance this agenda" (A
+   * Light in the Fog's agenda 2).
+   */
+  | { on: 'captured' }
+  /**
    * An investigator drew a card from an encounter deck (its top, or a card searched out of it) (`EncounterCardDrawn` with
    * `fromEncounterDeck`), heard by the current agenda and act, naming the drawer and the card
    * (`thatCard()`, which a `filter` narrows): "the first treachery you draw from the encounter deck
@@ -408,6 +414,7 @@ export function defaultScope(on: WindowEvent['on']): ListenerScope {
     case 'eliminated':
     case 'remembered':
     case 'controlTaken':
+    case 'captured':
       return 'currentActOrAgenda';
     case 'succeeded':
     case 'tokenRevealed':

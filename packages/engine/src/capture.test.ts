@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { rejectionOf } from '../test/utils';
 import {
+  advanceAgenda,
   atLocation,
   blankAgenda,
   blankAsset,
   blankEnemy,
   blankLocation,
+  cardCode,
   capture,
   eachInvestigator,
   engagedWith,
@@ -17,6 +19,7 @@ import {
   onlyCopy,
   PlayTable,
   whenAdvanced,
+  whenAnInvestigatorIsCaptured,
   type GameBuilder,
 } from './index';
 
@@ -176,7 +179,9 @@ describe('cards that capture and free investigators', () => {
         .withAgenda(
           instanceId('seized'),
           blankAgenda('seized', fixed(1), {
-            abilities: [whenAdvanced(capture(onlyCopy('holding_cells'), eachInvestigator()))],
+            abilities: [
+              whenAdvanced(capture(onlyCopy(cardCode('holding_cells')), eachInvestigator())),
+            ],
           }),
         )
         .withAgenda(
@@ -214,5 +219,30 @@ describe('cards that capture and free investigators', () => {
       undefined,
       undefined,
     ]);
+  });
+});
+
+describe('an agenda that advances when an investigator is captured (whenAnInvestigatorIsCaptured)', () => {
+  /** Agenda "Seized at Sea" advances as soon as anyone is captured; agenda "Calm Sea" follows it. */
+  const seizedAtSea = (): GameBuilder =>
+    lighthouseGame()
+      .withAgenda(
+        instanceId('seized_at_sea'),
+        blankAgenda('seized_at_sea', fixed(9), {
+          abilities: [whenAnInvestigatorIsCaptured(advanceAgenda())],
+        }),
+      )
+      .withAgenda(instanceId('calm_sea'), blankAgenda('calm_sea', fixed(9)));
+
+  it('advances "Seized at Sea" to "Calm Sea" once Alice is captured', () => {
+    const table = aliceCaptured(seizedAtSea());
+
+    expect(table.board.agenda?.name).toBe('calm_sea');
+  });
+
+  it('keeps "Seized at Sea" while nobody is captured', () => {
+    const table = PlayTable.start(seizedAtSea());
+
+    expect(table.board.agenda?.name).toBe('seized_at_sea');
   });
 });
