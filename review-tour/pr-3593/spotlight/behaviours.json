@@ -1,0 +1,51 @@
+{
+  "head": "a94dbe21e8151a0015ebf6e67808b6b1ae24b223",
+  "behaviours": [
+    {
+      "texts": [
+        "Note",
+        "Note on {{sheet}}",
+        "New name on {{sheet}}",
+        "Add a name…"
+      ],
+      "test": "campaign_adjust.spec.ts › correct an investigator's column on the campaign log page",
+      "tablet": {
+        "before": "before-spotlight-a719d8e2a552c8d94601-3bb9370087ad6ad560c4-0-13.png",
+        "after": "after-spotlight-a719d8e2a552c8d94601-3bb9370087ad6ad560c4-0-13.png"
+      },
+      "phone": {
+        "before": "before-spotlight-phone-a719d8e2a552c8d94601-86f0059271969ba0ab8f-0-13.png",
+        "after": "after-spotlight-phone-a719d8e2a552c8d94601-86f0059271969ba0ab8f-0-13.png"
+      }
+    },
+    {
+      "texts": [
+        "Table note on {{sheet}}",
+        "Table note",
+        "New line on the table note on {{sheet}}",
+        "Add"
+      ],
+      "test": "campaign_adjust.spec.ts › write, count and strike out notes on the campaign log page",
+      "tablet": {
+        "before": "before-spotlight-a719d8e2a552c8d94601-0445f541a1ea9ccd7736-0-23.png",
+        "after": "after-spotlight-a719d8e2a552c8d94601-0445f541a1ea9ccd7736-0-23.png"
+      },
+      "phone": {
+        "before": "before-spotlight-phone-a719d8e2a552c8d94601-b36e54a456fda296b2c4-0-23.png",
+        "after": "after-spotlight-phone-a719d8e2a552c8d94601-b36e54a456fda296b2c4-0-23.png"
+      }
+    },
+    {
+      "texts": [
+        "Take “{{line}}” off the note"
+      ],
+      "test": "campaign_adjust.spec.ts › write, count and strike out notes on the campaign log page",
+      "tablet": {
+        "after": "after-spotlight-a719d8e2a552c8d94601-0445f541a1ea9ccd7736-0-25.png"
+      },
+      "phone": {
+        "after": "after-spotlight-phone-a719d8e2a552c8d94601-b36e54a456fda296b2c4-0-25.png"
+      }
+    }
+  ]
+}
