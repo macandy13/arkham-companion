@@ -175,7 +175,7 @@ describe('noticeOriginOf', () => {
       origin: { kind: 'card', cardId: hall },
     },
     {
-      name: 'a card moving within one investigator’s threat area comes from nowhere else',
+      name: 'a card moving between one investigator’s threat area and play area comes from nowhere else',
       event: {
         type: 'CardMoved',
         cardId: dark_cloud,
