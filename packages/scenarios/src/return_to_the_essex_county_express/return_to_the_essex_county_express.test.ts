@@ -202,6 +202,27 @@ describe('the new cars', () => {
   });
 });
 
+describe("the Baggage Car's action", () => {
+  const alice = investigatorId('alice');
+
+  it('lets alice discard a card from her hand to discover 1 of its 3 clues', () => {
+    const baggageCar = instanceId('baggage_car');
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(baggageCar, cardIn(ctx.cards, codes.baggageCar), { revealed: true, clues: 3 })
+        .withInvestigator(alice, { locationId: baggageCar })
+        .withTurnOf(alice),
+    );
+
+    table.useCardAction(alice, baggageCar);
+
+    expect([
+      table.board.investigator(alice).clues,
+      table.state.cards[baggageCar]?.tokens.clue,
+    ]).toEqual([1, 2]);
+  });
+});
+
 describe('Run!, act 1', () => {
   it('advances as the tank enters the new Engine Car', () => {
     const table = started(seedWithTheNewEngineCar);

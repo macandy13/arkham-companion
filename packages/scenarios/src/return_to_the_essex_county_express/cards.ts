@@ -2,11 +2,13 @@ import {
   atLocation,
   cardCode,
   cardDbWith,
+  discoverClues,
   encounterSetCode,
   fixed,
   leftmostLocation,
   move,
   onlyCopy,
+  self,
   setAsideCopy,
   spawnEnemyAt,
   trait,
@@ -63,7 +65,8 @@ const build = setBuilders(set);
  * forced abilities (attached to the agenda when defeated and drawn again after it advances; moved
  * one car to the right when its car leaves play: the agendas discard it with its car, so the
  * players put it back one car to the right), the Freight Car's
- * end-of-round agility tests, the Baggage Car's action and the Engineer's Parley and control.
+ * end-of-round agility tests and the Engineer's Parley and control. The Baggage Car's action
+ * discards a card from the hand to discover 1 clue there.
  */
 export const returnToTheEssexCountyExpressCardDefs: readonly CardStats[] = [
   build.agenda({
@@ -127,6 +130,8 @@ export const returnToTheEssexCountyExpressCardDefs: readonly CardStats[] = [
         shroud: 3,
         cluesPerInvestigator: 0,
         restrictions: [{ cannot: 'investigate', of: 'self' }],
+        // "[action] Choose and discard a card from your hand: Discover 1 clue in the Baggage Car."
+        actions: [{ cost: { spend: 'handCards', amount: 1 }, effects: [discoverClues(1, self())] }],
       }),
     ),
     clues: fixed(3),
