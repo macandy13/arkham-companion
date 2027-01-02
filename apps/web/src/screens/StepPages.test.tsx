@@ -604,11 +604,12 @@ describe('StepPages', () => {
       );
       act(() => vi.advanceTimersToNextFrame());
       const note = screen.getByRole('complementary', { name: 'Round 1, Enemy' });
+      const pinnedLine = within(note).getByRole('button').textContent;
       const readWhilePinned = onReadBefore.mock.calls.length;
 
       act(() => vi.advanceTimersByTime(PINNED_NOTES_MS));
 
-      expect(within(note).getByRole('button').textContent).toBe('Roland Banks takes 1 horror');
+      expect(pinnedLine).toBe('Roland Banks takes 1 horror');
       expect(screen.queryByRole('dialog')).toBeNull();
       expect(readWhilePinned).toBe(0);
       expect(onReadBefore).toHaveBeenCalledOnce();

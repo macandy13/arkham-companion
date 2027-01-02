@@ -89,13 +89,14 @@ export function PinnedNotes({
   useEffect(() => {
     closed.current = onClosed;
   });
-  // What is left of the wave's time, kept across a hold, as their pocket watch stops while held too.
-  const left = useRef(PINNED_NOTES_MS);
+  // What is left of a wave's time, kept across a hold, as their pocket watch stops while held too;
+  // tied to its wave, so the next wave starts with its full time.
+  const left = useRef({ wave: 0, ms: PINNED_NOTES_MS });
   const waves = notes === undefined ? 0 : Math.ceil(notes.length / perWave);
   const onward = useRef(() => {});
   useEffect(() => {
     onward.current = () => {
-      left.current = PINNED_NOTES_MS;
+      left.current = { wave: wave + 1, ms: PINNED_NOTES_MS };
       if (wave + 1 < waves) setWave(wave + 1);
       else closed.current();
     };
@@ -103,10 +104,10 @@ export function PinnedNotes({
   useEffect(() => {
     if (notes === undefined || held) return;
     const started = performance.now();
-    const timer = setTimeout(() => onward.current(), left.current);
+    const timer = setTimeout(() => onward.current(), left.current.ms);
     return () => {
       clearTimeout(timer);
-      left.current -= performance.now() - started;
+      if (left.current.wave === wave) left.current.ms -= performance.now() - started;
     };
   }, [notes, held, wave]);
   const section = useRef<HTMLElement>(null);

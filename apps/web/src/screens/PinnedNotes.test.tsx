@@ -74,25 +74,37 @@ describe('PinnedNotes in waves', () => {
     expect(notesShown()).toEqual(['wendy gains 1 resource']);
   });
 
-  it('closes only after the last wave has had its full time', () => {
+  it('gives the last wave its full time before closing', () => {
     const onClosed = pinFive();
 
     act(() => vi.advanceTimersByTime(PINNED_NOTES_MS));
-    const afterFirstWave = onClosed.mock.calls.length;
-    act(() => vi.advanceTimersByTime(PINNED_NOTES_MS));
+    act(() => vi.advanceTimersByTime(PINNED_NOTES_MS - 100));
+    const shortlyBefore = onClosed.mock.calls.length;
+    act(() => vi.advanceTimersByTime(100));
 
-    expect(afterFirstWave).toBe(0);
+    expect(shortlyBefore).toBe(0);
     expect(onClosed).toHaveBeenCalledOnce();
   });
 
-  it('moves on to the next wave at a tap on the table, and closes at a tap on the last', () => {
+  it('moves on to the next wave at a tap on the table, giving it its full time', () => {
     const onClosed = pinFive();
+    act(() => vi.advanceTimersByTime(1000));
 
     fireEvent.pointerDown(document.body);
     const second = notesShown();
-    fireEvent.pointerDown(document.body);
+    act(() => vi.advanceTimersByTime(PINNED_NOTES_MS - 100));
 
     expect(second).toEqual(['wendy gains 1 resource']);
+    expect(notesShown()).toEqual(['wendy gains 1 resource']);
+    expect(onClosed).not.toHaveBeenCalled();
+  });
+
+  it('closes at a tap on the table during the last wave', () => {
+    const onClosed = pinFive();
+    fireEvent.pointerDown(document.body);
+
+    fireEvent.pointerDown(document.body);
+
     expect(onClosed).toHaveBeenCalledOnce();
   });
 
