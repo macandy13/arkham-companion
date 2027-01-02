@@ -193,8 +193,9 @@ function tokenObjectiveHolders(table: PlayTable): { card: CardInstance; token: T
     ...table.board.locations.flatMap(({ id }) => table.state.cards[id] ?? []),
   ];
   return holders.flatMap((card) =>
-    (table.ctx.cards.get(card.code)?.abilities ?? []).flatMap(({ window, effects }) =>
+    (table.ctx.cards.get(card.code)?.abilities ?? []).flatMap(({ window, condition, effects }) =>
       window.on === 'tokensPlaced' &&
+      countsOwnTokens(condition) &&
       !(card === act && window.token === 'clue') &&
       effects.some((effect) => effect.type === 'Advance' && effect.deck === 'act')
         ? [{ card, token: window.token }]
@@ -204,14 +205,35 @@ function tokenObjectiveHolders(table: PlayTable): { card: CardInstance; token: T
 }
 
 /**
- * The locations that hold such an objective's tokens (Heart of the Elders' Mouth of K'n-yan): the
- * group goes there, as the act's action places them only with the clues of the investigators
- * there.
+ * Whether `condition` counts the tokens on the card itself (`whenTokensOnSelf`), not those of
+ * another card (`whenTokensOn`).
+ */
+function countsOwnTokens(condition: AbilityCondition | undefined): boolean {
+  return (
+    condition?.kind === 'valueOf' &&
+    condition.value.kind === 'tokens' &&
+    'ref' in condition.value.on &&
+    condition.value.on.ref === 'self'
+  );
+}
+
+/**
+ * The locations that hold such an objective's tokens while the current act places them (Heart of
+ * the Elders' Mouth of K'n-yan under act 2, whose action places a pillar there with the clues of
+ * the investigators there): the group goes there. Under another act (act 1's search for clues)
+ * the location is no goal, as nothing places its tokens yet.
  */
 function tokenObjectiveLocations(table: PlayTable): CardFilter[] {
   const act = currentCard(table.state, 'act');
-  return tokenObjectiveHolders(table).flatMap(({ card }) =>
-    card === act ? [] : [{ code: card.code }],
+  const placed = new Set(
+    (act ? (table.ctx.cards.get(act.code)?.actions ?? []) : []).flatMap(({ effects }) =>
+      effects.flatMap((effect) =>
+        effect.type === 'MoveTokens' && effect.from === 'pool' ? [effect.token] : [],
+      ),
+    ),
+  );
+  return tokenObjectiveHolders(table).flatMap(({ card, token }) =>
+    card !== act && placed.has(token) ? [{ code: card.code }] : [],
   );
 }
 
