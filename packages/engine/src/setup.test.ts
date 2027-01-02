@@ -2673,13 +2673,23 @@ describe('compileSetup when at least some of several log entries hold', () => {
   /** One key more for each of the four findings the log holds, up to three: purple, then white, then black. */
   const def = makeDefinition({
     id: treasureHunt,
-    setup: [1, 2, 3].map((count, index) => ({
-      kind: 'when' as const,
-      condition: { kind: 'atLeastOf' as const, count, conditions: findings },
-      then: [
-        { kind: 'setAsideKeys' as const, keys: [(['purple', 'white', 'black'] as const)[index]!] },
-      ],
-    })),
+    setup: [
+      {
+        kind: 'when',
+        condition: { kind: 'atLeastOf', count: 1, conditions: findings },
+        then: [{ kind: 'setAsideKeys', keys: ['purple'] }],
+      },
+      {
+        kind: 'when',
+        condition: { kind: 'atLeastOf', count: 2, conditions: findings },
+        then: [{ kind: 'setAsideKeys', keys: ['white'] }],
+      },
+      {
+        kind: 'when',
+        condition: { kind: 'atLeastOf', count: 3, conditions: findings },
+        then: [{ kind: 'setAsideKeys', keys: ['black'] }],
+      },
+    ],
   });
   const ctx = { cards: cardDbFrom([investigatorCardStats(roland)]), scenario: def };
   const yes = { kind: 'flag', value: true } as const;
