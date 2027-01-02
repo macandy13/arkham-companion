@@ -100,8 +100,8 @@ export function useCardTurn(card: ShownCard | undefined, firstSide: CardSide): C
 }
 
 /**
- * The arrow in a card's lower right corner that turns it to its other side and back, as one turns
- * a page (`useCardTurn`), in a dialog's whole card and the card zoom; named for assistive
+ * The dog-eared lower right corner of a card that turns it to its other side and back, as one
+ * turns a page (`useCardTurn`), in a dialog's whole card and the card zoom; named for assistive
  * technology by what a tap shows.
  */
 export function TurnCorner({ turned, onTurn }: { turned: boolean; onTurn: () => void }) {

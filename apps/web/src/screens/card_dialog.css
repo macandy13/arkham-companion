@@ -142,12 +142,11 @@
   filter: none;
 }
 
-/* A whole card's arrow for turning it over (`TurnCorner`), in its lower right corner. */
+/* A whole card's dog-eared corner for turning it over (`TurnCorner`), flush in its lower right corner. */
 #app dialog[data-shell] > figure > button[data-part='turn'] {
   z-index: 3;
   align-self: end;
   justify-self: end;
-  margin: var(--space-2);
 }
 
 /* The next card nearest, over the one after it, each turned and shifted further out. */

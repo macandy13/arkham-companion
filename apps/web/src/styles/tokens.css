@@ -1147,6 +1147,24 @@
    */
   --icon-paint-on-paper: linear-gradient(160deg, #8a5a26, #5a3512 45%, #2e1a08 75%, #6e4518);
   --icon-relief-on-paper: drop-shadow(0 1px 0 rgb(255 248 230 / 60%));
+  /*
+   * A card's dog-eared corner that turns it over (`TurnCorner`): the fold is the lower right half of
+   * a square, the paper's back darker at the crease, with the shadow it casts on the card along its
+   * edge. The shape cuts the square down to the fold and that shadow, so only they take a tap; its
+   * arrow sits in the fold's outer corner.
+   */
+  --turn-corner-size: 4.25rem;
+  --turn-corner-fold: linear-gradient(
+    135deg,
+    transparent 0 36%,
+    rgb(0 0 0 / 50%) 49.5%,
+    #b9a887 50%,
+    #e6d9bb 62%,
+    #f3ead4 100%
+  );
+  --turn-corner-shape: polygon(100% 0, 100% 100%, 0 100%, 0 76%, 76% 0);
+  --turn-corner-icon-size: 1.6rem;
+  --turn-corner-icon-inset: 0.45rem;
   /* An ally's slim row under the investigator's card (AllyRows) and the token faces in it. */
   --ally-row-height: 2.25rem;
   /*
