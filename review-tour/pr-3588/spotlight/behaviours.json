@@ -1,0 +1,23 @@
+{
+  "head": "7b7938630d640786a62fa8a118ed0f3e94a3e8e8",
+  "behaviours": [
+    {
+      "texts": [
+        "Investigators",
+        "Where the map leaves room",
+        "At the bottom",
+        "On the right",
+        "Where the investigator and the turn buttons stand on a tablet or computer held sideways. Upright, they always stand at the bottom."
+      ],
+      "test": "game_screen.spec.ts › each table with its own playmat › the house map on the Night and brass table",
+      "tablet": {
+        "before": "before-spotlight-5270e11b7df01d3e6458-e7825c31aebe59441a79-0-3.png",
+        "after": "after-spotlight-5270e11b7df01d3e6458-e7825c31aebe59441a79-0-3.png"
+      },
+      "phone": {
+        "before": "before-spotlight-phone-a67bb132fb446797a059-ede97cb7812d8a8fff0f-0-3.png",
+        "after": "after-spotlight-phone-a67bb132fb446797a059-ede97cb7812d8a8fff0f-0-3.png"
+      }
+    }
+  ]
+}
