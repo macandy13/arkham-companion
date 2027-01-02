@@ -304,7 +304,7 @@ function NewNote({
   const entry = busy ? undefined : campaign.sectionEntry(log, { kind: 'notes' }, words);
   const tallyKey = campaign.handWrittenRecord(words);
   const canTally = !busy && words.trim() !== '' && log.story[tallyKey] === undefined;
-  const write = useWriteClearing(words, setWords, onWrite);
+  const write = writeThenClear(words, setWords, onWrite);
   return (
     <form
       aria-label={t('campaignLog.newEntry')}
@@ -344,7 +344,7 @@ function NewNote({
  * Writes a record typed on a line (`WriteNote`), then clears the line: the words stay until the
  * log took them, so a refused write loses nothing, and words typed meanwhile stay too.
  */
-function useWriteClearing(
+function writeThenClear(
   words: string,
   setWords: (update: (current: string) => string) => void,
   onWrite: WriteNote,
@@ -379,7 +379,7 @@ function NewName({
   const { t } = useTranslation();
   const [words, setWords] = useState('');
   const entry = busy ? undefined : campaign.sectionEntry(log, sheet, words);
-  const write = useWriteClearing(words, setWords, onWrite);
+  const write = writeThenClear(words, setWords, onWrite);
   return (
     <form
       aria-label={t('campaignLog.newName', { sheet: heading })}
@@ -431,7 +431,7 @@ function TableNote({
   const [words, setWords] = useState('');
   const lines = campaign.tableNoteLines(log, section);
   const entry = busy ? undefined : campaign.tableNoteEntry(log, section, words);
-  const write = useWriteClearing(words, setWords, onWrite ?? (() => Promise.resolve()));
+  const write = writeThenClear(words, setWords, onWrite ?? (() => Promise.resolve()));
   const label = t('campaignLog.tableNoteOn', { sheet: heading });
   return (
     <>

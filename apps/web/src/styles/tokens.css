@@ -1354,6 +1354,7 @@
   --sticky-shadow: 0 6px 10px -4px rgb(0 0 0 / 55%);
   --sticky-tape: rgb(255 255 255 / 45%);
   --sticky-tape-width: 3.2rem;
+  --sticky-tape-left: 40%;
   --sticky-tape-height: 1.1rem;
   /* Room beside a sheet's heading for its Note button. */
   --note-button-room: 4.5rem;

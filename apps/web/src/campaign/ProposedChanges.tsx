@@ -287,7 +287,6 @@ export function useDescribeCommand(
   };
 }
 
-/** A line or tally the players wrote during the game (MH.7e), in their own words. */
 /**
  * The heading of the sheet a table note is stuck on, from its place (`campaign.tableNotePlace`):
  * the campaign notes, the killed and insane investigators, or one of the campaign's own sheets.
@@ -302,6 +301,7 @@ export function tableNoteHeading(
   return t(`${storyKey}.${place}`);
 }
 
+/** A line or tally the players wrote during the game (MH.7e), in their own words. */
 function handWrittenWords(t: TFunction, text: string, value: StoryValue): string {
   switch (value.kind) {
     case 'count':
