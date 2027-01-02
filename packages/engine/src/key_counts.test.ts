@@ -175,7 +175,8 @@ describe('the locations with keys on them (eachInPlay keys)', () => {
   const hall = instanceId('hall');
   /**
    * The Temple with the blue key on it face down, the Vault with the purple key, the Hall with
-   * none; the red key with Alice. Agenda 1's reverse side places 1 doom on each location its filter finds.
+   * none; the red key with Alice. The Flood's reverse side places 1 doom on each location its
+   * filter finds.
    */
   const doomOnEachLocationWith = (keys: KeysOnIt) => {
     const table = PlayTable.start(
