@@ -5,6 +5,7 @@ import {
   cannotGainResources,
   type BoardView,
   type EncounterCardView,
+  type InstanceId,
   type InvestigatorId,
   type Reliance,
 } from '@arkham/engine';
@@ -91,10 +92,12 @@ export function StepPages({
    * The move a pawn's drag just played, which spent an action (`MapBoard.onDragMove`): what it
    * cost (`text`), a way to make it free instead, as a card grants (`onMakeFree`), and to forget it
    * once the page is read (`onDone`). The step's first page then tells the move with what it set
-   * off (MO.4c).
+   * off (MO.4c); pinned, the move is a note at the location it went to (`to`), Undo and Make free
+   * on it (MT.5b).
    */
   moved?: {
     readonly text: string;
+    readonly to: InstanceId;
     readonly onMakeFree: () => void;
     readonly onDone: () => void;
   };
@@ -237,7 +240,7 @@ export function StepPages({
     (!held || readsBefore) &&
     pagedAt !== told &&
     pages.length === 1 &&
-    page?.kind === 'changes';
+    (page?.kind === 'changes' || page?.kind === 'move');
   const closing =
     shown && !pins && closesAfter !== undefined && pages.every(({ kind }) => kind === 'changes');
   const done = () => {
@@ -274,12 +277,23 @@ export function StepPages({
   }, [closing, closesAfter, told]);
   // The questions come first: the players read what happened once the game stops asking.
   if (!shown) return null;
-  if (pins && page.kind === 'changes') {
+  if (pins && (page.kind === 'changes' || page.kind === 'move')) {
     return (
       <PinnedNotes
         // A new step starts its notes afresh: their places, their hold and their full time.
         key={told}
-        lines={page.changes.lines}
+        lines={page.changes?.lines ?? []}
+        {...(page.kind === 'move' &&
+          moved && {
+            move: {
+              text: moved.text,
+              to: moved.to,
+              actions: [
+                ...(canUndo ? [{ label: t('header.undo'), onClick: onUndo, disabled: busy }] : []),
+                { label: t('moveNotice.makeFree'), onClick: moved.onMakeFree, disabled: busy },
+              ],
+            },
+          })}
         kicker={phaseOf(board, t)}
         onClosed={done}
         onOpen={() => setPagedAt(told)}

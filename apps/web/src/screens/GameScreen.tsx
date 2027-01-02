@@ -376,6 +376,7 @@ export function GameScreen({
                     onDismissLocations={() => store.getState().dismissNotice('newLocations')}
                     {...(draggedNow && {
                       moved: {
+                        to: draggedNow.to,
                         text: t('moveNotice.moved', {
                           name: board.investigator(draggedNow.investigator).name,
                           location: board.location(draggedNow.to).name,

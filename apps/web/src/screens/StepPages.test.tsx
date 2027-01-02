@@ -31,7 +31,7 @@ import type { NewLocation } from '../map/newLocations';
 import { PlayingOn } from '../state/gameActions.test_support';
 import { boardWhere, investigatorWhere } from '../state/boardWhere.test_support';
 import { StepPages } from './StepPages';
-import { PINNED_NOTES_MS } from './PinnedNotes';
+import { MOVE_NOTES_MS, PINNED_NOTES_MS } from './PinnedNotes';
 import type { ComponentProps } from 'react';
 import type { AutomaticChanges } from '../log/gameLog';
 
@@ -1353,7 +1353,12 @@ describe('StepPages', () => {
       table.moveTo(roland, hallway);
       rerender(
         pagesFor(table, {
-          moved: { text: 'Roland Banks moved to Hallway, for 1 action.', onMakeFree, onDone },
+          moved: {
+            text: 'Roland Banks moved to Hallway, for 1 action.',
+            to: hallway,
+            onMakeFree,
+            onDone,
+          },
         }),
       );
       const page = screen.getByRole('dialog', { name: 'Move' });
@@ -1367,6 +1372,77 @@ describe('StepPages', () => {
         '1 doom on What Lurks Below (Hallway)',
       ]);
       expect([onMakeFree.mock.calls.length, onDone.mock.calls.length]).toEqual([1, 1]);
+    });
+
+    describe('pinned to the table', () => {
+      /**
+       * The Hallway's tile and the agenda on the screen, where the move and its doom are pinned:
+       * elements with their hooks, which jsdom lays out nowhere, so every element gets a box.
+       */
+      const places: HTMLElement[] = [];
+      beforeEach(() => {
+        vi.useFakeTimers();
+        const tile = document.createElement('section');
+        tile.dataset.location = hallway;
+        const agenda = document.createElement('section');
+        agenda.dataset.tokenCard = 'agenda';
+        document.body.append(tile, agenda);
+        places.push(tile, agenda);
+        vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(
+          new DOMRect(100, 600, 200, 100),
+        );
+      });
+      afterEach(() => {
+        vi.useRealTimers();
+        places.splice(0).forEach((place) => place.remove());
+      });
+      const moveRolandToTheHallway = (moved: { onMakeFree?: () => void; onDone?: () => void }) => {
+        const table = rolandInTheStudy();
+        const { rerender } = render(pagesFor(table, { pinned: true }));
+        table.moveTo(roland, hallway);
+        rerender(
+          pagesFor(table, {
+            pinned: true,
+            moved: {
+              text: 'Roland Banks moved to Hallway, for 1 action.',
+              to: hallway,
+              onMakeFree: moved.onMakeFree ?? vi.fn(),
+              onDone: moved.onDone ?? vi.fn(),
+            },
+          }),
+        );
+        act(() => vi.advanceTimersToNextFrame());
+      };
+      const noteAt = (place: string) =>
+        screen.getAllByRole('complementary').find((note) => note.textContent?.includes(place))
+          ?.textContent;
+
+      it('pins the move to the Hallway with Undo and Make free, the doom to the agenda, no page', () => {
+        const onMakeFree = vi.fn();
+        moveRolandToTheHallway({ onMakeFree });
+
+        fireEvent.click(screen.getByRole('button', { name: 'Make free' }));
+
+        expect(screen.getByRole('button', { name: 'Undo' })).toBeDefined();
+        expect(noteAt('Roland Banks moved')).toContain(
+          'Roland Banks moved to Hallway, for 1 action.',
+        );
+        expect(noteAt('doom')).toContain('1 doom on What Lurks Below');
+        expect(onMakeFree).toHaveBeenCalledOnce();
+        expect(screen.queryByRole('dialog')).toBeNull();
+      });
+
+      it('closes by itself after the move’s longer time, as if Done', () => {
+        const onDone = vi.fn();
+        moveRolandToTheHallway({ onDone });
+
+        act(() => vi.advanceTimersByTime(MOVE_NOTES_MS - 100));
+        const before = onDone.mock.calls.length;
+        act(() => vi.advanceTimersByTime(100));
+
+        expect(before).toBe(0);
+        expect(onDone).toHaveBeenCalledOnce();
+      });
     });
   });
 });

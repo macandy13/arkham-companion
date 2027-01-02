@@ -51,7 +51,17 @@ export function anchorOf(
 }
 
 function ringAnchor(element: Element): Anchor {
-  return { key: element, box: () => element.getBoundingClientRect(), mark: { kind: 'ring' } };
+  const shown = tileOf(element);
+  return { key: element, box: () => shown.getBoundingClientRect(), mark: { kind: 'ring' } };
+}
+
+/**
+ * What a ring goes around: a location's tile itself, its first rectangle, as the tile's group also
+ * holds its art, which reaches past the tile where the tile clips it, and would stretch the ring
+ * over the tile below; any other place itself.
+ */
+function tileOf(element: Element): Element {
+  return (element.matches('[data-location]') && element.querySelector(':scope > rect')) || element;
 }
 
 function tabAnchor(map: MapId, root: ParentNode): Anchor | undefined {
@@ -68,8 +78,8 @@ function betweenAnchor(
   return {
     key: `between ${[...ids].sort().join(' ')}`,
     box: () => {
-      const a = centreOf(from.getBoundingClientRect());
-      const b = centreOf(to.getBoundingClientRect());
+      const a = centreOf(tileOf(from).getBoundingClientRect());
+      const b = centreOf(tileOf(to).getBoundingClientRect());
       return new DOMRect((a.x + b.x) / 2, (a.y + b.y) / 2, 0, 0);
     },
     mark: { kind: 'none' },
@@ -85,7 +95,7 @@ function beyondFrame(selectors: readonly string[], root: ParentNode): Anchor | u
     .flatMap((selector) => [...root.querySelectorAll(selector)])
     .find((each) => {
       const frame = each.closest('#map');
-      const box = each.getBoundingClientRect();
+      const box = tileOf(each).getBoundingClientRect();
       // A place still inside the frame but out of the window (a map taller than the screen) has
       // no edge to point from; its step is told on its page.
       return frame !== null && hasSize(box) && !centreInside(box, frame.getBoundingClientRect());
@@ -93,7 +103,7 @@ function beyondFrame(selectors: readonly string[], root: ParentNode): Anchor | u
   const frame = element?.closest('#map');
   if (!element || !frame) return undefined;
   const sideOf = (): FrameSide => {
-    const { x, y } = centreOf(element.getBoundingClientRect());
+    const { x, y } = centreOf(tileOf(element).getBoundingClientRect());
     const box = frame.getBoundingClientRect();
     const beyond: [FrameSide, number][] = [
       ['left', box.left - x],
@@ -106,7 +116,7 @@ function beyondFrame(selectors: readonly string[], root: ParentNode): Anchor | u
   return {
     key: element,
     box: () => {
-      const { x, y } = centreOf(element.getBoundingClientRect());
+      const { x, y } = centreOf(tileOf(element).getBoundingClientRect());
       const box = frame.getBoundingClientRect();
       return new DOMRect(
         Math.min(box.right, Math.max(box.left, x)),
@@ -218,7 +228,7 @@ function pinTarget(selectors: readonly string[], root: ParentNode): Element | un
  * the map's frame, as the map pans its tiles out of view (`anchorOf` pins a place beyond it to the frame's edge).
  */
 function inSight(element: Element): boolean {
-  const box = element.getBoundingClientRect();
+  const box = tileOf(element).getBoundingClientRect();
   if (!hasSize(box)) return false;
   if (!centreInside(box, new DOMRect(0, 0, window.innerWidth, window.innerHeight))) return false;
   const frame = element.closest('#map');
