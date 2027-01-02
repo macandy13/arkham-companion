@@ -123,7 +123,11 @@
   color: var(--color-change-hurts-paper);
 }
 
-[data-part='pinned-notes'][data-tone='refusal'] /*
+[data-part='pinned-notes'][data-tone='refusal'] [data-part='pinned-ring'] {
+  outline-color: var(--color-change-hurts);
+}
+
+/*
  * A pawn's paid move (MT.5b): longer, as its note offers Undo and Make free, the outlined pills of
  * the design language in a row under its lines.
  */
@@ -137,10 +141,6 @@
   gap: var(--space-1);
   margin-block-start: var(--space-2);
   padding-inline-end: calc(var(--pinned-clock-size) / 2);
-}
-
-[data-part='pinned-ring'] {
-  outline-color: var(--color-change-hurts);
 }
 
 [data-part='pinned-ring'] {
