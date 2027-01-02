@@ -8,7 +8,7 @@ import type { GameState } from './state';
  * The seven key tokens The Innsmouth Conspiracy brought (Rules Reference, "Keys (token)"): one
  * side the same universal key symbol on all of them, the other a colour of its own.
  */
-const KEY_COLOURS = ['red', 'blue', 'green', 'yellow', 'purple', 'black', 'white'] as const;
+export const KEY_COLOURS = ['red', 'blue', 'green', 'yellow', 'purple', 'black', 'white'] as const;
 
 /** One of the coloured key tokens (`KEY_COLOURS`). */
 export type KeyColour = (typeof KEY_COLOURS)[number];

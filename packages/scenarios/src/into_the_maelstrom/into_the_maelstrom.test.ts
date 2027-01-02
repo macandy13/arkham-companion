@@ -36,6 +36,7 @@ import {
   rejectionOf,
   proposedResolution,
   rolandMember,
+  wendyMember,
 } from '@arkham/engine/test/utils';
 import {
   GATEWAY_CELL,
@@ -49,7 +50,7 @@ import {
   YHANTHLEI,
 } from '../index';
 import { intoTheMaelstromResolutions } from './resolutions';
-import { daisyWalker, rolandBanks, zealotInvestigatorCards } from '../investigators';
+import { daisyWalker, rolandBanks, wendyAdams, zealotInvestigatorCards } from '../investigators';
 
 const ctx: ScenarioContext = {
   cards: cardDbWith(intoTheMaelstromCards, zealotInvestigatorCards),
@@ -813,13 +814,24 @@ describe('Into the Maelstrom act 1b, To Y’ha-nthlei', () => {
     expect(floodOf(['Lair of Hydra', 'Lair of Dagon'])).toEqual(new Set(['unflooded']));
   });
 
-  it('lays the one-player city out for Roland alone', () => {
+  it.each<{ players: number; rows: string[] }>([
+    { players: 1, rows: ['.SYYYS.', '.SHYDS.', '.......'] },
+    { players: 2, rows: ['.SYYYS.', '..SYS..', '..HYD..'] },
+    { players: 3, rows: ['SYYYYYS', '.SHYDS.', '.......'] },
+    { players: 4, rows: ['SYYYYYS', '.S.Y.S.', '..HYD..'] },
+  ])('lays the city out for $players investigators', ({ players, rows }) => {
+    const team = [
+      { id: roland, code: rolandBanks.code, member: rolandMember },
+      { id: daisy, code: daisyWalker.code, member: daisyMember },
+      { id: investigatorId('wendy'), code: wendyAdams.code, member: wendyMember },
+      { id: investigatorId('wendy_again'), code: wendyAdams.code, member: wendyMember },
+    ].slice(0, players);
     const table = PlayTable.setUp(ctx, {
       seed: 1,
-      investigators: [{ id: roland, code: rolandBanks.code }],
+      investigators: team.map(({ id, code }) => ({ id, code })),
       campaign: makeCampaignLog({
         difficulty: 'standard',
-        investigators: [rolandMember],
+        investigators: team.map(({ member }) => member),
         scenarioIds: [intoTheMaelstrom.id],
       }),
     });
@@ -827,7 +839,7 @@ describe('Into the Maelstrom act 1b, To Y’ha-nthlei', () => {
 
     table.play({ type: 'Advance', deck: 'act' });
 
-    expect(cityRows(table)).toEqual(['.SYYYS.', '.SHYDS.', '.......']);
+    expect(cityRows(table)).toEqual(rows);
   });
 
   it('lays the one-player city out for Roland once Daisy has resigned, as only he is still in the game', () => {
@@ -860,8 +872,10 @@ describe('Into the Maelstrom act 1b, To Y’ha-nthlei', () => {
 });
 
 describe('Into the Maelstrom act 2, City of the Deep (v. I)', () => {
-  /** The act's second fast action, clues spent at a Lair; the first takes damage off an Ancient One. */
-  const spendClues = 1;
+  /** The act's fast action paid with clues at the Lair of Dagon; the first takes damage off an Ancient One. */
+  const spendCluesAtDagon = 1;
+  /** The same, paid with clues at the Lair of Hydra. */
+  const spendCluesAtHydra = 2;
 
   /** Each flooded location in play but `last` unflooded, in card order. */
   function drainAllBut(table: PlayTable, last?: InstanceId): void {
@@ -891,11 +905,50 @@ describe('Into the Maelstrom act 2, City of the Deep (v. I)', () => {
     });
     table.play(gainClues(2, daisy));
 
-    table.useCardAction(roland, table.state.act.current!, spendClues);
+    table.useCardAction(roland, table.state.act.current!, spendCluesAtDagon);
     table.answerOnly("Gateway to Y'ha-nthlei");
 
     expect(table.board.location(gateway).flood).toBeUndefined();
     expect(table.board.investigator(daisy).clues).toBe(0);
+  });
+
+  it('lets Roland drain the Gateway for 2 clues of his own in the Lair of Hydra', () => {
+    const table = inYhanthlei();
+    table.play({
+      type: 'MoveInvestigator',
+      investigatorId: roland,
+      to: lairOfHydra,
+      ignoreConnections: true,
+    });
+    table.play(gainClues(2, roland));
+
+    table.useCardAction(roland, table.state.act.current!, spendCluesAtHydra);
+    table.answerOnly("Gateway to Y'ha-nthlei");
+
+    expect(table.board.location(gateway).flood).toBeUndefined();
+    expect(table.board.investigator(roland).clues).toBe(0);
+  });
+
+  it('refuses to pool 1 clue of Roland in the Lair of Hydra with 1 of Daisy in the Lair of Dagon (our reading)', () => {
+    const table = inYhanthlei();
+    table.play({
+      type: 'MoveInvestigator',
+      investigatorId: roland,
+      to: lairOfHydra,
+      ignoreConnections: true,
+    });
+    table.play({
+      type: 'MoveInvestigator',
+      investigatorId: daisy,
+      to: lairOfDagon,
+      ignoreConnections: true,
+    });
+    table.play(gainClues(1, roland));
+    table.play(gainClues(1, daisy));
+
+    expect(
+      rejectionOf(() => table.useCardAction(roland, table.state.act.current!, spendCluesAtHydra)),
+    ).toMatchObject({ code: 'cardActionCostUnpaid' });
   });
 });
 
@@ -983,7 +1036,17 @@ describe('Into the Maelstrom city of the deep, further', () => {
     const lair = rolandTo(table, lairOfDagon);
     allSevenKeysOnTheGateway(table);
 
-    expect(() => table.useCardAction(roland, lair, flashback)).toThrow();
+    expect(rejectionOf(() => table.useCardAction(roland, lair, flashback))).toMatchObject({
+      code: 'cardActionConditionUnmet',
+    });
+  });
+
+  it('refuses Roland a second Flashback XIV in the game, once per game (our reading)', () => {
+    const table = withSecondAct('help');
+
+    expect(rejectionOf(() => table.useCardAction(roland, lairOfDagon, flashback))).toMatchObject({
+      code: 'cardActionLimitReached',
+    });
   });
 
   /** A game in the city with a second City of the Deep opened beside v. I by `answer`ing Flashback XIV. */
@@ -1010,6 +1073,21 @@ describe('Into the Maelstrom city of the deep, further', () => {
     expect(codesIn(table.state, victoryDisplay)).toContain(codes.cityOfTheDeepTwo);
     expect(table.board.acts.map(({ name }) => name)).toEqual(['City of the Deep (v. I)']);
     expect(table.state.meta.resolution).toBeUndefined();
+  });
+
+  it('leaves v. II current while the Lair of Hydra is still unrevealed, though Roland took the last clue of the Lair of Dagon and the Vault (our reading)', () => {
+    const table = withSecondAct('help');
+    const vault = firstCopy(codes.vaultOfRiches);
+    table.play({ type: 'MoveKey', key: 'purple', to: { kind: 'card', cardId: vault } });
+    table.investigate(roland, { clues: table.board.location(lairOfDagon).clues });
+    rolandTo(table, vault);
+    table.investigate(roland, { clues: table.board.location(vault).clues });
+
+    expect(table.board.location(lairOfHydra).revealed).toBe(false);
+    expect(table.board.acts.map(({ name }) => name)).toEqual([
+      'City of the Deep (v. I)',
+      'City of the Deep (v. II)',
+    ]);
   });
 
   it('advances v. III once the awake Dagon and Hydra each hold 4 damage per investigator, and goes on to R1 as the lead leaves', () => {

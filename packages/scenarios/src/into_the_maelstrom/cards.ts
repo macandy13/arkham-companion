@@ -68,6 +68,7 @@ import {
   type CardDb,
   type CardStats,
   type Key,
+  KEY_COLOURS,
   type KeyColour,
   type Modifier,
 } from '@arkham/engine';
@@ -283,7 +284,13 @@ const theAbyssFloods: Ability = {
  * Dagon, `.` no location. The guide's five-column layouts for one and two players are moved one
  * column right, so the Gateway stays above the middle.
  */
-const CITY_LAYOUTS: Readonly<Record<1 | 2 | 3 | 4, readonly string[]>> = {
+/** A cell of `CITY_LAYOUTS`. */
+type CityMark = 'Y' | 'S' | 'H' | 'D' | '.';
+
+/** A row of `CITY_LAYOUTS`, seven `CityMark`s. */
+type CityRow = `${CityMark}${CityMark}${CityMark}${CityMark}${CityMark}${CityMark}${CityMark}`;
+
+const CITY_LAYOUTS: Readonly<Record<1 | 2 | 3 | 4, readonly CityRow[]>> = {
   1: ['.SYYYS.', '.SHYDS.'],
   2: ['.SYYYS.', '..SYS..', '..HYD..'],
   3: ['SYYYYYS', '.SHYDS.'],
@@ -313,7 +320,7 @@ const randomCityLocation = (
   );
 
 /** What act 1b puts into play at the layout cell marked `mark` at `at`. */
-const cityLocationAt = (mark: string, at: GridCell): AbilityEffect[] => {
+const cityLocationAt = (mark: CityMark, at: GridCell): AbilityEffect[] => {
   switch (mark) {
     case 'Y':
       return [randomCityLocation({ typeCode: 'location', name: CITY_STREETS }, at, 'partial')];
@@ -323,7 +330,7 @@ const cityLocationAt = (mark: string, at: GridCell): AbilityEffect[] => {
       return putLocationIntoPlay(codes.lairOfHydra, YHANTHLEI, { at });
     case 'D':
       return putLocationIntoPlay(codes.lairOfDagon, YHANTHLEI, { at });
-    default:
+    case '.':
       return [];
   }
 };
@@ -338,7 +345,7 @@ const layTheCityOut = (players: 1 | 2 | 3 | 4): Ability =>
     thereAre(eachInvestigator(), { min: players, max: players }),
     whenAdvanced(
       ...CITY_LAYOUTS[players].flatMap((row, index) =>
-        [...row].flatMap((mark, column) =>
+        ([...row] as CityMark[]).flatMap((mark, column) =>
           cityLocationAt(mark, cardSteps(column, FIRST_CITY_ROW + index)),
         ),
       ),
@@ -461,7 +468,8 @@ const woundedAncientOneHere = eachInPlay({
  * City of the Deep (v. I)'s "[fast] Either remove 1 [per_investigator] damage from an [[Ancient
  * One]] enemy at your location, or investigators at a [[Lair]] location spend 1 [per_investigator]
  * clues, as a group: Decrease the flood level of any non-[[Sanctum]] location in play", one
- * action for each way to pay; the clues may come from investigators at either Lair.
+ * action for each way to pay. The clue cost is one action per Lair: the investigators at one Lair
+ * pay together, not pooled with those at the other (our reading of "at a Lair location").
  */
 const drainingTheCity: readonly CardAction[] = [
   {
@@ -475,15 +483,11 @@ const drainingTheCity: readonly CardAction[] = [
     ),
     effects: [drainOneLocation],
   },
-  {
+  ...[codes.lairOfDagon, codes.lairOfHydra].map((lair): CardAction => ({
     free: true,
-    cost: {
-      spend: 'groupClues',
-      amount: perInvestigator(1),
-      at: [codes.lairOfDagon, codes.lairOfHydra],
-    },
+    cost: { spend: 'groupClues', amount: perInvestigator(1), at: lair },
     effects: [drainOneLocation],
-  },
+  })),
 ];
 
 /** The revealed copies of `code` in play, with `more` of the table's filter. */
@@ -535,22 +539,11 @@ const secondActObjective = (
 /** The lead's choice after Flashback XIV. */
 const HARPER_DECISION = decisionId('intoTheMaelstrom.agentHarper');
 
-/** The seven coloured keys of The Innsmouth Conspiracy. */
-const ALL_KEYS = [
-  'blue',
-  'red',
-  'green',
-  'yellow',
-  'purple',
-  'black',
-  'white',
-] as const satisfies readonly KeyColour[];
-
 /** "Check Campaign Log. If all 7 keys are on locations and the Order's ritual was disrupted". */
 const allSevenKeysOnLocations: AbilityCondition = {
   kind: 'allOf',
   conditions: [
-    ...ALL_KEYS.map((key) =>
+    ...KEY_COLOURS.map((key) =>
       thereAre(eachInPlay({ typeCode: 'location', keys: { key, min: 1 } }), { min: 1 }),
     ),
     logSays(INNSMOUTH_STORY.theOrdersRitualWasDisrupted),
