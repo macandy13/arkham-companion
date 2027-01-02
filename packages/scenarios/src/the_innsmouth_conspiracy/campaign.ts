@@ -220,14 +220,15 @@ const OUT_FOR_BLOOD = (
 /**
  * The Innsmouth Conspiracy, as far as it is imported: The Pit of Despair, Interlude I, Puzzle
  * Pieces, The Vanishing of Elina Harper, Interlude II, The Syzygy, In Too Deep, Devil Reef,
- * Interlude III, Beneath the Waves, Horror in High Gear and A Light in the Fog, with Interlude IV,
- * Hidden Truths, ready for The Lair of Dagon once it joins the scenarios. Its bag is the
- * campaign guide's, the same in every scenario. The log lists the memories the flashbacks recovered ("Memories Recovered"), which later
- * scenarios count and read by name, and notes the mission's outcome, each Suspect out for blood,
- * the Hideout underlined under "Possible Hideouts", how In Too Deep ended, the tide and The Terror
- * of Devil Reef's fate, which story assets were brought to the lighthouse, whether the
- * investigators reached Falcon Point before sunrise, and whether they possess the map of and the
- * key to Y'ha-nthlei.
+ * Interlude III, Beneath the Waves, Horror in High Gear, A Light in the Fog, The Lair of Dagon and
+ * Interlude IV, Hidden Truths. Its bag is the campaign guide's, the same in every scenario. The
+ * log lists the memories the flashbacks recovered ("Memories Recovered"), which later scenarios
+ * count and read by name, and notes the mission's outcome, each Suspect out for blood, the Hideout
+ * underlined under "Possible Hideouts", how In Too Deep ended, the tide and The Terror of Devil
+ * Reef's fate, which story assets were brought to the lighthouse, whether the investigators
+ * reached Falcon Point before sunrise, whether they possess the map of and the key to
+ * Y'ha-nthlei, how The Lair of Dagon ended for the Order's ritual, Dagon and the gatekeeper, and
+ * what Hidden Truths recorded.
  */
 export const theInnsmouthConspiracy: CampaignDefinition = {
   id: campaignDefinitionId('the-innsmouth-conspiracy'),
@@ -238,6 +239,7 @@ export const theInnsmouthConspiracy: CampaignDefinition = {
     devilReef.id,
     horrorInHighGear.id,
     aLightInTheFog.id,
+    theLairOfDagon.id,
   ],
   chaosBag: thePitOfDespair.chaosBag,
   interludes: [PUZZLE_PIECES, THE_SYZYGY, BENEATH_THE_WAVES, HIDDEN_TRUTHS],
@@ -259,6 +261,12 @@ export const theInnsmouthConspiracy: CampaignDefinition = {
       INNSMOUTH_STORY.reachedFalconPointAfterSunrise,
       INNSMOUTH_STORY.possessAMapOfYhanthlei,
       INNSMOUTH_STORY.possessTheKeyToYhanthlei,
+      INNSMOUTH_STORY.theOrdersRitualWasDisrupted,
+      INNSMOUTH_STORY.dagonStillSlumbers,
+      INNSMOUTH_STORY.dagonHasAwakened,
+      INNSMOUTH_STORY.theGatekeeperHasBeenDefeated,
+      INNSMOUTH_STORY.theGuardianOfYhanthleiIsDispatched,
+      INNSMOUTH_STORY.theGatewayRecognizesYouAsItsRightfulKeeper,
     ],
     sheets: [{ kind: 'nameList', record: INNSMOUTH_STORY.memoriesRecovered }],
   },

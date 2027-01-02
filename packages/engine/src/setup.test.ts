@@ -34,6 +34,7 @@ import {
   spawnZone,
   type AddMapStep,
   type CampaignLog,
+  type Key,
   type Rejection,
   type SetupStep,
   type StartScenario,
@@ -2654,6 +2655,69 @@ describe('compileSetup setAsideKeys with the black key on the underlined hideout
       { black: { kind: 'card', cardId: instanceId('jail#1') } },
       [],
     ]);
+  });
+});
+
+describe('compileSetup when at least some of several log entries hold', () => {
+  const treasureHunt = scenarioId('treasure_hunt');
+  const found = (key: string) =>
+    ({ kind: 'story', story: { kind: 'flag', key, value: true } }) as const;
+  const findings = [
+    found('foundTheLantern'),
+    found('foundTheRope'),
+    found('foundTheMap'),
+    found('foundTheCompass'),
+  ];
+  /** One key more for each of the four findings the log holds, up to three: purple, then white, then black. */
+  const def = makeDefinition({
+    id: treasureHunt,
+    setup: [1, 2, 3].map((count, index) => ({
+      kind: 'when' as const,
+      condition: { kind: 'atLeastOf' as const, count, conditions: findings },
+      then: [
+        { kind: 'setAsideKeys' as const, keys: [(['purple', 'white', 'black'] as const)[index]!] },
+      ],
+    })),
+  });
+  const ctx = { cards: cardDbFrom([investigatorCardStats(roland)]), scenario: def };
+  const yes = { kind: 'flag', value: true } as const;
+
+  it.each<{ log: string; story: CampaignLog['story']; keys: readonly Key[] }>([
+    { log: 'records none of the four', story: {}, keys: [] },
+    { log: 'records only the lantern', story: { foundTheLantern: yes }, keys: ['purple'] },
+    {
+      log: 'records the rope, and the map as not found',
+      story: { foundTheRope: yes, foundTheMap: { kind: 'flag', value: false } },
+      keys: ['purple'],
+    },
+    {
+      log: 'records the lantern and the compass',
+      story: { foundTheLantern: yes, foundTheCompass: yes },
+      keys: ['purple', 'white'],
+    },
+    {
+      log: 'records three of the four',
+      story: { foundTheLantern: yes, foundTheRope: yes, foundTheMap: yes },
+      keys: ['purple', 'white', 'black'],
+    },
+    {
+      log: 'records all four, still three keys',
+      story: { foundTheLantern: yes, foundTheRope: yes, foundTheMap: yes, foundTheCompass: yes },
+      keys: ['purple', 'white', 'black'],
+    },
+  ])('sets aside the keys $keys when the log $log', ({ story, keys }) => {
+    const command = scenario.compileSetup(ctx, {
+      seed: 1,
+      investigators: [{ id: investigatorId('roland'), code: roland.code }],
+      campaign: makeCampaignLog({
+        investigators: [rolandMember],
+        story,
+        scenarioIds: [treasureHunt],
+        position: 0,
+      }),
+    });
+
+    expect([...(command.keys ?? [])].sort()).toEqual([...keys].sort());
   });
 });
 

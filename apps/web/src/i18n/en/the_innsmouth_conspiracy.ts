@@ -152,6 +152,40 @@ export const theInnsmouthConspiracyTexts = {
           'Record the experience under Unspent Experience, but do not spend any of it yet: the campaign guide tells you when.',
       },
     },
+    theLairOfDagon: {
+      setup: {
+        elina:
+          'Search each investigator’s deck for Elina Harper and remove her from the game for this scenario.',
+        dawson:
+          'Search the collection for Thomas Dawson and put him into play under any investigator’s control.',
+        suspect: {
+          question: 'Which Suspect is underlined under Possible Suspects? Set it aside.',
+          brianBurnham: 'Brian Burnham',
+          otheraGilman: 'Othera Gilman',
+          joyceLittle: 'Joyce Little',
+          barnabasMarsh: 'Barnabas Marsh',
+          zadokAllen: 'Zadok Allen',
+          robertFriendly: 'Robert Friendly',
+        },
+      },
+      unlockedTheEntranceToTheCaves: 'The investigators have unlocked the entrance to the caves.',
+      unlockedTheThirdFloor: 'The investigators have unlocked the third floor.',
+      unlockedTheFinalDepths: 'The investigators have unlocked the final depths.',
+      lairKey: {
+        prompt: 'Spend 1 key to place 1 more of your clues on the current act?',
+        none: 'Spend no key',
+      },
+      resolution: {
+        doNotSpend:
+          'Record the experience under Unspent Experience, but do not spend any of it yet: the campaign guide tells you when.',
+        oceiros: {
+          question: 'The lead investigator decides: what do you tell Oceiros?',
+          nothing: 'Tell Oceiros nothing: an elder thing token for the campaign',
+          lie: 'Lie to Oceiros: a tablet token for the campaign',
+          everything: 'Tell Oceiros everything: a cultist token for the campaign',
+        },
+      },
+    },
   },
   scenarios: {
     thePitOfDespair: 'The Pit of Despair',
@@ -160,6 +194,7 @@ export const theInnsmouthConspiracyTexts = {
     devilReef: 'Devil Reef',
     horrorInHighGear: 'Horror in High Gear',
     aLightInTheFog: 'A Light in the Fog',
+    theLairOfDagon: 'The Lair of Dagon',
   },
   campaigns: { theInnsmouthConspiracy: 'The Innsmouth Conspiracy' },
   // The campaign notes in our own words, not the campaign guide's.
@@ -210,10 +245,19 @@ export const theInnsmouthConspiracyTexts = {
       },
       possessAMapOfYhanthlei: { yes: 'The investigators possess a map of Y’ha-nthlei.' },
       possessTheKeyToYhanthlei: { yes: 'The investigators possess the key to Y’ha-nthlei.' },
+      dagonHasAwakened: { yes: 'Dagon has awakened.' },
+      dagonStillSlumbers: { yes: 'Dagon still slumbers.' },
+      theOrdersRitualWasDisrupted: { yes: 'The Order’s ritual was disrupted.' },
+      theGatekeeperHasBeenDefeated: { yes: 'The gatekeeper has been defeated.' },
+      theGuardianOfYhanthleiIsDispatched: { yes: 'The guardian of Y’ha-nthlei is dispatched.' },
+      theGatewayRecognizesYouAsItsRightfulKeeper: {
+        yes: 'The gateway to Y’ha-nthlei recognizes the investigators as its rightful keepers.',
+      },
       interludes: {
         'puzzle-pieces': 'Puzzle Pieces',
         'the-syzygy': 'The Syzygy',
         'beneath-the-waves': 'Beneath the Waves',
+        'hidden-truths': 'Hidden Truths',
       },
       beneathTheWaves: {
         purpleKey: {
@@ -232,6 +276,18 @@ export const theInnsmouthConspiracyTexts = {
           question:
             'Was the black key on the current act or controlled by an investigator when Devil Reef ended?',
           yes: 'Yes: 2 experience each, an elder thing token, the headdress was brought to the lighthouse',
+          no: 'No',
+        },
+        returnThomasDawson:
+          'Return Thomas Dawson to the collection. An investigator who earned Elina Harper may add her back to their deck.',
+        spendExperience:
+          'Each investigator may now spend the experience recorded under Unspent Experience.',
+      },
+      hiddenTruths: {
+        relic: {
+          question:
+            'Does an investigator’s deck contain the Waveworn Idol, the Awakened Mantle or the Headdress of Y’ha-nthlei?',
+          yes: 'Yes: the gateway to Y’ha-nthlei recognizes you as its rightful keeper',
           no: 'No',
         },
         returnThomasDawson:

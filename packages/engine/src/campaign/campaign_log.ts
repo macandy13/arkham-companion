@@ -155,7 +155,8 @@ export type StoryCondition =
  *   either order);
  * - `allOf`: each of `conditions` holds ("if the investigators rescued Josef and the investigators
  *   told the Lodge about the coven", The Inner Circle); also an interlude's `when` that needs
- *   two records.
+ *   two records;
+ * - `anyOf`: one of `conditions` holds; `atLeastOf`: at least `count` of them hold.
  */
 export type LogCondition =
   | { readonly kind: 'story'; readonly story: StoryCondition }
@@ -192,7 +193,17 @@ export type LogCondition =
    * One of `conditions` holds: "if you have completed The House Always Wins" in a campaign that
    * plays either it or its Return to version.
    */
-  | { readonly kind: 'anyOf'; readonly conditions: readonly LogCondition[] };
+  | { readonly kind: 'anyOf'; readonly conditions: readonly LogCondition[] }
+  /**
+   * At least `count` of `conditions` hold: Into the Maelstrom's setup counts how many of the four
+   * Campaign Log entries that give the investigators a key hold (four or three, exactly two,
+   * exactly one), one `when` step for each threshold.
+   */
+  | {
+      readonly kind: 'atLeastOf';
+      readonly count: number;
+      readonly conditions: readonly LogCondition[];
+    };
 
 /**
  * What a `LogCondition` is answered from: the log's story (empty for a standalone game), the
@@ -559,6 +570,13 @@ export function logConditionHolds(facts: LogFacts, condition: LogCondition): boo
       if (answers.includes(true)) return true;
       return answers.includes(undefined) ? undefined : false;
     }
+    case 'atLeastOf': {
+      const answers = condition.conditions.map((part) => logConditionHolds(facts, part));
+      const held = answers.filter((answer) => answer === true).length;
+      if (held >= condition.count) return true;
+      const unknown = answers.filter((answer) => answer === undefined).length;
+      return held + unknown >= condition.count ? undefined : false;
+    }
     default:
       return assertNever(condition);
   }
@@ -578,6 +596,7 @@ export function mismatchedStory(
       return storyHolds(facts.story, condition.story) === undefined ? condition.story : undefined;
     case 'allOf':
     case 'anyOf':
+    case 'atLeastOf':
       return condition.conditions
         .map((part) => mismatchedStory(facts, part))
         .find((story) => story !== undefined);
