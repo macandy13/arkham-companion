@@ -1208,7 +1208,7 @@ export function nearestLocation(): PickedCard {
  * in play `filter` matches, the nearest to the investigator the window names, the lead
  * investigator picking among equally near ones (`Selector`); none when no location matches.
  */
-export function nearestLocationWhere(filter: Omit<EachInPlayRef, 'ref'>): PickedCard {
+export function nearestLocationWhere(filter: Omit<EachInPlayRef, 'ref' | 'typeCode'>): PickedCard {
   return {
     ref: 'pick',
     among: eachInPlay({ ...filter, typeCode: 'location' }),

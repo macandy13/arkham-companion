@@ -1,4 +1,5 @@
 import {
+  aLocation,
   afterEngaging,
   cardCode,
   changeFloodLevel,
@@ -367,11 +368,7 @@ export const innsmouthEncounterCardDefs: readonly CardStats[] = [
     abilities: [
       whenRevealed(
         onChosen(
-          {
-            ref: 'pick',
-            among: eachInPlay({ typeCode: 'location', investigators: { min: 1 } }),
-            chooser: 'you',
-          },
+          aLocation({ investigators: { min: 1 } }),
           // Counted before the rise: only a location that couldn't rise stays where it was.
           timesValueOf(
             {
