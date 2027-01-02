@@ -344,7 +344,7 @@ describe('which locations cannot have their flood levels increased (floodable: f
     { level: 'partial', doom: undefined },
     { level: 'full', doom: 1 },
   ])(
-    'counts a $level Harbour as one whose flood cannot rise, placing $doom doom',
+    'places $doom doom on a $level Harbour, one doom only when its flood cannot rise',
     ({ level, doom }) => {
       const lowTide = blankAgenda('low_tide', fixed(1), {
         abilities: [
@@ -422,6 +422,48 @@ describe('the nearest location whose flood can rise (nearestLocationWhere)', () 
       ]);
     },
   );
+});
+
+describe('equally near locations whose flood can rise', () => {
+  it('has the lead investigator pick between the Pier and the Quay, both next to alice at the fully flooded Harbour', () => {
+    const pier = instanceId('pier');
+    const quay = instanceId('quay');
+    const springTide = blankTreachery('spring_tide', {
+      abilities: [
+        whenRevealed(
+          onChosen(
+            nearestLocationWhere({ floodable: true }),
+            changeFloodLevel('increase', thatCard()),
+          ),
+        ),
+      ],
+    });
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(harbour, blankLocation('harbour'), { revealed: true })
+        .withLocation(pier, blankLocation('pier'), { revealed: true })
+        .withLocation(quay, blankLocation('quay'), { revealed: true })
+        .withConnection(harbour, pier)
+        .withConnection(harbour, quay)
+        .withInvestigator(alice, { locationId: harbour })
+        .withCard(instanceId('spring_tide'), springTide, encounterDeck)
+        .withTurnOf(alice),
+    );
+    table.play({ type: 'ChangeFloodLevel', locationId: harbour, change: 'full' });
+
+    table.drawEncounterCard(alice);
+    table.resolveRevelation(instanceId('spring_tide'));
+
+    expect(table.state.pending).toMatchObject([
+      { decider: { kind: 'lead' }, options: [{ label: 'pier' }, { label: 'quay' }] },
+    ]);
+    table.answerOnly('quay');
+
+    expect([pier, quay].map((id) => table.board.location(id).flood)).toEqual([
+      undefined,
+      'partial',
+    ]);
+  });
 });
 
 describe('a flooded location leaving play', () => {

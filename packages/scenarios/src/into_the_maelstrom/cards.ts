@@ -865,7 +865,7 @@ const handTreachery = (
  * spawn places and forced abilities, the Ancient Ones' doom for a test failed by 3 or more and
  * their damage and evasion handed on to a Brood, Sunken Halls' damage, Undersea Corridors' move,
  * the Vault of Riches' evasion, Onyx Guardians' attacks, Elina Harper taken out of the game as
- * the players defy her, and the treacheries.
+ * the players defy her, and the treacheries but Thalassophobia.
  */
 export const intoTheMaelstromOwnCardDefs: readonly CardStats[] = [
   build.agenda({

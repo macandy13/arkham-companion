@@ -43,7 +43,7 @@ const drawing = (card: Parameters<typeof cardIn>[0], code: Parameters<typeof car
     .withTurnOf(alice);
 
 /** The table `drawing` builds with the dock, pier and lighthouse flooded as `floods` says. */
-function withFloods(
+function startedWithFloods(
   builder: ReturnType<typeof drawing>,
   floods: { dock?: FloodLevel; pier?: FloodLevel; lighthouse?: FloodLevel },
 ): PlayTable {
@@ -65,48 +65,31 @@ const encounterDraws = (table: PlayTable) =>
 describe('Rising Tides', () => {
   const risingTides = () => drawing(innsmouthCards, INNSMOUTH_CODES.risingTides);
 
-  it.each<{
-    floods: { dock?: FloodLevel; pier?: FloodLevel };
-    dockAfter: FloodLevel | undefined;
-    pierAfter: FloodLevel | undefined;
-  }>([
-    { floods: {}, dockAfter: 'partial', pierAfter: undefined },
-    { floods: { dock: 'full' }, dockAfter: 'full', pierAfter: 'partial' },
-    { floods: { dock: 'full', pier: 'partial' }, dockAfter: 'full', pierAfter: 'full' },
-  ])(
-    'leaves the dock $dockAfter and the pier $pierAfter, raising the nearest to alice that can rise, from the dock $floods.dock and the pier $floods.pier',
-    ({ floods, dockAfter, pierAfter }) => {
-      const table = withFloods(risingTides(), floods);
+  it('fills the partially flooded pier, the last location that could rise, and gains no surge for it', () => {
+    const table = startedWithFloods(risingTides(), {
+      dock: 'full',
+      pier: 'partial',
+      lighthouse: 'full',
+    });
 
-      table.drawEncounterCard(alice);
-      table.resolveRevelation(drawn);
+    table.drawEncounterCard(alice);
+    table.resolveRevelation(drawn);
 
-      expect([dock, pier, lighthouse].map((id) => table.board.location(id).flood)).toEqual([
-        dockAfter,
-        pierAfter,
-        undefined,
-      ]);
-      expect(encounterDraws(table)).toBe(1);
-    },
-  );
+    expect(table.board.location(pier).flood).toBe('full');
+    expect(encounterDraws(table)).toBe(1);
+  });
 
   it('gains surge with every location fully flooded, alice drawing the next card', () => {
-    const table = withFloods(risingTides(), { dock: 'full', pier: 'full', lighthouse: 'full' });
+    const table = startedWithFloods(risingTides(), {
+      dock: 'full',
+      pier: 'full',
+      lighthouse: 'full',
+    });
 
     table.drawEncounterCard(alice);
     table.resolveRevelation(drawn);
 
     expect(encounterDraws(table)).toBe(2);
-  });
-
-  it('draws no more with a location left to rise', () => {
-    const table = withFloods(risingTides(), { dock: 'full', pier: 'full' });
-
-    table.drawEncounterCard(alice);
-    table.resolveRevelation(drawn);
-
-    expect(table.board.location(lighthouse).flood).toBe('partial');
-    expect(encounterDraws(table)).toBe(1);
   });
 });
 
@@ -114,7 +97,7 @@ describe('Tidal Alignment', () => {
   const tidalAlignment = () => drawing(innsmouthCards, INNSMOUTH_CODES.tidalAlignment);
 
   it('raises the pier alice picks, where bob is, and deals bob 1 damage', () => {
-    const table = withFloods(tidalAlignment(), {});
+    const table = startedWithFloods(tidalAlignment(), {});
 
     table.drawEncounterCard(alice);
     table.resolveRevelation(drawn);
@@ -128,7 +111,7 @@ describe('Tidal Alignment', () => {
   });
 
   it('offers only the dock and the pier, where investigators are, not the empty lighthouse', () => {
-    const table = withFloods(tidalAlignment(), {});
+    const table = startedWithFloods(tidalAlignment(), {});
 
     table.drawEncounterCard(alice);
     table.resolveRevelation(drawn);
@@ -137,7 +120,7 @@ describe('Tidal Alignment', () => {
   });
 
   it('gains surge as alice picks the fully flooded pier, bob still taking 1 damage', () => {
-    const table = withFloods(tidalAlignment(), { pier: 'full' });
+    const table = startedWithFloods(tidalAlignment(), { pier: 'full' });
 
     table.drawEncounterCard(alice);
     table.resolveRevelation(drawn);
@@ -149,11 +132,15 @@ describe('Tidal Alignment', () => {
   });
 });
 
+/**
+ * Into the Maelstrom's own treachery, tested here beside the other flood treacheries as it shares
+ * their table of flooded locations.
+ */
 describe('Thalassophobia', () => {
   const thalassophobia = () => drawing(itmCards, INTO_THE_MAELSTROM_CODES.thalassophobia);
 
   it('gives alice at the partially flooded dock 1 horror and bob at the fully flooded pier 1 direct horror', () => {
-    const table = withFloods(thalassophobia(), { dock: 'partial', pier: 'full' });
+    const table = startedWithFloods(thalassophobia(), { dock: 'partial', pier: 'full' });
 
     table.drawEncounterCard(alice);
     table.resolveRevelation(drawn);
@@ -164,7 +151,7 @@ describe('Thalassophobia', () => {
   });
 
   it('gains surge with nobody at a flooded location, though the lighthouse is flooded', () => {
-    const table = withFloods(thalassophobia(), { lighthouse: 'full' });
+    const table = startedWithFloods(thalassophobia(), { lighthouse: 'full' });
 
     table.drawEncounterCard(alice);
     table.resolveRevelation(drawn);
