@@ -39,7 +39,6 @@ import { RefusalPage } from './RefusalPage';
 import { usePressedControl } from './usePressedControl';
 import { ResolutionPrompt } from '../campaign/ResolutionPrompt';
 import { useJustDrawn } from '../encounter/justDrawn';
-import { closingSeconds, loadSettings } from '../settings/settings';
 import { useSettings } from '../settings/useSettings';
 import { StepPages } from './StepPages';
 import { useDetailView } from './useDetailView';
@@ -107,14 +106,8 @@ export function GameScreen({
   const readBefore = useReadBefore(open, t);
   const [hosted, setHosted] = useState(false);
   const [shownInvestigator, setShownInvestigator] = useState<InvestigatorId>();
-  // Read once: the setting changes only on the Settings screen, which the board is left for.
-  const [closesAfter] = useState(() => closingSeconds(loadSettings().pagesClose));
-  const [{ smallPages, changesShown, investigatorPlace }, updateSettings] = useSettings();
-  const freeBoard = {
-    free: smallPages === 'leaveBoardFree',
-    onFree: (free: boolean) =>
-      updateSettings({ smallPages: free ? 'leaveBoardFree' : 'blockBoard' }),
-  };
+  const [{ changesShown, investigatorPlace }] = useSettings();
+
   const pressed = usePressedControl();
   // The refusal whose pressed control no longer shows, told on its page instead of a note.
   const [pagedRefusal, setPagedRefusal] = useState<Rejection>();
@@ -354,8 +347,6 @@ export function GameScreen({
                     held={decision !== undefined && board.phase !== 'setup' && !upkeepDraw}
                     toldElsewhere={decision?.kind === 'reverseSide' || readBefore.read}
                     picking={open.picking !== undefined}
-                    closesAfter={closesAfter}
-                    freeBoard={freeBoard}
                     pinned={changesShown === 'pinned'}
                     {...(readBefore.reads && {
                       ...(readBefore.before &&
@@ -415,7 +406,6 @@ export function GameScreen({
                       />
                     ) : (
                       <RefusalPage
-                        freeBoard={freeBoard}
                         rejection={open.rejection}
                         board={board}
                         onDismiss={() => store.getState().dismissRejection()}
