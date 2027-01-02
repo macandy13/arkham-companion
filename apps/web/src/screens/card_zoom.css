@@ -55,11 +55,11 @@
   object-fit: cover;
 }
 
-/* The dog-eared corner for turning the card over (`TurnCorner`), flush in its lower right corner. */
+/* The arrow for turning the card over (`TurnCorner`), in its lower right corner. */
 #board dialog[data-dialog='card-zoom'] > figure > button[data-part='turn'] {
   position: absolute;
-  right: 0;
-  bottom: 0;
+  right: var(--space-2);
+  bottom: var(--space-2);
 }
 
 #board dialog[data-dialog='card-zoom'] > figure:not([data-picture]) > img {

@@ -77,7 +77,7 @@ select {
 }
 
 /*
- * An icon button or link draws its icon (a shape named by `data-icon`) cast in bronze (MD.15). An
+ * An icon button or link draws its icon (a shape named by `data-icon`) cast in bronze (MD.15a). An
  * icon whose colour says something (a destructive menu entry) paints it with `currentcolor` instead.
  */
 :is(a, button)[data-icon]::before {
@@ -277,25 +277,21 @@ p[data-offline]::before {
 }
 
 /*
- * A card's lower right corner, dog-eared so it turns the card over like a page (`TurnCorner`, MD.15,
- * in a card dialog's whole card and the card zoom): the corner folded up shows the paper's back,
- * shaded into the fold, with the bronze arrow on it, and casts its shadow onto the card. The view
- * that holds the card puts it flush into the corner.
+ * The arrow in a card's lower right corner that turns it over like a page (`TurnCorner`, in a card
+ * dialog's whole card and the card zoom): a round button of the card's paper on the card itself,
+ * placed by the view that holds the card.
  */
 button[data-part='turn'] {
-  width: var(--turn-corner-size);
-  height: var(--turn-corner-size);
+  width: var(--touch-target);
+  height: var(--touch-target);
   padding: 0;
-  border: none;
-  border-radius: 0;
-  background: var(--turn-corner-fold);
-  filter: var(--turn-corner-shadow);
+  border-radius: var(--radius-round);
+  background: var(--color-face-plate);
+  color: var(--color-face-ink);
+  filter: var(--piece-shadow);
 }
 
 button[data-part='turn']::before {
-  width: var(--turn-corner-icon-size);
-  height: var(--turn-corner-icon-size);
-  margin: auto var(--turn-corner-icon-inset) var(--turn-corner-icon-inset) auto;
   mask-image: url('../screens/icons/turn_over.svg');
 }
 
