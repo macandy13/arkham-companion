@@ -28,15 +28,16 @@
 }
 
 /*
- * The note's time on a pocket watch lying on its lower right corner, cast in the bronze of the
- * app's icons (`--icon-paint`, `--icon-relief`): the case, bow and crown an icon's mask over a
- * paper face, the time left a bronze wedge sweeping back to twelve, like the watches of the 1920s
- * the game is set in.
+ * The note's time on a pocket watch lying on its lower right corner, the watching eye: a bronze
+ * case rendered in 3D with tentacles coiled around it (`pocket_watch_eye.png`, its face left
+ * clear), over a face that is an amber eye whose bronze lids close as the time runs out. When
+ * they meet, the note is gone. Its place and size follow the render: 236 × 216, the face's middle
+ * at 48.4 % × 56.1 %, as wide as 50.6 % of the picture.
  */
-@property --pinned-clock-left {
-  syntax: '<angle>';
+@property --pinned-eye-open {
+  syntax: '<number>';
   inherits: false;
-  initial-value: 360deg;
+  initial-value: 1;
 }
 
 /* Drawn on the kicker's pseudo-elements, placed against the note's corner. */
@@ -45,29 +46,59 @@
   content: '';
   position: absolute;
   pointer-events: none;
+  --watch-width: calc(var(--pinned-clock-size) * 1.0926);
+  --eye: calc(var(--watch-width) * 0.506);
 }
 
-/* The face, under the case's ring: its place and size follow the icon's 100 × 112 drawing. */
+/*
+ * The eye: an almond between two lids, each the paper outside a circle far above or below the
+ * face, pulled apart by `--pinned-eye-open` (1 wide open, 0 shut).
+ */
 [data-bubble='note'] > h2::after {
-  inset-block-end: calc(var(--pinned-clock-overhang) + var(--pinned-clock-size) * 0.13);
-  inset-inline-end: calc(var(--pinned-clock-overhang) + var(--pinned-clock-size) * 0.15);
-  inline-size: calc(var(--pinned-clock-size) * 0.7);
-  block-size: calc(var(--pinned-clock-size) * 0.7);
+  --lid: calc(var(--eye) * 1.2);
+  --lid-gap: calc(var(--eye) * 0.24 * var(--pinned-eye-open));
+  --lid-off: calc(var(--lid) - var(--lid-gap));
+  inset-block-end: calc(
+    var(--pinned-clock-overhang) + var(--pinned-clock-size) * 0.439 - var(--eye) / 2
+  );
+  inset-inline-end: calc(
+    var(--pinned-clock-overhang) + var(--watch-width) * 0.516 - var(--eye) / 2
+  );
+  inline-size: var(--eye);
+  block-size: var(--eye);
   border-radius: var(--radius-round);
   background:
-    radial-gradient(circle, var(--color-ink) 0 8%, transparent 10%),
-    conic-gradient(var(--color-brass-deep) var(--pinned-clock-left), var(--color-paper) 0);
+    radial-gradient(ellipse 32% 16% at 36% 26%, var(--pinned-eye-glint), transparent),
+    radial-gradient(
+      circle at 50% calc(50% + var(--lid-off)),
+      transparent var(--lid),
+      var(--pinned-eye-lid-rim) 0 calc(var(--lid) + var(--eye) * 0.04),
+      var(--pinned-eye-lid) 0
+    ),
+    radial-gradient(
+      circle at 50% calc(50% - var(--lid-off)),
+      transparent var(--lid),
+      var(--pinned-eye-lid-rim) 0 calc(var(--lid) + var(--eye) * 0.04),
+      var(--pinned-eye-lid) 0
+    ),
+    radial-gradient(ellipse 11% 36% at 50% 50%, var(--color-ink) 95%, transparent),
+    radial-gradient(
+      circle,
+      var(--pinned-eye-iris) 0,
+      var(--pinned-eye-iris-edge) 58%,
+      var(--pinned-eye-glow) 63%,
+      var(--pinned-eye-white) 70%
+    );
 }
 
 [data-bubble='note'] > h2::before {
   inset-block-end: var(--pinned-clock-overhang);
   inset-inline-end: var(--pinned-clock-overhang);
   z-index: 1;
-  inline-size: var(--pinned-clock-size);
-  block-size: calc(var(--pinned-clock-size) * 1.12);
-  background: var(--icon-paint);
-  filter: var(--icon-relief);
-  mask: url('./icons/pocket_watch.svg') center / contain no-repeat;
+  inline-size: var(--watch-width);
+  block-size: var(--pinned-clock-size);
+  background: url('./pocket_watch_eye.png') center / contain no-repeat;
+  filter: var(--pinned-clock-shadow);
 }
 
 [data-part='pinned-ring'] {
@@ -125,6 +156,11 @@
   [data-bubble='note'] > h2 {
     font-size: var(--font-size-note);
   }
+
+  [data-bubble='note'] > h2::before,
+  [data-bubble='note'] > h2::after {
+    --pinned-clock-size: var(--pinned-clock-size-phone);
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -139,6 +175,6 @@
 
 @keyframes pinned-notes-run-down {
   to {
-    --pinned-clock-left: 0deg;
+    --pinned-eye-open: 0;
   }
 }

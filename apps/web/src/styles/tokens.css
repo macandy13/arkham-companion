@@ -372,9 +372,21 @@
   --pinned-note-width-phone: 12rem;
   /* The arrow on the map's edge towards a place panned out of view (MT.2). */
   --pinned-edge-size: 1.25rem;
-  /* The pocket watch a note runs down on, lying over its lower right corner by a third. */
-  --pinned-clock-size: 2.25rem;
-  --pinned-clock-overhang: -0.75rem;
+  /*
+   * The pocket watch a note runs down on, the watching eye, lying over its lower right corner by a
+   * third: its height, its colours (an amber eye under bronze lids) and the shadow it casts.
+   */
+  --pinned-clock-size: 3.5rem;
+  --pinned-clock-size-phone: 2.75rem;
+  --pinned-clock-overhang: -1.1rem;
+  --pinned-clock-shadow: drop-shadow(0.1rem 0.3rem 0.25rem rgb(0 0 0 / 65%));
+  --pinned-eye-iris: #f0b040;
+  --pinned-eye-iris-edge: #6a3208;
+  --pinned-eye-glow: #6fa055;
+  --pinned-eye-white: #1c2216;
+  --pinned-eye-lid: #7e5226;
+  --pinned-eye-lid-rim: #f0c070;
+  --pinned-eye-glint: rgb(255 250 235 / 45%);
   --pinned-notes-closes: 5s;
   /* The radio mark on a ruled line of the settings form ("What the app tells you", MD.3g). */
   --form-mark-size: 1.125rem;
