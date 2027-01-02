@@ -6,7 +6,7 @@ import { VitePWA } from 'vite-plugin-pwa';
 import { MARK_COLOURS } from './src/brand/appMark';
 import { appShellNavigation } from './src/pwa/appShellNavigation';
 import { cardImageCaching } from './src/pwa/cardImageCaching';
-import { guideCaching } from './src/pwa/guideCaching';
+import { GUIDE_READER_FILES, guideCaching, guideReaderCaching } from './src/pwa/guideCaching';
 
 const base = process.env.VITE_BASE ?? '/';
 
@@ -68,8 +68,8 @@ export default defineConfig(({ mode }) => ({
         // Fonts and the playmat drawings are part of the app shell, so the PWA looks the same offline.
         globPatterns: ['**/*.{js,css,html,woff2,svg,webp}'],
         // The design prototypes change while they are discussed; precached, a phone keeps showing an old copy.
-        globIgnores: ['prototype/**'],
-        runtimeCaching: [cardImageCaching, guideCaching],
+        globIgnores: ['prototype/**', GUIDE_READER_FILES],
+        runtimeCaching: [cardImageCaching, guideCaching, guideReaderCaching],
       },
       manifest: {
         name: 'Arkham Companion',

@@ -19,3 +19,23 @@ export const guideCaching: RuntimeCaching = {
     expiration: { maxEntries: 20, purgeOnQuotaError: true },
   },
 };
+
+/**
+ * The files of pdf.js, which reads the guides: left out of the app's precache
+ * (`GUIDE_READER_FILES` in `vite.config.ts`), since only players who turn story passages on need
+ * them and they would more than half again the download of every install. They are kept the first
+ * time a passage loads instead, so the guide opens offline from then on; each deploy names them
+ * anew, so the cap drops old copies.
+ */
+export const guideReaderCaching: RuntimeCaching = {
+  urlPattern: /\/assets\/pdf(\.worker)?-[\w-]+\.js$/,
+  handler: 'CacheFirst',
+  options: {
+    cacheName: 'guide-reader',
+    cacheableResponse: { statuses: [200] },
+    expiration: { maxEntries: 4, purgeOnQuotaError: true },
+  },
+};
+
+/** The precache's pattern for pdf.js's files, which `guideReaderCaching` keeps on demand instead. */
+export const GUIDE_READER_FILES = 'assets/pdf{,.worker}-*.js';

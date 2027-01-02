@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { guideCaching } from './guideCaching';
+import { guideCaching, guideReaderCaching } from './guideCaching';
 
 describe('guideCaching', () => {
   const pattern = guideCaching.urlPattern;
@@ -21,6 +21,19 @@ describe('guideCaching', () => {
       'https://example.org/production-fantasyflightgames/uploads/guide.pdf',
       false,
     ],
+  ])('caches %s: %s → %s', (_, url, cached) => {
+    expect(pattern.test(url)).toBe(cached);
+  });
+});
+
+describe('guideReaderCaching', () => {
+  const pattern = guideReaderCaching.urlPattern;
+  if (!(pattern instanceof RegExp)) throw new Error('the guide reader rule matches by RegExp');
+
+  it.each([
+    ['the pdf.js script', 'https://example.org/arkham/assets/pdf-Dtn7RWci.js', true],
+    ['its worker', 'https://example.org/arkham/assets/pdf.worker-C_yvTxeI.js', true],
+    ['the app', 'https://example.org/arkham/assets/index-Ab12Cd34.js', false],
   ])('caches %s: %s → %s', (_, url, cached) => {
     expect(pattern.test(url)).toBe(cached);
   });
