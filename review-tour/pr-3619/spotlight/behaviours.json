@@ -1,5 +1,5 @@
 {
-  "head": "10eea2ccc660f9453789d4440d6bcb583183c63d",
+  "head": "c1619d2555e3ca1610dd6535c7eca6d26989d13e",
   "behaviours": [
     {
       "texts": [
@@ -16,6 +16,39 @@
       "phone": {
         "before": "before-spotlight-phone-a67bb132fb446797a059-ede97cb7812d8a8fff0f-0-3.png",
         "after": "after-spotlight-phone-a67bb132fb446797a059-ede97cb7812d8a8fff0f-0-3.png"
+      }
+    },
+    {
+      "texts": [],
+      "test": "play_act.spec.ts › asked to advance the act as the last turn of the round ends",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-flow-picture_play_act.spec.ts_asked-to-advance-the-act-as-the-last-turn-of-the-round-ends.png",
+        "after": "after-golden-flow-picture_play_act.spec.ts_asked-to-advance-the-act-as-the-last-turn-of-the-round-ends.png"
+      },
+      "phone": {}
+    },
+    {
+      "texts": [],
+      "test": "play_header.spec.ts › play two rounds and reload in the middle of the mythos phase",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-flow-picture_play_header.spec.ts_play-two-rounds-and-reload-in-the-middle-of-the-mythos-phase.png",
+        "after": "after-golden-flow-picture_play_header.spec.ts_play-two-rounds-and-reload-in-the-middle-of-the-mythos-phase.png"
+      },
+      "phone": {}
+    },
+    {
+      "texts": [],
+      "test": "game_screen.spec.ts › Roland Banks dragged back from the Attic to the Hallway a note there telling the action it cost",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-screenshot_shots_game_screen.spec.ts_Roland-Banks-dragged-back-from-the-Attic-to-the-Hallway-a-note-there-telling-the-action-it-cost.png",
+        "after": "after-golden-screenshot_shots_game_screen.spec.ts_Roland-Banks-dragged-back-from-the-Attic-to-the-Hallway-a-note-there-telling-the-action-it-cost.png"
+      },
+      "phone": {
+        "before": "before-golden-screenshot-phone_shots_game_screen.spec.ts_Roland-Banks-dragged-back-from-the-Attic-to-the-Hallway-a-note-there-telling-the-action-it-cost.png",
+        "after": "after-golden-screenshot-phone_shots_game_screen.spec.ts_Roland-Banks-dragged-back-from-the-Attic-to-the-Hallway-a-note-there-telling-the-action-it-cost.png"
       }
     }
   ]
