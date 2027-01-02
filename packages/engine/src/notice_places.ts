@@ -213,3 +213,62 @@ export function noticePlaceOf(event: Event): NoticePlace | undefined {
       return assertNever(event);
   }
 }
+
+/**
+ * Where a change that moved something came from, for the screen to draw a trail from there to
+ * its notice and outline the spot it left (MT.3): the location an enemy or card was at, the
+ * investigator whose threat area, engagement or play area it left, the card it was attached to or
+ * lay beneath, the location whose clues an investigator discovered. `undefined` for a change that
+ * moved nothing, a card that came from out of sight (a deck, a pile), or one that stays where it
+ * was (a card turned over in place).
+ */
+export function noticeOriginOf(event: Event): NoticePlace | undefined {
+  switch (event.type) {
+    case 'CardMoved': {
+      const origin = originOf(event.from);
+      return origin && !samePlace(origin, originOf(event.to)) ? origin : undefined;
+    }
+    case 'EnemyDefeated':
+      return card(event.locationId);
+    case 'CluesDiscovered':
+      return card(event.locationId);
+    default:
+      return undefined;
+  }
+}
+
+/** The place on the table a card lies at while in `zone`; none while it is out of sight. */
+function originOf(zone: Zone): NoticePlace | undefined {
+  switch (zone.kind) {
+    case 'atLocation':
+      return card(zone.locationId);
+    case 'engaged':
+    case 'threatArea':
+    case 'playArea':
+      return investigator(zone.investigatorId);
+    case 'attachedTo':
+    case 'beneath':
+      return card(zone.hostId);
+    case 'location':
+    case 'nextToDeck':
+    case 'agendaDeck':
+    case 'actDeck':
+    case 'encounterDeck':
+    case 'encounterDiscard':
+    case 'victoryDisplay':
+    case 'setAside':
+    case 'pursuit':
+    case 'scenarioDeck':
+    case 'outOfGame':
+    case 'resolving':
+    case 'drawn':
+      return undefined;
+    default:
+      return assertNever(zone);
+  }
+}
+
+/** Whether `a` and `b` name the same place: plain data, so equal when written the same. */
+function samePlace(a: NoticePlace, b: NoticePlace | undefined): boolean {
+  return JSON.stringify(a) === JSON.stringify(b);
+}
