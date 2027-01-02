@@ -67,7 +67,7 @@
       const SPEEDS = [0.125, 0.25, 0.5, 1];
       // Filled in by `playerPage` (screencasts.ts) with this push's flows. The page plays only
       // a flow named there, so a crafted link can never make it load or link another URL.
-      const RECORDED = {"version":"86b1c9a","flows":{"correct-an-investigator-s-column-on-the-campaign-log-page":"correct an investigator's column on the campaign log page","write-count-and-strike-out-notes-on-the-campaign-log-page":"write, count and strike out notes on the campaign log page","a-campaign-is-exported-deleted-and-loaded-back":"a campaign is exported, deleted and loaded back","write-a-scenario-resolution-into-the-campaign-log":"write a scenario resolution into the campaign log","a-game-is-started-resumed-managed-and-backed-up":"a game is started, resumed, managed and backed up"}};
+      const RECORDED = {"version":"53a180a","flows":{"correct-an-investigator-s-column-on-the-campaign-log-page":"correct an investigator's column on the campaign log page","write-count-and-strike-out-notes-on-the-campaign-log-page":"write, count and strike out notes on the campaign log page","a-campaign-is-exported-deleted-and-loaded-back":"a campaign is exported, deleted and loaded back","write-a-scenario-resolution-into-the-campaign-log":"write a scenario resolution into the campaign log","a-game-is-started-resumed-managed-and-backed-up":"a game is started, resumed, managed and backed up"}};
       const params = new URLSearchParams(location.search);
       const flow = Object.keys(RECORDED.flows).find((slug) => slug === params.get('flow'));
       const requested = Number(params.get('speed'));
