@@ -74,6 +74,7 @@ export function StepPages({
   onAnswer,
   before,
   locationsBefore = [],
+  tasksBefore = [],
   onReadBefore,
 }: {
   board: BoardView;
@@ -163,6 +164,12 @@ export function StepPages({
    * read (`onReadBefore`).
    */
   locationsBefore?: readonly NewLocation[];
+  /**
+   * The jobs at the table the step that asks the open question left before it (a cost paid by
+   * hand before the action's test), a page ahead of the question, after `before`: the players do
+   * them first, and Done on the last page dismisses them, so the answer doesn't ask them again.
+   */
+  tasksBefore?: readonly SkippedEffect[];
   onReadBefore?: () => void;
 }) {
   const { t } = useTranslation();
@@ -200,10 +207,11 @@ export function StepPages({
   // Done with a resource left unticked warns once, as forgetting it is likelier than a card
   // skipping it; a second Done goes on without it.
   const [warned, setWarned] = useState<number>();
-  const readsBefore = readsBeforeQuestion(before, locationsBefore);
+  const readsBefore = readsBeforeQuestion(before, locationsBefore, tasksBefore);
   const pages = stepPagesOf(board, toldStep, {
     ...(before && { before }),
     locationsBefore,
+    tasksBefore,
     ...(asksUpkeep && { upkeeps }),
     ...(moved && { moved: moved.text }),
     held,
@@ -228,9 +236,10 @@ export function StepPages({
     shown && !pins && closesAfter !== undefined && pages.every(({ kind }) => kind === 'changes');
   const done = () => {
     if (readsBefore) {
-      // Read before the question, the locations are dismissed in the store, so neither the answer
+      // Read before the question, the locations and jobs are dismissed in the store, so neither the answer
       // nor a reload tells them again (MO.3d).
       if (locationsBefore.length > 0) onDismissLocations();
+      if (tasksBefore.length > 0) onDismissTasks();
       onReadBefore?.();
       return;
     }

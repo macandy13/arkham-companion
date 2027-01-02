@@ -64,6 +64,7 @@ const pagesFor = (
     onAnswer = undefined as (() => void) | undefined,
     before = undefined as AutomaticChanges | undefined,
     locationsBefore = [] as readonly NewLocation[],
+    tasksBefore = [] as readonly SkippedEffect[],
     onReadBefore = undefined as (() => void) | undefined,
     onPutIntoPlay = (() => {}) as (card: EncounterCardView) => void,
     moved = undefined as ComponentProps<typeof StepPages>['moved'],
@@ -98,6 +99,7 @@ const pagesFor = (
       {...(onAnswer && { onAnswer })}
       {...(before && { before })}
       locationsBefore={locationsBefore}
+      tasksBefore={tasksBefore}
       {...(onReadBefore && { onReadBefore })}
       {...(moved && { moved })}
       {...(freeBoard && { freeBoard })}
@@ -970,6 +972,56 @@ describe('StepPages', () => {
       expect(page.querySelector('hgroup > p')?.textContent).toBe(kicker);
     });
   });
+  describe('with a job at the table before the question its step asks', () => {
+    /** Roland Banks's turn in the Study. */
+    const rolandsTurn = () =>
+      PlayTable.start(
+        newGame()
+          .withLocation(study, blankLocation('Study'), { revealed: true })
+          .withInvestigator(roland, { name: 'Roland Banks', locationId: study })
+          .withTurnOf(roland),
+      );
+    /** Harlan Earnstone's Parley costs "Discard the top 3 cards of your deck", paid before its test. */
+    const parleyDiscard: SkippedEffect[] = [
+      {
+        kind: 'deferred',
+        card: 'Harlan Earnstone',
+        investigator: 'Roland Banks',
+        command: { type: 'DiscardFromDeck', investigatorId: roland, amount: 3 },
+      },
+    ];
+
+    it('asks for the discard ahead of the question, Done clearing it and saying it was read', () => {
+      const table = rolandsTurn();
+      const onDismissTasks = vi.fn();
+      const onReadBefore = vi.fn();
+
+      render(
+        pagesFor(table, {
+          held: true,
+          skipped: parleyDiscard,
+          tasksBefore: parleyDiscard,
+          onDismissTasks,
+          onReadBefore,
+        }),
+      );
+      const page = screen.getByRole('dialog', { name: 'At the table' });
+      fireEvent.click(within(page).getByRole('button', { name: 'Done' }));
+
+      expect(page.textContent).toContain('Discard the top 3 cards of your deck');
+      expect(onDismissTasks).toHaveBeenCalledOnce();
+      expect(onReadBefore).toHaveBeenCalledOnce();
+    });
+
+    it('waits with the same job for the answer when it is not read before the question', () => {
+      const table = rolandsTurn();
+
+      render(pagesFor(table, { held: true, skipped: parleyDiscard }));
+
+      expect(screen.queryByRole('dialog')).toBeNull();
+    });
+  });
+
   describe('with a location that came into play or was revealed', () => {
     /**
      * Roland Banks's turn in the Study, beside the unrevealed Hallway; the Attic lies set aside and
