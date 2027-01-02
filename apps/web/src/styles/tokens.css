@@ -392,6 +392,10 @@
   --pinned-eye-lid: #7e5226;
   --pinned-eye-lid-rim: #f0c070;
   --pinned-eye-glint: rgb(255 250 235 / 45%);
+  /* The dashed trail from where a change came from to its note, and the faint outline left there (MT.3). */
+  --pinned-trail-width: 2px;
+  --pinned-trail-dash: 6 5;
+  --pinned-origin-opacity: 0.6;
   --pinned-notes-closes: 5s;
   /* The radio mark on a ruled line of the settings form ("What the app tells you", MD.3g). */
   --form-mark-size: 1.125rem;

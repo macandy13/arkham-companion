@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { instanceId, investigatorId, noticePlaceOf, type Event, type NoticePlace } from './index';
+import {
+  instanceId,
+  investigatorId,
+  noticeOriginOf,
+  noticePlaceOf,
+  type Event,
+  type NoticePlace,
+} from './index';
 
 const ghoul = instanceId('ghoul');
 const hall = instanceId('hall');
@@ -131,5 +138,83 @@ describe('noticePlaceOf', () => {
     },
   ])('$name', ({ event, place }) => {
     expect(noticePlaceOf(event)).toEqual(place);
+  });
+});
+
+describe('noticeOriginOf', () => {
+  const dark_cloud = instanceId('dark_cloud');
+  it.each<{ name: string; event: Event; origin: NoticePlace | undefined }>([
+    {
+      name: 'an enemy moving comes from the location it left',
+      event: {
+        type: 'CardMoved',
+        cardId: ghoul,
+        from: { kind: 'atLocation', locationId: hall },
+        to: { kind: 'atLocation', locationId: cellar },
+      },
+      origin: { kind: 'card', cardId: hall },
+    },
+    {
+      name: 'a treachery discarded from a threat area comes from its investigator',
+      event: {
+        type: 'CardMoved',
+        cardId: dark_cloud,
+        from: { kind: 'threatArea', investigatorId: alice },
+        to: { kind: 'encounterDiscard' },
+      },
+      origin: { kind: 'investigator', investigatorId: alice },
+    },
+    {
+      name: 'a card discarded from the location it was attached to comes from that location',
+      event: {
+        type: 'CardMoved',
+        cardId: dark_cloud,
+        from: { kind: 'attachedTo', hostId: hall },
+        to: { kind: 'encounterDiscard' },
+      },
+      origin: { kind: 'card', cardId: hall },
+    },
+    {
+      name: 'a card moving between one investigator’s threat area and play area comes from nowhere else',
+      event: {
+        type: 'CardMoved',
+        cardId: dark_cloud,
+        from: { kind: 'threatArea', investigatorId: alice },
+        to: { kind: 'playArea', investigatorId: alice },
+      },
+      origin: undefined,
+    },
+    {
+      name: 'a card put into play from the encounter deck comes from out of sight',
+      event: {
+        type: 'CardMoved',
+        cardId: ghoul,
+        from: { kind: 'encounterDeck' },
+        to: { kind: 'atLocation', locationId: hall },
+      },
+      origin: undefined,
+    },
+    {
+      name: 'a defeated enemy comes from the location it was at',
+      event: {
+        type: 'EnemyDefeated',
+        enemyId: ghoul,
+        to: { kind: 'victoryDisplay' },
+        locationId: hall,
+      },
+      origin: { kind: 'card', cardId: hall },
+    },
+    {
+      name: 'clues discovered come from their location',
+      event: { type: 'CluesDiscovered', investigatorId: alice, locationId: hall, amount: 1 },
+      origin: { kind: 'card', cardId: hall },
+    },
+    {
+      name: 'doom placed moves nothing',
+      event: { type: 'TokensChanged', token: 'doom', delta: 1, cardId: agenda },
+      origin: undefined,
+    },
+  ])('$name', ({ event, origin }) => {
+    expect(noticeOriginOf(event)).toEqual(origin);
   });
 });

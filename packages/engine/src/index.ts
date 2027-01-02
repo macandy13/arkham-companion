@@ -30,7 +30,7 @@ export { handle, type CausedEvents } from './handle';
 export { type ChangeCause } from './change_cause';
 export { DEFAULT_RELIANCE, RELIANCES, showsNotice, type Reliance } from './reliance';
 export { changeNotices, noticeKindOf, type ChangeNotice, type NoticeKind } from './change_notices';
-export { noticePlaceOf, type NoticePlace } from './notice_places';
+export { noticeOriginOf, noticePlaceOf, type NoticePlace } from './notice_places';
 export { locationsMatching, neighbours, openConnections, shortestPaths } from './board';
 export {
   cardsInZones,

@@ -2214,3 +2214,28 @@ test(
     await expect(note.getByRole('button')).toHaveText("1 doom on What's Going On?!");
   },
 );
+
+// A hunter's move is pinned to the enemy with a dashed trail from the location it left, outlined
+// faintly there (MT.3): the Ghoul Priest hunting from the Cellar into the Hallway, held by the
+// pointer.
+test(
+  'the Ghoul Priest’s hunt pinned to it, a trail from the Cellar it left',
+  { tag: '@shot' },
+  async ({ page, pictureOf, isMobile }) => {
+    test.skip(isMobile, SAME_ON_A_PHONE);
+    const note = page.getByRole('complementary', { name: 'Round 1, Enemy' });
+    const house = page.getByRole('figure', { name: 'House' });
+    pictureOf(house.getByRole('group', { name: /^(Hallway|Cellar)$/ }).or(note));
+    await resumeImportedGame(page, 'Priest hunts', ghoulPriestInCellarExport('Priest hunts'));
+    await page.getByRole('button', { name: 'End turn' }).click();
+    await page.getByRole('button', { name: 'Next' }).click();
+    await page
+      .getByRole('dialog', { name: /Ghoul Priest attacks/ })
+      .getByRole('button', { name: 'Done' })
+      .click();
+
+    await note.hover();
+
+    await expect(note.getByRole('button')).toContainText('Ghoul Priest moves to Hallway');
+  },
+);
