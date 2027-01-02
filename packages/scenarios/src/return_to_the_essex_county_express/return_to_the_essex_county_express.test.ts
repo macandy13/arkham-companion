@@ -218,7 +218,7 @@ describe("the Baggage Car's action", () => {
 
     expect([
       table.board.investigator(alice).clues,
-      table.state.cards[baggageCar]?.tokens.clue,
+      table.board.location(baggageCar).clues,
     ]).toEqual([1, 2]);
   });
 });
