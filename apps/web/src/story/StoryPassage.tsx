@@ -1,10 +1,10 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { CampaignLog, InterludeId, ScenarioId, ScenarioOutcome } from '@arkham/engine';
+import type { ScenarioId, ScenarioOutcome } from '@arkham/engine';
 import { loadSettings } from '../settings/settings';
 import { cutPassage, type StoryParagraph } from './guide_passage';
 import { loadGuidePages } from './guide_pdf';
-import { guidePageUrl, passageFor, sectionsFor, type FoundPassage } from './story_passages';
+import { guidePageUrl, passageFor, type FoundPassage, type SectionToRead } from './story_passages';
 import './story_passage.css';
 
 /** The story text of each passage asked for, for the passages it was loaded for. */
@@ -66,26 +66,14 @@ function Paragraphs({ paragraphs }: { readonly paragraphs: readonly StoryParagra
   ));
 }
 
-/**
- * The guide and pages a story quotes, from `found`'s page to `lastPage` where it runs over more
- * than one, as a link that opens the guide at the first, and its copyright.
- */
-function Source({
-  found,
-  lastPage = found.passage.page,
-}: {
-  readonly found: FoundPassage;
-  readonly lastPage?: number;
-}) {
+/** The guide and page a story quotes, as a link that opens the guide there, and its copyright. */
+function Source({ found }: { readonly found: FoundPassage }) {
   const { t } = useTranslation();
   const campaign = t(`campaigns.${found.campaignTextKey}`);
-  const first = found.passage.page;
   return (
     <figcaption>
       <a href={guidePageUrl(found)} target="_blank" rel="noreferrer">
-        {lastPage === first
-          ? t('storyPassage.source', { campaign, page: first })
-          : t('storyPassage.sourcePages', { campaign, first, last: lastPage })}
+        {t('storyPassage.source', { campaign, page: found.passage.page })}
       </a>{' '}
       {t('storyPassage.copyright')}
     </figcaption>
@@ -123,44 +111,30 @@ export function StoryPassage({
 }
 
 /**
- * The story sections the players read in interlude `interludeId` with the campaign `log` as it
- * stands (`sectionsFor`), as `StoryPassage` shows a resolution's: each under its guide heading,
- * open where the log settles that the players read it and closed where only the table can tell
- * (each investigator's own blanket or Poisoned weakness, an answer still to give), with the guide's
- * pages they span as the source. `fallback` stands in as for `StoryPassage`, and a section with no
- * story under its heading is left out.
+ * One story section of an interlude (`SectionToRead`), as `StoryPassage` shows a resolution's,
+ * under its guide heading: open where the log settles that the players read it and closed where
+ * only the table can tell (each investigator's own blanket or Poisoned weakness). `fallback`
+ * stands in as for `StoryPassage`, and for a section with no story under its heading.
  */
-export function InterludeStory({
-  interludeId,
-  log,
+export function SectionStory({
+  section,
   fallback,
 }: {
-  readonly interludeId: InterludeId;
-  readonly log: CampaignLog;
+  readonly section: SectionToRead;
   readonly fallback: ReactNode;
 }) {
-  const sections = loadSettings().storyText === 'guide' ? sectionsFor(interludeId, log) : [];
-  const texts = useStoryTexts(sections.map(({ found }) => found));
-  const shown = sections.flatMap((section, index) => {
-    const paragraphs = texts?.[index];
-    return paragraphs ? [{ ...section, paragraphs }] : [];
-  });
-  const first = shown[0];
-  if (!first) return <>{fallback}</>;
+  const { found, open } = section;
+  const paragraphs = useStoryTexts(loadSettings().storyText === 'guide' ? [found] : [])?.[0];
+  if (!paragraphs) return <>{fallback}</>;
   return (
     <figure>
-      {shown.map(({ found, open, paragraphs }) => (
-        <details key={nameOf(found)} open={open}>
-          <summary>{found.passage.heading}</summary>
-          <blockquote cite={guidePageUrl(found)}>
-            <Paragraphs paragraphs={paragraphs} />
-          </blockquote>
-        </details>
-      ))}
-      <Source
-        found={first.found}
-        lastPage={Math.max(...shown.map(({ found }) => found.passage.page))}
-      />
+      <details open={open}>
+        <summary>{found.passage.heading}</summary>
+        <blockquote cite={guidePageUrl(found)}>
+          <Paragraphs paragraphs={paragraphs} />
+        </blockquote>
+      </details>
+      <Source found={found} />
     </figure>
   );
 }

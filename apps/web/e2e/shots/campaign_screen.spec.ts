@@ -208,6 +208,10 @@ test("The Forgotten Age's investigator column, its supplies on a line of their o
   await page.getByRole('button', { name: 'Next' }).click();
   await page.getByRole('button', { name: 'Start game' }).click();
   await page.getByRole('button', { name: 'Read the interlude Prologue' }).click();
+  await page
+    .getByRole('dialog', { name: 'Prologue' })
+    .getByRole('button', { name: 'Next' })
+    .click();
   const shop = page.getByRole('dialog', { name: 'Into the campaign log' });
   for (const supply of ['Canteen', 'Compass', 'Binoculars']) {
     await shop.getByRole('checkbox', { name: new RegExp(`^${supply}`) }).check();

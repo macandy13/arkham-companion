@@ -1014,3 +1014,82 @@ describe('applyInterlude', () => {
     ).toEqual({ code: 'interludeAlreadyPlayed', interludeId: theSurvivors });
   });
 });
+
+describe('walkInterlude (Roland and Daisy after the first scenario)', () => {
+  const flag = (key: string): InterludeStep => ({
+    kind: 'record',
+    key,
+    value: { kind: 'flag', value: true },
+  });
+  const recorded = (key: string) => ({
+    kind: 'command',
+    command: { type: 'RecordStory', key, value: { kind: 'flag', value: true } },
+  });
+  const campOrRoad: InterludeStep = {
+    kind: 'decide',
+    questionKey: 'interlude.where',
+    options: [
+      { labelKey: 'interlude.camp', steps: [flag('madeCamp')] },
+      { labelKey: 'interlude.road', steps: [flag('tookTheRoad')] },
+    ],
+  };
+  const marchThenChoose = interludeOf(flag('marched'), campOrRoad, flag('arrived'));
+
+  it('stops at the unanswered question, keeping the changes of the steps before it', () => {
+    const walk = campaign.walkInterlude(afterFirstScenario, marchThenChoose, []);
+
+    expect(walk).toEqual({
+      changes: [recorded('marched')],
+      stepEnds: [1, 1],
+      answerEnds: [0, 0],
+      question: { questionKey: 'interlude.where', options: ['interlude.camp', 'interlude.road'] },
+    });
+  });
+
+  it('ends each top-level step where its changes and answers end once the question is answered', () => {
+    const road = 1;
+
+    const walk = campaign.walkInterlude(afterFirstScenario, marchThenChoose, [road]);
+
+    expect(walk).toEqual({
+      changes: [recorded('marched'), recorded('tookTheRoad'), recorded('arrived')],
+      stepEnds: [1, 2, 3],
+      answerEnds: [0, 1, 1],
+    });
+  });
+
+  it('ends the steps within the changes that are left once an investigator is eliminated', () => {
+    const daisyGoesInsane: InterludeStep = {
+      kind: 'addTrauma',
+      to: 'each',
+      trauma: 'mental',
+      amount: 1,
+    };
+    const insaneDaisy = {
+      ...afterFirstScenario,
+      investigators: [rolandMember, { ...daisyMember, mentalTrauma: 8 }],
+    };
+
+    const walk = campaign.walkInterlude(
+      insaneDaisy,
+      interludeOf(daisyGoesInsane, { kind: 'awardXp', to: 'each', amount: 2 }),
+      [],
+    );
+
+    expect(walk).toEqual({
+      changes: [
+        {
+          kind: 'command',
+          command: { type: 'AddTrauma', code: rolandMember.code, kind: 'mental', amount: 1 },
+        },
+        {
+          kind: 'command',
+          command: { type: 'AddTrauma', code: daisyMember.code, kind: 'mental', amount: 1 },
+        },
+        { kind: 'command', command: { type: 'AwardXp', code: rolandMember.code, amount: 2 } },
+      ],
+      stepEnds: [2, 3],
+      answerEnds: [0, 0],
+    });
+  });
+});

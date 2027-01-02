@@ -45,7 +45,7 @@ test('the story passage of a resolution, from the campaign guide', async ({
   ).toBeVisible();
 });
 
-test('the story sections of an interlude, from the campaign guide', async ({
+test('an interlude walks through the guide’s sections, each followed by what it asks', async ({
   page,
   pictureOf,
   isMobile,
@@ -57,11 +57,15 @@ test('the story sections of an interlude, from the campaign guide', async ({
   );
   await page.getByRole('button', { name: 'Read the interlude Restless Nights' }).click();
   const dialog = page.locator('#interlude');
-  pictureOf(dialog);
 
   await expect(dialog.getByRole('link', { name: /campaign guide, page 7/ })).toBeVisible();
   const sleep = dialog.getByRole('group').filter({ hasText: 'Restful Sleep' });
   await expect(sleep.getByRole('blockquote')).toBeHidden();
   await sleep.getByText('Restful Sleep', { exact: true }).click();
   await expect(sleep.getByRole('blockquote')).toContainText(inventedStory('Restful Sleep'));
+
+  await dialog.getByRole('button', { name: 'Next' }).click();
+  await expect(dialog.getByText('Tossing and Turning', { exact: true })).toBeVisible();
+  await expect(dialog.getByRole('group', { name: 'Pick one' })).toBeVisible();
+  pictureOf(dialog);
 });

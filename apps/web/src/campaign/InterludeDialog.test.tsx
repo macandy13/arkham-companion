@@ -14,6 +14,7 @@ import {
   type InterludeDefinition,
   type SupplyShop,
 } from '@arkham/engine';
+import { theForgottenAge } from '@arkham/scenarios';
 import { initI18n } from '../i18n';
 import { InterludeDialog } from './InterludeDialog';
 
@@ -95,5 +96,89 @@ describe('InterludeDialog with a supply shop', () => {
         { type: 'GainSupplies', code: roland, supply: rope, count: 1 },
       ],
     ]);
+  });
+});
+
+describe('InterludeDialog walking through Expedition’s End (Roland recovered the relic)', () => {
+  beforeAll(async () => {
+    await initI18n('en');
+  });
+  afterEach(cleanup);
+
+  const expeditionsEnd = theForgottenAge.interludes?.find(
+    ({ id }) => id === interludeId('expeditions-end'),
+  );
+  const relicRecovered: CampaignLog = {
+    ...rolandAlone,
+    story: { investigatorsRecoveredTheRelic: { kind: 'flag', value: true } },
+  };
+  const open = () => {
+    const written: CampaignCommand[][] = [];
+    if (!expeditionsEnd) throw new Error('The Forgotten Age has no Expedition’s End.');
+    render(
+      <InterludeDialog
+        log={relicRecovered}
+        interlude={expeditionsEnd}
+        storyKey="story.theForgottenAge"
+        busy={false}
+        failed={false}
+        onWrite={(commands) => written.push([...commands])}
+        onLater={() => {}}
+      />,
+    );
+    return written;
+  };
+  const next = () => fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+  const hideIt = () =>
+    fireEvent.click(screen.getByRole('radio', { name: /hide it with Harlan Earnstone/ }));
+  const reads = (heading: string, page: number) =>
+    screen.getByText(`Read ${heading} aloud from page ${page} of the campaign guide.`);
+
+  it('asks where the relic goes right after the first section', () => {
+    open();
+
+    expect(reads('Expedition’s End 1', 10)).toBeTruthy();
+    expect(screen.getByRole('radio', { name: /give it to Alejandro/ })).toBeTruthy();
+  });
+
+  it('goes on with the section the answer picks, then the last one, then what it writes', () => {
+    const written = open();
+
+    hideIt();
+    next();
+    expect(reads('Expedition’s End 3', 11)).toBeTruthy();
+    next();
+    expect(reads('Expedition’s End 4', 11)).toBeTruthy();
+    next();
+    fireEvent.click(screen.getByRole('button', { name: 'Write into the log' }));
+
+    expect(written).toEqual([
+      [
+        {
+          type: 'RecordStory',
+          key: 'gaveRelicToHarlan',
+          value: { kind: 'flag', value: true },
+        },
+        {
+          type: 'RecordStory',
+          key: 'alejandroOnHisOwn',
+          value: { kind: 'flag', value: true },
+        },
+      ],
+    ]);
+  });
+
+  it('asks the question again, still on the answer given, when going back to its section', () => {
+    open();
+
+    hideIt();
+    next();
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+
+    expect(reads('Expedition’s End 1', 10)).toBeTruthy();
+    expect(
+      screen.getByRole<HTMLInputElement>('radio', { name: /hide it with Harlan Earnstone/ })
+        .checked,
+    ).toBe(true);
   });
 });
