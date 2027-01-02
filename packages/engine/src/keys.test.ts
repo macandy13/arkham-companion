@@ -32,7 +32,6 @@ import {
   PlayTable,
   whenAdvanced,
   whenRevealed,
-  type InstanceId,
   type InvestigatorId,
   type Key,
   type KeyPlace,
