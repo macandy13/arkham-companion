@@ -116,6 +116,41 @@
 }
 
 /*
+ * Where a change came from (MT.3): the place it left, outlined faint and dashed like a spot just
+ * emptied, and a dashed trail from there to the note's place, over the whole screen.
+ */
+[data-part='pinned-origin'] {
+  position: fixed;
+  inset-inline-start: var(--ring-left);
+  inset-block-start: var(--ring-top);
+  inline-size: var(--ring-width);
+  block-size: var(--ring-height);
+  z-index: var(--layer-bubble);
+  border: var(--border-width) dashed var(--color-accent);
+  border-radius: var(--radius);
+  opacity: var(--pinned-origin-opacity);
+  pointer-events: none;
+}
+
+[data-part='pinned-trails'] {
+  position: fixed;
+  inset: 0;
+  z-index: var(--layer-bubble);
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+[data-part='pinned-trails'] > line {
+  stroke: var(--color-accent);
+  stroke-width: var(--pinned-trail-width);
+  stroke-dasharray: var(--pinned-trail-dash);
+  stroke-linecap: round;
+  filter: drop-shadow(var(--turn-glow));
+}
+
+/*
  * A place the map has panned out of view (MT.2): an arrow on the map's edge, pointing beyond it
  * towards the place (`data-side`), drawn as a wedge in the accent colour where the ring would be.
  */

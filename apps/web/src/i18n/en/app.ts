@@ -2062,7 +2062,17 @@ export const appTexts = {
     newEntryHint: 'Write an entry…',
     write: 'Write',
     startTally: 'Tally',
-    writeIn: 'Write in',
+    newName: 'New name on {{sheet}}',
+    newNameHint: 'Add a name…',
+    note: 'Note',
+    noteOn: 'Note on {{sheet}}',
+    tableNote: 'Table note',
+    tableNoteOn: 'Table note on {{sheet}}',
+    tableNoteLine: 'New line on the table note on {{sheet}}',
+    tableNoteWords: 'Table note on {{sheet}}: {{lines}}',
+    tableNoteEmpty: 'Table note on {{sheet}} cleared',
+    addLine: 'Add',
+    takeOff: 'Take “{{line}}” off the note',
     fallen: 'Killed and Insane Investigators',
     fallenAs: '{{name}} – {{fate}}',
     chaosBag: 'Chaos Bag',
@@ -2113,6 +2123,7 @@ export const appTexts = {
   },
   storyPassage: {
     source: '{{campaign}} campaign guide, page {{page}}.',
+    sourcePages: '{{campaign}} campaign guide, pages {{first}}–{{last}}.',
     copyright: 'Story text © Fantasy Flight Games, loaded from their website.',
   },
   resolution: {
@@ -2188,6 +2199,15 @@ export const appTexts = {
       'The campaign log refused these changes, so nothing was written. Check the choices and try again.',
     later: 'Not yet',
     write: 'Write into the log',
+    sum: {
+      heading: 'Experience',
+      emptyDisplay: 'No cards in the victory display',
+      victory: 'Victory points',
+      printed: 'Bonus from the resolution',
+      perCard: 'For the cards the resolution counts',
+      plus: '+{{count}}',
+      total: 'Experience each',
+    },
   },
   nextScenario: {
     replace: {
@@ -2240,7 +2260,9 @@ export const appTexts = {
       chaosTokensRemoved: 'All {{tokens}} tokens leave the chaos bag for the campaign',
       keysSetAside: '{{keys}} tokens from the collection are set aside as keys',
       colouredKeysSetAside: 'The {{keys}} keys are set aside face up',
-      keysTakenByChoice: 'An investigator of your choice takes control of the {{keys}} key',
+      keysTakenByChoice_one: 'An investigator of your choice takes control of the {{keys}} key',
+      keysTakenByChoice_other:
+        'For each of the {{keys}} keys, an investigator of your choice takes control of it',
       keysSetAsideFaceDown:
         'The {{keys}} keys are set aside face down, shuffled so nobody knows which is which',
       startClues_one: 'Each investigator begins with {{count}} clue',

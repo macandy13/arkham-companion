@@ -2,11 +2,13 @@
  * Pure helpers behind the PR screencasts and screenshots: read which committed goldens
  * (`e2e/__screenshots__`) a PR changes, name their tests from a `playwright test --list` report,
  * pick the flow videos out of the recording's report, build the ffmpeg arguments that turn the
- * videos into GIFs, and render the Markdown section the preview workflow writes into the PR
- * description.
+ * videos into GIFs, and render the gallery page of the changed screens and the one-line section
+ * the preview workflow writes into the PR description.
  * The side effects (git, ffmpeg, files) live in `cli.ts`.
  */
 import { createHash } from 'node:crypto';
+// A path, not `@arkham/util`: the preview workflow runs the CLI with plain node.
+import { countOf, escapeHtml, withoutTrailing } from '../../../../packages/util/src/string.ts';
 
 /**
  * Delay Playwright adds before every action while recording (`slowMo`), so a viewer can
@@ -404,22 +406,19 @@ export function gifArgs({ input, output }: { input: string; output: string }): s
 }
 
 /**
- * The Markdown section (including its markers): every shot whose golden the PR changes, its
- * desktop and phone goldens side by side, before above after, then every changed flow with an
- * inline GIF and a link to the player page, which plays the full-quality video with pause,
- * seeking and speed, and by name the changed flows past {@link SCREENCAST_LIMIT} (`moreFlows`);
+ * The description's section (including its markers): one line that counts the shots and flows
+ * whose goldens the PR changes and links the gallery page (`galleryPage`) on Pages (`baseUrl`);
  * just the markers when the PR changes no golden, which empties a section an earlier push wrote.
- * Pictures are linked from `pictureBaseUrl` (the gh-pages branch on raw.githubusercontent.com,
- * which serves a push at once, while Pages takes a minute or more to deploy it; the workflow pins
- * the branch to the commit it pushed), the player from `baseUrl` (Pages, the only host that
- * serves it as a page). `version` (the commit) is appended as a query string because the file
- * names stay the same across pushes and GitHub's image proxy and Pages cache by URL.
+ * The goldens themselves stay out of the description: a change to something every screen shows
+ * rewrote some sixty goldens, and their tables passed GitHub's 65,536 characters for a
+ * description. The review tour shows the two or three pictures that matter. `version` (the
+ * commit) is appended as a query string because the page's name stays the same across pushes
+ * and Pages caches by URL.
  */
 export function renderSection({
   flows,
   shots,
   baseUrl,
-  pictureBaseUrl,
   version,
   moreFlows = [],
 }: {
@@ -427,32 +426,60 @@ export function renderSection({
   shots: readonly Screenshot[];
   moreFlows?: readonly string[];
   baseUrl: string;
-  pictureBaseUrl: string;
   version: string;
 }): string {
+  const flowCount = flows.length + moreFlows.length;
   // The markers stay, so a later push can fill them.
-  if (flows.length === 0 && shots.length === 0 && moreFlows.length === 0)
-    return [SECTION_START, SECTION_END].join('\n');
-  const withSlash = (url: string) => (url.endsWith('/') ? url : `${url}/`);
-  const base = withSlash(baseUrl);
-  const pictures = withSlash(pictureBaseUrl);
+  if (shots.length === 0 && flowCount === 0) return [SECTION_START, SECTION_END].join('\n');
+  const counts = [
+    ...(shots.length > 0 ? [countOf(shots.length, 'screenshot')] : []),
+    ...(flowCount > 0 ? [countOf(flowCount, 'flow')] : []),
+  ].join(' and ');
+  const gallery = `${withoutTrailing(baseUrl, '/')}/${GALLERY_PAGE}?v=${version}`;
+  return [
+    SECTION_START,
+    `_This PR changes ${counts} as of ${version}: [see them before and after](${gallery}). From the PR preview workflow, updated on every push that changes \`apps/web\`._`,
+    SECTION_END,
+  ].join('\n\n');
+}
+
+/** The gallery's file name next to the pictures and recordings. */
+export const GALLERY_PAGE = 'gallery.html';
+
+/**
+ * The gallery page for one push, published next to its pictures and recordings, so every link
+ * in it is relative: every shot whose golden the PR changes, its desktop and phone goldens side
+ * by side, before above after, then every changed flow with its GIF and a link to the player page,
+ * which plays the full-quality video with pause, seeking and speed, and by name the changed flows
+ * past {@link SCREENCAST_LIMIT} (`moreFlows`).
+ */
+export function galleryPage({
+  flows,
+  shots,
+  version,
+  moreFlows = [],
+}: {
+  flows: readonly FlowVideo[];
+  shots: readonly Screenshot[];
+  moreFlows?: readonly string[];
+  version: string;
+}): string {
   const missing: Readonly<Record<GoldenSide, string>> = { before: 'New', after: 'Removed' };
   const shotEntries = shots.map((shot) => {
-    // HTML rather than a Markdown table: only `width` keeps both pictures side by side at sizes that match.
+    // Only `width` keeps both pictures side by side at sizes that match.
     const cell = (device: ShotDevice, side: GoldenSide) => {
       const { label, width } = SHOT_DEVICES[device];
       const pair = shot.pictures[device];
       if (!pair) return '<td>Unchanged</td>';
       if (!pair[side]) return `<td>${missing[side]}</td>`;
-      const src = `${pictures}${shotFile(shot.slug, device, side)}?v=${version}`;
-      return `<td><img src="${src}" alt="${label} ${side}" width="${width}"></td>`;
+      const src = `${shotFile(shot.slug, device, side)}?v=${version}`;
+      return `<td><img src="${escapeHtml(src)}" alt="${label} ${side}" width="${width}"></td>`;
     };
     const row = (side: GoldenSide, label: string) =>
       `<tr><th>${label}</th>${SHOT_DEVICE_NAMES.map((device) => cell(device, side)).join('')}</tr>`;
     const headings = SHOT_DEVICE_NAMES.map((device) => `<th>${SHOT_DEVICES[device].label}</th>`);
     return [
-      `### ${shot.title}`,
-      '',
+      `<h3>${escapeHtml(shot.title)}</h3>`,
       '<table>',
       `<tr><th></th>${headings.join('')}</tr>`,
       row('before', 'Before'),
@@ -461,26 +488,43 @@ export function renderSection({
     ].join('\n');
   });
   const flowEntries = flows.map((flow) => {
-    const heading = `### ${flow.title}`;
-    if (!flow.videoPath) return `${heading}\n\n_Not recorded: the flow failed, see the E2E check._`;
-    const gif = `${pictures}${flow.slug}.gif?v=${version}`;
-    const player = `${base}player.html?flow=${flow.slug}&v=${version}&speed=${1 / SCREENCAST_SLOWDOWN}`;
-    return `${heading}\n\n![${flow.title}](${gif})\n\n[Play with pause and speed controls](${player})`;
+    const heading = `<h3>${escapeHtml(flow.title)}</h3>`;
+    if (!flow.videoPath)
+      return `${heading}\n<p>Not recorded: the flow failed, see the E2E check.</p>`;
+    const gif = escapeHtml(`${flow.slug}.gif?v=${version}`);
+    const player = escapeHtml(
+      `player.html?flow=${flow.slug}&v=${version}&speed=${1 / SCREENCAST_SLOWDOWN}`,
+    );
+    return `${heading}\n<p><img src="${gif}" alt="${escapeHtml(flow.title)}"></p>\n<p><a href="${player}">Play with pause and speed controls</a></p>`;
   });
-  const intro = `_The goldens this PR changes, as of ${version}, from the PR preview workflow; updated on every push that changes \`apps/web\`._`;
-  return [
-    SECTION_START,
-    intro,
-    ...(shots.length > 0 ? ['## Screenshots', ...shotEntries] : []),
-    ...(flows.length > 0 || moreFlows.length > 0 ? ['## Screencasts', ...flowEntries] : []),
-    ...(moreFlows.length > 0
+  const more =
+    moreFlows.length > 0
       ? [
-          `_Also changed, not recorded (at most ${SCREENCAST_LIMIT} per push): ${moreFlows.join('; ')}._`,
+          `<p>Also changed, not recorded (at most ${SCREENCAST_LIMIT} per push): ${escapeHtml(moreFlows.join('; '))}.</p>`,
         ]
-      : []),
-    SECTION_END,
-  ].join('\n\n');
+      : [];
+  return [
+    '<!doctype html>',
+    '<html lang="en">',
+    '<head>',
+    '<meta charset="utf-8">',
+    '<meta name="viewport" content="width=device-width, initial-scale=1">',
+    `<title>Changed screens as of ${escapeHtml(version)}</title>`,
+    `<style>${GALLERY_CSS}</style>`,
+    '</head>',
+    '<body>',
+    `<h1>Changed screens as of ${escapeHtml(version)}</h1>`,
+    ...(shots.length > 0 ? ['<h2>Screenshots</h2>', ...shotEntries] : []),
+    ...(flows.length > 0 || moreFlows.length > 0 ? ['<h2>Screencasts</h2>', ...flowEntries] : []),
+    ...more,
+    '</body>',
+    '</html>',
+    '',
+  ].join('\n');
 }
+
+const GALLERY_CSS =
+  ':root{color-scheme:light dark;font-family:system-ui,sans-serif}body{margin:0 auto;padding:1rem;max-width:1200px}img{max-width:100%;height:auto}th{text-align:left}';
 
 /** The placeholder in `player.html` that `playerPage` replaces with the recorded flows. */
 export const PLAYER_PLACEHOLDER = "/* recorded flows */ { version: '', flows: {} }";

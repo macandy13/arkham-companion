@@ -505,6 +505,135 @@
   color: var(--color-print);
 }
 
+/* A name list's own ruled line for one more name, in pen like the names the campaign wrote. */
+#campaign-log > [data-sheet='nameList'] > form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+#campaign-log > [data-sheet='nameList'] > form > input {
+  flex: 1 0 100%;
+  min-width: 0;
+  height: var(--notepad-line);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-pen);
+  font-family: var(--font-family-hand);
+  font-size: var(--font-size-hand);
+}
+
+#campaign-log > [data-sheet='nameList'] > form > input::placeholder {
+  color: var(--color-print);
+  font-style: italic;
+}
+
+#campaign-log > [data-sheet='nameList'] > form > button {
+  min-height: var(--button-compact);
+  color: var(--color-print);
+}
+
+/* The Note button that sticks a table note on a sheet sits at the right of its heading. */
+#campaign-log > section > [data-part='table-note'] {
+  position: absolute;
+  top: var(--space-4);
+  right: var(--space-3);
+  min-height: var(--button-compact);
+  color: var(--color-print);
+  font-size: var(--font-size-note);
+}
+
+#campaign-log > section:has(> [data-part='table-note']) > h2 {
+  padding-right: var(--note-button-room);
+}
+
+/* The table note: a yellow sticky note taped on, crooked, in the players' own hand. */
+#campaign-log > section > aside {
+  position: relative;
+  width: var(--sticky-width);
+  margin: var(--space-3) 0 0 auto;
+  padding: var(--space-2) var(--space-3);
+  background: var(--sticky-paper);
+  box-shadow: var(--sticky-shadow);
+  transform: rotate(var(--sticky-tilt));
+  color: var(--sticky-ink);
+}
+
+/* Every other sheet's note leans the other way, so the notes don't look printed in a row. */
+#campaign-log > section:nth-of-type(even) > aside {
+  transform: rotate(calc(-1 * var(--sticky-tilt)));
+}
+
+#campaign-log > section > aside::before {
+  content: '';
+  position: absolute;
+  top: calc(-1 * var(--space-2));
+  left: var(--sticky-tape-left);
+  width: var(--sticky-tape-width);
+  height: var(--sticky-tape-height);
+  background: var(--sticky-tape);
+  transform: rotate(calc(-2 * var(--sticky-tilt)));
+}
+
+#campaign-log > section > aside > h3 {
+  margin: 0;
+  font-family: var(--font-family-log-label);
+  font-size: var(--font-size-log-label);
+  font-style: italic;
+  font-weight: normal;
+  letter-spacing: var(--log-label-tracking);
+  text-transform: uppercase;
+}
+
+#campaign-log > section > aside > ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-family-hand);
+  font-size: var(--font-size-sticky);
+}
+
+/* Handwritten lines, not the home screen's framed `#app > main ul > li` cards. */
+#campaign-log > section > aside > ul > li {
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
+#campaign-log > section > aside > ul > li > button {
+  margin-inline-start: var(--space-2);
+  font-family: var(--font-family);
+  line-height: 1;
+  vertical-align: middle;
+}
+
+#campaign-log > section > aside > form {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+#campaign-log > section > aside > form > input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-bottom: var(--pencil-line);
+  background: none;
+  color: var(--sticky-ink);
+  font-family: var(--font-family-hand);
+  font-size: var(--font-size-sticky);
+}
+
+#campaign-log > section > aside > form > button {
+  min-height: var(--button-compact);
+  color: var(--sticky-ink);
+}
+
 #campaign-log del {
   text-decoration-thickness: var(--sheet-ink-width);
 }

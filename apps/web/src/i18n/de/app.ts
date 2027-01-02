@@ -2090,7 +2090,17 @@ export const appTexts = {
     newEntryHint: 'Einen Eintrag schreiben…',
     write: 'Schreiben',
     startTally: 'Strichliste',
-    writeIn: 'Eintragen in',
+    newName: 'Neuer Name in {{sheet}}',
+    newNameHint: 'Einen Namen eintragen…',
+    note: 'Notiz',
+    noteOn: 'Notiz zu {{sheet}}',
+    tableNote: 'Tischnotiz',
+    tableNoteOn: 'Tischnotiz zu {{sheet}}',
+    tableNoteLine: 'Neue Zeile auf der Tischnotiz zu {{sheet}}',
+    tableNoteWords: 'Tischnotiz zu {{sheet}}: {{lines}}',
+    tableNoteEmpty: 'Tischnotiz zu {{sheet}} geleert',
+    addLine: 'Hinzufügen',
+    takeOff: '„{{line}}“ von der Notiz nehmen',
     fallen: 'Getötete und wahnsinnige Ermittler',
     fallenAs: '{{name}} – {{fate}}',
     chaosBag: 'Chaosbeutel',
@@ -2141,6 +2151,7 @@ export const appTexts = {
   },
   storyPassage: {
     source: 'Kampagnenbuch {{campaign}}, Seite {{page}}.',
+    sourcePages: 'Kampagnenbuch {{campaign}}, Seiten {{first}}–{{last}}.',
     copyright: 'Erzähltext © Fantasy Flight Games, von ihrer Website geladen.',
   },
   resolution: {
@@ -2216,6 +2227,15 @@ export const appTexts = {
       'Das Kampagnenlogbuch hat diese Änderungen abgelehnt, es wurde nichts eingetragen. Prüft die Auswahl und versucht es erneut.',
     later: 'Noch nicht',
     write: 'Ins Logbuch eintragen',
+    sum: {
+      heading: 'Erfahrung',
+      emptyDisplay: 'Keine Karten in der Siegpunktanzeige',
+      victory: 'Siegpunkte',
+      printed: 'Bonus aus der Auflösung',
+      perCard: 'Für die Karten, die die Auflösung zählt',
+      plus: '+{{count}}',
+      total: 'Erfahrung für jeden',
+    },
   },
   nextScenario: {
     replace: {
@@ -2268,8 +2288,10 @@ export const appTexts = {
       chaosTokensRemoved: 'Alle Marker {{tokens}} verlassen den Chaosbeutel für die Kampagne',
       keysSetAside: 'Marker {{keys}} aus der Sammlung werden als Schlüssel beiseitegelegt',
       colouredKeysSetAside: 'Die Schlüssel {{keys}} werden offen beiseitegelegt',
-      keysTakenByChoice:
+      keysTakenByChoice_one:
         'Ein Ermittler eurer Wahl übernimmt die Kontrolle über den Schlüssel {{keys}}',
+      keysTakenByChoice_other:
+        'Für jeden der Schlüssel {{keys}} übernimmt ein Ermittler eurer Wahl die Kontrolle über ihn',
       keysSetAsideFaceDown:
         'Die Schlüssel {{keys}} werden verdeckt beiseitegelegt und gemischt, sodass niemand weiß, welcher welcher ist',
       startClues_one: 'Jeder Ermittler beginnt mit {{count}} Hinweis',

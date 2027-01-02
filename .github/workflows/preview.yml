@@ -3,11 +3,13 @@ name: PR preview
 # Builds every PR and publishes it to
 # https://macandy13.github.io/arkham-companion/pr-preview/pr-<number>/
 # The action comments the link on the PR and removes the preview when the PR closes.
-# When apps/web changes, the PR description's screencast section shows the committed goldens
-# (apps/web/e2e/__screenshots__) the PR changes: each changed screenshot before and after, and a
-# recording of each flow whose end-state golden changed (see docs/automation.md). They are
-# published next to the preview (pr-<number>/screencasts/), so they are removed with it. A PR's
-# goldens change when update-screenshots.yml commits them, so the section fills on that push.
+# When apps/web changes, a gallery page shows the committed goldens (apps/web/e2e/__screenshots__)
+# the PR changes: each changed screenshot before and after, and a recording of each flow whose
+# end-state golden changed (see docs/automation.md). The PR description's screencast section is one
+# line that counts them and links the gallery, since the pictures themselves could pass GitHub's
+# limit for a description. They are published next to the preview (pr-<number>/screencasts/), so
+# they are removed with it. A PR's goldens change when update-screenshots.yml commits them, so the
+# section fills on that push.
 # PRs from forks are skipped (no write token).
 
 on:
@@ -184,7 +186,6 @@ jobs:
         run: >-
           node scripts/screencast/cli.ts render screencasts/list.json HEAD^1 HEAD screencasts/recording.json screencasts/out
           "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/pr-preview/pr-${{ github.event.number }}/screencasts/"
-          "https://raw.githubusercontent.com/${{ github.repository }}/gh-pages/pr-preview/pr-${{ github.event.number }}/screencasts/"
           "${HEAD_SHA::7}"
         env:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
@@ -201,19 +202,12 @@ jobs:
           source-dir: apps/web/dist
           preview-branch: gh-pages
           umbrella-dir: pr-preview
-      # The description's pictures come from the gh-pages branch itself (raw.githubusercontent.com),
-      # which serves the push above at once, so it is updated without waiting for the Pages build;
-      # only the player link starts working once Pages has deployed (a minute or two). The raw host
-      # caches a branch URL for 5 minutes whatever its query string, so the links name the commit
-      # just pushed (a later one from another PR's preview holds these files too).
+      # The gallery link starts working once Pages has deployed the push above (a minute or two).
       - if: hashFiles('apps/web/screencasts/out/section.md') != ''
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.number }}
         run: |
-          PAGES_COMMIT=$(git ls-remote origin refs/heads/gh-pages | cut -f1)
-          [ -n "$PAGES_COMMIT" ] || { echo "::error::No gh-pages branch to link the pictures from."; exit 1; }
-          sed -i "s#/gh-pages/pr-preview/#/$PAGES_COMMIT/pr-preview/#g" apps/web/screencasts/out/section.md
           gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq '.body // ""' > "$RUNNER_TEMP/body.md"
           node apps/web/scripts/screencast/cli.ts splice "$RUNNER_TEMP/body.md" apps/web/screencasts/out/section.md > "$RUNNER_TEMP/new-body.md"
           gh api --method PATCH "repos/$GITHUB_REPOSITORY/pulls/$PR" -F "body=@$RUNNER_TEMP/new-body.md" --silent

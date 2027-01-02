@@ -368,6 +368,13 @@ export const theForgottenAgeTexts = {
         enough: '10 or more: nothing happens.',
         insane: 'Fewer than 10: you are driven insane.',
       },
+      handsOfTen: {
+        prompt: 'Does each surviving investigator hold 10 or more cards in hand?',
+        afterUpkeepDraw:
+          'Right after this round’s upkeep draw, before discarding down to hand size: did each surviving investigator hold 10 or more cards?',
+        notYet: 'Not yet.',
+        tenEach: 'Yes, 10 or more each: advance act 3.',
+      },
       repossession: {
         action: 'Draw 2 (1 clue)',
         prompt: 'Draw 2 cards, then count your hand. Is it more than your maximum hand size?',

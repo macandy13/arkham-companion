@@ -189,6 +189,35 @@ describe('CampaignHistoryDialog', () => {
     ]);
   });
 
+  it('names the table notes by the sheet they are stuck on', () => {
+    const history = historyOf(
+      started,
+      stored('jot', '2027-03-02T10:00:00Z', {
+        type: 'StoryRecorded',
+        key: 'tableNote:fallen',
+        value: { kind: 'list', entries: ['Roland went mad in the attic', 'Ask Kim'] },
+      }),
+      stored('clear', '2027-03-02T10:01:00Z', {
+        type: 'StoryRecorded',
+        key: 'tableNote:fallen',
+        value: { kind: 'list', entries: [] },
+      }),
+    );
+
+    expect(stepsOf(history).slice(1)).toEqual([
+      {
+        title: 'Changed by hand',
+        lines: [
+          'Table note on Killed and Insane Investigators: Roland went mad in the attic; Ask Kim',
+        ],
+      },
+      {
+        title: 'Changed by hand',
+        lines: ['Table note on Killed and Insane Investigators cleared'],
+      },
+    ]);
+  });
+
   it('heads the steps by the day they were written', () => {
     const history = historyOf(
       started,

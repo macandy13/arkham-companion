@@ -1,6 +1,6 @@
 /**
- * The one reading of a unified diff for the PR tooling: the review tour cuts its stops from it,
- * the review digest takes its added lines for diff coverage. Plain node runs these tools without
+ * The one reading of a unified diff for the PR tooling: the review digest takes its added lines
+ * for diff coverage. Plain node runs these tools without
  * an install, so they import this file by its path.
  */
 
@@ -24,7 +24,7 @@ const HUNK = /^@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@/;
 
 /**
  * Parses `git diff` output into its files by head path; a deleted file has no head path and is
- * left out, since a stop can only point at head lines.
+ * left out, since coverage counts only head lines.
  */
 export function parseDiff(diff: string): ReadonlyMap<string, FileDiff> {
   const files = new Map<

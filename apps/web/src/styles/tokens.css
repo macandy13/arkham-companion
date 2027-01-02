@@ -392,6 +392,10 @@
   --pinned-eye-lid: #7e5226;
   --pinned-eye-lid-rim: #f0c070;
   --pinned-eye-glint: rgb(255 250 235 / 45%);
+  /* The dashed trail from where a change came from to its note, and the faint outline left there (MT.3). */
+  --pinned-trail-width: 2px;
+  --pinned-trail-dash: 6 5;
+  --pinned-origin-opacity: 0.6;
   --pinned-notes-closes: 5s;
   /* The radio mark on a ruled line of the settings form ("What the app tells you", MD.3g). */
   --form-mark-size: 1.125rem;
@@ -1147,6 +1151,24 @@
    */
   --icon-paint-on-paper: linear-gradient(160deg, #8a5a26, #5a3512 45%, #2e1a08 75%, #6e4518);
   --icon-relief-on-paper: drop-shadow(0 1px 0 rgb(255 248 230 / 60%));
+  /*
+   * A card's dog-eared corner that turns it over (`TurnCorner`): the fold is the lower right half of
+   * a square, the paper's back darker at the crease, with the shadow it casts on the card along its
+   * edge. The shape cuts the square down to the fold and that shadow, so only they take a tap; its
+   * arrow sits in the fold's outer corner.
+   */
+  --turn-corner-size: 4.25rem;
+  --turn-corner-fold: linear-gradient(
+    135deg,
+    transparent 0 36%,
+    rgb(0 0 0 / 50%) 49.5%,
+    #b9a887 50%,
+    #e6d9bb 62%,
+    #f3ead4 100%
+  );
+  --turn-corner-shape: polygon(100% 0, 100% 100%, 0 100%, 0 76%, 76% 0);
+  --turn-corner-icon-size: 1.6rem;
+  --turn-corner-icon-inset: 0.45rem;
   /* An ally's slim row under the investigator's card (AllyRows) and the token faces in it. */
   --ally-row-height: 2.25rem;
   /*
@@ -1325,6 +1347,22 @@
     ),
     linear-gradient(#fbf8ec, #f1ead2);
   --sheet-shadow: drop-shadow(0 5px 6px rgb(0 0 0 / 45%));
+  /*
+   * The players' table note (MF.58): a yellow sticky note taped onto a sheet, a little crooked,
+   * so what the table jots down never looks like the campaign's own records.
+   */
+  --sticky-paper: linear-gradient(#f6e27a, #f1d65a);
+  --sticky-ink: #3d3318;
+  --sticky-tilt: 1.5deg;
+  --sticky-width: min(17rem, 85%);
+  --sticky-shadow: 0 6px 10px -4px rgb(0 0 0 / 55%);
+  --sticky-tape: rgb(255 255 255 / 45%);
+  --sticky-tape-width: 3.2rem;
+  --sticky-tape-left: 40%;
+  --sticky-tape-height: 1.1rem;
+  /* Room beside a sheet's heading for its Note button. */
+  --note-button-room: 4.5rem;
+  --font-size-sticky: 1.35rem;
   --sheet-rule-width: 1.5px;
   /* A line drawn by hand: a box, an underline, a tally stroke. */
   --sheet-ink-width: 2px;

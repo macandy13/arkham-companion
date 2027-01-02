@@ -8,9 +8,11 @@ import {
   record,
 } from '@arkham/engine';
 import { aLightInTheFog } from '../a_light_in_the_fog/scenario';
+import { DEVIL_REEF_MEMORIES } from '../devil_reef/cards';
 import { devilReef } from '../devil_reef/scenario';
 import { horrorInHighGear } from '../horror_in_high_gear/scenario';
 import { inTooDeep } from '../in_too_deep/scenario';
+import { intoTheMaelstrom } from '../into_the_maelstrom/scenario';
 import { theLairOfDagon } from '../the_lair_of_dagon/scenario';
 import { thePitOfDespair } from '../the_pit_of_despair/scenario';
 import {
@@ -24,6 +26,7 @@ import {
   INNSMOUTH_STORY,
   outForBlood,
   recovered,
+  THE_HORRIBLE_TRUTH,
   underlinedHideout,
   type InnsmouthMemory,
 } from './story';
@@ -205,6 +208,47 @@ export const HIDDEN_TRUTHS: InterludeDefinition = {
   ],
 };
 
+/** The translation keys of the epilogue's texts, below the campaign's story key. */
+const epilogueTexts = 'story.theInnsmouthConspiracy.epilogue';
+
+/** The fourteen memories the flashbacks of the campaign's scenarios can recover. */
+const ALL_FOURTEEN_MEMORIES = [
+  ...Object.values(INNSMOUTH_MEMORIES),
+  ...Object.values(DEVIL_REEF_MEMORIES),
+];
+
+/**
+ * The Innsmouth Conspiracy's epilogue, after Into the Maelstrom's R2, R4 or R5 (R3's endings, R6
+ * and R7, and R8 end the campaign, so it never comes up then): Epilogue 1, then "if all 14 of the
+ * following entries are noted under 'Recovered Memories', read Flashback XV" and record "the
+ * horrible truth" among them, else Epilogue 2. The investigators win the campaign either way. The
+ * story itself is the campaign guide's, so the players read it there.
+ */
+export const INNSMOUTH_EPILOGUE: InterludeDefinition = {
+  id: interludeId('the-innsmouth-conspiracy-epilogue'),
+  afterScenario: intoTheMaelstrom.id,
+  steps: [
+    { kind: 'byHand', textKey: `${epilogueTexts}.one` },
+    {
+      kind: 'when',
+      condition: {
+        kind: 'allOf',
+        conditions: ALL_FOURTEEN_MEMORIES.map(recovered),
+      },
+      then: [
+        { kind: 'byHand', textKey: `${epilogueTexts}.flashbackFifteen` },
+        {
+          kind: 'addToList',
+          key: INNSMOUTH_STORY.memoriesRecovered,
+          names: [THE_HORRIBLE_TRUTH],
+        },
+      ],
+      otherwise: [{ kind: 'byHand', textKey: `${epilogueTexts}.two` }],
+    },
+    { kind: 'endCampaign', result: 'won' },
+  ],
+};
+
 /** The Suspects of The Vanishing of Elina Harper whom the log can note as "out for blood". */
 const OUT_FOR_BLOOD = (
   [
@@ -218,17 +262,17 @@ const OUT_FOR_BLOOD = (
 ).map(outForBlood);
 
 /**
- * The Innsmouth Conspiracy, as far as it is imported: The Pit of Despair, Interlude I, Puzzle
- * Pieces, The Vanishing of Elina Harper, Interlude II, The Syzygy, In Too Deep, Devil Reef,
- * Interlude III, Beneath the Waves, Horror in High Gear, A Light in the Fog, The Lair of Dagon and
- * Interlude IV, Hidden Truths. Its bag is the campaign guide's, the same in every scenario. The
- * log lists the memories the flashbacks recovered ("Memories Recovered"), which later scenarios
- * count and read by name, and notes the mission's outcome, each Suspect out for blood, the Hideout
+ * The Innsmouth Conspiracy: The Pit of Despair, Interlude I, Puzzle Pieces, The Vanishing of Elina
+ * Harper, Interlude II, The Syzygy, In Too Deep, Devil Reef, Interlude III, Beneath the Waves,
+ * Horror in High Gear, A Light in the Fog, The Lair of Dagon, Interlude IV, Hidden Truths, Into the
+ * Maelstrom and the epilogue. Its bag is the campaign guide's, the same in every scenario. The log
+ * lists the memories the flashbacks recovered ("Memories Recovered"), which later scenarios count
+ * and read by name, and notes the mission's outcome, each Suspect out for blood, the Hideout
  * underlined under "Possible Hideouts", how In Too Deep ended, the tide and The Terror of Devil
  * Reef's fate, which story assets were brought to the lighthouse, whether the investigators
  * reached Falcon Point before sunrise, whether they possess the map of and the key to
- * Y'ha-nthlei, how The Lair of Dagon ended for the Order's ritual, Dagon and the gatekeeper, and
- * what Hidden Truths recorded.
+ * Y'ha-nthlei, how The Lair of Dagon ended for the Order's ritual, Dagon and the gatekeeper, what
+ * Hidden Truths recorded, and how Into the Maelstrom ended.
  */
 export const theInnsmouthConspiracy: CampaignDefinition = {
   id: campaignDefinitionId('the-innsmouth-conspiracy'),
@@ -240,9 +284,10 @@ export const theInnsmouthConspiracy: CampaignDefinition = {
     horrorInHighGear.id,
     aLightInTheFog.id,
     theLairOfDagon.id,
+    intoTheMaelstrom.id,
   ],
   chaosBag: thePitOfDespair.chaosBag,
-  interludes: [PUZZLE_PIECES, THE_SYZYGY, BENEATH_THE_WAVES, HIDDEN_TRUTHS],
+  interludes: [PUZZLE_PIECES, THE_SYZYGY, BENEATH_THE_WAVES, HIDDEN_TRUTHS, INNSMOUTH_EPILOGUE],
   log: {
     notes: [
       INNSMOUTH_STORY.theMissionFailed,
@@ -267,6 +312,14 @@ export const theInnsmouthConspiracy: CampaignDefinition = {
       INNSMOUTH_STORY.theGatekeeperHasBeenDefeated,
       INNSMOUTH_STORY.theGuardianOfYhanthleiIsDispatched,
       INNSMOUTH_STORY.theGatewayRecognizesYouAsItsRightfulKeeper,
+      INNSMOUTH_STORY.escapedYhanthlei,
+      INNSMOUTH_STORY.thePlotOfTheDeepOnesWasThwarted,
+      INNSMOUTH_STORY.theFloodHasBegun,
+      INNSMOUTH_STORY.agentHarpersMissionIsComplete,
+      INNSMOUTH_STORY.theRichesOfTheDeepAreLostForever,
+      INNSMOUTH_STORY.agentHarpersMissionIsCompleteAtWhatCost,
+      INNSMOUTH_STORY.theRichesOfTheDeepAreDestroyedAtWhatCost,
+      INNSMOUTH_STORY.theDeepOnesHaveFloodedTheEarth,
     ],
     sheets: [{ kind: 'nameList', record: INNSMOUTH_STORY.memoriesRecovered }],
   },

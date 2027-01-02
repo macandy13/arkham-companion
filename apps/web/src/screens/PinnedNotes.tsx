@@ -6,6 +6,7 @@ import type { LogLine } from '../log/gameLog';
 import { lengthInPixels } from './PaperBubble';
 import type { InstanceId, MapId } from '@arkham/engine';
 import { anchorOf, type Anchor } from './pinned_places';
+import { usePhone } from './usePhone';
 import './pinned_notes.css';
 
 /**
@@ -14,10 +15,21 @@ import './pinned_notes.css';
  */
 export const PINNED_NOTES_MS = 5000;
 
-/** The lines pinned to one place on the screen, in the order the step did them. */
+/**
+ * How many notes show at once, a wave (MT.4): a busy step changes more places than the table can
+ * take in at a glance, so the rest follow in the order the step did them, each wave for its own
+ * `PINNED_NOTES_MS`. Fewer on a phone, where two slips already cover much of the map.
+ */
+const PINNED_WAVE = { tablet: 4, phone: 2 } as const;
+
+/**
+ * The lines pinned to one place on the screen, in the order the step did them, and the places in
+ * sight their changes came from (MT.3), each outlined and joined to the note's place by a trail.
+ */
 interface Note {
   readonly anchor: Anchor;
   readonly lines: readonly LogLine[];
+  readonly origins: readonly Anchor[];
 }
 
 /**
@@ -25,9 +37,11 @@ interface Note {
  * self-closing notifications"): a paper slip beside each place the step changed, the agenda, an
  * investigator, a pile, a location, pointing at it while a ring lights it, the lines about that
  * place on it. The slips leave the board free and close by themselves after `PINNED_NOTES_MS`
- * (`onClosed`, as the page's Done would), a brass pocket watch in their corner running down; a press or the pointer
- * on one holds them all until it leaves. A tap on a slip opens the step's page (`onOpen`), to read
- * it whole or set something right by hand.
+ * (`onClosed`, as the page's Done would), a pocket watch on their corner running down; a press or
+ * the pointer on one holds them all until it leaves. A tap on a slip opens the step's page
+ * (`onOpen`), to read it whole or set something right by hand. More places than a wave holds
+ * (`PINNED_WAVE`) show in waves, one after the other; a tap anywhere off the notes moves on to the
+ * next wave at once, or closes the last.
  *
  * Every line needs a place on the screen (`anchorOf`: the place itself, the map's edge towards a
  * tile panned out of view, another map's tab, the middle of the line between two locations); when
@@ -69,35 +83,47 @@ export function PinnedNotes({
     return () => cancelAnimationFrame(frame);
   }, [lines]);
   const [held, setHeld] = useState(false);
+  const perWave = PINNED_WAVE[usePhone() ? 'phone' : 'tablet'];
+  const [wave, setWave] = useState(0);
   const closed = useRef(onClosed);
   useEffect(() => {
     closed.current = onClosed;
   });
-  // What is left of their time, kept across a hold, as their pocket watch stops while held too.
-  const left = useRef(PINNED_NOTES_MS);
+  // What is left of a wave's time, kept across a hold, as their pocket watch stops while held too;
+  // tied to its wave, so the next wave starts with its full time.
+  const left = useRef({ wave: 0, ms: PINNED_NOTES_MS });
+  const waves = notes === undefined ? 0 : Math.ceil(notes.length / perWave);
+  const onward = useRef(() => {});
+  useEffect(() => {
+    onward.current = () => {
+      left.current = { wave: wave + 1, ms: PINNED_NOTES_MS };
+      if (wave + 1 < waves) setWave(wave + 1);
+      else closed.current();
+    };
+  });
   useEffect(() => {
     if (notes === undefined || held) return;
     const started = performance.now();
-    const timer = setTimeout(() => closed.current(), left.current);
+    const timer = setTimeout(() => onward.current(), left.current.ms);
     return () => {
       clearTimeout(timer);
-      left.current -= performance.now() - started;
+      if (left.current.wave === wave) left.current.ms -= performance.now() - started;
     };
-  }, [notes, held]);
-  // A resize or a scroll moves the places under the notes, so each note follows its own.
-  const [, setMoved] = useState(0);
+  }, [notes, held, wave]);
+  const section = useRef<HTMLElement>(null);
   useEffect(() => {
-    const moved = () => setMoved((count) => count + 1);
-    window.addEventListener('resize', moved);
-    document.addEventListener('scroll', moved, true);
-    return () => {
-      window.removeEventListener('resize', moved);
-      document.removeEventListener('scroll', moved, true);
+    if (notes === undefined) return;
+    const skip = (event: PointerEvent) => {
+      if (event.target instanceof Node && section.current?.contains(event.target)) return;
+      onward.current();
     };
-  }, []);
+    document.addEventListener('pointerdown', skip);
+    return () => document.removeEventListener('pointerdown', skip);
+  }, [notes]);
   if (notes === undefined) return null;
   return createPortal(
     <section
+      ref={section}
       data-part="pinned-notes"
       aria-live="polite"
       {...(held && { 'data-held': true })}
@@ -105,8 +131,9 @@ export function PinnedNotes({
       onPointerLeave={() => setHeld(false)}
       onPointerDown={() => setHeld(true)}
     >
-      {notes.map((note, at) => (
-        <PinnedNote key={at} note={note} kicker={kicker} onOpen={onOpen} />
+      {notes.slice(wave * perWave, (wave + 1) * perWave).map((note, at) => (
+        // Keyed by the wave too, so each wave's watches start full.
+        <PinnedNote key={`${wave}:${at}`} note={note} kicker={kicker} onOpen={onOpen} />
       ))}
     </section>,
     document.body,
@@ -122,20 +149,31 @@ function notesOf(
   root: ParentNode,
   mapOf: (card: InstanceId) => MapId | undefined,
 ): readonly Note[] | undefined {
-  const notes: { anchor: Anchor; lines: LogLine[] }[] = [];
+  const notes: { anchor: Anchor; lines: LogLine[]; origins: Anchor[] }[] = [];
   for (const line of lines) {
     const anchor = line.place && anchorOf(line.place, root, mapOf);
     if (anchor === undefined) return undefined;
-    const note = notes.find((each) => each.anchor.key === anchor.key);
-    if (note) note.lines.push(line);
-    else notes.push({ anchor, lines: [line] });
+    const found = notes.find((each) => each.anchor.key === anchor.key);
+    const note = found ?? { anchor, lines: [], origins: [] };
+    if (!found) notes.push(note);
+    note.lines.push(line);
+    // Only a place that shows where it is gets a trail: an edge or a tab would point nowhere.
+    const origin = line.origin && anchorOf(line.origin, root, mapOf);
+    if (
+      origin?.mark.kind === 'ring' &&
+      origin.key !== anchor.key &&
+      !note.origins.some(({ key }) => key === origin.key)
+    )
+      note.origins.push(origin);
   }
   return notes;
 }
 
 /**
  * One note: the kicker over its lines on a slip below its place (above where there is no room
- * below), kept on the screen, its point on the place, and its mark: a ring around the place, or an arrow on the map's edge towards it. Placed
+ * below), kept on the screen, its point on the place, and its mark: a ring around the place, or an
+ * arrow on the map's edge towards it; a dashed outline on each place its changes came from, a trail
+ * from there to the place (MT.3). Placed
  * by custom properties, as a paper bubble is (`PaperBubble`).
  */
 function PinnedNote({ note, kicker, onOpen }: { note: Note; kicker: string; onOpen: () => void }) {
@@ -143,7 +181,9 @@ function PinnedNote({ note, kicker, onOpen }: { note: Note; kicker: string; onOp
   const heading = useId();
   const slip = useRef<HTMLElement>(null);
   const mark = useRef<HTMLSpanElement>(null);
-  useLayoutEffect(() => {
+  const outlines = useRef<HTMLSpanElement>(null);
+  const trails = useRef<SVGSVGElement>(null);
+  const place = () => {
     const element = slip.current;
     if (!element) return;
     const target = note.anchor.box();
@@ -163,9 +203,54 @@ function PinnedNote({ note, kicker, onOpen }: { note: Note; kicker: string; onOp
     mark.current?.style.setProperty('--ring-top', `${target.top}px`);
     mark.current?.style.setProperty('--ring-width', `${target.width}px`);
     mark.current?.style.setProperty('--ring-height', `${target.height}px`);
+    const to = centreOf(target);
+    note.origins.forEach((origin, at) => {
+      const box = origin.box();
+      const from = centreOf(box);
+      const outline = outlines.current?.children[at];
+      if (outline instanceof HTMLElement) {
+        outline.style.setProperty('--ring-left', `${box.left}px`);
+        outline.style.setProperty('--ring-top', `${box.top}px`);
+        outline.style.setProperty('--ring-width', `${box.width}px`);
+        outline.style.setProperty('--ring-height', `${box.height}px`);
+      }
+      const trail = trails.current?.children[at];
+      trail?.setAttribute('x1', `${from.x}`);
+      trail?.setAttribute('y1', `${from.y}`);
+      trail?.setAttribute('x2', `${to.x}`);
+      trail?.setAttribute('y2', `${to.y}`);
+    });
+  };
+  useLayoutEffect(place);
+  // Each frame again while the note shows: a token still gliding to its new place, a scroll or a
+  // resize moves the places under the notes, and each note follows its own.
+  const follow = useRef(place);
+  useEffect(() => {
+    follow.current = place;
   });
+  useEffect(() => {
+    let frame = requestAnimationFrame(function tick() {
+      follow.current();
+      frame = requestAnimationFrame(tick);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, []);
   return (
     <>
+      {note.origins.length > 0 && (
+        <>
+          <svg ref={trails} data-part="pinned-trails" aria-hidden="true">
+            {note.origins.map((_, at) => (
+              <line key={at} />
+            ))}
+          </svg>
+          <span ref={outlines} data-part="pinned-origins">
+            {note.origins.map((_, at) => (
+              <span key={at} data-part="pinned-origin" />
+            ))}
+          </span>
+        </>
+      )}
       <Mark mark={note.anchor.mark} at={mark} />
       <aside ref={slip} aria-labelledby={heading} data-bubble="note">
         <h2 id={heading}>{kicker}</h2>
@@ -200,4 +285,8 @@ function Mark({ mark, at }: { mark: Anchor['mark']; at: RefObject<HTMLSpanElemen
     default:
       return assertNever(mark);
   }
+}
+
+function centreOf(box: DOMRect): { x: number; y: number } {
+  return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
 }

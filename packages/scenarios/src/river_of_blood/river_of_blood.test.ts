@@ -359,7 +359,15 @@ describe('River of Blood resolutions', () => {
         kind: 'command',
         command: { type: 'RecordStory', key: BLOOD_STORY.failedToStopJuliaStern, value: yes },
       },
-      { kind: 'command', command: { type: 'AwardXp', code: tank, amount: 2 } },
+      {
+        kind: 'command',
+        command: {
+          type: 'AwardXp',
+          code: tank,
+          amount: 2,
+          from: { printed: 2, victory: [], perCard: 0 },
+        },
+      },
       ...reynoldsJoins,
     ]);
   });
@@ -379,7 +387,15 @@ describe('River of Blood resolutions', () => {
         kind: 'command',
         command: { type: 'EarnCard', code: tank, card: CHILDREN_OF_BLOOD_CODES.theBloodBlight },
       },
-      { kind: 'command', command: { type: 'AwardXp', code: tank, amount: 3 } },
+      {
+        kind: 'command',
+        command: {
+          type: 'AwardXp',
+          code: tank,
+          amount: 3,
+          from: { printed: 3, victory: [], perCard: 0 },
+        },
+      },
       ...reynoldsJoins,
     ]);
   });

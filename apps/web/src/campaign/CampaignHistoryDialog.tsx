@@ -22,7 +22,7 @@ import {
   mergeSharedXp,
   type HistoryStep,
 } from './campaign_history';
-import { useDescribeCommand } from './ProposedChanges';
+import { tableNoteHeading, useDescribeCommand } from './ProposedChanges';
 import '../log/game_log.css';
 
 /**
@@ -291,6 +291,9 @@ function useHistoryLines(
   };
 
   const noteName = (key: string): string => {
+    const place = campaign.tableNotePlace(key);
+    if (place !== undefined)
+      return t('campaignLog.tableNoteOn', { sheet: tableNoteHeading(t, storyKey, place) });
     const handWritten = campaign.handWrittenText(key);
     return handWritten ?? t(`${storyKey}.${key}`);
   };
@@ -305,13 +308,14 @@ function useHistoryLines(
 
 /** Where experience came from, in words: the victory points with their cards, counted cards, bonus. */
 function xpParts(t: TFunction, from: XpEarnedFrom): string {
-  const victory = sum(from.victory.map(({ points }) => points));
+  const cards = from.victory ?? [];
+  const victory = sum(cards.map(({ points }) => points));
   return [
-    ...(from.victory.length > 0
+    ...(cards.length > 0
       ? [
           t('campaignHistory.parts.victory', {
             count: victory,
-            cards: from.victory
+            cards: cards
               .map(({ card, points }) =>
                 t('campaignHistory.parts.victoryCard', { card: scenarioCardName(card), points }),
               )

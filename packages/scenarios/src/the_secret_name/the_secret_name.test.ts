@@ -262,7 +262,12 @@ describe('The Secret Name resolutions', () => {
     expect(offersTheBlackBook(changes)).toBe(true);
     expect(changes).toContainEqual({
       kind: 'command',
-      command: { type: 'AwardXp', code: 'tank', amount: 2 },
+      command: {
+        type: 'AwardXp',
+        code: 'tank',
+        amount: 2,
+        from: { printed: 2, victory: [], perCard: 0 },
+      },
     });
   });
 

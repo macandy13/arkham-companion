@@ -87,3 +87,20 @@ export function containsIgnoringCase(text: string, search: string): boolean {
 export function capitalise(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
+
+/** Text made safe for HTML content and double-quoted attributes: `<a href="x">` → `&lt;a href=&quot;x&quot;&gt;`. */
+export function escapeHtml(text: string): string {
+  return text.replace(/[&<>"]/g, (char) => HTML_ESCAPES[char] ?? char);
+}
+
+const HTML_ESCAPES: Readonly<Record<string, string>> = {
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+};
+
+/** A count with its noun, which takes an `s` unless the count is one: `countOf(2, 'flow')` is `2 flows`. */
+export function countOf(count: number, noun: string): string {
+  return `${count} ${noun}${count === 1 ? '' : 's'}`;
+}

@@ -53,6 +53,7 @@ import { dragTo } from '../fixtures/drag';
 import { readNewLocation } from '../fixtures/location_pages';
 import { takeTheWounds } from '../fixtures/wounds';
 import { placeInvestigators } from '../fixtures/settings';
+import { readPinnedNotes } from '../fixtures/pinned_notes';
 
 /** Why a table skin or card style is pictured on the tablet only: it is a look, not a layout. */
 const ONE_PICTURE_PER_LOOK =
@@ -1373,11 +1374,8 @@ test(
     );
 
     await page.getByRole('button', { name: 'Next' }).click();
-    // The mythos phase's doom comes first, on a page of its own.
-    await page
-      .getByRole('dialog', { name: 'What the game did' })
-      .getByRole('button', { name: 'Done' })
-      .click();
+    // The mythos phase's doom comes first, pinned to the agenda.
+    await readPinnedNotes(page, /Mythos/, /doom/);
 
     const minion = page.getByRole('dialog', { name: 'Ghoul Minion' });
     await expect(minion.getByRole('button', { name: 'Hand over to Daisy Walker' })).toBeVisible();
@@ -2117,6 +2115,29 @@ test('the menu’s End the scenario asking with which resolution, Resolution 2 p
   await expect(end.getByRole('button', { name: 'End the scenario' })).toBeVisible();
 });
 
+test('the end of the scenario adding up the experience: the Ghoul Priest and the cleared Attic, plus the resolution’s bonus', async ({
+  page,
+  pictureOf,
+  isMobile,
+}) => {
+  test.skip(isMobile, SAME_ON_A_PHONE);
+  const resolution = page.locator('#resolution');
+  pictureOf(resolution);
+  await resumeImportedGame(page, 'Victory earned', victoryEarnedExport('Victory earned'));
+  await page.getByRole('button', { name: 'Menu' }).click();
+  await page.getByRole('button', { name: 'End the scenario' }).click();
+  const end = page.getByRole('alertdialog', { name: 'End the scenario with which resolution?' });
+  await end.getByRole('radio', { name: 'Resolution 2' }).check();
+  await end.getByRole('button', { name: 'End the scenario' }).click();
+
+  await resolution.getByRole('button', { name: 'Next' }).click();
+
+  const sum = resolution.getByRole('table', { name: 'Experience' });
+  await expect(sum.getByRole('row', { name: 'Ghoul Priest 2' })).toBeVisible();
+  await expect(sum.getByRole('row', { name: 'Attic 1' })).toBeVisible();
+  await expect(sum.getByRole('row', { name: 'Experience each 5' })).toBeVisible();
+});
+
 /**
  * Presses `map`'s Zoom in once and waits until `measured`, drawn on that map, keeps its width: a
  * press during the zoom's animation zooms from wherever it got to, which would leave the picture
@@ -2189,5 +2210,30 @@ test(
     await note.hover();
 
     await expect(note.getByRole('button')).toHaveText("1 doom on What's Going On?!");
+  },
+);
+
+// A hunter's move is pinned to the enemy with a dashed trail from the location it left, outlined
+// faintly there (MT.3): the Ghoul Priest hunting from the Cellar into the Hallway, held by the
+// pointer.
+test(
+  'the Ghoul Priest’s hunt pinned to it, a trail from the Cellar it left',
+  { tag: '@shot' },
+  async ({ page, pictureOf, isMobile }) => {
+    test.skip(isMobile, SAME_ON_A_PHONE);
+    const note = page.getByRole('complementary', { name: 'Round 1, Enemy' });
+    const house = page.getByRole('figure', { name: 'House' });
+    pictureOf(house.getByRole('group', { name: /^(Hallway|Cellar)$/ }).or(note));
+    await resumeImportedGame(page, 'Priest hunts', ghoulPriestInCellarExport('Priest hunts'));
+    await page.getByRole('button', { name: 'End turn' }).click();
+    await page.getByRole('button', { name: 'Next' }).click();
+    await page
+      .getByRole('dialog', { name: /Ghoul Priest attacks/ })
+      .getByRole('button', { name: 'Done' })
+      .click();
+
+    await note.hover();
+
+    await expect(note.getByRole('button')).toContainText('Ghoul Priest moves to Hallway');
   },
 );

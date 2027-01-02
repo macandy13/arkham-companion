@@ -45,9 +45,7 @@ export function pictureCheck({
   if (tour?.noPicture !== undefined) {
     return { state: 'success', description: cut(`No picture: ${tour.noPicture}`) };
   }
-  const named = [...(tour?.stops ?? []), ...(tour?.evidence ?? [])].some(
-    (item) => item.picture !== undefined && changedGolden(item.picture),
-  );
+  const named = (tour?.pictures ?? []).some(changedGolden);
   if ((Array.isArray(spotlight) && spotlight.length > 0) || named) {
     return { state: 'success', description: 'The review tour pictures the UI change' };
   }

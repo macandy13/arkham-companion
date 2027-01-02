@@ -153,8 +153,9 @@ export function StepPages({
   onAnswer?: (gaining: readonly InvestigatorId[]) => void;
   /**
    * What the step did before the open question about a drawn card (the mythos phase's doom), told
-   * on a page of its own ahead of the question though the pages wait for it; Done says it was
-   * read (`onReadBefore`), and the question's dialog follows.
+   * ahead of the question though the pages wait for it: as notes pinned where it happened when
+   * `pinned` and it is all there is to read before the question (MT.4), else on a page of its own.
+   * Their closing, or Done, says it was read (`onReadBefore`), and the question's dialog follows.
    */
   before?: AutomaticChanges;
   /**
@@ -228,10 +229,15 @@ export function StepPages({
     asksUpkeep && page?.kind === 'upkeep' && warned === told && withoutResource.length > 0;
   // The step told on its page after all: a note opened it, or a change had no place to pin.
   const [pagedAt, setPagedAt] = useState<number>();
-  // What came before an open question stays a page for now: the question waits until it is read,
-  // and a note closing by itself would hold the question back for its seconds.
+  // What the step did before an open question pins too when that is all it tells (MT.4, the
+  // mythos doom before a drawn card): its notes play first and the question opens once they close,
+  // as the players read what happened before they answer what it asks.
   const pins =
-    pinned && !held && pagedAt !== told && pages.length === 1 && page?.kind === 'changes';
+    pinned &&
+    (!held || readsBefore) &&
+    pagedAt !== told &&
+    pages.length === 1 &&
+    page?.kind === 'changes';
   const closing =
     shown && !pins && closesAfter !== undefined && pages.every(({ kind }) => kind === 'changes');
   const done = () => {

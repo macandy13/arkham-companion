@@ -7,13 +7,13 @@
  *   node cli.ts flows <list.json> <base> <head>
  *     Prints the `--grep` pattern for the flows to record: those whose end-state golden the PR
  *     adds or rewrites, at most SCREENCAST_LIMIT of them, on one line; nothing when none did.
- *   node cli.ts render <list.json> <base> <head> <recording.json> <outDir> <baseUrl> <pictureBaseUrl> <version>
+ *   node cli.ts render <list.json> <base> <head> <recording.json> <outDir> <baseUrl> <version>
  *     Converts the passing video of every changed flow in `recording.json` (the `e2e:screencast`
  *     run) into `<outDir>/<slug>.gif` and `.webm`, writes each changed shot golden as it is on
  *     either side to `<outDir>/<slug>-<device>-<before|after>.png`, adds the player page
- *     (`player.html`, listing the recorded flows) and writes the PR description section to
- *     `<outDir>/section.md`, with pictures linked from `pictureBaseUrl` and the player from
- *     `baseUrl`.
+ *     (`player.html`, listing the recorded flows) and the gallery page (`gallery.html`, showing
+ *     them all), and writes the PR description's one-line section to `<outDir>/section.md`,
+ *     linking the gallery on Pages at `baseUrl`.
  *   node cli.ts splice <body.md> <section.md>
  *     Prints the PR description with the screencast section replaced.
  */
@@ -26,6 +26,8 @@ import {
   changedShots,
   flowGrep,
   flowVideos,
+  GALLERY_PAGE,
+  galleryPage,
   GOLDEN_DIR,
   goldenChanges,
   gifArgs,
@@ -50,7 +52,6 @@ function render(
   recordingPath: string,
   outDir: string,
   baseUrl: string,
-  pictureBaseUrl: string,
   version: string,
 ): void {
   const changes = changesBetween(revisions.before, revisions.after);
@@ -82,9 +83,10 @@ function render(
   const here = dirname(fileURLToPath(import.meta.url));
   const template = readFileSync(join(here, 'player.html'), 'utf8');
   writeFileSync(join(outDir, 'player.html'), playerPage(template, { flows, version }));
+  writeFileSync(join(outDir, GALLERY_PAGE), galleryPage({ flows, shots, moreFlows, version }));
   writeFileSync(
     join(outDir, 'section.md'),
-    renderSection({ flows, shots, moreFlows, baseUrl, pictureBaseUrl, version }),
+    renderSection({ flows, shots, moreFlows, baseUrl, version }),
   );
 }
 
@@ -146,9 +148,8 @@ const [command, ...args] = process.argv.slice(2);
 if (command === 'flows' && args.length === 3) {
   const [listPath, base, head] = args as [string, string, string];
   flows(listPath, base, head);
-} else if (command === 'render' && args.length === 8) {
-  const [listPath, base, head, recordingPath, outDir, baseUrl, pictureBaseUrl, version] = args as [
-    string,
+} else if (command === 'render' && args.length === 7) {
+  const [listPath, base, head, recordingPath, outDir, baseUrl, version] = args as [
     string,
     string,
     string,
@@ -157,21 +158,13 @@ if (command === 'flows' && args.length === 3) {
     string,
     string,
   ];
-  render(
-    listPath,
-    { before: base, after: head },
-    recordingPath,
-    outDir,
-    baseUrl,
-    pictureBaseUrl,
-    version,
-  );
+  render(listPath, { before: base, after: head }, recordingPath, outDir, baseUrl, version);
 } else if (command === 'splice' && args.length === 2) {
   const [bodyPath, sectionPath] = args as [string, string];
   splice(bodyPath, sectionPath);
 } else {
   console.error(
-    'usage: cli.ts flows <list> <base> <head> | render <list> <base> <head> <recording> <outDir> <baseUrl> <pictureBaseUrl> <version> | splice <body> <section>',
+    'usage: cli.ts flows <list> <base> <head> | render <list> <base> <head> <recording> <outDir> <baseUrl> <version> | splice <body> <section>',
   );
   process.exit(1);
 }

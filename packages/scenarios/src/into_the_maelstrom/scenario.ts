@@ -1,10 +1,8 @@
 import {
-  cardSteps,
   changeFloodLevel,
   decisionId,
   eachInPlay,
   logSays,
-  mapId,
   placeDoomOnAgenda,
   scenarioId,
   takeDamage,
@@ -25,38 +23,21 @@ import { INNSMOUTH_CODES } from '../the_innsmouth_conspiracy/encounter_sets';
 import { INNSMOUTH_STORY } from '../the_innsmouth_conspiracy/story';
 import { thePitOfDespair } from '../the_pit_of_despair/scenario';
 import {
+  GATEWAY_CELL,
   INTO_THE_MAELSTROM_CODES,
   INTO_THE_MAELSTROM_ENCOUNTER_SETS,
   SANCTUMS,
   TIDAL_TUNNELS,
+  TUNNEL_CELLS,
+  YHANTHLEI,
 } from './cards';
+import { intoTheMaelstromResolutions } from './resolutions';
 
 const codes = INTO_THE_MAELSTROM_CODES;
 const story = INNSMOUTH_STORY;
 
 /** The translation keys of the scenario's setup questions and by-hand steps. */
 const setupTexts = 'scenario.intoTheMaelstrom.setup';
-
-/** The depths of Y'ha-nthlei: the Tidal Tunnels round the Gateway, then the city below it. */
-export const YHANTHLEI = mapId('yhanthlei');
-
-/**
- * Where the Gateway to Y'ha-nthlei lies all game: the middle of the top row of act 2's widest
- * layout, so the city fits below it once act 1b takes the Tidal Tunnels away.
- */
-export const GATEWAY_CELL = cardSteps(3, 1);
-
-/** The eight places round the Gateway that the Tidal Tunnels take at setup, in random order. */
-export const TUNNEL_CELLS = [
-  cardSteps(2, 0),
-  cardSteps(3, 0),
-  cardSteps(4, 0),
-  cardSteps(2, 1),
-  cardSteps(4, 1),
-  cardSteps(2, 2),
-  cardSteps(3, 2),
-  cardSteps(4, 2),
-] as const;
 
 /**
  * The campaign log entries that give the investigators a key at setup, each with its key: "Because
@@ -214,6 +195,7 @@ export const intoTheMaelstrom: ScenarioDefinition = {
   actDeck: [codes.backIntoTheDepths, codes.cityOfTheDeepOne],
   floods: true,
   connectsAdjacent: true,
+  resolutions: intoTheMaelstromResolutions,
   setup: [
     ...keysFromTheLog,
     extraKeys,

@@ -4,6 +4,8 @@ import {
   capitalise,
   commonWordPrefix,
   containsIgnoringCase,
+  countOf,
+  escapeHtml,
   escapeRegExp,
   fileStem,
   numberedDuplicates,
@@ -171,5 +173,21 @@ describe('capitalise', () => {
     { name: 'keeps an empty string', text: '', expected: '' },
   ])('$name', ({ text, expected }) => {
     expect(capitalise(text)).toBe(expected);
+  });
+});
+
+describe('escapeHtml', () => {
+  it('escapes markup and double quotes', () => {
+    expect(escapeHtml('<a href="x">&</a>')).toBe('&lt;a href=&quot;x&quot;&gt;&amp;&lt;/a&gt;');
+  });
+});
+
+describe('countOf', () => {
+  it.each([
+    { count: 0, expected: '0 flows' },
+    { count: 1, expected: '1 flow' },
+    { count: 2, expected: '2 flows' },
+  ])('counts $count as $expected', ({ count, expected }) => {
+    expect(countOf(count, 'flow')).toBe(expected);
   });
 });

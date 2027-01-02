@@ -16,6 +16,7 @@ import type {
 import {
   DEFAULT_RELIANCE,
   noticeKindOf,
+  noticeOriginOf,
   noticePlaceOf,
   PHASE_OF_STEP,
   pursuitAreaOf,
@@ -52,6 +53,11 @@ export interface LogLine {
    * beside that place (MT.1); absent for what has no place there.
    */
   readonly place?: NoticePlace;
+  /**
+   * Where what it moved came from (`noticeOriginOf`), for a trail from there to the note (MT.3);
+   * absent for a change that moved nothing in sight.
+   */
+  readonly origin?: NoticePlace;
 }
 
 /**
@@ -185,6 +191,7 @@ function eventLines(
       cause === undefined || (cause.kind === 'rule' && PHASE_OF_STEP[cause.step] === headingPhase);
     const why = told ? undefined : causeOf(t, names, cause);
     const place = noticePlaceOf(event);
+    const origin = noticeOriginOf(event);
     return [
       {
         event: event.type,
@@ -193,6 +200,7 @@ function eventLines(
         ...(why === undefined ? {} : { cause: why }),
         ...(cause?.kind === 'rule' && { step: cause.step }),
         ...(place && { place }),
+        ...(origin && { origin }),
       },
     ];
   });

@@ -1,9 +1,11 @@
+import { isDeepStrictEqual } from 'node:util';
 import { describe, expect, it } from 'vitest';
 import {
   cardDbWith,
   cardSteps,
   instanceId,
   decisionId,
+  dealDamageTo,
   encounterDeck,
   encounterDiscard,
   gainClues,
@@ -13,11 +15,14 @@ import {
   placeDoomOn,
   setAside,
   skillTestSuggestion,
+  victoryDisplay,
+  type CardCode,
   type ChaosToken,
   type Difficulty,
   type InstanceId,
   type Key,
   type ScenarioContext,
+  type ScenarioOutcome,
 } from '@arkham/engine';
 import {
   cellOn,
@@ -29,19 +34,23 @@ import {
   makeCampaignLog,
   namesIn,
   rejectionOf,
+  proposedResolution,
   rolandMember,
+  wendyMember,
 } from '@arkham/engine/test/utils';
 import {
   GATEWAY_CELL,
   INNSMOUTH_CODES,
   INNSMOUTH_STORY,
   INTO_THE_MAELSTROM_CODES,
+  INTO_THE_MAELSTROM_RESOLUTIONS,
   intoTheMaelstrom,
   intoTheMaelstromCards,
   TUNNEL_CELLS,
   YHANTHLEI,
 } from '../index';
-import { daisyWalker, rolandBanks, zealotInvestigatorCards } from '../investigators';
+import { intoTheMaelstromResolutions } from './resolutions';
+import { daisyWalker, rolandBanks, wendyAdams, zealotInvestigatorCards } from '../investigators';
 
 const ctx: ScenarioContext = {
   cards: cardDbWith(intoTheMaelstromCards, zealotInvestigatorCards),
@@ -217,7 +226,11 @@ describe('Into the Maelstrom setup', () => {
     },
     {
       log: 'holds all but the keeper',
-      entries: ALL_FOUR_ENTRIES.slice(0, 3),
+      entries: [
+        story.possessTheKeyToYhanthlei,
+        story.possessAMapOfYhanthlei,
+        story.theGuardianOfYhanthleiIsDispatched,
+      ],
       taken: ['blue', 'red', 'green'],
       faceDown: 4,
     },
@@ -239,8 +252,12 @@ describe('Into the Maelstrom setup', () => {
     },
   );
 
-  it('sets the purple, white and black keys aside face down with the key to Y’ha-nthlei and the map, the blue key taken by Daisy as the group picks her', () => {
-    const table = maelstromGame(ALL_FOUR_ENTRIES.slice(0, 3));
+  it('sets the purple, white and black keys aside face down with the key to Y’ha-nthlei, the map and the guardian, the blue key taken by Daisy as the group picks her', () => {
+    const table = maelstromGame([
+      story.possessTheKeyToYhanthlei,
+      story.possessAMapOfYhanthlei,
+      story.theGuardianOfYhanthleiIsDispatched,
+    ]);
 
     table.answerDecision(keyTaker('blue'), 'Daisy Walker');
 
@@ -293,8 +310,12 @@ describe('Into the Maelstrom reference card', () => {
     return suggestion.trace.find((step) => step.source.kind === 'chaosToken')?.change ?? 0;
   }
 
-  /** A game on `difficulty` with the Sunken Halls, both Lairs and Statues in the Deep in play, all unflooded but the Statues. */
-  function withFourUnfloodedOf(difficulty: Difficulty, unflooded: number): PlayTable {
+  /**
+   * A game on `difficulty` with the Sunken Halls, the Lair of Dagon, the Lair of Hydra and Statues
+   * in the Deep in play, in that order: the first `unflooded` of them unflooded, the rest
+   * partially flooded.
+   */
+  function withCityUnflooded(difficulty: Difficulty, unflooded: number): PlayTable {
     const table = maelstromGame([], { difficulty });
     table.doSetupByHand();
     const city: readonly InstanceId[] = [sunkenHalls, lairOfDagon, lairOfHydra, statues];
@@ -315,7 +336,7 @@ describe('Into the Maelstrom reference card', () => {
   ])(
     'reads the skull as $change on $difficulty with $unflooded unflooded Y’ha-nthlei locations, the partially flooded Gateway not among them',
     ({ difficulty, unflooded, change }) => {
-      expect(tokenChange(withFourUnfloodedOf(difficulty, unflooded), 'skull')).toBe(change);
+      expect(tokenChange(withCityUnflooded(difficulty, unflooded), 'skull')).toBe(change);
     },
   );
 
@@ -725,5 +746,457 @@ describe('Into the Maelstrom city of Y’ha-nthlei', () => {
     );
 
     expect(table.board.enemy(dagon).doom ?? 0).toBe(0);
+  });
+});
+
+/**
+ * A game whose log holds `entries`, set up by hand (Daisy taking every key the log gives), on
+ * Roland's turn, with act 1 advanced: the city of Y'ha-nthlei laid out for Roland and Daisy.
+ */
+function inYhanthlei(entries: readonly string[] = ALL_FOUR_ENTRIES): PlayTable {
+  const table = maelstromGame(entries);
+  const keyOfEntry: ReadonlyArray<readonly [string, Key]> = [
+    [story.possessTheKeyToYhanthlei, 'blue'],
+    [story.possessAMapOfYhanthlei, 'red'],
+    [story.theGuardianOfYhanthleiIsDispatched, 'green'],
+    [story.theGatewayRecognizesYouAsItsRightfulKeeper, 'yellow'],
+  ];
+  for (const [entry, key] of keyOfEntry)
+    if (entries.includes(entry)) table.answerDecision(keyTaker(key), 'Daisy Walker');
+  table.doSetupByHand();
+  table.nextPhase();
+  table.startTurn(roland);
+  table.play({ type: 'Advance', deck: 'act' });
+  return table;
+}
+
+/**
+ * The city's rows below the Gateway as the map shows them: `Y` a non-Sanctum Y'ha-nthlei location,
+ * `S` a Sanctum, `H` the Lair of Hydra, `D` the Lair of Dagon, `.` no location.
+ */
+function cityRows(table: PlayTable): string[] {
+  const markOf = (id: InstanceId): string => {
+    const code = table.state.cards[id]!.code;
+    if (code === codes.lairOfHydra) return 'H';
+    if (code === codes.lairOfDagon) return 'D';
+    return [codes.sunkenHalls, codes.vaultOfRiches, codes.underseaCorridors].includes(code)
+      ? 'Y'
+      : 'S';
+  };
+  const onCell = (column: number, row: number) =>
+    table.board.locations.find(({ id }) =>
+      isDeepStrictEqual(cellOn(table.state, YHANTHLEI, id), cardSteps(column, row)),
+    );
+  return [2, 3, 4].map((row) =>
+    [0, 1, 2, 3, 4, 5, 6]
+      .map((column) => {
+        const location = onCell(column, row);
+        return location ? markOf(location.id) : '.';
+      })
+      .join(''),
+  );
+}
+
+describe('Into the Maelstrom act 1b, To Y’ha-nthlei', () => {
+  it('replaces the Tidal Tunnels with the two-player city below the Gateway: Sanctums fully flooded, the other Y’ha-nthlei locations partially, the Lairs dry', () => {
+    const table = inYhanthlei();
+
+    expect(cityRows(table)).toEqual(['.SYYYS.', '..SYS..', '..HYD..']);
+    expect(cellOn(table.state, YHANTHLEI, gateway)).toEqual(GATEWAY_CELL);
+    const floodOf = (names: readonly string[]) =>
+      new Set(
+        table.board.locations
+          .filter(({ id }) => names.includes(table.board.location(id).name))
+          .map(({ flood }) => flood ?? 'unflooded'),
+      );
+    expect(floodOf(["Y'ha-nthlei Sanctum"])).toEqual(new Set(['full']));
+    expect(floodOf(["Y'ha-nthlei"])).toEqual(new Set(['partial']));
+    expect(floodOf(['Lair of Hydra', 'Lair of Dagon'])).toEqual(new Set(['unflooded']));
+  });
+
+  it.each<{ players: number; rows: string[] }>([
+    { players: 1, rows: ['.SYYYS.', '.SHYDS.', '.......'] },
+    { players: 2, rows: ['.SYYYS.', '..SYS..', '..HYD..'] },
+    { players: 3, rows: ['SYYYYYS', '.SHYDS.', '.......'] },
+    { players: 4, rows: ['SYYYYYS', '.S.Y.S.', '..HYD..'] },
+  ])('lays the city out for $players investigators', ({ players, rows }) => {
+    const team = [
+      { id: roland, code: rolandBanks.code, member: rolandMember },
+      { id: daisy, code: daisyWalker.code, member: daisyMember },
+      { id: investigatorId('wendy'), code: wendyAdams.code, member: wendyMember },
+      { id: investigatorId('wendy_again'), code: wendyAdams.code, member: wendyMember },
+    ].slice(0, players);
+    const table = PlayTable.setUp(ctx, {
+      seed: 1,
+      investigators: team.map(({ id, code }) => ({ id, code })),
+      campaign: makeCampaignLog({
+        difficulty: 'standard',
+        investigators: team.map(({ member }) => member),
+        scenarioIds: [intoTheMaelstrom.id],
+      }),
+    });
+    table.doSetupByHand();
+
+    table.play({ type: 'Advance', deck: 'act' });
+
+    expect(cityRows(table)).toEqual(rows);
+  });
+
+  it('lays the one-player city out for Roland once Daisy has resigned, as only he is still in the game', () => {
+    const table = maelstromGame([]);
+    table.doSetupByHand();
+    table.play({ type: 'Resign', investigatorId: daisy, immediately: true });
+
+    table.play({ type: 'Advance', deck: 'act' });
+
+    expect(cityRows(table)).toEqual(['.SYYYS.', '.SHYDS.', '.......']);
+  });
+
+  it('puts Hydra and Dagon into play slumbering in their Lairs', () => {
+    const table = inYhanthlei();
+
+    expect(table.board.enemy(hydra).at).toBe('Lair of Hydra');
+    expect(table.board.enemy(dagon).at).toBe('Lair of Dagon');
+    expect([hydra, dagon].map((id) => table.state.cards[id]!.code)).toEqual([
+      codes.hydraDeepInSlumber,
+      codes.dagonDeepInSlumber,
+    ]);
+  });
+
+  it('puts Dagon into play awake when the log says Dagon has awakened', () => {
+    const table = inYhanthlei([...ALL_FOUR_ENTRIES, story.dagonHasAwakened]);
+
+    expect(table.state.cards[dagon]!.code).toBe(codes.dagonAwakenedAndEnraged);
+    expect(table.state.cards[hydra]!.code).toBe(codes.hydraDeepInSlumber);
+  });
+});
+
+describe('Into the Maelstrom act 2, City of the Deep (v. I)', () => {
+  /** The act's fast action paid with clues at the Lair of Dagon; the first takes damage off an Ancient One. */
+  const spendCluesAtDagon = 1;
+  /** The same, paid with clues at the Lair of Hydra. */
+  const spendCluesAtHydra = 2;
+
+  /** Each flooded location in play but `last` unflooded, in card order. */
+  function drainAllBut(table: PlayTable, last?: InstanceId): void {
+    for (const { id, flood } of table.board.locations)
+      if (flood !== undefined && id !== last)
+        table.play({ type: 'ChangeFloodLevel', locationId: id, change: 'unflooded' });
+  }
+
+  it('advances as Roland drains the last flooded location, and with no other act in play goes on to R1', () => {
+    const table = inYhanthlei();
+    drainAllBut(table, gateway);
+    expect(table.board.act?.name).toBe('City of the Deep (v. I)');
+
+    table.play({ type: 'ChangeFloodLevel', locationId: gateway, change: 'decrease' });
+
+    expect(codesIn(table.state, victoryDisplay)).toContain(codes.cityOfTheDeepOne);
+    expect(table.state.meta.resolution).toBe('R1');
+  });
+
+  it('lets Roland drain the Gateway for 1 clue spent by Daisy in the Lair of Dagon', () => {
+    const table = inYhanthlei();
+    table.play({
+      type: 'MoveInvestigator',
+      investigatorId: daisy,
+      to: lairOfDagon,
+      ignoreConnections: true,
+    });
+    table.play(gainClues(2, daisy));
+
+    table.useCardAction(roland, table.state.act.current!, spendCluesAtDagon);
+    table.answerOnly("Gateway to Y'ha-nthlei");
+
+    expect(table.board.location(gateway).flood).toBeUndefined();
+    expect(table.board.investigator(daisy).clues).toBe(0);
+  });
+
+  it('lets Roland drain the Gateway for 2 clues of his own in the Lair of Hydra', () => {
+    const table = inYhanthlei();
+    table.play({
+      type: 'MoveInvestigator',
+      investigatorId: roland,
+      to: lairOfHydra,
+      ignoreConnections: true,
+    });
+    table.play(gainClues(2, roland));
+
+    table.useCardAction(roland, table.state.act.current!, spendCluesAtHydra);
+    table.answerOnly("Gateway to Y'ha-nthlei");
+
+    expect(table.board.location(gateway).flood).toBeUndefined();
+    expect(table.board.investigator(roland).clues).toBe(0);
+  });
+
+  it('refuses Roland the drain while only the Sanctums are flooded, Daisy with 2 clues in the Lair of Dagon', () => {
+    const table = inYhanthlei();
+    for (const { id, flood, name } of table.board.locations)
+      if (flood !== undefined && name !== "Y'ha-nthlei Sanctum")
+        table.play({ type: 'ChangeFloodLevel', locationId: id, change: 'unflooded' });
+    table.play({
+      type: 'MoveInvestigator',
+      investigatorId: daisy,
+      to: lairOfDagon,
+      ignoreConnections: true,
+    });
+    table.play(gainClues(2, daisy));
+
+    expect(
+      rejectionOf(() => table.useCardAction(roland, table.state.act.current!, spendCluesAtDagon)),
+    ).toMatchObject({ code: 'cardActionConditionUnmet' });
+  });
+
+  it('refuses to pool 1 clue of Roland in the Lair of Hydra with 1 of Daisy in the Lair of Dagon (our reading)', () => {
+    const table = inYhanthlei();
+    table.play({
+      type: 'MoveInvestigator',
+      investigatorId: roland,
+      to: lairOfHydra,
+      ignoreConnections: true,
+    });
+    table.play({
+      type: 'MoveInvestigator',
+      investigatorId: daisy,
+      to: lairOfDagon,
+      ignoreConnections: true,
+    });
+    table.play(gainClues(1, roland));
+    table.play(gainClues(1, daisy));
+
+    expect(
+      rejectionOf(() => table.useCardAction(roland, table.state.act.current!, spendCluesAtHydra)),
+    ).toMatchObject({ code: 'cardActionCostUnpaid' });
+  });
+});
+
+describe('Into the Maelstrom city of the deep, further', () => {
+  /** Roland moved to `location`. */
+  function rolandTo(table: PlayTable, location: InstanceId): InstanceId {
+    table.play({
+      type: 'MoveInvestigator',
+      investigatorId: roland,
+      to: location,
+      ignoreConnections: true,
+    });
+    return location;
+  }
+
+  /** Each of the seven keys placed on the Gateway. */
+  function allSevenKeysOnTheGateway(table: PlayTable): void {
+    for (const key of ['blue', 'red', 'green', 'yellow', 'purple', 'black', 'white'] as const)
+      table.play({ type: 'MoveKey', key, to: { kind: 'card', cardId: gateway } });
+  }
+
+  const harper = decisionId('intoTheMaelstrom.agentHarper');
+  /** Act 2 v. I's first fast action, damage taken off an Ancient One. */
+  const removeDamage = 0;
+  /** The Lair of Dagon's only action, Flashback XIV. */
+  const flashback = 0;
+  const continueOrEscape = decisionId('intoTheMaelstrom.continue');
+
+  it('lets Roland take 2 damage off the awake Dagon in his Lair to drain the Gateway', () => {
+    const table = inYhanthlei([...ALL_FOUR_ENTRIES, story.dagonHasAwakened]);
+    rolandTo(table, lairOfDagon);
+    table.play(dealDamageTo(dagon, 3));
+
+    table.useCardAction(roland, table.state.act.current!, removeDamage);
+    table.answerOnly("Gateway to Y'ha-nthlei");
+
+    expect(table.board.enemy(dagon).damage).toBe(1);
+    expect(table.board.location(gateway).flood).toBeUndefined();
+  });
+
+  it('wakes both Ancient Ones as the act advances while agenda 3 is current', () => {
+    const table = maelstromGame();
+    table.doSetupByHand();
+    table.play({ type: 'Advance', deck: 'agenda' });
+    table.play({ type: 'Advance', deck: 'agenda' });
+
+    table.play({ type: 'Advance', deck: 'act' });
+
+    expect([hydra, dagon].map((id) => table.state.cards[id]!.code)).toEqual([
+      codes.hydraAwakenedAndEnraged,
+      codes.dagonAwakenedAndEnraged,
+    ]);
+  });
+
+  it('gives Roland 1 horror in the Syzygy Chamber as the flood of another location rises', () => {
+    const table = inYhanthlei();
+    rolandTo(table, firstCopy(codes.syzygyChamber));
+
+    table.play({ type: 'ChangeFloodLevel', locationId: gateway, change: 'increase' });
+    table.takeWounds(roland, { horror: 1 });
+
+    expect(table.board.investigator(roland).horror).toBe(1);
+  });
+
+  /** A game in the city with a second City of the Deep opened beside v. I by `answer`ing Flashback XIV. */
+  function withSecondAct(answer: 'help' | 'defy', entries: readonly string[] = []): PlayTable {
+    const table = inYhanthlei([...ALL_FOUR_ENTRIES, story.theOrdersRitualWasDisrupted, ...entries]);
+    const lair = rolandTo(table, lairOfDagon);
+    allSevenKeysOnTheGateway(table);
+    table.useCardAction(roland, lair, flashback);
+    table.answerDecision(harper, `scenario.intoTheMaelstrom.agentHarper.${answer}`);
+    return table;
+  }
+
+  it('reads Flashback XIV in the Lair of Dagon once all seven keys lie on locations, records a stinging betrayal and, helping Agent Harper, opens City of the Deep (v. II) beside v. I', () => {
+    const table = inYhanthlei([...ALL_FOUR_ENTRIES, story.theOrdersRitualWasDisrupted]);
+    const lair = rolandTo(table, lairOfDagon);
+    allSevenKeysOnTheGateway(table);
+
+    table.useCardAction(roland, lair, flashback);
+    table.answerDecision(harper, 'scenario.intoTheMaelstrom.agentHarper.help');
+
+    expect(table.state.campaign?.story[story.memoriesRecovered]).toEqual({
+      kind: 'list',
+      entries: ['a stinging betrayal'],
+    });
+    expect(table.board.acts.map(({ name }) => name)).toEqual([
+      'City of the Deep (v. I)',
+      'City of the Deep (v. II)',
+    ]);
+  });
+
+  it('refuses Flashback XIV while the Order’s ritual was not disrupted', () => {
+    const table = inYhanthlei();
+    const lair = rolandTo(table, lairOfDagon);
+    allSevenKeysOnTheGateway(table);
+
+    expect(rejectionOf(() => table.useCardAction(roland, lair, flashback))).toMatchObject({
+      code: 'cardActionConditionUnmet',
+    });
+  });
+
+  it('refuses Roland a second Flashback XIV in the game, once per game (our reading)', () => {
+    const table = withSecondAct('help');
+
+    expect(rejectionOf(() => table.useCardAction(roland, lairOfDagon, flashback))).toMatchObject({
+      code: 'cardActionLimitReached',
+    });
+  });
+
+  it('advances v. II once Roland takes the last clue of the Lairs and of the Vault of Riches with the purple key, and lets the lead keep playing for v. I', () => {
+    const table = withSecondAct('help');
+    const vault = firstCopy(codes.vaultOfRiches);
+    table.play({ type: 'MoveKey', key: 'purple', to: { kind: 'card', cardId: vault } });
+    for (const location of [lairOfHydra, lairOfDagon, vault]) {
+      rolandTo(table, location);
+      table.investigate(roland, { clues: table.board.location(location).clues });
+    }
+
+    table.answerDecision(continueOrEscape, 'scenario.intoTheMaelstrom.continue.continue');
+
+    expect(codesIn(table.state, victoryDisplay)).toContain(codes.cityOfTheDeepTwo);
+    expect(table.board.acts.map(({ name }) => name)).toEqual(['City of the Deep (v. I)']);
+    expect(table.state.meta.resolution).toBeUndefined();
+  });
+
+  it('leaves v. II current while the Lair of Hydra is still unrevealed, though Roland took the last clue of the Lair of Dagon and the Vault (our reading)', () => {
+    const table = withSecondAct('help');
+    const vault = firstCopy(codes.vaultOfRiches);
+    table.play({ type: 'MoveKey', key: 'purple', to: { kind: 'card', cardId: vault } });
+    table.investigate(roland, { clues: table.board.location(lairOfDagon).clues });
+    rolandTo(table, vault);
+    table.investigate(roland, { clues: table.board.location(vault).clues });
+
+    expect(table.board.location(lairOfHydra).revealed).toBe(false);
+    expect(table.board.acts.map(({ name }) => name)).toEqual([
+      'City of the Deep (v. I)',
+      'City of the Deep (v. II)',
+    ]);
+  });
+
+  it('advances v. III once the awake Dagon and Hydra each hold 4 damage per investigator, and goes on to R1 as the lead leaves', () => {
+    const table = withSecondAct('defy', [story.dagonHasAwakened]);
+    table.play({ type: 'FlipCard', cardId: hydra });
+    table.play(dealDamageTo(hydra, 8));
+
+    table.play(dealDamageTo(dagon, 8));
+    table.answerDecision(continueOrEscape, 'scenario.intoTheMaelstrom.continue.escape');
+
+    expect(codesIn(table.state, victoryDisplay)).toContain(codes.cityOfTheDeepThree);
+    expect(table.state.meta.resolution).toBe('R1');
+  });
+});
+
+describe('Into the Maelstrom resolutions', () => {
+  /** The changes `outcome` proposes once the game `table` plays has ended. */
+  function proposed(table: PlayTable, outcome: ScenarioOutcome): string[] {
+    return proposedResolution(ctx, table.state, intoTheMaelstromResolutions, outcome);
+  }
+
+  const r1: ScenarioOutcome = { kind: 'resolution', id: INTO_THE_MAELSTROM_RESOLUTIONS.escaped };
+
+  /** A change made to each of Roland and Daisy, listed once for each. */
+  const forBoth = (change: string) => [change, change];
+
+  /** A game in the city whose victory display holds the acts `acts`. */
+  function withActsInTheVictoryDisplay(...acts: CardCode[]): PlayTable {
+    const table = inYhanthlei();
+    for (const act of acts)
+      table.play({ type: 'MoveCard', cardId: firstCopy(act), to: victoryDisplay });
+    return table;
+  }
+
+  it.each<{ second: CardCode; via: string; record: string }>([
+    { second: codes.cityOfTheDeepTwo, via: 'R4', record: story.agentHarpersMissionIsComplete },
+    { second: codes.cityOfTheDeepThree, via: 'R5', record: story.theRichesOfTheDeepAreLostForever },
+  ])(
+    'records the escape, gives 4 experience for both acts, 2 physical trauma, then goes through R2 and $via with 3 bonus experience, the campaign going on',
+    ({ second, record }) => {
+      expect(proposed(withActsInTheVictoryDisplay(codes.cityOfTheDeepOne, second), r1)).toEqual([
+        `${story.escapedYhanthlei}: true`,
+        ...forBoth('AwardXp 4'),
+        ...forBoth('AddTrauma physical 2'),
+        `${story.thePlotOfTheDeepOnesWasThwarted}: true`,
+        `${record}: true`,
+        ...forBoth('AwardXp 3'),
+      ]);
+    },
+  );
+
+  it('goes through R2 alone with only Shattering the Alignment in the victory display', () => {
+    expect(proposed(withActsInTheVictoryDisplay(codes.cityOfTheDeepOne), r1)).toEqual([
+      `${story.escapedYhanthlei}: true`,
+      ...forBoth('AwardXp 2'),
+      ...forBoth('AddTrauma physical 2'),
+      `${story.thePlotOfTheDeepOnesWasThwarted}: true`,
+    ]);
+  });
+
+  it.each<{ act: CardCode; via: string; record: string }>([
+    {
+      act: codes.cityOfTheDeepTwo,
+      via: 'R3 and R6',
+      record: story.agentHarpersMissionIsCompleteAtWhatCost,
+    },
+    {
+      act: codes.cityOfTheDeepThree,
+      via: 'R3 and R7',
+      record: story.theRichesOfTheDeepAreDestroyedAtWhatCost,
+    },
+  ])(
+    'goes through $via without Shattering the Alignment in the victory display: 2 mental trauma and the campaign won',
+    ({ act, record }) => {
+      expect(proposed(withActsInTheVictoryDisplay(act), r1)).toEqual([
+        `${story.escapedYhanthlei}: true`,
+        ...forBoth('AwardXp 2'),
+        ...forBoth('AddTrauma physical 2'),
+        `${story.theFloodHasBegun}: true`,
+        `${record}: true`,
+        ...forBoth('AddTrauma mental 2'),
+        'EndCampaign',
+      ]);
+    },
+  );
+
+  it('kills every investigator and loses the campaign when no resolution was reached', () => {
+    expect(proposed(inYhanthlei(), { kind: 'noResolution' })).toEqual([
+      `${story.theDeepOnesHaveFloodedTheEarth}: true`,
+      ...forBoth('MarkKilled'),
+      'EndCampaign',
+    ]);
   });
 });

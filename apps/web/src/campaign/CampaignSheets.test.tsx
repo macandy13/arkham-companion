@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { campaign, type CampaignLog, type StoryValue } from '@arkham/engine';
 import { initI18n } from '../i18n';
@@ -158,39 +158,104 @@ describe('CampaignSheets', () => {
     });
   });
 
-  it('writes a name into the sheet "Cultists Who Got Away" picked under Write in', () => {
-    const [anyCampaign] = campaignCatalog;
-    if (!anyCampaign) throw new Error('No campaign to lay the sheet out in');
-    const onWrite = vi.fn<(key: string, value: StoryValue) => Promise<void>>(() =>
-      Promise.resolve(),
-    );
-    render(
-      <CampaignSheets
-        log={{
-          ...campaign.createEmptyLog(),
-          story: { gotAway: { kind: 'list', entries: ['Ruth'] } },
-        }}
-        entry={{
-          ...anyCampaign,
-          storyKey: 'sheetTest',
-          definition: {
-            ...anyCampaign.definition,
-            log: { notes: [], sheets: [{ kind: 'nameList', record: 'gotAway' }] },
-          },
-        }}
-        onWrite={onWrite}
-      />,
-    );
+  describe('a log whose Cultists Who Got Away holds Ruth, with the table note "Ruth fled to the docks"', () => {
+    const log: CampaignLog = {
+      ...campaign.createEmptyLog(),
+      story: {
+        gotAway: { kind: 'list', entries: ['Ruth'] },
+        'tableNote:gotAway': { kind: 'list', entries: ['Ruth fled to the docks'] },
+      },
+    };
+    function open(onWrite?: (key: string, value: StoryValue) => Promise<void>) {
+      const [anyCampaign] = campaignCatalog;
+      if (!anyCampaign) throw new Error('No campaign to lay the sheet out in');
+      render(
+        <CampaignSheets
+          log={log}
+          entry={{
+            ...anyCampaign,
+            storyKey: 'sheetTest',
+            definition: {
+              ...anyCampaign.definition,
+              log: { notes: [], sheets: [{ kind: 'nameList', record: 'gotAway' }] },
+            },
+          }}
+          onWrite={onWrite}
+        />,
+      );
+    }
+    const written = () =>
+      vi.fn<(key: string, value: StoryValue) => Promise<void>>(() => Promise.resolve());
 
     // `sheetTest` has no texts, so the sheet's name falls back to the i18n key itself.
-    fireEvent.change(screen.getByRole('combobox', { name: 'Write in' }), {
-      target: { value: 'gotAway' },
-    });
-    fireEvent.change(screen.getByRole('textbox', { name: 'New entry' }), {
-      target: { value: 'Herman' },
-    });
-    fireEvent.click(screen.getByRole('button', { name: 'Write' }));
+    it('writes a name on the sheet’s own line, where the campaign reads it', () => {
+      const onWrite = written();
+      open(onWrite);
 
-    expect(onWrite).toHaveBeenCalledWith('gotAway', { kind: 'list', entries: ['Ruth', 'Herman'] });
+      fireEvent.change(screen.getByRole('textbox', { name: 'New name on sheetTest.gotAway' }), {
+        target: { value: 'Herman' },
+      });
+      fireEvent.click(
+        within(screen.getByRole('form', { name: 'New name on sheetTest.gotAway' })).getByRole(
+          'button',
+          { name: 'Write' },
+        ),
+      );
+
+      expect(onWrite).toHaveBeenCalledWith('gotAway', {
+        kind: 'list',
+        entries: ['Ruth', 'Herman'],
+      });
+    });
+
+    it('shows the table note on the sheet, even when the log only reads', () => {
+      open();
+
+      expect(
+        screen.getByRole('complementary', { name: 'Table note on sheetTest.gotAway' }).textContent,
+      ).toContain('Ruth fled to the docks');
+    });
+
+    it('adds a line to the table note the sheet’s Note button opens', () => {
+      const onWrite = written();
+      open(onWrite);
+
+      fireEvent.click(screen.getByRole('button', { name: 'Note on sheetTest.gotAway' }));
+      fireEvent.change(
+        screen.getByRole('textbox', { name: 'New line on the table note on sheetTest.gotAway' }),
+        { target: { value: 'Check Northside first' } },
+      );
+      fireEvent.click(screen.getByRole('button', { name: 'Add' }));
+
+      expect(onWrite).toHaveBeenCalledWith('tableNote:gotAway', {
+        kind: 'list',
+        entries: ['Ruth fled to the docks', 'Check Northside first'],
+      });
+    });
+
+    it('takes a line off the table note', () => {
+      const onWrite = written();
+      open(onWrite);
+
+      fireEvent.click(
+        screen.getByRole('button', { name: 'Take “Ruth fled to the docks” off the note' }),
+      );
+
+      expect(onWrite).toHaveBeenCalledWith('tableNote:gotAway', { kind: 'list', entries: [] });
+    });
+
+    it('opens a table note on the killed and insane investigators too', () => {
+      open(written());
+
+      fireEvent.click(
+        screen.getByRole('button', { name: 'Note on Killed and Insane Investigators' }),
+      );
+
+      expect(
+        screen.getByRole('complementary', {
+          name: 'Table note on Killed and Insane Investigators',
+        }),
+      ).toBeTruthy();
+    });
   });
 });

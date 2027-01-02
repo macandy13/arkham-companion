@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, onTestFinished, expect, it, vi } from 'vitest';
 import {
   blankAgenda,
   atLocation,
@@ -174,6 +174,48 @@ describe('StepPages', () => {
         'Hunting Ghoul moves to Study (hunters move)',
         'Hunting Ghoul engages Roland Banks (hunters move)',
       ]);
+    });
+
+    it('pins the moves to the ghoul, with a trail from the Hallway it left, outlined there', () => {
+      vi.useFakeTimers();
+      // On the screen side by side, each 100 px wide: the ghoul at 100, the Hallway at 300, the
+      // Study at 500 (jsdom lays out nothing, so each hook carries its left edge).
+      const places = [
+        { hook: 'enemy', id: 'ghoul', left: 100 },
+        { hook: 'location', id: 'hallway', left: 300 },
+        { hook: 'location', id: 'study', left: 500 },
+      ].map(({ hook, id, left }) => {
+        const place = document.createElement('p');
+        place.dataset[hook] = id;
+        place.dataset.left = `${left}`;
+        document.body.append(place);
+        return place;
+      });
+      onTestFinished(() => {
+        places.forEach((place) => place.remove());
+        vi.useRealTimers();
+      });
+      vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
+        this: Element,
+      ) {
+        const left = this instanceof HTMLElement ? Number(this.dataset.left ?? 0) : 0;
+        return new DOMRect(left, 100, left ? 100 : 0, left ? 100 : 0);
+      });
+      const table = ghoulHunting();
+      const { rerender } = render(pagesFor(table, { pinned: true }));
+
+      table.nextPhase();
+      rerender(pagesFor(table, { pinned: true }));
+      act(() => vi.advanceTimersToNextFrame());
+
+      const note = screen.getByRole('complementary', { name: 'Round 1, Enemy' });
+      expect(within(note).getByRole('button').textContent).toBe(
+        'Hunting Ghoul moves to StudyHunting Ghoul engages Roland Banks',
+      );
+      const outline = document.querySelector<HTMLElement>('[data-part="pinned-origin"]');
+      expect(outline?.style.getPropertyValue('--ring-left')).toBe('300px');
+      const trail = document.querySelector('[data-part="pinned-trails"] > line');
+      expect([trail?.getAttribute('x1'), trail?.getAttribute('x2')]).toEqual(['350', '150']);
     });
 
     it('keeps “What the game did” for the changes of any other step, the upkeep’s', () => {
@@ -536,6 +578,41 @@ describe('StepPages', () => {
       act(() => vi.advanceTimersByTime(1000));
 
       expect(screen.getByRole('complementary', { name: 'Round 2, Mythos' })).toBeTruthy();
+    });
+
+    it('pins what came before an open question, the question following once the note closes', () => {
+      rolandsPanel();
+      const table = beforeUpkeep();
+      const onReadBefore = vi.fn();
+      const horrorBeforeTheQuestion: AutomaticChanges = {
+        step: 'mythos phase',
+        lines: [
+          {
+            event: 'TokensChanged',
+            text: 'Roland Banks takes 1 horror',
+            place: { kind: 'investigator', investigatorId: roland },
+          },
+        ],
+      };
+      render(
+        pagesFor(table, {
+          held: true,
+          pinned: true,
+          before: horrorBeforeTheQuestion,
+          onReadBefore,
+        }),
+      );
+      act(() => vi.advanceTimersToNextFrame());
+      const note = screen.getByRole('complementary', { name: 'Round 1, Enemy' });
+      const pinnedLine = within(note).getByRole('button').textContent;
+      const readWhilePinned = onReadBefore.mock.calls.length;
+
+      act(() => vi.advanceTimersByTime(PINNED_NOTES_MS));
+
+      expect(pinnedLine).toBe('Roland Banks takes 1 horror');
+      expect(screen.queryByRole('dialog')).toBeNull();
+      expect(readWhilePinned).toBe(0);
+      expect(onReadBefore).toHaveBeenCalledOnce();
     });
 
     it('opens the page of what the game did on a tap on the note', () => {
