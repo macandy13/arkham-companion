@@ -1124,6 +1124,12 @@
   --icon-paint: linear-gradient(160deg, #f6e0a8, #c8944e 38%, #6b4420 68%, #dcae6c);
   --icon-relief: drop-shadow(0 1px 0 rgb(0 0 0 / 85%))
     drop-shadow(0 -0.6px 0 rgb(255 236 190 / 55%));
+  /*
+   * On paper the light bronze fades into the page, so there it is a dark, old bronze, pressed into
+   * the paper: the page's light shows under its lower edge instead of a shadow.
+   */
+  --icon-paint-on-paper: linear-gradient(160deg, #8a5a26, #5a3512 45%, #2e1a08 75%, #6e4518);
+  --icon-relief-on-paper: drop-shadow(0 1px 0 rgb(255 248 230 / 60%));
   /* An ally's slim row under the investigator's card (AllyRows) and the token faces in it. */
   --ally-row-height: 2.25rem;
   /*
