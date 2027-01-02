@@ -63,6 +63,8 @@ import {
   moveTo,
   locationWith,
   advanceAct,
+  askedOnce,
+  leadDecides,
   removeTopOfDeckFromGame,
   youMustEither,
   discardHandDownTo,
@@ -166,6 +168,9 @@ export const LOST_HUMANITY_DECISION = decisionId('theCityOfArchives.lostHumanity
 /** Act 3's question to whoever drew 2 cards with it: more cards in hand than their hand size? */
 export const REPOSSESSION_DECISION = decisionId('theCityOfArchives.repossession');
 
+/** Act 3's objective, asked of the lead: does each surviving investigator hold 10 or more cards? */
+export const HANDS_OF_TEN_DECISION = decisionId('theCityOfArchives.handsOfTen');
+
 const tasks = CITY_OF_ARCHIVES_TASKS;
 
 /**
@@ -233,6 +238,20 @@ const countYourCards = youMustEither(LOST_HUMANITY_DECISION, `${lostHumanityKey}
 ]);
 
 const repossessionKey = 'scenario.theCityOfArchives.repossession';
+const handsOfTenKey = 'scenario.theCityOfArchives.handsOfTen';
+
+/**
+ * Act 3's "Objective – If each surviving investigator has 10 or more cards in his or her hand,
+ * immediately advance." The game holds no hands, so the lead answers for the group: asked after
+ * the act's own draw, the way hands grow fastest, and at the end of each round, after the upkeep
+ * draw. A hand grown by another card's draw is advanced by hand, or at the round's end.
+ */
+const handsOfTen = askedOnce(
+  leadDecides(HANDS_OF_TEN_DECISION, `${handsOfTenKey}.prompt`, [
+    { id: 'notYet', label: `${handsOfTenKey}.notYet`, effects: [] },
+    { id: 'tenEach', label: `${handsOfTenKey}.tenEach`, effects: [advanceAct()] },
+  ]),
+);
 
 /**
  * "[action] Spend 1 clue: Draw. Draw 2 cards instead of 1. If your hand exceeds your maximum hand
@@ -250,6 +269,7 @@ const repossessionDraw: CardAction = {
       { id: 'within', label: `${repossessionKey}.within`, effects: [] },
       { id: 'over', label: `${repossessionKey}.over`, effects: [drawCards(1)] },
     ]),
+    handsOfTen,
   ],
 };
 
@@ -380,7 +400,7 @@ const pnakotusLocation = (options: Omit<Parameters<typeof build.location>[0], 't
  * cards over to draw, as the Scholar's attack does the 2 to discard and its Parley the 1 to draw, and the Towers' action
  * its discard and redraw.
  *
- * By hand, from the cards' details: agenda 1's Item restriction, act 3's objective, Lost Humanity's count of the cards left, which its drawer answers, Captive Mind's discard, which its drawer gets as a task and
+ * By hand, from the cards' details: agenda 1's Item restriction, Lost Humanity's count of the cards left, which its drawer answers, Captive Mind's discard, which its drawer gets as a task and
  * counts by their own skill value, and the two cards Yithian Presence's action discards from
  * the hand, which is its cost and handed over as a task. Out of Body Experience waits set aside
  * for the interlude after the scenario; its `byHand` page serves games set up before it did, whose
@@ -440,7 +460,10 @@ const cityOfArchivesOwnCardDefs: readonly CardStats[] = [
       code: codes.repossession,
       name: 'Repossession',
       stage: 3,
-      abilities: [whenAdvanced(endScenario(CITY_OF_ARCHIVES_RESOLUTIONS.backToTheFuture))],
+      abilities: [
+        whenAdvanced(endScenario(CITY_OF_ARCHIVES_RESOLUTIONS.backToTheFuture)),
+        { ...atEndOfRound(handsOfTen), objective: true },
+      ],
       actions: [repossessionDraw],
     }),
     keywordGrants: [{ gains: 'hunter', of: 'eachEnemy', codes: [codes.yithianObserver] }],

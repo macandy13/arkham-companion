@@ -376,6 +376,11 @@ export const theForgottenAgeTexts = {
         enough: '10 oder mehr: Nichts passiert.',
         insane: 'Weniger als 10: Du wirst wahnsinnig.',
       },
+      handsOfTen: {
+        prompt: 'Hat jeder überlebende Ermittler 10 oder mehr Karten auf der Hand?',
+        notYet: 'Noch nicht.',
+        tenEach: 'Ja, jeder 10 oder mehr: Rückt Szene 3 vor.',
+      },
       repossession: {
         action: '2 ziehen (1 Hinweis)',
         prompt:

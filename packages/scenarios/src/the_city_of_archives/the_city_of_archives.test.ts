@@ -45,6 +45,7 @@ import {
   FORGOTTEN_AGE_STORY,
   PNAKOTUS,
   REPOSSESSION_DECISION,
+  HANDS_OF_TEN_DECISION,
   cityOfArchivesCards,
   cityOfArchivesResolutions,
   theCityOfArchives,
@@ -359,6 +360,7 @@ describe('The City of Archives act 3 and agenda 3', () => {
 describe('The City of Archives act 3’s Draw action, on Roland’s turn with 2 clues', () => {
   const repossession = instanceId(`${codes.repossession}#1`);
   const repossessionKey = 'scenario.theCityOfArchives.repossession';
+  const handsOfTenKey = 'scenario.theCityOfArchives.handsOfTen';
 
   /** Act 3 current and Roland's turn begun, 2 clues on him and nobody at his location but Daisy. */
   function rolandUnderAct3(): PlayTable {
@@ -387,6 +389,7 @@ describe('The City of Archives act 3’s Draw action, on Roland’s turn with 2 
 
       table.useCardAction(roland, repossession);
       table.answerDecision(REPOSSESSION_DECISION, `${repossessionKey}.${answer}`);
+      table.answerDecision(HANDS_OF_TEN_DECISION, `${handsOfTenKey}.notYet`);
 
       expect(deferredCommands(table.events)).toMatchObject(
         draws.map((amount) => ({ type: 'DrawCards', investigatorId: roland, amount })),
@@ -395,6 +398,36 @@ describe('The City of Archives act 3’s Draw action, on Roland’s turn with 2 
       expect(table.state.pending).toEqual([]);
     },
   );
+
+  it('asks Roland, the lead, after the draw whether each of them holds 10 cards, and ends with Resolution 1 on yes', () => {
+    const table = rolandUnderAct3();
+
+    table.useCardAction(roland, repossession);
+    table.answerDecision(REPOSSESSION_DECISION, `${repossessionKey}.within`);
+    expect(table.state.pending).toMatchObject([
+      { id: HANDS_OF_TEN_DECISION, decider: { kind: 'lead' } },
+    ]);
+    table.answerDecision(HANDS_OF_TEN_DECISION, `${handsOfTenKey}.tenEach`);
+
+    expect(table.state.meta).toMatchObject({
+      ended: true,
+      resolution: CITY_OF_ARCHIVES_RESOLUTIONS.backToTheFuture,
+    });
+  });
+
+  it('asks Roland, the lead, at the end of the round, and keeps act 3 when they don’t hold 10 cards yet', () => {
+    const table = rolandUnderAct3();
+    table.endTurn(roland);
+    table.startTurn(daisy);
+    table.endTurn(daisy);
+
+    table.nextPhase();
+    table.nextPhase();
+    expect(pendingIds(table.state)).toContain(HANDS_OF_TEN_DECISION);
+    table.answerDecision(HANDS_OF_TEN_DECISION, `${handsOfTenKey}.notYet`);
+
+    expect(table.board.act?.name).toBe('Repossession');
+  });
 
   it('isn’t offered to Roland with Cruel Interrogations in his threat area', () => {
     const table = rolandUnderAct3();
