@@ -326,6 +326,14 @@ export type WindowEvent =
    */
   | { on: 'tokensPlaced'; token: TokenKind }
   /**
+   * A location's flood level went up (`raised`) or down (`lowered`) (`FloodLevelChanged`), naming
+   * the location as the window's location and subject. Heard by every card in play ("Forced – After
+   * any location's flood value is increased: Each investigator at this location takes 1 horror",
+   * Syzygy Chamber) and by the current agenda and act, for an objective only a lower flood level
+   * can fulfil ("If each location in play is unflooded, advance", City of the Deep v. I).
+   */
+  | { on: 'floodChanged'; change: 'raised' | 'lowered' }
+  /**
    * "When [this enemy] is defeated": opened by `EnemyDefeated` for the enemy,
    * naming the location it was at, the investigator who defeated it in a fight when the app knows
    * (`EnemyDefeated.by`, else nobody) and the tokens it carried (the `carried` quantity). It resolves once the
@@ -409,6 +417,7 @@ export function defaultScope(on: WindowEvent['on']): ListenerScope {
     case 'explored':
     case 'spawnBlocked':
     case 'noEmptyLocation':
+    case 'floodChanged':
       return 'inPlay';
     case 'addedToVictoryDisplay':
     case 'eliminated':
@@ -574,6 +583,14 @@ export type EachInPlayRef = {
    * exists only while the location is in play, so this belongs to the table, not to `CardFilter`.
    */
   flooded?: FloodedFilter;
+  /**
+   * Only cards with a number of keys on them in range (`keysOnCard`), with `key` only that key:
+   * "each [[Sanctum]] location with a key on it" is `{ min: 1 }`, "the Vault of Riches with the
+   * purple key" `{ key: 'purple', min: 1 }` (Into the Maelstrom). Keys an investigator controls are
+   * on no card. A face-down key counts too, even for `key`: no card names a key that only ever lies
+   * face down, and the Vault's purple key is placed by whoever controls it, so face up.
+   */
+  keys?: { key?: Key } & StatRange;
   /**
    * Only locations whose flood level "can be increased" (`canFloodHigher`): neither fully flooded
    * nor at their own highest (`CardStats.floodsAtMost`): the set A Light in the Fog's last agenda
@@ -894,6 +911,7 @@ export type AbilityCommand =
           | 'RemoveLocation'
           | 'BecomeActAndAgenda'
           | 'ReplaceStageDeck'
+          | 'OpenStageDeck'
           | 'SkipToStage'
           | 'ResetDeck'
           | 'FlipBackOver'

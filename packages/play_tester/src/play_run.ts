@@ -390,9 +390,14 @@ function undoesTo(table: PlayTable, before: GameState, replayedBefore?: number):
   return isDeepStrictEqual(copy.state, before);
 }
 
-/** How the game on `table` has ended, if it has. */
+/**
+ * How the game on `table` has ended, if it has. A resolution counts even when nobody is left: an
+ * escape ends the scenario with its act's resolution once the last investigator resigns ("If each
+ * undefeated investigator has resigned, advance", At Death's Doorstep's act 3).
+ */
 export function gameEnd(table: PlayTable): GameEnd | undefined {
   const { board } = table;
+  if (board.ended && board.resolution !== undefined) return 'resolution';
   if (board.investigators.every(({ status }) => status !== 'active')) return 'eliminated';
   if (board.ended) return 'resolution';
   return undefined;

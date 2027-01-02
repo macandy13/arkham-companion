@@ -63,18 +63,21 @@ export function upkeepsOf(board: BoardView, skipped: readonly SkippedEffect[]): 
 
 /**
  * Whether the step that asks the open question did something the players read before they answer
- * it: changes (`before`) or locations put into play or revealed (`locationsBefore`).
+ * it: changes (`before`), locations put into play or revealed (`locationsBefore`) or jobs at the
+ * table (`tasksBefore`).
  */
 export function readsBeforeQuestion(
   before: AutomaticChanges | undefined,
   locationsBefore: readonly NewLocation[],
+  tasksBefore: readonly SkippedEffect[],
 ): boolean {
-  return before !== undefined || locationsBefore.length > 0;
+  return before !== undefined || locationsBefore.length > 0 || tasksBefore.length > 0;
 }
 
 /**
  * The pages that tell `told`, in the order the players read them (see `StepPage`). What the step
- * did before the open question (`before`, `locationsBefore`) is read on its own pages ahead of it;
+ * did before the open question (`before`, `tasksBefore`, `locationsBefore`) is read on its own pages
+ * ahead of it;
  * the upkeep draw's question (`upkeeps`, every active investigator's upkeep) puts its page first;
  * a pawn's paid move (`moved`, what it cost) leads the step's own pages, after an upkeep; with nothing to tell and no
  * question `held`, a location an Explore found has its page.
@@ -85,12 +88,14 @@ export function stepPagesOf(
   {
     before,
     locationsBefore,
+    tasksBefore,
     upkeeps,
     moved,
     held,
   }: {
     readonly before?: AutomaticChanges;
     readonly locationsBefore: readonly NewLocation[];
+    readonly tasksBefore: readonly SkippedEffect[];
     readonly upkeeps?: readonly UpkeepEffect[];
     readonly moved?: string;
     readonly held: boolean;
@@ -105,11 +110,12 @@ export function stepPagesOf(
   const locationPages = toldLocations
     .filter(({ id }) => inPlay.has(id))
     .map((location) => ({ kind: 'location', location }) as const);
-  const readsBefore = readsBeforeQuestion(before, locationsBefore);
+  const readsBefore = readsBeforeQuestion(before, locationsBefore, tasksBefore);
   const others = skipped.filter(({ kind }) => kind !== 'upkeep');
   const toldPages: StepPage[] = readsBefore
     ? [
         ...(before ? [{ kind: 'changes', changes: before } as const] : []),
+        ...(tasksBefore.length > 0 ? [{ kind: 'tasks', effects: tasksBefore } as const] : []),
         ...locationsBefore
           .filter(({ id }) => inPlay.has(id))
           .map((location) => ({ kind: 'location', location }) as const),

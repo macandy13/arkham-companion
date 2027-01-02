@@ -655,6 +655,7 @@ export const appTexts = {
     ichtacasPrey: "Ichtaca's prey",
     ichtacasDestination: "Ichtaca's destination",
     noMoreParleys: 'done talking: you cannot parley with this enemy any more',
+    cannotBeFlooded: 'sealed against the flood for the rest of the game',
   },
   /** One investigator's supply shop in an interlude (`SupplyShopPicker`). */
   supplyShop: {
@@ -1810,6 +1811,11 @@ export const appTexts = {
     smallPagesModes: { blockBoard: 'Show as page', leaveBoardFree: 'Show as notification' },
     smallPagesNote:
       'A move, a refused action or what the game did can show as a notification at the foot of the map, leaving the board free to play on. Jobs at the table, cards drawn and questions always come over the board.',
+    story: 'Story',
+    storyText: 'Story passages',
+    storyTexts: { name: 'Name the passage', guide: 'Show it from the official guide' },
+    storyTextNote:
+      'The app shows each resolution’s story text from the campaign guide Fantasy Flight Games publishes, which it downloads to this device the first time (about 25 MB per campaign) and keeps for offline play. So far for The Forgotten Age; other campaigns name the passage to read.',
     chaosDrawNote:
       'With your own bag the skill test shows no Draw button, only your total to hold against the token you draw.',
     tokenSet: 'Token set',
@@ -2095,6 +2101,10 @@ export const appTexts = {
     readOn: 'Read on in the interlude, then answer as the investigators decide.',
     title: 'Into the campaign log',
     begin: 'Read the interlude {{name}}',
+  },
+  storyPassage: {
+    source: '{{campaign}} campaign guide, page {{page}}.',
+    copyright: 'Story text © Fantasy Flight Games, loaded from their website.',
   },
   resolution: {
     inLog: {
