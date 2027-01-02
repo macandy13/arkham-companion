@@ -31,6 +31,7 @@ import {
   changeFloodLevel,
   dealDamageTo,
   decisionId,
+  direct,
   eachInPlay,
   eachInZone,
   encounterDeck,
@@ -40,6 +41,7 @@ import {
   evadeAutomatically,
   exhaustCard,
   fixed,
+  gainSurge,
   forEachCard,
   howMany,
   keysControlled,
@@ -1060,7 +1062,30 @@ export const intoTheMaelstromOwnCardDefs: readonly CardStats[] = [
     revelationTests: [{ skill: 'willpower', difficulty: 2 }],
     revelationDoom: [{ doom: 1, on: 'agenda' }],
   }),
-  handTreachery(codes.thalassophobia, 'Thalassophobia', ['Terror'], 2),
+  build.treachery({
+    code: codes.thalassophobia,
+    name: 'Thalassophobia',
+    traits: ['Terror'],
+    quantity: 2,
+    abilities: [
+      ifCondition(
+        thereAre(eachInPlay({ typeCode: 'location', flooded: 'any', investigators: { min: 1 } }), {
+          max: 0,
+        }),
+        whenRevealed(gainSurge()),
+      ),
+      whenRevealed(
+        forEachCard(
+          eachInPlay({ typeCode: 'location', flooded: 'partial' }),
+          takeHorror(1, eachInvestigator({ at: thatCard() })),
+        ),
+        forEachCard(
+          eachInPlay({ typeCode: 'location', flooded: 'full' }),
+          direct(takeHorror(1, eachInvestigator({ at: thatCard() }))),
+        ),
+      ),
+    ],
+  }),
   {
     code: codes.divingSuit,
     name: 'Diving Suit',

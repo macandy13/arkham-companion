@@ -5,16 +5,23 @@ import {
   decisionId,
   discardFromHand,
   eachInPlay,
+  eachInvestigator,
   encounterSetCode,
   fixed,
   forEachPoint,
+  gainSurge,
+  ifNoCandidate,
+  nearestLocationWhere,
+  onChosen,
   placeRandomFaceDownKey,
   scenarioDeckName,
   skillTest,
   skillTestOfEither,
   takeDamage,
   takeHorror,
+  thatCard,
   thereAre,
+  timesValueOf,
   whenRevealed,
   type CardStats,
   type Modifier,
@@ -84,6 +91,9 @@ const syzygy = setBuilders(INNSMOUTH_SETS.syzygy);
 const hydra = setBuilders(INNSMOUTH_SETS.agentsOfHydra);
 const malfunction = setBuilders(INNSMOUTH_SETS.malfunction);
 
+/** "The nearest location that can have its flood level increased" (Rising Tides). */
+const nearestFloodableLocation = nearestLocationWhere({ floodable: true });
+
 /** "Tidal Pool gets +1 shroud while it is partially flooded and +2 shroud while it is fully flooded." */
 const tidalPoolShroud: readonly Modifier[] = [
   {
@@ -109,11 +119,10 @@ const tidalPoolShroud: readonly Modifier[] = [
  * - Underwater Cavern and Underground River flooding as they are revealed, Underground River never
  *   fully flooded, Tidal Pool's shroud by its flood level and its random face-down key.
  * - the spawn instructions and hunters of Agents of Dagon, Fog over Innsmouth and The Locals.
- * By hand: Deep One Bull's forced abilities, Deep One Assault, the Rising Tide treacheries,
+ * By hand: Deep One Bull's forced abilities, Deep One Assault, Riptide and Undertow,
  * Underwater Cavern's move to a flooded Cave, the Priest's and Initiates' doom, the Winged One's X
  * evade and damage, Fog over Innsmouth, Innsmouth Troublemaker's parley, Innsmouth Look and Furtive
- * Locals, the Syzygy treacheries (Tidal Alignment and Syzygy), Lloigor losing aloof and its
- * discards, Psychic Pull and Malfunction.
+ * Locals, the Syzygy treachery, Lloigor losing aloof and its discards, Psychic Pull and Malfunction.
  */
 export const innsmouthEncounterCardDefs: readonly CardStats[] = [
   {
@@ -169,11 +178,10 @@ export const innsmouthEncounterCardDefs: readonly CardStats[] = [
     name: 'Rising Tides',
     traits: ['Hazard'],
     quantity: 2,
-    byHand: true,
-    usualPlaces: { threatArea: false, location: false },
-    revelationTests: [],
-    revelationWounds: [],
-    revelationDoom: [],
+    abilities: [
+      whenRevealed(onChosen(nearestFloodableLocation, changeFloodLevel('increase', thatCard()))),
+      ifNoCandidate(nearestFloodableLocation, whenRevealed(gainSurge())),
+    ],
   }),
   tide.treachery({
     code: codes.riptide,
@@ -356,11 +364,27 @@ export const innsmouthEncounterCardDefs: readonly CardStats[] = [
     traits: ['Omen'],
     quantity: 2,
     keywords: [{ name: 'peril' }],
-    byHand: true,
-    usualPlaces: { threatArea: false, location: false },
-    revelationTests: [],
-    revelationWounds: [],
-    revelationDoom: [],
+    abilities: [
+      whenRevealed(
+        onChosen(
+          {
+            ref: 'pick',
+            among: eachInPlay({ typeCode: 'location', investigators: { min: 1 } }),
+            chooser: 'you',
+          },
+          // Counted before the rise: only a location that couldn't rise stays where it was.
+          timesValueOf(
+            {
+              kind: 'cards',
+              of: eachInPlay({ typeCode: 'location', at: thatCard(), floodable: false }),
+            },
+            gainSurge(),
+          ),
+          changeFloodLevel('increase', thatCard()),
+          takeDamage(1, eachInvestigator({ at: thatCard() })),
+        ),
+      ),
+    ],
   }),
   syzygy.treachery({
     code: codes.syzygy,

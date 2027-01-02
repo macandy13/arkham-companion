@@ -640,7 +640,8 @@ function conditionChecks(
     checkOf(each.flooded, (flooded) => (card) => matchesFlooded(card, flooded)),
     checkOf(
       each.floodable,
-      () => (card) => card.zone.kind === 'location' && canFloodHigher(ctx, card),
+      (floodable) => (card) =>
+        card.zone.kind === 'location' && canFloodHigher(ctx, card) === floodable,
     ),
     checkOf(
       each.controlled,

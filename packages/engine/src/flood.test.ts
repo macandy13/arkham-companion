@@ -6,14 +6,18 @@ import {
   blankAgenda,
   blankEnemy,
   blankLocation,
+  blankTreachery,
   cannotBeFloodedForTheRestOfTheGame,
   cardCode,
   changeFloodLevel,
   eachInPlay,
+  encounterDeck,
   fixed,
   forEachCard,
   instanceId,
   investigatorId,
+  nearestLocationWhere,
+  onChosen,
   mapId,
   placeDoomOn,
   placeDoomOnSelf,
@@ -330,6 +334,92 @@ describe('which locations can have their flood levels increased (floodable)', ()
       table.play({ type: 'Advance', deck: 'agenda' });
 
       expect(table.board.location(harbour).doom).toBe(floodable ? 1 : undefined);
+    },
+  );
+});
+
+describe('which locations cannot have their flood levels increased (floodable: false)', () => {
+  it.each<{ level: FloodLevel; doom: number | undefined }>([
+    { level: 'unflooded', doom: undefined },
+    { level: 'partial', doom: undefined },
+    { level: 'full', doom: 1 },
+  ])(
+    'counts a $level Harbour as one whose flood cannot rise, placing $doom doom',
+    ({ level, doom }) => {
+      const lowTide = blankAgenda('low_tide', fixed(1), {
+        abilities: [
+          whenAdvanced(
+            forEachCard(
+              eachInPlay({ typeCode: 'location', floodable: false }),
+              placeDoomOn(thatCard(), 1),
+            ),
+          ),
+        ],
+      });
+      const table = PlayTable.start(
+        newGame()
+          .withLocation(harbour, blankLocation('harbour'), { revealed: true })
+          .withInvestigator(alice, { locationId: harbour })
+          .withAgenda(instanceId('low_tide'), lowTide)
+          .withAgenda(instanceId('ebb_tide'), blankAgenda('ebb_tide', fixed(9))),
+      );
+      if (level !== 'unflooded')
+        table.play({ type: 'ChangeFloodLevel', locationId: harbour, change: level });
+
+      table.play({ type: 'Advance', deck: 'agenda' });
+
+      expect(table.board.location(harbour).doom).toBe(doom);
+    },
+  );
+});
+
+describe('the nearest location whose flood can rise (nearestLocationWhere)', () => {
+  const pier = instanceId('pier');
+  const lighthouse = instanceId('lighthouse');
+
+  it.each<{
+    harbourLevel: FloodLevel;
+    raised: string;
+    harbourAfter: FloodLevel;
+    pierAfter: FloodLevel | undefined;
+  }>([
+    { harbourLevel: 'unflooded', raised: 'Harbour', harbourAfter: 'partial', pierAfter: undefined },
+    { harbourLevel: 'full', raised: 'Pier', harbourAfter: 'full', pierAfter: 'partial' },
+  ])(
+    'raises the $raised with alice at a $harbourLevel Harbour, next to the Pier, the Lighthouse beyond',
+    ({ harbourLevel, harbourAfter, pierAfter }) => {
+      const springTide = blankTreachery('spring_tide', {
+        abilities: [
+          whenRevealed(
+            onChosen(
+              nearestLocationWhere({ floodable: true }),
+              changeFloodLevel('increase', thatCard()),
+            ),
+          ),
+        ],
+      });
+      const table = PlayTable.start(
+        newGame()
+          .withLocation(harbour, blankLocation('harbour'), { revealed: true })
+          .withLocation(pier, blankLocation('pier'), { revealed: true })
+          .withLocation(lighthouse, blankLocation('lighthouse'), { revealed: true })
+          .withConnection(harbour, pier)
+          .withConnection(pier, lighthouse)
+          .withInvestigator(alice, { locationId: harbour })
+          .withCard(instanceId('spring_tide'), springTide, encounterDeck)
+          .withTurnOf(alice),
+      );
+      if (harbourLevel !== 'unflooded')
+        table.play({ type: 'ChangeFloodLevel', locationId: harbour, change: harbourLevel });
+
+      table.drawEncounterCard(alice);
+      table.resolveRevelation(instanceId('spring_tide'));
+
+      expect([harbour, pier, lighthouse].map((id) => table.board.location(id).flood)).toEqual([
+        harbourAfter,
+        pierAfter,
+        undefined,
+      ]);
     },
   );
 });
