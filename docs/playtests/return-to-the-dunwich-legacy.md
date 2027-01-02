@@ -33,6 +33,7 @@ Each scenario's own checklist holds for its Return to version too ([Extracurricu
 
 - [ ] Agenda 0 (Where There's Smoke) and agenda 1 (v. II) take the original agenda 1's place; The Conductor and the Engineer are set aside.
 - [ ] The six Train Cars come from ten, the new Freight Car and Baggage Car among them, and the Engine Car from four.
+- [ ] The Baggage Car's action discovers 1 clue there and asks for a card discarded from the hand.
 
 **Return to Blood on the Altar**
 

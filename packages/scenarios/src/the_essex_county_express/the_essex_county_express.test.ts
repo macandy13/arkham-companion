@@ -4,8 +4,11 @@ import {
   cardDbWith,
   emptyState,
   execute,
+  instanceId,
   investigatorCode,
   investigatorId,
+  newGame,
+  PlayTable,
   scenario,
   skillTestSuggestion,
   type Command,
@@ -17,6 +20,7 @@ import {
   type ScenarioOutcome,
 } from '@arkham/engine';
 import {
+  cardIn,
   namesIn,
   rejectionFrom,
   runFrom,
@@ -330,6 +334,28 @@ describe('The Essex County Express acts', () => {
       );
     },
   );
+});
+
+describe("the Parlor Car's action", () => {
+  const alice = investigatorId('alice');
+  const parlorCar = instanceId('parlor_car');
+
+  it('lets alice spend 3 of her 5 resources to discover its clue', () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(parlorCar, cardIn(ctx.cards, codes.parlorCar), { revealed: true, clues: 1 })
+        .withInvestigator(alice, { locationId: parlorCar, tokens: { resource: 5 } })
+        .withTurnOf(alice),
+    );
+
+    table.useCardAction(alice, parlorCar);
+
+    expect([
+      table.board.investigator(alice).clues,
+      table.board.investigator(alice).resources,
+      table.board.location(parlorCar).clues,
+    ]).toEqual([1, 2, 0]);
+  });
 });
 
 describe('The Essex County Express resolutions', () => {
