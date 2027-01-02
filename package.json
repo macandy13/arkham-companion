@@ -1,6 +1,6 @@
 {
   "name": "arkham-companion",
-  "version": "0.1.88",
+  "version": "0.1.89",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@10.28.0",
