@@ -415,7 +415,7 @@ describe('The City of Archives act 3’s Draw action, on Roland’s turn with 2 
     });
   });
 
-  it('asks Roland, the lead, at the end of the round, and keeps act 3 when they don’t hold 10 cards yet', () => {
+  it('asks Roland, the lead, at the end of the round about the hands after the upkeep draw, and keeps act 3 when they didn’t hold 10 cards', () => {
     const table = rolandUnderAct3();
     table.endTurn(roland);
     table.startTurn(daisy);
@@ -423,7 +423,12 @@ describe('The City of Archives act 3’s Draw action, on Roland’s turn with 2 
 
     table.nextPhase();
     table.nextPhase();
-    expect(pendingIds(table.state)).toContain(HANDS_OF_TEN_DECISION);
+    expect(table.state.pending).toContainEqual(
+      expect.objectContaining({
+        id: HANDS_OF_TEN_DECISION,
+        prompt: `${handsOfTenKey}.afterUpkeepDraw`,
+      }),
+    );
     table.answerDecision(HANDS_OF_TEN_DECISION, `${handsOfTenKey}.notYet`);
 
     expect(table.board.act?.name).toBe('Repossession');

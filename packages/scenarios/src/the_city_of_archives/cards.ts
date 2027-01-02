@@ -64,6 +64,7 @@ import {
   locationWith,
   advanceAct,
   askedOnce,
+  objective,
   leadDecides,
   removeTopOfDeckFromGame,
   youMustEither,
@@ -242,16 +243,21 @@ const handsOfTenKey = 'scenario.theCityOfArchives.handsOfTen';
 
 /**
  * Act 3's "Objective – If each surviving investigator has 10 or more cards in his or her hand,
- * immediately advance." The game holds no hands, so the lead answers for the group: asked after
- * the act's own draw, the way hands grow fastest, and at the end of each round, after the upkeep
- * draw. A hand grown by another card's draw is advanced by hand, or at the round's end.
+ * immediately advance." The game holds no hands, so the lead answers for the group ("surviving":
+ * those still in the scenario), asked with `promptKey` at the moments hands grow: after the act's
+ * own draw, and at the end of the round about the hands right after the upkeep draw (Rules
+ * Reference 4.4), before the hand-size discard (4.5) shrank them, as the objective met there
+ * advances at once; the app has no moment in between. A hand grown by another card's draw is
+ * advanced by hand.
  */
-const handsOfTen = askedOnce(
-  leadDecides(HANDS_OF_TEN_DECISION, `${handsOfTenKey}.prompt`, [
-    { id: 'notYet', label: `${handsOfTenKey}.notYet`, effects: [] },
-    { id: 'tenEach', label: `${handsOfTenKey}.tenEach`, effects: [advanceAct()] },
-  ]),
-);
+function handsOfTen(promptKey: string): AbilityEffect {
+  return askedOnce(
+    leadDecides(HANDS_OF_TEN_DECISION, `${handsOfTenKey}.${promptKey}`, [
+      { id: 'notYet', label: `${handsOfTenKey}.notYet`, effects: [] },
+      { id: 'tenEach', label: `${handsOfTenKey}.tenEach`, effects: [advanceAct()] },
+    ]),
+  );
+}
 
 /**
  * "[action] Spend 1 clue: Draw. Draw 2 cards instead of 1. If your hand exceeds your maximum hand
@@ -269,7 +275,7 @@ const repossessionDraw: CardAction = {
       { id: 'within', label: `${repossessionKey}.within`, effects: [] },
       { id: 'over', label: `${repossessionKey}.over`, effects: [drawCards(1)] },
     ]),
-    handsOfTen,
+    handsOfTen('prompt'),
   ],
 };
 
@@ -462,7 +468,7 @@ const cityOfArchivesOwnCardDefs: readonly CardStats[] = [
       stage: 3,
       abilities: [
         whenAdvanced(endScenario(CITY_OF_ARCHIVES_RESOLUTIONS.backToTheFuture)),
-        { ...atEndOfRound(handsOfTen), objective: true },
+        objective(atEndOfRound(handsOfTen('afterUpkeepDraw'))),
       ],
       actions: [repossessionDraw],
     }),

@@ -370,6 +370,8 @@ export const theForgottenAgeTexts = {
       },
       handsOfTen: {
         prompt: 'Does each surviving investigator hold 10 or more cards in hand?',
+        afterUpkeepDraw:
+          'Right after this round’s upkeep draw, before discarding down to hand size: did each surviving investigator hold 10 or more cards?',
         notYet: 'Not yet.',
         tenEach: 'Yes, 10 or more each: advance act 3.',
       },
