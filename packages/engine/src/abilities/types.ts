@@ -230,9 +230,16 @@ export type WindowEvent =
    * placed there, at setup or on the map by an investigator without a
    * location, is no move, so it opens nothing. Then the current agenda and act hear it, for an
    * objective on the location (`currentActOrAgenda`, "If an investigator enters the Ritual
-   * Site, advance").
+   * Site, advance"). The cards in the mover's threat area hear it as theirs (`of: 'yours'`,
+   * "After you enter a flooded location", Totality).
    */
   | { on: 'entered' }
+  /**
+   * "After you move": the investigator left one location for another (`InvestigatorMoved` with a
+   * `from`), heard by the cards in their threat area (Undertow). A swap with an enemy enters without
+   * moving (`InvestigatorMoved.swapped`), and being placed on the map is no move, so neither opens it.
+   */
+  | { on: 'moved' }
   /**
    * "When the round ends", for every card in play; names no investigator. Upkeep step 4.6 opens it
    * before the round is over and `roundEnds` opens, as "at" abilities "trigger in between any
@@ -408,6 +415,7 @@ export function defaultScope(on: WindowEvent['on']): ListenerScope {
     case 'turnBegins':
     case 'drawResolved':
     case 'failed':
+    case 'moved':
       return 'yours';
     case 'phaseEnds':
     case 'phaseBegins':

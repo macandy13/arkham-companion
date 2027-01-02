@@ -4,7 +4,7 @@ import {
   putIntoThreatArea,
   discardSelf,
   atEndOfTurn,
-  afterYouMove,
+  afterYouEnter,
   addToStoryList,
   advanceAct,
   afterAttacking,
@@ -853,7 +853,7 @@ export const lightInTheFogOwnCardDefs: readonly CardStats[] = [
     quantity: 2,
     abilities: [
       whenRevealed(skillTest('willpower', 3, { onFail: [putIntoThreatArea()] })),
-      ifCondition(yourLocationIsFlooded('any'), afterYouMove(takeHorror(1))),
+      ifCondition(yourLocationIsFlooded('any'), afterYouEnter(takeHorror(1))),
       atEndOfTurn(discardSelf()),
     ],
   }),

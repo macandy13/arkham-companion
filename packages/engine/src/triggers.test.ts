@@ -58,6 +58,7 @@ import {
   afterEngaging,
   ifCondition,
   afterEntering,
+  afterYouEnter,
   afterYouMove,
   afterEvaded,
   becomeActAndAgenda,
@@ -8396,11 +8397,23 @@ describe('an agenda that takes the clues a defeated Suspect carried', () => {
   });
 });
 
-describe("a threat area card's forced ability after its holder moves (afterYouMove)", () => {
+describe("a threat area card's forced abilities after its holder moves or enters (afterYouMove, afterYouEnter)", () => {
   const hall = instanceId('hall');
   const study = instanceId('study');
   const dread = instanceId('dread');
+  const lurker = instanceId('lurker');
   const bob = investigatorId('bob');
+
+  /** Alice and bob in the hall, a Lurker in the study, `dreadCard` in alice's threat area. */
+  const atTheHall = (dreadCard: CardStats) =>
+    newGame()
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withLocation(study, blankLocation('study'), { revealed: true })
+      .withConnection(hall, study)
+      .withInvestigator(alice, { locationId: hall })
+      .withInvestigator(bob, { locationId: hall })
+      .withCard(lurker, blankEnemy('lurker'), { kind: 'atLocation', locationId: study })
+      .withCard(dread, dreadCard, threatAreaOf(alice));
 
   it.each([
     { mover: alice, aliceHorror: 1 },
@@ -8411,16 +8424,7 @@ describe("a threat area card's forced ability after its holder moves (afterYouMo
       const dreadCard = blankTreachery('dread', {
         abilities: [afterYouMove(direct(takeHorror(1)))],
       });
-      const table = PlayTable.start(
-        newGame()
-          .withLocation(hall, blankLocation('hall'), { revealed: true })
-          .withLocation(study, blankLocation('study'), { revealed: true })
-          .withConnection(hall, study)
-          .withInvestigator(alice, { locationId: hall })
-          .withInvestigator(bob, { locationId: hall })
-          .withCard(dread, dreadCard, threatAreaOf(alice))
-          .withTurnOf(mover),
-      );
+      const table = PlayTable.start(atTheHall(dreadCard).withTurnOf(mover));
 
       table.moveTo(mover, study);
 
@@ -8428,6 +8432,21 @@ describe("a threat area card's forced ability after its holder moves (afterYouMo
         aliceHorror,
         0,
       ]);
+    },
+  );
+
+  it.each([
+    { after: 'moving', ability: afterYouMove, horror: 0 },
+    { after: 'entering', ability: afterYouEnter, horror: 1 },
+  ])(
+    'gives alice $horror horror from a Dread heard after $after as she swaps places with the Lurker, which enters but is no move',
+    ({ ability, horror }) => {
+      const dreadCard = blankTreachery('dread', { abilities: [ability(direct(takeHorror(1)))] });
+      const table = PlayTable.start(atTheHall(dreadCard).withTurnOf(alice));
+
+      table.play({ type: 'SwapPlaces', investigatorId: alice, enemyId: lurker });
+
+      expect(table.board.investigator(alice).horror).toBe(horror);
     },
   );
 });

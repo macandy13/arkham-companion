@@ -523,6 +523,11 @@ export interface InvestigatorMoved {
   explored?: true;
   /** The vehicle that carried them along, which they are still in (`MoveInvestigator.inVehicle`). */
   inVehicle?: InstanceId;
+  /**
+   * Their half of a swap with an enemy (`SwapPlaces`): they left and entered, but did not move for
+   * card effects (RR "Switch" and "Swap" Abilities), so "after you move" stays shut.
+   */
+  swapped?: true;
 }
 
 /**

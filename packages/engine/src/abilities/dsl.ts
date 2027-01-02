@@ -242,12 +242,20 @@ export function afterEntering(...effects: AbilityEffect[]): Ability {
 
 /**
  * A forced ability "after you move" of a card in a threat area, for the investigator whose threat
- * area holds it: the `entered` window heard as theirs (`of: 'yours'`), written
- * `afterYouMove(takeDamage(2), discardSelf())` (Undertow). "After you enter a flooded location"
- * adds the condition `yourLocationIsFlooded('any')`, read once they stand at the location entered
- * (Totality). Being placed somewhere is no move, so it opens nothing.
+ * area holds it (`moved`), written `afterYouMove(takeDamageAndHorror(…), discardSelf())`
+ * (Undertow). A swap with an enemy and being placed on the map are no move, so neither opens it.
  */
 export function afterYouMove(...effects: AbilityEffect[]): Ability {
+  return { window: { on: 'moved' }, effects };
+}
+
+/**
+ * A forced ability "after you enter a location" of a card in a threat area, for the investigator
+ * whose threat area holds it: the `entered` window heard as theirs (`of: 'yours'`). "After you
+ * enter a flooded location" (Totality) adds the condition `yourLocationIsFlooded('any')`, read at
+ * the location entered. A swap with an enemy enters too, unlike `afterYouMove`.
+ */
+export function afterYouEnter(...effects: AbilityEffect[]): Ability {
   return { window: { on: 'entered', of: 'yours' }, effects };
 }
 

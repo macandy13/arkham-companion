@@ -235,7 +235,12 @@ export function handleSwapPlaces(ctx: EngineContext, state: GameState, cmd: Swap
     to,
     ignoreConnections: true,
   });
-  const swapped = [placed, ...moved];
+  const swapped = [
+    placed,
+    ...moved.map((event) =>
+      event.type === 'InvestigatorMoved' ? { ...event, swapped: true as const } : event,
+    ),
+  ];
   return [...swapped, ...engageEvents(ctx, replay(swapped, state), enemy.id)];
 }
 

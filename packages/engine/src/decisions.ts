@@ -252,7 +252,15 @@ export function dependsOnMargin(option: DecisionOption): boolean {
  * `ForEachPoint` or `ByMargin`, which `applyMargin` fills in.
  */
 export function readsMargin(entries: readonly (AnswerableCommand | AbilityEffect)[]): boolean {
-  return entries.some((entry) => entry.type === 'ForEachPoint' || entry.type === 'ByMargin');
+  return entries.some(
+    (entry) =>
+      entry.type === 'ForEachPoint' ||
+      entry.type === 'ByMargin' ||
+      // A choice the outcome asks passes the margin on to its options (`withMargin`, Riptide).
+      (entry.type === 'ResolveEffect' &&
+        entry.effect.type === 'RequestDecision' &&
+        entry.effect.decision.options.some((option) => readsMargin(option.commands))),
+  );
 }
 
 /**
@@ -271,8 +279,8 @@ function answeredMargin(state: GameState, command: ResolveDecision): number | un
 
 /**
  * An outcome entry with its margin applied: a `ForEachPoint` becomes its commands for each point,
- * a `ByMargin` the commands of the highest tier `margin` reaches (none when it reaches none), and
- * any other command stays as it is. Rules Reference, "For each": an effect that can be worked out
+ * a `ByMargin` the commands of the highest tier `margin` reaches (none when it reaches none), a
+ * choice the outcome asks passes it on to its options, and any other command stays as it is. Rules Reference, "For each": an effect that can be worked out
  * at once is one effect, so "take 1 damage for each point" is one "take 3 damage" (`timesMargin`);
  * any other (a choice per point) resolves once for each point.
  */

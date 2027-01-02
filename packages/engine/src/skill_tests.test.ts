@@ -1140,23 +1140,23 @@ describe('a per-point discard from the deck', () => {
 });
 
 describe('a per-point effect inside a choice the failed test asks', () => {
-  const undertow = instanceId('undertow');
-  const choiceId = decisionId('undertow_choice');
+  const lapse = instanceId('lapse');
+  const choiceId = decisionId('lapse_choice');
   /**
    * A treachery testing agility (3); a fail asks to discard an asset or lose 1 resource for each
    * point failed by.
    */
-  const undertowTreachery = blankTreachery('undertow_treachery', {
-    name: 'Undertow',
+  const lapseTreachery = blankTreachery('lapse_treachery', {
+    name: 'Lapse',
     abilities: [
       whenRevealed(
         skillTest('agility', 3, {
           onFail: [
-            youMustEither(choiceId, 'undertow.prompt', [
-              { id: 'asset', label: 'undertow.asset', effects: [discardAsset()] },
+            youMustEither(choiceId, 'lapse.prompt', [
+              { id: 'asset', label: 'lapse.asset', effects: [discardAsset()] },
               {
                 id: 'resources',
-                label: 'undertow.resources',
+                label: 'lapse.resources',
                 effects: [forEachPoint(loseResources(1))],
               },
             ]),
@@ -1166,15 +1166,27 @@ describe('a per-point effect inside a choice the failed test asks', () => {
     ],
   });
 
-  it('takes 3 of alice’s 5 resources as she fails by 3 and loses resources', () => {
+  /** Alice drawing the Lapse and revealing it, its test open. */
+  const aliceTestsTheLapse = () => {
     const table = PlayTable.start(
-      aliceInStudy.withCard(undertow, undertowTreachery, { kind: 'encounterDeck' }),
+      aliceInStudy.withCard(lapse, lapseTreachery, { kind: 'encounterDeck' }),
     );
-
     table.drawEncounterCard(alice);
-    table.resolveRevelation(byName('Undertow'));
+    table.resolveRevelation(byName('Lapse'));
+    return table;
+  };
+
+  it('asks how much alice failed by, as an option of the choice reads it', () => {
+    const table = aliceTestsTheLapse();
+
+    expect(table.board.decisions[0]?.asksMargin).toEqual(['fail']);
+  });
+
+  it('takes 3 of alice’s 5 resources as she fails by 3 and loses resources', () => {
+    const table = aliceTestsTheLapse();
+
     table.resolveTest({ failedBy: 3 });
-    table.answerDecision(choiceId, 'undertow.resources');
+    table.answerDecision(choiceId, 'lapse.resources');
 
     expect(table.board.investigator(alice).resources).toBe(2);
   });

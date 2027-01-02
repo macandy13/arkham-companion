@@ -283,6 +283,7 @@ export {
   nextAgendaBecomesActAndAgenda,
   afterEngaging,
   afterEntering,
+  afterYouEnter,
   afterYouMove,
   afterRevealing,
   afterRevealingAt,

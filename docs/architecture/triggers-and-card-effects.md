@@ -33,7 +33,8 @@ An `Ability` is:
     - `atEndOfEachTurn` is `{ on: 'turnEnds', of: 'inPlay' }` (Umôrdhoth).
   - The events:
     - `revealed`, for the card turned face up; a revealed location is heard by every card in play too (`of: 'inPlay'`), naming it as the window's location (`afterALocationIsRevealed`, The Pit of Despair's acts), while the location's own window names no location, so its "it" stays as before,
-    - `entered`, heard by the location entered and, as `afterYouMove` (`of: 'yours'`), by the cards in the mover's threat area (Undertow, Totality),
+    - `entered`, heard by the location entered and, as `afterYouEnter` (`of: 'yours'`), by the cards in the mover's threat area (Totality),
+    - `moved` (`afterYouMove`), heard by the cards in the mover's threat area (Undertow); a swap with an enemy (`InvestigatorMoved.swapped`) enters without moving, so it opens only `entered`,
     - `turnBegins`,
     - `turnEnds`,
     - `phaseEnds`,

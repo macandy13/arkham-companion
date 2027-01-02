@@ -281,9 +281,12 @@ function investigatorMovedWindows(
   // along: the lead orders simultaneous forced effects (RR "Priority of Simultaneous
   // Resolution") and would take A Pocket in Time's damage per clue before an engaged Temporal
   // Devourer adds a clue to the location entered.
-  // A card in the mover's threat area hears the move as theirs ("After you move", Undertow).
+  const moved = { window: { on: 'moved' }, subjectId: event.to, investigatorId } as const;
+  // A card in the mover's threat area hears the entering and the move as theirs (Totality,
+  // Undertow); a swap enters without moving (RR "Switch" and "Swap" Abilities).
   return [
     ...openFor(ctx, state, entered, 'self', 'currentActOrAgenda', 'yours'),
+    ...(event.swapped ? [] : openFor(ctx, state, moved, 'yours')),
     ...movedBetweenWindows(ctx, state, event),
     ...engaged,
   ];
