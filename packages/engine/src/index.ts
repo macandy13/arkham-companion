@@ -645,6 +645,7 @@ export type {
   LogCondition,
   LogSection,
   LogFacts,
+  NotedSection,
   PlayedScenario,
   ScenarioOutcome,
   StoryCondition,

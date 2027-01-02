@@ -361,6 +361,78 @@ export function sectionEntry(
   }
 }
 
+/**
+ * A part of the log page the players can stick a table note on (`tableNoteRecord`): the campaign
+ * notes, one of the campaign's sheets, or the killed and insane investigators.
+ */
+export type NotedSection = LogSection | { readonly kind: 'fallen' };
+
+const TABLE_NOTE = 'tableNote:';
+
+/**
+ * The story record key of the table note stuck on `section`: a list of the players' own lines
+ * that no scenario, resolution or card ever reads, unlike a hand-written record
+ * (`handWrittenRecord`), which a card's "record in your campaign log" writes. Keeping the note in
+ * the story lets the log's own `RecordStory` write it, undo it and export it, with no event of
+ * its own.
+ */
+export function tableNoteRecord(section: NotedSection): string {
+  switch (section.kind) {
+    case 'notes':
+    case 'fallen':
+      return `${TABLE_NOTE}${section.kind}`;
+    case 'nameList':
+    case 'tally':
+      return `${TABLE_NOTE}${section.record}`;
+    default:
+      return assertNever(section);
+  }
+}
+
+/**
+ * Where the table note record `key` is stuck: `notes`, `fallen` or the record of the campaign's
+ * sheet (`tableNoteRecord`), or undefined for any other record, so the history and resolution
+ * dialogs can name the note by its sheet's heading.
+ */
+export function tableNotePlace(key: string): string | undefined {
+  return key.startsWith(TABLE_NOTE) ? key.slice(TABLE_NOTE.length) : undefined;
+}
+
+/** The lines of the table note stuck on `section`, none while nothing is written on it. */
+export function tableNoteLines(log: CampaignLog, section: NotedSection): readonly string[] {
+  return listRecord(log.story[tableNoteRecord(section)]);
+}
+
+/**
+ * What writing `words` on the table note of `section` writes: one more line, or undefined for
+ * blank words or a line the note already holds (a list holds each entry once).
+ */
+export function tableNoteEntry(
+  log: CampaignLog,
+  section: NotedSection,
+  words: string,
+): StoryWrite | undefined {
+  const line = words.trim();
+  const lines = tableNoteLines(log, section);
+  if (line === '' || lines.includes(line)) return undefined;
+  return { key: tableNoteRecord(section), value: { kind: 'list', entries: [...lines, line] } };
+}
+
+/** What taking `line` off the table note of `section` writes: the note without it. */
+export function tableNoteRemoval(
+  log: CampaignLog,
+  section: NotedSection,
+  line: string,
+): StoryWrite {
+  return {
+    key: tableNoteRecord(section),
+    value: {
+      kind: 'list',
+      entries: tableNoteLines(log, section).filter((held) => held !== line),
+    },
+  };
+}
+
 /** Whether `a` and `b` say the same, entry by entry for a list. */
 export function sameStoryValue(a: StoryValue | undefined, b: StoryValue): boolean {
   if (a === undefined) return false;

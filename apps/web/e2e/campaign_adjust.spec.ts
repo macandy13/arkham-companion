@@ -48,7 +48,8 @@ test("correct an investigator's column on the campaign log page", async ({ page 
 
 // Journey: between scenarios a card tells the players to record a line in the campaign log, and
 // they keep a tally of their own; they write both under the campaign notes, count the tally up,
-// write a cultist who got away into that sheet and strike the line out again.
+// write a cultist who got away on that sheet's line, stick a table note of their own on the notes
+// and strike the line out again.
 test('write, count and strike out notes on the campaign log page', async ({ page }) => {
   await test.step('Start a campaign with Fake Seeker alone and read its log', async () => {
     await startCampaign(page, 'Fake Seeker');
@@ -78,14 +79,25 @@ test('write, count and strike out notes on the campaign log page', async ({ page
     await page.keyboard.press('Escape');
   });
 
-  await test.step('Write "Herman Collins" under Cultists Who Got Away', async () => {
-    await notes.getByRole('combobox', { name: 'Write in' }).selectOption('Cultists Who Got Away');
-    await entry.fill('Herman Collins');
-    await notes.getByRole('button', { name: 'Write' }).click();
-    await expect(page.getByRole('region', { name: 'Cultists Who Got Away' })).toContainText(
-      'Herman Collins',
-    );
-    await notes.getByRole('combobox', { name: 'Write in' }).selectOption('Campaign Notes');
+  await test.step('Write "Herman Collins" on the line of Cultists Who Got Away', async () => {
+    const away = page.getByRole('region', { name: 'Cultists Who Got Away' });
+    await away
+      .getByRole('textbox', { name: 'New name on Cultists Who Got Away' })
+      .fill('Herman Collins');
+    await away.getByRole('button', { name: 'Write' }).click();
+    await expect(away.getByRole('list').first()).toHaveText('Herman Collins');
+  });
+
+  await test.step('Stick a table note "Ask Kim about the cellar" on Campaign Notes', async () => {
+    await notes.getByRole('button', { name: 'Note on Campaign Notes' }).click();
+    const line = notes.getByRole('textbox', {
+      name: 'New line on the table note on Campaign Notes',
+    });
+    await line.fill('Ask Kim about the cellar');
+    await line.press('Enter');
+    await expect(
+      notes.getByRole('complementary', { name: 'Table note on Campaign Notes' }),
+    ).toContainText('Ask Kim about the cellar');
   });
 
   await test.step('Strike out the line again', async () => {
