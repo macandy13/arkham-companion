@@ -1837,6 +1837,14 @@ export const appTexts = {
     screenModes: { stayOn: 'Stays on', deviceTimeout: 'Dims as the device sets' },
     screenNote:
       'Keeps the screen from dimming and locking on the game board and the campaign, so they stay in sight between turns.',
+    investigatorPlace: 'Investigators',
+    investigatorPlaces: {
+      fit: 'Where the map leaves room',
+      foot: 'At the bottom',
+      side: 'On the right',
+    },
+    investigatorPlaceNote:
+      'Where the investigator and the turn buttons stand on a tablet or computer held sideways. Upright, they always stand at the bottom.',
     languages: {
       en: 'English',
       de: 'Deutsch',

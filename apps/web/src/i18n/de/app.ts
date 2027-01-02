@@ -1866,6 +1866,10 @@ export const appTexts = {
     screenModes: { stayOn: 'Bleibt an', deviceTimeout: 'Dunkelt ab wie eingestellt' },
     screenNote:
       'Hält den Bildschirm auf dem Spielplan und in der Kampagne an, damit sie zwischen den Zügen sichtbar bleiben.',
+    investigatorPlace: 'Ermittler',
+    investigatorPlaces: { fit: 'Wo die Karte Platz lässt', foot: 'Unten', side: 'Rechts' },
+    investigatorPlaceNote:
+      'Wo Ermittler und Zugknöpfe auf einem quer gehaltenen Tablet oder Computer stehen. Hochkant stehen sie immer unten.',
     languages: {
       en: 'English',
       de: 'Deutsch',
