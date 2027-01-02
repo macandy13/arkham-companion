@@ -13,6 +13,7 @@ import {
   PAGE_CLOSINGS,
   SMALL_PAGES,
   SCREEN_MODES,
+  STORY_TEXTS,
   TABLE_SKINS,
   TOKEN_SETS,
   UI_LANGUAGES,
@@ -156,6 +157,23 @@ export function SettingsScreen({ packs = [] }: SettingsScreenProps) {
           ))}
         </fieldset>
         <p>{t('settings.chaosDrawNote')}</p>
+      </section>
+      <section aria-labelledby="settings-story">
+        <h2 id="settings-story">{t('settings.story')}</h2>
+        <fieldset aria-label={t('settings.storyText')} data-segmented>
+          {STORY_TEXTS.map((storyText) => (
+            <label key={storyText}>
+              <input
+                type="radio"
+                name="storyText"
+                checked={settings.storyText === storyText}
+                onChange={() => update({ storyText })}
+              />
+              {t(`settings.storyTexts.${storyText}`)}
+            </label>
+          ))}
+        </fieldset>
+        <p>{t('settings.storyTextNote')}</p>
       </section>
       <section aria-labelledby="settings-reliance">
         <h2 id="settings-reliance">{t('settings.reliance')}</h2>

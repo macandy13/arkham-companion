@@ -1087,7 +1087,6 @@
 #board [data-part='connections'] > button[data-icon][aria-expanded]::before {
   order: 1;
   margin: 0;
-  color: var(--color-text-muted);
 }
 
 #board [data-part='connections'] > button[aria-expanded] + ul {

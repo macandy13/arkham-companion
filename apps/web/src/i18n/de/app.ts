@@ -1840,6 +1840,11 @@ export const appTexts = {
     },
     smallPagesNote:
       'Eine Bewegung, eine abgelehnte Aktion oder was das Spiel tat kann als Benachrichtigung am Fuß der Karte erscheinen, sodass das Spielfeld frei bleibt. Aufgaben am Tisch, gezogene Karten und Fragen liegen immer über dem Spielfeld.',
+    story: 'Geschichte',
+    storyText: 'Erzähltexte',
+    storyTexts: { name: 'Abschnitt nennen', guide: 'Aus dem offiziellen Kampagnenbuch zeigen' },
+    storyTextNote:
+      'Die App zeigt den Erzähltext jeder Auflösung aus dem Kampagnenbuch, das Fantasy Flight Games veröffentlicht. Sie lädt es beim ersten Mal auf dieses Gerät (etwa 25 MB je Kampagne) und behält es für das Spiel ohne Netz. Das Buch gibt es nur auf Englisch, bisher für Das vergessene Zeitalter; andere Kampagnen nennen den Abschnitt zum Vorlesen.',
     chaosDrawNote:
       'Mit eurem eigenen Beutel zeigt die Fertigkeitsprobe keinen Ziehen-Knopf, nur euren Wert für den Marker, den ihr zieht.',
     tokenSet: 'Markerset',
@@ -2128,6 +2133,10 @@ export const appTexts = {
     readOn: 'Lest im Zwischenspiel weiter und antwortet, wie die Ermittler entscheiden.',
     title: 'Ins Kampagnenlogbuch',
     begin: 'Zwischenspiel {{name}} lesen',
+  },
+  storyPassage: {
+    source: 'Kampagnenbuch {{campaign}}, Seite {{page}}.',
+    copyright: 'Erzähltext © Fantasy Flight Games, von ihrer Website geladen.',
   },
   resolution: {
     inLog: {

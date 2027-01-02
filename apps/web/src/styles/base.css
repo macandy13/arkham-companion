@@ -76,14 +76,18 @@ select {
   font: inherit;
 }
 
-/* An icon button or link draws its icon (a line drawing named by `data-icon`) in the text colour. */
+/*
+ * An icon button or link draws its icon (a shape named by `data-icon`) cast in bronze (MD.15a). An
+ * icon whose colour says something (a destructive menu entry) paints it with `currentcolor` instead.
+ */
 :is(a, button)[data-icon]::before {
   content: '';
   display: block;
   width: var(--icon-size);
   height: var(--icon-size);
   margin: auto;
-  background: currentcolor;
+  background: var(--icon-paint);
+  filter: var(--icon-relief);
   mask: center / contain no-repeat;
 }
 
@@ -185,7 +189,6 @@ button[data-icon][aria-expanded] {
 
 #app button:is([data-icon], [data-menu])[aria-expanded] + * li > :is(a, button)[data-icon]::before {
   margin: 0;
-  color: var(--color-accent);
 }
 
 #app
@@ -203,7 +206,8 @@ button[data-icon][aria-expanded] {
 }
 
 #app button:is([data-icon], [data-menu])[aria-expanded] + * li > button[data-danger]::before {
-  color: inherit;
+  background: currentcolor;
+  filter: none;
 }
 
 /*
@@ -267,7 +271,8 @@ p[data-offline]::before {
   content: '';
   width: var(--icon-size);
   height: var(--icon-size);
-  background: currentcolor;
+  background: var(--icon-paint);
+  filter: var(--icon-relief);
   mask: url('../screens/icons/offline_mark.svg') center / contain no-repeat;
 }
 
@@ -400,6 +405,8 @@ aside[data-notice] {
   --color-sanity: var(--color-ink-sanity);
   --button-line: var(--pen-line);
   --button-face: none;
+  --icon-paint: var(--icon-paint-on-paper);
+  --icon-relief: var(--icon-relief-on-paper);
   /* A dialog opened from the investigators' area stands in it, whose words are shaded on the table. */
   text-shadow: none;
 }
