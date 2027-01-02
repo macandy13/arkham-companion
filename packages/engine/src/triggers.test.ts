@@ -58,6 +58,7 @@ import {
   afterEngaging,
   ifCondition,
   afterEntering,
+  afterYouMove,
   afterEvaded,
   becomeActAndAgenda,
   nextAgendaBecomesActAndAgenda,
@@ -8393,4 +8394,40 @@ describe('an agenda that takes the clues a defeated Suspect carried', () => {
 
     expect(table.board.perInvestigator('clues')).toEqual({ alice: 0 });
   });
+});
+
+describe("a threat area card's forced ability after its holder moves (afterYouMove)", () => {
+  const hall = instanceId('hall');
+  const study = instanceId('study');
+  const dread = instanceId('dread');
+  const bob = investigatorId('bob');
+
+  it.each([
+    { mover: alice, aliceHorror: 1 },
+    { mover: bob, aliceHorror: 0 },
+  ])(
+    'gives alice $aliceHorror horror from the Dread in her threat area as $mover moves to the study',
+    ({ mover, aliceHorror }) => {
+      const dreadCard = blankTreachery('dread', {
+        abilities: [afterYouMove(direct(takeHorror(1)))],
+      });
+      const table = PlayTable.start(
+        newGame()
+          .withLocation(hall, blankLocation('hall'), { revealed: true })
+          .withLocation(study, blankLocation('study'), { revealed: true })
+          .withConnection(hall, study)
+          .withInvestigator(alice, { locationId: hall })
+          .withInvestigator(bob, { locationId: hall })
+          .withCard(dread, dreadCard, threatAreaOf(alice))
+          .withTurnOf(mover),
+      );
+
+      table.moveTo(mover, study);
+
+      expect([alice, bob].map((id) => table.board.investigator(id).horror)).toEqual([
+        aliceHorror,
+        0,
+      ]);
+    },
+  );
 });

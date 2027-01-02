@@ -295,6 +295,21 @@ function withMargin(entry: Command, margin: number): Command[] {
       );
       return (tier?.commands ?? []).flatMap((inner) => withMargin(inner, margin));
     }
+    case 'ResolveEffect': {
+      if (entry.effect.type !== 'RequestDecision') return [entry];
+      // "If you fail, choose and discard 1 asset you control. If you cannot, lose 1 resource for
+      // each point you fail by" (Riptide): a choice the outcome asks keeps the margin for its options.
+      const { decision } = entry.effect;
+      type Option = (typeof decision.options)[number];
+      // The options hold card effects, templated like `ResolveEffect`'s own; only amounts change.
+      const options = decision.options.map((option) => ({
+        ...option,
+        commands: option.commands.flatMap((inner) =>
+          withMargin(inner as Command, margin),
+        ) as unknown as Option['commands'],
+      }));
+      return [{ ...entry, effect: { ...entry.effect, decision: { ...decision, options } } }];
+    }
     default:
       return [entry];
   }

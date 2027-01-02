@@ -3,6 +3,13 @@ import type { CampaignTexts } from '../index';
 /** The Innsmouth Conspiracy's English strings: its name, its scenarios and its log. */
 export const theInnsmouthConspiracyTexts = {
   scenario: {
+    theInnsmouthConspiracy: {
+      riptide: {
+        prompt: '{{card}}: you must',
+        asset: 'Choose and discard 1 asset you control',
+        resources: 'If you control no asset: lose 1 resource for each point you failed by',
+      },
+    },
     thePitOfDespair: {
       resolution: {
         doNotSpend:

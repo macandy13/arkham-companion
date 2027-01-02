@@ -3,6 +3,14 @@ import type { CampaignTexts } from '../index';
 /** The Innsmouth Conspiracy's German strings: its name, its scenarios and its log. */
 export const theInnsmouthConspiracyTexts = {
   scenario: {
+    theInnsmouthConspiracy: {
+      riptide: {
+        prompt: '{{card}}: Du musst',
+        asset: '1 Vorteilskarte, die du kontrollierst, wählen und abwerfen',
+        resources:
+          'Keine Vorteilskarte unter deiner Kontrolle: 1 Ressource pro Punkt verlieren, um den du versagt hast',
+      },
+    },
     thePitOfDespair: {
       resolution: {
         doNotSpend:

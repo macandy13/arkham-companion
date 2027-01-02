@@ -241,6 +241,17 @@ export function afterEntering(...effects: AbilityEffect[]): Ability {
 }
 
 /**
+ * A forced ability "after you move" of a card in a threat area, for the investigator whose threat
+ * area holds it: the `entered` window heard as theirs (`of: 'yours'`), written
+ * `afterYouMove(takeDamage(2), discardSelf())` (Undertow). "After you enter a flooded location"
+ * adds the condition `yourLocationIsFlooded('any')`, read once they stand at the location entered
+ * (Totality). Being placed somewhere is no move, so it opens nothing.
+ */
+export function afterYouMove(...effects: AbilityEffect[]): Ability {
+  return { window: { on: 'entered', of: 'yours' }, effects };
+}
+
+/**
  * A forced ability "at the end of each investigator's turn" of a card in play,
  * written `atEndOfEachTurn(readyCard(self()))` (Umôrdhoth).
  */

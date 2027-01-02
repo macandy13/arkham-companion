@@ -1,6 +1,9 @@
 import { optionId } from './ids';
 import { describe, expect, it } from 'vitest';
 import {
+  youMustEither,
+  loseResources,
+  discardAsset,
   byName,
   direct,
   discardTopOfDeck,
@@ -1133,6 +1136,47 @@ describe('a per-point discard from the deck', () => {
     expect(deferredCommands(table.events)).toMatchObject([
       { type: 'DiscardFromDeck', investigatorId: alice, amount: 2, removedFromGame: true },
     ]);
+  });
+});
+
+describe('a per-point effect inside a choice the failed test asks', () => {
+  const undertow = instanceId('undertow');
+  const choiceId = decisionId('undertow_choice');
+  /**
+   * A treachery testing agility (3); a fail asks to discard an asset or lose 1 resource for each
+   * point failed by.
+   */
+  const undertowTreachery = blankTreachery('undertow_treachery', {
+    name: 'Undertow',
+    abilities: [
+      whenRevealed(
+        skillTest('agility', 3, {
+          onFail: [
+            youMustEither(choiceId, 'undertow.prompt', [
+              { id: 'asset', label: 'undertow.asset', effects: [discardAsset()] },
+              {
+                id: 'resources',
+                label: 'undertow.resources',
+                effects: [forEachPoint(loseResources(1))],
+              },
+            ]),
+          ],
+        }),
+      ),
+    ],
+  });
+
+  it('takes 3 of alice’s 5 resources as she fails by 3 and loses resources', () => {
+    const table = PlayTable.start(
+      aliceInStudy.withCard(undertow, undertowTreachery, { kind: 'encounterDeck' }),
+    );
+
+    table.drawEncounterCard(alice);
+    table.resolveRevelation(byName('Undertow'));
+    table.resolveTest({ failedBy: 3 });
+    table.answerDecision(choiceId, 'undertow.resources');
+
+    expect(table.board.investigator(alice).resources).toBe(2);
   });
 });
 

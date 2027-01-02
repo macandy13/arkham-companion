@@ -1,4 +1,14 @@
 import {
+  yourLocationIsFlooded,
+  youMustEither,
+  takeDamageAndHorror,
+  putIntoThreatArea,
+  plusDifficultyIf,
+  loseResources,
+  ifCondition,
+  discardSelf,
+  discardAsset,
+  afterYouMove,
   aLocation,
   afterEngaging,
   cardCode,
@@ -27,7 +37,7 @@ import {
   type CardStats,
   type Modifier,
 } from '@arkham/engine';
-import { prey, setBuilders, spawn } from '../card_builders';
+import { decisionTextKey, prey, setBuilders, spawn } from '../card_builders';
 
 /** ArkhamDB encounter set codes of The Innsmouth Conspiracy's sets that several scenarios share. */
 export const INNSMOUTH_SETS = {
@@ -92,6 +102,13 @@ const syzygy = setBuilders(INNSMOUTH_SETS.syzygy);
 const hydra = setBuilders(INNSMOUTH_SETS.agentsOfHydra);
 const malfunction = setBuilders(INNSMOUTH_SETS.malfunction);
 
+/** Ids of the choices the shared sets' cards ask their drawer. */
+export const INNSMOUTH_DECISIONS = {
+  riptide: decisionId('theInnsmouthConspiracy.riptide'),
+} as const;
+
+const riptideKey = decisionTextKey(INNSMOUTH_DECISIONS.riptide);
+
 /** "The nearest location that can have its flood level increased" (Rising Tides). */
 const nearestFloodableLocation = nearestLocationWhere({ floodable: true });
 
@@ -119,8 +136,9 @@ const tidalPoolShroud: readonly Modifier[] = [
  *   discards for each point failed by;
  * - Underwater Cavern and Underground River flooding as they are revealed, Underground River never
  *   fully flooded, Tidal Pool's shroud by its flood level and its random face-down key.
- * - the spawn instructions and hunters of Agents of Dagon, Fog over Innsmouth and The Locals.
- * By hand: Deep One Bull's forced abilities, Deep One Assault, Riptide and Undertow,
+ * - the spawn instructions and hunters of Agents of Dagon, Fog over Innsmouth and The Locals;
+ * - the flood treacheries Rising Tides, Riptide, Undertow and Tidal Alignment, surges included.
+ * By hand: Deep One Bull's forced abilities, Deep One Assault,
  * Underwater Cavern's move to a flooded Cave, the Priest's and Initiates' doom, the Winged One's X
  * evade and damage, Fog over Innsmouth, Innsmouth Troublemaker's parley, Innsmouth Look and Furtive
  * Locals, the Syzygy treachery, Lloigor losing aloof and its discards, Psychic Pull and Malfunction.
@@ -168,11 +186,22 @@ export const innsmouthEncounterCardDefs: readonly CardStats[] = [
     name: 'Undertow',
     traits: ['Hazard'],
     quantity: 2,
-    byHand: true,
-    usualPlaces: { threatArea: true, location: false },
-    revelationTests: [],
-    revelationWounds: [],
-    revelationDoom: [],
+    abilities: [
+      ifCondition(yourLocationIsFlooded('unflooded'), whenRevealed(gainSurge())),
+      ifCondition(yourLocationIsFlooded('any'), whenRevealed(putIntoThreatArea())),
+      afterYouMove(takeDamageAndHorror({ damage: 2, horror: 2 }), discardSelf()),
+    ],
+    actions: [
+      {
+        free: true,
+        cost: { spend: 'handCards', amount: 1 },
+        effects: [
+          skillTestOfEither(decisionId('undertow'), ['combat', 'agility'], 3, {
+            onPass: [discardSelf()],
+          }),
+        ],
+      },
+    ],
   }),
   tide.treachery({
     code: codes.risingTides,
@@ -189,11 +218,28 @@ export const innsmouthEncounterCardDefs: readonly CardStats[] = [
     name: 'Riptide',
     traits: ['Hazard'],
     quantity: 2,
-    byHand: true,
-    usualPlaces: { threatArea: false, location: false },
-    revelationTests: [{ skill: 'agility', difficulty: 3 }],
-    revelationWounds: [],
-    revelationDoom: [],
+    abilities: [
+      ifCondition(yourLocationIsFlooded('unflooded'), whenRevealed(gainSurge())),
+      ifCondition(
+        yourLocationIsFlooded('any'),
+        whenRevealed(
+          skillTest('agility', 3, {
+            difficultyChanges: [plusDifficultyIf(yourLocationIsFlooded('full'), 1)],
+            // "If you cannot" discard an asset: the players know whether they control one, the game doesn't.
+            onFail: [
+              youMustEither(INNSMOUTH_DECISIONS.riptide, `${riptideKey}.prompt`, [
+                { id: 'asset', label: `${riptideKey}.asset`, effects: [discardAsset()] },
+                {
+                  id: 'resources',
+                  label: `${riptideKey}.resources`,
+                  effects: [forEachPoint(loseResources(1))],
+                },
+              ]),
+            ],
+          }),
+        ),
+      ),
+    ],
   }),
   memories.treachery({
     code: codes.macabreMemento,

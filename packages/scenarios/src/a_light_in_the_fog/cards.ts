@@ -1,4 +1,10 @@
 import {
+  yourLocationIsFlooded,
+  takeHorror,
+  putIntoThreatArea,
+  discardSelf,
+  atEndOfTurn,
+  afterYouMove,
   addToStoryList,
   advanceAct,
   afterAttacking,
@@ -539,7 +545,7 @@ const tidalTunnel = (options: Omit<Parameters<typeof build.location>[0], 'traits
  * By hand: the Stairwell's Relic story assets, the Grottos' look at a Tidal Tunnel, the Pump Room,
  * Oceiros Marsh's evade while flooded and his keys for an evasion, a spawn redirected from Holding
  * Cells to a Sunken Grotto, act 3's end-of-investigation damage or move down, the Deep One
- * Nursemaid, the Deep One Hatchling and the treacheries but Taken Captive.
+ * Nursemaid, the Deep One Hatchling and the treacheries but Taken Captive and Totality.
  */
 export const lightInTheFogOwnCardDefs: readonly CardStats[] = [
   agenda({
@@ -845,11 +851,11 @@ export const lightInTheFogOwnCardDefs: readonly CardStats[] = [
     name: 'Totality',
     traits: ['Omen', 'Terror'],
     quantity: 2,
-    byHand: true,
-    usualPlaces: { threatArea: true, location: false },
-    revelationTests: [{ skill: 'willpower', difficulty: 3 }],
-    revelationWounds: [],
-    revelationDoom: [],
+    abilities: [
+      whenRevealed(skillTest('willpower', 3, { onFail: [putIntoThreatArea()] })),
+      ifCondition(yourLocationIsFlooded('any'), afterYouMove(takeHorror(1))),
+      atEndOfTurn(discardSelf()),
+    ],
   }),
   build.treachery({
     code: codes.worthHisSalt,
