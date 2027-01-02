@@ -1204,6 +1204,20 @@ export function nearestLocation(): PickedCard {
 }
 
 /**
+ * "The nearest location that can have its flood level increased" (Rising Tides): of the locations
+ * in play `filter` matches, the nearest to the investigator the window names, the lead
+ * investigator picking among equally near ones (`Selector`); none when no location matches.
+ */
+export function nearestLocationWhere(filter: Omit<EachInPlayRef, 'ref' | 'typeCode'>): PickedCard {
+  return {
+    ref: 'pick',
+    among: eachInPlay({ ...filter, typeCode: 'location' }),
+    best: NEAREST,
+    chooser: 'lead',
+  };
+}
+
+/**
  * "This location" on a card attached to a location, or "her location" on an enemy (`selfLocation`):
  * "each investigator at this location", written `takeDamage(1, eachInvestigator({ at:
  * thisLocation() }))` (Fire!), or "the clues on Abigail Foreman's location".
