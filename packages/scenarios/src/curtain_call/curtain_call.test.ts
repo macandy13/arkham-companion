@@ -19,6 +19,7 @@ import {
   daisyMember,
   makeCampaignLog,
   namesIn,
+  rejectionOf,
   resolutionSummary,
   rolandMember,
 } from '@arkham/engine/test/utils';
@@ -53,7 +54,7 @@ const royalEmissary = instanceId(`${codes.royalEmissary}#1`);
 const advanceAgenda: Command = { type: 'Advance', deck: 'agenda' };
 const advanceAct: Command = { type: 'Advance', deck: 'act' };
 
-/** Roland's and Daisy's game on Standard once setup has run with seed 1, the setup's by-hand steps done. */
+/** Roland's and Daisy's game on `difficulty` (Standard by default) once setup has run with seed 1, the setup's by-hand steps done. */
 function started(difficulty: Difficulty = 'standard'): PlayTable {
   const table = PlayTable.setUp(ctx, { seed: 1, investigators, difficulty });
   table.doSetupByHand();
@@ -68,7 +69,7 @@ function actDeck(table: PlayTable): CardCode[] {
 }
 
 describe('Curtain Call setup', () => {
-  it('puts Roland and Daisy in the Theatre, with the Lobby, Balcony and Backstage in the guide’s places', () => {
+  it('puts Roland and Daisy in the Theatre, with the Lobby, Balcony and Backstage in the guide’s order', () => {
     const table = started();
 
     expect(table.state.investigators.map(({ locationId }) => locationId)).toEqual([
@@ -227,18 +228,56 @@ describe('Curtain Call act 3', () => {
     return table;
   }
 
+  /** Roland and Daisy moved to the Lobby by hand, in the investigation phase, at Roland's turn. */
+  function bothInTheLobby(table: PlayTable): void {
+    for (const investigatorId of [roland, daisy]) {
+      table.play({ type: 'MoveInvestigator', investigatorId, to: lobby, ignoreConnections: true });
+    }
+    table.nextPhase();
+    table.startTurn(roland);
+  }
+
+  it('lets Roland resign from the Lobby during act 3 once The Man in the Pallid Mask is gone', () => {
+    const table = atActThree();
+    bothInTheLobby(table);
+
+    table.useCardAction(roland, lobby);
+
+    expect(table.state.investigators[0]).toMatchObject({ status: 'resigned' });
+  });
+
+  it.each<{ when: string; setUp: (table: PlayTable) => void }>([
+    { when: 'during act 1', setUp: () => undefined },
+    {
+      when: 'during act 3 with The Man in the Pallid Mask back in play',
+      setUp: (table) => {
+        table.play({ type: 'DefeatEnemy', enemyId: theMan });
+        table.play({ type: 'DefeatEnemy', enemyId: theMan });
+        table.play({ type: 'SpawnEnemy', enemyId: theMan, at: balcony });
+      },
+    },
+  ])('refuses Roland the Lobby’s resign $when', ({ setUp }) => {
+    const table = started();
+    table.play(advanceAct);
+    setUp(table);
+    bothInTheLobby(table);
+
+    expect(rejectionOf(() => table.useCardAction(roland, lobby))?.code).toBe(
+      'cardActionConditionUnmet',
+    );
+  });
+
   it.each<{ choice: string; resolution: string }>([
     { choice: 'police', resolution: CURTAIN_CALL_RESOLUTIONS.warnedThePolice },
     { choice: 'onOurOwn', resolution: CURTAIN_CALL_RESOLUTIONS.notToThePolice },
   ])(
-    'ends with the resolution the investigators choose ($choice) once both resigned',
+    'ends with the resolution the investigators choose ($choice) once both resigned from the Lobby',
     ({ choice, resolution }) => {
       const table = atActThree();
-      table.nextPhase();
-      table.startTurn(roland);
-      table.play({ type: 'Resign', investigatorId: roland });
+      bothInTheLobby(table);
+      table.useCardAction(roland, lobby);
       table.startTurn(daisy);
-      table.play({ type: 'Resign', investigatorId: daisy });
+      table.useCardAction(daisy, lobby);
 
       table.answerOnly(`scenario.curtainCall.warnThePolice.${choice}`);
 
@@ -343,15 +382,20 @@ describe('Curtain Call resolutions', () => {
     return resolutionSummary(proposal?.kind === 'changes' ? proposal.changes : undefined);
   }
 
+  /** The answer "yes" to R1's question whether anyone stole from the box office (its first option). */
+  const stoleFromTheBoxOffice = 0;
+
   it('marks a Conviction and the police’s suspicion after R1 when someone stole from the box office', () => {
     expect(
-      proposed({ kind: 'resolution', id: CURTAIN_CALL_RESOLUTIONS.warnedThePolice }, [0]),
+      proposed({ kind: 'resolution', id: CURTAIN_CALL_RESOLUTIONS.warnedThePolice }, [
+        stoleFromTheBoxOffice,
+      ]),
     ).toEqual([
       'youTriedToWarnThePolice: true',
       'conviction: 1',
       'thePoliceAreSuspiciousOfYou: true',
       'theStrangerIsOnToYou: true',
-      'EarnCard 03059',
+      `EarnCard ${codes.theManInThePallidMask}`,
       'chasingTheStranger: 2',
     ]);
   });
@@ -363,16 +407,23 @@ describe('Curtain Call resolutions', () => {
       'youChoseNotToGoToThePolice: true',
       'doubt: 1',
       'theStrangerIsOnToYou: true',
-      'EarnCard 03059',
+      `EarnCard ${codes.theManInThePallidMask}`,
       'chasingTheStranger: 2',
     ]);
   });
 
   it.each<{ times: number; summary: string[] }>([
-    { times: 0, summary: ['theStrangerIsOnToYou: true', 'EarnCard 03059'] },
+    {
+      times: 0,
+      summary: ['theStrangerIsOnToYou: true', `EarnCard ${codes.theManInThePallidMask}`],
+    },
     {
       times: 2,
-      summary: ['theStrangerIsOnToYou: true', 'EarnCard 03059', 'chasingTheStranger: 2'],
+      summary: [
+        'theStrangerIsOnToYou: true',
+        `EarnCard ${codes.theManInThePallidMask}`,
+        'chasingTheStranger: 2',
+      ],
     },
   ])(
     'tallies The Man in the Pallid Mask defeated $times times without a resolution',

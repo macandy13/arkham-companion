@@ -120,8 +120,8 @@ Card rulings: [Objectives and special acts and agendas](cards/objectives.md).
   Test: [`packages/engine/src/doom.test.ts › resetting a deck (ResetDeck) › brings back agenda2 too when resetting from agenda3 to agenda1`](../../packages/engine/src/doom.test.ts#L1420)
   Test: [`packages/engine/src/doom.test.ts › resetting a deck (ResetDeck) › resolves no reverse side and keeps the doom in play`](../../packages/engine/src/doom.test.ts#L1433)
   Test: [`packages/engine/src/doom.test.ts › resetting a deck (ResetDeck) › takes the doom off agenda2 as it goes back into the deck`](../../packages/engine/src/doom.test.ts#L1446)
-  Test: [`packages/scenarios/src/curtain_call/curtain_call.test.ts › Curtain Call agendas › turns back to agenda 1 with 3 doom once the Royal Emissary is added to the victory display during Encore`](../../packages/scenarios/src/curtain_call/curtain_call.test.ts#L139)
-  Test: [`packages/scenarios/src/curtain_call/curtain_call.test.ts › Curtain Call agendas › spawns the Royal Emissary again from the victory display as agenda 1 advances a second time`](../../packages/scenarios/src/curtain_call/curtain_call.test.ts#L158)
+  Test: [`packages/scenarios/src/curtain_call/curtain_call.test.ts › Curtain Call agendas › turns back to agenda 1 with 3 doom once the Royal Emissary is added to the victory display during Encore`](../../packages/scenarios/src/curtain_call/curtain_call.test.ts#L140)
+  Test: [`packages/scenarios/src/curtain_call/curtain_call.test.ts › Curtain Call agendas › spawns the Royal Emissary again from the victory display as agenda 1 advances a second time`](../../packages/scenarios/src/curtain_call/curtain_call.test.ts#L159)
   Test: [`packages/engine/src/doom.test.ts › resetting a deck (ResetDeck) › resets to the current agenda2 itself, keeping its doom`](../../packages/engine/src/doom.test.ts#L1454)
 
 ## Several agenda or act decks
