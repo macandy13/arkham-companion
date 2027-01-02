@@ -306,8 +306,9 @@ describe('storyReadLines', () => {
         'The Red, Purple keys are set aside face down, shuffled so nobody knows which is which',
     },
     {
-      step: { kind: 'setAsideKeys', keys: ['blue'], takenByChoice: true },
-      effect: 'An investigator of your choice takes control of the Blue key',
+      step: { kind: 'setAsideKeys', keys: ['blue', 'red'], takenByChoice: true },
+      effect:
+        'An investigator of your choice takes control of each of these keys, one question per key: Blue, Red',
     },
   ])('words setting aside the $step.keys keys as "$effect"', ({ step, effect }) => {
     const lines = linesOf([

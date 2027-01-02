@@ -2254,7 +2254,7 @@ export const appTexts = {
       keysSetAside: 'Marker {{keys}} aus der Sammlung werden als Schlüssel beiseitegelegt',
       colouredKeysSetAside: 'Die Schlüssel {{keys}} werden offen beiseitegelegt',
       keysTakenByChoice:
-        'Ein Ermittler eurer Wahl übernimmt die Kontrolle über den Schlüssel {{keys}}',
+        'Für jeden dieser Schlüssel übernimmt ein Ermittler eurer Wahl die Kontrolle, eine Frage je Schlüssel: {{keys}}',
       keysSetAsideFaceDown:
         'Die Schlüssel {{keys}} werden verdeckt beiseitegelegt und gemischt, sodass niemand weiß, welcher welcher ist',
       startClues_one: 'Jeder Ermittler beginnt mit {{count}} Hinweis',
