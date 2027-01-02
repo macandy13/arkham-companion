@@ -15,6 +15,8 @@ describe('anchorOf', () => {
     belowWindow: new DOMRect(100, 5000, 50, 50),
     map: new DOMRect(0, 0, 400, 300),
     rightOfMap: new DOMRect(500, 100, 50, 50),
+    tileWithItsArt: new DOMRect(100, 100, 200, 250),
+    tile: new DOMRect(100, 100, 200, 120),
   };
   const table = (markup: string) => {
     const root = document.createElement('div');
@@ -82,6 +84,15 @@ describe('anchorOf', () => {
     const anchor = anchorOf({ kind: 'zone', zone: { kind: 'encounterDiscard' } }, root, onNoMap);
 
     expect(anchor?.key).toBe(root.querySelector('#scenario_card'));
+  });
+
+  it('rings the Hallway’s tile, not its art reaching past the tile below it', () => {
+    const root = table(`
+      <div data-location="hallway" data-box="tileWithItsArt"><rect data-box="tile"></rect></div>`);
+
+    const anchor = anchorOf({ kind: 'card', cardId: instanceId('hallway') }, root, onNoMap);
+
+    expect(anchor?.box()).toEqual(new DOMRect(100, 100, 200, 120));
   });
 
   it('points from the map’s right edge at the Cellar the map has panned out of view', () => {

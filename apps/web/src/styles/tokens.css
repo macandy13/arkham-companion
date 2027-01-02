@@ -399,6 +399,8 @@
   --pinned-notes-closes: 5s;
   /* A refusal's note, gone sooner: the time `REFUSAL_NOTE_MS` counts (MT.5). */
   --pinned-refusal-closes: 4s;
+  /* A pawn's move's notes, longer for their Undo and Make free: the time `MOVE_NOTES_MS` counts (MT.5b). */
+  --pinned-move-closes: 8s;
   /* The radio mark on a ruled line of the settings form ("What the app tells you", MD.3g). */
   --form-mark-size: 1.125rem;
   /* Minimum size of anything tappable, for use on a shared tablet. */

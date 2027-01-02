@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import type { LogLine } from '../log/gameLog';
 import { lengthInPixels } from './PaperBubble';
-import type { InstanceId, MapId } from '@arkham/engine';
+import type { InstanceId, MapId, NoticePlace } from '@arkham/engine';
 import { anchorOf, type Anchor } from './pinned_places';
 import { usePhone } from './usePhone';
 import './pinned_notes.css';
@@ -24,6 +24,29 @@ export const PINNED_NOTES_MS = 5000;
 const PINNED_WAVE = { tablet: 4, phone: 2 } as const;
 
 /**
+ * How long the notes of a pawn's paid move stay (MT.5b): longer than a step's, as their note offers
+ * Undo and Make free, which take a moment to decide on; `--pinned-move-closes` is the same time.
+ */
+export const MOVE_NOTES_MS = 8000;
+
+/** A button on a note (MT.5b): the move's Undo and Make free. */
+interface NoteAction {
+  readonly label: string;
+  readonly onClick: () => void;
+  readonly disabled?: boolean;
+}
+
+/**
+ * A pawn's paid move (MT.5b, `StepPages`' `moved`): what it cost, told on a note of its own at the
+ * location it went to, ahead of what the move set off, with its buttons.
+ */
+export interface PinnedMove {
+  readonly text: string;
+  readonly to: InstanceId;
+  readonly actions: readonly NoteAction[];
+}
+
+/**
  * The lines pinned to one place on the screen, in the order the step did them, and the places in
  * sight their changes came from (MT.3), each outlined and joined to the note's place by a trail.
  * Its lines are the words shown, so a note can say more than a game log line (a refusal, MT.5).
@@ -32,6 +55,15 @@ export interface Note {
   readonly anchor: Anchor;
   readonly lines: readonly string[];
   readonly origins: readonly Anchor[];
+  readonly actions?: readonly NoteAction[];
+}
+
+/** One line to pin: its words, where it happened and where what it moved came from. */
+interface Entry {
+  readonly text: string;
+  readonly place?: NoticePlace;
+  readonly origin?: NoticePlace;
+  readonly actions?: readonly NoteAction[];
 }
 
 /**
@@ -43,7 +75,8 @@ export interface Note {
  * the pointer on one holds them all until it leaves. A tap on a slip opens the step's page
  * (`onOpen`), to read it whole or set something right by hand. More places than a wave holds
  * (`PINNED_WAVE`) show in waves, one after the other; a tap anywhere off the notes moves on to the
- * next wave at once, or closes the last.
+ * next wave at once, or closes the last. A pawn's paid move (`move`, MT.5b) leads with a note of its
+ * own at the location it went to, carrying Undo and Make free, and the notes stay `MOVE_NOTES_MS`.
  *
  * Every line needs a place on the screen (`anchorOf`: the place itself, the map's edge towards a
  * tile panned out of view, another map's tab, the middle of the line between two locations); when
@@ -57,6 +90,7 @@ export function PinnedNotes({
   onOpen,
   onUnpinnable,
   mapOf,
+  move,
 }: {
   lines: readonly LogLine[];
   /** The round and phase the step ended in ("Round 2, Mythos"), over each note's lines. */
@@ -66,22 +100,39 @@ export function PinnedNotes({
   onUnpinnable: () => void;
   /** The map a card lies on, to pin a change on a map not shown to that map's tab. */
   mapOf: (card: InstanceId) => MapId | undefined;
+  /** The pawn's paid move the step was, its note first and the notes staying `MOVE_NOTES_MS`. */
+  move?: PinnedMove;
 }) {
   const { t } = useTranslation();
   const [notes, setNotes] = useState<readonly Note[]>();
   const unpinnable = useRef(onUnpinnable);
   const mapOfNow = useRef(mapOf);
-  const words = useRef((line: LogLine) => lineText(t, line));
+  const entries = useRef<() => readonly Entry[]>(() => []);
   useEffect(() => {
     unpinnable.current = onUnpinnable;
     mapOfNow.current = mapOf;
-    words.current = (line) => lineText(t, line);
+    entries.current = () => [
+      ...(move
+        ? [
+            {
+              text: move.text,
+              place: { kind: 'card', cardId: move.to },
+              actions: move.actions,
+            } as const,
+          ]
+        : []),
+      ...lines.map((line) => ({
+        text: lineText(t, line),
+        ...(line.place && { place: line.place }),
+        ...(line.origin && { origin: line.origin }),
+      })),
+    ];
   });
   // Looked for in the next frame, once the board this step changed is laid out: a place the step
   // brought in (an enemy spawned) has no element before that.
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
-      const found = notesOf(lines, document, mapOfNow.current, words.current);
+      const found = notesOf(entries.current(), document, mapOfNow.current);
       if (found === undefined) unpinnable.current();
       else setNotes(found);
     });
@@ -92,7 +143,8 @@ export function PinnedNotes({
     <NotesOnTable
       notes={notes}
       kicker={kicker}
-      ms={PINNED_NOTES_MS}
+      ms={move ? MOVE_NOTES_MS : PINNED_NOTES_MS}
+      {...(move && { tone: 'move' as const })}
       onClosed={onClosed}
       onOpen={onOpen}
     />
@@ -113,7 +165,8 @@ function lineText(t: TFunction, line: LogLine): string {
  * Notes on the table (MT.1, MT.4), whatever they tell: the slips, each beside its place, in waves
  * of `PINNED_WAVE`, closing by themselves after `ms` (`onClosed`) unless a press or the pointer
  * holds them; a tap anywhere off them moves on to the next wave, or closes the last. With `onOpen`
- * a tap on a slip opens the page it stands for; a refusal (`tone`) has none and is drawn in red ink.
+ * a tap on a slip opens the page it stands for; a refusal (`tone`) has none and is drawn in red ink,
+ * and a pawn's move (`tone`) stays longer, its note carrying its buttons.
  */
 export function NotesOnTable({
   notes,
@@ -126,7 +179,7 @@ export function NotesOnTable({
   notes: readonly Note[];
   kicker: string;
   ms: number;
-  tone?: 'refusal';
+  tone?: 'refusal' | 'move';
   onClosed: () => void;
   onOpen?: () => void;
 }) {
@@ -192,21 +245,26 @@ export function NotesOnTable({
  * each place; `undefined` as soon as one line has none on the screen.
  */
 function notesOf(
-  lines: readonly LogLine[],
+  entries: readonly Entry[],
   root: ParentNode,
   mapOf: (card: InstanceId) => MapId | undefined,
-  words: (line: LogLine) => string,
 ): readonly Note[] | undefined {
-  const notes: { anchor: Anchor; lines: string[]; origins: Anchor[] }[] = [];
-  for (const line of lines) {
-    const anchor = line.place && anchorOf(line.place, root, mapOf);
+  const notes: {
+    anchor: Anchor;
+    lines: string[];
+    origins: Anchor[];
+    actions?: readonly NoteAction[];
+  }[] = [];
+  for (const entry of entries) {
+    const anchor = entry.place && anchorOf(entry.place, root, mapOf);
     if (anchor === undefined) return undefined;
     const found = notes.find((each) => each.anchor.key === anchor.key);
     const note = found ?? { anchor, lines: [], origins: [] };
     if (!found) notes.push(note);
-    note.lines.push(words(line));
+    note.lines.push(entry.text);
+    if (entry.actions) note.actions = entry.actions;
     // Only a place that shows where it is gets a trail: an edge or a tab would point nowhere.
-    const origin = line.origin && anchorOf(line.origin, root, mapOf);
+    const origin = entry.origin && anchorOf(entry.origin, root, mapOf);
     if (
       origin?.mark.kind === 'ring' &&
       origin.key !== anchor.key &&
@@ -309,6 +367,15 @@ function PinnedNote({ note, kicker, onOpen }: { note: Note; kicker: string; onOp
           </button>
         ) : (
           <p>{lines}</p>
+        )}
+        {note.actions && (
+          <footer>
+            {note.actions.map(({ label, onClick, disabled }) => (
+              <button key={label} type="button" disabled={disabled} onClick={onClick}>
+                {label}
+              </button>
+            ))}
+          </footer>
         )}
       </aside>
     </>

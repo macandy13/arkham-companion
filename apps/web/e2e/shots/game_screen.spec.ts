@@ -1431,13 +1431,36 @@ test(
   },
 );
 
-// A pawn dragged to a connected location spends an action: the move is a page of its own, with
-// Make free beside Done (MO.4c).
+// A pawn dragged to a connected location spends an action: the move is a note pinned to the
+// location it went to, with Undo and Make free on it (MT.5b).
+test(
+  'Roland Banks dragged back from the Attic to the Hallway, a note there telling the action it cost',
+  { tag: '@shot' },
+  async ({ page }) => {
+    await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
+    const house = page.getByRole('figure', { name: 'House' });
+    const roland = (room: string) =>
+      house.getByRole('group', { name: room }).getByRole('img', { name: 'Roland Banks' });
+    await dragTo(page, roland('Hallway'), house.getByRole('group', { name: 'Attic' }));
+    await readNewLocation(page, 'Attic');
+    await takeTheWounds(page, 'Attic');
+    await dragTo(page, roland('Attic'), house.getByRole('group', { name: 'Hallway' }));
+    // The pointer let go over the Hallway, where the note is pinned, would hold it.
+    await page.mouse.move(0, 0);
+
+    const note = page.getByRole('complementary', { name: /Investigation/ });
+    await expect(note.getByRole('button', { name: 'Make free' })).toBeVisible();
+    await expect(note).toContainText('Roland Banks moved to Hallway, for 1 action.');
+  },
+);
+
+// With "Show as page" the move is a page of its own, with Make free beside Done (MO.4c).
 test(
   'Roland Banks dragged back from the Attic to the Hallway, the page telling the action it cost',
   { tag: '@shot' },
   async ({ page, isMobile }) => {
     test.skip(isMobile, SAME_ON_A_PHONE);
+    await showChangesAsPages(page);
     await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
     const house = page.getByRole('figure', { name: 'House' });
     const roland = (room: string) =>
