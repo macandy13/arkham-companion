@@ -894,6 +894,7 @@ export type AbilityCommand =
           | 'RemoveLocation'
           | 'BecomeActAndAgenda'
           | 'ReplaceStageDeck'
+          | 'OpenStageDeck'
           | 'SkipToStage'
           | 'ResetDeck'
           | 'FlipBackOver'

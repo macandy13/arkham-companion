@@ -273,6 +273,7 @@ export {
   afterYouDraw,
   becomeActAndAgenda,
   replaceStageDeck,
+  putIntoPlayNextToCurrent,
   skipToStage,
   resetStageDeck,
   flipBackOver,
