@@ -128,7 +128,7 @@ export {
   type PhaseStop,
   type SkillTestResult,
 } from './play_table';
-export { FLOOD_LEVELS } from './flood';
+export { FLOOD_LEVELS, NEVER_FLOODED } from './flood';
 export type { FloodChange, FloodLevel, FloodedFilter } from './flood';
 export { CommandRejected, type Rejection, type RejectionCode } from './rejection';
 export { execute, type ExecuteResult } from './execute';
@@ -440,6 +440,7 @@ export {
   youControlOneOf,
   keysSpent,
   changeFloodLevel,
+  cannotBeFloodedForTheRestOfTheGame,
   raiseBottommostFloods,
   placeBreachesOn,
   placeBreachesAtRandom,

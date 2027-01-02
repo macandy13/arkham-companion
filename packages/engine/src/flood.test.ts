@@ -4,6 +4,8 @@ import {
   blankAgenda,
   blankEnemy,
   blankLocation,
+  cannotBeFloodedForTheRestOfTheGame,
+  cardCode,
   changeFloodLevel,
   eachInPlay,
   fixed,
@@ -13,6 +15,8 @@ import {
   mapId,
   placeDoomOn,
   newGame,
+  NEVER_FLOODED,
+  onlyCopy,
   PlayTable,
   atLocation,
   thatCard,
@@ -228,6 +232,62 @@ describe('which locations count as flooded', () => {
       expect(table.board.location(harbour).doom).toBe(doom);
     },
   );
+});
+
+describe('a location sealed against the flood for the rest of the game', () => {
+  /**
+   * The Temple, fully flooded, beside the Slums. Agenda 1's reverse side reads like a Sanctum's
+   * action: "Unflood this location. For the remainder of the game, this location cannot be flooded."
+   */
+  const temple = instanceId('temple');
+  const sealTheTemple = blankAgenda('seal_the_temple', fixed(1), {
+    abilities: [
+      whenAdvanced(
+        changeFloodLevel('unflooded', onlyCopy(cardCode('temple'))),
+        cannotBeFloodedForTheRestOfTheGame(onlyCopy(cardCode('temple'))),
+      ),
+    ],
+  });
+  const sealedTemple = () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(temple, blankLocation('temple'), { revealed: true })
+        .withLocation(slums, blankLocation('slums'), { revealed: true })
+        .withInvestigator(alice, { locationId: temple })
+        .withAgenda(instanceId('seal_the_temple'), sealTheTemple)
+        .withAgenda(instanceId('the_flood'), blankAgenda('the_flood', fixed(9))),
+    );
+    table.play({ type: 'ChangeFloodLevel', locationId: temple, change: 'full' });
+    table.play({ type: 'Advance', deck: 'agenda' });
+    return table;
+  };
+
+  it('unfloods the fully flooded Temple and marks it as agenda 1 advances', () => {
+    const table = sealedTemple();
+
+    expect(table.board.location(temple).flood ?? 'unflooded').toBe('unflooded');
+    expect(table.state.cards[temple]?.flags[NEVER_FLOODED]).toBe(true);
+  });
+
+  it.each<{ change: FloodChange; name: string }>([
+    { change: 'increase', name: 'an increase' },
+    { change: 'partial', name: 'becoming partially flooded' },
+    { change: 'full', name: 'becoming fully flooded' },
+  ])('leaves the sealed Temple unflooded after $name', ({ change }) => {
+    const table = sealedTemple();
+
+    table.play({ type: 'ChangeFloodLevel', locationId: temple, change });
+
+    expect(table.board.location(temple).flood ?? 'unflooded').toBe('unflooded');
+  });
+
+  it('still floods the Slums beside it', () => {
+    const table = sealedTemple();
+
+    table.play({ type: 'ChangeFloodLevel', locationId: slums, change: 'increase' });
+
+    expect(table.board.location(slums).flood).toBe('partial');
+  });
 });
 
 describe('which locations can have their flood levels increased (floodable)', () => {

@@ -659,6 +659,7 @@ export const appTexts = {
     ichtacasPrey: 'Ichtacas Beute',
     ichtacasDestination: 'Ichtacas Ziel',
     noMoreParleys: 'fertig mit Reden: Ihr könnt mit diesem Gegner nicht mehr verhandeln',
+    cannotBeFlooded: 'für den Rest des Spiels vor der Flut geschützt',
   },
   /** One investigator's supply shop in an interlude (`SupplyShopPicker`). */
   supplyShop: {

@@ -655,6 +655,7 @@ export const appTexts = {
     ichtacasPrey: "Ichtaca's prey",
     ichtacasDestination: "Ichtaca's destination",
     noMoreParleys: 'done talking: you cannot parley with this enemy any more',
+    cannotBeFlooded: 'sealed against the flood for the rest of the game',
   },
   /** One investigator's supply shop in an interlude (`SupplyShopPicker`). */
   supplyShop: {
