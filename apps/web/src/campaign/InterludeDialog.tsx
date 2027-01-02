@@ -95,7 +95,7 @@ export function InterludeDialog({
           section={page.section}
           fallback={
             <p>
-              {t('interlude.readSection', {
+              {t('storyPassage.readSection', {
                 heading: page.section.found.passage.heading,
                 page: page.section.found.passage.page,
               })}

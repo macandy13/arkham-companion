@@ -76,3 +76,33 @@ describe('CampaignGuide.interludes', () => {
     },
   );
 });
+
+describe('ScenarioPassages.intro', () => {
+  /** Every choose step of a setup, with its options' keys, however deep its `when`s nest it. */
+  const questionsIn = (node: unknown): Record<string, string[]> => {
+    if (typeof node !== 'object' || node === null) return {};
+    const nested = Object.values(node).map(questionsIn);
+    const own =
+      'kind' in node && node.kind === 'choose' && 'key' in node && 'options' in node
+        ? { [String(node.key)]: (node.options as { key: string }[]).map(({ key }) => key) }
+        : {};
+    return Object.assign({}, own, ...nested);
+  };
+  const intros = CAMPAIGNS.flatMap(({ guide }) =>
+    Object.entries(guide?.scenarios ?? {}).flatMap(([id, passages]) =>
+      (passages?.intro ?? []).map((section) => ({ id, section })),
+    ),
+  );
+
+  it.each(intros)(
+    "ties $id's $section.heading to questions and answers of its own setup",
+    ({ id, section }) => {
+      const setup = SCENARIOS.find(({ definition }) => definition.id === id)?.definition.setup;
+      const questions = questionsIn(setup);
+
+      if (section.asks) expect(Object.keys(questions)).toContain(section.asks);
+      if (section.chosen)
+        expect(questions[section.chosen.question]).toContain(section.chosen.answer);
+    },
+  );
+});

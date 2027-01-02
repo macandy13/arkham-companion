@@ -2144,12 +2144,12 @@ export const appTexts = {
   interlude: {
     kicker: 'Zwischenspiel',
     read: 'Lest das Zwischenspiel {{name}} aus dem Kampagnenleitfaden vor.',
-    readSection: 'Lest {{heading}} auf Seite {{page}} des Kampagnenleitfadens vor.',
     readOn: 'Lest im Zwischenspiel weiter und antwortet, wie die Ermittler entscheiden.',
     title: 'Ins Kampagnenlogbuch',
     begin: 'Zwischenspiel {{name}} lesen',
   },
   storyPassage: {
+    readSection: 'Lest {{heading}} auf Seite {{page}} des Kampagnenleitfadens vor.',
     source: 'Kampagnenbuch {{campaign}}, Seite {{page}}.',
     sourcePages: 'Kampagnenbuch {{campaign}}, Seiten {{first}}–{{last}}.',
     copyright: 'Erzähltext © Fantasy Flight Games, von ihrer Website geladen.',
