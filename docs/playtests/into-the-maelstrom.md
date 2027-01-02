@@ -6,7 +6,7 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 ## Before the game
 
 - Play it after _The Lair of Dagon_ and _Hidden Truths_ in a campaign, or start a standalone game.
-- For each of the blue, red, green and yellow keys the campaign log gives, the app asks who takes it; the others lie face down, with one to three of the purple, white and black keys for the entries the log holds.
+- For each of the blue, red, green and yellow keys the campaign log gives, the app asks who takes it; the others lie face down, with as many of the purple, white and black keys as the log holds entries (none to three).
 - A by-hand setup step hands a Diving Suit to each investigator who possesses one.
 - Set up the physical table as the app shows it: the Gateway to Y'ha-nthlei partially flooded with the eight Tidal Tunnels round it, everyone at the Gateway.
 
@@ -26,10 +26,10 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 - [ ] Sunken Halls, the Vault of Riches and Undersea Corridors take the black, purple and white key.
 - [ ] Each sealed Sanctum lowers the Lairs' shroud and the awake Ancient Ones' fight by 1.
 - [ ] The Lair of Hydra takes the black, purple or white key to deal 3 damage to an awake Ancient One.
-- [ ] A slumbering Ancient One gets 1 doom at the end of the investigation phase while someone is in its Lair, and passing its willpower test exhausts it or takes 1 doom off it.
+- [ ] A slumbering Ancient One gets 1 doom at the end of the investigation phase while it is ready and someone is in its Lair, and passing its willpower test exhausts it or takes 1 doom off it.
 - [ ] The Syzygy Chamber gives 1 horror to each investigator there as any location's flood rises.
 
-**Acts 2**
+**Act 2 and its versions**
 
 - [ ] Act 2 v. I's fast ability drains a non-Sanctum location for 1 damage per investigator off an Ancient One at your location, or 1 clue per investigator spent by the investigators at one Lair (clues at the two Lairs aren't pooled), and only while a non-Sanctum location is still flooded.
 - [ ] Act 2 v. I advances once no location is flooded.
@@ -41,7 +41,7 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 
 - [ ] Agenda 1 shuffles Lloigor, the Aquatic Abomination and the discard pile into the encounter deck.
 - [ ] Agenda 2 wakes Hydra and the slumbering Dagon; agenda 3 ends with R8.
-- [ ] The skull is −1 with 4 or more unflooded Y'ha-nthlei locations, else −3 (Hard and Expert −2 and −4).
+- [ ] The skull is −3 with 4 or more unflooded Y'ha-nthlei locations, else −1 (Hard and Expert −4 and −2).
 - [ ] The cultist places 1 doom on the agenda if you fail; the tablet floods your location or deals 1 damage; the elder thing gives 1 horror with a key at your location.
 
 **The end**

@@ -14,6 +14,7 @@ import {
   roland,
   rolandMember,
 } from '@arkham/engine/test/utils';
+import { INTO_THE_MAELSTROM_RESOLUTIONS } from '../into_the_maelstrom/cards';
 import { intoTheMaelstrom } from '../into_the_maelstrom/scenario';
 import { VANISHING_OF_ELINA_HARPER_CODES } from '../the_vanishing_of_elina_harper/cards';
 import { describe, expect, it } from 'vitest';
@@ -500,19 +501,32 @@ describe('The Innsmouth Conspiracy epilogue', () => {
   ];
 
   it('is due after Into the Maelstrom, the last scenario, when it did not end the campaign', () => {
-    const played = theInnsmouthConspiracy.scenarios;
+    const earlier = [
+      scenarioId('the-pit-of-despair'),
+      scenarioId('the-vanishing-of-elina-harper'),
+      scenarioId('in-too-deep'),
+      scenarioId('devil-reef'),
+      scenarioId('horror-in-high-gear'),
+      scenarioId('a-light-in-the-fog'),
+      scenarioId('the-lair-of-dagon'),
+    ];
     const afterTheMaelstrom = makeCampaignLog({
       investigators: [rolandMember, daisyMember],
-      scenarioIds: played,
+      scenarioIds: [...earlier, intoTheMaelstrom.id],
       playedInterludes: [PUZZLE_PIECES.id, THE_SYZYGY.id, BENEATH_THE_WAVES.id, HIDDEN_TRUTHS.id],
-      playedScenarios: played.map((scenario) => ({
-        scenarioId: scenario,
-        outcome: { kind: 'noResolution' as const },
-      })),
-      position: played.length,
+      playedScenarios: [
+        ...earlier.map((scenario) => ({
+          scenarioId: scenario,
+          outcome: { kind: 'noResolution' as const },
+        })),
+        {
+          scenarioId: intoTheMaelstrom.id,
+          outcome: { kind: 'resolution' as const, id: INTO_THE_MAELSTROM_RESOLUTIONS.escaped },
+        },
+      ],
+      position: 8,
     });
 
-    expect(played.at(-1)).toBe(intoTheMaelstrom.id);
     expect(campaign.findDueInterlude(theInnsmouthConspiracy, afterTheMaelstrom)).toBe(
       INNSMOUTH_EPILOGUE,
     );
