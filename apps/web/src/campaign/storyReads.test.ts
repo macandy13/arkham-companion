@@ -6,7 +6,7 @@ import {
   investigatorCode,
   mapId,
   type CampaignLog,
-  type Key,
+  type SetAsideKeysStep,
   type StoryRead,
 } from '@arkham/engine';
 import { initI18n } from '../i18n';
@@ -291,21 +291,30 @@ describe('storyReadLines', () => {
     expect(lines[0]?.effects).toEqual(['Ghoul Priest goes to the victory display']);
   });
 
-  it.each<{ keys: Key[]; faceDown?: true; effect: string }>([
-    { keys: ['skull'], effect: 'Skull tokens from the collection are set aside as keys' },
-    { keys: ['blue', 'green'], effect: 'The Blue, Green keys are set aside face up' },
+  it.each<{ step: SetAsideKeysStep; effect: string }>([
     {
-      keys: ['red', 'purple'],
-      faceDown: true,
+      step: { kind: 'setAsideKeys', keys: ['skull'] },
+      effect: 'Skull tokens from the collection are set aside as keys',
+    },
+    {
+      step: { kind: 'setAsideKeys', keys: ['blue', 'green'] },
+      effect: 'The Blue, Green keys are set aside face up',
+    },
+    {
+      step: { kind: 'setAsideKeys', keys: ['red', 'purple'], faceDown: true },
       effect:
         'The Red, Purple keys are set aside face down, shuffled so nobody knows which is which',
     },
-  ])('words setting aside the $keys keys as "$effect"', ({ keys, faceDown, effect }) => {
+    {
+      step: { kind: 'setAsideKeys', keys: ['blue'], takenByChoice: true },
+      effect: 'An investigator of your choice takes control of the Blue key',
+    },
+  ])('words setting aside the $step.keys keys as "$effect"', ({ step, effect }) => {
     const lines = linesOf([
       {
         condition: { kind: 'flag', key: 'ghoulPriestStillAlive', value: true },
         holds: true,
-        steps: [{ kind: 'setAsideKeys', keys, ...(faceDown && { faceDown }) }],
+        steps: [step],
       },
     ]);
 

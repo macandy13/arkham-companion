@@ -1,4 +1,5 @@
 import {
+  discoverClues,
   whenRevealed,
   discardTopOfDeck,
   skillTest,
@@ -255,7 +256,7 @@ export function runAct(engineCars: readonly CardCode[]): CardStats {
  *   discovering them;
  * - the cars' forced abilities and actions (the Passenger Cars' discards, the Sleeping Car's
  *   luggage, the Dining Car's and an Engine Car's Grappling Horror, a leftmost Dining Car's at
- *   setup included, the Parlor Car's clue for 3 resources), Helpless Passenger, Claws of Steam's
+ *   setup included), Helpless Passenger, Claws of Steam's
  *   damage going to the drawer's assets first (the players assign it when asked), Emergent
  *   Monstrosity's spawn to the right (the players name the car right of the drawer) and its
  *   entering play exhausted.
@@ -357,6 +358,8 @@ const theEssexCountyExpressOwnCardDefs: readonly CardStats[] = [
     cluesPerInvestigator: 1,
     victory: 1,
     restrictions: [{ cannot: 'investigate', of: 'self' }],
+    // "[action] Spend 3 resources: Discover 1 clue in the Parlor Car."
+    actions: [{ cost: { spend: 'resources', amount: 3 }, effects: [discoverClues(1, self())] }],
   }),
   ...[
     { code: codes.engineCar, shroud: 4 },

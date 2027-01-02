@@ -355,6 +355,7 @@ export function GameScreen({
                       ...(readBefore.before &&
                         readBefore.before.lines.length > 0 && { before: readBefore.before }),
                       locationsBefore: readBefore.locationsBefore,
+                      tasksBefore: readBefore.tasksBefore,
                       onReadBefore: readBefore.onRead,
                     })}
                     {...(drawnAnswer !== undefined && {

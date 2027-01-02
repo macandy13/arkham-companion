@@ -29,6 +29,7 @@ describe('settings storage', () => {
       pagesClose: 'after30',
       smallPages: 'leaveBoardFree',
       changesShown: 'page',
+      storyText: 'guide',
     } as const;
 
     saveSettings(settings);
@@ -51,6 +52,12 @@ describe('settings storage', () => {
     localStorage.setItem(KEY, '42');
 
     expect(loadSettings()).toEqual(DEFAULT_SETTINGS);
+  });
+
+  it('names the story passages on a device whose settings predate the choice', () => {
+    localStorage.setItem(KEY, JSON.stringify({ changesShown: 'page' }));
+
+    expect(loadSettings().storyText).toBe('name');
   });
 
   it('pins what the game did to the table on a device whose settings predate the choice', () => {

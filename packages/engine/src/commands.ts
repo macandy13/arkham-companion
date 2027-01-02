@@ -1,4 +1,4 @@
-import type { Key, KeyPlace } from './keys';
+import type { Key, KeyColour, KeyPlace } from './keys';
 import type { Barriers } from './barriers';
 import type { FloodChange, FloodLevel } from './flood';
 import type { KeyOnLocation, SetupRecord } from './setup_steps';
@@ -96,6 +96,7 @@ export type Command = AskedByCard &
     | Advance
     | BecomeActAndAgenda
     | ReplaceStageDeck
+    | OpenStageDeck
     | SkipToStage
     | FlipBackOver
     | ResetDeck
@@ -263,6 +264,11 @@ export interface StartScenario {
    * (`SetAsideKeysStep.oneOn`), face up the others (`SetAsideKeysStep.on`).
    */
   keysOn?: readonly KeyOnLocation[];
+  /**
+   * Those of `keys` an investigator of the players' choice takes as the game starts
+   * (`SetAsideKeysStep.takenByChoice`): the game opens with a question to the group per key.
+   */
+  keysTakenByChoice?: readonly KeyColour[];
   /** The barriers between locations in play as the game starts (`PlaceBarriersStep`). */
   barriers?: readonly Barriers[];
   /** The counters the scenario card starts with (`StartCounterStep`), in setup order. */
@@ -1449,6 +1455,21 @@ export interface ReplaceStageDeck {
   with: InstanceId;
   /** Which deck of that kind, when there are several; absent for the first. */
   number?: DeckNumber;
+}
+
+/**
+ * "Put the set-aside City of the Deep (v.II) into play next to the current act. It provides a new
+ * alternate objective" (Into the Maelstrom's Flashback XIV): `with`, a set-aside card of the deck's
+ * type, becomes the current card of the further deck `number`, which holds no card yet, beside the
+ * decks in play. Its abilities run like any current card's, and the scenario goes on while any deck
+ * of that kind has a card (`completeAdvance`). Produces the card's `CardMoved` onto the deck, a
+ * `CardFlipped` if it lay face down, then `CurrentCardChanged`.
+ */
+export interface OpenStageDeck {
+  type: 'OpenStageDeck';
+  deck: StageDeck;
+  number: DeckNumber;
+  with: InstanceId;
 }
 
 /**

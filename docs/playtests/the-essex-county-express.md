@@ -21,7 +21,7 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 
 - [ ] Each car connects only to the cars directly left and right of it, and still does once a car is removed.
 - [ ] An unrevealed car can't be entered until the car to its left has no clues left (by hand).
-- [ ] The cars' forced effects and actions wait on the "do this by hand" page.
+- [ ] The cars' forced effects and actions wait on the "do this by hand" page, except the Parlor Car's: spending 3 resources there discovers its clue.
 
 **Agendas 1 to 5**
 

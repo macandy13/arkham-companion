@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { heldBy, rejectionOf } from '../test/utils';
+import { heldBy, onCard, rejectionOf } from '../test/utils';
 import {
   atLocation,
   blankAgenda,
@@ -32,7 +32,6 @@ import {
   PlayTable,
   whenAdvanced,
   whenRevealed,
-  type InstanceId,
   type InvestigatorId,
   type Key,
   type KeyPlace,
@@ -60,8 +59,6 @@ const lodge = ({ setAside, vaultClues }: { setAside: readonly Key[]; vaultClues:
       .withInvestigator(carol, { locationId: vault })
       .withSetAsideKeys(setAside),
   );
-
-const onCard = (cardId: InstanceId): KeyPlace => ({ kind: 'card', cardId });
 
 /** The players moving each of `keys` to `place` by hand. */
 function moveKeys(table: PlayTable, keys: readonly Key[], place: KeyPlace): void {

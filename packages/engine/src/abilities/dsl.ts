@@ -1,5 +1,5 @@
 import type { ScaledValue, TokenAmount, Trait } from '../cards';
-import type { FloodChange, FloodedFilter } from '../flood';
+import { NEVER_FLOODED, type FloodChange, type FloodedFilter } from '../flood';
 import type {
   Advance,
   ChangeChaosBag,
@@ -16,6 +16,7 @@ import type {
   FlipCard,
   SwapCard,
   StageDeck,
+  DeckNumber,
   SpawnEnemy,
   ShuffleEncounterDeck,
   ShuffleEncounterDiscard,
@@ -2654,6 +2655,15 @@ export function remember(card: RelativeCard, mark: CardMark): AbilityEffect {
   return { type: 'MarkCard', cardId: card, mark };
 }
 
+/**
+ * "For the remainder of the game, this location cannot be flooded" (Into the Maelstrom's
+ * Sanctums): marks `card` (`NEVER_FLOODED`), so no flood change raises it from then on. It changes
+ * no level itself; the Sanctums unflood first (`changeFloodLevel('unflooded', …)`).
+ */
+export function cannotBeFloodedForTheRestOfTheGame(card: RelativeCard): AbilityEffect {
+  return remember(card, NEVER_FLOODED);
+}
+
 /** "Ready it" (`ReadyCard`), an enemy or an asset; a card that is ready already stays as it is. */
 export function readyCard(card: InstanceId): ReadyCard;
 export function readyCard(card: RelativeCard): AbilityEffect;
@@ -2893,6 +2903,19 @@ export function removeConnection(from: RelativeCard, to: RelativeCard): AbilityE
 /** "Replace the current act and agenda with this card", on an agenda's reverse side (Vengeance Awaits). */
 export function becomeActAndAgenda(): AbilityEffect {
   return { type: 'BecomeActAndAgenda' };
+}
+
+/**
+ * "Put the set-aside City of the Deep (v.II) into play next to the current act" (`OpenStageDeck`):
+ * `card` becomes the current card of the further deck `number`, beside the current one, written
+ * `putIntoPlayNextToCurrent('act', 2, setAsideCopy(codes.cityOfTheDeepTwo))`.
+ */
+export function putIntoPlayNextToCurrent(
+  deck: StageDeck,
+  number: DeckNumber,
+  card: RelativeCard,
+): AbilityEffect {
+  return { type: 'OpenStageDeck', deck, number, with: card };
 }
 
 /**
