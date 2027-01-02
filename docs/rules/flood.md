@@ -5,6 +5,10 @@
 - A location is unflooded, partially flooded or fully flooded; the level has no effect of its own, only card effects read it. A location without a flood token is unflooded. Increasing steps the level up one (unflooded → partial → full) and decreasing steps it down one; a fully flooded location stays full when increased and an unflooded one stays unflooded when decreased. Some effects set a level directly.
   Test: [`packages/engine/src/flood.test.ts › changing a location’s flood level › leaves the Harbour $to after a $change from $from`](../../packages/engine/src/flood.test.ts#L53)
 - Only locations have a flood level.
+
+- "After any location's flood value is increased" (Into the Maelstrom's Syzygy Chamber) fires after each increase that changes a level, not after an increase that leaves a fully flooded location full, which changes nothing ([Effects](https://arkhamdb.com/rules#Effects)); an objective that only a lower level can fulfil ("If each location in play is unflooded, advance", City of the Deep v. I) is checked after each decrease.
+  Test: [`packages/engine/src/flood.test.ts › a flood level raised or lowered (the floodChanged window) › places $doom doom in all on the Chamber, one for the Harbour flooding first, after a $change of the Harbour`](../../packages/engine/src/flood.test.ts#L339)
+  Test: [`packages/engine/src/flood.test.ts › a flood level raised or lowered (the floodChanged window) › leaves act $act current after a $change of the Harbour`](../../packages/engine/src/flood.test.ts#L352)
   Test: [`packages/engine/src/flood.test.ts › changing a location’s flood level › refuses to flood an enemy, which is no location`](../../packages/engine/src/flood.test.ts#L61)
 - Card effects flood a location ("After it is revealed: Increase its flood level").
   Test: [`packages/engine/src/flood.test.ts › a card effect that floods › partially floods the Slums as Alice reveals it ("After it is revealed: Increase its flood level")`](../../packages/engine/src/flood.test.ts#L79)
