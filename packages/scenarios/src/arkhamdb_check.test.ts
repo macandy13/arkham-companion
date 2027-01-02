@@ -102,6 +102,7 @@ import {
 import { SHATTERED_AEONS_CODES, shatteredAeonsOwnCardDefs } from './shattered_aeons/cards';
 import { lightInTheFogOwnCardDefs } from './a_light_in_the_fog/cards';
 import { lairOfDagonOwnCardDefs } from './the_lair_of_dagon/cards';
+import { INTO_THE_MAELSTROM_CODES, intoTheMaelstromOwnCardDefs } from './into_the_maelstrom/cards';
 import { returnToTheForgottenAgeEncounterCardDefs } from './return_to_the_forgotten_age/encounter_sets';
 import { returnToTheCircleUndoneEncounterCardDefs } from './return_to_the_circle_undone/encounter_sets';
 import { returnToTwilightEstateCard } from './return_to_disappearance_at_the_twilight_estate/cards';
@@ -251,6 +252,10 @@ const UNCHECKED_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
     'retaliate',
     'spawn: rearmost location',
   ],
+  // "<p>Hunter. Massive. Retaliate.</p>" on the Awakened and Enraged sides of Into the Maelstrom's
+  // Ancient Ones: in a paragraph again.
+  [INTO_THE_MAELSTROM_CODES.dagonAwakenedAndEnraged]: ['hunter', 'massive', 'retaliate'],
+  [INTO_THE_MAELSTROM_CODES.hydraAwakenedAndEnraged]: ['hunter', 'massive', 'retaliate'],
 };
 
 /** `stats` without the keywords the check leaves out for its card (`UNCHECKED_KEYWORDS`). */
@@ -386,7 +391,8 @@ type CheckedPack =
   | 'def'
   | 'hhg'
   | 'lif'
-  | 'lod';
+  | 'lod'
+  | 'itm';
 
 /**
  * The cards of ArkhamDB pack `pack` as `pnpm carddata:fetch` cached them, or none when it hasn't
@@ -736,6 +742,11 @@ describe.each<{ campaign: string; pack: CheckedPack; cards: readonly CardStats[]
     campaign: 'The Lair of Dagon',
     pack: 'lod',
     cards: lairOfDagonOwnCardDefs,
+  },
+  {
+    campaign: 'Into the Maelstrom',
+    pack: 'itm',
+    cards: intoTheMaelstromOwnCardDefs,
   },
 ])('the hand-entered $campaign cards', ({ pack, cards }) => {
   const fetched = cachedPack(pack);
