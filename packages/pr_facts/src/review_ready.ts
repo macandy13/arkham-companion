@@ -9,15 +9,24 @@
 /** A check run on the PR's head as `GET /commits/{sha}/check-runs` lists it (latest run per name). */
 export interface CheckRunFacts {
   readonly name: string;
-  /** `queued`, `in_progress`, `completed`, …; only `completed` runs have a conclusion. */
-  readonly status: string;
-  readonly conclusion: string | null;
+  /** Only `completed` runs have a conclusion. */
+  readonly status: 'queued' | 'in_progress' | 'completed' | 'waiting' | 'requested' | 'pending';
+  readonly conclusion:
+    | 'success'
+    | 'failure'
+    | 'neutral'
+    | 'cancelled'
+    | 'skipped'
+    | 'timed_out'
+    | 'action_required'
+    | 'stale'
+    | null;
 }
 
 /** A commit status on the PR's head as `GET /commits/{sha}/status` lists it (latest per context). */
 export interface CommitStatusFacts {
   readonly context: string;
-  readonly state: string;
+  readonly state: 'success' | 'pending' | 'failure' | 'error';
 }
 
 /** What {@link reviewReadiness} reads: the head's checks and statuses, and the PR's labels. */
@@ -47,7 +56,10 @@ const OWNER_GATED = new Set(['gate', 'gate decision']);
 /** The label that has the bot redraw the goldens (`update-screenshots.yml`), removed once it has pushed them. */
 const REDRAW_LABEL = 'update-screenshots';
 
-const PASSED_CONCLUSIONS = new Set(['success', 'skipped', 'neutral']);
+/** The review tour's status saying whether its pictures show the PR's UI change; a head without it hasn't had them checked. */
+const PICTURES_STATUS = 'pictures';
+
+const PASSED_CONCLUSIONS = new Set<CheckRunFacts['conclusion']>(['success', 'skipped', 'neutral']);
 
 /**
  * Reads whether the PR is ready for the owner's review: no golden redraw pending, every expected
@@ -67,9 +79,12 @@ export function reviewReadiness(input: ReviewReadinessInput): ReviewReadiness {
     if (OWNER_GATED.has(run.name)) continue;
     if (run.status !== 'completed') {
       waitingFor.push(`${run.name} is still running`);
-    } else if (!PASSED_CONCLUSIONS.has(run.conclusion ?? '')) {
+    } else if (!PASSED_CONCLUSIONS.has(run.conclusion)) {
       waitingFor.push(`${run.name}: ${run.conclusion ?? 'no conclusion'}`);
     }
+  }
+  if (!input.statuses.some((status) => status.context === PICTURES_STATUS)) {
+    waitingFor.push("the tour's pictures haven't been checked");
   }
   for (const status of input.statuses) {
     if (OWNER_GATED.has(status.context) || status.state === 'success') continue;

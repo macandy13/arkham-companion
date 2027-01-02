@@ -93,7 +93,13 @@ describe('reviewReadiness', () => {
     ).toEqual({ ready: false, waitingFor: ["e2e hasn't started"] });
   });
 
-  it.each<{ name: string; state: string }>([
+  it('waits while the tour has not checked its pictures', () => {
+    expect(
+      reviewReadiness({ checkRuns: everyExpectedCheckPassed, statuses: [], labels: [] }),
+    ).toEqual({ ready: false, waitingFor: ["the tour's pictures haven't been checked"] });
+  });
+
+  it.each<{ name: string; state: CommitStatusFacts['state'] }>([
     { name: 'still on their way', state: 'pending' },
     { name: 'missing', state: 'failure' },
   ])('waits for tour pictures $name', ({ state }) => {
