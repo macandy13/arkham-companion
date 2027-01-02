@@ -10,7 +10,7 @@ import {
 } from '@arkham/engine';
 import type { DeckBot } from './deck_bot';
 import { goalWeights, nearestClues } from './goal_bot';
-import { objectivePoints, resigningAdvancesAct } from './objective';
+import { canEscape, objectivePoints } from './objective';
 import { offeredSteps } from './random_bot';
 import { SeededRandom } from './run';
 import { playStep, type Step, type StepPicker } from './steps';
@@ -111,7 +111,7 @@ export function outlook(table: PlayTable, step: Step, seed: number, deck?: DeckB
   }
   const events = copy.events.slice(logged);
   return (
-    progress(before, copy.board, events, { escaping: resigningAdvancesAct(table) }) +
+    progress(before, copy.board, events, { escaping: canEscape(table) }) +
     objectivePoints(table, copy, events)
   );
 }
