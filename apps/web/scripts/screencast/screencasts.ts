@@ -8,7 +8,7 @@
  */
 import { createHash } from 'node:crypto';
 // A path, not `@arkham/util`: the preview workflow runs the CLI with plain node.
-import { escapeHtml } from '../../../../packages/util/src/string.ts';
+import { countOf, escapeHtml, withoutTrailing } from '../../../../packages/util/src/string.ts';
 
 /**
  * Delay Playwright adds before every action while recording (`slowMo`), so a viewer can
@@ -432,10 +432,10 @@ export function renderSection({
   // The markers stay, so a later push can fill them.
   if (shots.length === 0 && flowCount === 0) return [SECTION_START, SECTION_END].join('\n');
   const counts = [
-    ...(shots.length > 0 ? [plural(shots.length, 'screenshot')] : []),
-    ...(flowCount > 0 ? [plural(flowCount, 'flow')] : []),
+    ...(shots.length > 0 ? [countOf(shots.length, 'screenshot')] : []),
+    ...(flowCount > 0 ? [countOf(flowCount, 'flow')] : []),
   ].join(' and ');
-  const gallery = `${withSlash(baseUrl)}${GALLERY_PAGE}?v=${version}`;
+  const gallery = `${withoutTrailing(baseUrl, '/')}/${GALLERY_PAGE}?v=${version}`;
   return [
     SECTION_START,
     `_This PR changes ${counts} as of ${version}: [see them before and after](${gallery}). From the PR preview workflow, updated on every push that changes \`apps/web\`._`,
@@ -525,14 +525,6 @@ export function galleryPage({
 
 const GALLERY_CSS =
   ':root{color-scheme:light dark;font-family:system-ui,sans-serif}body{margin:0 auto;padding:1rem;max-width:1200px}img{max-width:100%;height:auto}th{text-align:left}';
-
-function withSlash(url: string): string {
-  return url.endsWith('/') ? url : `${url}/`;
-}
-
-function plural(count: number, noun: string): string {
-  return `${count} ${noun}${count === 1 ? '' : 's'}`;
-}
 
 /** The placeholder in `player.html` that `playerPage` replaces with the recorded flows. */
 export const PLAYER_PLACEHOLDER = "/* recorded flows */ { version: '', flows: {} }";

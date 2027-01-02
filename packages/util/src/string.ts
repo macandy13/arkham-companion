@@ -99,3 +99,8 @@ const HTML_ESCAPES: Readonly<Record<string, string>> = {
   '>': '&gt;',
   '"': '&quot;',
 };
+
+/** A count with its noun, which takes an `s` unless the count is one: `countOf(2, 'flow')` is `2 flows`. */
+export function countOf(count: number, noun: string): string {
+  return `${count} ${noun}${count === 1 ? '' : 's'}`;
+}
