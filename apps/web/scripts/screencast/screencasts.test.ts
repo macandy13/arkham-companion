@@ -6,6 +6,7 @@ import {
   changedShots,
   flowGrep,
   flowVideos,
+  galleryPage,
   gifArgs,
   goldenChanges,
   goldenName,
@@ -438,25 +439,68 @@ describe('playerPage', () => {
 
 describe('renderSection', () => {
   const recorded = { title: 'Create a game', slug: 'create-a-game', videoPath: '/v.webm' };
-  const failed = { title: 'Broken flow', slug: 'broken-flow', videoPath: undefined };
+  const mapTabs = {
+    title: 'Map tabs',
+    slug: 'map-tabs',
+    pictures: { desktop: { before: 'wide.png', after: 'wide.png' }, phone: undefined },
+  };
 
-  it('embeds a cache-busted GIF from the picture host and links the player on Pages for a recorded flow', () => {
-    const section = renderSection({
+  it.each([
+    {
+      name: 'counts the changed shots and flows and links the gallery on Pages, cache-busted',
+      shots: [mapTabs],
       flows: [recorded],
-      shots: [],
+      moreFlows: ['Play a turn'],
+      line: '_This PR changes 1 screenshot and 2 flows as of abc123: [see them before and after](https://x.test/s/gallery.html?v=abc123).',
+    },
+    {
+      name: 'leaves out the flows when none changed',
+      shots: [mapTabs, { ...mapTabs, title: 'Map zoom', slug: 'map-zoom' }],
+      flows: [],
+      moreFlows: [],
+      line: '_This PR changes 2 screenshots as of abc123:',
+    },
+  ])('$name', ({ shots, flows, moreFlows, line }) => {
+    const section = renderSection({
+      flows,
+      shots,
+      moreFlows,
       baseUrl: 'https://x.test/s',
-      pictureBaseUrl: 'https://raw.x.test/s',
       version: 'abc123',
     });
 
-    expect(section).toContain('![Create a game](https://raw.x.test/s/create-a-game.gif?v=abc123)');
-    expect(section).toContain(
-      '[Play with pause and speed controls](https://x.test/s/player.html?flow=create-a-game&v=abc123&speed=0.25)',
+    expect(section.startsWith(`${SECTION_START}\n\n${line}`)).toBe(true);
+    expect(section.endsWith(SECTION_END)).toBe(true);
+    expect(section).not.toContain('<img');
+  });
+
+  it('is just the markers when the PR changes no golden', () => {
+    const section = renderSection({
+      flows: [],
+      shots: [],
+      baseUrl: 'https://x.test/s',
+      version: 'abc123',
+    });
+
+    expect(section).toBe('<!-- screencasts:start -->\n<!-- screencasts:end -->');
+  });
+});
+
+describe('galleryPage', () => {
+  const recorded = { title: 'Create a game', slug: 'create-a-game', videoPath: '/v.webm' };
+  const failed = { title: 'Broken flow', slug: 'broken-flow', videoPath: undefined };
+
+  it('shows a recorded flow’s cache-busted GIF and links the player next to it', () => {
+    const page = galleryPage({ flows: [recorded], shots: [], version: 'abc123' });
+
+    expect(page).toContain(
+      '<h3>Create a game</h3>\n<p><img src="create-a-game.gif?v=abc123" alt="Create a game"></p>\n' +
+        '<p><a href="player.html?flow=create-a-game&amp;v=abc123&amp;speed=0.25">Play with pause and speed controls</a></p>',
     );
   });
 
-  it('shows the desktop and phone goldens side by side, before above after, cache-busted from the picture host, above the screencasts', () => {
-    const section = renderSection({
+  it('shows the desktop and phone goldens side by side, before above after, above the screencasts', () => {
+    const page = galleryPage({
       flows: [recorded],
       shots: [
         {
@@ -468,31 +512,28 @@ describe('renderSection', () => {
           },
         },
       ],
-      baseUrl: 'https://x.test/s',
-      pictureBaseUrl: 'https://raw.x.test/s',
       version: 'abc123',
     });
 
-    expect(section).toContain(
+    expect(page).toContain(
       [
-        '### Map tabs',
-        '',
+        '<h3>Map tabs</h3>',
         '<table>',
         '<tr><th></th><th>Desktop</th><th>Phone</th></tr>',
         '<tr><th>Before</th>' +
-          '<td><img src="https://raw.x.test/s/map-tabs-desktop-before.png?v=abc123" alt="Desktop before" width="560"></td>' +
-          '<td><img src="https://raw.x.test/s/map-tabs-phone-before.png?v=abc123" alt="Phone before" width="180"></td></tr>',
+          '<td><img src="map-tabs-desktop-before.png?v=abc123" alt="Desktop before" width="560"></td>' +
+          '<td><img src="map-tabs-phone-before.png?v=abc123" alt="Phone before" width="180"></td></tr>',
         '<tr><th>After</th>' +
-          '<td><img src="https://raw.x.test/s/map-tabs-desktop-after.png?v=abc123" alt="Desktop after" width="560"></td>' +
-          '<td><img src="https://raw.x.test/s/map-tabs-phone-after.png?v=abc123" alt="Phone after" width="180"></td></tr>',
+          '<td><img src="map-tabs-desktop-after.png?v=abc123" alt="Desktop after" width="560"></td>' +
+          '<td><img src="map-tabs-phone-after.png?v=abc123" alt="Phone after" width="180"></td></tr>',
         '</table>',
       ].join('\n'),
     );
-    expect(section.indexOf('## Screenshots')).toBeLessThan(section.indexOf('## Screencasts'));
+    expect(page.indexOf('<h2>Screenshots</h2>')).toBeLessThan(page.indexOf('<h2>Screencasts</h2>'));
   });
 
   it('says which golden is new, removed or unchanged instead of linking a missing file', () => {
-    const section = renderSection({
+    const page = galleryPage({
       flows: [],
       shots: [
         {
@@ -506,70 +547,50 @@ describe('renderSection', () => {
           pictures: { desktop: undefined, phone: { before: 'g.png' } },
         },
       ],
-      baseUrl: 'https://x.test/s',
-      pictureBaseUrl: 'https://raw.x.test/s',
       version: 'abc123',
     });
 
-    expect(section).toContain('<tr><th>Before</th><td>New</td><td>Unchanged</td></tr>');
-    expect(section).toContain('<tr><th>After</th><td>Unchanged</td><td>Removed</td></tr>');
-    expect(section).not.toContain('new-shot-desktop-before.png');
-    expect(section).not.toContain('gone-shot-phone-after.png');
+    expect(page).toContain('<tr><th>Before</th><td>New</td><td>Unchanged</td></tr>');
+    expect(page).toContain('<tr><th>After</th><td>Unchanged</td><td>Removed</td></tr>');
+    expect(page).not.toContain('new-shot-desktop-before.png');
+    expect(page).not.toContain('gone-shot-phone-after.png');
   });
 
   it('lists the changed flows past the recording limit by name under the screencasts', () => {
-    const section = renderSection({
+    const page = galleryPage({
       flows: [recorded],
       shots: [],
       moreFlows: ['Play a turn', 'Win the game'],
-      baseUrl: 'https://x.test/s',
-      pictureBaseUrl: 'https://raw.x.test/s',
       version: 'abc123',
     });
 
-    expect(section).toContain(
-      '_Also changed, not recorded (at most 5 per push): Play a turn; Win the game._',
+    expect(page).toContain(
+      '<p>Also changed, not recorded (at most 5 per push): Play a turn; Win the game.</p>',
     );
-    expect(section.indexOf('### Create a game')).toBeLessThan(section.indexOf('Also changed'));
-  });
-
-  it('is just the markers when the PR changes no golden', () => {
-    const section = renderSection({
-      flows: [],
-      shots: [],
-      baseUrl: 'https://x.test/s',
-      pictureBaseUrl: 'https://raw.x.test/s',
-      version: 'abc123',
-    });
-
-    expect(section).toBe('<!-- screencasts:start -->\n<!-- screencasts:end -->');
+    expect(page.indexOf('<h3>Create a game</h3>')).toBeLessThan(page.indexOf('Also changed'));
   });
 
   it('notes a failed flow instead of linking a missing file', () => {
-    const section = renderSection({
-      flows: [failed],
-      shots: [],
-      baseUrl: 'https://x.test/s/',
-      pictureBaseUrl: 'https://raw.x.test/s/',
-      version: 'abc123',
-    });
+    const page = galleryPage({ flows: [failed], shots: [], version: 'abc123' });
 
-    expect(section).toContain('### Broken flow');
-    expect(section).toContain('Not recorded');
-    expect(section).not.toContain('broken-flow.gif');
+    expect(page).toContain('<h3>Broken flow</h3>\n<p>Not recorded');
+    expect(page).not.toContain('broken-flow.gif');
   });
 
-  it('is wrapped in the section markers', () => {
-    const section = renderSection({
+  it('escapes a test title that holds markup', () => {
+    const page = galleryPage({
       flows: [],
-      shots: [],
-      baseUrl: 'https://x.test/s/',
-      pictureBaseUrl: 'https://raw.x.test/s/',
+      shots: [
+        {
+          title: 'The <Attic> & the Cellar',
+          slug: 'attic',
+          pictures: { desktop: { after: 'a.png' }, phone: undefined },
+        },
+      ],
       version: 'abc123',
     });
 
-    expect(section.startsWith(SECTION_START)).toBe(true);
-    expect(section.endsWith(SECTION_END)).toBe(true);
+    expect(page).toContain('<h3>The &lt;Attic&gt; &amp; the Cellar</h3>');
   });
 });
 

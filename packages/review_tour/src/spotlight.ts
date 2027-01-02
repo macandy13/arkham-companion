@@ -1,10 +1,10 @@
-import type { StopPicture } from './tour_input.ts';
+import type { TourPicture } from './tour_input.ts';
 
 /**
  * The spotlight pictures of a PR (`docs/automation.md`, "Spotlight pictures"): one per changed
  * UI behaviour, before and after, on the tablet and the phone. The preview workflow writes them
  * with `behaviours.json` into the PR's `review-tour/pr-<n>/spotlight/` folder on gh-pages
- * (`apps/web/scripts/spotlight/cli.ts publish`), and the tour shows them ahead of the stops.
+ * (`apps/web/scripts/spotlight/cli.ts publish`), and the tour shows the first of them when it names no goldens itself.
  */
 export interface SpotlightBehaviour {
   /**
@@ -19,8 +19,8 @@ export interface SpotlightBehaviour {
    * (`apps/web/scripts/spotlight/golden_groups.ts`), pictured by the test's golden.
    */
   readonly goldens?: number;
-  /** Its pictures, as `StopPicture`s whose URLs are relative to the page. */
-  readonly pictures: readonly StopPicture[];
+  /** Its pictures, as `TourPicture`s whose URLs are relative to the page. */
+  readonly pictures: readonly TourPicture[];
 }
 
 /** The folder below the PR's gh-pages folder that holds the pictures and `behaviours.json`. */
@@ -52,7 +52,7 @@ function readBehaviour(json: unknown, path: string): SpotlightBehaviour {
   if (goldens !== undefined && (typeof goldens !== 'number' || !Number.isInteger(goldens))) {
     throw new Error(`${path}.goldens must be a whole number`);
   }
-  const pictures = (['tablet', 'phone'] as const).flatMap((device): StopPicture[] => {
+  const pictures = (['tablet', 'phone'] as const).flatMap((device): TourPicture[] => {
     const before = picture(item[device], 'before', `${path}.${device}`);
     const after = picture(item[device], 'after', `${path}.${device}`);
     if (after === undefined) return [];

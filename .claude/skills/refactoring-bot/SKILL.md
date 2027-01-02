@@ -57,7 +57,7 @@ When nothing is worth a PR, make none and say so: a speculative cleanup costs th
 
 Follow `CLAUDE.md` "Workflow for tasks" step 4 with these specifics:
 
-- Branch `claude/refactor-<topic>-<date>`; title `refactor(<package>): <what got simpler>`. The review tour's problem is the finding (where it came from: last week's diff, the lens or the hotspot list, and the rule it breaks); its evidence is the unchanged tests, plus the scan before and after when the target was a hotspot.
+- Branch `claude/refactor-<topic>-<date>`; title `refactor(<package>): <what got simpler>`. The review tour's problem is the finding (where it came from: last week's diff, the lens or the hotspot list, and the rule it breaks); its approach says the unchanged tests show nothing changed, plus the scan before and after when the target was a hotspot.
 - Run `pr-reviewer`, and `rules-checker` when the PR touches `packages/engine/src/`, `packages/scenarios/src/` or `packages/carddata/src/` (its expected answer: no rule changed). Post the merge verdict.
 - Open it with `open-pr.yml`, then add the `refactor-bot` label (`gh api -X POST repos/macandy13/arkham-companion/issues/<n>/labels -f labels[]=refactor-bot`) and subscribe to it. `auto_merge.yml` turns on auto-merge for the bot's PRs; only if it didn't, turn it on with `gh api -X PUT repos/macandy13/arkham-companion/pulls/<n>/ccr/auto_merge -f merge_method=squash`. Fix failing checks and review comments until it merges; never skip or loosen a test to get green.
 

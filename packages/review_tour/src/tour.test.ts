@@ -11,58 +11,16 @@ describe('parseTour', () => {
       body({
         problem: 'Two commands dealt the same attack.',
         concept: 'One command for every attack.',
-        questions: [{ text: 'Keep the old name?', stop: 1, picked: 'no' }],
-        stops: [
-          {
-            title: 'The new command',
-            tag: 'API',
-            text: 'Its kind says which attack.',
-            code: [
-              {
-                file: 'packages/engine/src/commands.ts',
-                ranges: [{ from: 10, to: 12, label: 'the type' }],
-                highlight: [11],
-              },
-            ],
-            picture: 'shots/board.spec.ts/board.png',
-          },
-        ],
-        evidence: [
-          {
-            claim: 'An attack of opportunity leaves the enemy ready.',
-            test: 'attacks.test.ts › ready',
-          },
-        ],
-        rest: ['Tests gain a `kind`.'],
+        questions: [{ text: 'Keep the old name?', picked: 'no' }],
+        pictures: ['shots/board.spec.ts/board.png'],
       }),
     );
 
     expect(tour).toEqual({
       problem: 'Two commands dealt the same attack.',
       concept: 'One command for every attack.',
-      questions: [{ text: 'Keep the old name?', stop: 1, picked: 'no' }],
-      stops: [
-        {
-          title: 'The new command',
-          tag: 'API',
-          text: 'Its kind says which attack.',
-          code: [
-            {
-              file: 'packages/engine/src/commands.ts',
-              ranges: [{ from: 10, to: 12, label: 'the type' }],
-              highlight: [11],
-            },
-          ],
-          picture: 'shots/board.spec.ts/board.png',
-        },
-      ],
-      evidence: [
-        {
-          claim: 'An attack of opportunity leaves the enemy ready.',
-          test: 'attacks.test.ts › ready',
-        },
-      ],
-      rest: ['Tests gain a `kind`.'],
+      questions: [{ text: 'Keep the old name?', picked: 'no' }],
+      pictures: ['shots/board.spec.ts/board.png'],
     });
   });
 
@@ -79,88 +37,54 @@ describe('parseTour', () => {
   });
 
   it('reads missing lists as empty and leaves missing optional fields out', () => {
+    expect(parseTour(body({ concept: 'A rename.' }))).toEqual({
+      concept: 'A rename.',
+      questions: [],
+      pictures: [],
+    });
+  });
+
+  it('reads past the stops, evidence and rest of a tour written before they were dropped', () => {
     const tour = parseTour(
       body({
-        concept: 'A rename.',
-        stops: [{ title: 'The rename', text: 'Nothing else changes.' }],
+        concept: 'One command for every attack.',
+        questions: [{ text: 'Keep the old name?', stop: 1 }],
+        stops: [{ title: 'The new command', text: 'Its kind says which attack.' }],
+        evidence: [{ claim: 'It works.', test: 'attacks.test.ts › ready' }],
+        rest: ['Tests gain a `kind`.'],
       }),
     );
 
     expect(tour).toEqual({
-      concept: 'A rename.',
-      questions: [],
-      stops: [{ title: 'The rename', text: 'Nothing else changes.', code: [] }],
-      evidence: [],
-      rest: [],
+      concept: 'One command for every attack.',
+      questions: [{ text: 'Keep the old name?' }],
+      pictures: [],
     });
   });
 
   it.each([
     ['not JSON', '<!-- review-tour { concept: 1 } -->', 'not valid JSON'],
-    ['no concept', body({ stops: [] }), 'concept must be a non-empty string'],
-    [
-      'a before without an example',
-      body({ concept: 'A.', evidence: [{ claim: 'It works.', test: 't › it', before: 'old()' }] }),
-      'evidence[0].before needs an example of the new usage next to it',
-    ],
-    [
-      'evidence without a proof',
-      body({ concept: 'A.', evidence: [{ claim: 'It works.' }] }),
-      'evidence[0] must show its claim by a test, an example or a picture',
-    ],
+    ['no concept', body({ problem: 'P.' }), 'concept must be a non-empty string'],
     [
       'an empty problem',
       body({ problem: ' ', concept: 'A.' }),
       'problem must be a non-empty string',
     ],
-    ['stops not a list', body({ concept: 'A.', stops: {} }), 'stops must be a list'],
+    ['pictures not a list', body({ concept: 'A.', pictures: 'a.png' }), 'pictures must be a list'],
     [
-      'a stop without text',
-      body({ concept: 'A.', stops: [{ title: 'T' }] }),
-      'stops[0].text must be a non-empty string',
+      'more than three pictures',
+      body({ concept: 'A.', pictures: ['a.png', 'b.png', 'c.png', 'd.png'] }),
+      'pictures names 4 goldens; pick the 3 that show the change best',
     ],
     [
-      'a code ref without ranges',
-      body({
-        concept: 'A.',
-        stops: [{ title: 'T', text: 'X.', code: [{ file: 'a.ts', ranges: [] }] }],
-      }),
-      'stops[0].code[0].ranges must name at least one range',
-    ],
-    [
-      'a range ending before it starts',
-      body({
-        concept: 'A.',
-        stops: [{ title: 'T', text: 'X.', code: [{ file: 'a.ts', ranges: [{ from: 9, to: 3 }] }] }],
-      }),
-      'stops[0].code[0].ranges[0] ends (3) before it starts (9)',
-    ],
-    [
-      'a question pointing at stop 0',
-      body({ concept: 'A.', questions: [{ text: 'Q?', stop: 0 }] }),
-      'questions[0].stop must be a whole number from 1',
-    ],
-    [
-      'a question pointing past the last stop',
-      body({
-        concept: 'A.',
-        questions: [{ text: 'Q?', stop: 2 }],
-        stops: [{ title: 'T', text: 'X.' }],
-      }),
-      'questions[0].stop is 2, but the tour has 1 stops',
-    ],
-    [
-      'a stop naming its golden in a field the tour does not have',
-      body({
-        concept: 'A.',
-        stops: [{ title: 'T', text: 'X.', golden: 'shots/game_screen.spec.ts/zoom.png' }],
-      }),
-      'stops[0] has unknown field golden; its fields are title, tag, text, code, picture',
+      'a question without text',
+      body({ concept: 'A.', questions: [{ picked: 'yes' }] }),
+      'questions[0].text must be a non-empty string',
     ],
     [
       'a misnamed top-level field',
-      body({ concept: 'A.', question: [] }),
-      'the tour has unknown field question',
+      body({ concept: 'A.', picture: 'shots/game_screen.spec.ts/zoom.png' }),
+      'the tour has unknown field picture; its fields are problem, concept, questions, pictures, noPicture',
     ],
   ])('rejects %s', (_case, text, message) => {
     expect(() => parseTour(text)).toThrow(message);

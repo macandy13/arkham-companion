@@ -7,7 +7,8 @@ import {
   TOUR_END,
   TOUR_START,
 } from './markdown.ts';
-import type { TourInput, StopCode } from './tour_input.ts';
+import type { SpotlightBehaviour } from './spotlight.ts';
+import type { TourInput } from './tour_input.ts';
 import type { Tour } from './tour.ts';
 
 describe('renderMarkdown', () => {
@@ -17,107 +18,68 @@ describe('renderMarkdown', () => {
   function markdown(tour: Partial<Tour>, rest: Partial<TourInput> = {}): string {
     return renderMarkdown(
       {
-        pr: {
-          number: 1367,
-          title: 'feat(web): draw a weakness (ME.26c)',
-          url: 'https://github.com/o/r/pull/1367',
-          headSha: '071f14c4205',
-        },
-        tour: {
-          concept: 'The card draws it.',
-          questions: [],
-          stops: [],
-          evidence: [],
-          rest: [],
-          ...tour,
-        },
-        stops: [],
-        evidence: [],
-        changedLines: { all: 482, onTour: 50 },
+        pr: { title: 'feat(web): draw a weakness (ME.26c)', headSha: '071f14c4205' },
+        tour: { concept: 'The card draws it.', questions: [], pictures: [], ...tour },
+        pictures: [],
         ...rest,
       },
       spotlightFolder,
     );
   }
 
-  it('sits between the tour markers and starts with the title’s labels and the tour’s size', () => {
+  /** A behaviour the spotlight found by its new text `text`, pictured on the desktop. */
+  function behaviour(text: string): SpotlightBehaviour {
+    return {
+      texts: [text],
+      test: `play.spec.ts › ${text}`,
+      pictures: [{ device: 'desktop', changed: true, after: `spotlight/after-${text}.png` }],
+    };
+  }
+
+  it('sits between the tour markers and starts with the title’s labels and the head commit', () => {
     const section = markdown({});
 
     expect(section.startsWith(TOUR_START)).toBe(true);
     expect(section.endsWith(TOUR_END)).toBe(true);
-    expect(section).toContain(
-      '_feat(web) · ME.26c · as of 071f14c · 0 stops · 0 questions · 50 of 482 changed lines on the tour_',
-    );
+    expect(section).toContain('_feat(web) · ME.26c · as of 071f14c_');
   });
 
   it('states the problem, what changes and the questions with what was picked', () => {
     const section = markdown({
       problem: 'Players searched for the <weakness> by hand.',
       concept: 'The card draws it with `drawWeakness`.',
-      questions: [{ text: 'Share the search style now?', stop: 1, picked: 'later' }],
+      questions: [{ text: 'Share the search style now?', picked: 'later' }],
     });
 
     expect(section).toContain(
       '### The problem\n\nPlayers searched for the &lt;weakness&gt; by hand.\n\n### What changes\n\nThe card draws it with `drawWeakness`.',
     );
     expect(section).toContain(
-      '### Question for you\n\n1. Share the search style now? _Concerns stop 1. Picked: later._',
+      '### Question for you\n\n1. Share the search style now? _Picked: later._',
     );
   });
 
-  it('shows a stop’s lines as a diff block with the highlighted line marked', () => {
-    const code: StopCode = {
-      file: 'apps/web/src/Draw.tsx',
-      newFile: false,
-      added: 1,
-      removed: 1,
-      diffUrl: 'https://github.com/o/r/pull/1367/files#diff-abcR3-R5',
-      lines: [
-        { kind: 'gap', text: 'the draw button' },
-        { kind: 'context', number: 3, text: 'const deck = weaknesses();', highlighted: false },
-        { kind: 'removed', number: 4, text: 'return null;', highlighted: false },
-        { kind: 'added', number: 4, text: 'return draw(deck);', highlighted: true },
-        { kind: 'added', number: 5, text: '// one card', highlighted: false },
-      ],
-    };
+  it('shows a golden the tour names before and after for each device', () => {
     const section = markdown(
-      { stops: [{ title: 'The draw', tag: 'UI', text: 'A tap draws one.', code: [] }] },
-      { stops: [{ code: [code], pictures: [] }] },
-    );
-
-    expect(section).toContain('### 1. The draw\n\n_UI_ — A tap draws one.');
-    expect(section).toContain(
-      '`apps/web/src/Draw.tsx` · +1 −1 · [Open in diff](https://github.com/o/r/pull/1367/files#diff-abcR3-R5)',
-    );
-    expect(section).toContain(
-      '```diff\n@@ the draw button @@\n const deck = weaknesses();\n-return null;\n!return draw(deck);\n+// one card\n```',
-    );
-  });
-
-  it('shows a changed golden before and after for each device', () => {
-    const section = markdown(
+      { pictures: ['shots/dialog.spec.ts/dialog.png'] },
       {
-        stops: [{ title: 'The dialog', text: 'It opens.', code: [], picture: 'shots/dialog.png' }],
-      },
-      {
-        stops: [
-          {
-            code: [],
-            pictures: [
-              {
-                device: 'desktop',
-                changed: true,
-                before: 'https://raw/d_before.png',
-                after: 'https://raw/d_after.png',
-              },
-              { device: 'phone', changed: true, after: 'https://raw/p_after.png' },
-            ],
-          },
+        pictures: [
+          [
+            {
+              device: 'desktop',
+              changed: true,
+              before: 'https://raw/d_before.png',
+              after: 'https://raw/d_after.png',
+            },
+            { device: 'phone', changed: true, after: 'https://raw/p_after.png' },
+          ],
         ],
       },
     );
 
-    expect(section).toContain('<tr><th></th><th>Desktop</th><th>Phone</th></tr>');
+    expect(section).toContain(
+      '### What changes on screen\n\n`shots/dialog.spec.ts/dialog.png`\n\n<table>\n<tr><th></th><th>Desktop</th><th>Phone</th></tr>',
+    );
     expect(section).toContain(
       '<tr><th>Before</th><td><img src="https://raw/d_before.png" alt="Desktop before" width="560"></td><td>New</td></tr>',
     );
@@ -126,29 +88,41 @@ describe('renderMarkdown', () => {
     );
   });
 
-  it('links the spotlight pictures from the gh-pages commit that holds them', () => {
+  it('shows the goldens the tour names instead of the spotlight pictures', () => {
     const section = markdown(
-      {},
+      { pictures: ['shots/dialog.spec.ts/dialog.png'] },
       {
-        spotlight: [
-          {
-            texts: ['Draw a weakness'],
-            test: 'play_draw.spec.ts › draw a weakness',
-            pictures: [{ device: 'desktop', changed: true, after: 'spotlight/after-1.png' }],
-          },
-        ],
+        pictures: [[{ device: 'desktop', changed: false, after: 'https://raw/d_after.png' }]],
+        spotlight: [behaviour('Draw a weakness')],
       },
     );
 
+    expect(section).toContain('<tr><th>Now</th><td><img src="https://raw/d_after.png"');
+    expect(section).not.toContain('Draw a weakness');
+  });
+
+  it('links the spotlight pictures from the gh-pages commit that holds them', () => {
+    const section = markdown({}, { spotlight: [behaviour('Draw a weakness')] });
+
     expect(section).toContain(
-      '### What changes on screen\n\n**“Draw a weakness”** · `play_draw.spec.ts › draw a weakness`',
+      '### What changes on screen\n\n**“Draw a weakness”** · `play.spec.ts › Draw a weakness`',
     );
     expect(section).toContain(
-      'src="https://raw.githubusercontent.com/o/r/pages_commit/review-tour/pr-1367/spotlight/after-1.png"',
+      'src="https://raw.githubusercontent.com/o/r/pages_commit/review-tour/pr-1367/spotlight/after-Draw a weakness.png"',
     );
   });
 
-  it('quotes a behaviour’s first texts cut short, and counts the changed screens', () => {
+  it('shows only the first three spotlight behaviours', () => {
+    const section = markdown(
+      {},
+      { spotlight: ['First', 'Second', 'Third', 'Fourth'].map(behaviour) },
+    );
+
+    expect(section).toContain('“Third”');
+    expect(section).not.toContain('“Fourth”');
+  });
+
+  it('quotes a behaviour’s first texts cut short', () => {
     const section = markdown(
       {},
       {
@@ -168,7 +142,6 @@ describe('renderMarkdown', () => {
     expect(section).toContain(
       '**“Advance to …”, “For an objective the app leaves to you:…”** · `play_act.spec.ts › advance the act`',
     );
-    expect(section).toContain('· 1 changed screen ·');
   });
 
   it('captions a change only the goldens show by how many show it', () => {
@@ -195,34 +168,6 @@ describe('renderMarkdown', () => {
     expect(markdown({}, { spotlight: 'pending' })).toContain(
       '### What changes on screen\n\n_The pictures of this push are still being taken._',
     );
-  });
-
-  it('lists the evidence with its test and the usage before and now, then folds the rest', () => {
-    const section = markdown({
-      evidence: [
-        { claim: 'A weakness is drawn.', test: 'draw.test.ts › draws a weakness' },
-        { claim: 'Draws name the deck.', example: "draw('weakness')", before: 'drawWeakness()' },
-      ],
-      rest: ['The `draw` icon is new.'],
-    });
-
-    expect(section).toContain(
-      '### How we know it works\n\n- A weakness is drawn.\n  Checked by `draw.test.ts › draws a weakness`',
-    );
-    expect(section).toContain(
-      "- Draws name the deck.\n\nBefore\n\n```ts\ndrawWeakness()\n```\n\nNow\n\n```ts\ndraw('weakness')\n```",
-    );
-    expect(section).toContain(
-      '<details><summary>Not on the tour</summary>\n\n- The `draw` icon is new.\n\n</details>',
-    );
-  });
-
-  it('fences code that holds a fence with more backticks', () => {
-    const section = markdown({
-      evidence: [{ claim: 'Fences are kept.', example: 'const md = "```ts";' }],
-    });
-
-    expect(section).toContain('````ts\nconst md = "```ts";\n````');
   });
 });
 
