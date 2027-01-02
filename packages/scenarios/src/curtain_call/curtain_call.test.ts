@@ -6,9 +6,11 @@ import {
   investigatorId,
   PlayTable,
   setAside,
+  skillTestSuggestion,
   victoryDisplay,
   type CardCode,
   type ChaosToken,
+  type Difficulty,
   type Command,
   type ScenarioContext,
   type ScenarioOutcome,
@@ -52,7 +54,7 @@ const advanceAgenda: Command = { type: 'Advance', deck: 'agenda' };
 const advanceAct: Command = { type: 'Advance', deck: 'act' };
 
 /** Roland's and Daisy's game on Standard once setup has run with seed 1, the setup's by-hand steps done. */
-function started(difficulty: 'standard' | 'hard' = 'standard'): PlayTable {
+function started(difficulty: Difficulty = 'standard'): PlayTable {
   const table = PlayTable.setUp(ctx, { seed: 1, investigators, difficulty });
   table.doSetupByHand();
   return table;
@@ -144,6 +146,15 @@ describe('Curtain Call agendas', () => {
     expect(table.board.agenda?.doom).toBe(3);
   });
 
+  it('deals each investigator 100 horror that cannot be prevented as Encore advances', () => {
+    const table = started();
+    table.play(advanceAgenda);
+
+    table.play(advanceAgenda);
+
+    expect(table.state.investigators.map(({ tokens }) => tokens.horror)).toEqual([100, 100]);
+  });
+
   it('spawns the Royal Emissary again from the victory display as agenda 1 advances a second time', () => {
     const table = started();
     table.play(advanceAgenda);
@@ -233,6 +244,42 @@ describe('Curtain Call act 3', () => {
 
       expect(table.state.meta.ended).toBe(true);
       expect(table.state.meta.resolution).toBe(resolution);
+    },
+  );
+});
+
+describe('Curtain Call chaos token values in Roland’s test in the Theatre', () => {
+  /** The change `token` makes to Roland's intellect test in the Theatre on `difficulty` with `horror` on him. */
+  function tokenChange(difficulty: Difficulty, horror: number, token: ChaosToken): number {
+    const table = started(difficulty);
+    if (horror > 0)
+      table.play({
+        type: 'MoveTokens',
+        token: 'horror',
+        amount: horror,
+        from: 'pool',
+        to: { investigator: roland },
+      });
+    const suggestion = skillTestSuggestion(
+      ctx,
+      table.state,
+      { investigatorId: roland, skill: 'intellect', difficulty: 3, locationId: theatre },
+      { tokens: [token] },
+    );
+    return suggestion.trace.find((step) => step.source.kind === 'chaosToken')?.change ?? 0;
+  }
+
+  it.each<{ difficulty: Difficulty; horror: number; token: ChaosToken; change: number }>([
+    { difficulty: 'standard', horror: 2, token: 'skull', change: -1 },
+    { difficulty: 'standard', horror: 3, token: 'skull', change: -3 },
+    { difficulty: 'hard', horror: 0, token: 'skull', change: -1 },
+    { difficulty: 'hard', horror: 4, token: 'skull', change: -4 },
+    { difficulty: 'standard', horror: 0, token: 'cultist', change: -4 },
+    { difficulty: 'hard', horror: 0, token: 'elderThing', change: -5 },
+  ])(
+    'reads the $token as $change on $difficulty with $horror horror on Roland',
+    ({ difficulty, horror, token, change }) => {
+      expect(tokenChange(difficulty, horror, token)).toBe(change);
     },
   );
 });

@@ -50,7 +50,7 @@ import { DOOM_OF_EZTLI_SETS, doomOfEztliCardDefs } from './the_doom_of_eztli/car
 import { untamedWildsCardDefs } from './the_untamed_wilds/cards';
 import { pitOfDespairCardDefs } from './the_pit_of_despair/cards';
 import { curtainCallOwnCardDefs } from './curtain_call/cards';
-import { carcosaEncounterCardDefs } from './the_path_to_carcosa/encounter_sets';
+import { CARCOSA_CODES, carcosaEncounterCardDefs } from './the_path_to_carcosa/encounter_sets';
 import {
   VANISHING_OF_ELINA_HARPER_CODES,
   vanishingOfElinaHarperOwnCardDefs,
@@ -251,6 +251,12 @@ const UNCHECKED_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
     'retaliate',
     'spawn: rearmost location',
   ],
+  // "Peril. Hidden." opens Whispers in Your Head's text without a paragraph break before the
+  // revelation, and `parseKeywords` reads neither.
+  [CARCOSA_CODES.whispersInYourHeadDismay]: ['peril'],
+  [CARCOSA_CODES.whispersInYourHeadDread]: ['peril'],
+  [CARCOSA_CODES.whispersInYourHeadAnxiety]: ['peril'],
+  [CARCOSA_CODES.whispersInYourHeadDoubt]: ['peril'],
 };
 
 /** `stats` without the keywords the check leaves out for its card (`UNCHECKED_KEYWORDS`). */

@@ -54,7 +54,8 @@ const build = setBuilders(sets.delusions);
 /**
  * The shared sets' cards as printed, entered by hand from ArkhamDB. Rules are the printed values
  * and keywords. The treacheries are marked `byHand`, the Hidden ones (Whispers in Your Head)
- * included: the drawer adds them to their hand secretly, as the app keeps no hands. The enemies'
+ * included: the drawer adds them to their hand secretly, as the app keeps no hands (Whispers
+ * in Your Head's Peril, which ArkhamDB's keywords leave out, is entered by hand). The enemies'
  * forced and constant texts are played from their details (`docs/tasks/README.md`, the recipe's
  * first pass), Roach Swarm's X fight (its location's shroud) among them, printed as 0.
  */
@@ -64,6 +65,7 @@ export const carcosaEncounterCardDefs: readonly CardStats[] = [
     name: 'Whispers in Your Head',
     traits: ['Terror'],
     quantity: 1,
+    keywords: [{ name: 'peril' }],
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [],
@@ -75,6 +77,7 @@ export const carcosaEncounterCardDefs: readonly CardStats[] = [
     name: 'Whispers in Your Head',
     traits: ['Terror'],
     quantity: 1,
+    keywords: [{ name: 'peril' }],
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [],
@@ -86,6 +89,7 @@ export const carcosaEncounterCardDefs: readonly CardStats[] = [
     name: 'Whispers in Your Head',
     traits: ['Terror'],
     quantity: 1,
+    keywords: [{ name: 'peril' }],
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [],
@@ -97,6 +101,7 @@ export const carcosaEncounterCardDefs: readonly CardStats[] = [
     name: 'Whispers in Your Head',
     traits: ['Terror'],
     quantity: 1,
+    keywords: [{ name: 'peril' }],
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [],
