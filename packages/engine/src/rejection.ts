@@ -184,7 +184,10 @@ export type Rejection =
   | { code: 'noCurrentCard'; deck: StageDeck }
   /** `BecomeActAndAgenda` with `next` while no agenda follows the current one. */
   | { code: 'noNextAgenda' }
-  /** `Advance` to a card that is not an agenda or act of that deck still to come or set aside. */
+  /**
+   * `Advance` to a card that is not an agenda or act of that deck still to come or set aside, or
+   * `OpenStageDeck` with a card that is not a set-aside card of the deck's type.
+   */
   | { code: 'notAnAdvanceTarget'; deck: StageDeck; cardId: InstanceId }
   /** `OpenStageDeck` on a further deck that already holds cards. */
   | { code: 'stageDeckInPlay'; deck: StageDeck; number: DeckNumber }
