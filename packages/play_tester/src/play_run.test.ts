@@ -177,7 +177,7 @@ describe('how a game ended (gameEnd)', () => {
 
   it.each([
     { act: escapeAct, end: 'resolution', why: 'the act her escape meets ends it with R1' },
-    { act: blankAct('plain_act'), end: 'eliminated', why: 'nothing ends it with a resolution' },
+    { act: blankAct('plain_act'), end: 'resigned', why: 'nothing ends it with a resolution' },
   ])('says $end once alice, the only investigator, resigns and $why', ({ act, end }) => {
     const table = PlayTable.start(
       newGame()
@@ -189,6 +189,19 @@ describe('how a game ended (gameEnd)', () => {
     table.play({ type: 'Resign', investigatorId: alice, immediately: true });
 
     expect(gameEnd(table)).toBe(end);
+  });
+
+  it('says eliminated once alice, the only investigator, is defeated', () => {
+    const table = PlayTable.start(
+      newGame()
+        .withAct(instanceId('act'), blankAct('plain_act'))
+        .withLocation(study, blankLocation('study'), { revealed: true })
+        .withInvestigator(alice, { locationId: study }),
+    );
+
+    table.play({ type: 'DefeatInvestigator', investigatorId: alice });
+
+    expect(gameEnd(table)).toBe('eliminated');
   });
 });
 

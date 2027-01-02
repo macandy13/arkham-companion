@@ -58,10 +58,12 @@ export interface Finding {
 }
 
 /**
- * How a game ended: at a resolution, with every investigator out, or cut off at the step cap or,
+ * How a game ended: at a resolution, with every investigator out (`resigned` when any of them
+ * resigned, a no-resolution ending that scenarios like Threads of Fate grade by the progress made,
+ * else `eliminated`), or cut off at the step cap or,
  * when its agenda sets no deadline, past the round cap (`roundCap`).
  */
-type GameEnd = 'resolution' | 'eliminated' | 'stepCap' | 'roundCap';
+type GameEnd = 'resolution' | 'resigned' | 'eliminated' | 'stepCap' | 'roundCap';
 
 /**
  * One played run: the steps the table accepted, in order (they replay the game on a fresh table),
@@ -398,7 +400,10 @@ function undoesTo(table: PlayTable, before: GameState, replayedBefore?: number):
 export function gameEnd(table: PlayTable): GameEnd | undefined {
   const { board } = table;
   if (board.ended && board.resolution !== undefined) return 'resolution';
-  if (board.investigators.every(({ status }) => status !== 'active')) return 'eliminated';
+  if (board.investigators.every(({ status }) => status !== 'active'))
+    return board.investigators.some(({ status }) => status === 'resigned')
+      ? 'resigned'
+      : 'eliminated';
   if (board.ended) return 'resolution';
   return undefined;
 }

@@ -115,6 +115,8 @@ function outcome({ end, log }: RunResult): string {
   switch (end) {
     case 'eliminated':
       return 'no resolution';
+    case 'resigned':
+      return 'resigned';
     case 'stepCap':
       return 'step cap';
     case 'roundCap':
