@@ -356,6 +356,7 @@ export {
   locationFarthestFromAllInvestigators,
   host,
   nearestLocation,
+  nearestLocationWhere,
   leftmostLocation,
   putIntoPlayAsDrawn,
   putIntoPlayConnectedToYourLocation,

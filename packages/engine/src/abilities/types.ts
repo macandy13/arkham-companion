@@ -594,9 +594,11 @@ export type EachInPlayRef = {
   /**
    * Only locations whose flood level "can be increased" (`canFloodHigher`): neither fully flooded
    * nor at their own highest (`CardStats.floodsAtMost`): the set A Light in the Fog's last agenda
-   * checks for "If you cannot, proceed to (→R3)".
+   * checks for "If you cannot, proceed to (→R3)". `false` keeps only the locations whose flood
+   * level can't be increased: "if the chosen location's flood level is not increased by this
+   * effect" (Tidal Alignment) is that location counted before it rises.
    */
-  floodable?: true;
+  floodable?: boolean;
   /**
    * Only locations with a number of barriers in range between them and the location `location`
    * names (`barriersBetween`, In Too Deep): "a connecting location with no barriers between it and
