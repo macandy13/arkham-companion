@@ -887,6 +887,17 @@
   mask-image: url('./icons/undo.svg');
 }
 
+/*
+ * While notes of what the game did or a move show, the header's Undo glows (MT.5c): it takes the
+ * whole step back, the one the notes tell (`PinnedNotes`), once they are gone too. A refusal changed nothing.
+ */
+body:has([data-part='pinned-notes']:not([data-tone='refusal']))
+  #status
+  button[data-icon='undo']:enabled {
+  border-color: var(--color-accent);
+  box-shadow: var(--turn-glow);
+}
+
 #status button[data-icon='remind']::before {
   mask-image: url('./icons/remind.svg');
 }

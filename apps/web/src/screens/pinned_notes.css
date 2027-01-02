@@ -143,17 +143,6 @@
   padding-inline-end: calc(var(--pinned-clock-size) / 2);
 }
 
-/*
- * While notes of what the game did or a move show, the header's Undo glows (MT.5c): it takes the
- * whole step back, the one the notes tell, once they are gone too. A refusal changed nothing.
- */
-body:has([data-part='pinned-notes']:not([data-tone='refusal']))
-  #status
-  button[data-icon='undo']:enabled {
-  border-color: var(--color-accent);
-  box-shadow: var(--turn-glow);
-}
-
 [data-part='pinned-ring'] {
   position: fixed;
   inset-inline-start: var(--ring-left);
