@@ -5,6 +5,7 @@ import {
   instanceId,
   decisionId,
   encounterDeck,
+  encounterDiscard,
   gainClues,
   investigatorId,
   keyPlace,
@@ -24,6 +25,7 @@ import {
   daisyMember,
   firstCopy,
   heldBy,
+  idsIn,
   makeCampaignLog,
   namesIn,
   rejectionOf,
@@ -101,8 +103,8 @@ const keyTaker = (key: Key) => decisionId(`setupKeyTaker:${key}`);
  * A game without log entries, with seed 1 (which puts a Dark Abyss below the Gateway), set up by
  * hand, in the investigation phase on Roland's turn.
  */
-function rolandsTurn(entries: readonly string[] = []): PlayTable {
-  const table = maelstromGame(entries, { seed: 1 });
+function rolandsTurn(): PlayTable {
+  const table = maelstromGame([], { seed: 1 });
   table.doSetupByHand();
   table.nextPhase();
   table.startTurn(roland);
@@ -401,7 +403,23 @@ describe('Into the Maelstrom act 1, Back into the Depths', () => {
 
     table.useCardAction(roland, table.state.act.current!, advanceOffer);
 
-    expect(table.board.act?.name).not.toBe('Back into the Depths');
+    expect(table.board.act?.name).toBe('City of the Deep (v. I)');
+  });
+
+  it('refuses the offer while Daisy is in the Dark Abyss below the Gateway, the four keys held', () => {
+    const table = rolandsTurn();
+    for (const key of ['blue', 'red', 'yellow', 'green'] as const)
+      table.play({ type: 'MoveKey', key, to: heldBy(roland) });
+    table.play({
+      type: 'MoveInvestigator',
+      investigatorId: daisy,
+      to: abyssBelowTheGateway,
+      ignoreConnections: true,
+    });
+
+    expect(
+      rejectionOf(() => table.useCardAction(roland, table.state.act.current!, advanceOffer)),
+    ).toMatchObject({ code: 'cardActionConditionUnmet' });
   });
 
   it('refuses the offer while the green key lies on a location', () => {
@@ -410,7 +428,9 @@ describe('Into the Maelstrom act 1, Back into the Depths', () => {
       table.play({ type: 'MoveKey', key, to: heldBy(roland) });
     table.play({ type: 'MoveKey', key: 'green', to: { kind: 'card', cardId: gateway } });
 
-    expect(() => table.useCardAction(roland, table.state.act.current!, advanceOffer)).toThrow();
+    expect(
+      rejectionOf(() => table.useCardAction(roland, table.state.act.current!, advanceOffer)),
+    ).toMatchObject({ code: 'cardActionConditionUnmet' });
     expect(table.board.act?.name).toBe('Back into the Depths');
   });
 });
@@ -418,12 +438,16 @@ describe('Into the Maelstrom act 1, Back into the Depths', () => {
 describe('Into the Maelstrom agendas', () => {
   it('shuffles Lloigor, the Aquatic Abomination and the encounter discard pile into the encounter deck as agenda 1 advances', () => {
     const table = rolandsTurn();
+    const brood = table.putOnTopOfEncounterDeck(codes.dagonsBrood);
+    table.play({ type: 'MoveCard', cardId: brood, to: encounterDiscard });
 
     table.play({ type: 'Advance', deck: 'agenda' });
 
     expect(codesIn(table.state, encounterDeck)).toEqual(
       expect.arrayContaining([INNSMOUTH_CODES.lloigor, codes.aquaticAbomination]),
     );
+    expect(idsIn(table.state, encounterDeck)).toContain(brood);
+    expect(codesIn(table.state, encounterDiscard)).toEqual([]);
     expect(codesIn(table.state, setAside)).not.toContain(INNSMOUTH_CODES.lloigor);
   });
 
@@ -574,7 +598,9 @@ describe('Into the Maelstrom city of Y’ha-nthlei', () => {
     table.useCardAction(roland, vault, onlyAction);
     table.play({ type: 'MoveKey', key: 'purple', to: heldBy(roland) });
 
-    expect(rejectionOf(() => table.useCardAction(roland, vault, onlyAction))).toBeDefined();
+    expect(rejectionOf(() => table.useCardAction(roland, vault, onlyAction))).toMatchObject({
+      code: 'cardActionLimitReached',
+    });
   });
 
   it('leaves the slumbering Dagon in his Lair unengaged with Roland and Roland unhurt after the enemy phase', () => {
@@ -650,6 +676,28 @@ describe('Into the Maelstrom city of Y’ha-nthlei', () => {
 
     expect(keyPlace(table.state, 'white')).toEqual({ kind: 'card', cardId: lairOfHydra });
     expect(table.board.enemy(dagon).damage).toBe(3);
+  });
+
+  it('refuses Roland the Lair of Hydra’s action while no Ancient One is awake, his white key in hand', () => {
+    const table = inTheCity(lairOfHydra, { keys: ['white'] });
+    table.play({ type: 'SpawnEnemy', enemyId: dagon, at: lairOfDagon });
+
+    expect(rejectionOf(() => table.useCardAction(roland, lairOfHydra, onlyAction))).toMatchObject({
+      code: 'cardActionConditionUnmet',
+    });
+  });
+
+  it('places no doom on the exhausted slumbering Dagon at the end of the investigation phase, Roland in his Lair', () => {
+    const table = inTheCity(lairOfDagon);
+    table.play({ type: 'SpawnEnemy', enemyId: dagon, at: lairOfDagon });
+    table.play({ type: 'ExhaustCard', cardId: dagon });
+    table.endTurn(roland);
+    table.startTurn(daisy);
+    table.endTurn(daisy);
+
+    table.nextPhase();
+
+    expect(table.board.enemy(dagon).doom ?? 0).toBe(0);
   });
 
   it('places 1 doom on the slumbering Dagon at the end of the investigation phase while Roland is in his Lair', () => {
