@@ -74,10 +74,10 @@ const ALL_FOUR_ENTRIES = [
 /** Roland and Daisy with seed 1, a campaign game on `difficulty` whose log holds the `entries`. */
 function maelstromGame(
   entries: readonly string[] = [],
-  { difficulty = 'standard' }: { difficulty?: Difficulty } = {},
+  { difficulty = 'standard', seed = 1 }: { difficulty?: Difficulty; seed?: number } = {},
 ): PlayTable {
   return PlayTable.setUp(ctx, {
-    seed: 1,
+    seed,
     investigators: [
       { id: roland, code: rolandBanks.code },
       { id: daisy, code: daisyWalker.code },
@@ -255,6 +255,22 @@ describe('Into the Maelstrom setup', () => {
     ]);
     expect(faceDown.filter((key) => ['purple', 'white', 'black'].includes(key))).toHaveLength(2);
   });
+
+  it.each<{ seed: number; kept: Key }>([
+    { seed: 1, kept: 'purple' },
+    { seed: 2, kept: 'white' },
+    { seed: 4, kept: 'black' },
+  ])(
+    'keeps only the $kept key of the purple, white and black with seed $seed when the log gives one key',
+    ({ seed, kept }) => {
+      const table = maelstromGame([story.possessTheKeyToYhanthlei], { seed });
+
+      const extra = (table.state.faceDownKeys ?? []).filter((key) =>
+        ['purple', 'white', 'black'].includes(key),
+      );
+      expect(extra).toEqual([kept]);
+    },
+  );
 });
 
 describe('Into the Maelstrom reference card', () => {
