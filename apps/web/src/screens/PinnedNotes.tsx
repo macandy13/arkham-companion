@@ -20,7 +20,7 @@ export const PINNED_NOTES_MS = 5000;
  * take in at a glance, so the rest follow in the order the step did them, each wave for its own
  * `PINNED_NOTES_MS`. Fewer on a phone, where two slips already cover much of the map.
  */
-export const PINNED_WAVE = { tablet: 4, phone: 2 } as const;
+const PINNED_WAVE = { tablet: 4, phone: 2 } as const;
 
 /**
  * The lines pinned to one place on the screen, in the order the step did them, and the places in
