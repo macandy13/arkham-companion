@@ -20,6 +20,8 @@ import {
   resignAction,
   takeDamage,
   takeHorror,
+  gainResources,
+  type CardAction,
   whenEachUndefeatedInvestigatorResigned,
   whenRevealed,
 } from '@arkham/engine';
@@ -280,6 +282,44 @@ describe('the card actions the goal bot wants', () => {
     );
 
     expect(wanted(table)).not.toContainEqual(takesHorror);
+  });
+
+  /** Alice's turn in a hall with 1 clue left and the single card action `action`. */
+  const hallWithOneClueAnd = (action: CardAction) =>
+    PlayTable.start(
+      newGame()
+        .withLocation(hall, blankLocation('hall', { actions: [action] }), {
+          revealed: true,
+          clues: 1,
+        })
+        .withInvestigator(alice, { locationId: hall })
+        .withTurnOf(alice),
+    );
+  /** The hall's only card action, action 0. */
+  const usesTheHallsAction: Step = {
+    verb: 'useCardAction',
+    investigator: cardName('alice'),
+    card: hall,
+    action: 0,
+  };
+
+  it('takes a free card action that costs nothing even while the hall still has clues', () => {
+    /** "[fast] Gain 1 resource.": free, no cost, as Blood on the Altar's "draw the card underneath". */
+    const table = hallWithOneClueAnd({ free: true, effects: [gainResources(1)] });
+
+    expect(wanted(table)).toContainEqual(usesTheHallsAction);
+  });
+
+  it.each<{ name: string; action: CardAction }>([
+    {
+      name: 'spends 2 resources',
+      action: { free: true, cost: { spend: 'resources', amount: 2 }, effects: [gainResources(1)] },
+    },
+    { name: 'takes 1 horror', action: { free: true, effects: [takeHorror(1), gainResources(1)] } },
+  ])('leaves a free card action that $name for the clues while the hall has some', ({ action }) => {
+    const table = hallWithOneClueAnd(action);
+
+    expect(wanted(table)).not.toContainEqual(usesTheHallsAction);
   });
 
   it('resigns when the act advances once every investigator has resigned (an escape)', () => {
