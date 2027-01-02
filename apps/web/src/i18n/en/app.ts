@@ -610,7 +610,6 @@ export const appTexts = {
       'The move itself then costs no action and provokes no attack of opportunity. Whatever the card asked for first (playing it, its test) is a step of its own.',
     confirm: 'Move by a card effect',
   },
-  smallPages: { leaveBoardFree: 'Show as notification' },
   pinnedNotes: { open: 'Open the whole page' },
   moveNotice: {
     label: 'Move',
@@ -1799,18 +1798,10 @@ export const appTexts = {
     reliance: 'Helpers',
     relianceNote:
       "New games and campaigns start with this. A game's own log changes it for that game alone.",
-    changesShown: 'What the game did',
-    changesShownModes: { pinned: 'Pinned to the table', page: 'On a page' },
+    changesShown: 'What the game did, moves and refused actions',
+    changesShownModes: { pinned: 'Show as notification', page: 'Show as page' },
     changesShownNote:
-      'Pinned, each change shows for a few seconds on a note beside the card or investigator it changed, and a tap on a note opens the whole page. On a page, it waits for Done.',
-    pagesClose: 'What the game did closes by itself',
-    pageClosings: { never: 'Never', after10: 'After 10 s', after30: 'After 30 s' },
-    pagesCloseNote:
-      'A page that only tells what the game did closes by itself after this time. Jobs at the table and cards drawn always wait for Done.',
-    smallPages: 'Small pages',
-    smallPagesModes: { blockBoard: 'Show as page', leaveBoardFree: 'Show as notification' },
-    smallPagesNote:
-      'A move, a refused action or what the game did can show as a notification at the foot of the map, leaving the board free to play on. Jobs at the table, cards drawn and questions always come over the board.',
+      'As a notification, each shows for a few seconds on a note beside what it changed or the button pressed, and a tap on a note opens the whole page. As a page, it waits for Done. Jobs at the table, cards drawn and questions always come on pages.',
     story: 'Story',
     storyText: 'Story passages',
     storyTexts: { name: 'Name the passage', guide: 'Show it from the official guide' },

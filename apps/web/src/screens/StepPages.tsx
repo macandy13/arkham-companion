@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react';
+import { useState, type ComponentProps, type ReactNode } from 'react';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import {
@@ -19,7 +19,6 @@ import { sideInPlay } from '../map/LocationCard';
 import { NewLocationPage } from '../map/NewLocationPage';
 import type { NewLocation } from '../map/newLocations';
 import { CardDialog } from './CardDialog';
-import { FreeBoardBox } from './FreeBoardBox';
 import { ModalDialog } from './ModalDialog';
 import { TaskRows } from './TaskRows';
 import { TableTaskGroups, tableTasksKicker } from './TableTaskGroups';
@@ -69,8 +68,6 @@ export function StepPages({
   held = false,
   toldElsewhere = false,
   picking = false,
-  closesAfter,
-  freeBoard,
   pinned = false,
   onAnswer,
   before,
@@ -130,17 +127,6 @@ export function StepPages({
    * the same page; a pick made is a step of its own, which tells its own pages.
    */
   picking?: boolean;
-  /**
-   * Seconds after which pages that only tell what the game did close by themselves, as if Done
-   * (`Settings.pagesClose`); none waits for Done. Jobs, locations and cards drawn always wait.
-   */
-  closesAfter?: number;
-  /**
-   * Whether the small pages, a pawn's move and what the game did, leave the board free to play on
-   * (`Settings.smallPages`), and the box at their foot that changes that (MO.8). Jobs, locations,
-   * cards drawn and the upkeep always come over the board, as they ask the players to act.
-   */
-  freeBoard?: ComponentProps<typeof FreeBoardBox>;
   /**
    * Whether a step that only changed things the screen shows tells them as notes pinned where they
    * happened, closing by themselves (MT.1, `PinnedNotes`, `Settings.changesShown`), rather than on
@@ -241,8 +227,6 @@ export function StepPages({
     pagedAt !== told &&
     pages.length === 1 &&
     (page?.kind === 'changes' || page?.kind === 'move');
-  const closing =
-    shown && !pins && closesAfter !== undefined && pages.every(({ kind }) => kind === 'changes');
   const done = () => {
     if (readsBefore) {
       // Read before the question, the locations and jobs are dismissed in the store, so neither the answer
@@ -266,15 +250,6 @@ export function StepPages({
       upkeeps.flatMap(({ investigatorId }) => (ticked.has(investigatorId) ? [investigatorId] : [])),
     );
   };
-  const closeNow = useRef(done);
-  useEffect(() => {
-    closeNow.current = done;
-  });
-  useEffect(() => {
-    if (!closing) return;
-    const timer = setTimeout(() => closeNow.current(), closesAfter * 1000);
-    return () => clearTimeout(timer);
-  }, [closing, closesAfter, told]);
   // The questions come first: the players read what happened once the game stops asking.
   if (!shown) return null;
   if (pins && (page.kind === 'changes' || page.kind === 'move')) {
@@ -304,7 +279,6 @@ export function StepPages({
   }
 
   const last = index === pages.length - 1;
-  const small = page.kind === 'changes' || page.kind === 'move';
   const next = () => {
     if (asksUpkeep && page.kind === 'upkeep' && withoutResource.length > 0 && warned !== told) {
       setWarned(told);
@@ -347,7 +321,6 @@ export function StepPages({
         </p>
       )}
       <footer>
-        {small && freeBoard && <FreeBoardBox {...freeBoard} />}
         {canUndo && (
           <button type="button" disabled={busy} onClick={onUndo}>
             {t('header.undo')}
@@ -451,8 +424,6 @@ export function StepPages({
       aria-labelledby="step-page-title"
       data-dialog="step"
       data-page={page.kind}
-      modal={!(small && freeBoard?.free)}
-      {...(closing && { 'data-closes-after': closesAfter })}
       onCancel={next}
     >
       {pips}

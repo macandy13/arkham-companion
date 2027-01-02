@@ -358,11 +358,6 @@
   --step-dot-size: 0.5rem;
   /* A card drawn among the step dialog's pips (StepPages): a dot stood upright like a card. */
   --step-pip-card-height: 0.7rem;
-  /* The countdown of step pages closing by themselves: its line, and its two times, which match
-     the seconds of Settings.pagesClose (closingSeconds). */
-  --step-pages-countdown-height: 3px;
-  --step-pages-closes-short: 10s;
-  --step-pages-closes-long: 30s;
   /*
    * The notes pinned where a step changed something (MT.1, PinnedNotes): as wide as two short
    * lines of the table's words, and gone after the time `PINNED_NOTES_MS` counts, which their

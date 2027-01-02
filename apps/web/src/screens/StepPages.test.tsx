@@ -60,7 +60,6 @@ const pagesFor = (
     busy = false,
     held = false,
     picking = false,
-    closesAfter = undefined as number | undefined,
     onAnswer = undefined as (() => void) | undefined,
     before = undefined as AutomaticChanges | undefined,
     locationsBefore = [] as readonly NewLocation[],
@@ -68,7 +67,6 @@ const pagesFor = (
     onReadBefore = undefined as (() => void) | undefined,
     onPutIntoPlay = (() => {}) as (card: EncounterCardView) => void,
     moved = undefined as ComponentProps<typeof StepPages>['moved'],
-    freeBoard = undefined as ComponentProps<typeof StepPages>['freeBoard'],
     pinned = false,
   } = {},
 ) => (
@@ -95,14 +93,12 @@ const pagesFor = (
       held={held}
       toldElsewhere={toldElsewhere}
       picking={picking}
-      closesAfter={closesAfter}
       {...(onAnswer && { onAnswer })}
       {...(before && { before })}
       locationsBefore={locationsBefore}
       tasksBefore={tasksBefore}
       {...(onReadBefore && { onReadBefore })}
       {...(moved && { moved })}
-      {...(freeBoard && { freeBoard })}
       pinned={pinned}
     />
   </PlayingOn>
@@ -638,106 +634,6 @@ describe('StepPages', () => {
       act(() => vi.advanceTimersToNextFrame());
 
       expect(screen.getByRole('dialog', { name: 'What the game did' })).toBeTruthy();
-    });
-  });
-
-  describe('set to close by itself', () => {
-    afterEach(() => {
-      vi.useRealTimers();
-    });
-
-    it('closes the page of what the game did after the seconds set, as if Done', () => {
-      vi.useFakeTimers();
-      const table = beforeUpkeep();
-      const { rerender } = render(pagesFor(table, { closesAfter: 10 }));
-      table.nextPhase();
-      rerender(pagesFor(table, { closesAfter: 10 }));
-      const before = screen.queryByRole('dialog', { name: 'What the game did' });
-
-      act(() => vi.advanceTimersByTime(10_000));
-
-      expect(before).not.toBeNull();
-      expect(screen.queryByRole('dialog')).toBeNull();
-    });
-
-    it('waits for Done when the pages ask the players to act at the table', () => {
-      vi.useFakeTimers();
-      const table = beforeUpkeep();
-      const rolandsDraw: SkippedEffect[] = [
-        { kind: 'upkeep', investigatorId: roland, investigator: 'Roland Banks', draw: 1 },
-      ];
-      const { rerender } = render(pagesFor(table, { closesAfter: 10 }));
-      table.nextPhase();
-      rerender(pagesFor(table, { closesAfter: 10, skipped: rolandsDraw }));
-
-      act(() => vi.advanceTimersByTime(30_000));
-
-      expect(screen.getByRole('dialog', { name: 'Upkeep phase' })).toBeTruthy();
-    });
-
-    it('waits for Done when set never to close', () => {
-      vi.useFakeTimers();
-      const table = beforeUpkeep();
-      const { rerender } = render(pagesFor(table));
-      table.nextPhase();
-      rerender(pagesFor(table));
-
-      act(() => vi.advanceTimersByTime(60_000));
-
-      expect(screen.getByRole('dialog', { name: 'What the game did' })).toBeTruthy();
-    });
-  });
-
-  describe('with the box that keeps the board free', () => {
-    it('opens what the game did beside the board, the box ticked, when the players keep it free', () => {
-      const show = vi.spyOn(HTMLDialogElement.prototype, 'show');
-      const freeBoard = { free: true, onFree: vi.fn() };
-      const table = beforeUpkeep();
-      const { rerender } = render(pagesFor(table, { freeBoard }));
-      table.nextPhase();
-      rerender(pagesFor(table, { freeBoard }));
-      const box = within(screen.getByRole('dialog', { name: 'What the game did' })).getByRole(
-        'checkbox',
-        { name: 'Show as notification' },
-      );
-      const tickedAtFirst = (box as HTMLInputElement).checked;
-
-      fireEvent.click(box);
-
-      expect(tickedAtFirst).toBe(true);
-      expect(show).toHaveBeenCalledOnce();
-      expect(freeBoard.onFree).toHaveBeenCalledWith(false);
-    });
-
-    it('opens it over the board while the players let it block the board', () => {
-      const showModal = vi.spyOn(HTMLDialogElement.prototype, 'showModal');
-      const freeBoard = { free: false, onFree: vi.fn() };
-      const table = beforeUpkeep();
-      const { rerender } = render(pagesFor(table, { freeBoard }));
-      table.nextPhase();
-      rerender(pagesFor(table, { freeBoard }));
-      const page = screen.getByRole('dialog', { name: 'What the game did' });
-
-      fireEvent.click(within(page).getByRole('checkbox', { name: 'Show as notification' }));
-
-      expect(showModal).toHaveBeenCalledOnce();
-      expect(freeBoard.onFree).toHaveBeenCalledWith(true);
-    });
-
-    it('keeps the upkeep over the board, without the box, as it asks the players to act', () => {
-      const showModal = vi.spyOn(HTMLDialogElement.prototype, 'showModal');
-      const freeBoard = { free: true, onFree: vi.fn() };
-      const rolandsDraw: SkippedEffect[] = [
-        { kind: 'upkeep', investigatorId: roland, investigator: 'Roland Banks', draw: 1 },
-      ];
-      const table = beforeUpkeep();
-      const { rerender } = render(pagesFor(table, { freeBoard }));
-      table.nextPhase();
-      rerender(pagesFor(table, { freeBoard, skipped: rolandsDraw }));
-      const page = screen.getByRole('dialog', { name: 'Upkeep phase' });
-
-      expect(within(page).queryByRole('checkbox', { name: 'Show as notification' })).toBeNull();
-      expect(showModal).toHaveBeenCalledOnce();
     });
   });
 

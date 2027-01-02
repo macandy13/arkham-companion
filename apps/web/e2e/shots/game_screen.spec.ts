@@ -939,24 +939,6 @@ test('the refusal of moving on during Roland Banks’ turn, a small page centred
   );
 });
 
-test('the refusal at the foot of the map once the players keep the board free', async ({
-  page,
-  isMobile,
-}) => {
-  test.skip(isMobile, SAME_ON_A_PHONE);
-  await showChangesAsPages(page);
-  await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
-  await page.getByRole('button', { name: 'Next' }).click();
-  const refusal = page.getByRole('dialog', { name: 'Not possible' });
-
-  await refusal.getByRole('checkbox', { name: 'Show as notification' }).check();
-
-  // Beside the board, the map's controls take a tap again.
-  // A trial tap fails while a modal page covers the board.
-  await page.getByRole('button', { name: 'Next' }).click({ trial: true });
-  await expect(refusal.getByRole('checkbox', { name: 'Show as notification' })).toBeChecked();
-});
-
 test('the decision dialog asking for the result of an investigation, a token drawn', async ({
   page,
   isMobile,

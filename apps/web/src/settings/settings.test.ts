@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { closingSeconds, DEFAULT_SETTINGS, loadSettings, saveSettings } from './settings';
+import { DEFAULT_SETTINGS, loadSettings, saveSettings } from './settings';
 
 const KEY = 'arkham-companion.settings';
 
@@ -26,8 +26,6 @@ describe('settings storage', () => {
       chaosDraw: 'table',
       reliance: 'auto',
       screen: 'deviceTimeout',
-      pagesClose: 'after30',
-      smallPages: 'leaveBoardFree',
       changesShown: 'page',
       storyText: 'guide',
       investigatorPlace: 'side',
@@ -62,9 +60,18 @@ describe('settings storage', () => {
   });
 
   it('pins what the game did to the table on a device whose settings predate the choice', () => {
-    localStorage.setItem(KEY, JSON.stringify({ pagesClose: 'after10' }));
+    localStorage.setItem(KEY, JSON.stringify({ storyText: 'guide' }));
 
     expect(loadSettings().changesShown).toBe('pinned');
+  });
+
+  it('reads settings stored with the former closing time and board-free box, leaving both unread', () => {
+    localStorage.setItem(
+      KEY,
+      JSON.stringify({ pagesClose: 'after10', smallPages: 'leaveBoardFree', changesShown: 'page' }),
+    );
+
+    expect(loadSettings()).toEqual({ ...DEFAULT_SETTINGS, changesShown: 'page' });
   });
 
   it('lets the map pick where the investigators stand on a device whose settings predate the choice', () => {
@@ -93,25 +100,11 @@ describe('settings storage', () => {
         chaosDraw: 'nobody',
         reliance: 'telepathy',
         screen: 'blank',
-        pagesClose: 'later',
+        changesShown: 'later',
       }),
     );
 
     expect(loadSettings()).toEqual({ ...DEFAULT_SETTINGS, enemyTokens: 'initials' });
-  });
-
-  it.each([
-    { closing: 'after10', seconds: 10 },
-    { closing: 'after30', seconds: 30 },
-  ] as const)(
-    'waits $seconds seconds before closing pages set to $closing',
-    ({ closing, seconds }) => {
-      expect(closingSeconds(closing)).toBe(seconds);
-    },
-  );
-
-  it('gives no seconds to pages set never to close, which wait for Done', () => {
-    expect(closingSeconds('never')).toBeUndefined();
   });
 
   it.each([

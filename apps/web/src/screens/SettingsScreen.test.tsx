@@ -159,27 +159,19 @@ describe('SettingsScreen', () => {
     expect(loadSettings().screen).toBe('deviceTimeout');
   });
 
-  it('waits for Done by default and saves closing what the game did after 10 seconds', () => {
+  it('shows what only informs as notifications by default and saves showing it as pages', () => {
     renderSettings();
-    const closing = screen.getByRole('group', { name: 'What the game did closes by itself' });
-    expect(within(closing).getByRole('radio', { name: 'Never' })).toHaveProperty('checked', true);
-
-    fireEvent.click(within(closing).getByRole('radio', { name: 'After 10 s' }));
-
-    expect(loadSettings().pagesClose).toBe('after10');
-  });
-
-  it('lets the small pages block the board by default and saves keeping it free', () => {
-    renderSettings();
-    const smallPages = screen.getByRole('group', { name: 'Small pages' });
-    expect(within(smallPages).getByRole('radio', { name: 'Show as page' })).toHaveProperty(
+    const shown = screen.getByRole('group', {
+      name: 'What the game did, moves and refused actions',
+    });
+    expect(within(shown).getByRole('radio', { name: 'Show as notification' })).toHaveProperty(
       'checked',
       true,
     );
 
-    fireEvent.click(within(smallPages).getByRole('radio', { name: 'Show as notification' }));
+    fireEvent.click(within(shown).getByRole('radio', { name: 'Show as page' }));
 
-    expect(loadSettings().smallPages).toBe('leaveBoardFree');
+    expect(loadSettings().changesShown).toBe('page');
   });
 
   it('lets the map pick where the investigators stand by default and saves keeping them on the right', () => {

@@ -619,7 +619,6 @@ export const appTexts = {
       'Die Bewegung selbst kostet dann keine Aktion und provoziert keinen Gelegenheitsangriff. Was die Karte vorher verlangt (sie zu spielen, ihre Probe), ist ein eigener Schritt.',
     confirm: 'Durch einen Karteneffekt bewegen',
   },
-  smallPages: { leaveBoardFree: 'Als Benachrichtigung zeigen' },
   pinnedNotes: { open: 'Die ganze Seite öffnen' },
   moveNotice: {
     label: 'Bewegen',
@@ -1825,21 +1824,10 @@ export const appTexts = {
     reliance: 'Hilfen',
     relianceNote:
       'Neue Spiele und Kampagnen beginnen damit. Der Spielverlauf eines Spiels ändert es nur für dieses Spiel.',
-    changesShown: 'Was das Spiel tat',
-    changesShownModes: { pinned: 'Am Tisch angeheftet', page: 'Auf einer Seite' },
+    changesShown: 'Was das Spiel tat, Bewegungen und abgelehnte Aktionen',
+    changesShownModes: { pinned: 'Als Benachrichtigung zeigen', page: 'Als Seite zeigen' },
     changesShownNote:
-      'Angeheftet zeigt sich jede Änderung einige Sekunden auf einem Zettel neben der Karte oder dem Ermittler, den sie änderte; ein Tipp auf den Zettel öffnet die ganze Seite. Auf einer Seite wartet sie auf Fertig.',
-    pagesClose: 'Was das Spiel tat, schließt von selbst',
-    pageClosings: { never: 'Nie', after10: 'Nach 10 s', after30: 'Nach 30 s' },
-    pagesCloseNote:
-      'Eine Seite, die nur erzählt, was das Spiel tat, schließt nach dieser Zeit von selbst. Aufgaben am Tisch und gezogene Karten warten immer auf Fertig.',
-    smallPages: 'Kleine Seiten',
-    smallPagesModes: {
-      blockBoard: 'Als Seite zeigen',
-      leaveBoardFree: 'Als Benachrichtigung zeigen',
-    },
-    smallPagesNote:
-      'Eine Bewegung, eine abgelehnte Aktion oder was das Spiel tat kann als Benachrichtigung am Fuß der Karte erscheinen, sodass das Spielfeld frei bleibt. Aufgaben am Tisch, gezogene Karten und Fragen liegen immer über dem Spielfeld.',
+      'Als Benachrichtigung zeigt sich jedes einige Sekunden auf einem Zettel neben dem, was es änderte, oder der gedrückten Schaltfläche; ein Tipp auf den Zettel öffnet die ganze Seite. Als Seite wartet es auf Fertig. Aufgaben am Tisch, gezogene Karten und Fragen kommen immer auf Seiten.',
     story: 'Geschichte',
     storyText: 'Erzähltexte',
     storyTexts: { name: 'Abschnitt nennen', guide: 'Aus dem offiziellen Kampagnenbuch zeigen' },
