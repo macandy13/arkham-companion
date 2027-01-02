@@ -408,7 +408,6 @@
   width: var(--action-ring-size);
   height: var(--action-ring-size);
   margin: 0;
-  background: var(--color-action-icon);
   mask-size: var(--action-icon-size);
 }
 

@@ -55,7 +55,8 @@
   display: block;
   width: var(--icon-size);
   height: var(--icon-size);
-  background: currentcolor;
+  background: var(--icon-paint);
+  filter: var(--icon-relief);
   mask: center / contain no-repeat;
 }
 
