@@ -756,3 +756,21 @@ export {
   THE_PIT,
   thePitOfDespair,
 } from './the_pit_of_despair/scenario';
+export {
+  CARCOSA_CODES,
+  CARCOSA_SETS,
+  carcosaEncounterCardDefs,
+} from './the_path_to_carcosa/encounter_sets';
+export { CARCOSA_STORY } from './the_path_to_carcosa/story';
+export {
+  CURTAIN_CALL_CODES,
+  CURTAIN_CALL_DECISIONS,
+  CURTAIN_CALL_RESOLUTIONS,
+  CURTAIN_CALL_SET,
+  THE_WARD_THEATRE,
+  curtainCallCardDefs,
+  curtainCallCards,
+  curtainCallOwnCardDefs,
+} from './curtain_call/cards';
+export { curtainCallResolutions } from './curtain_call/resolutions';
+export { WARD_THEATRE_CELLS, curtainCall } from './curtain_call/scenario';

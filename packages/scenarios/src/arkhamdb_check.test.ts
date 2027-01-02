@@ -49,6 +49,8 @@ import { MIDNIGHT_MASKS_CODES, theMidnightMasksCardDefs } from './the_midnight_m
 import { DOOM_OF_EZTLI_SETS, doomOfEztliCardDefs } from './the_doom_of_eztli/cards';
 import { untamedWildsCardDefs } from './the_untamed_wilds/cards';
 import { pitOfDespairCardDefs } from './the_pit_of_despair/cards';
+import { curtainCallOwnCardDefs } from './curtain_call/cards';
+import { carcosaEncounterCardDefs } from './the_path_to_carcosa/encounter_sets';
 import {
   VANISHING_OF_ELINA_HARPER_CODES,
   vanishingOfElinaHarperOwnCardDefs,
@@ -382,7 +384,8 @@ type CheckedPack =
   | 'tic'
   | 'itd'
   | 'def'
-  | 'hhg';
+  | 'hhg'
+  | 'ptc';
 
 /**
  * The cards of ArkhamDB pack `pack` as `pnpm carddata:fetch` cached them, or none when it hasn't
@@ -706,6 +709,12 @@ describe.each<{ campaign: string; pack: CheckedPack; cards: readonly CardStats[]
     pack: 'tic',
     // The shared Innsmouth sets are held to The Pit of Despair's entry, which plays with all of them.
     cards: vanishingOfElinaHarperOwnCardDefs,
+  },
+  {
+    campaign: 'The Path to Carcosa',
+    pack: 'ptc',
+    // Striking Fear and Rats, which Curtain Call also shuffles in, are held to the Core Set pack above.
+    cards: [...curtainCallOwnCardDefs, ...carcosaEncounterCardDefs],
   },
   {
     campaign: 'In Too Deep',
