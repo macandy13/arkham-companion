@@ -53,6 +53,11 @@ export function actObjective(table: PlayTable): ActObjective | undefined {
       if (trait) enemies.push({ trait });
     }
   }
+  const actActions = act ? (table.ctx.cards.get(act.code)?.actions ?? []) : [];
+  for (const { condition, effects } of [...advancing, ...actActions]) {
+    if (condition && effects.some((effect) => effect.type === 'Advance' && effect.deck === 'act'))
+      locations.push(...gatheringPlaces(condition));
+  }
   if (resigningAdvancesAct(table)) locations.push(...resignLocations(table));
   locations.push(...tokenObjectiveLocations(table), ...factObjectiveLocations(table));
   return locations.length + enemies.length > 0 ? { locations, enemies } : undefined;
@@ -116,6 +121,34 @@ export function canEscape(table: PlayTable): boolean {
   return locationActions(table).some(
     ({ action }) => action.designator === 'resign' && missingKey(table, action) === undefined,
   );
+}
+
+/**
+ * The locations `condition`, or one it combines, asks every investigator to be at ("If each
+ * surviving investigator is at the Descent to Yoth … you may advance", `eachInvestigatorIsAt`: no
+ * investigator anywhere else), read off an act ability or act action that advances the act.
+ */
+function gatheringPlaces(condition: AbilityCondition): CardFilter[] {
+  switch (condition.kind) {
+    case 'allOf':
+    case 'anyOf':
+      return condition.conditions.flatMap(gatheringPlaces);
+    case 'countOf': {
+      const { of } = condition;
+      const place = 'notAt' in of ? of.notAt : undefined;
+      return condition.max === 0 &&
+        'ref' in of &&
+        of.ref === 'eachInvestigator' &&
+        place !== undefined &&
+        typeof place === 'object' &&
+        'ref' in place &&
+        place.ref === 'onlyCopy'
+        ? [{ code: place.code }]
+        : [];
+    }
+    default:
+      return [];
+  }
 }
 
 /**
