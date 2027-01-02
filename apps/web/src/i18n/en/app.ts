@@ -2248,7 +2248,9 @@ export const appTexts = {
       chaosTokensRemoved: 'All {{tokens}} tokens leave the chaos bag for the campaign',
       keysSetAside: '{{keys}} tokens from the collection are set aside as keys',
       colouredKeysSetAside: 'The {{keys}} keys are set aside face up',
-      keysTakenByChoice: 'An investigator of your choice takes control of the {{keys}} key',
+      keysTakenByChoice_one: 'An investigator of your choice takes control of the {{keys}} key',
+      keysTakenByChoice_other:
+        'For each of the {{keys}} keys, an investigator of your choice takes control of it',
       keysSetAsideFaceDown:
         'The {{keys}} keys are set aside face down, shuffled so nobody knows which is which',
       startClues_one: 'Each investigator begins with {{count}} clue',
