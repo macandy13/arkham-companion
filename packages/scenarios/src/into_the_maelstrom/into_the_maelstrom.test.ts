@@ -26,6 +26,7 @@ import {
   heldBy,
   makeCampaignLog,
   namesIn,
+  rejectionOf,
   rolandMember,
 } from '@arkham/engine/test/utils';
 import {
@@ -52,10 +53,12 @@ const daisy = investigatorId('daisy');
 const gateway = firstCopy(codes.gatewayToYhanthlei);
 const statues = firstCopy(codes.statuesInTheDeep);
 const sunkenHalls = firstCopy(codes.sunkenHalls);
+const vault = firstCopy(codes.vaultOfRiches);
+const corridors = firstCopy(codes.underseaCorridors);
 const lairOfDagon = firstCopy(codes.lairOfDagon);
 const lairOfHydra = firstCopy(codes.lairOfHydra);
-const dagonAsleep = firstCopy(codes.dagonDeepInSlumber);
-const hydraAsleep = firstCopy(codes.hydraDeepInSlumber);
+const dagon = firstCopy(codes.dagonDeepInSlumber);
+const hydra = firstCopy(codes.hydraDeepInSlumber);
 const temple = firstCopy(codes.submergedTemple);
 
 /** The only action of each city location and of a slumbering Ancient One. */
@@ -94,9 +97,12 @@ function maelstromGame(
 /** The setup decision of who takes `key` at the start. */
 const keyTaker = (key: Key) => decisionId(`setupKeyTaker:${key}`);
 
-/** A game without log entries, set up by hand, in the investigation phase on Roland's turn. */
+/**
+ * A game without log entries, with seed 1 (which puts a Dark Abyss below the Gateway), set up by
+ * hand, in the investigation phase on Roland's turn.
+ */
 function rolandsTurn(entries: readonly string[] = []): PlayTable {
-  const table = maelstromGame(entries);
+  const table = maelstromGame(entries, { seed: 1 });
   table.doSetupByHand();
   table.nextPhase();
   table.startTurn(roland);
@@ -425,13 +431,13 @@ describe('Into the Maelstrom agendas', () => {
     const table = rolandsTurn();
     putIntoPlay(table, lairOfDagon, [4, 4]);
     putIntoPlay(table, lairOfHydra, [2, 4]);
-    table.play({ type: 'SpawnEnemy', enemyId: dagonAsleep, at: lairOfDagon });
-    table.play({ type: 'SpawnEnemy', enemyId: hydraAsleep, at: lairOfHydra });
+    table.play({ type: 'SpawnEnemy', enemyId: dagon, at: lairOfDagon });
+    table.play({ type: 'SpawnEnemy', enemyId: hydra, at: lairOfHydra });
     table.play({ type: 'Advance', deck: 'agenda' });
 
     table.play({ type: 'Advance', deck: 'agenda' });
 
-    expect([dagonAsleep, hydraAsleep].map((id) => table.state.cards[id]!.code)).toEqual([
+    expect([dagon, hydra].map((id) => table.state.cards[id]!.code)).toEqual([
       codes.dagonAwakenedAndEnraged,
       codes.hydraAwakenedAndEnraged,
     ]);
@@ -473,8 +479,9 @@ describe('Into the Maelstrom Tidal Tunnels', () => {
 
 describe('Into the Maelstrom city of Y’ha-nthlei', () => {
   /**
-   * Roland's turn with the Statues in the Deep, Submerged Temple, Sunken Halls and both Lairs put
-   * into play on the row below the Tidal Tunnels, all revealed, and Roland at `at`, holding `keys`
+   * Roland's turn with the Statues in the Deep, Submerged Temple, Sunken Halls, both Lairs, the
+   * Vault of Riches and the Undersea Corridors put into play on the row below the Tidal Tunnels,
+   * all revealed, and Roland at `at`, holding `keys`
    * and `clues` clues. The log gave the blue, red, green and yellow keys, all of which Daisy took,
    * so the purple, white and black keys lie set aside face down.
    */
@@ -488,7 +495,15 @@ describe('Into the Maelstrom city of Y’ha-nthlei', () => {
     table.doSetupByHand();
     table.nextPhase();
     table.startTurn(roland);
-    const city: readonly InstanceId[] = [statues, temple, sunkenHalls, lairOfHydra, lairOfDagon];
+    const city: readonly InstanceId[] = [
+      statues,
+      temple,
+      sunkenHalls,
+      lairOfHydra,
+      lairOfDagon,
+      vault,
+      corridors,
+    ];
     city.forEach((location, column) => {
       putIntoPlay(table, location, [column, 4]);
       table.play({ type: 'RevealLocation', locationId: location });
@@ -506,8 +521,8 @@ describe('Into the Maelstrom city of Y’ha-nthlei', () => {
 
   /** Dagon put into play awake at the Lair of Dagon. */
   function wakeDagon(table: PlayTable): void {
-    table.play({ type: 'SpawnEnemy', enemyId: dagonAsleep, at: lairOfDagon });
-    table.play({ type: 'FlipCard', cardId: dagonAsleep });
+    table.play({ type: 'SpawnEnemy', enemyId: dagon, at: lairOfDagon });
+    table.play({ type: 'FlipCard', cardId: dagon });
   }
 
   it('has Roland seal the Statues in the Deep with the blue key and 2 clues: the key on it, the awake Dagon evaded and the Statues unflooded for good', () => {
@@ -519,7 +534,7 @@ describe('Into the Maelstrom city of Y’ha-nthlei', () => {
     table.play({ type: 'ChangeFloodLevel', locationId: statues, change: 'increase' });
 
     expect(keyPlace(table.state, 'blue')).toEqual({ kind: 'card', cardId: statues });
-    expect(table.board.enemy(dagonAsleep).exhausted).toBe(true);
+    expect(table.board.enemy(dagon).exhausted).toBe(true);
     expect(table.board.location(statues).flood ?? 'unflooded').toBe('unflooded');
     expect(table.board.investigator(roland).clues).toBe(0);
   });
@@ -542,12 +557,65 @@ describe('Into the Maelstrom city of Y’ha-nthlei', () => {
     expect(table.board.enemyStats(brood).fight).toBe(3);
   });
 
-  it('lets Roland place his black key on the Sunken Halls', () => {
-    const table = inTheCity(sunkenHalls, { keys: ['black'] });
+  it.each<{ key: Key; location: InstanceId; name: string }>([
+    { key: 'black', location: sunkenHalls, name: 'Sunken Halls' },
+    { key: 'purple', location: vault, name: 'Vault of Riches' },
+    { key: 'white', location: corridors, name: 'Undersea Corridors' },
+  ])('lets Roland place his $key key on the $name', ({ key, location }) => {
+    const table = inTheCity(location, { keys: [key] });
 
-    table.useCardAction(roland, sunkenHalls, onlyAction);
+    table.useCardAction(roland, location, onlyAction);
 
-    expect(keyPlace(table.state, 'black')).toEqual({ kind: 'card', cardId: sunkenHalls });
+    expect(keyPlace(table.state, key)).toEqual({ kind: 'card', cardId: location });
+  });
+
+  it('refuses Roland the Vault of Riches a second time in the game, the purple key back in his hand', () => {
+    const table = inTheCity(vault, { keys: ['purple'] });
+    table.useCardAction(roland, vault, onlyAction);
+    table.play({ type: 'MoveKey', key: 'purple', to: heldBy(roland) });
+
+    expect(rejectionOf(() => table.useCardAction(roland, vault, onlyAction))).toBeDefined();
+  });
+
+  it('leaves the slumbering Dagon in his Lair unengaged with Roland and Roland unhurt after the enemy phase', () => {
+    const table = inTheCity(lairOfDagon);
+    table.play({ type: 'SpawnEnemy', enemyId: dagon, at: lairOfDagon });
+    table.endTurn(roland);
+    table.startTurn(daisy);
+    table.endTurn(daisy);
+
+    table.nextPhase();
+
+    expect(table.board.enemy(dagon).engagedWith).toBeUndefined();
+    expect(table.board.investigator(roland).damage).toBe(0);
+  });
+
+  it.each<{ action: string; rejection: string; act: (table: PlayTable) => void }>([
+    {
+      action: 'fight',
+      rejection: 'enemyCannotBeAttacked',
+      act: (table) => table.fight(roland, dagon),
+    },
+    {
+      action: 'engage',
+      rejection: 'enemyCannotBeEngaged',
+      act: (table) => table.engage(roland, dagon),
+    },
+  ])('refuses Roland to $action the slumbering Dagon in his Lair', ({ rejection, act }) => {
+    const table = inTheCity(lairOfDagon);
+    table.play({ type: 'SpawnEnemy', enemyId: dagon, at: lairOfDagon });
+
+    expect(rejectionOf(() => act(table))).toMatchObject({ code: rejection });
+  });
+
+  it('leaves the slumbering Dagon ready as Roland seals the Statues in the Deep, his action unable to evade him', () => {
+    const table = inTheCity(statues, { keys: ['blue'], clues: 2 });
+    table.play({ type: 'SpawnEnemy', enemyId: dagon, at: lairOfDagon });
+
+    table.useCardAction(roland, statues, onlyAction);
+
+    expect(keyPlace(table.state, 'blue')).toEqual({ kind: 'card', cardId: statues });
+    expect(table.board.enemy(dagon).exhausted ?? false).toBe(false);
   });
 
   it.each<{ sanctumsWithAKey: number; shroud: number; fight: number }>([
@@ -570,7 +638,7 @@ describe('Into the Maelstrom city of Y’ha-nthlei', () => {
 
       const lair = table.board.location(lairOfDagon);
       expect(lair.revealed && lair.shroud).toBe(shroud);
-      expect(table.board.enemyStats(dagonAsleep).fight).toBe(fight);
+      expect(table.board.enemyStats(dagon).fight).toBe(fight);
     },
   );
 
@@ -581,33 +649,33 @@ describe('Into the Maelstrom city of Y’ha-nthlei', () => {
     table.useCardAction(roland, lairOfHydra, onlyAction);
 
     expect(keyPlace(table.state, 'white')).toEqual({ kind: 'card', cardId: lairOfHydra });
-    expect(table.board.enemy(dagonAsleep).damage).toBe(3);
+    expect(table.board.enemy(dagon).damage).toBe(3);
   });
 
   it('places 1 doom on the slumbering Dagon at the end of the investigation phase while Roland is in his Lair', () => {
     const table = inTheCity(lairOfDagon);
-    table.play({ type: 'SpawnEnemy', enemyId: dagonAsleep, at: lairOfDagon });
+    table.play({ type: 'SpawnEnemy', enemyId: dagon, at: lairOfDagon });
     table.endTurn(roland);
     table.startTurn(daisy);
     table.endTurn(daisy);
 
     table.nextPhase();
 
-    expect(table.board.enemy(dagonAsleep).doom).toBe(1);
+    expect(table.board.enemy(dagon).doom).toBe(1);
   });
 
   it('lets Roland pass Dagon’s willpower test to remove 1 doom from him', () => {
     const table = inTheCity(lairOfDagon);
-    table.play({ type: 'SpawnEnemy', enemyId: dagonAsleep, at: lairOfDagon });
-    table.play(placeDoomOn(dagonAsleep, 1));
+    table.play({ type: 'SpawnEnemy', enemyId: dagon, at: lairOfDagon });
+    table.play(placeDoomOn(dagon, 1));
 
-    table.useCardAction(roland, dagonAsleep, onlyAction);
+    table.useCardAction(roland, dagon, onlyAction);
     table.resolveTest('pass');
     table.answerDecision(
       decisionId('intoTheMaelstrom.soothe'),
       'scenario.intoTheMaelstrom.soothe.doom',
     );
 
-    expect(table.board.enemy(dagonAsleep).doom ?? 0).toBe(0);
+    expect(table.board.enemy(dagon).doom ?? 0).toBe(0);
   });
 });

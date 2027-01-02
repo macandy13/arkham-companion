@@ -382,7 +382,12 @@ const stirs = (lair: CardStats['code']): Ability => ({
   },
 });
 
-/** An Ancient One's (Deep in Slumber) side: unable to attack, engage or be touched, and its test. */
+/**
+ * An Ancient One's (Deep in Slumber) side: "cannot attack or engage, and is immune to investigator
+ * actions and player card effects", and its test. The immunity is entered as the fight and evade
+ * it refuses; a Sanctum's "Automatically evade each [[Ancient One]] enemy" is an investigator's
+ * action, so it leaves a slumbering one ready (our reading). Player card effects are by hand.
+ */
 const slumbering = (
   code: CardStats['code'],
   name: 'Dagon' | 'Hydra',
@@ -401,7 +406,6 @@ const slumbering = (
       { cannot: 'engaged', of: 'self' },
       { cannot: 'beAttacked', of: 'self' },
       { cannot: 'beEvaded', of: 'self' },
-      { cannot: 'damaged', of: 'self' },
     ],
     abilities: [stirs(lair)],
     actions: [soothe],
@@ -482,13 +486,14 @@ const handTreachery = (
  *   good), Statues in the Deep's damage on a failed investigation, Submerged Temple's stronger
  *   Deep Ones; each Lair's and awake Ancient One's -1 for each Sanctum with a key; the Lair of
  *   Hydra's 3 damage for a key;
- * - a slumbering Ancient One unable to attack, engage or be touched, its doom at the end of the
- *   investigation phase while someone is in its Lair and its test.
+ * - a slumbering Ancient One unable to attack, engage, be fought or be evaded, its doom at the end
+ *   of the investigation phase while someone is in its Lair and its test.
  * By hand: struggling for air, the Diving Suit, the Aquatic Abomination's moves and the Broods'
  * spawn places and forced abilities, the Ancient Ones' doom for a test failed by 3 or more and
  * their damage and evasion handed on to a Brood, Sunken Halls' damage, Undersea Corridors' move,
  * the Vault of Riches' evasion, the Syzygy Chamber's horror, Onyx Guardians' attacks, and the
- * treacheries.
+ * treacheries. Act 1b, the acts 2, agenda 3's flip of a slumbering Ancient One, the city's
+ * locations entering play flooded and the Lair of Dagon's Flashback XIV come with act 2 (#3541).
  */
 export const intoTheMaelstromOwnCardDefs: readonly CardStats[] = [
   build.agenda({

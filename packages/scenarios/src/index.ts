@@ -781,7 +781,7 @@ export { theLairOfDagon } from './the_lair_of_dagon/scenario';
 export {
   INTO_THE_MAELSTROM_CODES,
   INTO_THE_MAELSTROM_RESOLUTIONS,
-  SANCTUMS,
+  SANCTUMS as INTO_THE_MAELSTROM_SANCTUMS,
   TIDAL_TUNNELS as INTO_THE_MAELSTROM_TIDAL_TUNNELS,
   intoTheMaelstromCardDefs,
   intoTheMaelstromCards,
