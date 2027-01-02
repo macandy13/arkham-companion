@@ -1,3 +1,4 @@
+import { assertNever } from '@arkham/util';
 import {
   actDecksInPlay,
   addToStoryList,
@@ -332,6 +333,8 @@ const cityLocationAt = (mark: CityMark, at: GridCell): AbilityEffect[] => {
       return putLocationIntoPlay(codes.lairOfDagon, YHANTHLEI, { at });
     case '.':
       return [];
+    default:
+      return assertNever(mark);
   }
 };
 
@@ -446,7 +449,6 @@ const drainTheCity: readonly Ability[] = [
   { window: { on: 'becameCurrent' }, condition: theCityIsDrained, effects: [advanceAct()] },
 ];
 
-/** "Decrease the flood level of any non-[[Sanctum]] location in play." */
 /** The flooded non-Sanctum locations in play, the ones City of the Deep (v. I) can drain. */
 const drainableLocations = eachInPlay({
   typeCode: 'location',
@@ -461,6 +463,7 @@ const drainableLocations = eachInPlay({
  */
 const somethingToDrain = thereAre(drainableLocations, { min: 1 });
 
+/** "Decrease the flood level of any non-[[Sanctum]] location in play." */
 const drainOneLocation: AbilityEffect = onChosen(
   {
     ref: 'pick',

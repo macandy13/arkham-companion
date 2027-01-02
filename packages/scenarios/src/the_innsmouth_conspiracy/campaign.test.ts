@@ -14,11 +14,14 @@ import {
   roland,
   rolandMember,
 } from '@arkham/engine/test/utils';
+import { DEVIL_REEF_MEMORIES } from '../devil_reef/cards';
+import { intoTheMaelstrom } from '../into_the_maelstrom/scenario';
 import { VANISHING_OF_ELINA_HARPER_CODES } from '../the_vanishing_of_elina_harper/cards';
 import { describe, expect, it } from 'vitest';
 import {
   BENEATH_THE_WAVES,
   HIDDEN_TRUTHS,
+  INNSMOUTH_EPILOGUE,
   PUZZLE_PIECES,
   THE_SYZYGY,
   theInnsmouthConspiracy,
@@ -455,4 +458,52 @@ describe('Interlude IV, Hidden Truths', () => {
       });
     },
   );
+});
+
+describe('The Innsmouth Conspiracy epilogue', () => {
+  /** Roland's and Daisy's log with the memories `recovered` under Memories Recovered. */
+  const logRecovering = (recovered: readonly string[]) =>
+    makeCampaignLog({
+      investigators: [rolandMember, daisyMember],
+      story: { [INNSMOUTH_STORY.memoriesRecovered]: { kind: 'list', entries: [...recovered] } },
+    });
+
+  /** The fourteen memories the campaign's flashbacks recover. */
+  const allFourteen = [...Object.values(INNSMOUTH_MEMORIES), ...Object.values(DEVIL_REEF_MEMORIES)];
+
+  it('comes after Into the Maelstrom', () => {
+    expect(INNSMOUTH_EPILOGUE.afterScenario).toBe(intoTheMaelstrom.id);
+  });
+
+  it('has the players read Flashback XV and records the horrible truth once all fourteen memories were recovered, then the campaign is won', () => {
+    expect(campaign.proposeInterlude(logRecovering(allFourteen), INNSMOUTH_EPILOGUE, [])).toEqual({
+      kind: 'changes',
+      changes: [
+        { kind: 'byHand', textKey: 'story.theInnsmouthConspiracy.epilogue.one' },
+        { kind: 'byHand', textKey: 'story.theInnsmouthConspiracy.epilogue.flashbackFifteen' },
+        {
+          kind: 'command',
+          command: {
+            type: 'RecordStory',
+            key: INNSMOUTH_STORY.memoriesRecovered,
+            value: { kind: 'list', entries: [...allFourteen, 'the horrible truth'] },
+          },
+        },
+        { kind: 'command', command: { type: 'EndCampaign', result: 'won' } },
+      ],
+    });
+  });
+
+  it('has the players read Epilogue 2 instead with a stinging betrayal missing, and the campaign is won all the same', () => {
+    const thirteen = allFourteen.filter((name) => name !== INNSMOUTH_MEMORIES.aStingingBetrayal);
+
+    expect(campaign.proposeInterlude(logRecovering(thirteen), INNSMOUTH_EPILOGUE, [])).toEqual({
+      kind: 'changes',
+      changes: [
+        { kind: 'byHand', textKey: 'story.theInnsmouthConspiracy.epilogue.one' },
+        { kind: 'byHand', textKey: 'story.theInnsmouthConspiracy.epilogue.two' },
+        { kind: 'command', command: { type: 'EndCampaign', result: 'won' } },
+      ],
+    });
+  });
 });

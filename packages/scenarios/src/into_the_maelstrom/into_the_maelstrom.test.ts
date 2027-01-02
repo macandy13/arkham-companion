@@ -1031,6 +1031,16 @@ describe('Into the Maelstrom city of the deep, further', () => {
     expect(table.board.investigator(roland).horror).toBe(1);
   });
 
+  /** A game in the city with a second City of the Deep opened beside v. I by `answer`ing Flashback XIV. */
+  function withSecondAct(answer: 'help' | 'defy', entries: readonly string[] = []): PlayTable {
+    const table = inYhanthlei([...ALL_FOUR_ENTRIES, story.theOrdersRitualWasDisrupted, ...entries]);
+    const lair = rolandTo(table, lairOfDagon);
+    allSevenKeysOnTheGateway(table);
+    table.useCardAction(roland, lair, flashback);
+    table.answerDecision(harper, `scenario.intoTheMaelstrom.agentHarper.${answer}`);
+    return table;
+  }
+
   it('reads Flashback XIV in the Lair of Dagon once all seven keys lie on locations, records a stinging betrayal and, helping Agent Harper, opens City of the Deep (v. II) beside v. I', () => {
     const table = inYhanthlei([...ALL_FOUR_ENTRIES, story.theOrdersRitualWasDisrupted]);
     const lair = rolandTo(table, lairOfDagon);
@@ -1066,16 +1076,6 @@ describe('Into the Maelstrom city of the deep, further', () => {
       code: 'cardActionLimitReached',
     });
   });
-
-  /** A game in the city with a second City of the Deep opened beside v. I by `answer`ing Flashback XIV. */
-  function withSecondAct(answer: 'help' | 'defy', entries: readonly string[] = []): PlayTable {
-    const table = inYhanthlei([...ALL_FOUR_ENTRIES, story.theOrdersRitualWasDisrupted, ...entries]);
-    const lair = rolandTo(table, lairOfDagon);
-    allSevenKeysOnTheGateway(table);
-    table.useCardAction(roland, lair, flashback);
-    table.answerDecision(harper, `scenario.intoTheMaelstrom.agentHarper.${answer}`);
-    return table;
-  }
 
   it('advances v. II once Roland takes the last clue of the Lairs and of the Vault of Riches with the purple key, and lets the lead keep playing for v. I', () => {
     const table = withSecondAct('help');
