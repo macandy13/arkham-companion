@@ -32,8 +32,8 @@ The cards below add when an objective is checked, what counts towards it, and ac
     Test: [`packages/scenarios/src/curtain_call/curtain_call.test.ts › Curtain Call acts › puts a random set-aside location into play with The Man in the Pallid Mask there as act 1 advances`](../../../packages/scenarios/src/curtain_call/curtain_call.test.ts#L174)
   - Act 3 (Curtain Call):
     Test: [`packages/scenarios/src/curtain_call/curtain_call.test.ts › Curtain Call act 3 › lets Roland resign from the Lobby during act 3 once The Man in the Pallid Mask is gone`](../../../packages/scenarios/src/curtain_call/curtain_call.test.ts#L240)
-    Test: [`packages/scenarios/src/curtain_call/curtain_call.test.ts › Curtain Call act 3 › refuses Roland the Lobby’s resign $when`](../../../packages/scenarios/src/curtain_call/curtain_call.test.ts#L259)
-    Test: [`packages/scenarios/src/curtain_call/curtain_call.test.ts › Curtain Call act 3 › ends with the resolution the investigators choose ($choice) once both resigned from the Lobby`](../../../packages/scenarios/src/curtain_call/curtain_call.test.ts#L274)
+    Test: [`packages/scenarios/src/curtain_call/curtain_call.test.ts › Curtain Call act 3 › refuses Roland the Lobby’s resign $when`](../../../packages/scenarios/src/curtain_call/curtain_call.test.ts#L262)
+    Test: [`packages/scenarios/src/curtain_call/curtain_call.test.ts › Curtain Call act 3 › ends with the resolution the investigators choose ($choice) once both resigned from the Lobby`](../../../packages/scenarios/src/curtain_call/curtain_call.test.ts#L276)
 - "If there are 6 unique [[Cultist]] enemies in the victory display, advance" (Uncovering the Conspiracy, The Midnight Masks act 1) counts unique (✷) Cultists only, so an Acolyte there doesn't count.
   Test: [`packages/engine/src/triggers.test.ts › objectives on the victory display › with $newcomer defeated, the act is $act`](../../../packages/engine/src/triggers.test.ts#L3857)
   - The app checks it whenever a card enters the victory display, by a defeat or by an effect such as a Parley.

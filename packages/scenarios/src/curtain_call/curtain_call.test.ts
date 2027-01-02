@@ -243,7 +243,9 @@ describe('Curtain Call act 3', () => {
 
     table.useCardAction(roland, lobby);
 
-    expect(table.state.investigators[0]).toMatchObject({ status: 'resigned' });
+    expect(table.state.investigators.find(({ id }) => id === roland)).toMatchObject({
+      status: 'resigned',
+    });
   });
 
   it.each<{ when: string; setUp: (table: PlayTable) => void }>([
@@ -251,6 +253,7 @@ describe('Curtain Call act 3', () => {
     {
       when: 'during act 3 with The Man in the Pallid Mask back in play',
       setUp: (table) => {
+        table.play(advanceAct);
         table.play({ type: 'DefeatEnemy', enemyId: theMan });
         table.play({ type: 'DefeatEnemy', enemyId: theMan });
         table.play({ type: 'SpawnEnemy', enemyId: theMan, at: balcony });
@@ -258,7 +261,6 @@ describe('Curtain Call act 3', () => {
     },
   ])('refuses Roland the Lobby’s resign $when', ({ setUp }) => {
     const table = started();
-    table.play(advanceAct);
     setUp(table);
     bothInTheLobby(table);
 
