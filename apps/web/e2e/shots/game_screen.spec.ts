@@ -2117,6 +2117,29 @@ test('the menu’s End the scenario asking with which resolution, Resolution 2 p
   await expect(end.getByRole('button', { name: 'End the scenario' })).toBeVisible();
 });
 
+test('the end of the scenario adding up the experience: the Ghoul Priest and the cleared Attic, plus the resolution’s bonus', async ({
+  page,
+  pictureOf,
+  isMobile,
+}) => {
+  test.skip(isMobile, SAME_ON_A_PHONE);
+  const resolution = page.locator('#resolution');
+  pictureOf(resolution);
+  await resumeImportedGame(page, 'Victory earned', victoryEarnedExport('Victory earned'));
+  await page.getByRole('button', { name: 'Menu' }).click();
+  await page.getByRole('button', { name: 'End the scenario' }).click();
+  const end = page.getByRole('alertdialog', { name: 'End the scenario with which resolution?' });
+  await end.getByRole('radio', { name: 'Resolution 2' }).check();
+  await end.getByRole('button', { name: 'End the scenario' }).click();
+
+  await resolution.getByRole('button', { name: 'Next' }).click();
+
+  const sum = resolution.getByRole('table', { name: 'Experience' });
+  await expect(sum.getByRole('row', { name: 'Ghoul Priest 2' })).toBeVisible();
+  await expect(sum.getByRole('row', { name: 'Attic 1' })).toBeVisible();
+  await expect(sum.getByRole('row', { name: 'Experience each 5' })).toBeVisible();
+});
+
 /**
  * Presses `map`'s Zoom in once and waits until `measured`, drawn on that map, keeps its width: a
  * press during the zoom's animation zooms from wherever it got to, which would leave the picture
