@@ -4,6 +4,7 @@ import {
   capitalise,
   commonWordPrefix,
   containsIgnoringCase,
+  escapeHtml,
   escapeRegExp,
   fileStem,
   numberedDuplicates,
@@ -171,5 +172,11 @@ describe('capitalise', () => {
     { name: 'keeps an empty string', text: '', expected: '' },
   ])('$name', ({ text, expected }) => {
     expect(capitalise(text)).toBe(expected);
+  });
+});
+
+describe('escapeHtml', () => {
+  it('escapes markup and double quotes', () => {
+    expect(escapeHtml('<a href="x">&</a>')).toBe('&lt;a href=&quot;x&quot;&gt;&amp;&lt;/a&gt;');
   });
 });

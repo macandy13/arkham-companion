@@ -27,16 +27,13 @@ describe('uiFiles', () => {
 
 describe('pictureCheck', () => {
   const ui = ['apps/web/src/screens/ActionRow.tsx'];
-  const plainTour: Tour = { concept: 'C.', questions: [], stops: [], evidence: [], rest: [] };
+  const plainTour: Tour = { concept: 'C.', questions: [], pictures: [] };
   const advanceMenu: SpotlightBehaviour = {
     texts: ['Advance to {{card}}'],
     test: 'play_act.spec.ts › advance the act',
     pictures: [{ device: 'desktop', changed: true, after: 'spotlight/after-act-6.png' }],
   };
-  const tourWithGolden: Tour = {
-    ...plainTour,
-    stops: [{ title: 'Menu', text: 'T.', code: [], picture: 'play_act.spec.ts/advance.png' }],
-  };
+  const tourWithGolden: Tour = { ...plainTour, pictures: ['play_act.spec.ts/advance.png'] };
   const tourWithReason: Tour = { ...plainTour, noPicture: 'a rename, the screen looks the same' };
 
   const rewritten = (picture: string) => picture === 'play_act.spec.ts/advance.png';
