@@ -6,6 +6,7 @@ import { VitePWA } from 'vite-plugin-pwa';
 import { MARK_COLOURS } from './src/brand/appMark';
 import { appShellNavigation } from './src/pwa/appShellNavigation';
 import { cardImageCaching } from './src/pwa/cardImageCaching';
+import { guideCaching } from './src/pwa/guideCaching';
 
 const base = process.env.VITE_BASE ?? '/';
 
@@ -68,7 +69,7 @@ export default defineConfig(({ mode }) => ({
         globPatterns: ['**/*.{js,css,html,woff2,svg,webp}'],
         // The design prototypes change while they are discussed; precached, a phone keeps showing an old copy.
         globIgnores: ['prototype/**'],
-        runtimeCaching: [cardImageCaching],
+        runtimeCaching: [cardImageCaching, guideCaching],
       },
       manifest: {
         name: 'Arkham Companion',

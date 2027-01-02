@@ -12,6 +12,7 @@ import { ProposedChanges, confirmedCommands, useDescribeCommand } from './Propos
 import './campaign_dialogs.css';
 import { ModalDialog } from '../screens/ModalDialog';
 import { ChoiceRows } from '../screens/ChoiceRows';
+import { StoryPassage } from '../story/StoryPassage';
 
 /**
  * The end of a scenario in two steps (MC1.6c, design: docs/product.md "Campaign screen"). First
@@ -22,7 +23,8 @@ import { ChoiceRows } from '../screens/ChoiceRows';
  * Then "Into the campaign log": what that resolution writes, grouped like the log page, with the
  * steps the players do at the table. A defeat by damage and horror at once, or a story card one of
  * several investigators earns, asks the players to pick; the first option is picked until they do.
- * The app shows no guide text, so both steps name the part to read aloud. Writing hands the
+ * Both steps name the part of the guide to read aloud; with story text on in Settings, the second
+ * shows the passage itself instead where the app knows its guide (`StoryPassage`). Writing hands the
  * resolution and the confirmed commands to `onWrite`; "Not yet" leaves the game as it is. Without
  * a campaign (`PendingResolution.campaignId`) the second step only lists the steps and closes.
  * `failed` says the last write was refused, so the log is unchanged.
@@ -84,7 +86,15 @@ export function ResolutionDialog({
               : t(inCampaign ? 'resolution.title' : 'resolution.standaloneTitle')}
         </h2>
       </hgroup>
-      <p>{readAloud(t, outcome)}</p>
+      {step === 'read' ? (
+        <StoryPassage
+          scenarioId={resolution.scenarioId}
+          outcome={outcome}
+          fallback={<p>{readAloud(t, outcome)}</p>}
+        />
+      ) : (
+        <p>{readAloud(t, outcome)}</p>
+      )}
       <form
         onSubmit={(event) => {
           event.preventDefault();
