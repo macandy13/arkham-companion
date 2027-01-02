@@ -17,6 +17,8 @@ import {
   investigatorId,
   newGame,
   PlayTable,
+  rememberThat,
+  rememberedOf,
   onlyCopy,
   placeTokens,
   trait,
@@ -371,5 +373,65 @@ describe('an objective on the tokens of a location', () => {
     placed.play(placeTokens(act, 'clue', 1));
 
     expect(objectivePoints(table, placed, [])).toBe(0);
+  });
+});
+
+describe('an objective on facts the table remembers', () => {
+  const library = instanceId('library');
+  /** "[action] Remember that you found the process.", as the Great Library's test does on a pass. */
+  const libraryOfTheProcess = blankLocation('library', {
+    actions: [{ effects: [rememberThat('found_the_process')] }],
+  });
+  /** "Objective – If the table remembers that you found the process, advance." */
+  const theTasks = blankAct('restricted_access', {
+    abilities: [
+      {
+        window: { on: 'remembered' },
+        condition: { kind: 'valueOf', value: rememberedOf('found_the_process'), min: 1 },
+        effects: [advanceAct()],
+      },
+    ],
+  });
+  /** Alice in the hall, next to the library, with `act` current and `next` after it. */
+  const aliceNextToTheLibrary = (act: CardStats, next = blankAct('next_act')) =>
+    PlayTable.start(
+      newGame()
+        .withLocation(hall, blankLocation('hall'), { revealed: true })
+        .withLocation(library, libraryOfTheProcess, { revealed: true })
+        .withConnection(hall, library)
+        .withAct(instanceId('act'), act)
+        .withAct(instanceId('next_act'), next)
+        .withInvestigator(alice, { locationId: hall }),
+    );
+
+  it('makes the library an objective location while the act waits for its fact', () => {
+    expect(actObjective(aliceNextToTheLibrary(theTasks))).toEqual({
+      locations: [{ code: cardCode('library') }],
+      enemies: [],
+    });
+  });
+
+  it('scores the fact remembered at 50', () => {
+    const table = aliceNextToTheLibrary(theTasks);
+    const remembered = table.fork();
+    remembered.play({
+      type: 'AddReminder',
+      on: 'table',
+      text: 'found_the_process',
+      textIsKey: true,
+      ends: 'scenario',
+    });
+
+    // 50 for the fact; the act advancing on it is the look ahead's own progress.
+    expect(objectivePoints(table, remembered, [])).toBe(50);
+  });
+
+  it('charges nothing for the facts the next act waits for when the act advances', () => {
+    const table = aliceNextToTheLibrary(blankAct('exploring'), theTasks);
+    const advanced = table.fork();
+    // PlayTable has no verb to advance the act outside its clue spend.
+    advanced.play({ type: 'Advance', deck: 'act' });
+
+    expect(objectivePoints(table, advanced, [])).toBe(0);
   });
 });

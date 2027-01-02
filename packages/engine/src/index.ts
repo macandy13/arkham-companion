@@ -13,6 +13,7 @@ export * from './modifiers';
 export * from './scopes';
 export * from './restrictions';
 export type { Reminder, ReminderEnd, ReminderHolder, WordedReminder } from './reminders';
+export { isRemembered } from './reminders';
 export type { ReminderTrigger } from './reminders_due';
 export * from './action_costs';
 export type { CostWhileHere } from './costs_while_here';
