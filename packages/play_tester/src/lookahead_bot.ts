@@ -177,7 +177,9 @@ export function progress(
   { escaping = false, retreating = false }: { escaping?: boolean; retreating?: boolean } = {},
 ): number {
   if (after.resolution !== undefined) return POINTS.resolution;
-  const defeated = after.investigators.some(({ status }) => status === 'defeated');
+  const defeated = before.investigators.some(
+    ({ id, status }) => status === 'active' && after.investigator(id).status === 'defeated',
+  );
   if (over(after) && !(retreating && !defeated)) return POINTS.eliminated;
   const advanced = (type: Event['type']) => events.filter((event) => event.type === type).length;
   const clues = (board: BoardView) =>
