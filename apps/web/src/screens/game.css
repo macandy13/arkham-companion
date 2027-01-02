@@ -1741,7 +1741,6 @@
     [data-part='connections'][data-compact]
     > button[data-icon]::before {
     order: 0;
-    color: var(--color-text);
   }
 
   #board[data-view='map']

@@ -266,7 +266,8 @@
   width: var(--card-dialog-lower-size);
   height: var(--card-dialog-lower-size);
   margin: auto;
-  background: currentcolor;
+  background: var(--icon-paint);
+  filter: var(--icon-relief);
   mask: url('./icons/lay_down.svg') center / contain no-repeat;
 }
 

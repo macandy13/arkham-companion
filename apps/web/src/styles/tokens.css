@@ -487,7 +487,6 @@
     rgb(6 8 8 / 94%) 72%,
     transparent 76%
   );
-  --color-action-icon: #ffc36a;
   /* The round portrait of whose turn it is, or who may start one, in the turn dock (TurnDock). */
   --turn-portrait-size: 2.5rem;
   /* Next in the status row while it is the step to take: the turn dock's gem in small. */
@@ -1118,6 +1117,20 @@
   --stat-icon-size: 0.875rem;
   /* An icon on an icon button (`button[data-icon]` in base.css). */
   --icon-size: 1.25rem;
+  /*
+   * The bronze an icon is cast in (MD.15a), the metal of the tentacle ornaments: a light catching its
+   * upper edge, a dark lip under it, so the stroke stands off the table. The icon's
+   * file only gives its shape (the mask); these paint it.
+   */
+  --icon-paint: linear-gradient(160deg, #f6e0a8, #c8944e 38%, #6b4420 68%, #dcae6c);
+  --icon-relief: drop-shadow(0 1px 0 rgb(0 0 0 / 85%))
+    drop-shadow(0 -0.6px 0 rgb(255 236 190 / 55%));
+  /*
+   * On paper the light bronze fades into the page, so there it is a dark, old bronze, pressed into
+   * the paper: the page's light shows under its lower edge instead of a shadow.
+   */
+  --icon-paint-on-paper: linear-gradient(160deg, #8a5a26, #5a3512 45%, #2e1a08 75%, #6e4518);
+  --icon-relief-on-paper: drop-shadow(0 1px 0 rgb(255 248 230 / 60%));
   /* An ally's slim row under the investigator's card (AllyRows) and the token faces in it. */
   --ally-row-height: 2.25rem;
   /*
