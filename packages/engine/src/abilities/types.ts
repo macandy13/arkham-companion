@@ -578,7 +578,8 @@ export type EachInPlayRef = {
    * Only cards with a number of keys on them in range (`keysOnCard`), with `key` only that key:
    * "each [[Sanctum]] location with a key on it" is `{ min: 1 }`, "the Vault of Riches with the
    * purple key" `{ key: 'purple', min: 1 }` (Into the Maelstrom). Keys an investigator controls are
-   * on no card.
+   * on no card. A face-down key counts too, even for `key`: no card names a key that only ever lies
+   * face down, and the Vault's purple key is placed by whoever controls it, so face up.
    */
   keys?: { key?: Key } & StatRange;
   /**
