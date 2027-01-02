@@ -42,3 +42,12 @@ export async function showStoryText(page: Page): Promise<void> {
 export async function placeInvestigators(page: Page, place: InvestigatorPlace): Promise<void> {
   await storeSettings(page, { investigatorPlace: place });
 }
+
+/**
+ * Stores the default settings with what the game did and refusals told on pages rather than
+ * pinned to the table as notes (`Settings.changesShown`) before the page loads, as if the players
+ * had picked "Show as page" in Settings.
+ */
+export async function showChangesAsPages(page: Page): Promise<void> {
+  await storeSettings(page, { changesShown: 'page' });
+}
