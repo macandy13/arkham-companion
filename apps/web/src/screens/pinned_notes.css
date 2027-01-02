@@ -112,11 +112,8 @@
 
 /*
  * A refusal (MT.5): the reason in the red ink of a change that hurts, the control pressed ringed in
- * it too, and a shorter time, as it only says why nothing happened.
+ * it too.
  */
-[data-part='pinned-notes'][data-tone='refusal'] {
-  --pinned-notes-closes: var(--pinned-refusal-closes);
-}
 
 /* The slip is paper whatever the table, so its ink is the paper's red. */
 [data-part='pinned-notes'][data-tone='refusal'] [data-bubble='note'] > p {
