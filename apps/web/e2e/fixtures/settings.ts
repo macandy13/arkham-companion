@@ -1,5 +1,21 @@
 import type { Page } from '@playwright/test';
-import { DEFAULT_SETTINGS, SETTINGS_STORAGE_KEY } from '../../src/settings/settings';
+import {
+  DEFAULT_SETTINGS,
+  type InvestigatorPlace,
+  SETTINGS_STORAGE_KEY,
+  type Settings,
+} from '../../src/settings/settings';
+
+/** Stores the default settings with `changes` before the page loads, as if set in Settings. */
+async function storeSettings(page: Page, changes: Partial<Settings>): Promise<void> {
+  const stored = JSON.stringify({ ...DEFAULT_SETTINGS, ...changes });
+  await page.addInitScript(
+    ({ key, value }) => {
+      localStorage.setItem(key, value);
+    },
+    { key: SETTINGS_STORAGE_KEY, value: stored },
+  );
+}
 
 /**
  * Stores the default settings with `packCodes` as the player's collection before the page
@@ -8,13 +24,7 @@ import { DEFAULT_SETTINGS, SETTINGS_STORAGE_KEY } from '../../src/settings/setti
  * would offer too, leaves the picture alone.
  */
 export async function ownPacks(page: Page, packCodes: readonly string[]): Promise<void> {
-  const stored = JSON.stringify({ ...DEFAULT_SETTINGS, ownedPacks: packCodes });
-  await page.addInitScript(
-    ({ key, value }) => {
-      localStorage.setItem(key, value);
-    },
-    { key: SETTINGS_STORAGE_KEY, value: stored },
-  );
+  await storeSettings(page, { ownedPacks: packCodes });
 }
 
 /**
@@ -22,28 +32,13 @@ export async function ownPacks(page: Page, packCodes: readonly string[]): Promis
  * before the page loads, as if the players had turned it on in Settings.
  */
 export async function showStoryText(page: Page): Promise<void> {
-  const stored = JSON.stringify({ ...DEFAULT_SETTINGS, storyText: 'guide' });
-  await page.addInitScript(
-    ({ key, value }) => {
-      localStorage.setItem(key, value);
-    },
-    { key: SETTINGS_STORAGE_KEY, value: stored },
-  );
+  await storeSettings(page, { storyText: 'guide' });
 }
 
 /**
  * Stores the default settings with the investigators kept at `place` on a screen held sideways
  * (`Settings.investigatorPlace`) before the page loads, as if the players had picked it in Settings.
  */
-export async function placeInvestigators(
-  page: Page,
-  place: (typeof DEFAULT_SETTINGS)['investigatorPlace'],
-): Promise<void> {
-  const stored = JSON.stringify({ ...DEFAULT_SETTINGS, investigatorPlace: place });
-  await page.addInitScript(
-    ({ key, value }) => {
-      localStorage.setItem(key, value);
-    },
-    { key: SETTINGS_STORAGE_KEY, value: stored },
-  );
+export async function placeInvestigators(page: Page, place: InvestigatorPlace): Promise<void> {
+  await storeSettings(page, { investigatorPlace: place });
 }
