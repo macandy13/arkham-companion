@@ -112,6 +112,7 @@ export type { AssetLimits } from './assets';
 export {
   isKeyColour,
   keyPlace,
+  KEY_COLOURS,
   keysControlledBy,
   keysOnCard,
   sameKeyPlace,
