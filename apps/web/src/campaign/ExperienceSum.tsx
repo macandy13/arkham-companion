@@ -30,8 +30,7 @@ export function experienceSum(changes: readonly ProposedChange[]): ExperienceSum
   const { from } = award;
   if (from === undefined) return { printed: award.amount, perCard: 0, total: award.amount };
   return {
-    // A step that counts only cards elsewhere (`perCardIn`) has no victory display to show.
-    ...((from.victory.length > 0 || from.perCard === 0) && { victory: from.victory }),
+    ...(from.victory && { victory: from.victory }),
     printed: from.printed,
     perCard: from.perCard,
     total: award.amount,

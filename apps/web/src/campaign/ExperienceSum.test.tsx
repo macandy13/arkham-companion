@@ -121,7 +121,7 @@ describe('experienceSum', () => {
             type: 'AwardXp',
             code: roland,
             amount: 3,
-            from: { printed: 0, victory: [], perCard: 3 },
+            from: { printed: 0, perCard: 3 },
           },
         },
       ] satisfies ProposedChange[],

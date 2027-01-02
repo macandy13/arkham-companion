@@ -43,7 +43,8 @@ export type XpAccount = 'earned' | 'spent';
  */
 export interface XpEarnedFrom {
   readonly printed: number;
-  readonly victory: readonly VictoryPointCard[];
+  /** Absent when the step doesn't count the victory display, empty when it found nothing there. */
+  readonly victory?: readonly VictoryPointCard[];
   readonly perCard: number;
 }
 
