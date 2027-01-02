@@ -117,8 +117,6 @@ export function conditionHolds(
     }
     case 'campaignMode':
       return state.campaign !== undefined;
-    case 'playerCount':
-      return (condition.min ?? 0) <= playerCount && playerCount <= (condition.max ?? Infinity);
     case 'suppliesUnknown':
       return state.campaign === undefined && state.meta.withoutSupplies !== true;
     case 'allOf':

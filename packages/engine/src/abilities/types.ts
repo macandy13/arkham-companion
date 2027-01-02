@@ -1162,12 +1162,6 @@ export type AbilityCondition =
    */
   | { kind: 'campaignMode' }
   /**
-   * The game began with a number of investigators in the range (`GameMeta.playerCount`), whoever
-   * has left it since, as per-investigator values count them: "Location Placement (Act 2)",
-   * adjusted for the number of players (Into the Maelstrom's act 1b, `startedWithInvestigators`).
-   */
-  | { kind: 'playerCount'; min?: number; max?: number }
-  /**
    * The game can't tell what the investigators carry: a standalone game whose guide leaves their
    * supplies to them (`GameMeta.withoutSupplies` unset), so a card that checks them asks.
    */

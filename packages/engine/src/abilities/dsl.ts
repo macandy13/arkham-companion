@@ -3351,14 +3351,6 @@ export function crossOffSupply(supply: SupplyId, who: RelativeInvestigator = you
   return { type: 'CrossOffSupply', investigatorId: who, supply };
 }
 
-/**
- * The game began with exactly `count` investigators (`playerCount` condition), for a card whose
- * layout or effect the campaign guide adjusts for the number of players.
- */
-export function startedWithInvestigators(count: number): AbilityCondition {
-  return { kind: 'playerCount', min: count, max: count };
-}
-
 /** "…, he or she … suffers 1 physical trauma" without a defeat (`SufferTrauma`), nothing in a standalone game. */
 export function sufferTrauma(trauma: TraumaKind): AbilityEffect {
   return { type: 'SufferTrauma', investigatorId: you(), trauma };

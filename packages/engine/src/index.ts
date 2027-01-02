@@ -411,7 +411,6 @@ export {
   crossOffSupply,
   recordInYourSupplies,
   sufferTrauma,
-  startedWithInvestigators,
   suppliesUnknown,
   ifNoCandidate,
   afterNthTokenPlaced,

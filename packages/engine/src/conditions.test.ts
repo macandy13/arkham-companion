@@ -24,7 +24,6 @@ import {
   lead,
   playAreaOf,
   setAside,
-  startedWithInvestigators,
   statOf,
   tokensOn,
   encounterDeck,
@@ -615,45 +614,5 @@ describe('an effect on each card in play at your location', () => {
     expect(after.cards[hallCultist]?.tokens.doom).toBe(1);
     expect(after.cards[studyCultist]?.tokens.doom ?? 0).toBe(0);
     expect(after.cards[setAsideCultist]?.tokens.doom ?? 0).toBe(0);
-  });
-});
-
-describe('a condition on the number of investigators who began the game', () => {
-  /** "Revelation – If the game began with 2 investigators, take 1 horror." */
-  const omenCard = blankTreachery('omen', {
-    abilities: [ifCondition(startedWithInvestigators(2), whenRevealed(direct(takeHorror(1))))],
-  });
-  const aliceAtTheHall = newGame()
-    .withLocation(hall, blankLocation('hall'), { revealed: true })
-    .withInvestigator(alice, { locationId: hall })
-    .withCard(omen, omenCard, encounterDeck);
-
-  it.each([
-    { game: 'alice alone', builder: aliceAtTheHall, horror: 0 },
-    {
-      game: 'alice and bob',
-      builder: aliceAtTheHall.withInvestigator(bob, { locationId: hall }),
-      horror: 1,
-    },
-  ])('gives alice $horror horror in a game of $game', ({ builder, horror }) => {
-    const { context, state } = builder.start();
-
-    const after = stateAfter(context, state, aliceDraws, resolveRevelation('omen'));
-
-    expect(tokensOf(after, alice).horror).toBe(horror);
-  });
-
-  it('still counts bob once he has resigned', () => {
-    const { context, state } = aliceAtTheHall.withInvestigator(bob, { locationId: hall }).start();
-
-    const after = stateAfter(
-      context,
-      state,
-      { type: 'Resign', investigatorId: bob, immediately: true },
-      aliceDraws,
-      resolveRevelation('omen'),
-    );
-
-    expect(tokensOf(after, alice).horror).toBe(1);
   });
 });
