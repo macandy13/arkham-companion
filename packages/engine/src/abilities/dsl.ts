@@ -1,5 +1,5 @@
 import type { ScaledValue, TokenAmount, Trait } from '../cards';
-import type { FloodChange, FloodedFilter } from '../flood';
+import { NEVER_FLOODED, type FloodChange, type FloodedFilter } from '../flood';
 import type {
   Advance,
   ChangeChaosBag,
@@ -2653,6 +2653,15 @@ export function healEnemy(enemy: InstanceId | RelativeCard, amount: number | 'al
  */
 export function remember(card: RelativeCard, mark: CardMark): AbilityEffect {
   return { type: 'MarkCard', cardId: card, mark };
+}
+
+/**
+ * "For the remainder of the game, this location cannot be flooded" (Into the Maelstrom's
+ * Sanctums): marks `card` (`NEVER_FLOODED`), so no flood change raises it from then on. It changes
+ * no level itself; the Sanctums unflood first (`changeFloodLevel('unflooded', …)`).
+ */
+export function cannotBeFloodedForTheRestOfTheGame(card: RelativeCard): AbilityEffect {
+  return remember(card, NEVER_FLOODED);
 }
 
 /** "Ready it" (`ReadyCard`), an enemy or an asset; a card that is ready already stays as it is. */
