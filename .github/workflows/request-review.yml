@@ -1,0 +1,86 @@
+name: Request review
+
+# Requests the owner's review on a PR that waits for them (the merge gate's `needs-owner` label)
+# once it is ready: its screenshots are ready (no golden redraw pending, the review tour's
+# `pictures` status a success) and its CI has passed. The merge gate's own `gate` check is left
+# out, since it waits for that very review. Code in packages/pr_facts/src/review_ready.ts; see
+# docs/automation.md, "Review queue".
+#
+# It runs whenever one of the PR's workflows finishes, as whichever finishes last finds the PR
+# ready. The review tour's run after the PR preview runs on the default branch, so its event names
+# no PR; that run dispatches this workflow with the PR's number instead. Both triggers run this
+# file and its code from the default branch and never check out the PR's code, so a PR can't ask
+# for a review early. Asked once per PR; the owning session asks again after a round of comments.
+
+on:
+  workflow_run:
+    workflows: [CI, PR title, PR preview, PR quality, Carddata check, Review tour]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: Number of the PR to request the owner's review on once it is ready
+        required: true
+
+permissions:
+  contents: read
+  checks: read
+  statuses: read
+  pull-requests: write
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  request:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.pull_requests[0].number != '')
+    # Queued, not cancelled: two workflows finishing together both read the PR, and the second
+    # finds the review already requested.
+    concurrency:
+      group: request-review-${{ inputs.pr || github.event.workflow_run.pull_requests[0].number }}
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PR: ${{ inputs.pr || github.event.workflow_run.pull_requests[0].number }}
+      OWNER: ${{ github.repository_owner }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          sparse-checkout: packages/pr_facts
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      # The PR as it is now, not as the event saw it: a newer push or the bot's goldens commit may
+      # have moved the head since.
+      - run: |
+          gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" > "$RUNNER_TEMP/pr.json"
+          jq -e '.state == "open" and (.draft | not) and .user.login == "arkham-claude[bot]"
+            and any(.labels[]; .name == "needs-owner")' "$RUNNER_TEMP/pr.json" > /dev/null || {
+            echo "::notice::#$PR doesn't wait for the owner's review (closed, a draft, not the bot's, or no needs-owner label)."
+            exit 0
+          }
+          asked=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/events?per_page=100" \
+            --jq "[.[] | select(.event == \"review_requested\" and .requested_reviewer.login == \"$OWNER\")] | length")
+          if [ "$asked" != 0 ]; then
+            echo "::notice::The owner's review on #$PR was requested before."
+            exit 0
+          fi
+          head=$(jq -r .head.sha "$RUNNER_TEMP/pr.json")
+          gh api "repos/$GITHUB_REPOSITORY/commits/$head/check-runs?per_page=100" > "$RUNNER_TEMP/checks.json"
+          gh api "repos/$GITHUB_REPOSITORY/commits/$head/status?per_page=100" > "$RUNNER_TEMP/status.json"
+          set +e
+          waiting=$(node packages/pr_facts/src/review_ready_cli.ts --pr "$RUNNER_TEMP/pr.json" \
+            --checks "$RUNNER_TEMP/checks.json" --status "$RUNNER_TEMP/status.json")
+          code=$?
+          set -e
+          if [ "$code" = 3 ]; then
+            echo "::notice::#$PR isn't ready for review yet: $(echo "$waiting" | paste -sd ';' - | sed 's/;/; /g')"
+            exit 0
+          fi
+          [ "$code" = 0 ] || exit "$code"
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pulls/$PR/requested_reviewers" -f "reviewers[]=$OWNER" --silent
+          echo "::notice::Requested the owner's review on #$PR."
