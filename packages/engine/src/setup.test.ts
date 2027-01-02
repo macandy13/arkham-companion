@@ -2658,83 +2658,66 @@ describe('compileSetup setAsideKeys with the black key on the underlined hideout
   });
 });
 
-describe('compileSetup setAsideKeys when at least some of several log entries hold', () => {
-  const intoTheMaelstrom = scenarioId('into_the_maelstrom');
-  const possessed = (key: string) =>
+describe('compileSetup when at least some of several log entries hold', () => {
+  const treasureHunt = scenarioId('treasure_hunt');
+  const found = (key: string) =>
     ({ kind: 'story', story: { kind: 'flag', key, value: true } }) as const;
-  const keysPossessed = [
-    possessed('possessTheKeyToYhanthlei'),
-    possessed('possessAMapOfYhanthlei'),
-    possessed('guardianOfYhanthleiIsDispatched'),
+  const findings = [
+    found('foundTheLantern'),
+    found('foundTheRope'),
+    found('foundTheMap'),
+    found('foundTheCompass'),
   ];
-  /** One face-down key more for each of the three entries the log holds: purple, then white, then black. */
+  /** One key more for each of the four findings the log holds, up to three: purple, then white, then black. */
   const def = makeDefinition({
-    id: intoTheMaelstrom,
-    setup: [
-      {
-        kind: 'when',
-        condition: { kind: 'atLeastOf', count: 1, conditions: keysPossessed },
-        then: [{ kind: 'setAsideKeys', keys: ['purple'], faceDown: true }],
-      },
-      {
-        kind: 'when',
-        condition: { kind: 'atLeastOf', count: 2, conditions: keysPossessed },
-        then: [{ kind: 'setAsideKeys', keys: ['white'], faceDown: true }],
-      },
-      {
-        kind: 'when',
-        condition: { kind: 'atLeastOf', count: 3, conditions: keysPossessed },
-        then: [{ kind: 'setAsideKeys', keys: ['black'], faceDown: true }],
-      },
-    ],
+    id: treasureHunt,
+    setup: [1, 2, 3].map((count, index) => ({
+      kind: 'when' as const,
+      condition: { kind: 'atLeastOf' as const, count, conditions: findings },
+      then: [
+        { kind: 'setAsideKeys' as const, keys: [(['purple', 'white', 'black'] as const)[index]!] },
+      ],
+    })),
   });
   const ctx = { cards: cardDbFrom([investigatorCardStats(roland)]), scenario: def };
+  const yes = { kind: 'flag', value: true } as const;
 
   it.each<{ log: string; story: CampaignLog['story']; keys: readonly Key[] }>([
-    { log: 'records none of the three', story: {}, keys: [] },
+    { log: 'records none of the four', story: {}, keys: [] },
+    { log: 'records only the lantern', story: { foundTheLantern: yes }, keys: ['purple'] },
     {
-      log: 'records only the key to Y’ha-nthlei',
-      story: { possessTheKeyToYhanthlei: { kind: 'flag', value: true } },
+      log: 'records the rope, and the map as not found',
+      story: { foundTheRope: yes, foundTheMap: { kind: 'flag', value: false } },
       keys: ['purple'],
     },
     {
-      log: 'records the map, and the guardian as not dispatched',
-      story: {
-        possessAMapOfYhanthlei: { kind: 'flag', value: true },
-        guardianOfYhanthleiIsDispatched: { kind: 'flag', value: false },
-      },
-      keys: ['purple'],
-    },
-    {
-      log: 'records the key and the guardian dispatched',
-      story: {
-        possessTheKeyToYhanthlei: { kind: 'flag', value: true },
-        guardianOfYhanthleiIsDispatched: { kind: 'flag', value: true },
-      },
+      log: 'records the lantern and the compass',
+      story: { foundTheLantern: yes, foundTheCompass: yes },
       keys: ['purple', 'white'],
     },
     {
-      log: 'records all three',
-      story: {
-        possessTheKeyToYhanthlei: { kind: 'flag', value: true },
-        possessAMapOfYhanthlei: { kind: 'flag', value: true },
-        guardianOfYhanthleiIsDispatched: { kind: 'flag', value: true },
-      },
+      log: 'records three of the four',
+      story: { foundTheLantern: yes, foundTheRope: yes, foundTheMap: yes },
       keys: ['purple', 'white', 'black'],
     },
-  ])('sets aside the face-down keys $keys when the log $log', ({ story, keys }) => {
+    {
+      log: 'records all four, still three keys',
+      story: { foundTheLantern: yes, foundTheRope: yes, foundTheMap: yes, foundTheCompass: yes },
+      keys: ['purple', 'white', 'black'],
+    },
+  ])('sets aside the keys $keys when the log $log', ({ story, keys }) => {
     const command = scenario.compileSetup(ctx, {
       seed: 1,
       investigators: [{ id: investigatorId('roland'), code: roland.code }],
       campaign: makeCampaignLog({
         investigators: [rolandMember],
         story,
-        scenarioIds: [intoTheMaelstrom],
+        scenarioIds: [treasureHunt],
         position: 0,
       }),
     });
 
-    expect([...(command.faceDownKeys ?? [])].sort()).toEqual([...keys].sort());
+    expect([...(command.keys ?? [])].sort()).toEqual([...keys].sort());
   });
 });
 

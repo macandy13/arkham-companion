@@ -195,9 +195,9 @@ export type LogCondition =
    */
   | { readonly kind: 'anyOf'; readonly conditions: readonly LogCondition[] }
   /**
-   * At least `count` of `conditions` hold: Into the Maelstrom sets aside one face-down key more for
-   * each of four keys the investigators possess, up to three, which the Campaign Guide asks as
-   * "if at least 3 of these 4 entries are recorded", "at least 2", "at least 1".
+   * At least `count` of `conditions` hold: Into the Maelstrom's setup counts how many of the four
+   * Campaign Log entries that give the investigators a key hold (four or three, exactly two,
+   * exactly one), one `when` step for each threshold.
    */
   | {
       readonly kind: 'atLeastOf';
