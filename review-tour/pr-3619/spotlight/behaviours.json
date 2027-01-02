@@ -1,0 +1,22 @@
+{
+  "head": "10eea2ccc660f9453789d4440d6bcb583183c63d",
+  "behaviours": [
+    {
+      "texts": [
+        "What the game did, moves and refused actions",
+        "Show as notification",
+        "Show as page",
+        "As a notification, each shows for a few seconds on a note beside what it changed or the button pressed, and a tap on a note opens the whole page. As a page, it waits for Done. Jobs at the table, cards drawn and questions always come on pages."
+      ],
+      "test": "game_screen.spec.ts › each table with its own playmat › the house map on the Night and brass table",
+      "tablet": {
+        "before": "before-spotlight-5270e11b7df01d3e6458-e7825c31aebe59441a79-0-3.png",
+        "after": "after-spotlight-5270e11b7df01d3e6458-e7825c31aebe59441a79-0-3.png"
+      },
+      "phone": {
+        "before": "before-spotlight-phone-a67bb132fb446797a059-ede97cb7812d8a8fff0f-0-3.png",
+        "after": "after-spotlight-phone-a67bb132fb446797a059-ede97cb7812d8a8fff0f-0-3.png"
+      }
+    }
+  ]
+}
