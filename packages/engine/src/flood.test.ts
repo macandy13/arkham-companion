@@ -406,6 +406,15 @@ describe('a flood level raised or lowered (the floodChanged window)', () => {
     },
   );
 
+  it('places no more doom on the Chamber after an increase of the fully flooded Harbour', () => {
+    const table = withTheHarbourFlooded();
+    table.play({ type: 'ChangeFloodLevel', locationId: harbour, change: 'full' });
+
+    table.play({ type: 'ChangeFloodLevel', locationId: harbour, change: 'increase' });
+
+    expect(table.board.location(chamber).doom).toBe(2);
+  });
+
   it.each<{ change: FloodChange; act: string }>([
     { change: 'decrease', act: 'the_deep' },
     { change: 'increase', act: 'drain_the_city' },
