@@ -13,9 +13,7 @@ export async function readPinnedNotes(
   text?: string | RegExp,
 ): Promise<void> {
   const notes = page.getByRole('complementary', { name: kicker });
-  await expect(
-    text === undefined ? notes.first() : notes.getByRole('button', { name: text }),
-  ).toBeVisible();
+  await expect(text === undefined ? notes.first() : notes.getByText(text).first()).toBeVisible();
   await expect(async () => {
     if ((await notes.count()) > 0) await page.locator('body').dispatchEvent('pointerdown');
     await expect(notes).toHaveCount(0, { timeout: 500 });

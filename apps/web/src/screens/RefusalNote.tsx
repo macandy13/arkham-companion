@@ -33,7 +33,8 @@ export function RefusalNote({
   onUnpinnable: () => void;
 }) {
   const { t, i18n } = useTranslation();
-  const [note, setNote] = useState<Note>();
+  // Numbered, so a refusal that follows while one shows starts its own time and watch.
+  const [shown, setShown] = useState<{ note: Note; count: number }>();
   const reason = rejectionText(t, i18n.language, board, rejection);
   const unpinnable = useRef(onUnpinnable);
   useEffect(() => {
@@ -48,7 +49,7 @@ export function RefusalNote({
         unpinnable.current();
         return;
       }
-      setNote({
+      const note: Note = {
         anchor: {
           key: control,
           box: () => control.getBoundingClientRect(),
@@ -56,14 +57,16 @@ export function RefusalNote({
         },
         lines: [reason],
         origins: [],
-      });
+      };
+      setShown((before) => ({ note, count: (before?.count ?? 0) + 1 }));
     });
     return () => cancelAnimationFrame(frame);
-  }, [pressed, reason]);
-  if (note === undefined) return null;
+  }, [pressed, reason, rejection]);
+  if (shown === undefined) return null;
   return (
     <NotesOnTable
-      notes={[note]}
+      key={shown.count}
+      notes={[shown.note]}
       kicker={t('toast.label')}
       ms={REFUSAL_NOTE_MS}
       tone="refusal"

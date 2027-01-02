@@ -115,17 +115,38 @@ describe('usePressedControl', () => {
     document.body.replaceChildren();
   });
 
-  it('remembers the button a press landed in, and keeps it through a tap on plain text', () => {
+  it('remembers the button a press landed in, as a key press on it would', () => {
     const next = document.createElement('button');
     const label = document.createElement('span');
     next.append(label);
+    document.body.append(next);
+    const { result } = renderHook(() => usePressedControl());
+
+    fireEvent.pointerDown(label);
+
+    expect(result.current()).toBe(next);
+  });
+
+  it('remembers the pawn a drag started on, a picture rather than a control', () => {
+    const pawn = document.createElement('span');
+    pawn.setAttribute('role', 'img');
+    document.body.append(pawn);
+    const { result } = renderHook(() => usePressedControl());
+
+    fireEvent.pointerDown(pawn);
+
+    expect(result.current()).toBe(pawn);
+  });
+
+  it('forgets the button pressed earlier once a press lands on plain text', () => {
+    const next = document.createElement('button');
     const text = document.createElement('p');
     document.body.append(next, text);
     const { result } = renderHook(() => usePressedControl());
 
-    fireEvent.pointerDown(label);
-    fireEvent.click(text);
+    fireEvent.pointerDown(next);
+    fireEvent.pointerDown(text);
 
-    expect(result.current()).toBe(next);
+    expect(result.current()).toBeUndefined();
   });
 });
