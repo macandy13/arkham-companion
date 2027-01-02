@@ -4,6 +4,7 @@ import {
   type CardDb,
   type ScenarioDefinition,
 } from '@arkham/engine';
+import type { CampaignGuide } from './campaign_guide';
 import { brethrenOfAsh } from './brethren_of_ash/campaign';
 import { childrenOfBlood } from './children_of_blood/campaign';
 import { twilightEstateCards } from './disappearance_at_the_twilight_estate/cards';
@@ -122,6 +123,7 @@ import { returnToWhereDoomAwaitsCards } from './return_to_where_doom_awaits/card
 import { returnToWhereDoomAwaits } from './return_to_where_doom_awaits/scenario';
 import { returnToLostInTimeAndSpaceCards } from './return_to_lost_in_time_and_space/cards';
 import { returnToLostInTimeAndSpace } from './return_to_lost_in_time_and_space/scenario';
+import { FORGOTTEN_AGE_GUIDE } from './the_forgotten_age/guide';
 import { returnToTheForgottenAge, theForgottenAge } from './the_forgotten_age/campaign';
 import { doomOfEztliCards } from './the_doom_of_eztli/cards';
 import { theDoomOfEztli } from './the_doom_of_eztli/scenario';
@@ -197,6 +199,12 @@ export interface PlayableCampaign {
     readonly textKey: string;
     readonly packCodes: readonly string[];
   };
+  /**
+   * Where the story passages of the campaign's scenarios are in its official guide, for the app to
+   * show them. Left out until a campaign's passages are entered (milestone MN, #2539); the Return
+   * to version has none, as FFG publishes no guide for the Return to boxes.
+   */
+  readonly guide?: CampaignGuide;
 }
 
 /** Every playable scenario, in campaign order. */
@@ -511,6 +519,7 @@ export const CAMPAIGNS: readonly PlayableCampaign[] = [
   {
     definition: theForgottenAge,
     textKey: 'theForgottenAge',
+    guide: FORGOTTEN_AGE_GUIDE,
     // The Forgotten Age's deluxe box and its six Mythos packs; its campaign expansion reprints them.
     // The Return to box is listed too, as with Night of the Zealot.
     packCodes: ['tfa', 'tof', 'tbb', 'hote', 'tcoa', 'tdoy', 'sha', 'tfac', 'rttfa'],

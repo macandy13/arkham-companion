@@ -1,6 +1,7 @@
 export const PACKAGE_NAME = '@arkham/scenarios';
 
 export { CAMPAIGNS, SCENARIOS, type PlayableCampaign, type PlayableScenario } from './registry';
+export type { CampaignGuide, GuidePassage, ScenarioPassages } from './campaign_guide';
 
 export {
   attachableCards,

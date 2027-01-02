@@ -87,6 +87,15 @@ type SmallPages = (typeof SMALL_PAGES)[number];
 export const CHANGES_SHOWN = ['pinned', 'page'] as const;
 type ChangesShown = (typeof CHANGES_SHOWN)[number];
 
+/**
+ * How the app gives the story passages of the campaign guide (milestone MN): it names the part to
+ * read aloud from the players' own guide (`name`), or shows the passage itself (`guide`), cut out
+ * of FFG's guide PDF, which it downloads to the device the first time (`StoryPassage`). Off by
+ * default, since the download is large.
+ */
+export const STORY_TEXTS = ['name', 'guide'] as const;
+type StoryText = (typeof STORY_TEXTS)[number];
+
 /** The seconds a page closing by itself waits, none for one that waits for Done. */
 export function closingSeconds(closing: PageClosing): number | undefined {
   return { never: undefined, after10: 10, after30: 30 }[closing];
@@ -120,6 +129,7 @@ export interface Settings {
   readonly pagesClose: PageClosing;
   readonly smallPages: SmallPages;
   readonly changesShown: ChangesShown;
+  readonly storyText: StoryText;
 }
 
 /** Defaults for a fresh device; a dark table because the app is used at a dim one. */
@@ -136,6 +146,7 @@ export const DEFAULT_SETTINGS: Settings = {
   pagesClose: 'never',
   smallPages: 'blockBoard',
   changesShown: 'pinned',
+  storyText: 'name',
 };
 
 /**
@@ -190,6 +201,7 @@ function parseSettings(value: unknown): Settings {
     pagesClose: oneOf(PAGE_CLOSINGS, raw.pagesClose) ?? DEFAULT_SETTINGS.pagesClose,
     smallPages: oneOf(SMALL_PAGES, raw.smallPages) ?? DEFAULT_SETTINGS.smallPages,
     changesShown: oneOf(CHANGES_SHOWN, raw.changesShown) ?? DEFAULT_SETTINGS.changesShown,
+    storyText: oneOf(STORY_TEXTS, raw.storyText) ?? DEFAULT_SETTINGS.storyText,
   };
 }
 
