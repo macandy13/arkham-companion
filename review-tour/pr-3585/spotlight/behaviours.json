@@ -1,15 +1,4 @@
 {
-  "head": "ff4364d69ea56e7bf555fa136a5ea3d1fd072ec4",
-  "behaviours": [
-    {
-      "texts": [],
-      "test": "campaign_story.spec.ts › the story passage of a resolution from the campaign guide",
-      "goldens": 1,
-      "tablet": {
-        "before": "before-golden-screenshot_shots_campaign_story.spec.ts_the-story-passage-of-a-resolution-from-the-campaign-guide.png",
-        "after": "after-golden-screenshot_shots_campaign_story.spec.ts_the-story-passage-of-a-resolution-from-the-campaign-guide.png"
-      },
-      "phone": {}
-    }
-  ]
+  "head": "5a991e50989ba0d0b11a45aeccf08d7f070b8d4c",
+  "behaviours": []
 }
