@@ -6,12 +6,15 @@ import {
   locationOfCard,
   locationsMatching,
   matchesStats,
+  keysControlledBy,
   type AbilityCondition,
+  type CardAction,
   type CardCode,
   type CardFilter,
   type CardInstance,
   type Event,
   type InstanceId,
+  type Key,
   type PlayTable,
   type TokenKind,
   type Zone,
@@ -56,14 +59,62 @@ export function actObjective(table: PlayTable): ActObjective | undefined {
 
 /**
  * The locations in play on `table` whose card offers "[action] Resign." (In Too Deep's Railroad
- * Station, The Pit of Despair's Sealed Exit): where an escape by resigning leads.
+ * Station, The Pit of Despair's Sealed Exit): where an escape by resigning leads. A resign that asks
+ * for a key nobody holds ("If an investigator at Sealed Exit controls the green key: Resign") leads
+ * to the locations whose action hands that key out instead (the Altar to Dagon's green key), as
+ * the way out lies through them.
  */
 function resignLocations(table: PlayTable): CardFilter[] {
+  const exits = locationActions(table).filter(({ action }) => action.designator === 'resign');
+  const missing = exits.flatMap(({ action }) => missingKey(table, action) ?? []);
+  if (missing.length < exits.length) return exits.map(({ code }) => ({ code }));
+  return locationActions(table)
+    .filter(({ action }) =>
+      action.effects.some(
+        (effect) =>
+          effect.type === 'MoveKey' &&
+          effect.to.kind === 'investigator' &&
+          typeof effect.key === 'string' &&
+          missing.includes(effect.key),
+      ),
+    )
+    .map(({ code }) => ({ code }));
+}
+
+/** Each card action of the locations in play on `table`, with the location's code. */
+function locationActions(table: PlayTable): { code: CardCode; action: CardAction }[] {
   return table.board.locations.flatMap(({ id }) => {
     const code = table.state.cards[id]?.code;
-    const actions = code === undefined ? [] : (table.ctx.cards.get(code)?.actions ?? []);
-    return actions.some(({ designator }) => designator === 'resign') ? [{ code: code! }] : [];
+    if (code === undefined) return [];
+    return (table.ctx.cards.get(code)?.actions ?? []).map((action) => ({ code, action }));
   });
+}
+
+/**
+ * The key `action`'s condition asks an investigator to control ("controls the green key") while no
+ * investigator on `table` does, if any.
+ */
+function missingKey(table: PlayTable, action: CardAction): Key | undefined {
+  const { condition } = action;
+  if (condition?.kind !== 'valueOf' || condition.value.kind !== 'keys') return undefined;
+  const { key } = condition.value;
+  if (key === undefined) return undefined;
+  const held = table.board.investigators.some(({ id }) =>
+    keysControlledBy(table.state, id).includes(key),
+  );
+  return held ? undefined : key;
+}
+
+/**
+ * Whether the investigators on `table` can escape now: resigning advances the act
+ * (`resigningAdvancesAct`) and a resign location takes them without a key they still have to
+ * find. Until then the clues a key costs are still worth gathering.
+ */
+export function canEscape(table: PlayTable): boolean {
+  if (!resigningAdvancesAct(table)) return false;
+  return locationActions(table).some(
+    ({ action }) => action.designator === 'resign' && missingKey(table, action) === undefined,
+  );
 }
 
 /**

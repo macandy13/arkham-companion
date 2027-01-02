@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import {
   advanceAct,
   resignAction,
+  keysControlled,
+  you,
   whenEachUndefeatedInvestigatorResigned,
   atLocation,
   blankAct,
@@ -23,7 +25,7 @@ import {
   whenVictoryDisplayHolds,
   whenTokensOnSelf,
 } from '@arkham/engine';
-import { actAdvancesOnlyByHand, actObjective, objectivePoints } from './objective';
+import { actAdvancesOnlyByHand, actObjective, canEscape, objectivePoints } from './objective';
 
 const alice = investigatorId('alice');
 const hall = instanceId('hall');
@@ -159,6 +161,76 @@ describe('an escape by resigning', () => {
 
     // 100 for the escape; the act advancing is the look ahead's own progress, not the objective's.
     expect(objectivePoints(table, resigned, resigned.events.slice(logged))).toBe(100);
+  });
+});
+
+describe('an escape locked by a key', () => {
+  const exit = instanceId('exit');
+  const altar = instanceId('altar');
+  const square = instanceId('square');
+  /** "[action] If you control the green key: Resign.", as the Sealed Exit asks of an investigator there. */
+  const lockedExit = blankLocation('exit', {
+    actions: [
+      {
+        ...resignAction(),
+        condition: {
+          kind: 'valueOf',
+          value: keysControlled(you(), { key: 'green' }),
+          min: 1,
+        },
+      },
+    ],
+  });
+  /** "[action] Take control of the green key.", as the Altar to Dagon. */
+  const altarWithTheKey = blankLocation('altar', {
+    actions: [
+      {
+        effects: [
+          { type: 'MoveKey', key: 'green', to: { kind: 'investigator', investigatorId: you() } },
+        ],
+      },
+    ],
+  });
+  /**
+   * Alice in the square, next to the locked exit and the altar, the green key set aside; the act
+   * advances as she resigns.
+   */
+  const aliceBeforeTheLockedExit = () =>
+    PlayTable.start(
+      newGame()
+        .withLocation(square, blankLocation('square'), { revealed: true })
+        .withLocation(exit, lockedExit, { revealed: true })
+        .withLocation(altar, altarWithTheKey, { revealed: true })
+        .withConnection(square, exit)
+        .withConnection(square, altar)
+        .withAct(
+          instanceId('act'),
+          blankAct('the_escape', {
+            abilities: [whenEachUndefeatedInvestigatorResigned(advanceAct())],
+          }),
+        )
+        .withAct(instanceId('next_act'), blankAct('next_act'))
+        .withInvestigator(alice, { locationId: square })
+        .withSetAsideKeys(['green']),
+    );
+
+  it('leads to the altar while nobody holds the green key, and clues still count', () => {
+    const table = aliceBeforeTheLockedExit();
+
+    expect(actObjective(table)).toEqual({ locations: [{ code: 'altar' }], enemies: [] });
+    expect(canEscape(table)).toBe(false);
+  });
+
+  it('leads to the exit once alice holds the green key', () => {
+    const table = aliceBeforeTheLockedExit();
+    table.play({
+      type: 'MoveKey',
+      key: 'green',
+      to: { kind: 'investigator', investigatorId: alice },
+    });
+
+    expect(actObjective(table)).toEqual({ locations: [{ code: 'exit' }], enemies: [] });
+    expect(canEscape(table)).toBe(true);
   });
 });
 
