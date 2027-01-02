@@ -179,6 +179,36 @@ export function childrenOfBloodInterludeDueEvents(
 }
 
 /**
+ * The events of a Forgotten Age campaign on Easy with `team` that read its prologue with no
+ * supplies bought, so it waits for The Untamed Wilds.
+ */
+export function forgottenAgeStartedEvents(
+  campaignId: string,
+  team: readonly LoggedInvestigator[],
+): unknown[] {
+  const started = zealotStarted(campaignId, team) as Record<string, unknown>;
+  return [
+    {
+      ...started,
+      definitionId: 'the-forgotten-age',
+      scenarioIds: [
+        'the-untamed-wilds',
+        'the-doom-of-eztli',
+        'threads-of-fate',
+        'the-boundary-beyond',
+        'heart-of-the-elders-part-1',
+        'heart-of-the-elders-part-2',
+        'the-city-of-archives',
+        'the-depths-of-yoth',
+        'shattered-aeons',
+        'turn-back-time',
+      ],
+    },
+    { type: 'InterludePlayed', interludeId: 'the-forgotten-age-prologue' },
+  ];
+}
+
+/**
  * A Night of the Zealot campaign on Easy with `team` as the steps the app stored (`StoredStep`):
  * started, then The Gathering's resolution 1 written three hours later, each earning the 4
  * victory points of the Ghoul Priest, Attic and Cellar plus its 2 bonus experience, then the

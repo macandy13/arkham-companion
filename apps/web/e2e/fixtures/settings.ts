@@ -16,3 +16,17 @@ export async function ownPacks(page: Page, packCodes: readonly string[]): Promis
     { key: SETTINGS_STORAGE_KEY, value: stored },
   );
 }
+
+/**
+ * Stores the default settings with story text shown from the official guide (`Settings.storyText`)
+ * before the page loads, as if the players had turned it on in Settings.
+ */
+export async function showStoryText(page: Page): Promise<void> {
+  const stored = JSON.stringify({ ...DEFAULT_SETTINGS, storyText: 'guide' });
+  await page.addInitScript(
+    ({ key, value }) => {
+      localStorage.setItem(key, value);
+    },
+    { key: SETTINGS_STORAGE_KEY, value: stored },
+  );
+}
