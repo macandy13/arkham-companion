@@ -1,4 +1,4 @@
-import type { Key } from './keys';
+import type { Key, KeyColour } from './keys';
 import type { FloodLevel } from './flood';
 import { type LogCondition, type StoryValue } from './campaign/campaign_log';
 import { type TokenAmount } from './cards';
@@ -489,6 +489,7 @@ export type SetAsideKeysStep = {
   | {
       faceDown?: undefined;
       oneOn?: undefined;
+      takenByChoice?: undefined;
       /**
        * The keys go face up onto the location in play with this code as the game starts: "Check
        * the 'Possible Hideouts' section of the Campaign Log for the location that is underlined.
@@ -497,7 +498,22 @@ export type SetAsideKeysStep = {
       on?: CardCode;
     }
   | {
+      faceDown?: undefined;
+      oneOn?: undefined;
+      on?: undefined;
+      /**
+       * An investigator of the players' choice takes control of each of the keys as the game
+       * starts: "Because the investigators possess the key to Y'ha-nthlei, choose an investigator
+       * to take control of the blue key" (Into the Maelstrom). They are set aside face up, and the
+       * game opens with one question per key to the group, naming each investigator
+       * (`StartScenario.keysTakenByChoice`).
+       */
+      takenByChoice: true;
+      keys: readonly KeyColour[];
+    }
+  | {
       faceDown: true;
+      takenByChoice?: undefined;
       /**
        * One of the face-down keys, picked at random, goes face down onto the location in play
        * with this code as the game starts: the starting location's "After Unfamiliar Chamber is

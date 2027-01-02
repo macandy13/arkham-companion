@@ -163,6 +163,7 @@ export function compileSetup(ctx: ScenarioContext, options: SetupOptions): Start
     keys: [],
     faceDownKeys: [],
     keysOn: [],
+    keysTakenByChoice: [],
     revealedInPlay: [],
     barriers: [],
     counters: [],
@@ -204,6 +205,7 @@ export function compileSetup(ctx: ScenarioContext, options: SetupOptions): Start
     ...(draft.keys.length > 0 && { keys: draft.keys }),
     ...(draft.revealedInPlay.length > 0 && { revealInPlay: draft.revealedInPlay }),
     ...(draft.faceDownKeys.length > 0 && { faceDownKeys: draft.faceDownKeys }),
+    ...(draft.keysTakenByChoice.length > 0 && { keysTakenByChoice: draft.keysTakenByChoice }),
     ...(draft.keysOn.length > 0 && {
       keysOn: draft.keysOn.map(({ key, on }) => ({
         key,
