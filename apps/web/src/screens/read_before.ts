@@ -4,6 +4,7 @@ import { isUpkeepDraw, type Reliance } from '@arkham/engine';
 import { noticeOf, type OpenGame } from '../state/app_state';
 import { askingOf, changesAsking, type AutomaticChanges } from '../log/gameLog';
 import type { NewLocation } from '../map/newLocations';
+import type { SkippedEffect } from '../state/gameSession';
 
 /**
  * What the players read on a page of its own before the open question (`useReadBefore`), which
@@ -17,6 +18,12 @@ export interface ReadBefore {
   readonly before?: AutomaticChanges;
   /** The locations that step put into play or revealed (the Attic before its horror). */
   readonly locationsBefore: readonly NewLocation[];
+  /**
+   * The jobs at the table that step left before the question: a cost paid by hand ("Discard the
+   * top 3 cards of your deck:" before Harlan Earnstone's Parley test), which the players pay
+   * before the effects it pays for resolve (Rules Reference, "Costs").
+   */
+  readonly tasksBefore: readonly SkippedEffect[];
   /** Whether there is anything to read first, so the question's dialog waits. */
   readonly reads: boolean;
   /** Whether the players have read this asking's page, which `StepPages` then tells no more. */
@@ -31,7 +38,8 @@ export interface ReadBefore {
  * question, and the question's dialog tells only the card. A location the asking step put into
  * play or revealed is read before the question too, with what that step did; but for an advancing
  * card's back, whose own page tells what it did, so the players read the back through before
- * turning to the locations.
+ * turning to the locations. A job at the table the asking step left comes before the question as
+ * well, as it happened before it: an action's cost paid by hand is paid before its test.
  */
 export function useReadBefore(open: OpenGame | undefined, t: TFunction): ReadBefore {
   /**
@@ -51,6 +59,16 @@ export function useReadBefore(open: OpenGame | undefined, t: TFunction): ReadBef
           board.locations.some((location) => location.id === id),
         )
       : [];
+  // The opening hands and the upkeep's own jobs keep their places on the setup's and the upkeep's
+  // pages; an advancing card's back lists its jobs on its own page.
+  const tasksBefore =
+    open &&
+    unread &&
+    board?.phase !== 'setup' &&
+    !isUpkeepDraw(decision) &&
+    decision.kind !== 'reverseSide'
+      ? (noticeOf(open, 'skippedEffects')?.effects ?? []).filter(({ kind }) => kind !== 'upkeep')
+      : [];
   const before =
     open && unread && (board?.resolving !== undefined || locationsBefore.length > 0)
       ? changesAskedBefore(open, t, open.reliance)
@@ -58,7 +76,11 @@ export function useReadBefore(open: OpenGame | undefined, t: TFunction): ReadBef
   return {
     ...(before && { before }),
     locationsBefore,
-    reads: (before !== undefined && before.lines.length > 0) || locationsBefore.length > 0,
+    tasksBefore,
+    reads:
+      (before !== undefined && before.lines.length > 0) ||
+      locationsBefore.length > 0 ||
+      tasksBefore.length > 0,
     read: asking !== undefined && readAsking === asking,
     onRead: () => setReadAsking(asking),
   };
