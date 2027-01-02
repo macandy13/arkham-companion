@@ -1,4 +1,4 @@
-import { assertNever } from '@arkham/util';
+import { assertNever, deepEqual } from '@arkham/util';
 import type { Event } from './events';
 import type { InstanceId, InvestigatorId, MapId } from './ids';
 import type { KeyPlace } from './keys';
@@ -226,10 +226,9 @@ export function noticeOriginOf(event: Event): NoticePlace | undefined {
   switch (event.type) {
     case 'CardMoved': {
       const origin = originOf(event.from);
-      return origin && !samePlace(origin, originOf(event.to)) ? origin : undefined;
+      return origin && !deepEqual(origin, originOf(event.to)) ? origin : undefined;
     }
     case 'EnemyDefeated':
-      return card(event.locationId);
     case 'CluesDiscovered':
       return card(event.locationId);
     default:
@@ -266,9 +265,4 @@ function originOf(zone: Zone): NoticePlace | undefined {
     default:
       return assertNever(zone);
   }
-}
-
-/** Whether `a` and `b` name the same place: plain data, so equal when written the same. */
-function samePlace(a: NoticePlace, b: NoticePlace | undefined): boolean {
-  return JSON.stringify(a) === JSON.stringify(b);
 }
