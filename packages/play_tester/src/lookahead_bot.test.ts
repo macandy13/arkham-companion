@@ -229,4 +229,14 @@ describe('how the lookahead bot scores a change of the board', () => {
 
     expect(progress(before, table.board, table.events.slice(logged))).toBe(points);
   });
+
+  it('scores a clue discovered as 0 while the group is escaping, as only resigning advances the act', () => {
+    const table = start();
+    const before = table.board;
+    const logged = table.events.length;
+
+    table.investigate(alice, { result: 'pass' });
+
+    expect(progress(before, table.board, table.events.slice(logged), { escaping: true })).toBe(0);
+  });
 });

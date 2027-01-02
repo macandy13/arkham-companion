@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
+  blankAct,
+  endScenario,
+  resolutionId,
+  whenEachUndefeatedInvestigatorResigned,
   blankLocation,
   instanceId,
   investigatorId,
@@ -12,6 +16,7 @@ import { theGathering } from '@arkham/scenarios';
 import {
   checkedStep,
   checkRun,
+  gameEnd,
   logDifference,
   pastRoundCap,
   playRun,
@@ -161,6 +166,29 @@ describe('playing a run', () => {
     expect(resumeDifference(withoutLastEvent)).toMatch(
       /^resumed at step \d+, the game logs another event at \d+/,
     );
+  });
+});
+
+describe('how a game ended (gameEnd)', () => {
+  /** "Objective – If each undefeated investigator has resigned, (→R1)." */
+  const escapeAct = blankAct('escape', {
+    abilities: [whenEachUndefeatedInvestigatorResigned(endScenario(resolutionId('R1')))],
+  });
+
+  it.each([
+    { act: escapeAct, end: 'resolution', why: 'the act her escape meets ends it with R1' },
+    { act: blankAct('plain_act'), end: 'eliminated', why: 'nothing ends it with a resolution' },
+  ])('says $end once alice, the only investigator, resigns and $why', ({ act, end }) => {
+    const table = PlayTable.start(
+      newGame()
+        .withAct(instanceId('act'), act)
+        .withLocation(study, blankLocation('study'), { revealed: true })
+        .withInvestigator(alice, { locationId: study }),
+    );
+
+    table.play({ type: 'Resign', investigatorId: alice, immediately: true });
+
+    expect(gameEnd(table)).toBe(end);
   });
 });
 
