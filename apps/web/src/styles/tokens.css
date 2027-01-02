@@ -372,10 +372,9 @@
   --pinned-note-width-phone: 12rem;
   /* The arrow on the map's edge towards a place panned out of view (MT.2). */
   --pinned-edge-size: 1.25rem;
-  /* The pocket watch a note runs down on: its face, brass rim and the crown on top. */
-  --pinned-clock-size: 1.25rem;
-  --pinned-clock-rim: 2px;
-  --pinned-clock-crown: 2px;
+  /* The pocket watch a note runs down on, lying over its lower right corner by a third. */
+  --pinned-clock-size: 2.25rem;
+  --pinned-clock-overhang: -0.75rem;
   --pinned-notes-closes: 5s;
   /* The radio mark on a ruled line of the settings form ("What the app tells you", MD.3g). */
   --form-mark-size: 1.125rem;

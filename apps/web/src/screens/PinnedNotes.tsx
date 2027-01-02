@@ -169,6 +169,7 @@ function PinnedNote({ note, kicker, onOpen }: { note: Note; kicker: string; onOp
       <Mark mark={note.anchor.mark} at={mark} />
       <aside ref={slip} aria-labelledby={heading} data-bubble="note">
         <h2 id={heading}>{kicker}</h2>
+        <span data-part="pinned-watch" aria-hidden="true" />
         <button type="button" title={t('pinnedNotes.open')} onClick={onOpen}>
           {note.lines.map((line, at) => (
             <span key={at}>

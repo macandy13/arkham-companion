@@ -9,7 +9,6 @@
 }
 
 [data-bubble='note'] > h2 {
-  padding-inline-end: calc(var(--pinned-clock-size) + var(--space-2));
   white-space: normal;
 }
 
@@ -18,6 +17,8 @@
   display: grid;
   gap: var(--space-1);
   padding: 0;
+  /* Room beside the last line for the watch lying on the corner. */
+  padding-inline-end: calc(var(--pinned-clock-size) / 2);
   border: none;
   background: none;
   color: inherit;
@@ -27,8 +28,9 @@
 }
 
 /*
- * The note's time as a small brass pocket watch in its top corner: a brass rim and crown around a
- * paper face, the time left a brass wedge sweeping back to twelve, like the watches of the 1920s
+ * The note's time on a pocket watch lying on its lower right corner, cast in the bronze of the
+ * app's icons (`--icon-paint`, `--icon-relief`): the case, bow and crown an icon's mask over a
+ * paper face, the time left a bronze wedge sweeping back to twelve, like the watches of the 1920s
  * the game is set in.
  */
 @property --pinned-clock-left {
@@ -37,22 +39,36 @@
   initial-value: 360deg;
 }
 
-[data-bubble='note']::before {
+[data-part='pinned-watch'] {
+  position: absolute;
+  inset-block-end: var(--pinned-clock-overhang);
+  inset-inline-end: var(--pinned-clock-overhang);
+  inline-size: var(--pinned-clock-size);
+  aspect-ratio: 100 / 112;
+  pointer-events: none;
+}
+
+[data-part='pinned-watch']::before,
+[data-part='pinned-watch']::after {
   content: '';
   position: absolute;
-  inset-block-start: var(--space-2);
-  inset-inline-end: var(--space-2);
-  inline-size: var(--pinned-clock-size);
-  block-size: var(--pinned-clock-size);
-  border: var(--pinned-clock-rim) solid var(--color-brass-deep);
+}
+
+/* The face, under the case's ring: its centre and size follow the icon's 100 × 112 drawing. */
+[data-part='pinned-watch']::after {
+  inset: 26% 15% 11.5%;
   border-radius: var(--radius-round);
   background:
-    radial-gradient(circle, var(--color-ink) 0 12%, transparent 14%),
+    radial-gradient(circle, var(--color-ink) 0 8%, transparent 10%),
     conic-gradient(var(--color-brass-deep) var(--pinned-clock-left), var(--color-paper) 0);
-  box-shadow:
-    0 calc(-1 * var(--pinned-clock-rim) - var(--pinned-clock-crown)) 0
-      calc(-1 * var(--pinned-clock-crown)) var(--color-brass-deep),
-    inset 0 0 0 var(--border-width) var(--color-brass-light);
+}
+
+[data-part='pinned-watch']::before {
+  inset: 0;
+  z-index: 1;
+  background: var(--icon-paint);
+  filter: var(--icon-relief);
+  mask: url('./icons/pocket_watch.svg') center / contain no-repeat;
 }
 
 [data-part='pinned-ring'] {
@@ -113,11 +129,11 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  [data-bubble='note']::before {
+  [data-part='pinned-watch']::after {
     animation: pinned-notes-run-down var(--pinned-notes-closes) linear forwards;
   }
 
-  [data-part='pinned-notes'][data-held] [data-bubble='note']::before {
+  [data-part='pinned-notes'][data-held] [data-part='pinned-watch']::after {
     animation-play-state: paused;
   }
 }
