@@ -405,6 +405,8 @@ aside[data-notice] {
   --color-sanity: var(--color-ink-sanity);
   --button-line: var(--pen-line);
   --button-face: none;
+  --icon-paint: var(--icon-paint-on-paper);
+  --icon-relief: var(--icon-relief-on-paper);
   /* A dialog opened from the investigators' area stands in it, whose words are shaded on the table. */
   text-shadow: none;
 }
