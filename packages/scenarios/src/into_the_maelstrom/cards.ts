@@ -697,7 +697,7 @@ const woundTheTyrant: CardAction = {
       `${texts}.lairOfHydraKey.prompt`,
       LAIR_OF_HYDRA_KEYS.map((key) => ({
         id: key,
-        label: `keys.place.${key}`,
+        label: `${texts}.lairOfHydraKey.${key}`,
         when: youControl(key),
         effects: [keyOnSelf(key)],
       })),

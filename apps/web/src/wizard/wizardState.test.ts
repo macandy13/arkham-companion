@@ -149,6 +149,7 @@ describe('offeredTargets', () => {
         'horror-in-high-gear',
         'a-light-in-the-fog',
         'the-lair-of-dagon',
+        'into-the-maelstrom',
       ],
     },
     {
@@ -261,6 +262,7 @@ describe('offeredTargets', () => {
         'horror-in-high-gear',
         'a-light-in-the-fog',
         'the-lair-of-dagon',
+        'into-the-maelstrom',
       ],
     },
     { owned: ['ptc'], scenarios: [] },

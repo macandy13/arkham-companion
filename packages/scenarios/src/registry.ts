@@ -153,6 +153,8 @@ import { lightInTheFogCards } from './a_light_in_the_fog/cards';
 import { aLightInTheFog } from './a_light_in_the_fog/scenario';
 import { lairOfDagonCards } from './the_lair_of_dagon/cards';
 import { theLairOfDagon } from './the_lair_of_dagon/scenario';
+import { intoTheMaelstromCards } from './into_the_maelstrom/cards';
+import { intoTheMaelstrom } from './into_the_maelstrom/scenario';
 import { theInnsmouthConspiracy } from './the_innsmouth_conspiracy/campaign';
 import { pitOfDespairCards } from './the_pit_of_despair/cards';
 import { thePitOfDespair } from './the_pit_of_despair/scenario';
@@ -486,6 +488,7 @@ export const SCENARIOS: readonly PlayableScenario[] = [
   { definition: horrorInHighGear, cards: horrorInHighGearCards, textKey: 'horrorInHighGear' },
   { definition: aLightInTheFog, cards: lightInTheFogCards, textKey: 'aLightInTheFog' },
   { definition: theLairOfDagon, cards: lairOfDagonCards, textKey: 'theLairOfDagon' },
+  { definition: intoTheMaelstrom, cards: intoTheMaelstromCards, textKey: 'intoTheMaelstrom' },
 ];
 
 /** Every playable campaign, in play order. */

@@ -186,6 +186,44 @@ export const theInnsmouthConspiracyTexts = {
         },
       },
     },
+    intoTheMaelstrom: {
+      setup: {
+        divingSuits:
+          'Each investigator who possesses a diving suit (campaign log) begins play with a Diving Suit story asset in their play area.',
+      },
+      tablet: {
+        prompt: 'You failed: increase the flood level of your location or take 1 damage?',
+        flood: 'Increase the flood level of your location',
+        damage: 'Take 1 damage',
+      },
+      soothe: {
+        prompt: 'You soothed the Ancient One: exhaust it or remove 1 doom from it?',
+        exhaust: 'Exhaust it',
+        doom: 'Remove 1 doom from it',
+      },
+      lairOfHydraKey: {
+        prompt: 'Which key do you place on the Lair of Hydra?',
+        black: 'The black key',
+        purple: 'The purple key',
+        white: 'The white key',
+      },
+      lairOfHydraTarget: {
+        prompt: 'Which awake Ancient One takes 3 damage?',
+        dagon: 'Dagon',
+        hydra: 'Hydra',
+      },
+      continue: {
+        prompt:
+          'The lead investigator decides: keep playing for the objective of the other act, or escape now (→R1)?',
+        continue: 'Keep playing for the other act',
+        escape: 'Escape now (→R1)',
+      },
+      agentHarper: {
+        prompt: 'After Flashback XIV, Agent Harper asks: are you going to get in her way?',
+        help: 'Help Agent Harper complete her mission: City of the Deep (v. II)',
+        defy: 'Defy Agent Harper: City of the Deep (v. III). Remove Elina Harper from every hand, deck, discard pile and play area',
+      },
+    },
   },
   scenarios: {
     thePitOfDespair: 'The Pit of Despair',
@@ -195,6 +233,7 @@ export const theInnsmouthConspiracyTexts = {
     horrorInHighGear: 'Horror in High Gear',
     aLightInTheFog: 'A Light in the Fog',
     theLairOfDagon: 'The Lair of Dagon',
+    intoTheMaelstrom: 'Into the Maelstrom',
   },
   campaigns: { theInnsmouthConspiracy: 'The Innsmouth Conspiracy' },
   // The campaign notes in our own words, not the campaign guide's.
@@ -253,11 +292,24 @@ export const theInnsmouthConspiracyTexts = {
       theGatewayRecognizesYouAsItsRightfulKeeper: {
         yes: 'The gateway to Y’ha-nthlei recognizes the investigators as its rightful keepers.',
       },
+      escapedYhanthlei: { yes: 'The investigators escaped Y’ha-nthlei.' },
+      thePlotOfTheDeepOnesWasThwarted: { yes: 'The plot of the Deep Ones was thwarted.' },
+      theFloodHasBegun: { yes: 'The flood has begun.' },
+      agentHarpersMissionIsComplete: { yes: 'Agent Harper’s mission is complete.' },
+      theRichesOfTheDeepAreLostForever: { yes: 'The riches of the deep are lost forever.' },
+      agentHarpersMissionIsCompleteAtWhatCost: {
+        yes: 'Agent Harper’s mission is complete… but at what cost?',
+      },
+      theRichesOfTheDeepAreDestroyedAtWhatCost: {
+        yes: 'The riches of the deep are destroyed… but at what cost?',
+      },
+      theDeepOnesHaveFloodedTheEarth: { yes: 'The Deep Ones have flooded the Earth.' },
       interludes: {
         'puzzle-pieces': 'Puzzle Pieces',
         'the-syzygy': 'The Syzygy',
         'beneath-the-waves': 'Beneath the Waves',
         'hidden-truths': 'Hidden Truths',
+        'the-innsmouth-conspiracy-epilogue': 'Epilogue',
       },
       beneathTheWaves: {
         purpleKey: {
@@ -304,6 +356,12 @@ export const theInnsmouthConspiracyTexts = {
         },
         spendExperience:
           'Each investigator may now spend the experience recorded under Unspent Experience.',
+      },
+      epilogue: {
+        one: 'Read Epilogue 1 in the campaign guide.',
+        flashbackFifteen:
+          'All fourteen memories are recovered: read Flashback XV in the campaign guide. The horrible truth joins Memories Recovered.',
+        two: 'Read Epilogue 2 in the campaign guide.',
       },
       puzzlePieces: {
         doNotSpend:

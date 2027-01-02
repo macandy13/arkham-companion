@@ -188,6 +188,45 @@ export const theInnsmouthConspiracyTexts = {
         },
       },
     },
+    intoTheMaelstrom: {
+      setup: {
+        divingSuits:
+          'Jeder Ermittler, der laut Kampagnenlogbuch einen Taucheranzug besitzt, beginnt das Spiel mit der Storyvorteilskarte Taucheranzug in seiner Spielzone.',
+      },
+      tablet: {
+        prompt: 'Du hast versagt: den Flutpegel deines Ortes erhöhen oder 1 Schaden nehmen?',
+        flood: 'Flutpegel deines Ortes erhöhen',
+        damage: '1 Schaden nehmen',
+      },
+      soothe: {
+        prompt:
+          'Du hast den Großen Alten beruhigt: ihn erschöpfen oder 1 Verderben von ihm entfernen?',
+        exhaust: 'Ihn erschöpfen',
+        doom: '1 Verderben von ihm entfernen',
+      },
+      lairOfHydraKey: {
+        prompt: 'Welchen Schlüssel legst du auf Hydras Reich?',
+        black: 'Den schwarzen Schlüssel',
+        purple: 'Den violetten Schlüssel',
+        white: 'Den weißen Schlüssel',
+      },
+      lairOfHydraTarget: {
+        prompt: 'Welcher erwachte Große Alte nimmt 3 Schaden?',
+        dagon: 'Dagon',
+        hydra: 'Hydra',
+      },
+      continue: {
+        prompt:
+          'Der Ermittlungsleiter entscheidet: für das Ziel des anderen Szenenblatts weiterspielen oder jetzt fliehen (→A1)?',
+        continue: 'Für das andere Szenenblatt weiterspielen',
+        escape: 'Jetzt fliehen (→A1)',
+      },
+      agentHarper: {
+        prompt: 'Nach Rückblende XIV fragt Agent Harper: Wirst du dich ihr in den Weg stellen?',
+        help: 'Hilf Agent Harper, ihre Mission zu beenden: Die Stadt in der Tiefe (II)',
+        defy: 'Stell dich gegen Agent Harper: Die Stadt in der Tiefe (III). Entfernt Elina Harper aus jeder Hand, jedem Deck, jedem Ablagestapel und jedem Spielbereich',
+      },
+    },
   },
   scenarios: {
     thePitOfDespair: 'Die Grube der Verzweiflung',
@@ -197,6 +236,7 @@ export const theInnsmouthConspiracyTexts = {
     horrorInHighGear: 'Der reinste Schrecken',
     aLightInTheFog: 'Ein Licht im Nebel',
     theLairOfDagon: 'In Dagons Reich',
+    intoTheMaelstrom: 'In den Mahlstrom hinein',
   },
   campaigns: { theInnsmouthConspiracy: 'Die Innsmouth-Verschwörung' },
   // The campaign notes in our own words, not the campaign guide's.
@@ -261,11 +301,28 @@ export const theInnsmouthConspiracyTexts = {
       theGatewayRecognizesYouAsItsRightfulKeeper: {
         yes: 'Das Tor nach Y’ha-nthlei erkennt die Ermittler als seine rechtmäßigen Hüter an.',
       },
+      escapedYhanthlei: { yes: 'Die Ermittler sind aus Y’ha-nthlei entkommen.' },
+      thePlotOfTheDeepOnesWasThwarted: {
+        yes: 'Die Verschwörung der Tiefen Wesen wurde vereitelt.',
+      },
+      theFloodHasBegun: { yes: 'Die Flut hat eingesetzt.' },
+      agentHarpersMissionIsComplete: { yes: 'Agent Harpers Mission ist abgeschlossen.' },
+      theRichesOfTheDeepAreLostForever: {
+        yes: 'Die Reichtümer der Tiefe sind für immer verloren.',
+      },
+      agentHarpersMissionIsCompleteAtWhatCost: {
+        yes: 'Agent Harpers Mission ist abgeschlossen … aber zu welchem Preis?',
+      },
+      theRichesOfTheDeepAreDestroyedAtWhatCost: {
+        yes: 'Die Reichtümer der Tiefe sind zerstört … aber zu welchem Preis?',
+      },
+      theDeepOnesHaveFloodedTheEarth: { yes: 'Die Tiefen Wesen haben die Erde überflutet.' },
       interludes: {
         'puzzle-pieces': 'Puzzleteile',
         'the-syzygy': 'Das Syzygium',
         'beneath-the-waves': 'Unter den Wellen',
         'hidden-truths': 'Verborgene Wahrheiten',
+        'the-innsmouth-conspiracy-epilogue': 'Epilog',
       },
       beneathTheWaves: {
         purpleKey: {
@@ -312,6 +369,12 @@ export const theInnsmouthConspiracyTexts = {
         },
         spendExperience:
           'Jeder Ermittler darf jetzt die unter „Nicht ausgegebene Erfahrung“ notierte Erfahrung ausgeben.',
+      },
+      epilogue: {
+        one: 'Lest Epilog 1 im Kampagnenleitfaden.',
+        flashbackFifteen:
+          'Alle vierzehn Erinnerungen sind wiedererlangt: Lest Rückblende XV im Kampagnenleitfaden. Die schreckliche Wahrheit kommt zu den wiedererlangten Erinnerungen.',
+        two: 'Lest Epilog 2 im Kampagnenleitfaden.',
       },
       puzzlePieces: {
         doNotSpend:
