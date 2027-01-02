@@ -575,6 +575,13 @@ export type EachInPlayRef = {
    */
   flooded?: FloodedFilter;
   /**
+   * Only cards with a number of keys on them in range (`keysOnCard`), with `key` only that key:
+   * "each [[Sanctum]] location with a key on it" is `{ min: 1 }`, "the Vault of Riches with the
+   * purple key" `{ key: 'purple', min: 1 }` (Into the Maelstrom). Keys an investigator controls are
+   * on no card.
+   */
+  keys?: { key?: Key } & StatRange;
+  /**
    * Only locations whose flood level "can be increased" (`canFloodHigher`): neither fully flooded
    * nor at their own highest (`CardStats.floodsAtMost`): the set A Light in the Fog's last agenda
    * checks for "If you cannot, proceed to (→R3)".

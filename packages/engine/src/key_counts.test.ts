@@ -2,7 +2,16 @@ import { describe, expect, it } from 'vitest';
 import { heldBy, rejectionOf } from '../test/utils';
 import {
   atEndOfTurn,
+  blankAgenda,
   blankLocation,
+  eachInPlay,
+  fixed,
+  forEachCard,
+  placeDoomOn,
+  thatCard,
+  whenAdvanced,
+  type InstanceId,
+  type Key,
   direct,
   eachInvestigator,
   ifValue,
@@ -154,5 +163,52 @@ describe('a card that takes "the set-aside green key"', () => {
     const rejection = rejectionOf(() => table.useCardAction(alice, altar));
 
     expect(rejection?.code).toBe('cardActionConditionUnmet');
+  });
+});
+
+/** How many keys, or which one, a location has on it (`EachInPlayRef.keys`). */
+type KeysOnIt = { key?: Key } & ({ min: number; max?: number } | { min?: number; max: number });
+
+describe('the locations with keys on them (eachInPlay keys)', () => {
+  const temple = instanceId('temple');
+  const vault = instanceId('vault');
+  const hall = instanceId('hall');
+  /**
+   * The Temple with the blue key on it, the Vault with the purple key, the Hall with none; the red
+   * key with Alice. Agenda 1's reverse side places 1 doom on each location its filter finds.
+   */
+  const doomOnEachLocationWith = (keys: KeysOnIt) => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(temple, blankLocation('temple'), { revealed: true })
+        .withLocation(vault, blankLocation('vault'), { revealed: true })
+        .withLocation(hall, blankLocation('hall'), { revealed: true })
+        .withInvestigator(alice, { locationId: hall })
+        .withSetAsideKeys(['blue', 'purple', 'red'])
+        .withAgenda(
+          instanceId('the_flood'),
+          blankAgenda('the_flood', fixed(1), {
+            abilities: [
+              whenAdvanced(
+                forEachCard(eachInPlay({ typeCode: 'location', keys }), placeDoomOn(thatCard(), 1)),
+              ),
+            ],
+          }),
+        )
+        .withAgenda(instanceId('high_tide'), blankAgenda('high_tide', fixed(9))),
+    );
+    table.play({ type: 'MoveKey', key: 'blue', to: { kind: 'card', cardId: temple } });
+    table.play({ type: 'MoveKey', key: 'purple', to: { kind: 'card', cardId: vault } });
+    table.play({ type: 'MoveKey', key: 'red', to: heldBy(alice) });
+    table.play({ type: 'Advance', deck: 'agenda' });
+    return [temple, vault, hall].filter((id) => table.board.location(id).doom === 1);
+  };
+
+  it.each<{ filter: string; keys: KeysOnIt; found: InstanceId[] }>([
+    { filter: 'a key on it', keys: { min: 1 }, found: [temple, vault] },
+    { filter: 'the purple key on it', keys: { key: 'purple', min: 1 }, found: [vault] },
+    { filter: 'no key on it, the red key being held', keys: { max: 0 }, found: [hall] },
+  ])('finds the locations with $filter', ({ keys, found }) => {
+    expect(doomOnEachLocationWith(keys)).toEqual(found);
   });
 });
