@@ -189,7 +189,7 @@ export const theInnsmouthConspiracyTexts = {
     intoTheMaelstrom: {
       setup: {
         divingSuits:
-          'Each investigator who possesses a diving suit (campaign log) begins play with a Diving Suit story asset in their play area.',
+          'Each investigator who possesses a diving suit (campaign log) begins play with a Diving Suit story asset in their play area. Remove the other Diving Suits from the game.',
       },
       tablet: {
         prompt: 'You failed: increase the flood level of your location or take 1 damage?',

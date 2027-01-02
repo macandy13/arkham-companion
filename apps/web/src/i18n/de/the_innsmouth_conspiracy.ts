@@ -191,7 +191,7 @@ export const theInnsmouthConspiracyTexts = {
     intoTheMaelstrom: {
       setup: {
         divingSuits:
-          'Jeder Ermittler, der laut Kampagnenlogbuch einen Taucheranzug besitzt, beginnt das Spiel mit der Storyvorteilskarte Taucheranzug in seiner Spielzone.',
+          'Jeder Ermittler, der laut Kampagnenlogbuch einen Taucheranzug besitzt, beginnt das Spiel mit der Storyvorteilskarte Taucheranzug in seiner Spielzone. Entfernt die übrigen Taucheranzüge aus dem Spiel.',
       },
       tablet: {
         prompt: 'Du hast versagt: den Flutpegel deines Ortes erhöhen oder 1 Schaden nehmen?',

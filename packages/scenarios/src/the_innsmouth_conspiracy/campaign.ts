@@ -26,6 +26,7 @@ import {
   INNSMOUTH_STORY,
   outForBlood,
   recovered,
+  THE_HORRIBLE_TRUTH,
   underlinedHideout,
   type InnsmouthMemory,
 } from './story';
@@ -232,17 +233,14 @@ export const INNSMOUTH_EPILOGUE: InterludeDefinition = {
       kind: 'when',
       condition: {
         kind: 'allOf',
-        conditions: ALL_FOURTEEN_MEMORIES.map((name) => ({
-          kind: 'story',
-          story: { kind: 'listsName', key: INNSMOUTH_STORY.memoriesRecovered, name },
-        })),
+        conditions: ALL_FOURTEEN_MEMORIES.map(recovered),
       },
       then: [
         { kind: 'byHand', textKey: `${epilogueTexts}.flashbackFifteen` },
         {
           kind: 'addToList',
           key: INNSMOUTH_STORY.memoriesRecovered,
-          names: ['the horrible truth'],
+          names: [THE_HORRIBLE_TRUTH],
         },
       ],
       otherwise: [{ kind: 'byHand', textKey: `${epilogueTexts}.two` }],

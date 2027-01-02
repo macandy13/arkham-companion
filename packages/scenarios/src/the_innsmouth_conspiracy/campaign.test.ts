@@ -14,7 +14,6 @@ import {
   roland,
   rolandMember,
 } from '@arkham/engine/test/utils';
-import { DEVIL_REEF_MEMORIES } from '../devil_reef/cards';
 import { intoTheMaelstrom } from '../into_the_maelstrom/scenario';
 import { VANISHING_OF_ELINA_HARPER_CODES } from '../the_vanishing_of_elina_harper/cards';
 import { describe, expect, it } from 'vitest';
@@ -26,7 +25,12 @@ import {
   THE_SYZYGY,
   theInnsmouthConspiracy,
 } from './campaign';
-import { INNSMOUTH_MEMORIES, INNSMOUTH_STORY, type InnsmouthMemory } from './story';
+import {
+  INNSMOUTH_MEMORIES,
+  INNSMOUTH_STORY,
+  THE_HORRIBLE_TRUTH,
+  type InnsmouthMemory,
+} from './story';
 
 /** An Innsmouth campaign of roland and daisy after The Pit of Despair, which recovered `memories`. */
 function afterThePit(memories: readonly InnsmouthMemory[]): CampaignLog {
@@ -477,8 +481,23 @@ describe('The Innsmouth Conspiracy epilogue', () => {
       story: { [INNSMOUTH_STORY.memoriesRecovered]: { kind: 'list', entries: [...recovered] } },
     });
 
-  /** The fourteen memories the campaign's flashbacks recover. */
-  const allFourteen = [...Object.values(INNSMOUTH_MEMORIES), ...Object.values(DEVIL_REEF_MEMORIES)];
+  /** The fourteen memories the epilogue counts, as the campaign guide lists them. */
+  const allFourteen = [
+    'a meeting with Thomas Dawson',
+    'a battle with a horrifying devil',
+    'a decision to stick together',
+    'an encounter with a secret cult',
+    'a deal with Joe Sargent',
+    'a followed lead',
+    'an intervention',
+    'a jailbreak',
+    'discovery of a strange idol',
+    'discovery of an unholy mantle',
+    'discovery of a mystical relic',
+    'a conversation with Mr. Moore',
+    'the lifecycle of a "Deep One"',
+    'a stinging betrayal',
+  ];
 
   it('is due after Into the Maelstrom, the last scenario, when it did not end the campaign', () => {
     const played = theInnsmouthConspiracy.scenarios;
@@ -510,7 +529,7 @@ describe('The Innsmouth Conspiracy epilogue', () => {
           command: {
             type: 'RecordStory',
             key: INNSMOUTH_STORY.memoriesRecovered,
-            value: { kind: 'list', entries: [...allFourteen, 'the horrible truth'] },
+            value: { kind: 'list', entries: [...allFourteen, THE_HORRIBLE_TRUTH] },
           },
         },
         { kind: 'command', command: { type: 'EndCampaign', result: 'won' } },

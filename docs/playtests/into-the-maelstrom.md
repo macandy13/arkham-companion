@@ -1,7 +1,7 @@
 # Playtest: Into the Maelstrom
 
 A checklist for playing _Into the Maelstrom_ (Scenario VIII of _The Innsmouth Conspiracy_) and the campaign's epilogue at the table with the app, from the setup to the end of the campaign.
-The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario"). The app runs the keys the campaign log gives and who takes them, the face-down keys, the Tidal Tunnels round the Gateway in random places, Dark Abyss' key and flood, act 1's offer to advance, act 1b's city for the number of investigators, Hydra and Dagon in their Lairs, the Sanctums sealed with their keys, the keys the other Y'ha-nthlei locations take, the Lair of Hydra's 3 damage, the Lairs and awake Ancient Ones weaker for each sealed Sanctum, the slumbering Ancient Ones' doom and test, act 2 v. I's drain and objective, Flashback XIV with City of the Deep v. II or v. III beside it and their objectives, the Syzygy Chamber's horror, the agendas, the reference card, the resolutions and the epilogue. Done by hand: struggling for air, the Diving Suits, Elina Harper taken out of the game when you defy her, the Aquatic Abomination's moves, the Broods' spawn places and forced abilities, the Ancient Ones' doom for a test failed by 3 or more and their damage and evasion handed on to a Brood, Sunken Halls' damage, Undersea Corridors' move, the Vault of Riches' evasion, Onyx Guardians' attacks, and the treacheries. Note what felt fiddly, so the automation picks the right cards first.
+The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario"). The app runs the keys the campaign log gives and who takes them, the face-down keys, the Tidal Tunnels round the Gateway in random places, Dark Abyss' key and flood, act 1's offer to advance, act 1b's city for the number of investigators, Hydra and Dagon in their Lairs, the Sanctums sealed with their keys, the keys the other Y'ha-nthlei locations take, the Lair of Hydra's 3 damage, the Lairs and awake Ancient Ones weaker for each sealed Sanctum, the slumbering Ancient Ones' doom and test, act 2 v. I's drain and objective, Flashback XIV with City of the Deep v. II or v. III beside it and their objectives, the Syzygy Chamber's horror, the agendas, the reference card, the resolutions and the epilogue. Done by hand: struggling for air, the Diving Suits (the unused ones leave the game), Elina Harper taken out of the game when you defy her, the Aquatic Abomination's moves, the Broods' spawn places and forced abilities, the Ancient Ones' doom for a test failed by 3 or more and their damage and evasion handed on to a Brood, Sunken Halls' damage, Undersea Corridors' move, the Vault of Riches' evasion, Onyx Guardians' attacks, and the treacheries. Note what felt fiddly, so the automation picks the right cards first.
 
 ## Before the game
 
@@ -20,7 +20,7 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 
 **The city**
 
-- [ ] Act 1b takes away every location but the Gateway and lays the city out below it for the number of investigators who began the game: Sanctums fully flooded, the other Y'ha-nthlei locations partially, the Lairs dry.
+- [ ] Act 1b takes away every location but the Gateway and lays the city out below it for the number of investigators still in the game: Sanctums fully flooded, the other Y'ha-nthlei locations partially, the Lairs dry.
 - [ ] Hydra and Dagon lie asleep in their Lairs; Dagon is awake if the log says he has awakened, and both wake if agenda 3 is current.
 - [ ] Sealing a Sanctum with its key and 1 clue per investigator puts the key on it, evades each Ancient One, unfloods it and keeps it dry for the rest of the game.
 - [ ] Sunken Halls, the Vault of Riches and Undersea Corridors take the black, purple and white key.
@@ -31,10 +31,10 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 
 **Acts 2**
 
-- [ ] Act 2 v. I's fast ability drains a non-Sanctum location for 1 damage per investigator off an Ancient One at your location, or 1 clue per investigator spent at a Lair.
+- [ ] Act 2 v. I's fast ability drains a non-Sanctum location for 1 damage per investigator off an Ancient One at your location, or 1 clue per investigator spent by the investigators at one Lair (clues at the two Lairs aren't pooled), and only while a non-Sanctum location is still flooded.
 - [ ] Act 2 v. I advances once no location is flooded.
 - [ ] With all seven keys on locations and the Order's ritual disrupted, the Lair of Dagon offers Flashback XIV: it records a stinging betrayal, then helping Agent Harper opens v. II beside v. I, defying her opens v. III.
-- [ ] v. II advances once the Lairs and the Vault of Riches with the purple key have no clues left; v. III once Dagon and Hydra each hold 4 damage per investigator.
+- [ ] v. II advances once the Lairs and the Vault of Riches with the purple key are revealed with no clues left; v. III once Dagon and Hydra each hold 4 damage per investigator.
 - [ ] Each act 2b goes to the victory display; with another act in play the lead chooses to keep playing or escape (R1), else R1 follows.
 
 **Agendas and the reference card**
