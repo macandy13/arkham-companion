@@ -1,5 +1,5 @@
 {
-  "head": "ba184eadbe7421bd4551664b372dc87183708986",
+  "head": "ace251aa0c84bf6ca519c32d303f296c1954d2d1",
   "behaviours": [
     {
       "texts": [],
@@ -8,16 +8,6 @@
       "tablet": {
         "before": "before-golden-flow-picture_play_encounter.spec.ts_see-what-the-mythos-phase-did-once-the-question-it-raises-is-answered.png",
         "after": "after-golden-flow-picture_play_encounter.spec.ts_see-what-the-mythos-phase-did-once-the-question-it-raises-is-answered.png"
-      },
-      "phone": {}
-    },
-    {
-      "texts": [],
-      "test": "game_screen.spec.ts › Roland Banks spending a resource while the inv 26bca on is lowered his resource bubble on the table",
-      "goldens": 1,
-      "tablet": {
-        "before": "before-golden-screenshot_shots_game_screen.spec.ts_Roland-Banks-spending-a-resource-while-the-inv-26bca-on-is-lowered-his-resource-bubble-on-the-table.png",
-        "after": "after-golden-screenshot_shots_game_screen.spec.ts_Roland-Banks-spending-a-resource-while-the-inv-26bca-on-is-lowered-his-resource-bubble-on-the-table.png"
       },
       "phone": {}
     },
