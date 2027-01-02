@@ -1,4 +1,4 @@
-import type { Key, KeyPlace } from './keys';
+import type { Key, KeyColour, KeyPlace } from './keys';
 import type { Barriers } from './barriers';
 import type { FloodChange, FloodLevel } from './flood';
 import type { KeyOnLocation, SetupRecord } from './setup_steps';
@@ -263,6 +263,11 @@ export interface StartScenario {
    * (`SetAsideKeysStep.oneOn`), face up the others (`SetAsideKeysStep.on`).
    */
   keysOn?: readonly KeyOnLocation[];
+  /**
+   * Those of `keys` an investigator of the players' choice takes as the game starts
+   * (`SetAsideKeysStep.takenByChoice`): the game opens with a question to the group per key.
+   */
+  keysTakenByChoice?: readonly KeyColour[];
   /** The barriers between locations in play as the game starts (`PlaceBarriersStep`). */
   barriers?: readonly Barriers[];
   /** The counters the scenario card starts with (`StartCounterStep`), in setup order. */

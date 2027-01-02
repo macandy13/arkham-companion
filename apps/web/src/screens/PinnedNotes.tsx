@@ -25,7 +25,7 @@ interface Note {
  * self-closing notifications"): a paper slip beside each place the step changed, the agenda, an
  * investigator, a pile, a location, pointing at it while a ring lights it, the lines about that
  * place on it. The slips leave the board free and close by themselves after `PINNED_NOTES_MS`
- * (`onClosed`, as the page's Done would), a draining line along their foot; a press or the pointer
+ * (`onClosed`, as the page's Done would), a brass pocket watch in their corner running down; a press or the pointer
  * on one holds them all until it leaves. A tap on a slip opens the step's page (`onOpen`), to read
  * it whole or set something right by hand.
  *
@@ -73,7 +73,7 @@ export function PinnedNotes({
   useEffect(() => {
     closed.current = onClosed;
   });
-  // What is left of their time, kept across a hold, as their draining line stops while held too.
+  // What is left of their time, kept across a hold, as their pocket watch stops while held too.
   const left = useRef(PINNED_NOTES_MS);
   useEffect(() => {
     if (notes === undefined || held) return;

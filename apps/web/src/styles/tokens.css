@@ -366,12 +366,16 @@
   /*
    * The notes pinned where a step changed something (MT.1, PinnedNotes): as wide as two short
    * lines of the table's words, and gone after the time `PINNED_NOTES_MS` counts, which their
-   * draining line shows.
+   * pocket watch shows.
    */
   --pinned-note-width: 16rem;
   --pinned-note-width-phone: 12rem;
   /* The arrow on the map's edge towards a place panned out of view (MT.2). */
   --pinned-edge-size: 1.25rem;
+  /* The pocket watch a note runs down on: its face, brass rim and the crown on top. */
+  --pinned-clock-size: 1.25rem;
+  --pinned-clock-rim: 2px;
+  --pinned-clock-crown: 2px;
   --pinned-notes-closes: 5s;
   /* The radio mark on a ruled line of the settings form ("What the app tells you", MD.3g). */
   --form-mark-size: 1.125rem;
