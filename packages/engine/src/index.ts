@@ -29,6 +29,7 @@ export { handle, type CausedEvents } from './handle';
 export { type ChangeCause } from './change_cause';
 export { DEFAULT_RELIANCE, RELIANCES, showsNotice, type Reliance } from './reliance';
 export { changeNotices, noticeKindOf, type ChangeNotice, type NoticeKind } from './change_notices';
+export { noticePlaceOf, type NoticePlace } from './notice_places';
 export { locationsMatching, neighbours, openConnections, shortestPaths } from './board';
 export {
   cardsInZones,
@@ -127,7 +128,7 @@ export {
   type PhaseStop,
   type SkillTestResult,
 } from './play_table';
-export { FLOOD_LEVELS } from './flood';
+export { FLOOD_LEVELS, NEVER_FLOODED } from './flood';
 export type { FloodChange, FloodLevel, FloodedFilter } from './flood';
 export { CommandRejected, type Rejection, type RejectionCode } from './rejection';
 export { execute, type ExecuteResult } from './execute';
@@ -272,6 +273,7 @@ export {
   afterYouDraw,
   becomeActAndAgenda,
   replaceStageDeck,
+  putIntoPlayNextToCurrent,
   skipToStage,
   resetStageDeck,
   flipBackOver,
@@ -433,7 +435,12 @@ export {
   placeRandomKey,
   placeYourKeysOn,
   placeRandomFaceDownKey,
+  spendKey,
+  spendOneOf,
+  youControlOneOf,
+  keysSpent,
   changeFloodLevel,
+  cannotBeFloodedForTheRestOfTheGame,
   raiseBottommostFloods,
   placeBreachesOn,
   placeBreachesAtRandom,

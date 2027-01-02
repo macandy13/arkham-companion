@@ -550,7 +550,7 @@ describe('Threads of Fate resolution', () => {
 
     expect(proposed(game)).toEqual([
       `${story.forgingOwnPath}: true`,
-      'AddChaosToken',
+      'AddChaosToken elderThing',
       `${story.relicIsMissing}: true`,
       `${story.rescuedAlejandro}: true`,
       'AwardXp 2',

@@ -894,6 +894,7 @@ export type AbilityCommand =
           | 'RemoveLocation'
           | 'BecomeActAndAgenda'
           | 'ReplaceStageDeck'
+          | 'OpenStageDeck'
           | 'SkipToStage'
           | 'ResetDeck'
           | 'FlipBackOver'
@@ -1306,6 +1307,8 @@ export type TokenX =
  *   given: "if you control the yellow key" is at least 1 (Bone-Ridden Pit), "if you do not
  *   control a key" at most 0 (Fish Graveyard). With `together`, one number for all of them:
  *   "if investigators at Altar to Dagon control the blue key" (The Pit of Despair).
+ * - `spentKeys`: the keys spent onto the scenario reference card (`spentKeys`): "[skull]: -1 for
+ *   each key on this card" (The Lair of Dagon).
  * - `chaosTokens`: the copies of `token` in the chaos bag or sealed on cards
  *   (`copiesInBagOrSealed`): "if there are at least 3 [tablet] tokens in the chaos bag or sealed on
  *   cards in play" (Pnakotus).
@@ -1336,6 +1339,7 @@ export type Quantity =
   | { kind: 'drawnThisPhase'; filter: CardFilter }
   | { kind: 'remembered'; facts: readonly string[] }
   | { kind: 'keys'; who: RelativeInvestigator; key?: Key; together?: true }
+  | { kind: 'spentKeys' }
   | { kind: 'chaosTokens'; token: ChaosToken }
   | { kind: 'carried'; token: TokenKind }
   | { kind: 'discovered' }

@@ -24,6 +24,7 @@ import type {
   ScenarioContext,
   ScenarioId,
   StepNotice,
+  StoredCampaignEvent,
   CardStats,
   CardName,
   InstanceId,
@@ -332,6 +333,11 @@ export interface AppState {
    * stored or whose scenario this build doesn't know.
    */
   readGameLog(gameId: GameId): Promise<GameLogSource | undefined>;
+  /**
+   * Reads a campaign's stored event log, each step with its time and cause, for the log page's
+   * history (`CampaignHistoryDialog`); the open campaign stays as it is.
+   */
+  readCampaignHistory(campaignId: CampaignId): Promise<readonly StoredCampaignEvent[]>;
   /**
    * Writes the open game's resolution into its campaign log as one undo step
    * (`campaign.applyResolution`): `outcome` is the resolution the players read, one of

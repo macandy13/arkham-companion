@@ -1,7 +1,7 @@
 import type { Key } from './keys';
 import { assertNever, isPositiveInteger } from '@arkham/util';
 import type { InvestigatorFate, StoryCondition } from './campaign/campaign_log';
-import type { CommandType, StageDeck } from './commands';
+import type { CommandType, DeckNumber, StageDeck } from './commands';
 import type {
   CardCode,
   CounterName,
@@ -184,8 +184,13 @@ export type Rejection =
   | { code: 'noCurrentCard'; deck: StageDeck }
   /** `BecomeActAndAgenda` with `next` while no agenda follows the current one. */
   | { code: 'noNextAgenda' }
-  /** `Advance` to a card that is not an agenda or act of that deck still to come or set aside. */
+  /**
+   * `Advance` to a card that is not an agenda or act of that deck still to come or set aside, or
+   * `OpenStageDeck` with a card that is not a set-aside card of the deck's type.
+   */
   | { code: 'notAnAdvanceTarget'; deck: StageDeck; cardId: InstanceId }
+  /** `OpenStageDeck` on a further deck that already holds cards. */
+  | { code: 'stageDeckInPlay'; deck: StageDeck; number: DeckNumber }
   /** `FlipBackOver` on a card that is not a current agenda or act. */
   | { code: 'notCurrentStageCard'; cardId: InstanceId }
   /** `ResetDeck` to a card that is neither the deck's current card nor one of its cards out of the game. */
@@ -658,6 +663,8 @@ function describe(r: Rejection): string {
       return 'no agenda follows the current one';
     case 'notAnAdvanceTarget':
       return `the ${r.deck} cannot advance to ${r.cardId}`;
+    case 'stageDeckInPlay':
+      return `${r.deck} deck ${r.number} is already in play`;
     case 'notCurrentStageCard':
       return `${r.cardId} is not a current agenda or act`;
     case 'notAResetTarget':

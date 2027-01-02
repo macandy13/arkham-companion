@@ -1,5 +1,11 @@
 import { expect, SAME_ON_A_PHONE, test } from '../fixtures/test';
 import { stepInvestigatorCounter } from '../fixtures/counter_bubble';
+import {
+  fakeGuardian,
+  fakeSeeker,
+  gatheringWonSteps,
+  openStoredCampaignSteps,
+} from '../fixtures/saved_campaigns';
 import { startCampaign } from '../fixtures/wizard';
 
 // Situations on the campaign log, each photographed as it ends; corner cases are in
@@ -28,6 +34,24 @@ test('the game log of The Gathering, read from the campaign log', async ({ page,
   await page.getByRole('button', { name: 'Game log of The Gathering' }).click();
 
   await expect(log).toContainText('The scenario begins');
+});
+
+test('the history of the campaign log, with the victory points behind The Gathering’s experience', async ({
+  page,
+  pictureOf,
+}) => {
+  const history = page.getByRole('dialog', { name: 'Campaign log history' });
+  pictureOf(history);
+  await openStoredCampaignSteps(page, 'Sunday with Kim', (id) =>
+    gatheringWonSteps(id, [fakeSeeker, fakeGuardian]),
+  );
+
+  await page.getByRole('banner').getByRole('button', { name: 'Menu' }).click();
+  await page.getByRole('button', { name: 'History' }).click();
+
+  await expect(history).toContainText(
+    'Fake Seeker, Fake Guardian each earn 6 experience: 4 victory points (Ghoul Priest 2, Attic 1, Cellar 1) + 2 from the resolution',
+  );
 });
 
 test('the resolution of a game its only investigator lost to horror', async ({

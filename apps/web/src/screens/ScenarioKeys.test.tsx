@@ -150,4 +150,25 @@ describe('moving a key by hand from the scenario page', () => {
 
     expect(table.board.investigator(roland).keys).toEqual(['skull']);
   });
+
+  it('spends the red key Roland Banks controls onto the scenario reference card', async () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(lobby, blankLocation('Lobby'), { revealed: true })
+        .withInvestigator(roland, { name: 'Roland Banks', locationId: lobby })
+        .withSetAsideKeys(['red']),
+    );
+    table.play(moveKey('red', { kind: 'investigator', investigatorId: roland }));
+    render(
+      <PlayingOn table={table}>
+        <ScenarioKeys board={table.board} />
+      </PlayingOn>,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Move the Red key to' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Spent, on the scenario reference card' }));
+    await act(async () => {});
+
+    expect(table.board.keys).toEqual([{ key: 'red', place: { kind: 'spent' } }]);
+  });
 });

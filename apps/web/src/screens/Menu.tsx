@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { useDismiss } from './useDismiss';
 
 /** The line icons a menu's action entries take (base.css draws each). */
-type MenuActionIcon = 'campaign-log' | 'rename' | 'duplicate' | 'export' | 'delete';
+type MenuActionIcon = 'campaign-log' | 'log' | 'rename' | 'duplicate' | 'export' | 'delete';
 
 /** One action entry of a menu: a cover's ⋮ or a screen's own in the app bar's (`MenuEntries`). */
 export interface MenuAction {

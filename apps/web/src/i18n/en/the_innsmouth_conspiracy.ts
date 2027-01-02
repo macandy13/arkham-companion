@@ -117,6 +117,75 @@ export const theInnsmouthConspiracyTexts = {
           'Choose the driver of each car that two investigators share: the first of them in player order drives until you hand the wheel over in the car’s details.',
       },
     },
+    aLightInTheFog: {
+      setup: {
+        idol: 'The idol was brought to the lighthouse: search the collection for the Waveworn Idol and set it aside, out of play.',
+        mantle:
+          'The mantle was brought to the lighthouse: search the collection for the Awakened Mantle and set it aside, out of play.',
+        headdress:
+          'The headdress was brought to the lighthouse: search the collection for the Headdress of Y’ha-nthlei and set it aside, out of play.',
+      },
+      flashbackToken: {
+        prompt: 'Which token do you remove from the chaos bag for the rest of the campaign?',
+        cultist: 'Remove a cultist token',
+        tablet: 'Remove a tablet token',
+        elderThing: 'Remove an elder thing token',
+      },
+      resignedFromTheMoonRoom:
+        'Remember that an investigator resigned from the Moon Room: note who, as each of them possesses a diving suit.',
+      resolution: {
+        blackKey: {
+          question: 'Was the black key on the current act when the game ended?',
+          yes: 'Yes: the investigators possess a map of Y’ha-nthlei',
+          no: 'No',
+        },
+        redKey: {
+          question: 'Was the red key on the current act when the game ended?',
+          yes: 'Yes: the investigators possess the key to Y’ha-nthlei',
+          no: 'No',
+        },
+        relics:
+          'For each set-aside Relic story asset added to an investigator’s hand during this scenario, any investigator may add it to their deck. It does not count toward their deck size.',
+        divingSuit:
+          'Each investigator who resigned at the Moon Room records in the campaign log that they possess a diving suit.',
+        doNotSpend:
+          'Record the experience under Unspent Experience, but do not spend any of it yet: the campaign guide tells you when.',
+      },
+    },
+    theLairOfDagon: {
+      setup: {
+        elina:
+          'Search each investigator’s deck for Elina Harper and remove her from the game for this scenario.',
+        dawson:
+          'Search the collection for Thomas Dawson and put him into play under any investigator’s control.',
+        suspect: {
+          question: 'Which Suspect is underlined under Possible Suspects? Set it aside.',
+          brianBurnham: 'Brian Burnham',
+          otheraGilman: 'Othera Gilman',
+          joyceLittle: 'Joyce Little',
+          barnabasMarsh: 'Barnabas Marsh',
+          zadokAllen: 'Zadok Allen',
+          robertFriendly: 'Robert Friendly',
+        },
+      },
+      unlockedTheEntranceToTheCaves: 'The investigators have unlocked the entrance to the caves.',
+      unlockedTheThirdFloor: 'The investigators have unlocked the third floor.',
+      unlockedTheFinalDepths: 'The investigators have unlocked the final depths.',
+      lairKey: {
+        prompt: 'Spend 1 key to place 1 more of your clues on the current act?',
+        none: 'Spend no key',
+      },
+      resolution: {
+        doNotSpend:
+          'Record the experience under Unspent Experience, but do not spend any of it yet: the campaign guide tells you when.',
+        oceiros: {
+          question: 'The lead investigator decides: what do you tell Oceiros?',
+          nothing: 'Tell Oceiros nothing: an elder thing token for the campaign',
+          lie: 'Lie to Oceiros: a tablet token for the campaign',
+          everything: 'Tell Oceiros everything: a cultist token for the campaign',
+        },
+      },
+    },
   },
   scenarios: {
     thePitOfDespair: 'The Pit of Despair',
@@ -124,6 +193,8 @@ export const theInnsmouthConspiracyTexts = {
     inTooDeep: 'In Too Deep',
     devilReef: 'Devil Reef',
     horrorInHighGear: 'Horror in High Gear',
+    aLightInTheFog: 'A Light in the Fog',
+    theLairOfDagon: 'The Lair of Dagon',
   },
   campaigns: { theInnsmouthConspiracy: 'The Innsmouth Conspiracy' },
   // The campaign notes in our own words, not the campaign guide's.
@@ -172,10 +243,21 @@ export const theInnsmouthConspiracyTexts = {
       reachedFalconPointAfterSunrise: {
         yes: 'The investigators reached Falcon Point after sunrise.',
       },
+      possessAMapOfYhanthlei: { yes: 'The investigators possess a map of Y’ha-nthlei.' },
+      possessTheKeyToYhanthlei: { yes: 'The investigators possess the key to Y’ha-nthlei.' },
+      dagonHasAwakened: { yes: 'Dagon has awakened.' },
+      dagonStillSlumbers: { yes: 'Dagon still slumbers.' },
+      theOrdersRitualWasDisrupted: { yes: 'The Order’s ritual was disrupted.' },
+      theGatekeeperHasBeenDefeated: { yes: 'The gatekeeper has been defeated.' },
+      theGuardianOfYhanthleiIsDispatched: { yes: 'The guardian of Y’ha-nthlei is dispatched.' },
+      theGatewayRecognizesYouAsItsRightfulKeeper: {
+        yes: 'The gateway to Y’ha-nthlei recognizes the investigators as its rightful keepers.',
+      },
       interludes: {
         'puzzle-pieces': 'Puzzle Pieces',
         'the-syzygy': 'The Syzygy',
         'beneath-the-waves': 'Beneath the Waves',
+        'hidden-truths': 'Hidden Truths',
       },
       beneathTheWaves: {
         purpleKey: {
@@ -194,6 +276,18 @@ export const theInnsmouthConspiracyTexts = {
           question:
             'Was the black key on the current act or controlled by an investigator when Devil Reef ended?',
           yes: 'Yes: 2 experience each, an elder thing token, the headdress was brought to the lighthouse',
+          no: 'No',
+        },
+        returnThomasDawson:
+          'Return Thomas Dawson to the collection. An investigator who earned Elina Harper may add her back to their deck.',
+        spendExperience:
+          'Each investigator may now spend the experience recorded under Unspent Experience.',
+      },
+      hiddenTruths: {
+        relic: {
+          question:
+            'Does an investigator’s deck contain the Waveworn Idol, the Awakened Mantle or the Headdress of Y’ha-nthlei?',
+          yes: 'Yes: the gateway to Y’ha-nthlei recognizes you as its rightful keeper',
           no: 'No',
         },
         returnThomasDawson:

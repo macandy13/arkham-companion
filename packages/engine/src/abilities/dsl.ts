@@ -1,5 +1,5 @@
 import type { ScaledValue, TokenAmount, Trait } from '../cards';
-import type { FloodChange, FloodedFilter } from '../flood';
+import { NEVER_FLOODED, type FloodChange, type FloodedFilter } from '../flood';
 import type {
   Advance,
   ChangeChaosBag,
@@ -16,6 +16,7 @@ import type {
   FlipCard,
   SwapCard,
   StageDeck,
+  DeckNumber,
   SpawnEnemy,
   ShuffleEncounterDeck,
   ShuffleEncounterDiscard,
@@ -2654,6 +2655,15 @@ export function remember(card: RelativeCard, mark: CardMark): AbilityEffect {
   return { type: 'MarkCard', cardId: card, mark };
 }
 
+/**
+ * "For the remainder of the game, this location cannot be flooded" (Into the Maelstrom's
+ * Sanctums): marks `card` (`NEVER_FLOODED`), so no flood change raises it from then on. It changes
+ * no level itself; the Sanctums unflood first (`changeFloodLevel('unflooded', …)`).
+ */
+export function cannotBeFloodedForTheRestOfTheGame(card: RelativeCard): AbilityEffect {
+  return remember(card, NEVER_FLOODED);
+}
+
 /** "Ready it" (`ReadyCard`), an enemy or an asset; a card that is ready already stays as it is. */
 export function readyCard(card: InstanceId): ReadyCard;
 export function readyCard(card: RelativeCard): AbilityEffect;
@@ -2893,6 +2903,19 @@ export function removeConnection(from: RelativeCard, to: RelativeCard): AbilityE
 /** "Replace the current act and agenda with this card", on an agenda's reverse side (Vengeance Awaits). */
 export function becomeActAndAgenda(): AbilityEffect {
   return { type: 'BecomeActAndAgenda' };
+}
+
+/**
+ * "Put the set-aside City of the Deep (v.II) into play next to the current act" (`OpenStageDeck`):
+ * `card` becomes the current card of the further deck `number`, beside the current one, written
+ * `putIntoPlayNextToCurrent('act', 2, setAsideCopy(codes.cityOfTheDeepTwo))`.
+ */
+export function putIntoPlayNextToCurrent(
+  deck: StageDeck,
+  number: DeckNumber,
+  card: RelativeCard,
+): AbilityEffect {
+  return { type: 'OpenStageDeck', deck, number, with: card };
 }
 
 /**
@@ -3554,6 +3577,56 @@ export function placeYourKeysOn(
     key: { heldBy: who, ...(only && { only }) },
     to: { kind: 'card', cardId: card },
   };
+}
+
+/**
+ * "Spend the purple key" (The Lair of Dagon): the key goes from whoever controls it onto the
+ * scenario reference card ("Only an investigator in control of a key may spend it. Spent keys are
+ * placed on the scenario reference card"). The ability's `condition` says who must control it:
+ * `youControlOneOf(['red'])` for "Spend the red key:", the investigators at a location for
+ * "Investigators at the Grand Entryway spend the purple key … as a group".
+ */
+export function spendKey(key: Key): AbilityEffect {
+  return { type: 'MoveKey', key, to: { kind: 'spent' } };
+}
+
+/**
+ * "Spend the blue, red, white, or yellow key" or "Spend 1 key" (The Lair of Dagon): the
+ * investigator the window names spends one of `keys` they control, choosing under `id` when they
+ * control several (`spendKey`); one they control alone is spent without asking. Pair it with
+ * `youControlOneOf(keys)` as the ability's condition, so it is offered only to someone who can pay.
+ */
+export function spendOneOf(id: DecisionId, keys: readonly Key[]): AbilityEffect {
+  return youMustEither(
+    id,
+    'decision.spendKey',
+    keys.map((key) => ({
+      id: key,
+      label: `keys.spend.${key}`,
+      when: youControlOneOf([key]),
+      effects: [spendKey(key)],
+    })),
+  );
+}
+
+/** "If you control the red key", or any one of several keys: what spending one of them needs. */
+export function youControlOneOf(keys: readonly Key[]): AbilityCondition {
+  return {
+    kind: 'anyOf',
+    conditions: keys.map((key) => ({
+      kind: 'valueOf' as const,
+      value: keysControlled(you(), { key }),
+      min: 1,
+    })),
+  };
+}
+
+/**
+ * The keys spent onto the scenario reference card, for a token's modifier and `ifValue`: "[skull]:
+ * -1 for each key on this card" (The Lair of Dagon).
+ */
+export function keysSpent(): Quantity {
+  return { kind: 'spentKeys' };
 }
 
 /**

@@ -307,6 +307,32 @@ describe('logConditionHolds', () => {
       },
       false,
     ],
+    [
+      'at least 2 of: the house still stands, the game is played on Hard, an investigator has rope',
+      {
+        kind: 'atLeastOf',
+        count: 2,
+        conditions: [
+          { kind: 'story', story: { kind: 'flag', key: 'houseStillStanding', value: true } },
+          { kind: 'difficulty', in: ['hard'] },
+          { kind: 'supply', supply: supplyId('rope') },
+        ],
+      },
+      true,
+    ],
+    [
+      'at least 2 of: the house still stands, the game is played on Easy, an investigator has rope',
+      {
+        kind: 'atLeastOf',
+        count: 2,
+        conditions: [
+          { kind: 'story', story: { kind: 'flag', key: 'houseStillStanding', value: true } },
+          { kind: 'difficulty', in: ['easy'] },
+          { kind: 'supply', supply: supplyId('rope') },
+        ],
+      },
+      false,
+    ],
   ] satisfies [string, LogCondition, boolean][])(
     'answers "%s" for Roland with a map and Daisy with Lita on Hard, whose house still stands, with 0, -1, 2 blood tokens and a cultist token in the bag',
     (_, condition, holds) => {
@@ -433,6 +459,39 @@ describe('logConditionHolds', () => {
 
     expect(logConditionHolds(houseStanding, asksAListOrEasy)).toBeUndefined();
     expect(rejectionOf(() => logConditionAnswer(houseStanding, asksAListOrEasy))).toEqual({
+      code: 'storyConditionMismatch',
+      key: 'houseStillStanding',
+      condition: 'atLeastNames',
+    });
+  });
+
+  it('answers an atLeastOf once enough parts hold, though another part reads a record of the wrong kind', () => {
+    const houseOrHardOrAList: LogCondition = {
+      kind: 'atLeastOf',
+      count: 2,
+      conditions: [
+        { kind: 'story', story: { kind: 'flag', key: 'houseStillStanding', value: true } },
+        { kind: 'difficulty', in: ['hard'] },
+        { kind: 'story', story: { kind: 'atLeastNames', key: 'houseStillStanding', count: 1 } },
+      ],
+    };
+
+    expect(logConditionHolds(houseStanding, houseOrHardOrAList)).toBe(true);
+  });
+
+  it('has no answer for an atLeastOf that needs its mismatched part, and names that record', () => {
+    const houseOrEasyAndAList: LogCondition = {
+      kind: 'atLeastOf',
+      count: 2,
+      conditions: [
+        { kind: 'story', story: { kind: 'flag', key: 'houseStillStanding', value: true } },
+        { kind: 'difficulty', in: ['easy'] },
+        { kind: 'story', story: { kind: 'atLeastNames', key: 'houseStillStanding', count: 1 } },
+      ],
+    };
+
+    expect(logConditionHolds(houseStanding, houseOrEasyAndAList)).toBeUndefined();
+    expect(rejectionOf(() => logConditionAnswer(houseStanding, houseOrEasyAndAList))).toEqual({
       code: 'storyConditionMismatch',
       key: 'houseStillStanding',
       condition: 'atLeastNames',

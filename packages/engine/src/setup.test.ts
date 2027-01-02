@@ -17,6 +17,8 @@ import {
   blankTreachery,
   cardCode,
   counterName,
+  decisionId,
+  PlayTable,
   cardDbFrom,
   cardDbWith,
   encounterSetCode,
@@ -34,6 +36,7 @@ import {
   spawnZone,
   type AddMapStep,
   type CampaignLog,
+  type Key,
   type Rejection,
   type SetupStep,
   type StartScenario,
@@ -2654,6 +2657,129 @@ describe('compileSetup setAsideKeys with the black key on the underlined hideout
       { black: { kind: 'card', cardId: instanceId('jail#1') } },
       [],
     ]);
+  });
+});
+
+describe('compileSetup when at least some of several log entries hold', () => {
+  const treasureHunt = scenarioId('treasure_hunt');
+  const found = (key: string) =>
+    ({ kind: 'story', story: { kind: 'flag', key, value: true } }) as const;
+  const findings = [
+    found('foundTheLantern'),
+    found('foundTheRope'),
+    found('foundTheMap'),
+    found('foundTheCompass'),
+  ];
+  /** One key more for each of the four findings the log holds, up to three: purple, then white, then black. */
+  const def = makeDefinition({
+    id: treasureHunt,
+    setup: [
+      {
+        kind: 'when',
+        condition: { kind: 'atLeastOf', count: 1, conditions: findings },
+        then: [{ kind: 'setAsideKeys', keys: ['purple'] }],
+      },
+      {
+        kind: 'when',
+        condition: { kind: 'atLeastOf', count: 2, conditions: findings },
+        then: [{ kind: 'setAsideKeys', keys: ['white'] }],
+      },
+      {
+        kind: 'when',
+        condition: { kind: 'atLeastOf', count: 3, conditions: findings },
+        then: [{ kind: 'setAsideKeys', keys: ['black'] }],
+      },
+    ],
+  });
+  const ctx = { cards: cardDbFrom([investigatorCardStats(roland)]), scenario: def };
+  const yes = { kind: 'flag', value: true } as const;
+
+  it.each<{ log: string; story: CampaignLog['story']; keys: readonly Key[] }>([
+    { log: 'records none of the four', story: {}, keys: [] },
+    { log: 'records only the lantern', story: { foundTheLantern: yes }, keys: ['purple'] },
+    {
+      log: 'records the rope, and the map as not found',
+      story: { foundTheRope: yes, foundTheMap: { kind: 'flag', value: false } },
+      keys: ['purple'],
+    },
+    {
+      log: 'records the lantern and the compass',
+      story: { foundTheLantern: yes, foundTheCompass: yes },
+      keys: ['purple', 'white'],
+    },
+    {
+      log: 'records three of the four',
+      story: { foundTheLantern: yes, foundTheRope: yes, foundTheMap: yes },
+      keys: ['purple', 'white', 'black'],
+    },
+    {
+      log: 'records all four, still three keys',
+      story: { foundTheLantern: yes, foundTheRope: yes, foundTheMap: yes, foundTheCompass: yes },
+      keys: ['purple', 'white', 'black'],
+    },
+  ])('sets aside the keys $keys when the log $log', ({ story, keys }) => {
+    const command = scenario.compileSetup(ctx, {
+      seed: 1,
+      investigators: [{ id: investigatorId('roland'), code: roland.code }],
+      campaign: makeCampaignLog({
+        investigators: [rolandMember],
+        story,
+        scenarioIds: [treasureHunt],
+        position: 0,
+      }),
+    });
+
+    expect([...(command.keys ?? [])].sort()).toEqual([...keys].sort());
+  });
+});
+
+describe('compileSetup setAsideKeys taken by an investigator of the players’ choice', () => {
+  /** "Choose an investigator to take control of the blue key", and of the red key (Into the Maelstrom). */
+  const def = makeDefinition({
+    setup: [{ kind: 'setAsideKeys', keys: ['blue', 'red'], takenByChoice: true }],
+  });
+  const ctx = { cards: investigatorCards, scenario: def };
+  const twoInvestigators = makeSetupOptions({ investigators: investigatorSeats(2) });
+
+  it('asks the group who takes the blue key and who the red key, naming tank and seeker, with both set aside face up until then', () => {
+    const { state } = execute(ctx, emptyState(), scenario.compileSetup(ctx, twoInvestigators));
+
+    expect(state.keys).toEqual({ blue: { kind: 'setAside' }, red: { kind: 'setAside' } });
+    expect(state.faceDownKeys ?? []).toEqual([]);
+    expect(
+      state.pending.map(({ id, prompt, decider, options }) => ({
+        id,
+        prompt,
+        decider,
+        names: options.map((option) => option.label),
+      })),
+    ).toEqual([
+      {
+        id: decisionId('setupKeyTaker:blue'),
+        prompt: 'keys.takeAtSetup.blue',
+        decider: { kind: 'group' },
+        names: ['tank', 'seeker'],
+      },
+      {
+        id: decisionId('setupKeyTaker:red'),
+        prompt: 'keys.takeAtSetup.red',
+        decider: { kind: 'group' },
+        names: ['tank', 'seeker'],
+      },
+    ]);
+  });
+
+  it('gives the blue key to seeker and the red key to tank as the group picks them', () => {
+    const table = PlayTable.from(ctx, scenario.compileSetup(ctx, twoInvestigators));
+
+    table.answerDecision(decisionId('setupKeyTaker:blue'), 'seeker');
+    table.answerDecision(decisionId('setupKeyTaker:red'), 'tank');
+
+    expect(table.state.keys).toEqual({
+      blue: { kind: 'investigator', investigatorId: investigatorId('seeker') },
+      red: { kind: 'investigator', investigatorId: investigatorId('tank') },
+    });
+    expect(table.state.pending).toEqual([]);
   });
 });
 

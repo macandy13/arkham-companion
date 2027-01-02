@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   blankAgenda,
   atLocation,
@@ -31,6 +31,7 @@ import type { NewLocation } from '../map/newLocations';
 import { PlayingOn } from '../state/gameActions.test_support';
 import { boardWhere, investigatorWhere } from '../state/boardWhere.test_support';
 import { StepPages } from './StepPages';
+import { PINNED_NOTES_MS } from './PinnedNotes';
 import type { ComponentProps } from 'react';
 import type { AutomaticChanges } from '../log/gameLog';
 
@@ -63,10 +64,12 @@ const pagesFor = (
     onAnswer = undefined as (() => void) | undefined,
     before = undefined as AutomaticChanges | undefined,
     locationsBefore = [] as readonly NewLocation[],
+    tasksBefore = [] as readonly SkippedEffect[],
     onReadBefore = undefined as (() => void) | undefined,
     onPutIntoPlay = (() => {}) as (card: EncounterCardView) => void,
     moved = undefined as ComponentProps<typeof StepPages>['moved'],
     freeBoard = undefined as ComponentProps<typeof StepPages>['freeBoard'],
+    pinned = false,
   } = {},
 ) => (
   <PlayingOn table={table}>
@@ -96,9 +99,11 @@ const pagesFor = (
       {...(onAnswer && { onAnswer })}
       {...(before && { before })}
       locationsBefore={locationsBefore}
+      tasksBefore={tasksBefore}
       {...(onReadBefore && { onReadBefore })}
       {...(moved && { moved })}
       {...(freeBoard && { freeBoard })}
+      pinned={pinned}
     />
   </PlayingOn>
 );
@@ -435,6 +440,127 @@ describe('StepPages', () => {
       rerender(pagesFor(table, { busy: true }));
 
       expect(screen.getByRole('button', { name: 'Undo' })).toHaveProperty('disabled', true);
+    });
+  });
+
+  describe('pinned to the table', () => {
+    /**
+     * Roland Banks' panel on the screen, where his changes are pinned: an element with his hook
+     * (`data-investigator`), which jsdom lays out nowhere, so every element gets a box inside the
+     * window.
+     */
+    const panels: HTMLElement[] = [];
+    const rolandsPanel = () => {
+      const panel = document.createElement('section');
+      panel.dataset.investigator = roland;
+      document.body.append(panel);
+      panels.push(panel);
+      vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(
+        new DOMRect(100, 600, 200, 100),
+      );
+      return panel;
+    };
+    // The notes find their places in the frame after the step, once the board is laid out.
+    beforeEach(() => {
+      vi.useFakeTimers();
+    });
+    afterEach(() => {
+      vi.useRealTimers();
+      panels.splice(0).forEach((panel) => panel.remove());
+    });
+
+    it('pins the upkeep resource to Roland Banks under the round and phase, with no page', () => {
+      rolandsPanel();
+      const table = beforeUpkeep();
+      const { rerender } = render(pagesFor(table, { pinned: true }));
+
+      table.nextPhase();
+      rerender(pagesFor(table, { pinned: true }));
+      act(() => vi.advanceTimersToNextFrame());
+
+      const note = screen.getByRole('complementary', { name: 'Round 1, Upkeep' });
+      expect(within(note).getByRole('button').textContent).toBe('Roland Banks gains 1 resource');
+      expect(screen.queryByRole('dialog')).toBeNull();
+    });
+
+    it('closes the note by itself as if Done', () => {
+      rolandsPanel();
+      const table = beforeUpkeep();
+      const { rerender } = render(pagesFor(table, { pinned: true }));
+      table.nextPhase();
+      rerender(pagesFor(table, { pinned: true }));
+      act(() => vi.advanceTimersToNextFrame());
+
+      act(() => vi.advanceTimersByTime(PINNED_NOTES_MS));
+
+      expect(screen.queryByRole('complementary', { name: 'Round 1, Upkeep' })).toBeNull();
+      expect(screen.queryByRole('dialog')).toBeNull();
+    });
+
+    it('keeps the note while a player holds it, closing once let go for the time left', () => {
+      rolandsPanel();
+      const table = beforeUpkeep();
+      const { rerender } = render(pagesFor(table, { pinned: true }));
+      table.nextPhase();
+      rerender(pagesFor(table, { pinned: true }));
+      act(() => vi.advanceTimersToNextFrame());
+      const note = screen.getByRole('complementary', { name: 'Round 1, Upkeep' });
+
+      act(() => vi.advanceTimersByTime(1000));
+      fireEvent.pointerDown(note);
+      act(() => vi.advanceTimersByTime(PINNED_NOTES_MS));
+      const held = screen.queryByRole('complementary', { name: 'Round 1, Upkeep' });
+      fireEvent.pointerLeave(note);
+      act(() => vi.advanceTimersByTime(PINNED_NOTES_MS - 1000));
+
+      expect(held).not.toBeNull();
+      expect(screen.queryByRole('complementary', { name: 'Round 1, Upkeep' })).toBeNull();
+    });
+
+    it('gives the next step’s note, the mythos doom, its full time, though the last one nearly closed', () => {
+      rolandsPanel();
+      const agenda = document.createElement('section');
+      agenda.dataset.tokenCard = 'agenda';
+      document.body.append(agenda);
+      panels.push(agenda);
+      const table = beforeUpkeep();
+      const { rerender } = render(pagesFor(table, { pinned: true }));
+      table.nextPhase();
+      rerender(pagesFor(table, { pinned: true }));
+      act(() => vi.advanceTimersToNextFrame());
+      act(() => vi.advanceTimersByTime(PINNED_NOTES_MS - 100));
+
+      table.nextPhase();
+      rerender(pagesFor(table, { pinned: true }));
+      act(() => vi.advanceTimersToNextFrame());
+      act(() => vi.advanceTimersByTime(1000));
+
+      expect(screen.getByRole('complementary', { name: 'Round 2, Mythos' })).toBeTruthy();
+    });
+
+    it('opens the page of what the game did on a tap on the note', () => {
+      rolandsPanel();
+      const table = beforeUpkeep();
+      const { rerender } = render(pagesFor(table, { pinned: true }));
+      table.nextPhase();
+      rerender(pagesFor(table, { pinned: true }));
+      act(() => vi.advanceTimersToNextFrame());
+
+      fireEvent.click(screen.getByRole('button', { name: 'Roland Banks gains 1 resource' }));
+
+      expect(screen.getByRole('dialog', { name: 'What the game did' })).toBeTruthy();
+      expect(doneRows()).toEqual(['Roland Banks gains 1 resource (upkeep phase)']);
+    });
+
+    it('tells the step on its page while Roland Banks shows nowhere on the screen', () => {
+      const table = beforeUpkeep();
+      const { rerender } = render(pagesFor(table, { pinned: true }));
+
+      table.nextPhase();
+      rerender(pagesFor(table, { pinned: true }));
+      act(() => vi.advanceTimersToNextFrame());
+
+      expect(screen.getByRole('dialog', { name: 'What the game did' })).toBeTruthy();
     });
   });
 
@@ -846,6 +972,56 @@ describe('StepPages', () => {
       expect(page.querySelector('hgroup > p')?.textContent).toBe(kicker);
     });
   });
+  describe('with a job at the table before the question its step asks', () => {
+    /** Roland Banks's turn in the Study. */
+    const rolandsTurn = () =>
+      PlayTable.start(
+        newGame()
+          .withLocation(study, blankLocation('Study'), { revealed: true })
+          .withInvestigator(roland, { name: 'Roland Banks', locationId: study })
+          .withTurnOf(roland),
+      );
+    /** Harlan Earnstone's Parley costs "Discard the top 3 cards of your deck", paid before its test. */
+    const parleyDiscard: SkippedEffect[] = [
+      {
+        kind: 'deferred',
+        card: 'Harlan Earnstone',
+        investigator: 'Roland Banks',
+        command: { type: 'DiscardFromDeck', investigatorId: roland, amount: 3 },
+      },
+    ];
+
+    it('asks for the discard ahead of the question, Done clearing it and saying it was read', () => {
+      const table = rolandsTurn();
+      const onDismissTasks = vi.fn();
+      const onReadBefore = vi.fn();
+
+      render(
+        pagesFor(table, {
+          held: true,
+          skipped: parleyDiscard,
+          tasksBefore: parleyDiscard,
+          onDismissTasks,
+          onReadBefore,
+        }),
+      );
+      const page = screen.getByRole('dialog', { name: 'At the table' });
+      fireEvent.click(within(page).getByRole('button', { name: 'Done' }));
+
+      expect(page.textContent).toContain('Discard the top 3 cards of your deck');
+      expect(onDismissTasks).toHaveBeenCalledOnce();
+      expect(onReadBefore).toHaveBeenCalledOnce();
+    });
+
+    it('waits with the same job for the answer when it is not read before the question', () => {
+      const table = rolandsTurn();
+
+      render(pagesFor(table, { held: true, skipped: parleyDiscard }));
+
+      expect(screen.queryByRole('dialog')).toBeNull();
+    });
+  });
+
   describe('with a location that came into play or was revealed', () => {
     /**
      * Roland Banks's turn in the Study, beside the unrevealed Hallway; the Attic lies set aside and

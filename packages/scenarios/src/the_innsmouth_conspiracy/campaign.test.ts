@@ -16,7 +16,13 @@ import {
 } from '@arkham/engine/test/utils';
 import { VANISHING_OF_ELINA_HARPER_CODES } from '../the_vanishing_of_elina_harper/cards';
 import { describe, expect, it } from 'vitest';
-import { BENEATH_THE_WAVES, PUZZLE_PIECES, THE_SYZYGY, theInnsmouthConspiracy } from './campaign';
+import {
+  BENEATH_THE_WAVES,
+  HIDDEN_TRUTHS,
+  PUZZLE_PIECES,
+  THE_SYZYGY,
+  theInnsmouthConspiracy,
+} from './campaign';
 import { INNSMOUTH_MEMORIES, INNSMOUTH_STORY, type InnsmouthMemory } from './story';
 
 /** An Innsmouth campaign of roland and daisy after The Pit of Despair, which recovered `memories`. */
@@ -45,17 +51,19 @@ function afterThePit(memories: readonly InnsmouthMemory[]): CampaignLog {
 }
 
 describe('The Innsmouth Conspiracy campaign definition', () => {
-  it('plays The Pit of Despair, The Vanishing of Elina Harper, In Too Deep, Devil Reef, then Horror in High Gear', () => {
+  it('plays The Pit of Despair, The Vanishing of Elina Harper, In Too Deep, Devil Reef, Horror in High Gear, A Light in the Fog, then The Lair of Dagon', () => {
     expect(theInnsmouthConspiracy.scenarios).toEqual([
       scenarioId('the-pit-of-despair'),
       scenarioId('the-vanishing-of-elina-harper'),
       scenarioId('in-too-deep'),
       scenarioId('devil-reef'),
       scenarioId('horror-in-high-gear'),
+      scenarioId('a-light-in-the-fog'),
+      scenarioId('the-lair-of-dagon'),
     ]);
   });
 
-  it('notes the mission’s outcome, each Suspect out for blood, the underlined Hideout, how In Too Deep and Devil Reef ended and what was brought to the lighthouse and when Falcon Point was reached', () => {
+  it('notes the mission’s outcome, each Suspect out for blood, the underlined Hideout, how In Too Deep and Devil Reef ended and what was brought to the lighthouse, when Falcon Point was reached, whether they possess the map of and the key to Y’ha-nthlei, and how the Order’s ritual, Dagon, the gatekeeper and the gateway fared', () => {
     expect(theInnsmouthConspiracy.log.notes).toEqual([
       'theMissionFailed',
       'theMissionWasSuccessful',
@@ -81,6 +89,14 @@ describe('The Innsmouth Conspiracy campaign definition', () => {
       'theHeaddressWasBroughtToTheLighthouse',
       'reachedFalconPointBeforeSunrise',
       'reachedFalconPointAfterSunrise',
+      'possessAMapOfYhanthlei',
+      'possessTheKeyToYhanthlei',
+      'theOrdersRitualWasDisrupted',
+      'dagonStillSlumbers',
+      'dagonHasAwakened',
+      'theGatekeeperHasBeenDefeated',
+      'theGuardianOfYhanthleiIsDispatched',
+      'theGatewayRecognizesYouAsItsRightfulKeeper',
     ]);
   });
 
@@ -325,4 +341,118 @@ describe('Interlude III, Beneath the Waves', () => {
         : [],
     ).toEqual([2, 2, 2]);
   });
+});
+
+describe('Interlude IV, Hidden Truths', () => {
+  const yesADeckHoldsOne = 0;
+  const noDeckHoldsOne = 1;
+
+  const flag = { kind: 'flag', value: true } as const;
+
+  /** Roland's and Daisy's log holding `records` and the memories `recovered`. */
+  const logWith = (records: readonly string[], recovered: readonly InnsmouthMemory[] = []) =>
+    makeCampaignLog({
+      investigators: [rolandMember, daisyMember],
+      story: {
+        ...Object.fromEntries(records.map((key) => [key, flag])),
+        [INNSMOUTH_STORY.memoriesRecovered]: { kind: 'list', entries: [...recovered] },
+      },
+    });
+
+  /** The by-hand reminders that end the interlude. */
+  const reminders = [
+    { kind: 'byHand', textKey: 'story.theInnsmouthConspiracy.hiddenTruths.returnThomasDawson' },
+    { kind: 'byHand', textKey: 'story.theInnsmouthConspiracy.hiddenTruths.spendExperience' },
+  ];
+
+  /** The proposal's change recording `key`. */
+  const recording = (key: string) => ({
+    kind: 'command',
+    command: { type: 'RecordStory', key, value: flag },
+  });
+
+  it('is due after The Lair of Dagon', () => {
+    const throughTheLair = [
+      scenarioId('the-pit-of-despair'),
+      scenarioId('the-vanishing-of-elina-harper'),
+      scenarioId('in-too-deep'),
+      scenarioId('devil-reef'),
+      scenarioId('horror-in-high-gear'),
+      scenarioId('a-light-in-the-fog'),
+      scenarioId('the-lair-of-dagon'),
+    ];
+    const afterTheLair = makeCampaignLog({
+      investigators: [rolandMember, daisyMember],
+      scenarioIds: theInnsmouthConspiracy.scenarios,
+      playedInterludes: [PUZZLE_PIECES.id, THE_SYZYGY.id, BENEATH_THE_WAVES.id],
+      playedScenarios: throughTheLair.map((played) => ({
+        scenarioId: played,
+        outcome: { kind: 'noResolution' as const },
+      })),
+      position: throughTheLair.length,
+    });
+
+    expect(campaign.findDueInterlude(theInnsmouthConspiracy, afterTheLair)).toBe(HIDDEN_TRUTHS);
+  });
+
+  it.each<{ name: string; records: string[]; recovered: InnsmouthMemory[]; dispatched: boolean }>([
+    {
+      name: 'the Terror dead and the lifecycle of a Deep One recovered',
+      records: [INNSMOUTH_STORY.theTerrorOfDevilReefIsDead],
+      recovered: [INNSMOUTH_MEMORIES.theLifecycleOfADeepOne],
+      dispatched: true,
+    },
+    {
+      name: 'the Terror dead without the lifecycle',
+      records: [INNSMOUTH_STORY.theTerrorOfDevilReefIsDead],
+      recovered: [],
+      dispatched: false,
+    },
+    {
+      name: 'the lifecycle recovered with the Terror still alive',
+      records: [INNSMOUTH_STORY.theTerrorOfDevilReefIsStillAlive],
+      recovered: [INNSMOUTH_MEMORIES.theLifecycleOfADeepOne],
+      dispatched: false,
+    },
+  ])(
+    'records the guardian of Y’ha-nthlei dispatched: $dispatched, with $name',
+    ({ records, recovered, dispatched }) => {
+      expect(campaign.proposeInterlude(logWith(records, recovered), HIDDEN_TRUTHS, [])).toEqual({
+        kind: 'changes',
+        changes: [
+          ...(dispatched ? [recording(INNSMOUTH_STORY.theGuardianOfYhanthleiIsDispatched)] : []),
+          ...reminders,
+        ],
+      });
+    },
+  );
+
+  it('asks, once the gatekeeper has been defeated, whether a deck holds one of the three relics', () => {
+    const log = logWith([INNSMOUTH_STORY.theGatekeeperHasBeenDefeated]);
+
+    expect(campaign.proposeInterlude(log, HIDDEN_TRUTHS, [])).toMatchObject({
+      kind: 'question',
+      question: { questionKey: 'story.theInnsmouthConspiracy.hiddenTruths.relic.question' },
+    });
+  });
+
+  it.each<{ answer: string; index: number; recognized: boolean }>([
+    { answer: 'yes', index: yesADeckHoldsOne, recognized: true },
+    { answer: 'no', index: noDeckHoldsOne, recognized: false },
+  ])(
+    'records that the gateway recognizes the investigators: $recognized, when the players answer $answer',
+    ({ index, recognized }) => {
+      const log = logWith([INNSMOUTH_STORY.theGatekeeperHasBeenDefeated]);
+
+      expect(campaign.proposeInterlude(log, HIDDEN_TRUTHS, [index])).toEqual({
+        kind: 'changes',
+        changes: [
+          ...(recognized
+            ? [recording(INNSMOUTH_STORY.theGatewayRecognizesYouAsItsRightfulKeeper)]
+            : []),
+          ...reminders,
+        ],
+      });
+    },
+  );
 });

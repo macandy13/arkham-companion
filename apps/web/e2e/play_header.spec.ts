@@ -164,7 +164,7 @@ test(
 
     await test.step('Start round 2: its doom is told on its own page before Dissonant Voices, drawn for Roland Banks, who resolves it', async () => {
       await page.getByRole('button', { name: 'Next' }).click();
-      await expect(page.getByRole('heading', { name: 'Round 2' })).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Round 2', exact: true })).toBeVisible();
       await expect(currentPhase(page)).toHaveText('Mythos');
       const doom = page.getByRole('dialog', { name: 'What the game did' });
       await expect(

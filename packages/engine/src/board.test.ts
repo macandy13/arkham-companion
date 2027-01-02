@@ -547,6 +547,45 @@ describe('a card that connects every location of a row to one another (connectio
   });
 });
 
+describe('a location connected to each location with a trait (connections toEachWithTrait)', () => {
+  /** The entryway, connected to each Cave; the grotto and the tunnel are Caves, the hall is not. */
+  const entrywayCard = blankLocation('entryway', {
+    connections: { toEachWithTrait: trait('Cave') },
+  });
+  const grottoCard = blankLocation('grotto', { traits: [trait('Cave')] });
+  const tunnelCard = blankLocation('tunnel', { traits: [trait('Cave')] });
+  const entryway = instanceId('entryway');
+  const grotto = instanceId('grotto');
+  const tunnel = instanceId('tunnel');
+
+  it.each([
+    { from: entryway, connected: [grotto] },
+    { from: grotto, connected: [entryway] },
+    { from: hall, connected: [] },
+  ])('connects $from to $connected, the hall without the trait to none', ({ from, connected }) => {
+    const { context, state } = newGame()
+      .withLocation(entryway, entrywayCard, { at: { column: 0, row: 0 } })
+      .withLocation(grotto, grottoCard, { at: { column: 6, row: 6 } })
+      .withLocation(hall, hallCard, { at: { column: 3, row: 0 } })
+      .start();
+
+    expect([...neighbours(context, state, from)].sort()).toEqual(connected);
+  });
+
+  it('connects the entryway to the tunnel, a Cave, once a card puts it into play', () => {
+    const { context, state: initial } = newGame()
+      .withLocation(entryway, entrywayCard, { at: { column: 0, row: 0 } })
+      .withCard(tunnel, tunnelCard, setAside)
+      .start();
+
+    const { state } = runFrom(context, initial, [
+      { type: 'PutLocationIntoPlay', locationId: tunnel, mapId: main, at: { column: 9, row: 9 } },
+    ]);
+
+    expect([...neighbours(context, state, entryway)]).toEqual([tunnel]);
+  });
+});
+
 describe('a scenario whose locations connect to the next column behind and ahead (connectsNextColumns)', () => {
   /**
    * A road: the study alone in column 0 (the rear), the hall and the cellar one above the other in

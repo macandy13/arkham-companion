@@ -79,6 +79,14 @@ export type PageClosing = (typeof PAGE_CLOSINGS)[number];
 export const SMALL_PAGES = ['blockBoard', 'leaveBoardFree'] as const;
 type SmallPages = (typeof SMALL_PAGES)[number];
 
+/**
+ * How the play screen tells a step that only changed things (MT.1, `StepPages`' `pinned`): as
+ * notes pinned where each change happened, which close by themselves (`pinned`), or on the step's
+ * page, which waits for Done (`page`).
+ */
+export const CHANGES_SHOWN = ['pinned', 'page'] as const;
+type ChangesShown = (typeof CHANGES_SHOWN)[number];
+
 /** The seconds a page closing by itself waits, none for one that waits for Done. */
 export function closingSeconds(closing: PageClosing): number | undefined {
   return { never: undefined, after10: 10, after30: 30 }[closing];
@@ -111,6 +119,7 @@ export interface Settings {
   readonly screen: ScreenMode;
   readonly pagesClose: PageClosing;
   readonly smallPages: SmallPages;
+  readonly changesShown: ChangesShown;
 }
 
 /** Defaults for a fresh device; a dark table because the app is used at a dim one. */
@@ -126,6 +135,7 @@ export const DEFAULT_SETTINGS: Settings = {
   screen: 'stayOn',
   pagesClose: 'never',
   smallPages: 'blockBoard',
+  changesShown: 'pinned',
 };
 
 /**
@@ -179,6 +189,7 @@ function parseSettings(value: unknown): Settings {
     screen: oneOf(SCREEN_MODES, raw.screen) ?? DEFAULT_SETTINGS.screen,
     pagesClose: oneOf(PAGE_CLOSINGS, raw.pagesClose) ?? DEFAULT_SETTINGS.pagesClose,
     smallPages: oneOf(SMALL_PAGES, raw.smallPages) ?? DEFAULT_SETTINGS.smallPages,
+    changesShown: oneOf(CHANGES_SHOWN, raw.changesShown) ?? DEFAULT_SETTINGS.changesShown,
   };
 }
 

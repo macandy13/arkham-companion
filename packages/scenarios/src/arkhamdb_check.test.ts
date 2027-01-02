@@ -101,6 +101,7 @@ import {
 } from './horror_in_high_gear/cards';
 import { SHATTERED_AEONS_CODES, shatteredAeonsOwnCardDefs } from './shattered_aeons/cards';
 import { lightInTheFogOwnCardDefs } from './a_light_in_the_fog/cards';
+import { lairOfDagonOwnCardDefs } from './the_lair_of_dagon/cards';
 import { returnToTheForgottenAgeEncounterCardDefs } from './return_to_the_forgotten_age/encounter_sets';
 import { returnToTheCircleUndoneEncounterCardDefs } from './return_to_the_circle_undone/encounter_sets';
 import { returnToTwilightEstateCard } from './return_to_disappearance_at_the_twilight_estate/cards';
@@ -384,7 +385,8 @@ type CheckedPack =
   | 'itd'
   | 'def'
   | 'hhg'
-  | 'lif';
+  | 'lif'
+  | 'lod';
 
 /**
  * The cards of ArkhamDB pack `pack` as `pnpm carddata:fetch` cached them, or none when it hasn't
@@ -729,6 +731,11 @@ describe.each<{ campaign: string; pack: CheckedPack; cards: readonly CardStats[]
     campaign: 'A Light in the Fog',
     pack: 'lif',
     cards: lightInTheFogOwnCardDefs,
+  },
+  {
+    campaign: 'The Lair of Dagon',
+    pack: 'lod',
+    cards: lairOfDagonOwnCardDefs,
   },
 ])('the hand-entered $campaign cards', ({ pack, cards }) => {
   const fetched = cachedPack(pack);

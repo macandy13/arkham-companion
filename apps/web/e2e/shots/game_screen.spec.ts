@@ -46,6 +46,7 @@ import {
   maskedHunterTurnedExport,
   resumeImportedGame,
   roomsInFrontExport,
+  beforeFourthMythosExport,
 } from '../fixtures/saved_games';
 import { headerSlots } from '../fixtures/game_regions';
 import { dragTo } from '../fixtures/drag';
@@ -2150,3 +2151,26 @@ test('the Ghoul Priest’s attack placed, 1 damage moved onto the Fake Hound’s
   pictureOf(placing);
   await expect(placing.getByRole('img', { name: '1 damage stays on them' })).toBeVisible();
 });
+
+// What the game did by itself, with no question left, is a note pinned where it happened (MT.1):
+// the mythos phase's doom on a paper slip under the agenda, the agenda ringed, held by the pointer
+// on it, as it would close by itself after a few seconds.
+test(
+  'the mythos phase’s doom pinned to the agenda as a note, held by the pointer',
+  { tag: '@shot' },
+  async ({ page, pictureOf }) => {
+    // On a phone the note is smaller, hanging under the header row (MT.2).
+    const note = page.getByRole('complementary', { name: 'Round 4, Mythos' });
+    pictureOf(page.locator('[data-slot="agenda"]').or(note));
+    await resumeImportedGame(page, 'Pinned doom', beforeFourthMythosExport('Pinned doom'));
+    await page.getByRole('button', { name: 'Next' }).click();
+    await page
+      .getByRole('dialog', { name: "Does the agenda What's Going On?! advance?" })
+      .getByRole('button', { name: 'Not until the end of the phase (a card stops it)' })
+      .click();
+
+    await note.hover();
+
+    await expect(note.getByRole('button')).toHaveText("1 doom on What's Going On?!");
+  },
+);
