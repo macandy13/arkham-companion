@@ -1,5 +1,6 @@
 import { cardStats, type EngineContext } from '../cards';
 import { doomGatheredOn } from '../doom';
+import { FLOOD_LEVELS } from '../flood';
 import type {
   EnemyAttackBegan,
   EnemyAttacked,
@@ -190,6 +191,16 @@ export function windowsOpenedBy(
       return enemySpawnBlockedWindows(ctx, state, event);
     case 'EnemyDefeated':
       return enemyDefeatedWindows(ctx, state, event);
+    case 'FloodLevelChanged': {
+      const { locationId, from, to } = event;
+      const change = FLOOD_LEVELS.indexOf(to) > FLOOD_LEVELS.indexOf(from) ? 'raised' : 'lowered';
+      const changed = {
+        window: { on: 'floodChanged', change },
+        subjectId: locationId,
+        locationId,
+      } as const;
+      return openFor(ctx, state, changed, 'inPlay', 'currentActOrAgenda');
+    }
     case 'InvestigatorCaptured': {
       const { investigatorId } = event;
       return openFor(

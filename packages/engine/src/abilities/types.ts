@@ -326,6 +326,14 @@ export type WindowEvent =
    */
   | { on: 'tokensPlaced'; token: TokenKind }
   /**
+   * A location's flood level went up (`raised`) or down (`lowered`) (`FloodLevelChanged`), naming
+   * the location as the window's location and subject. Heard by every card in play ("Forced – After
+   * any location's flood value is increased: Each investigator at this location takes 1 horror",
+   * Syzygy Chamber) and by the current agenda and act, for an objective only a lower flood level
+   * can fulfil ("If each location in play is unflooded, advance", City of the Deep v. I).
+   */
+  | { on: 'floodChanged'; change: 'raised' | 'lowered' }
+  /**
    * "When [this enemy] is defeated": opened by `EnemyDefeated` for the enemy,
    * naming the location it was at, the investigator who defeated it in a fight when the app knows
    * (`EnemyDefeated.by`, else nobody) and the tokens it carried (the `carried` quantity). It resolves once the
@@ -409,6 +417,7 @@ export function defaultScope(on: WindowEvent['on']): ListenerScope {
     case 'explored':
     case 'spawnBlocked':
     case 'noEmptyLocation':
+    case 'floodChanged':
       return 'inPlay';
     case 'addedToVictoryDisplay':
     case 'eliminated':
