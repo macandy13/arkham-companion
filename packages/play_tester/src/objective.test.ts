@@ -17,6 +17,7 @@ import {
   investigatorId,
   newGame,
   PlayTable,
+  eachInvestigatorIsAt,
   rememberThat,
   rememberedOf,
   onlyCopy,
@@ -433,5 +434,45 @@ describe('an objective on facts the table remembers', () => {
     advanced.play({ type: 'Advance', deck: 'act' });
 
     expect(objectivePoints(table, advanced, [])).toBe(0);
+  });
+});
+
+describe('an act that advances once everyone is at one location', () => {
+  const descent = instanceId('descent');
+  /** Alice in the hall, next to the descent, with `act` current. */
+  const aliceNextToTheDescent = (act: CardStats) =>
+    PlayTable.start(
+      newGame()
+        .withLocation(hall, blankLocation('hall'), { revealed: true })
+        .withLocation(descent, blankLocation('descent'), { revealed: true })
+        .withConnection(hall, descent)
+        .withAct(instanceId('act'), act)
+        .withAct(instanceId('next_act'), blankAct('next_act'))
+        .withInvestigator(alice, { locationId: hall }),
+    );
+
+  it('makes the descent the objective of "[fast] If each investigator is at the descent: advance"', () => {
+    const descentIntoDark = blankAct('descent_into_dark', {
+      actions: [
+        {
+          free: true,
+          condition: eachInvestigatorIsAt(cardCode('descent')),
+          effects: [advanceAct()],
+        },
+      ],
+    });
+
+    expect(actObjective(aliceNextToTheDescent(descentIntoDark))).toEqual({
+      locations: [{ code: cardCode('descent') }],
+      enemies: [],
+    });
+  });
+
+  it('names no location for an act action that advances with no such condition', () => {
+    const advanceAtWill = blankAct('advance_at_will', {
+      actions: [{ free: true, effects: [advanceAct()] }],
+    });
+
+    expect(actObjective(aliceNextToTheDescent(advanceAtWill))).toBeUndefined();
   });
 });
