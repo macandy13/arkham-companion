@@ -1,5 +1,5 @@
 {
-  "head": "47105b831d15f88a551ad26dc088f428db8a402a",
+  "head": "98e5dcd216f4d8fc2149c282b7675fd46d2f4510",
   "behaviours": [
     {
       "texts": [],
@@ -8,6 +8,16 @@
       "tablet": {
         "before": "before-golden-flow-picture_play_encounter.spec.ts_see-what-the-mythos-phase-did-once-the-question-it-raises-is-answered.png",
         "after": "after-golden-flow-picture_play_encounter.spec.ts_see-what-the-mythos-phase-did-once-the-question-it-raises-is-answered.png"
+      },
+      "phone": {}
+    },
+    {
+      "texts": [],
+      "test": "campaign_story.spec.ts › the story passage of a resolution from the campaign guide",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-screenshot_shots_campaign_story.spec.ts_the-story-passage-of-a-resolution-from-the-campaign-guide.png",
+        "after": "after-golden-screenshot_shots_campaign_story.spec.ts_the-story-passage-of-a-resolution-from-the-campaign-guide.png"
       },
       "phone": {}
     },
