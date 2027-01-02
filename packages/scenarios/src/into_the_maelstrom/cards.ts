@@ -277,6 +277,12 @@ const theAbyssFloods: Ability = {
   ],
 };
 
+/** A cell of `CITY_LAYOUTS`. */
+type CityMark = 'Y' | 'S' | 'H' | 'D' | '.';
+
+/** A row of `CITY_LAYOUTS`, seven `CityMark`s. */
+type CityRow = `${CityMark}${CityMark}${CityMark}${CityMark}${CityMark}${CityMark}${CityMark}`;
+
 /**
  * The city of Y'ha-nthlei as act 1b lays it out for each number of players ("Location Placement
  * (Act 2)"), its rows from the one below the Gateway down, seven columns each: `Y` a random
@@ -284,12 +290,6 @@ const theAbyssFloods: Ability = {
  * Dagon, `.` no location. The guide's five-column layouts for one and two players are moved one
  * column right, so the Gateway stays above the middle.
  */
-/** A cell of `CITY_LAYOUTS`. */
-type CityMark = 'Y' | 'S' | 'H' | 'D' | '.';
-
-/** A row of `CITY_LAYOUTS`, seven `CityMark`s. */
-type CityRow = `${CityMark}${CityMark}${CityMark}${CityMark}${CityMark}${CityMark}${CityMark}`;
-
 const CITY_LAYOUTS: Readonly<Record<1 | 2 | 3 | 4, readonly CityRow[]>> = {
   1: ['.SYYYS.', '.SHYDS.'],
   2: ['.SYYYS.', '..SYS..', '..HYD..'],
@@ -447,10 +447,24 @@ const drainTheCity: readonly Ability[] = [
 ];
 
 /** "Decrease the flood level of any non-[[Sanctum]] location in play." */
+/** The flooded non-Sanctum locations in play, the ones City of the Deep (v. I) can drain. */
+const drainableLocations = eachInPlay({
+  typeCode: 'location',
+  withoutTrait: sanctum,
+  flooded: 'any',
+});
+
+/**
+ * Offered only while a location can be drained (RR "Costs": "An ability cannot initiate … if the
+ * resolution of its effect will not change the game state"): with only the Sanctums flooded,
+ * neither clues nor damage can be spent on it.
+ */
+const somethingToDrain = thereAre(drainableLocations, { min: 1 });
+
 const drainOneLocation: AbilityEffect = onChosen(
   {
     ref: 'pick',
-    among: eachInPlay({ typeCode: 'location', withoutTrait: sanctum, flooded: 'any' }),
+    among: drainableLocations,
     chooser: 'you',
   },
   changeFloodLevel('decrease', thatCard()),
@@ -474,7 +488,10 @@ const woundedAncientOneHere = eachInPlay({
 const drainingTheCity: readonly CardAction[] = [
   {
     free: true,
-    condition: thereAre(woundedAncientOneHere, { min: 1 }),
+    condition: {
+      kind: 'allOf',
+      conditions: [somethingToDrain, thereAre(woundedAncientOneHere, { min: 1 })],
+    },
     cost: payWith(
       onChosen(
         { ref: 'pick', among: woundedAncientOneHere, chooser: 'you' },
@@ -485,6 +502,7 @@ const drainingTheCity: readonly CardAction[] = [
   },
   ...[codes.lairOfDagon, codes.lairOfHydra].map((lair): CardAction => ({
     free: true,
+    condition: somethingToDrain,
     cost: { spend: 'groupClues', amount: perInvestigator(1), at: lair },
     effects: [drainOneLocation],
   })),

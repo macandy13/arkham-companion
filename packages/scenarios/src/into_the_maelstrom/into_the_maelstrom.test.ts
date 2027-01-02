@@ -929,6 +929,24 @@ describe('Into the Maelstrom act 2, City of the Deep (v. I)', () => {
     expect(table.board.investigator(roland).clues).toBe(0);
   });
 
+  it('refuses Roland the drain while only the Sanctums are flooded, Daisy with 2 clues in the Lair of Dagon', () => {
+    const table = inYhanthlei();
+    for (const { id, flood, name } of table.board.locations)
+      if (flood !== undefined && name !== "Y'ha-nthlei Sanctum")
+        table.play({ type: 'ChangeFloodLevel', locationId: id, change: 'unflooded' });
+    table.play({
+      type: 'MoveInvestigator',
+      investigatorId: daisy,
+      to: lairOfDagon,
+      ignoreConnections: true,
+    });
+    table.play(gainClues(2, daisy));
+
+    expect(
+      rejectionOf(() => table.useCardAction(roland, table.state.act.current!, spendCluesAtDagon)),
+    ).toMatchObject({ code: 'cardActionConditionUnmet' });
+  });
+
   it('refuses to pool 1 clue of Roland in the Lair of Hydra with 1 of Daisy in the Lair of Dagon (our reading)', () => {
     const table = inYhanthlei();
     table.play({
