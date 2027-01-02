@@ -13,6 +13,7 @@ import {
   type Event,
   type InstanceId,
   type PlayTable,
+  type TokenKind,
   type Zone,
 } from '@arkham/engine';
 
@@ -49,6 +50,7 @@ export function actObjective(table: PlayTable): ActObjective | undefined {
     }
   }
   if (resigningAdvancesAct(table)) locations.push(...resignLocations(table));
+  locations.push(...tokenObjectiveLocations(table));
   return locations.length + enemies.length > 0 ? { locations, enemies } : undefined;
 }
 
@@ -126,7 +128,7 @@ const DEFEAT_HITS = 5;
  * On 240 realistic games of seed 5 they took Easy and Standard wins from 25 to 45 of 200; double
  * (20, -12) won 38 and half (5, -3) 30.
  */
-const OBJECTIVE_POINTS = { hit: 10, move: -6, escape: 100, uncovered: 50 } as const;
+const OBJECTIVE_POINTS = { hit: 10, move: -6, escape: 100, uncovered: 50, token: 20 } as const;
 
 /**
  * The points for the way `after` moved towards the objective of `before`'s act, with the `events`
@@ -135,16 +137,18 @@ const OBJECTIVE_POINTS = { hit: 10, move: -6, escape: 100, uncovered: 50 } as co
  * location or enemy, and each investigator who resigned where resigning advances the act
  * (`escape`, outweighing the look ahead's usual cost of a resign), and each objective enemy
  * brought out from beneath a location (`uncovered`, Smoke and Mirrors' hidden Elite cultists,
- * outweighing the clues the act's action spends on it). None when the act has no
- * objective the bots can play towards.
+ * outweighing the clues the act's action spends on it), and each token placed towards an
+ * objective on a card (`objectiveTokens`, `token`, outweighing the clues a group of two spends on
+ * one). Only the tokens when the act names no location or enemy.
  */
 export function objectivePoints(
   before: PlayTable,
   after: PlayTable,
   events: readonly Event[],
 ): number {
+  const tokens = OBJECTIVE_POINTS.token * (objectiveTokens(after) - objectiveTokens(before));
   const objective = actObjective(before);
-  if (!objective) return 0;
+  if (!objective) return tokens;
   const targetsBefore = objectiveEnemies(before, objective);
   const defeated = events.flatMap((event) =>
     event.type === 'EnemyDefeated' ? [event.enemyId] : [],
@@ -158,11 +162,56 @@ export function objectivePoints(
     : 0;
   const uncovered = hiddenEnemies(before, objective) - hiddenEnemies(after, objective);
   return (
+    tokens +
     OBJECTIVE_POINTS.uncovered * uncovered +
     OBJECTIVE_POINTS.escape * escaped +
     OBJECTIVE_POINTS.hit * hits +
     OBJECTIVE_POINTS.move *
       (movesToObjective(after, objective) - movesToObjective(before, objective))
+  );
+}
+
+/**
+ * How many tokens lie on the cards in play on `table` towards an objective that advances the act
+ * once enough of them are on that card ("When there are 6 resources on the Mouth of K'n-yan,
+ * advance", Heart of the Elders' pillars): a `tokensPlaced` ability on the current act or a
+ * location, counting the token kind it asks for. Clues on the act itself are left out, as the
+ * look ahead scores them already (`progress`).
+ */
+function objectiveTokens(table: PlayTable): number {
+  return sum(tokenObjectiveHolders(table).map(({ card, token }) => card.tokens[token] ?? 0));
+}
+
+/**
+ * The cards in play on `table` that advance the act once enough tokens of one kind lie on them
+ * (`objectiveTokens`), each with that kind.
+ */
+function tokenObjectiveHolders(table: PlayTable): { card: CardInstance; token: TokenKind }[] {
+  const act = currentCard(table.state, 'act');
+  const holders = [
+    ...(act ? [act] : []),
+    ...table.board.locations.flatMap(({ id }) => table.state.cards[id] ?? []),
+  ];
+  return holders.flatMap((card) =>
+    (table.ctx.cards.get(card.code)?.abilities ?? []).flatMap(({ window, effects }) =>
+      window.on === 'tokensPlaced' &&
+      !(card === act && window.token === 'clue') &&
+      effects.some((effect) => effect.type === 'Advance' && effect.deck === 'act')
+        ? [{ card, token: window.token }]
+        : [],
+    ),
+  );
+}
+
+/**
+ * The locations that hold such an objective's tokens (Heart of the Elders' Mouth of K'n-yan): the
+ * group goes there, as the act's action places them only with the clues of the investigators
+ * there.
+ */
+function tokenObjectiveLocations(table: PlayTable): CardFilter[] {
+  const act = currentCard(table.state, 'act');
+  return tokenObjectiveHolders(table).flatMap(({ card }) =>
+    card === act ? [] : [{ code: card.code }],
   );
 }
 

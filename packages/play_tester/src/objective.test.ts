@@ -15,10 +15,12 @@ import {
   investigatorId,
   newGame,
   PlayTable,
+  placeTokens,
   trait,
   whenAnInvestigatorEnters,
   whenEnemyDefeated,
   whenVictoryDisplayHolds,
+  whenTokensOnSelf,
 } from '@arkham/engine';
 import { actAdvancesOnlyByHand, actObjective, objectivePoints } from './objective';
 
@@ -237,5 +239,39 @@ describe('an act only the players advance', () => {
     },
   ])('says $act.code advances only by hand: $byHand (last act: $last)', ({ act, last, byHand }) => {
     expect(actAdvancesOnlyByHand(tableWithAct(act, last))).toBe(byHand);
+  });
+});
+
+describe('an objective on the tokens of a location', () => {
+  const mouth = instanceId('mouth');
+  /** "When there are 6 resources on the mouth, advance", as Heart of the Elders' pillars. */
+  const mouthWithPillars = blankLocation('mouth', {
+    abilities: [whenTokensOnSelf('resource', fixed(6), advanceAct())],
+  });
+  /** Alice in the hall, next to the mouth, with the act that places the pillars current. */
+  const aliceNextToTheMouth = () =>
+    PlayTable.start(
+      newGame()
+        .withLocation(hall, blankLocation('hall'), { revealed: true })
+        .withLocation(mouth, mouthWithPillars, { revealed: true })
+        .withConnection(hall, mouth)
+        .withAct(instanceId('act'), blankAct('opening_the_maw'))
+        .withAct(instanceId('next_act'), blankAct('next_act'))
+        .withInvestigator(alice, { locationId: hall }),
+    );
+
+  it('makes the mouth an objective location', () => {
+    expect(actObjective(aliceNextToTheMouth())).toEqual({
+      locations: [{ code: cardCode('mouth') }],
+      enemies: [],
+    });
+  });
+
+  it('scores each resource placed on the mouth at 20', () => {
+    const table = aliceNextToTheMouth();
+    const placed = table.fork();
+    placed.play(placeTokens(mouth, 'resource', 2));
+
+    expect(objectivePoints(table, placed, [])).toBe(40);
   });
 });
