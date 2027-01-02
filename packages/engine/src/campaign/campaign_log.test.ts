@@ -7,10 +7,14 @@ import {
   rolandMember,
   wendyMember,
 } from '../../test/utils';
-import type { LogSection, StoryWrite } from './campaign_log';
+import type { LogSection, NotedSection, StoryWrite } from './campaign_log';
 import {
   countAvailableXp,
   sectionEntry,
+  tableNoteEntry,
+  tableNoteLines,
+  tableNoteRemoval,
+  tableNotePlace,
   writeStory,
   findInvestigator,
   findCurrentScenarioId,
@@ -646,5 +650,61 @@ describe('sectionEntry (log: the line We found the key, the struck line Leo fell
     },
   ])('writes nothing for $held', ({ section, words }) => {
     expect(sectionEntry(log, section, words)).toBeUndefined();
+  });
+});
+
+describe('table notes (log: the note on Cultists Who Got Away reads "Ruth fled to the docks"; the list itself holds Ruth)', () => {
+  const log = makeCampaignLog({
+    story: {
+      gotAway: { kind: 'list', entries: ['Ruth'] },
+      'tableNote:gotAway': { kind: 'list', entries: ['Ruth fled to the docks'] },
+    },
+  });
+  const gotAway: NotedSection = { kind: 'nameList', record: 'gotAway' };
+
+  it.each<{ section: NotedSection; lines: readonly string[] }>([
+    { section: gotAway, lines: ['Ruth fled to the docks'] },
+    { section: { kind: 'notes' }, lines: [] },
+    { section: { kind: 'fallen' }, lines: [] },
+  ])('reads the note on $section.kind as $lines', ({ section, lines }) => {
+    expect(tableNoteLines(log, section)).toEqual(lines);
+  });
+
+  it('adds a line under the ones the note holds, trimmed, leaving the list of names alone', () => {
+    expect(tableNoteEntry(log, gotAway, ' Check Northside first ')).toEqual({
+      key: 'tableNote:gotAway',
+      value: { kind: 'list', entries: ['Ruth fled to the docks', 'Check Northside first'] },
+    });
+  });
+
+  it('starts the note of the killed and insane investigators with its first line', () => {
+    expect(tableNoteEntry(log, { kind: 'fallen' }, 'Roland went mad in the attic')).toEqual({
+      key: 'tableNote:fallen',
+      value: { kind: 'list', entries: ['Roland went mad in the attic'] },
+    });
+  });
+
+  it.each<{ words: string }>([{ words: '  ' }, { words: 'Ruth fled to the docks' }])(
+    'writes nothing for "$words"',
+    ({ words }) => {
+      expect(tableNoteEntry(log, gotAway, words)).toBeUndefined();
+    },
+  );
+
+  it('takes a line off the note', () => {
+    expect(tableNoteRemoval(log, gotAway, 'Ruth fled to the docks')).toEqual({
+      key: 'tableNote:gotAway',
+      value: { kind: 'list', entries: [] },
+    });
+  });
+
+  it.each<{ key: string; place: string | undefined }>([
+    { key: 'tableNote:gotAway', place: 'gotAway' },
+    { key: 'tableNote:notes', place: 'notes' },
+    { key: 'tableNote:fallen', place: 'fallen' },
+    { key: 'gotAway', place: undefined },
+    { key: 'byHand:Ruth', place: undefined },
+  ])('finds where $key is stuck: $place', ({ key, place }) => {
+    expect(tableNotePlace(key)).toBe(place);
   });
 });

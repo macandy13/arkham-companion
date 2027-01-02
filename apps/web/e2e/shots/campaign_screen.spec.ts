@@ -54,6 +54,34 @@ test('the history of the campaign log, with the victory points behind The Gather
   );
 });
 
+test('a table note stuck on Cultists Who Got Away, beside a name the players wrote', async ({
+  page,
+  pictureOf,
+}) => {
+  const away = page.getByRole('region', { name: 'Cultists Who Got Away' });
+  pictureOf(away);
+  await startCampaign(page, 'Fake Seeker');
+  await page.goto('/#/');
+  await page.getByRole('button', { name: /^More for / }).click();
+  await page.getByRole('button', { name: 'Read the log' }).click();
+
+  await away
+    .getByRole('textbox', { name: 'New name on Cultists Who Got Away' })
+    .fill('Herman Collins');
+  await away.getByRole('button', { name: 'Write' }).click();
+  await away.getByRole('button', { name: 'Note on Cultists Who Got Away' }).click();
+  const line = away.getByRole('textbox', {
+    name: 'New line on the table note on Cultists Who Got Away',
+  });
+  await line.fill('Ruth fled towards the docks');
+  await line.press('Enter');
+  await away.getByRole('button', { name: 'Note on Cultists Who Got Away' }).click();
+
+  await expect(
+    away.getByRole('complementary', { name: 'Table note on Cultists Who Got Away' }),
+  ).toHaveText(/Ruth fled towards the docks/);
+});
+
 test('the resolution of a game its only investigator lost to horror', async ({
   page,
   isMobile,

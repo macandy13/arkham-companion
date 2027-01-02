@@ -22,7 +22,7 @@ import {
   mergeSharedXp,
   type HistoryStep,
 } from './campaign_history';
-import { useDescribeCommand } from './ProposedChanges';
+import { tableNoteHeading, useDescribeCommand } from './ProposedChanges';
 import '../log/game_log.css';
 
 /**
@@ -291,6 +291,9 @@ function useHistoryLines(
   };
 
   const noteName = (key: string): string => {
+    const place = campaign.tableNotePlace(key);
+    if (place !== undefined)
+      return t('campaignLog.tableNoteOn', { sheet: tableNoteHeading(t, storyKey, place) });
     const handWritten = campaign.handWrittenText(key);
     return handWritten ?? t(`${storyKey}.${key}`);
   };

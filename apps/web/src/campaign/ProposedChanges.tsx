@@ -187,6 +187,14 @@ export function useDescribeCommand(
     (log && campaign.findInvestigator(log, code)?.name) ?? code;
 
   const story = (key: string, value: StoryValue): string => {
+    const place = campaign.tableNotePlace(key);
+    if (place !== undefined) {
+      const sheet = tableNoteHeading(t, storyKey, place);
+      const lines = value.kind === 'list' ? value.entries : [];
+      return lines.length > 0
+        ? t('campaignLog.tableNoteWords', { sheet, lines: lines.join('; ') })
+        : t('campaignLog.tableNoteEmpty', { sheet });
+    }
     const handWritten = campaign.handWrittenText(key);
     if (handWritten !== undefined) return handWrittenWords(t, handWritten, value);
     const record = `${storyKey}.${key}`;
@@ -280,6 +288,20 @@ export function useDescribeCommand(
 }
 
 /** A line or tally the players wrote during the game (MH.7e), in their own words. */
+/**
+ * The heading of the sheet a table note is stuck on, from its place (`campaign.tableNotePlace`):
+ * the campaign notes, the killed and insane investigators, or one of the campaign's own sheets.
+ */
+export function tableNoteHeading(
+  t: TFunction,
+  storyKey: string | undefined,
+  place: string,
+): string {
+  if (place === 'notes') return t('campaignLog.notes');
+  if (place === 'fallen') return t('campaignLog.fallen');
+  return t(`${storyKey}.${place}`);
+}
+
 function handWrittenWords(t: TFunction, text: string, value: StoryValue): string {
   switch (value.kind) {
     case 'count':

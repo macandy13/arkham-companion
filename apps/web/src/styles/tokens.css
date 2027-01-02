@@ -1343,6 +1343,21 @@
     ),
     linear-gradient(#fbf8ec, #f1ead2);
   --sheet-shadow: drop-shadow(0 5px 6px rgb(0 0 0 / 45%));
+  /*
+   * The players' table note (MF.58): a yellow sticky note taped onto a sheet, a little crooked,
+   * so what the table jots down never looks like the campaign's own records.
+   */
+  --sticky-paper: linear-gradient(#f6e27a, #f1d65a);
+  --sticky-ink: #3d3318;
+  --sticky-tilt: 1.5deg;
+  --sticky-width: min(17rem, 85%);
+  --sticky-shadow: 0 6px 10px -4px rgb(0 0 0 / 55%);
+  --sticky-tape: rgb(255 255 255 / 45%);
+  --sticky-tape-width: 3.2rem;
+  --sticky-tape-height: 1.1rem;
+  /* Room beside a sheet's heading for its Note button. */
+  --note-button-room: 4.5rem;
+  --font-size-sticky: 1.35rem;
   --sheet-rule-width: 1.5px;
   /* A line drawn by hand: a box, an underline, a tally stroke. */
   --sheet-ink-width: 2px;
