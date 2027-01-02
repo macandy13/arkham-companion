@@ -14,7 +14,7 @@ import {
   roland,
   rolandMember,
 } from '@arkham/engine/test/utils';
-import { DEVIL_REEF_MEMORIES } from '../devil_reef/cards';
+import { INTO_THE_MAELSTROM_RESOLUTIONS } from '../into_the_maelstrom/cards';
 import { intoTheMaelstrom } from '../into_the_maelstrom/scenario';
 import { VANISHING_OF_ELINA_HARPER_CODES } from '../the_vanishing_of_elina_harper/cards';
 import { describe, expect, it } from 'vitest';
@@ -26,7 +26,12 @@ import {
   THE_SYZYGY,
   theInnsmouthConspiracy,
 } from './campaign';
-import { INNSMOUTH_MEMORIES, INNSMOUTH_STORY, type InnsmouthMemory } from './story';
+import {
+  INNSMOUTH_MEMORIES,
+  INNSMOUTH_STORY,
+  THE_HORRIBLE_TRUTH,
+  type InnsmouthMemory,
+} from './story';
 
 /** An Innsmouth campaign of roland and daisy after The Pit of Despair, which recovered `memories`. */
 function afterThePit(memories: readonly InnsmouthMemory[]): CampaignLog {
@@ -54,7 +59,7 @@ function afterThePit(memories: readonly InnsmouthMemory[]): CampaignLog {
 }
 
 describe('The Innsmouth Conspiracy campaign definition', () => {
-  it('plays The Pit of Despair, The Vanishing of Elina Harper, In Too Deep, Devil Reef, Horror in High Gear, A Light in the Fog, then The Lair of Dagon', () => {
+  it('plays The Pit of Despair, The Vanishing of Elina Harper, In Too Deep, Devil Reef, Horror in High Gear, A Light in the Fog, The Lair of Dagon, then Into the Maelstrom', () => {
     expect(theInnsmouthConspiracy.scenarios).toEqual([
       scenarioId('the-pit-of-despair'),
       scenarioId('the-vanishing-of-elina-harper'),
@@ -63,10 +68,11 @@ describe('The Innsmouth Conspiracy campaign definition', () => {
       scenarioId('horror-in-high-gear'),
       scenarioId('a-light-in-the-fog'),
       scenarioId('the-lair-of-dagon'),
+      scenarioId('into-the-maelstrom'),
     ]);
   });
 
-  it('notes the mission’s outcome, each Suspect out for blood, the underlined Hideout, how In Too Deep and Devil Reef ended and what was brought to the lighthouse, when Falcon Point was reached, whether they possess the map of and the key to Y’ha-nthlei, and how the Order’s ritual, Dagon, the gatekeeper and the gateway fared', () => {
+  it('notes the mission’s outcome, each Suspect out for blood, the underlined Hideout, how In Too Deep and Devil Reef ended and what was brought to the lighthouse, when Falcon Point was reached, whether they possess the map of and the key to Y’ha-nthlei, how the Order’s ritual, Dagon, the gatekeeper and the gateway fared, and how Into the Maelstrom ended', () => {
     expect(theInnsmouthConspiracy.log.notes).toEqual([
       'theMissionFailed',
       'theMissionWasSuccessful',
@@ -100,6 +106,14 @@ describe('The Innsmouth Conspiracy campaign definition', () => {
       'theGatekeeperHasBeenDefeated',
       'theGuardianOfYhanthleiIsDispatched',
       'theGatewayRecognizesYouAsItsRightfulKeeper',
+      'escapedYhanthlei',
+      'thePlotOfTheDeepOnesWasThwarted',
+      'theFloodHasBegun',
+      'agentHarpersMissionIsComplete',
+      'theRichesOfTheDeepAreLostForever',
+      'agentHarpersMissionIsCompleteAtWhatCost',
+      'theRichesOfTheDeepAreDestroyedAtWhatCost',
+      'theDeepOnesHaveFloodedTheEarth',
     ]);
   });
 
@@ -468,11 +482,54 @@ describe('The Innsmouth Conspiracy epilogue', () => {
       story: { [INNSMOUTH_STORY.memoriesRecovered]: { kind: 'list', entries: [...recovered] } },
     });
 
-  /** The fourteen memories the campaign's flashbacks recover. */
-  const allFourteen = [...Object.values(INNSMOUTH_MEMORIES), ...Object.values(DEVIL_REEF_MEMORIES)];
+  /** The fourteen memories the epilogue counts, as the campaign guide lists them. */
+  const allFourteen = [
+    'a meeting with Thomas Dawson',
+    'a battle with a horrifying devil',
+    'a decision to stick together',
+    'an encounter with a secret cult',
+    'a deal with Joe Sargent',
+    'a followed lead',
+    'an intervention',
+    'a jailbreak',
+    'discovery of a strange idol',
+    'discovery of an unholy mantle',
+    'discovery of a mystical relic',
+    'a conversation with Mr. Moore',
+    'the lifecycle of a "Deep One"',
+    'a stinging betrayal',
+  ];
 
-  it('comes after Into the Maelstrom', () => {
-    expect(INNSMOUTH_EPILOGUE.afterScenario).toBe(intoTheMaelstrom.id);
+  it('is due after Into the Maelstrom, the last scenario, when it did not end the campaign', () => {
+    const earlier = [
+      scenarioId('the-pit-of-despair'),
+      scenarioId('the-vanishing-of-elina-harper'),
+      scenarioId('in-too-deep'),
+      scenarioId('devil-reef'),
+      scenarioId('horror-in-high-gear'),
+      scenarioId('a-light-in-the-fog'),
+      scenarioId('the-lair-of-dagon'),
+    ];
+    const afterTheMaelstrom = makeCampaignLog({
+      investigators: [rolandMember, daisyMember],
+      scenarioIds: [...earlier, intoTheMaelstrom.id],
+      playedInterludes: [PUZZLE_PIECES.id, THE_SYZYGY.id, BENEATH_THE_WAVES.id, HIDDEN_TRUTHS.id],
+      playedScenarios: [
+        ...earlier.map((scenario) => ({
+          scenarioId: scenario,
+          outcome: { kind: 'noResolution' as const },
+        })),
+        {
+          scenarioId: intoTheMaelstrom.id,
+          outcome: { kind: 'resolution' as const, id: INTO_THE_MAELSTROM_RESOLUTIONS.escaped },
+        },
+      ],
+      position: 8,
+    });
+
+    expect(campaign.findDueInterlude(theInnsmouthConspiracy, afterTheMaelstrom)).toBe(
+      INNSMOUTH_EPILOGUE,
+    );
   });
 
   it('has the players read Flashback XV and records the horrible truth once all fourteen memories were recovered, then the campaign is won', () => {
@@ -486,7 +543,7 @@ describe('The Innsmouth Conspiracy epilogue', () => {
           command: {
             type: 'RecordStory',
             key: INNSMOUTH_STORY.memoriesRecovered,
-            value: { kind: 'list', entries: [...allFourteen, 'the horrible truth'] },
+            value: { kind: 'list', entries: [...allFourteen, THE_HORRIBLE_TRUTH] },
           },
         },
         { kind: 'command', command: { type: 'EndCampaign', result: 'won' } },
