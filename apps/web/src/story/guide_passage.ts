@@ -1,5 +1,4 @@
 import type { GuidePassage } from '@arkham/scenarios';
-import { mostFirst } from '@arkham/util';
 
 /**
  * One run of text on a page of a campaign guide PDF, as pdf.js reads it (`loadGuidePages`),
@@ -51,9 +50,6 @@ const FOOT_OF_PAGE = 40;
 /** How far apart two runs may sit vertically and still be one line. */
 const SAME_LINE = 2;
 
-/** How close to its column's left edge a heading starts, where a reference in a sentence doesn't. */
-const COLUMN_EDGE = 3;
-
 /**
  * A gap between two lines larger than this many times the type size starts a new paragraph:
  * lines are set about 1.2 sizes apart and paragraphs about 1.7.
@@ -83,8 +79,6 @@ interface Line {
   readonly page: number;
   readonly column: number;
   readonly y: number;
-  /** The left edge of the line's column, where most of its lines start: a title sticks out to its left, an indented instruction starts to its right. */
-  readonly left: number;
   readonly runs: readonly Run[];
 }
 
@@ -107,45 +101,41 @@ function linesOf({ page, width, items }: GuidePageText): Line[] {
     else lines.push({ column, y: run.y, runs: [run] });
   }
   const sorted = lines.map((line) => ({ ...line, runs: [...line.runs].sort((a, b) => a.x - b.x) }));
-  const left = [0, 1].map(
-    (column) =>
-      mostFirst(
-        sorted
-          .filter((line) => line.column === column)
-          .map((line) => Math.round(line.runs[0]?.x ?? 0)),
-        (x) => x,
-      )[0],
-  );
-  return sorted
-    .map((line) => ({ ...line, page, left: left[line.column] ?? 0 }))
-    .sort((a, b) => a.column - b.column || b.y - a.y);
-}
-
-/** The bold runs a line starts with, as one text. */
-function leadingHeading(line: Line): string {
-  const end = line.runs.findIndex((run) => run.role !== 'heading');
-  return (end < 0 ? line.runs : line.runs.slice(0, end)).map((run) => run.text).join('');
+  return sorted.map((line) => ({ ...line, page })).sort((a, b) => a.column - b.column || b.y - a.y);
 }
 
 /**
- * Whether `line` starts the heading `heading`: bold at its column's left edge, as a heading is
- * set, not a bold reference inside a sentence ("Read Resolution 1"), and not a longer number
- * ("Resolution 1" is not "Resolution 12").
+ * Whether `line` starts the heading `heading`: bold at the start of the line and followed by a
+ * colon, as a heading is set ("Resolution 1:", "If no resolution was reached (…):"). A bold
+ * reference to it in an instruction ("reads Torchlight. Otherwise, …") has no colon, even where
+ * it wraps to the start of a line, and a longer number ("Resolution 12") is another heading.
  */
 function startsHeading(line: Line, heading: string): boolean {
-  const first = line.runs[0];
-  if (first?.role !== 'heading' || first.x - line.left > COLUMN_EDGE) return false;
-  const text = leadingHeading(line).trim();
-  return text.startsWith(heading) && !/^\d/.test(text.slice(heading.length));
+  const role = line.runs[0]?.role;
+  if (role !== 'heading' && role !== 'title') return false;
+  const text = line.runs
+    .map((run) => run.text)
+    .join('')
+    .trim();
+  if (role === 'title') return text.startsWith(heading) && !/^\w/.test(text.slice(heading.length));
+  return text.startsWith(heading) && HEADING_END.test(text.slice(heading.length));
 }
+
+/**
+ * What follows a heading's name: its colon, after a condition in brackets where it has one, or
+ * a condition that runs on to the next line.
+ */
+const HEADING_END = /^\s*(:|\([^)]*(\)\s*:|$))/;
 
 /**
  * Whether `line` goes on with the story after `previous`: it starts with story text, or with a
  * stressed upright word in the middle of a sentence ("The ruins were / *alive*."). A step ("Æ In
  * your Campaign Log…"), an instruction after a finished sentence ("You suffer 1 mental trauma."),
- * the next heading or a title ends the passage.
+ * a line naming a heading in bold ("If the relic is missing, skip to *Intro 5*."), the next
+ * heading or a title ends the passage: story text is never bold.
  */
 function continuesStory(line: Line, previous: Line | undefined): boolean {
+  if (line.runs.some((run) => run.role === 'heading')) return false;
   const first = line.runs[0]?.role;
   if (first === 'story') return true;
   const lastText = previous?.runs.at(-1)?.text.trimEnd() ?? '';
@@ -222,8 +212,11 @@ export function cutPassage(
     let runs = line.runs;
     if (inHeading) {
       // A heading may run over two lines ("If no resolution was reached (each investigator…):").
-      const end = runs.findIndex((run) => run.role !== 'heading');
+      const end = runs.findIndex((run) => run.role !== 'heading' && run.role !== 'title');
       if (end < 0) continue;
+      // A title followed by instructions ("In order, read each of the following sections") opens
+      // no story of its own.
+      if (runs[end]?.role !== 'story') return undefined;
       runs = runs.slice(end);
       inHeading = false;
     } else if (!continuesStory(line, previous)) break;

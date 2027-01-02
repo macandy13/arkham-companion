@@ -209,6 +209,25 @@ export function forgottenAgeStartedEvents(
 }
 
 /**
+ * The events of a Forgotten Age campaign whose prologue was read and whose first scenario, The
+ * Untamed Wilds, ended with resolution 1, so Interlude I, Restless Nights, is due.
+ */
+export function restlessNightsDueEvents(
+  campaignId: string,
+  team: readonly LoggedInvestigator[],
+): unknown[] {
+  return [
+    ...forgottenAgeStartedEvents(campaignId, team),
+    {
+      type: 'ScenarioPlayed',
+      scenarioId: 'the-untamed-wilds',
+      outcome: { kind: 'resolution', id: 'R1' },
+    },
+    { type: 'ScenarioPositionChanged', position: 1 },
+  ];
+}
+
+/**
  * A Night of the Zealot campaign on Easy with `team` as the steps the app stored (`StoredStep`):
  * started, then The Gathering's resolution 1 written three hours later, each earning the 4
  * victory points of the Ghoul Priest, Attic and Cellar plus its 2 bonus experience, then the

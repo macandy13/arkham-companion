@@ -2104,6 +2104,7 @@ export const appTexts = {
   },
   storyPassage: {
     source: '{{campaign}} campaign guide, page {{page}}.',
+    sourcePages: '{{campaign}} campaign guide, pages {{first}}–{{last}}.',
     copyright: 'Story text © Fantasy Flight Games, loaded from their website.',
   },
   resolution: {

@@ -43,3 +43,16 @@ describe('PlayableCampaign.guide', () => {
     });
   });
 });
+
+describe('CampaignGuide.interludes', () => {
+  const guided = CAMPAIGNS.flatMap(({ definition, guide }) =>
+    Object.keys(guide?.interludes ?? {}).map((id) => ({ campaign: definition, id })),
+  );
+
+  it.each(guided)(
+    'places sections only for $id, an interlude of its campaign',
+    ({ campaign, id }) => {
+      expect(campaign.interludes?.map((interlude) => interlude.id)).toContain(id);
+    },
+  );
+});

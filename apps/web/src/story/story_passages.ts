@@ -1,5 +1,11 @@
-import type { ScenarioId, ScenarioOutcome } from '@arkham/engine';
-import { CAMPAIGNS, type GuidePassage } from '@arkham/scenarios';
+import {
+  campaign,
+  type CampaignLog,
+  type InterludeId,
+  type ScenarioId,
+  type ScenarioOutcome,
+} from '@arkham/engine';
+import { CAMPAIGNS, type GuidePassage, type GuideSection } from '@arkham/scenarios';
 
 /**
  * Where the story passage for an ended scenario is: the guide PDF's address, the passage in it
@@ -40,4 +46,54 @@ export function passageFor(
 /** The address that opens `found`'s guide at its page in the browser's PDF viewer. */
 export function guidePageUrl({ pdf, passage }: FoundPassage): string {
   return `${pdf}#page=${passage.page}`;
+}
+
+/**
+ * A section of an interlude the players read (`GuideSection`): `open` when the log settles that
+ * they read it, closed under its heading when only the table can tell (`atTheTable`).
+ */
+export interface SectionToRead {
+  readonly found: FoundPassage;
+  readonly open: boolean;
+}
+
+/**
+ * The guide sections of interlude `interludeId` that the players read with the campaign `log` as
+ * it stands before the interlude writes anything, in the guide's order: a section whose `when`
+ * fails or whose `unless` holds is left out. Empty when the campaign has no guide in the app or
+ * the guide places no section for the interlude. A check the log can't answer (a mistake in the
+ * guide's data) is warned about and the section offered closed, for the players to decide.
+ */
+export function sectionsFor(interludeId: InterludeId, log: CampaignLog): SectionToRead[] {
+  for (const { guide, textKey } of CAMPAIGNS) {
+    const sections = guide?.interludes?.[interludeId];
+    if (!guide || !sections) continue;
+    return sections.flatMap((section) => {
+      const reads = readsSection(section, log);
+      if (reads === false) return [];
+      const passage: GuidePassage = { page: section.page, heading: section.heading };
+      return [
+        {
+          found: { pdf: guide.pdf, passage, campaignTextKey: textKey },
+          open: reads === true && section.atTheTable !== true,
+        },
+      ];
+    });
+  }
+  return [];
+}
+
+/** Whether the log settles that the players read `section`; undefined when it can't tell. */
+function readsSection(section: GuideSection, log: CampaignLog): boolean | undefined {
+  try {
+    if (section.when && !campaign.interludeConditionHolds(log, section.when)) return false;
+    if (section.unless && campaign.interludeConditionHolds(log, section.unless)) return false;
+    return true;
+  } catch (error) {
+    console.warn(
+      `The log can't answer the check of "${section.heading}"; offering it closed.`,
+      error,
+    );
+    return undefined;
+  }
 }

@@ -156,6 +156,16 @@ function follows(interlude: InterludeDefinition, last: ScenarioId | undefined): 
   return typeof afterScenario === 'string' ? afterScenario === last : afterScenario.includes(last);
 }
 
+/**
+ * Whether `condition` holds for the campaign `log` as an interlude's steps read it: the app asks
+ * it to pick the guide's story sections an interlude reads ("If Ichtaca is in the dark, read
+ * Silent Journey"), before anything of the interlude is written. Throws
+ * `storyConditionMismatch` for a story condition on a record of another kind.
+ */
+export function interludeConditionHolds(log: CampaignLog, condition: LogCondition): boolean {
+  return logReader(log).holds(condition);
+}
+
 /** Whether the log meets `interlude`'s `when`, as both the due check and the write ask. */
 function conditionHolds(interlude: InterludeDefinition, log: CampaignLog): boolean {
   return interlude.when === undefined || logReader(log).holds(interlude.when);

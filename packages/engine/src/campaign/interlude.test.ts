@@ -796,6 +796,43 @@ describe('proposeInterlude', () => {
   });
 });
 
+describe('interludeConditionHolds (Roland carries a map, Daisy nothing)', () => {
+  const map = supplyId('map');
+  const torches = supplyId('torches');
+  const expedition = makeCampaignLog({
+    investigators: [{ ...rolandMember, supplies: { [map]: 1 } }, daisyMember],
+    story: { braziersAreLit: { kind: 'flag', value: true } },
+  });
+
+  it.each([
+    ['a supply someone carries', { kind: 'supply', supply: map } as const, true],
+    ['a supply nobody carries', { kind: 'supply', supply: torches } as const, false],
+    [
+      'a yes flag in the log',
+      { kind: 'story', story: { kind: 'flag', key: 'braziersAreLit', value: true } } as const,
+      true,
+    ],
+    [
+      'a flag the log lacks',
+      { kind: 'story', story: { kind: 'flag', key: 'theWayIsShut', value: true } } as const,
+      false,
+    ],
+  ])('answers %s', (_, condition, holds) => {
+    expect(campaign.interludeConditionHolds(expedition, condition)).toBe(holds);
+  });
+
+  it('refuses a story condition on a record of another kind', () => {
+    const asksAList = {
+      kind: 'story',
+      story: { kind: 'listsName', key: 'braziersAreLit', name: 'Ruth Turner' },
+    } as const;
+
+    expect(
+      campaignRejectionOf(() => campaign.interludeConditionHolds(expedition, asksAList)),
+    ).toEqual({ code: 'storyConditionMismatch', key: 'braziersAreLit', condition: 'listsName' });
+  });
+});
+
 describe('findDueInterlude for an interlude after whichever of two scenarios came second', () => {
   const armitagesFate = interludeId('armitages_fate');
   const definition: CampaignDefinition = {

@@ -1,4 +1,4 @@
-import type { ResolutionId, ScenarioId } from '@arkham/engine';
+import type { InterludeId, LogCondition, ResolutionId, ScenarioId } from '@arkham/engine';
 
 /**
  * Where a story passage starts in an official campaign guide: the PDF page it starts on (counted
@@ -11,6 +11,27 @@ import type { ResolutionId, ScenarioId } from '@arkham/engine';
 export interface GuidePassage {
   readonly page: number;
   readonly heading: string;
+}
+
+/**
+ * One story section of an interlude in the guide ("Restful Sleep:", "Out of Gas:"), or its
+ * untitled opening under the interlude's title (`heading` is then the title's first words,
+ * "Interlude III"). The guide says which sections to read ("If Ichtaca is in the dark, read Silent
+ * Journey"); the app reads that check from the log before the interlude writes anything
+ * (`campaign.interludeConditionHolds`) and leaves out a section whose check fails:
+ * - `when`: read only when this holds;
+ * - `unless`: read only when this does not hold (no one carries gasoline);
+ * - `atTheTable`: the check is one only the players can answer (each investigator's own blanket,
+ *   a Poisoned weakness, the lookout they pick, an answer they give in this interlude), so the
+ *   section is offered closed under its heading, for those it applies to; with `when` or
+ *   `unless` too, only where the log allows it (no binoculars, no lookout reads Shapes in the
+ *   Trees);
+ * - none of them: every group reads it.
+ */
+export interface GuideSection extends GuidePassage {
+  readonly when?: LogCondition;
+  readonly unless?: LogCondition;
+  readonly atTheTable?: true;
 }
 
 /**
@@ -29,9 +50,12 @@ export interface ScenarioPassages {
 /**
  * A campaign's official guide (`PlayableCampaign.guide`): the address of the PDF that Fantasy
  * Flight Games publishes on its product page, and the passages of the campaign's scenarios in it,
- * by `ScenarioDefinition.id`. Only page numbers and headings live here (milestone MN, #2539).
+ * by `ScenarioDefinition.id`, and of its interludes, by `InterludeDefinition.id`, in the guide's
+ * order. Only page numbers, headings and the checks that pick them live here (milestone MN,
+ * #2539).
  */
 export interface CampaignGuide {
   readonly pdf: string;
   readonly scenarios: Readonly<Partial<Record<ScenarioId, ScenarioPassages>>>;
+  readonly interludes?: Readonly<Partial<Record<InterludeId, readonly GuideSection[]>>>;
 }
