@@ -1,5 +1,27 @@
 import {
+  actDecksInPlay,
+  addToStoryList,
   advanceAct,
+  atStage,
+  cardSteps,
+  ifCondition,
+  ifValue,
+  leadDecides,
+  logSays,
+  mapId,
+  onChosen,
+  payWith,
+  putIntoPlayNextToCurrent,
+  putLocationIntoPlay,
+  randomCard,
+  readFlashback,
+  removeTokens,
+  setAsideCopy,
+  spawnEnemyAt,
+  takeHorror,
+  victoryDisplay,
+  yourLocation,
+  type GridCell,
   afterTest,
   atEndOfPhase,
   cannotBeFloodedForTheRestOfTheGame,
@@ -42,6 +64,7 @@ import {
   type AbilityCondition,
   type AbilityEffect,
   type CardAction,
+  type CardCode,
   type CardDb,
   type CardStats,
   type Key,
@@ -57,6 +80,7 @@ import {
   TIDAL_TUNNEL,
 } from '../the_innsmouth_conspiracy/encounter_sets';
 import { keyOnSelf, youControl } from '../the_innsmouth_conspiracy/keys';
+import { INNSMOUTH_MEMORIES, INNSMOUTH_STORY } from '../the_innsmouth_conspiracy/story';
 
 /** ArkhamDB encounter set code of Into the Maelstrom, The Innsmouth Conspiracy's last scenario. */
 const INTO_THE_MAELSTROM_SET = encounterSetCode('into_the_maelstrom');
@@ -96,17 +120,12 @@ export const INTO_THE_MAELSTROM_CODES = {
 } as const;
 
 /**
- * The scenario's resolutions: R1 (act 2b, any version), which leads on to R2 or R3 and from there
- * to R4–R7, and R8 (agenda 3b, and no resolution).
+ * The scenario's resolutions the cards reach: R1 (act 2b, any version), which goes on by the
+ * victory display to R2 or R3 and from there to R4–R7 (`intoTheMaelstromResolutions`), and R8
+ * (agenda 3b).
  */
 export const INTO_THE_MAELSTROM_RESOLUTIONS = {
   escaped: resolutionId('R1'),
-  plotThwarted: resolutionId('R2'),
-  floodHasBegun: resolutionId('R3'),
-  missionComplete: resolutionId('R4'),
-  richesLost: resolutionId('R5'),
-  missionCompleteAtWhatCost: resolutionId('R6'),
-  richesDestroyedAtWhatCost: resolutionId('R7'),
   floodedTheEarth: resolutionId('R8'),
 } as const;
 
@@ -115,6 +134,27 @@ const build = setBuilders(INTO_THE_MAELSTROM_SET);
 
 /** The translation key prefix of the scenario's texts. */
 const texts = 'scenario.intoTheMaelstrom';
+
+/** The depths of Y'ha-nthlei: the Tidal Tunnels round the Gateway, then the city below it. */
+export const YHANTHLEI = mapId('yhanthlei');
+
+/**
+ * Where the Gateway to Y'ha-nthlei lies all game: the middle of the top row of act 2's widest
+ * layout, so the city fits below it once act 1b takes the Tidal Tunnels away.
+ */
+export const GATEWAY_CELL = cardSteps(3, 1);
+
+/** The eight places round the Gateway that the Tidal Tunnels take at setup, in random order. */
+export const TUNNEL_CELLS = [
+  cardSteps(2, 0),
+  cardSteps(3, 0),
+  cardSteps(4, 0),
+  cardSteps(2, 1),
+  cardSteps(4, 1),
+  cardSteps(2, 2),
+  cardSteps(3, 2),
+  cardSteps(4, 2),
+] as const;
 
 /**
  * The eight Tidal Tunnels round the Gateway to Y'ha-nthlei at setup, one entry per copy: the two
@@ -233,6 +273,320 @@ const theAbyssFloods: Ability = {
       eachInPlay({ typeCode: 'location', connectedTo: self() }),
       changeFloodLevel('increase', thatCard()),
     ),
+  ],
+};
+
+/**
+ * The city of Y'ha-nthlei as act 1b lays it out for each number of players ("Location Placement
+ * (Act 2)"), its rows from the one below the Gateway down, seven columns each: `Y` a random
+ * non-Sanctum Y'ha-nthlei location, `S` a random Sanctum, `H` the Lair of Hydra, `D` the Lair of
+ * Dagon, `.` no location. The guide's five-column layouts for one and two players are moved one
+ * column right, so the Gateway stays above the middle.
+ */
+const CITY_LAYOUTS: Readonly<Record<1 | 2 | 3 | 4, readonly string[]>> = {
+  1: ['.SYYYS.', '.SHYDS.'],
+  2: ['.SYYYS.', '..SYS..', '..HYD..'],
+  3: ['SYYYYYS', '.SHYDS.'],
+  4: ['SYYYYYS', '.S.Y.S.', '..HYD..'],
+};
+
+/** The row of the first of `CITY_LAYOUTS`' rows, the one below the Gateway's. */
+const FIRST_CITY_ROW = 2;
+
+/** The names of the non-Sanctum Y'ha-nthlei locations a `Y` of the layout draws from. */
+const CITY_STREETS = ['Sunken Halls', 'Vault of Riches', 'Undersea Corridors'];
+
+/**
+ * A random set-aside location `among` names put into play at `at`, at the flood level its
+ * unrevealed side prints ("Y'ha-nthlei enters play partially flooded (even while it is
+ * unrevealed)", "Y'ha-nthlei Sanctum enters play fully flooded").
+ */
+const randomCityLocation = (
+  among: Parameters<typeof eachInZone>[1],
+  at: GridCell,
+  flood: 'partial' | 'full',
+): AbilityEffect =>
+  onChosen(
+    randomCard(eachInZone(setAside, among)),
+    ...putLocationIntoPlay(thatCard(), YHANTHLEI, { at }),
+    changeFloodLevel(flood, thatCard()),
+  );
+
+/** What act 1b puts into play at the layout cell marked `mark` at `at`. */
+const cityLocationAt = (mark: string, at: GridCell): AbilityEffect[] => {
+  switch (mark) {
+    case 'Y':
+      return [randomCityLocation({ typeCode: 'location', name: CITY_STREETS }, at, 'partial')];
+    case 'S':
+      return [randomCityLocation({ typeCode: 'location', trait: sanctum }, at, 'full')];
+    case 'H':
+      return putLocationIntoPlay(codes.lairOfHydra, YHANTHLEI, { at });
+    case 'D':
+      return putLocationIntoPlay(codes.lairOfDagon, YHANTHLEI, { at });
+    default:
+      return [];
+  }
+};
+
+/**
+ * Act 1b's layout of the city for `players` investigators (`CITY_LAYOUTS`): "the number of
+ * investigators in the game", those still in it as act 1 advances, since an eliminated
+ * investigator counts only for per-investigator values (RR "Elimination").
+ */
+const layTheCityOut = (players: 1 | 2 | 3 | 4): Ability =>
+  ifCondition(
+    thereAre(eachInvestigator(), { min: players, max: players }),
+    whenAdvanced(
+      ...CITY_LAYOUTS[players].flatMap((row, index) =>
+        [...row].flatMap((mark, column) =>
+          cityLocationAt(mark, cardSteps(column, FIRST_CITY_ROW + index)),
+        ),
+      ),
+    ),
+  );
+
+/**
+ * Act 1b, To Y'ha-nthlei: "Remove each location other than Gateway to Y'ha-nthlei from the game
+ * (or add them to the victory display if they have Victory X and no clues remaining). Discard each
+ * card at those locations. Put set-aside locations into play as shown in the Campaign Guide … Put
+ * the set-aside Hydra enemy into play in the Lair of Hydra, (Deep in Slumber) side faceup. Put the
+ * set-aside Dagon enemy into play in the Lair of Dagon. … If Dagon has awakened, he enters play
+ * (Awakened and Enraged) side faceup." While agenda 3 is current, its "If an [[Ancient One]] enemy
+ * is slumbering, flip it" wakes both at once.
+ */
+const toYhanthlei: readonly Ability[] = [
+  whenAdvanced(
+    forEachCard(eachInPlay({ typeCode: 'location', withoutName: "Gateway to Y'ha-nthlei" }), {
+      type: 'RemoveLocation',
+      locationId: thatCard(),
+      victory: true,
+    }),
+  ),
+  ...([1, 2, 3, 4] as const).map(layTheCityOut),
+  whenAdvanced(
+    spawnEnemyAt(setAsideCopy(codes.hydraDeepInSlumber), onlyCopy(codes.lairOfHydra)),
+    spawnEnemyAt(setAsideCopy(codes.dagonDeepInSlumber), onlyCopy(codes.lairOfDagon)),
+  ),
+  ifCondition(
+    logSays(INNSMOUTH_STORY.dagonHasAwakened),
+    whenAdvanced(flipInPlay(codes.dagonDeepInSlumber)),
+  ),
+  ifCondition(
+    atStage('agenda', [3]),
+    whenAdvanced(flipInPlay(codes.hydraDeepInSlumber), flipInPlay(codes.dagonDeepInSlumber)),
+  ),
+];
+
+/** The further act deck City of the Deep v. II or v. III opens next to act 2 v. I. */
+const SECOND_ACT_DECK = 2;
+
+/** "Advance", for the act of the further deck beside v. I. */
+const advanceTheSecondAct: AbilityEffect = {
+  type: 'Advance',
+  deck: 'act',
+  number: SECOND_ACT_DECK,
+};
+
+/** The lead's choice, after an act 2b with another act in play, to go on or leave. */
+const CONTINUE_DECISION = decisionId('intoTheMaelstrom.continue');
+
+/**
+ * Every act 2b's "Add this card to the victory display. If there is another act card in play, you
+ * may choose to either continue playing in order to accomplish the objective on that act card, or
+ * proceed immediately to (→R1) without fulfilling that objective. If there are no other act cards
+ * in play, proceed to (→R1)." The advancing act still counts among the act decks in play.
+ */
+const escapeOrContinue: readonly Ability[] = [
+  whenAdvanced(move(self(), victoryDisplay)),
+  ifValue(
+    actDecksInPlay(),
+    { min: 2 },
+    whenAdvanced(
+      leadDecides(CONTINUE_DECISION, `${texts}.continue.prompt`, [
+        { id: 'continue', label: `${texts}.continue.continue`, effects: [] },
+        {
+          id: 'escape',
+          label: `${texts}.continue.escape`,
+          effects: [endScenario(INTO_THE_MAELSTROM_RESOLUTIONS.escaped)],
+        },
+      ]),
+    ),
+  ),
+  ifValue(
+    actDecksInPlay(),
+    { max: 1 },
+    whenAdvanced(endScenario(INTO_THE_MAELSTROM_RESOLUTIONS.escaped)),
+  ),
+];
+
+/** No location in play is flooded. */
+const theCityIsDrained: AbilityCondition = thereAre(
+  eachInPlay({ typeCode: 'location', flooded: 'any' }),
+  { max: 0 },
+);
+
+/**
+ * City of the Deep (v. I)'s "Objective – Stop the Deep Ones' ritual by draining the city. If each
+ * location in play is unflooded, advance": checked as a flood level goes down and as the act
+ * turns up.
+ */
+const drainTheCity: readonly Ability[] = [
+  {
+    window: { on: 'floodChanged', change: 'lowered', of: 'currentActOrAgenda' },
+    condition: theCityIsDrained,
+    effects: [advanceAct()],
+  },
+  { window: { on: 'becameCurrent' }, condition: theCityIsDrained, effects: [advanceAct()] },
+];
+
+/** "Decrease the flood level of any non-[[Sanctum]] location in play." */
+const drainOneLocation: AbilityEffect = onChosen(
+  {
+    ref: 'pick',
+    among: eachInPlay({ typeCode: 'location', withoutTrait: sanctum, flooded: 'any' }),
+    chooser: 'you',
+  },
+  changeFloodLevel('decrease', thatCard()),
+);
+
+/** An awake or slumbering Ancient One at your location with 1 [per_investigator] damage on it. */
+const woundedAncientOneHere = eachInPlay({
+  typeCode: 'enemy',
+  trait: ancientOne,
+  at: yourLocation(),
+  holding: { token: 'damage', min: perInvestigator(1) },
+});
+
+/**
+ * City of the Deep (v. I)'s "[fast] Either remove 1 [per_investigator] damage from an [[Ancient
+ * One]] enemy at your location, or investigators at a [[Lair]] location spend 1 [per_investigator]
+ * clues, as a group: Decrease the flood level of any non-[[Sanctum]] location in play", one
+ * action for each way to pay; the clues may come from investigators at either Lair.
+ */
+const drainingTheCity: readonly CardAction[] = [
+  {
+    free: true,
+    condition: thereAre(woundedAncientOneHere, { min: 1 }),
+    cost: payWith(
+      onChosen(
+        { ref: 'pick', among: woundedAncientOneHere, chooser: 'you' },
+        removeTokens(thatCard(), 'damage', perInvestigator(1)),
+      ),
+    ),
+    effects: [drainOneLocation],
+  },
+  {
+    free: true,
+    cost: {
+      spend: 'groupClues',
+      amount: perInvestigator(1),
+      at: [codes.lairOfDagon, codes.lairOfHydra],
+    },
+    effects: [drainOneLocation],
+  },
+];
+
+/** The revealed copies of `code` in play, with `more` of the table's filter. */
+const revealedInPlay = (code: CardCode, more: Parameters<typeof eachInPlay>[0] = {}) =>
+  eachInPlay({ code, revealed: true, ...more });
+
+/**
+ * City of the Deep (v. II)'s "Objective – Recover the riches of the Deep Ones. If the Lair of
+ * Dagon, the Lair of Hydra, and the Vault of Riches with the purple key have no clues on them,
+ * advance": checked as clues are discovered and as the act turns up. Each must be revealed, as an
+ * unrevealed location holds no clues yet to recover (our reading); a Vault without the purple key
+ * doesn't count, so without one the objective can't be met.
+ */
+const recoverTheRiches: AbilityCondition = {
+  kind: 'allOf',
+  conditions: [
+    ...[codes.lairOfDagon, codes.lairOfHydra].map((lair) =>
+      thereAre(revealedInPlay(lair, { holding: { token: 'clue', max: 0 } }), { min: 1 }),
+    ),
+    thereAre(
+      revealedInPlay(codes.vaultOfRiches, {
+        keys: { key: 'purple', min: 1 },
+        holding: { token: 'clue', max: 0 },
+      }),
+      { min: 1 },
+    ),
+  ],
+};
+
+/** Both awake Ancient Ones hold at least 4 [per_investigator] damage. */
+const collapseTheVault: AbilityCondition = {
+  kind: 'allOf',
+  conditions: [codes.dagonAwakenedAndEnraged, codes.hydraAwakenedAndEnraged].map((code) =>
+    thereAre(eachInPlay({ code, holding: { token: 'damage', min: perInvestigator(4) } }), {
+      min: 1,
+    }),
+  ),
+};
+
+/** The second act's objective, `condition`, checked after `window` and as the act turns up. */
+const secondActObjective = (
+  window: Ability['window'],
+  condition: AbilityCondition,
+): readonly Ability[] => [
+  { window, condition, effects: [advanceTheSecondAct] },
+  { window: { on: 'becameCurrent' }, condition, effects: [advanceTheSecondAct] },
+];
+
+/** The lead's choice after Flashback XIV. */
+const HARPER_DECISION = decisionId('intoTheMaelstrom.agentHarper');
+
+/** The seven coloured keys of The Innsmouth Conspiracy. */
+const ALL_KEYS = [
+  'blue',
+  'red',
+  'green',
+  'yellow',
+  'purple',
+  'black',
+  'white',
+] as const satisfies readonly KeyColour[];
+
+/** "Check Campaign Log. If all 7 keys are on locations and the Order's ritual was disrupted". */
+const allSevenKeysOnLocations: AbilityCondition = {
+  kind: 'allOf',
+  conditions: [
+    ...ALL_KEYS.map((key) =>
+      thereAre(eachInPlay({ typeCode: 'location', keys: { key, min: 1 } }), { min: 1 }),
+    ),
+    logSays(INNSMOUTH_STORY.theOrdersRitualWasDisrupted),
+  ],
+};
+
+/**
+ * The Lair of Dagon's "[fast] Check Campaign Log. If all 7 keys are on locations and the Order's
+ * ritual was disrupted: … Read Flashback XIV": it records "a stinging betrayal" under "Memories
+ * Recovered", then the players help Agent Harper (City of the Deep v. II next to the current act)
+ * or defy her (v. III; taking Elina Harper out of every deck and play area is theirs). The guide
+ * offers the flashback once.
+ */
+const flashbackFourteen: CardAction = {
+  free: true,
+  limit: { per: 'game', group: true },
+  condition: allSevenKeysOnLocations,
+  effects: [
+    readFlashback(14),
+    addToStoryList(INNSMOUTH_STORY.memoriesRecovered, [INNSMOUTH_MEMORIES.aStingingBetrayal]),
+    leadDecides(HARPER_DECISION, `${texts}.agentHarper.prompt`, [
+      {
+        id: 'help',
+        label: `${texts}.agentHarper.help`,
+        effects: [
+          putIntoPlayNextToCurrent('act', SECOND_ACT_DECK, setAsideCopy(codes.cityOfTheDeepTwo)),
+        ],
+      },
+      {
+        id: 'defy',
+        label: `${texts}.agentHarper.defy`,
+        effects: [
+          putIntoPlayNextToCurrent('act', SECOND_ACT_DECK, setAsideCopy(codes.cityOfTheDeepThree)),
+        ],
+      },
+    ]),
   ],
 };
 
@@ -480,20 +834,22 @@ const handTreachery = (
  * - agendas 1b (Lloigor, the Aquatic Abomination and the discard pile into the encounter deck),
  *   2b (Hydra and a slumbering Dagon awake), 3b (R8);
  * - act 1's offer to advance once everyone is at the Gateway and the investigators hold the blue,
- *   red, yellow and green keys;
+ *   red, yellow and green keys, and its back: the Tidal Tunnels gone, the city laid out for the
+ *   number of players (`CITY_LAYOUTS`), Hydra and Dagon in their Lairs;
+ * - act 2 v. I's drain and its objective, v. II's and v. III's objectives once Flashback XIV opened
+ *   one of them beside it, and every act 2b's choice to go on or leave (R1);
  * - Dark Abyss' face-down key and its flood after its last clue; the key each Y'ha-nthlei
  *   location takes; each Sanctum sealed with its key (the Ancient Ones evaded, unflooded for
  *   good), Statues in the Deep's damage on a failed investigation, Submerged Temple's stronger
  *   Deep Ones; each Lair's and awake Ancient One's -1 for each Sanctum with a key; the Lair of
- *   Hydra's 3 damage for a key;
+ *   Hydra's 3 damage for a key; the Syzygy Chamber's horror; the Lair of Dagon's Flashback XIV;
  * - a slumbering Ancient One unable to attack, engage, be fought or be evaded, its doom at the end
  *   of the investigation phase while someone is in its Lair and its test.
  * By hand: struggling for air, the Diving Suit, the Aquatic Abomination's moves and the Broods'
  * spawn places and forced abilities, the Ancient Ones' doom for a test failed by 3 or more and
  * their damage and evasion handed on to a Brood, Sunken Halls' damage, Undersea Corridors' move,
- * the Vault of Riches' evasion, the Syzygy Chamber's horror, Onyx Guardians' attacks, and the
- * treacheries. Act 1b, the acts 2, agenda 3's flip of a slumbering Ancient One, the city's
- * locations entering play flooded and the Lair of Dagon's Flashback XIV come with act 2 (#3541).
+ * the Vault of Riches' evasion, Onyx Guardians' attacks, Elina Harper taken out of the game as
+ * the players defy her, and the treacheries.
  */
 export const intoTheMaelstromOwnCardDefs: readonly CardStats[] = [
   build.agenda({
@@ -522,17 +878,46 @@ export const intoTheMaelstromOwnCardDefs: readonly CardStats[] = [
     name: 'Back into the Depths',
     stage: 1,
     actions: [intoTheCity],
+    abilities: toYhanthlei,
   }),
   {
-    ...build.act({ code: codes.cityOfTheDeepOne, name: 'City of the Deep (v. I)', stage: 2 }),
+    ...build.act({
+      code: codes.cityOfTheDeepOne,
+      name: 'City of the Deep (v. I)',
+      stage: 2,
+      actions: drainingTheCity,
+      abilities: [...drainTheCity, ...escapeOrContinue],
+    }),
     victory: 2,
   },
   {
-    ...build.act({ code: codes.cityOfTheDeepTwo, name: 'City of the Deep (v. II)', stage: 2 }),
+    ...build.act({
+      code: codes.cityOfTheDeepTwo,
+      name: 'City of the Deep (v. II)',
+      stage: 2,
+      abilities: [
+        ...secondActObjective(
+          { on: 'cluesDiscovered', of: 'currentActOrAgenda' },
+          recoverTheRiches,
+        ),
+        ...escapeOrContinue,
+      ],
+    }),
     victory: 2,
   },
   {
-    ...build.act({ code: codes.cityOfTheDeepThree, name: 'City of the Deep (v. III)', stage: 2 }),
+    ...build.act({
+      code: codes.cityOfTheDeepThree,
+      name: 'City of the Deep (v. III)',
+      stage: 2,
+      abilities: [
+        ...secondActObjective(
+          { on: 'tokensPlaced', token: 'damage', of: 'currentActOrAgenda' },
+          collapseTheVault,
+        ),
+        ...escapeOrContinue,
+      ],
+    }),
     victory: 2,
   },
   {
@@ -597,9 +982,16 @@ export const intoTheMaelstromOwnCardDefs: readonly CardStats[] = [
       },
     ],
   }),
-  sanctumLocation(codes.syzygyChamber, 'Syzygy Chamber', 4, 'red'),
+  sanctumLocation(codes.syzygyChamber, 'Syzygy Chamber', 4, 'red', {
+    abilities: [
+      {
+        window: { on: 'floodChanged', change: 'raised' },
+        effects: [takeHorror(1, eachInvestigator({ at: self() }))],
+      },
+    ],
+  }),
   sanctumLocation(codes.onyxGuardians, 'Onyx Guardians', 2, 'yellow'),
-  lair(codes.lairOfDagon, 'Lair of Dagon'),
+  lair(codes.lairOfDagon, 'Lair of Dagon', { actions: [flashbackFourteen] }),
   lair(codes.lairOfHydra, 'Lair of Hydra', { actions: [woundTheTyrant] }),
   slumbering(codes.dagonDeepInSlumber, 'Dagon', codes.lairOfDagon, codes.dagonAwakenedAndEnraged),
   awakened(codes.dagonAwakenedAndEnraged, 'Dagon', 1, 2),

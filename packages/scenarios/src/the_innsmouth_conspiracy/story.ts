@@ -51,6 +51,22 @@ export const INNSMOUTH_STORY = {
   theGuardianOfYhanthleiIsDispatched: 'theGuardianOfYhanthleiIsDispatched',
   /** "The gateway to Y'ha-nthlei recognizes you as its rightful keeper." (Hidden Truths.) */
   theGatewayRecognizesYouAsItsRightfulKeeper: 'theGatewayRecognizesYouAsItsRightfulKeeper',
+  /** "The investigators escaped Y'ha-nthlei." (Into the Maelstrom, R1.) */
+  escapedYhanthlei: 'escapedYhanthlei',
+  /** "The plot of the Deep Ones was thwarted." (Into the Maelstrom, R2.) */
+  thePlotOfTheDeepOnesWasThwarted: 'thePlotOfTheDeepOnesWasThwarted',
+  /** "The flood has begun." (Into the Maelstrom, R3.) */
+  theFloodHasBegun: 'theFloodHasBegun',
+  /** "Agent Harper's mission is complete." (Into the Maelstrom, R4.) */
+  agentHarpersMissionIsComplete: 'agentHarpersMissionIsComplete',
+  /** "The riches of the deep are lost forever." (Into the Maelstrom, R5.) */
+  theRichesOfTheDeepAreLostForever: 'theRichesOfTheDeepAreLostForever',
+  /** "Agent Harper's mission is complete… but at what cost?" (Into the Maelstrom, R6.) */
+  agentHarpersMissionIsCompleteAtWhatCost: 'agentHarpersMissionIsCompleteAtWhatCost',
+  /** "The riches of the deep are destroyed… but at what cost?" (Into the Maelstrom, R7.) */
+  theRichesOfTheDeepAreDestroyedAtWhatCost: 'theRichesOfTheDeepAreDestroyedAtWhatCost',
+  /** "The Deep Ones have flooded the Earth." (Into the Maelstrom, R8 and no resolution.) */
+  theDeepOnesHaveFloodedTheEarth: 'theDeepOnesHaveFloodedTheEarth',
 } as const;
 
 /**
@@ -88,6 +104,8 @@ export const INNSMOUTH_MEMORIES = {
   aConversationWithMrMoore: 'a conversation with Mr. Moore',
   /** Flashback XIII (A Light in the Fog, Deep One Nursery with the purple key). */
   theLifecycleOfADeepOne: 'the lifecycle of a "Deep One"',
+  /** Flashback XIV (Into the Maelstrom, Lair of Dagon with all 7 keys on locations). */
+  aStingingBetrayal: 'a stinging betrayal',
 } as const;
 
 /** One of the memories a flashback records (`INNSMOUTH_MEMORIES`). */

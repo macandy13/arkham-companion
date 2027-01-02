@@ -783,15 +783,13 @@ export {
   INTO_THE_MAELSTROM_RESOLUTIONS,
   SANCTUMS as INTO_THE_MAELSTROM_SANCTUMS,
   TIDAL_TUNNELS as INTO_THE_MAELSTROM_TIDAL_TUNNELS,
-  intoTheMaelstromCardDefs,
-  intoTheMaelstromCards,
-} from './into_the_maelstrom/cards';
-export {
   GATEWAY_CELL,
   TUNNEL_CELLS,
   YHANTHLEI,
-  intoTheMaelstrom,
-} from './into_the_maelstrom/scenario';
+  intoTheMaelstromCardDefs,
+  intoTheMaelstromCards,
+} from './into_the_maelstrom/cards';
+export { intoTheMaelstrom } from './into_the_maelstrom/scenario';
 export {
   CHAMBER_CELL,
   FIRST_TUNNEL_CELLS,
