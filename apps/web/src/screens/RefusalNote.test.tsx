@@ -115,7 +115,7 @@ describe('usePressedControl', () => {
     document.body.replaceChildren();
   });
 
-  it('remembers the button a press landed in, as a key press on it would', () => {
+  it('remembers the button a press landed in', () => {
     const next = document.createElement('button');
     const label = document.createElement('span');
     next.append(label);
