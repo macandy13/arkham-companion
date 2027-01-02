@@ -5,11 +5,12 @@ import {
   fakeSeeker,
   forgottenAgeStartedEvents,
   openStoredCampaign,
+  restlessNightsDueEvents,
 } from '../fixtures/saved_campaigns';
 import { showStoryText } from '../fixtures/settings';
 
-// With story text on, the end of a Forgotten Age scenario shows its passage cut out of the
-// campaign guide, here the mock guide of invented text (fixtures/mock_guide.ts).
+// With story text on, the end of a Forgotten Age scenario and its interludes show their passages
+// cut out of the campaign guide, here the mock guide of invented text (fixtures/mock_guide.ts).
 
 test('the story passage of a resolution, from the campaign guide', async ({
   page,
@@ -42,4 +43,25 @@ test('the story passage of a resolution, from the campaign guide', async ({
   await expect(
     passage.getByRole('link', { name: 'The Forgotten Age campaign guide, page 5.' }),
   ).toBeVisible();
+});
+
+test('the story sections of an interlude, from the campaign guide', async ({
+  page,
+  pictureOf,
+  isMobile,
+}) => {
+  test.skip(isMobile, SAME_ON_A_PHONE);
+  await showStoryText(page);
+  await openStoredCampaign(page, 'Story – Fake Seeker', (id) =>
+    restlessNightsDueEvents(id, [fakeSeeker]),
+  );
+  await page.getByRole('button', { name: 'Read the interlude Restless Nights' }).click();
+  const dialog = page.locator('#interlude');
+  pictureOf(dialog);
+
+  await expect(dialog.getByRole('link', { name: /campaign guide, page 7/ })).toBeVisible();
+  const sleep = dialog.getByRole('group').filter({ hasText: 'Restful Sleep' });
+  await expect(sleep.getByRole('blockquote')).toBeHidden();
+  await sleep.getByText('Restful Sleep', { exact: true }).click();
+  await expect(sleep.getByRole('blockquote')).toContainText(inventedStory('Restful Sleep'));
 });

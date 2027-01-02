@@ -136,19 +136,51 @@ describe('cutPassage', () => {
     expect(cutPassage(pages, { page: 7, heading: 'Resolution 1' })).toBeUndefined();
   });
 
-  it('finds a heading at its column edge although a title sticks out to its left', () => {
+  it('finds a heading indented in a box, past a bold reference to it that has no colon', () => {
     const pages = [
-      page(7, [
-        run('Interlude I', 54, 727, BOLD, 18),
-        run('Read each section.', 70, 700, UPRIGHT),
-        run('Quiet Night:', 70, 685, BOLD),
-        run('Nothing stirred.', 125, 685, ITALIC),
+      page(17, [
+        run('If the lamp is lit, read', 90, 700, UPRIGHT),
+        run('Quiet Night', 90, 689, BOLD),
+        run('. Otherwise, read on.', 140, 689, UPRIGHT),
+        run('Quiet Night:', 90, 674, BOLD),
+        run('Nothing stirred.', 145, 674, ITALIC),
       ]),
     ];
 
-    expect(cutPassage(pages, { page: 7, heading: 'Quiet Night' })).toEqual([
+    expect(cutPassage(pages, { page: 17, heading: 'Quiet Night' })).toEqual([
       [{ text: 'Nothing stirred.', emphasis: false }],
     ]);
+  });
+
+  it('ends the story at a line that names the next heading in bold', () => {
+    const pages = [
+      page(34, [
+        run('Intro 3:', 70, 700, BOLD),
+        run('The door held.', 70, 685, ITALIC),
+        run('If the key is lost, skip to', 100, 674, ITALIC),
+        run('Intro 5', 220, 674, BOLD),
+      ]),
+    ];
+
+    expect(cutPassage(pages, { page: 34, heading: 'Intro 3' })).toEqual([
+      [{ text: 'The door held.', emphasis: false }],
+    ]);
+  });
+
+  it('cuts the untitled opening story under a title, but not the title of another one', () => {
+    const pages = [
+      page(20, [
+        run('Interlude III: The Long Road', 70, 727, BOLD, 18),
+        run('The road went on.', 70, 700, ITALIC),
+        run('Interlude II: Home', 331, 727, BOLD, 18),
+        run('Read each section.', 331, 700, UPRIGHT),
+      ]),
+    ];
+
+    expect(cutPassage(pages, { page: 20, heading: 'Interlude III' })).toEqual([
+      [{ text: 'The road went on.', emphasis: false }],
+    ]);
+    expect(cutPassage(pages, { page: 20, heading: 'Interlude II' })).toBeUndefined();
   });
 
   it('joins a kerned capital of a display font to its word and a hyphenated line unspaced', () => {

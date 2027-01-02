@@ -11,6 +11,7 @@ import { ProposedChanges, confirmedCommands, useDescribeCommand } from './Propos
 import './campaign_dialogs.css';
 import { ModalDialog } from '../screens/ModalDialog';
 import { ChoiceRows } from '../screens/ChoiceRows';
+import { InterludeStory } from '../story/StoryPassage';
 
 /**
  * An interlude between two scenarios (MC1.6e), read like a resolution (`ResolutionDialog`): the
@@ -19,8 +20,9 @@ import { ChoiceRows } from '../screens/ChoiceRows';
  * picking an investigator where it asks for one. "Back" takes the last answer back, still picked
  * on its question; before the
  * first, "Not yet" closes the dialog. Writing hands the confirmed commands to `onWrite`; `failed`
- * says the last write was refused, so the log is unchanged. The app shows no guide text: the
- * interlude's name is `<storyKey>.interludes.<id>`, its decisions the keys the definition names.
+ * says the last write was refused, so the log is unchanged. The interlude's story is the guide's
+ * own sections where story text is on (`InterludeStory`), otherwise a line naming the interlude
+ * (`<storyKey>.interludes.<id>`); its decisions are the keys the definition names.
  */
 export function InterludeDialog({
   log,
@@ -65,7 +67,15 @@ export function InterludeDialog({
         <p>{t('interlude.kicker')}</p>
         <h2 id="interlude-title">{proposal.kind === 'question' ? name : t('interlude.title')}</h2>
       </hgroup>
-      <p>{answers.length === 0 ? t('interlude.read', { name }) : t('interlude.readOn')}</p>
+      {answers.length === 0 ? (
+        <InterludeStory
+          interludeId={interlude.id}
+          log={log}
+          fallback={<p>{t('interlude.read', { name })}</p>}
+        />
+      ) : (
+        <p>{t('interlude.readOn')}</p>
+      )}
       <form
         onSubmit={(event) => {
           event.preventDefault();

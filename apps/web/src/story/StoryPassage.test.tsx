@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { resolutionId, scenarioId } from '@arkham/engine';
+import { campaign, interludeId, resolutionId, scenarioId } from '@arkham/engine';
 import { initI18n } from '../i18n';
 import { DEFAULT_SETTINGS, saveSettings } from '../settings/settings';
 import { loadGuidePages } from './guide_pdf';
-import { StoryPassage } from './StoryPassage';
+import { InterludeStory, StoryPassage } from './StoryPassage';
 
 vi.mock('./guide_pdf', () => ({ loadGuidePages: vi.fn() }));
 
@@ -107,6 +107,109 @@ describe('StoryPassage', () => {
     );
 
     expect(screen.getByText('Read Resolution 1 aloud.')).toBeTruthy();
+    expect(loadGuidePages).not.toHaveBeenCalled();
+  });
+});
+
+describe('InterludeStory', () => {
+  beforeAll(async () => {
+    await initI18n('en');
+  });
+  beforeEach(() => {
+    vi.mocked(loadGuidePages).mockReset();
+    localStorage.clear();
+  });
+  afterEach(cleanup);
+
+  /** Page 28 of an invented guide with two of Those Held Captive's sections; the others are missing, which is warned about. */
+  const inventedPage28 = {
+    page: 28,
+    width: 612,
+    items: [
+      { text: 'Forever Lost:', x: 70, y: 700, width: 55, size: 9, font: 'X+Serif-Bold' },
+      { text: 'He was gone.', x: 130, y: 700, width: 50, size: 9, font: 'X+Serif-Italic' },
+      { text: 'The Way Is Shut:', x: 70, y: 670, width: 70, size: 9, font: 'X+Serif-Bold' },
+      { text: 'The gate held.', x: 145, y: 670, width: 60, size: 9, font: 'X+Serif-Italic' },
+    ],
+  };
+  /** Nobody carries chalk, so the log picks The Way Is Shut. */
+  const noChalk = campaign.createEmptyLog();
+
+  it('shows each section under its heading, the log’s picks open and those for the table closed', async () => {
+    saveSettings({ ...DEFAULT_SETTINGS, storyText: 'guide' });
+    vi.mocked(loadGuidePages).mockResolvedValue([inventedPage28]);
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+    render(
+      <InterludeStory
+        interludeId={interludeId('those-held-captive')}
+        log={noChalk}
+        fallback={<p>Read Those Held Captive aloud.</p>}
+      />,
+    );
+
+    const shut = (await screen.findByText('The Way Is Shut')).closest('details');
+    const lost = screen.getByText('Forever Lost').closest('details');
+    expect(shut?.open).toBe(true);
+    expect(shut?.querySelector('blockquote')?.textContent).toBe('The gate held.');
+    expect(lost?.open).toBe(false);
+    expect(lost?.querySelector('blockquote')?.textContent).toBe('He was gone.');
+    expect(screen.queryByText('The Way Is Open')).toBeNull();
+    expect(
+      screen.getByRole('link', { name: 'The Forgotten Age campaign guide, page 28.' }),
+    ).toBeTruthy();
+    warn.mockRestore();
+  });
+
+  it('names the pages as the source when the sections run over two', async () => {
+    saveSettings({ ...DEFAULT_SETTINGS, storyText: 'guide' });
+    const bold = 'X+Serif-Bold';
+    const italic = 'X+Serif-Italic';
+    vi.mocked(loadGuidePages).mockImplementation(async (_, page) => [
+      page === 20
+        ? {
+            page: 20,
+            width: 612,
+            items: [
+              { text: 'Low on Rations:', x: 70, y: 700, width: 60, size: 9, font: bold },
+              { text: 'We went hungry.', x: 135, y: 700, width: 60, size: 9, font: italic },
+            ],
+          }
+        : {
+            page: 21,
+            width: 612,
+            items: [
+              { text: 'The Poison Spreads:', x: 70, y: 700, width: 80, size: 9, font: bold },
+              { text: 'The fever rose.', x: 155, y: 700, width: 60, size: 9, font: italic },
+            ],
+          },
+    ]);
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+    render(
+      <InterludeStory
+        interludeId={interludeId('the-jungle-beckons')}
+        log={campaign.createEmptyLog()}
+        fallback={<p>Read The Jungle Beckons aloud.</p>}
+      />,
+    );
+
+    expect(
+      await screen.findByRole('link', { name: 'The Forgotten Age campaign guide, pages 20–21.' }),
+    ).toBeTruthy();
+    warn.mockRestore();
+  });
+
+  it('names the interlude while story text is off', () => {
+    render(
+      <InterludeStory
+        interludeId={interludeId('those-held-captive')}
+        log={noChalk}
+        fallback={<p>Read Those Held Captive aloud.</p>}
+      />,
+    );
+
+    expect(screen.getByText('Read Those Held Captive aloud.')).toBeTruthy();
     expect(loadGuidePages).not.toHaveBeenCalled();
   });
 });
