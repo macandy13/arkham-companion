@@ -96,6 +96,16 @@ type ChangesShown = (typeof CHANGES_SHOWN)[number];
 export const STORY_TEXTS = ['name', 'guide'] as const;
 type StoryText = (typeof STORY_TEXTS)[number];
 
+/**
+ * Where the investigators and the turn dock stand on a tablet or computer held sideways
+ * (`controlsPlace`): `fit` lets the app pick the place that costs the map least, `foot` keeps them
+ * along the bottom of the table, `side` in a column on its right. Players pick one to keep the
+ * panel where their eyes expect it, whatever the map's shape. An upright screen and a low one keep
+ * their own place, as the other wouldn't fit.
+ */
+export const INVESTIGATOR_PLACES = ['fit', 'foot', 'side'] as const;
+export type InvestigatorPlace = (typeof INVESTIGATOR_PLACES)[number];
+
 /** The seconds a page closing by itself waits, none for one that waits for Done. */
 export function closingSeconds(closing: PageClosing): number | undefined {
   return { never: undefined, after10: 10, after30: 30 }[closing];
@@ -130,6 +140,7 @@ export interface Settings {
   readonly smallPages: SmallPages;
   readonly changesShown: ChangesShown;
   readonly storyText: StoryText;
+  readonly investigatorPlace: InvestigatorPlace;
 }
 
 /** Defaults for a fresh device; a dark table because the app is used at a dim one. */
@@ -147,6 +158,7 @@ export const DEFAULT_SETTINGS: Settings = {
   smallPages: 'blockBoard',
   changesShown: 'pinned',
   storyText: 'name',
+  investigatorPlace: 'fit',
 };
 
 /**
@@ -202,6 +214,8 @@ function parseSettings(value: unknown): Settings {
     smallPages: oneOf(SMALL_PAGES, raw.smallPages) ?? DEFAULT_SETTINGS.smallPages,
     changesShown: oneOf(CHANGES_SHOWN, raw.changesShown) ?? DEFAULT_SETTINGS.changesShown,
     storyText: oneOf(STORY_TEXTS, raw.storyText) ?? DEFAULT_SETTINGS.storyText,
+    investigatorPlace:
+      oneOf(INVESTIGATOR_PLACES, raw.investigatorPlace) ?? DEFAULT_SETTINGS.investigatorPlace,
   };
 }
 

@@ -41,7 +41,19 @@ describe('controlsPlace', () => {
   ] as const)(
     'puts the controls of $team at the $place beside a map of $map on a $room screen',
     ({ cellarRow, team, room, place }) => {
-      expect(controlsPlace(tableWith({ cellarRow, team }), room)).toBe(place);
+      expect(controlsPlace(tableWith({ cellarRow, team }), room, 'fit')).toBe(place);
+    },
+  );
+
+  it.each([
+    { map: 'three rows', cellarRow: 6, room: 'wide', chosen: 'side', place: 'side' },
+    { map: 'four rows', cellarRow: 9, room: 'wide', chosen: 'foot', place: 'foot' },
+    { map: 'three rows', cellarRow: 6, room: 'upright', chosen: 'side', place: 'foot' },
+    { map: 'four rows', cellarRow: 9, room: 'low', chosen: 'foot', place: 'side' },
+  ] as const)(
+    'puts the controls at the $place beside a map of $map on a $room screen when the players chose the $chosen',
+    ({ cellarRow, room, chosen, place }) => {
+      expect(controlsPlace(tableWith({ cellarRow, team: alone }), room, chosen)).toBe(place);
     },
   );
 });
