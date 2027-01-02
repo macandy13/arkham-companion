@@ -76,14 +76,18 @@ select {
   font: inherit;
 }
 
-/* An icon button or link draws its icon (a line drawing named by `data-icon`) in the text colour. */
+/*
+ * An icon button or link draws its icon (a shape named by `data-icon`) cast in bronze (MD.15). An
+ * icon whose colour says something (a destructive menu entry) paints it with `currentcolor` instead.
+ */
 :is(a, button)[data-icon]::before {
   content: '';
   display: block;
   width: var(--icon-size);
   height: var(--icon-size);
   margin: auto;
-  background: currentcolor;
+  background: var(--icon-paint);
+  filter: var(--icon-relief);
   mask: center / contain no-repeat;
 }
 
@@ -185,7 +189,6 @@ button[data-icon][aria-expanded] {
 
 #app button:is([data-icon], [data-menu])[aria-expanded] + * li > :is(a, button)[data-icon]::before {
   margin: 0;
-  color: var(--color-accent);
 }
 
 #app
@@ -203,7 +206,8 @@ button[data-icon][aria-expanded] {
 }
 
 #app button:is([data-icon], [data-menu])[aria-expanded] + * li > button[data-danger]::before {
-  color: inherit;
+  background: currentcolor;
+  filter: none;
 }
 
 /*
@@ -267,26 +271,31 @@ p[data-offline]::before {
   content: '';
   width: var(--icon-size);
   height: var(--icon-size);
-  background: currentcolor;
+  background: var(--icon-paint);
+  filter: var(--icon-relief);
   mask: url('../screens/icons/offline_mark.svg') center / contain no-repeat;
 }
 
 /*
- * The arrow in a card's lower right corner that turns it over like a page (`TurnCorner`, in a card
- * dialog's whole card and the card zoom): a round button of the card's paper on the card itself,
- * placed by the view that holds the card.
+ * A card's lower right corner, dog-eared so it turns the card over like a page (`TurnCorner`, MD.15,
+ * in a card dialog's whole card and the card zoom): the corner folded up shows the paper's back,
+ * shaded into the fold, with the bronze arrow on it, and casts its shadow onto the card. The view
+ * that holds the card puts it flush into the corner.
  */
 button[data-part='turn'] {
-  width: var(--touch-target);
-  height: var(--touch-target);
+  width: var(--turn-corner-size);
+  height: var(--turn-corner-size);
   padding: 0;
-  border-radius: var(--radius-round);
-  background: var(--color-face-plate);
-  color: var(--color-face-ink);
-  filter: var(--piece-shadow);
+  border: none;
+  border-radius: 0;
+  background: var(--turn-corner-fold);
+  filter: var(--turn-corner-shadow);
 }
 
 button[data-part='turn']::before {
+  width: var(--turn-corner-icon-size);
+  height: var(--turn-corner-icon-size);
+  margin: auto var(--turn-corner-icon-inset) var(--turn-corner-icon-inset) auto;
   mask-image: url('../screens/icons/turn_over.svg');
 }
 
