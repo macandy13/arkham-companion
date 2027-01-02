@@ -115,6 +115,9 @@ export const FORGOTTEN_AGE_GUIDE: CampaignGuide = {
       },
     },
     [threadsOfFate.id]: {
+      // A campaign log always holds who keeps the relic by now (The Doom of Eztli or Expedition's
+      // End writes it), so the setup's own relic question, asked only when it doesn't, never
+      // comes after the Ichtaca sections here.
       intro: [
         { page: 12, heading: 'Intro 1' },
         {

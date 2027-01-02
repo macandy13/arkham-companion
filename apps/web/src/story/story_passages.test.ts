@@ -261,6 +261,50 @@ describe('introFor', () => {
     expect(headingsOf('the-depths-of-yoth', logSaying(...flags))).toEqual(headings);
   });
 
+  it.each([
+    ['the-doom-of-eztli', ['waitedForAdditionalSupplies'], ['Intro 1']],
+    ['the-doom-of-eztli', ['clearedAPathToTheRuins'], ['Intro 2']],
+    ['turn-back-time', ['waitedForAdditionalSupplies'], ['Intro 1']],
+    ['turn-back-time', ['clearedAPathToTheRuins'], ['Intro 2']],
+    [
+      'shattered-aeons',
+      ['braziersAreLit', 'foundTheMissingRelic'],
+      ['Intro 1', 'Intro 3', 'Intro 4'],
+    ],
+    [
+      'shattered-aeons',
+      ['braziersRemainUnlit', 'relicIsMissing'],
+      ['Intro 2', 'Intro 3', 'Intro 5'],
+    ],
+    ['heart-of-the-elders-part-2', [], ['Scenario V']],
+    ['the-city-of-archives', [], ['Intro 1', 'Intro 2', 'Intro 3']],
+  ])('reads %s’s intro with the log saying %j', (id, flags, headings) => {
+    expect(headingsOf(id, logSaying(...flags))).toEqual(headings);
+  });
+
+  it('asks The City of Archives’ captivity question after Intro 1, each answer picking its own section', () => {
+    expect(
+      introFor(scenarioId('the-city-of-archives'), logSaying()).map(({ found, asks, chosen }) => [
+        found.passage.heading,
+        asks,
+        chosen?.answer,
+      ]),
+    ).toEqual([
+      ['Intro 1', 'scenario.theCityOfArchives.setup.captivity', undefined],
+      ['Intro 2', undefined, 'scenario.theCityOfArchives.setup.cooperate'],
+      ['Intro 3', undefined, 'scenario.theCityOfArchives.setup.resist'],
+    ]);
+  });
+
+  it('reads Threads of Fate’s Intro 2 and no Intro 6 when Alejandro recovered the relic', () => {
+    expect(headingsOf('threads-of-fate', logSaying('alejandroRecoveredTheRelic'))).toEqual([
+      'Intro 1',
+      'Intro 2',
+      'Intro 4',
+      'Intro 5',
+    ]);
+  });
+
   it('reads the pocketknife’s Intro 7 instead of Intro 8 when an investigator carries one', () => {
     const withKnife: CampaignLog = {
       ...logSaying('foundTheMissingRelic'),
