@@ -492,10 +492,10 @@ describe('resigning before the last agenda defeats everyone (retreatsNow)', () =
     abilities: [whenAdvanced(defeatEachInvestigator())],
   });
   /**
-   * Alice's turn in the hall, next to the crypt, after `moves` moves there and back; `agenda` with
+   * Alice's turn in the hall, next to the crypt, with `actionsLeft` of her 3 actions left (she spends the rest moving there and back); `agenda` with
    * `doom` on it is current, followed by `next_agenda` when `last` is false.
    */
-  const aliceUnder = (agenda: CardStats, doom: number, last: boolean, moves: number) => {
+  const aliceUnder = (agenda: CardStats, doom: number, last: boolean, actionsLeft: number) => {
     let game = newGame()
       .withLocation(hall, blankLocation('hall'), { revealed: true })
       .withLocation(crypt, blankLocation('crypt'), { revealed: true })
@@ -515,26 +515,27 @@ describe('resigning before the last agenda defeats everyone (retreatsNow)', () =
     if (!last)
       game = game.withAgenda(instanceId('next_agenda'), blankAgenda('next_agenda', fixed(6)));
     const table = PlayTable.start(game);
-    for (let move = 0; move < moves; move++) table.moveTo(alice, move % 2 === 0 ? crypt : hall);
+    for (let move = 0; move < 3 - actionsLeft; move++)
+      table.moveTo(alice, move % 2 === 0 ? crypt : hall);
     return table;
   };
 
   it.each([
-    { agenda: hiddenEntanglements, doom: 5, last: true, moves: 2, retreats: true },
-    { agenda: hiddenEntanglements, doom: 4, last: true, moves: 2, retreats: false },
-    { agenda: hiddenEntanglements, doom: 5, last: false, moves: 2, retreats: false },
-    { agenda: hiddenEntanglements, doom: 5, last: true, moves: 1, retreats: false },
+    { agenda: hiddenEntanglements, doom: 5, last: true, actionsLeft: 1, retreats: true },
+    { agenda: hiddenEntanglements, doom: 4, last: true, actionsLeft: 1, retreats: false },
+    { agenda: hiddenEntanglements, doom: 5, last: false, actionsLeft: 1, retreats: false },
+    { agenda: hiddenEntanglements, doom: 5, last: true, actionsLeft: 2, retreats: false },
     {
       agenda: blankAgenda('plain_agenda', fixed(6)),
       doom: 5,
       last: true,
-      moves: 2,
+      actionsLeft: 1,
       retreats: false,
     },
   ])(
-    'says $retreats under $agenda.code with $doom of 6 doom (last agenda: $last) after $moves moves',
-    ({ agenda, doom, last, moves, retreats }) => {
-      expect(retreatsNow(aliceUnder(agenda, doom, last, moves))).toBe(retreats);
+    'says $retreats under $agenda.code with $doom of 6 doom (last agenda: $last) with $actionsLeft actions left',
+    ({ agenda, doom, last, actionsLeft, retreats }) => {
+      expect(retreatsNow(aliceUnder(agenda, doom, last, actionsLeft))).toBe(retreats);
     },
   );
 });

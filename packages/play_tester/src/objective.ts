@@ -219,9 +219,10 @@ export function retreatsNow(table: PlayTable): boolean {
     board.investigator(board.turn).actions <= 1 &&
     view.doomCounted + 1 >= view.threshold &&
     cardsInZones(table.ctx, table.state, [deck], {}).length <= 1 &&
-    holdsEffect(
-      table.ctx.cards.get(agenda.code),
-      (effect) => effect['type'] === 'DefeatInvestigator',
+    (table.ctx.cards.get(agenda.code)?.abilities ?? []).some(
+      ({ window, effects }) =>
+        window.on === 'advanced' &&
+        holdsEffect(effects, (effect) => effect['type'] === 'DefeatInvestigator'),
     )
   );
 }
