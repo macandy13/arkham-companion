@@ -1,4 +1,5 @@
 import { cardStats, type EngineContext } from './cards';
+import { cardMark } from './ids';
 import type { CardInstance } from './state';
 
 /**
@@ -52,15 +53,28 @@ export function matchesFlooded(card: CardInstance, filter: FloodedFilter): boole
 }
 
 /**
+ * The mark a location keeps once "for the remainder of the game, this location cannot be flooded"
+ * (Into the Maelstrom's Sanctums, `cannotBeFloodedForTheRestOfTheGame`): from then on it stays
+ * unflooded, as a printed "cannot be flooded" keeps it (`CardStats.floodsAtMost`).
+ */
+export const NEVER_FLOODED = cardMark('cannotBeFlooded');
+
+/** The highest flood level `location` can have: its printed one, or unflooded once marked `NEVER_FLOODED`. */
+function highestFloodLevel(ctx: EngineContext, location: CardInstance): FloodLevel {
+  if (location.flags[NEVER_FLOODED] === true) return 'unflooded';
+  return cardStats(ctx.cards, location.code).floodsAtMost ?? 'full';
+}
+
+/**
  * The flood level `change` brings `location` to, held within its own highest level
- * (`CardStats.floodsAtMost`: "cannot be fully flooded", "cannot be flooded").
+ * (`CardStats.floodsAtMost`: "cannot be fully flooded", "cannot be flooded"; `NEVER_FLOODED`).
  */
 export function floodLevelAfter(
   ctx: EngineContext,
   location: CardInstance,
   change: FloodChange,
 ): FloodLevel {
-  const highest = cardStats(ctx.cards, location.code).floodsAtMost ?? 'full';
+  const highest = highestFloodLevel(ctx, location);
   return drierFloodLevel(changedFloodLevel(floodLevelOf(location), change), highest);
 }
 

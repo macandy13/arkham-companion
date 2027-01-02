@@ -46,6 +46,7 @@ export const DEFAULT_PACKS = [
   'hhg',
   'lif',
   'lod',
+  'itm',
 ];
 
 /** The ArkhamDB address of one pack's cards, encounter cards included, in `lang`. */

@@ -3,6 +3,7 @@ import type {
   AskedByCard,
   BecomeActAndAgenda,
   ReplaceStageDeck,
+  OpenStageDeck,
   SkipToStage,
   DeckRef,
   ChangeChaosBag,
@@ -280,6 +281,28 @@ export function handleReplaceStageDeck(
     moveCardEvent(replacement, deckZone(cmd), 0),
     ...turnFaceUp(replacement),
     currentCardChanged(cmd, replacement.id),
+  ];
+}
+
+/**
+ * `OpenStageDeck`: `with` goes from the set-aside cards onto the empty further deck `number` and
+ * becomes its current card. Rejects a card that is not set aside or not of the deck's type, and a
+ * deck that already holds cards, which only an advance or a reset changes.
+ */
+export function handleOpenStageDeck(
+  ctx: EngineContext,
+  state: GameState,
+  cmd: OpenStageDeck,
+): (CardMoved | CardFlipped | CurrentCardChanged)[] {
+  const card = requireCard(state.cards, cmd.with);
+  if (card.zone.kind !== 'setAside' || !isStageCard(ctx, state, cmd.deck, card.id))
+    throw new CommandRejected({ code: 'notAnAdvanceTarget', deck: cmd.deck, cardId: cmd.with });
+  if (cardsInZone(state, deckZone(cmd)).length > 0)
+    throw new CommandRejected({ code: 'stageDeckInPlay', deck: cmd.deck, number: cmd.number });
+  return [
+    moveCardEvent(card, deckZone(cmd), 0),
+    ...turnFaceUp(card),
+    currentCardChanged(cmd, card.id),
   ];
 }
 

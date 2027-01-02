@@ -10,7 +10,7 @@ import {
 } from '@arkham/engine';
 import type { DeckBot } from './deck_bot';
 import { goalWeights, nearestClues } from './goal_bot';
-import { objectivePoints } from './objective';
+import { canEscape, objectivePoints } from './objective';
 import { offeredSteps } from './random_bot';
 import { SeededRandom } from './run';
 import { playStep, type Step, type StepPicker } from './steps';
@@ -110,7 +110,10 @@ export function outlook(table: PlayTable, step: Step, seed: number, deck?: DeckB
     if (outcome === 'refused') break;
   }
   const events = copy.events.slice(logged);
-  return progress(before, copy.board, events) + objectivePoints(table, copy, events);
+  return (
+    progress(before, copy.board, events, { escaping: canEscape(table) }) +
+    objectivePoints(table, copy, events)
+  );
 }
 
 /**
@@ -156,8 +159,18 @@ function over(board: BoardView): boolean {
  * Innsmouth Conspiracy's objectives ask for them), the clues on revealed locations
  * and how far the investigators are from the nearest ones, the harm and defeat of each
  * investigator, and the enemies in play, engaged and damaged.
+ * While `escaping` (the act advances only as the investigators resign: In Too Deep, The Pit of
+ * Despair), clues count for nothing, neither held nor left on locations nor nearby: they can't
+ * advance the act, so a group that gathers them instead of heading for the exit loses to the
+ * agenda, and the clues an act's action spends on clearing the way (In Too Deep's barriers) then
+ * cost the look ahead nothing.
  */
-export function progress(before: BoardView, after: BoardView, events: readonly Event[]): number {
+export function progress(
+  before: BoardView,
+  after: BoardView,
+  events: readonly Event[],
+  { escaping = false }: { escaping?: boolean } = {},
+): number {
   if (after.resolution !== undefined) return POINTS.resolution;
   if (over(after)) return POINTS.eliminated;
   const advanced = (type: Event['type']) => events.filter((event) => event.type === type).length;
@@ -174,13 +187,15 @@ export function progress(before: BoardView, after: BoardView, events: readonly E
   const keys = (board: BoardView) => sum(board.investigators.map(({ keys }) => keys?.length ?? 0));
   const cluesOnLocations = (board: BoardView) =>
     sum(board.locations.map(({ revealed, clues }) => (revealed ? clues : 0)));
+  const clueWeight = escaping ? 0 : 1;
   return (
     POINTS.actAdvanced * advanced('ActAdvanced') +
     POINTS.agendaAdvanced * advanced('AgendaAdvanced') +
     POINTS.doom * (after.doomInPlay - before.doomInPlay) +
-    POINTS.clue * (clues(after) - clues(before)) +
-    POINTS.clueOnLocation * (cluesOnLocations(after) - cluesOnLocations(before)) +
-    POINTS.moveToClues * (movesToClues(after) - movesToClues(before)) +
+    clueWeight *
+      (POINTS.clue * (clues(after) - clues(before)) +
+        POINTS.clueOnLocation * (cluesOnLocations(after) - cluesOnLocations(before)) +
+        POINTS.moveToClues * (movesToClues(after) - movesToClues(before))) +
     sum(before.investigators.map(({ id }) => investigatorPoints(before, after, id))) +
     POINTS.enemyInPlay * (after.enemies.length - before.enemies.length) +
     POINTS.enemyEngaged * (engaged(after) - engaged(before)) +

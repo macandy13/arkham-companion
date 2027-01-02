@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import {
   advanceAct,
   resignAction,
+  keysControlled,
+  you,
   whenEachUndefeatedInvestigatorResigned,
   atLocation,
   blankAct,
@@ -15,12 +17,17 @@ import {
   investigatorId,
   newGame,
   PlayTable,
+  rememberThat,
+  rememberedOf,
+  onlyCopy,
+  placeTokens,
   trait,
   whenAnInvestigatorEnters,
   whenEnemyDefeated,
   whenVictoryDisplayHolds,
+  whenTokensOnSelf,
 } from '@arkham/engine';
-import { actAdvancesOnlyByHand, actObjective, objectivePoints } from './objective';
+import { actAdvancesOnlyByHand, actObjective, canEscape, objectivePoints } from './objective';
 
 const alice = investigatorId('alice');
 const hall = instanceId('hall');
@@ -159,6 +166,76 @@ describe('an escape by resigning', () => {
   });
 });
 
+describe('an escape locked by a key', () => {
+  const exit = instanceId('exit');
+  const altar = instanceId('altar');
+  const square = instanceId('square');
+  /** "[action] If you control the green key: Resign.", as the Sealed Exit asks of an investigator there. */
+  const lockedExit = blankLocation('exit', {
+    actions: [
+      {
+        ...resignAction(),
+        condition: {
+          kind: 'valueOf',
+          value: keysControlled(you(), { key: 'green' }),
+          min: 1,
+        },
+      },
+    ],
+  });
+  /** "[action] Take control of the green key.", as the Altar to Dagon. */
+  const altarWithTheKey = blankLocation('altar', {
+    actions: [
+      {
+        effects: [
+          { type: 'MoveKey', key: 'green', to: { kind: 'investigator', investigatorId: you() } },
+        ],
+      },
+    ],
+  });
+  /**
+   * Alice in the square, next to the locked exit and the altar, the green key set aside; the act
+   * advances as she resigns.
+   */
+  const aliceBeforeTheLockedExit = () =>
+    PlayTable.start(
+      newGame()
+        .withLocation(square, blankLocation('square'), { revealed: true })
+        .withLocation(exit, lockedExit, { revealed: true })
+        .withLocation(altar, altarWithTheKey, { revealed: true })
+        .withConnection(square, exit)
+        .withConnection(square, altar)
+        .withAct(
+          instanceId('act'),
+          blankAct('the_escape', {
+            abilities: [whenEachUndefeatedInvestigatorResigned(advanceAct())],
+          }),
+        )
+        .withAct(instanceId('next_act'), blankAct('next_act'))
+        .withInvestigator(alice, { locationId: square })
+        .withSetAsideKeys(['green']),
+    );
+
+  it('leads to the altar while nobody holds the green key, and clues still count', () => {
+    const table = aliceBeforeTheLockedExit();
+
+    expect(actObjective(table)).toEqual({ locations: [{ code: 'altar' }], enemies: [] });
+    expect(canEscape(table)).toBe(false);
+  });
+
+  it('leads to the exit once alice holds the green key', () => {
+    const table = aliceBeforeTheLockedExit();
+    table.play({
+      type: 'MoveKey',
+      key: 'green',
+      to: { kind: 'investigator', investigatorId: alice },
+    });
+
+    expect(actObjective(table)).toEqual({ locations: [{ code: 'exit' }], enemies: [] });
+    expect(canEscape(table)).toBe(true);
+  });
+});
+
 describe('objective enemies hidden beneath a location', () => {
   const cultist = instanceId('elite_cultist');
   const eliteCultist = blankEnemy('elite_cultist', { traits: [trait('Elite')] });
@@ -237,5 +314,124 @@ describe('an act only the players advance', () => {
     },
   ])('says $act.code advances only by hand: $byHand (last act: $last)', ({ act, last, byHand }) => {
     expect(actAdvancesOnlyByHand(tableWithAct(act, last))).toBe(byHand);
+  });
+});
+
+describe('an objective on the tokens of a location', () => {
+  const mouth = instanceId('mouth');
+  /** "When there are 6 resources on the mouth, advance", as Heart of the Elders' pillars. */
+  const mouthWithPillars = blankLocation('mouth', {
+    abilities: [whenTokensOnSelf('resource', fixed(6), advanceAct())],
+  });
+  /** "[action] Spend 1 clue: Place 1 resource on the mouth", as Heart of the Elders' act 2. */
+  const openingTheMaw = blankAct('opening_the_maw', {
+    actions: [
+      {
+        cost: { spend: 'groupClues', amount: fixed(1) },
+        effects: [placeTokens(onlyCopy(cardCode('mouth')), 'resource', 1)],
+      },
+    ],
+  });
+  /** Alice in the hall, next to the mouth, with `act` current. */
+  const aliceNextToTheMouth = (act: CardStats) =>
+    PlayTable.start(
+      newGame()
+        .withLocation(hall, blankLocation('hall'), { revealed: true })
+        .withLocation(mouth, mouthWithPillars, { revealed: true })
+        .withConnection(hall, mouth)
+        .withAct(instanceId('act'), act)
+        .withAct(instanceId('next_act'), blankAct('next_act'))
+        .withInvestigator(alice, { locationId: hall }),
+    );
+
+  it('makes the mouth an objective location while the act places its resources', () => {
+    expect(actObjective(aliceNextToTheMouth(openingTheMaw))).toEqual({
+      locations: [{ code: cardCode('mouth') }],
+      enemies: [],
+    });
+  });
+
+  it('makes the mouth no objective under an act that places nothing', () => {
+    expect(actObjective(aliceNextToTheMouth(blankAct('search_for_the_pattern')))).toBeUndefined();
+  });
+
+  it('scores each resource placed on the mouth at 20', () => {
+    const table = aliceNextToTheMouth(openingTheMaw);
+    const placed = table.fork();
+    placed.play(placeTokens(mouth, 'resource', 2));
+
+    expect(objectivePoints(table, placed, [])).toBe(40);
+  });
+
+  it('leaves clues on an act that advances by its own clues to the look ahead', () => {
+    const act = instanceId('act');
+    const cluesOnTheAct = blankAct('clues_on_the_act', {
+      abilities: [whenTokensOnSelf('clue', fixed(2), advanceAct())],
+    });
+    const table = aliceNextToTheMouth(cluesOnTheAct);
+    const placed = table.fork();
+    placed.play(placeTokens(act, 'clue', 1));
+
+    expect(objectivePoints(table, placed, [])).toBe(0);
+  });
+});
+
+describe('an objective on facts the table remembers', () => {
+  const library = instanceId('library');
+  /** "[action] Remember that you found the process.", as the Great Library's test does on a pass. */
+  const libraryOfTheProcess = blankLocation('library', {
+    actions: [{ effects: [rememberThat('found_the_process')] }],
+  });
+  /** "Objective – If the table remembers that you found the process, advance." */
+  const theTasks = blankAct('restricted_access', {
+    abilities: [
+      {
+        window: { on: 'remembered' },
+        condition: { kind: 'valueOf', value: rememberedOf('found_the_process'), min: 1 },
+        effects: [advanceAct()],
+      },
+    ],
+  });
+  /** Alice in the hall, next to the library, with `act` current and `next` after it. */
+  const aliceNextToTheLibrary = (act: CardStats, next = blankAct('next_act')) =>
+    PlayTable.start(
+      newGame()
+        .withLocation(hall, blankLocation('hall'), { revealed: true })
+        .withLocation(library, libraryOfTheProcess, { revealed: true })
+        .withConnection(hall, library)
+        .withAct(instanceId('act'), act)
+        .withAct(instanceId('next_act'), next)
+        .withInvestigator(alice, { locationId: hall }),
+    );
+
+  it('makes the library an objective location while the act waits for its fact', () => {
+    expect(actObjective(aliceNextToTheLibrary(theTasks))).toEqual({
+      locations: [{ code: cardCode('library') }],
+      enemies: [],
+    });
+  });
+
+  it('scores the fact remembered at 50', () => {
+    const table = aliceNextToTheLibrary(theTasks);
+    const remembered = table.fork();
+    remembered.play({
+      type: 'AddReminder',
+      on: 'table',
+      text: 'found_the_process',
+      textIsKey: true,
+      ends: 'scenario',
+    });
+
+    // 50 for the fact; the act advancing on it is the look ahead's own progress.
+    expect(objectivePoints(table, remembered, [])).toBe(50);
+  });
+
+  it('charges nothing for the facts the next act waits for when the act advances', () => {
+    const table = aliceNextToTheLibrary(blankAct('exploring'), theTasks);
+    const advanced = table.fork();
+    // PlayTable has no verb to advance the act outside its clue spend.
+    advanced.play({ type: 'Advance', deck: 'act' });
+
+    expect(objectivePoints(table, advanced, [])).toBe(0);
   });
 });

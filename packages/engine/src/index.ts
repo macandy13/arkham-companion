@@ -13,6 +13,7 @@ export * from './modifiers';
 export * from './scopes';
 export * from './restrictions';
 export type { Reminder, ReminderEnd, ReminderHolder, WordedReminder } from './reminders';
+export { isRemembered } from './reminders';
 export type { ReminderTrigger } from './reminders_due';
 export * from './action_costs';
 export type { CostWhileHere } from './costs_while_here';
@@ -128,7 +129,7 @@ export {
   type PhaseStop,
   type SkillTestResult,
 } from './play_table';
-export { FLOOD_LEVELS } from './flood';
+export { FLOOD_LEVELS, NEVER_FLOODED } from './flood';
 export type { FloodChange, FloodLevel, FloodedFilter } from './flood';
 export { CommandRejected, type Rejection, type RejectionCode } from './rejection';
 export { execute, type ExecuteResult } from './execute';
@@ -273,6 +274,7 @@ export {
   afterYouDraw,
   becomeActAndAgenda,
   replaceStageDeck,
+  putIntoPlayNextToCurrent,
   skipToStage,
   resetStageDeck,
   flipBackOver,
@@ -439,6 +441,7 @@ export {
   youControlOneOf,
   keysSpent,
   changeFloodLevel,
+  cannotBeFloodedForTheRestOfTheGame,
   raiseBottommostFloods,
   placeBreachesOn,
   placeBreachesAtRandom,

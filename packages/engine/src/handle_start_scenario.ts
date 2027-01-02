@@ -1,7 +1,7 @@
 import type { ChoiceView } from './board_view';
 import type { BarriersChanged, KeyMoved } from './events';
 import { barriersChangedEvents } from './barriers';
-import { setAsideKey } from './keys';
+import { setAsideKey, type KeyColour } from './keys';
 import { cardStats, type EngineContext } from './cards';
 import type { StartScenario, StartingCard, StartingInvestigator } from './commands';
 import { allEncounterPiles } from './encounter_decks';
@@ -17,7 +17,7 @@ import type {
 } from './events';
 import { sameStoryValue } from './campaign/campaign_log';
 import { validateConnections, validateLayout } from './board';
-import { decisionId, instanceId, type InstanceId, type MapId, optionId } from './ids';
+import { decisionId, instanceId, type InstanceId, type MapId, optionId, targetOption } from './ids';
 import { requireCard } from './lookup';
 import { createMap, type GameMap, type MapSpec } from './map';
 import { validateZone, type ZoneRefs } from './placement';
@@ -143,6 +143,10 @@ export function handleStartScenario(
     name,
     to: value,
   }));
+  const keyTakers = (cmd.keysTakenByChoice ?? []).map((key): DecisionRequested => ({
+    type: 'DecisionRequested',
+    decision: keyTakerDecision(key, cmd.investigators),
+  }));
   const byHand = (cmd.byHand ?? []).map((textKey): DecisionRequested => ({
     type: 'DecisionRequested',
     decision: setupByHandDecision(textKey),
@@ -157,6 +161,7 @@ export function handleStartScenario(
     ...barriers,
     ...counters,
     ...readyEnemyEngagements(ctx, replay(shuffled, state)),
+    ...keyTakers,
     ...byHand,
   ];
 }
@@ -191,6 +196,31 @@ function setupByHandDecision(textKey: string): Decision {
     prompt: textKey,
     decider: { kind: 'group' },
     options: [{ id: optionId('done'), label: SETUP_BY_HAND_DONE, commands: [] }],
+  };
+}
+
+/**
+ * "Choose an investigator to take control of the blue key" (Into the Maelstrom's setup,
+ * `SetAsideKeysStep.takenByChoice`): the group picks who takes `key`, set aside face up until then.
+ * Taking control of a key is the investigator's, so the answer is a `MoveKey` to them.
+ */
+function keyTakerDecision(
+  key: KeyColour,
+  investigators: readonly StartingInvestigator[],
+): Decision {
+  return {
+    id: decisionId(`setupKeyTaker:${key}`),
+    kind: 'chooseInvestigator',
+    prompt: `keys.takeAtSetup.${key}`,
+    decider: { kind: 'group' },
+    options: investigators.map((investigator) => ({
+      id: targetOption(investigator.id),
+      label: investigator.name,
+      target: investigator.id,
+      commands: [
+        { type: 'MoveKey', key, to: { kind: 'investigator', investigatorId: investigator.id } },
+      ],
+    })),
   };
 }
 

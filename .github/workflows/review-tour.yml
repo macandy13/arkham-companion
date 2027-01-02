@@ -35,6 +35,8 @@ on:
     types: [completed]
 
 permissions:
+  # Dispatches request-review.yml after the preview (see its step).
+  actions: write
   contents: write
   pull-requests: write
   # The `pictures` status: whether the tour shows the PR's UI change (pictureCheck).
@@ -182,23 +184,18 @@ jobs:
           node "$tool" "$RUNNER_TEMP/now.md" "$RUNNER_TEMP/tour.md" > "$RUNNER_TEMP/new-body.md"
           if cmp -s <(sed -z 's/\n*$//' "$RUNNER_TEMP/now.md") <(sed -z 's/\n*$//' "$RUNNER_TEMP/new-body.md"); then exit 0; fi
           gh api --method PATCH "repos/$GITHUB_REPOSITORY/pulls/$PR" -F "body=@$RUNNER_TEMP/new-body.md" --silent
-      # The owner's review is requested here, not when open-pr.yml opens the PR, so a UI change
-      # reaches the review queue only once its tour has the pictures: until the preview is done
-      # the `pictures` status is pending (a draft marked ready before its preview ran waits for
-      # that run). Asked once per PR, for the bot's ready PRs, after the tour is written into the
-      # description; the owning session asks again after a round of comments
-      # (docs/automation.md, "Review queue"). A description without a tour still gets it.
-      - if: steps.build.outcome == 'success'
+      # The owner's review is requested by request-review.yml once the PR is ready (screenshots
+      # ready, CI passed), which runs when this workflow finishes. This run after the preview
+      # runs on the default branch, so its event names no PR for that workflow to read; it hands
+      # the PR's number over instead, as the `pictures` status it just posted may be the last
+      # thing the PR waited for. GITHUB_TOKEN may start a dispatched workflow.
+      - if: steps.build.outcome == 'success' && github.event_name == 'workflow_run'
         env:
           GH_TOKEN: ${{ github.token }}
-          OWNER: ${{ github.repository_owner }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
-          if [ -f "$RUNNER_TEMP/check.json" ] && [ "$(jq -r .state "$RUNNER_TEMP/check.json")" = pending ]; then exit 0; fi
-          jq -e '.state == "open" and (.draft | not) and .user.login == "arkham-claude[bot]"' "$RUNNER_TEMP/pr.json" > /dev/null || exit 0
-          asked=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/events?per_page=100" \
-            --jq "[.[] | select(.event == \"review_requested\" and .requested_reviewer.login == \"$OWNER\")] | length")
-          [ "$asked" = 0 ] || exit 0
-          gh api -X POST "repos/$GITHUB_REPOSITORY/pulls/$PR/requested_reviewers" -f "reviewers[]=$OWNER" --silent
+          gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/request-review.yml/dispatches" \
+            -f "ref=$DEFAULT_BRANCH" -f "inputs[pr]=$PR" --silent
       # Removes the comment below once the block is valid again, and the link to the review page
       # that older runs left.
       - if: steps.build.outcome == 'success'

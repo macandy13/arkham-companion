@@ -76,7 +76,8 @@
   content: '';
   width: var(--icon-size);
   height: var(--icon-size);
-  background: currentcolor;
+  background: var(--icon-paint);
+  filter: var(--icon-relief);
   mask: url('./icons/load.svg') center / contain no-repeat;
 }
 

@@ -655,6 +655,7 @@ export const appTexts = {
     ichtacasPrey: "Ichtaca's prey",
     ichtacasDestination: "Ichtaca's destination",
     noMoreParleys: 'done talking: you cannot parley with this enemy any more',
+    cannotBeFlooded: 'sealed against the flood for the rest of the game',
   },
   /** One investigator's supply shop in an interlude (`SupplyShopPicker`). */
   supplyShop: {
@@ -1346,6 +1347,15 @@ export const appTexts = {
     toInvestigator: 'To {{investigator}}',
     spent: 'spent, on the scenario reference card',
     toSpent: 'Spent, on the scenario reference card',
+    takeAtSetup: {
+      red: 'Who takes control of the red key?',
+      blue: 'Who takes control of the blue key?',
+      green: 'Who takes control of the green key?',
+      yellow: 'Who takes control of the yellow key?',
+      purple: 'Who takes control of the purple key?',
+      black: 'Who takes control of the black key?',
+      white: 'Who takes control of the white key?',
+    },
     spend: {
       red: 'Spend the red key',
       blue: 'Spend the blue key',
@@ -2221,6 +2231,7 @@ export const appTexts = {
       chaosTokensRemoved: 'All {{tokens}} tokens leave the chaos bag for the campaign',
       keysSetAside: '{{keys}} tokens from the collection are set aside as keys',
       colouredKeysSetAside: 'The {{keys}} keys are set aside face up',
+      keysTakenByChoice: 'An investigator of your choice takes control of the {{keys}} key',
       keysSetAsideFaceDown:
         'The {{keys}} keys are set aside face down, shuffled so nobody knows which is which',
       startClues_one: 'Each investigator begins with {{count}} clue',

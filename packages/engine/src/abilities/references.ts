@@ -61,6 +61,7 @@ import {
 } from './types';
 import type { OpenedWindow } from './window_listeners';
 import { heldTokens } from '../tokens';
+import { keysOnCard } from '../keys';
 
 /**
  * What conditions and quantities read of a window: an `OpenedWindow`, or a skill test as its
@@ -663,6 +664,12 @@ function conditionChecks(
       each.beneathIt,
       (count) => (card) => inRange(cardsInZone(state, beneath(card.id)).length, count, playerCount),
     ),
+    checkOf(each.keys, (held) => (card) => {
+      const keys = keysOnCard(state, card.id).filter(
+        (key) => held.key === undefined || key === held.key,
+      );
+      return inRange(keys.length, held, playerCount);
+    }),
   ];
 }
 
