@@ -148,3 +148,35 @@
   font-family: var(--font-family);
   font-size: var(--font-size-caption);
 }
+
+/*
+ * The victory point sum (ExperienceSum), added up like on paper: the cards and their points in
+ * pen, the numbers in a right-hand column, a rule above the sum and the total standing out.
+ */
+#resolution table {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--color-pen);
+  font-family: var(--font-family-hand);
+  font-size: var(--font-size-hand);
+}
+
+#resolution :is(th, td) {
+  padding: 0 0 var(--space-1);
+  font-weight: normal;
+  text-align: start;
+}
+
+#resolution td {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+#resolution tfoot tr:first-child :is(th, td) {
+  padding-block-start: var(--space-1);
+  border-block-start: var(--border-width) solid var(--color-border);
+}
+
+#resolution tfoot tr:last-child :is(th, td) {
+  font-size: var(--font-size-hand-large);
+}

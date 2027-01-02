@@ -370,8 +370,24 @@ describe('The Devourer Below end to end: Roland and Daisy, seed 7', () => {
         kind: 'command',
         command: { type: 'AddTrauma', code: daisyWalker.code, kind: 'mental', amount: 2 },
       },
-      { kind: 'command', command: { type: 'AwardXp', code: rolandBanks.code, amount: 10 } },
-      { kind: 'command', command: { type: 'AwardXp', code: daisyWalker.code, amount: 10 } },
+      {
+        kind: 'command',
+        command: {
+          type: 'AwardXp',
+          code: rolandBanks.code,
+          amount: 10,
+          from: { printed: 10, victory: [], perCard: 0 },
+        },
+      },
+      {
+        kind: 'command',
+        command: {
+          type: 'AwardXp',
+          code: daisyWalker.code,
+          amount: 10,
+          from: { printed: 10, victory: [], perCard: 0 },
+        },
+      },
       { kind: 'byHand', textKey: 'scenario.theDevourerBelow.resolution.upgradeDecks' },
       { kind: 'command', command: { type: 'EndCampaign', result: 'won' } },
     ]);

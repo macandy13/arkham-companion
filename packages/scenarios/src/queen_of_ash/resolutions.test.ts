@@ -51,7 +51,15 @@ describe('Queen of Ash resolutions', () => {
 
       expect(campaign.proposeResolution(ctx, ended, queenOfAshResolutions)).toEqual([
         { kind: 'command', command: { type: 'RecordStory', key: record, value: yes } },
-        { kind: 'command', command: { type: 'AwardXp', code: tank, amount: 5 } },
+        {
+          kind: 'command',
+          command: {
+            type: 'AwardXp',
+            code: tank,
+            amount: 5,
+            from: { printed: 5, victory: [], perCard: 0 },
+          },
+        },
         collector,
         { kind: 'command', command: { type: 'AddTrauma', code: tank, kind: 'mental', amount: 2 } },
         {
@@ -77,7 +85,15 @@ describe('Queen of Ash resolutions', () => {
         command: { type: 'RecordStory', key: ASH_STORY.floodedTheSummoningRitual, value: yes },
       },
       { kind: 'command', command: { type: 'MarkKilled', code: seeker } },
-      { kind: 'command', command: { type: 'AwardXp', code: tank, amount: 3 } },
+      {
+        kind: 'command',
+        command: {
+          type: 'AwardXp',
+          code: tank,
+          amount: 3,
+          from: { printed: 3, victory: [], perCard: 0 },
+        },
+      },
       collector,
       { kind: 'command', command: { type: 'AddTrauma', code: tank, kind: 'mental', amount: 3 } },
       { kind: 'command', command: { type: 'EndCampaign', result: 'won' } },

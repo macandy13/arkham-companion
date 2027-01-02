@@ -38,7 +38,8 @@ export type XpAccount = 'earned' | 'spent';
  * log's history can show how the victory display became experience: the resolution's printed
  * amount ("2 bonus experience"), each card of the victory display with its victory points, and the
  * cards a step counts one each for ("1 bonus experience for each enemy beneath the act",
- * `perCardIn`). Left out where the printed amount is all there is.
+ * `perCardIn`). Kept whenever the step counts the table, even when it found nothing there, so the
+ * resolution dialog can show the sum; left out where the step awards a printed amount only.
  */
 export interface XpEarnedFrom {
   readonly printed: number;

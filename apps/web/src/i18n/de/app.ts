@@ -2192,6 +2192,15 @@ export const appTexts = {
       'Das Kampagnenlogbuch hat diese Änderungen abgelehnt, es wurde nichts eingetragen. Prüft die Auswahl und versucht es erneut.',
     later: 'Noch nicht',
     write: 'Ins Logbuch eintragen',
+    sum: {
+      heading: 'Erfahrung',
+      emptyDisplay: 'Keine Karten in der Siegpunktanzeige',
+      victory: 'Siegpunkte',
+      printed: 'Bonus aus der Auflösung',
+      perCard: 'Für die Karten, die die Auflösung zählt',
+      plus: '+{{count}}',
+      total: 'Erfahrung für jeden',
+    },
   },
   nextScenario: {
     replace: {

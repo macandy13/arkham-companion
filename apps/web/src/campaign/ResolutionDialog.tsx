@@ -9,6 +9,7 @@ import {
   resolutionNumber,
 } from '../scenarios/scenarioCatalog';
 import { ProposedChanges, confirmedCommands, useDescribeCommand } from './ProposedChanges';
+import { ExperienceSum } from './ExperienceSum';
 import './campaign_dialogs.css';
 import { ModalDialog } from '../screens/ModalDialog';
 import { ChoiceRows } from '../screens/ChoiceRows';
@@ -19,8 +20,9 @@ import { ChoiceRows } from '../screens/ChoiceRows';
  * game", for the players to confirm or to pick another if the table played the ending differently.
  * A resolution that asks the players something ("Is Carl Sanford good?") asks it next, one
  * question at a time like an interlude (`InterludeDialog`), "Back" taking the last answer back.
- * Then "Into the campaign log": what that resolution writes, grouped like the log page, with the
- * steps the players do at the table. A defeat by damage and horror at once, or a story card one of
+ * Then "Into the campaign log": how its experience adds up from the victory display
+ * (`ExperienceSum`), then what that resolution writes, grouped like the log page, with the steps
+ * the players do at the table. A defeat by damage and horror at once, or a story card one of
  * several investigators earns, asks the players to pick; the first option is picked until they do.
  * The app shows no guide text, so both steps name the part to read aloud. Writing hands the
  * resolution and the confirmed commands to `onWrite`; "Not yet" leaves the game as it is. Without
@@ -123,13 +125,16 @@ export function ResolutionDialog({
           />
         )}
         {step === 'read' && !question && (
-          <ProposedChanges
-            changes={changes}
-            picks={picks}
-            onPick={(index, option) => setPicks(new Map(picks).set(index, option))}
-            describe={describe}
-            idPrefix="resolution"
-          />
+          <>
+            <ExperienceSum changes={changes} idPrefix="resolution" />
+            <ProposedChanges
+              changes={changes}
+              picks={picks}
+              onPick={(index, option) => setPicks(new Map(picks).set(index, option))}
+              describe={describe}
+              idPrefix="resolution"
+            />
+          </>
         )}
         {failed && <p role="alert">{t('resolution.failed')}</p>}
         <footer>

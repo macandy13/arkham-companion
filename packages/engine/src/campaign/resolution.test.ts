@@ -465,6 +465,26 @@ describe('proposeResolution', () => {
     ]);
   });
 
+  it('keeps an empty victory display on the experience, so the sum shows it counted none', () => {
+    const resolutions: ScenarioResolutions = {
+      byId: { [r1]: [{ kind: 'awardXp', to: 'each', amount: 2, victoryDisplay: true }] },
+      none: [],
+    };
+    const { context, state } = table.start();
+
+    const proposal = campaign.proposeResolution(
+      context,
+      stateAfter(context, state, endWith(r1)),
+      resolutions,
+    );
+
+    const from = { printed: 2, victory: [], perCard: 0 };
+    expect(proposal).toEqual([
+      { kind: 'command', command: { type: 'AwardXp', code: aliceCode, amount: 2, from } },
+      { kind: 'command', command: { type: 'AwardXp', code: bobCode, amount: 2, from } },
+    ]);
+  });
+
   it('keeps no sources on experience the resolution prints alone', () => {
     const resolutions: ScenarioResolutions = {
       byId: { [r1]: [{ kind: 'awardXp', to: 'each', amount: 2 }] },

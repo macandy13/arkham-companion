@@ -2160,6 +2160,15 @@ export const appTexts = {
       'The campaign log refused these changes, so nothing was written. Check the choices and try again.',
     later: 'Not yet',
     write: 'Write into the log',
+    sum: {
+      heading: 'Experience',
+      emptyDisplay: 'No cards in the victory display',
+      victory: 'Victory points',
+      printed: 'Bonus from the resolution',
+      perCard: 'For the cards the resolution counts',
+      plus: '+{{count}}',
+      total: 'Experience each',
+    },
   },
   nextScenario: {
     replace: {

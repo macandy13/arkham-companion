@@ -40,7 +40,7 @@ A scenario's resolutions are data on `ScenarioDefinition.resolutions` ([`resolut
 
 - record,
 - chaos tokens,
-- XP: an `amount`, the [victory points](../../packages/engine/src/victory.ts), plus 1 per card the `perCardIn` reference names (`eachInZone(beneath(onlyCopy(act)))` for "1 bonus experience for each enemy beneath the act", counted by `countOnTable`); when the table added any, `AwardXp.from` (`XpEarnedFrom`) keeps where it came from (the printed amount, each card of the victory display with its points from `victoryPointCards`, and the cards counted), and `XpChanged` stores it, so the log's history can show how the victory display became experience; replay never reads it,
+- XP: an `amount`, the [victory points](../../packages/engine/src/victory.ts), plus 1 per card the `perCardIn` reference names (`eachInZone(beneath(onlyCopy(act)))` for "1 bonus experience for each enemy beneath the act", counted by `countOnTable`); when the step counts the table (`victoryDisplay` or `perCardIn`, even when it found nothing there, so the resolution dialog can show the sum), `AwardXp.from` (`XpEarnedFrom`) keeps where it came from (the printed amount, each card of the victory display with its points from `victoryPointCards`, and the cards counted), and `XpChanged` stores it, so the log's history can show how the victory display became experience; replay never reads it,
 - trauma, of one kind or `physicalOrMental`, a `choice` of the two for each investigator ("suffers 1 physical or 1 mental trauma"),
 - killed/insane/devoured,
 - a story card earned (`earnCard`),

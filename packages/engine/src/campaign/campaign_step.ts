@@ -558,9 +558,10 @@ function proposeStep<S extends StepSource>(
       const amount = step.amount + totalVictory(victory) + perCard;
       // `AwardXp` takes only positive amounts; earning nothing is no change to confirm.
       if (amount <= 0) return [];
-      // A printed amount says where it came from; what the table added is worth keeping.
-      const from =
-        victory.length > 0 || perCard > 0 ? { printed: step.amount, victory, perCard } : undefined;
+      // A printed amount says where it came from; a step that counts the table keeps what it
+      // counted, an empty victory display too, so the end-of-scenario summary can show the sum.
+      const countsTable = step.victoryDisplay === true || step.perCardIn !== undefined;
+      const from = countsTable ? { printed: step.amount, victory, perCard } : undefined;
       return changesPerTarget(reader, step, (code) => ({
         type: 'AwardXp',
         code,
