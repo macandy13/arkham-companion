@@ -12,7 +12,8 @@ import {
   type Rejection,
 } from '@arkham/engine';
 import { initI18n } from '../i18n';
-import { REFUSAL_NOTE_MS, RefusalNote } from './RefusalNote';
+import { PINNED_NOTES_MS } from './PinnedNotes';
+import { RefusalNote } from './RefusalNote';
 import { usePressedControl } from './usePressedControl';
 
 const study = instanceId('study');
@@ -83,7 +84,7 @@ describe('RefusalNote', () => {
   it('closes by itself once its time is up, not before', () => {
     const { onDismiss } = refuse(moveButton);
 
-    act(() => vi.advanceTimersByTime(REFUSAL_NOTE_MS - 100));
+    act(() => vi.advanceTimersByTime(PINNED_NOTES_MS - 100));
     const before = onDismiss.mock.calls.length;
     act(() => vi.advanceTimersByTime(100));
 

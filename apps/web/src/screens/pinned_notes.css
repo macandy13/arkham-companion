@@ -112,11 +112,8 @@
 
 /*
  * A refusal (MT.5): the reason in the red ink of a change that hurts, the control pressed ringed in
- * it too, and a shorter time, as it only says why nothing happened.
+ * it too.
  */
-[data-part='pinned-notes'][data-tone='refusal'] {
-  --pinned-notes-closes: var(--pinned-refusal-closes);
-}
 
 /* The slip is paper whatever the table, so its ink is the paper's red. */
 [data-part='pinned-notes'][data-tone='refusal'] [data-bubble='note'] > p {
@@ -125,6 +122,22 @@
 
 [data-part='pinned-notes'][data-tone='refusal'] [data-part='pinned-ring'] {
   outline-color: var(--color-change-hurts);
+}
+
+/*
+ * A pawn's paid move (MT.5b): longer, as its note offers Undo and Make free, the outlined pills of
+ * the design language in a row under its lines.
+ */
+[data-part='pinned-notes'][data-tone='move'] {
+  --pinned-notes-closes: var(--pinned-move-closes);
+}
+
+[data-bubble='note'] > footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-block-start: var(--space-2);
+  padding-inline-end: calc(var(--pinned-clock-size) / 2);
 }
 
 [data-part='pinned-ring'] {
