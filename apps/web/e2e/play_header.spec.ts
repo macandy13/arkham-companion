@@ -120,7 +120,7 @@ const currentPhase = (page: Page) =>
 // Journey, continued: play The Gathering on through two full rounds from Roland Banks' first turn,
 // and reload the page once round 2's mythos phase has drawn, the riskiest moment to lose the tab:
 // the game comes back exactly as it was. What the game does by itself, the mythos phase's doom,
-// shows in a notice that stays until OK; the upkeep's resource is ticked at the table.
+// is pinned to the agenda as a note; the upkeep's resource is ticked at the table.
 test(
   'play two rounds and reload in the middle of the mythos phase',
   { tag: '@flow' },
@@ -212,6 +212,11 @@ test(
       await expect(upkeep).toBeHidden();
       await page.getByRole('button', { name: 'Next' }).click();
       await expect(page.getByRole('heading', { name: 'Round 3', exact: true })).toBeVisible();
+      await expect(
+        page.getByRole('complementary', { name: 'Round 3, Mythos' }).getByRole('button', {
+          name: "1 doom on What's Going On?!",
+        }),
+      ).toBeVisible();
     });
   },
 );
