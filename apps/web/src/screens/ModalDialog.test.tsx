@@ -35,22 +35,4 @@ describe('ModalDialog', () => {
     expect(onOuterCancel).not.toHaveBeenCalled();
     expect(escape.defaultPrevented).toBe(true);
   });
-
-  it('opens again as a plain dialog when it leaves the board free, Escape still calling its cancel', () => {
-    const show = vi.spyOn(HTMLDialogElement.prototype, 'show');
-    const onCancel = vi.fn();
-    const page = (modal: boolean) => (
-      <ModalDialog aria-label="Not possible" modal={modal} onCancel={onCancel}>
-        Finish the turn first.
-      </ModalDialog>
-    );
-    const { rerender } = render(page(true));
-
-    rerender(page(false));
-    fireEvent.keyDown(screen.getByRole('dialog', { name: 'Not possible' }), { key: 'Escape' });
-
-    expect(show).toHaveBeenCalledOnce();
-    expect(onCancel).toHaveBeenCalledOnce();
-    show.mockRestore();
-  });
 });

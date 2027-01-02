@@ -64,25 +64,11 @@ export const SCREEN_MODES = ['stayOn', 'deviceTimeout'] as const;
 type ScreenMode = (typeof SCREEN_MODES)[number];
 
 /**
- * Whether the step's pages close by themselves when they only tell what the game did (MO.6,
- * `StepPages`): `never` waits for Done, `after10` and `after30` close after that many seconds.
- * Pages with jobs at the table or cards drawn always wait, as they ask the players to act.
- */
-export const PAGE_CLOSINGS = ['never', 'after10', 'after30'] as const;
-export type PageClosing = (typeof PAGE_CLOSINGS)[number];
-
-/**
- * Whether the small pages of the play screen (a pawn's move, a refusal, what the game did) block
- * the board like every other page, or leave it free to play on beside them (MO.8): the players
- * pick it from a box at the foot of those pages as well as in Settings.
- */
-export const SMALL_PAGES = ['blockBoard', 'leaveBoardFree'] as const;
-type SmallPages = (typeof SMALL_PAGES)[number];
-
-/**
- * How the play screen tells a step that only changed things (MT.1, `StepPages`' `pinned`): as
- * notes pinned where each change happened, which close by themselves (`pinned`), or on the step's
- * page, which waits for Done (`page`).
+ * How the play screen tells what only informs (MT.1, MT.5): what a step did, a refused action and
+ * a pawn's paid move, as notes pinned where each happened, which close by themselves (`pinned`,
+ * "Show as notification"), or on pages, which wait for Done or OK (`page`, "Show as page"). It
+ * replaced the pages' own closing time and their box that left the board free (MO.6, MO.8): a
+ * stored `pagesClose` or `smallPages` is left unread.
  */
 export const CHANGES_SHOWN = ['pinned', 'page'] as const;
 type ChangesShown = (typeof CHANGES_SHOWN)[number];
@@ -105,11 +91,6 @@ type StoryText = (typeof STORY_TEXTS)[number];
  */
 export const INVESTIGATOR_PLACES = ['fit', 'foot', 'side'] as const;
 export type InvestigatorPlace = (typeof INVESTIGATOR_PLACES)[number];
-
-/** The seconds a page closing by itself waits, none for one that waits for Done. */
-export function closingSeconds(closing: PageClosing): number | undefined {
-  return { never: undefined, after10: 10, after30: 30 }[closing];
-}
 
 /** What the card theme replaced: the old "Card pictures" setting, read once into the new one. */
 const CARD_LOOK_THEMES: Readonly<Record<string, CardTheme>> = {
@@ -136,8 +117,6 @@ export interface Settings {
    */
   readonly reliance: Reliance;
   readonly screen: ScreenMode;
-  readonly pagesClose: PageClosing;
-  readonly smallPages: SmallPages;
   readonly changesShown: ChangesShown;
   readonly storyText: StoryText;
   readonly investigatorPlace: InvestigatorPlace;
@@ -154,8 +133,6 @@ export const DEFAULT_SETTINGS: Settings = {
   chaosDraw: 'app',
   reliance: DEFAULT_RELIANCE,
   screen: 'stayOn',
-  pagesClose: 'never',
-  smallPages: 'blockBoard',
   changesShown: 'pinned',
   storyText: 'name',
   investigatorPlace: 'fit',
@@ -210,8 +187,6 @@ function parseSettings(value: unknown): Settings {
     chaosDraw: oneOf(CHAOS_DRAWS, raw.chaosDraw) ?? DEFAULT_SETTINGS.chaosDraw,
     reliance: oneOf(RELIANCES, raw.reliance) ?? DEFAULT_SETTINGS.reliance,
     screen: oneOf(SCREEN_MODES, raw.screen) ?? DEFAULT_SETTINGS.screen,
-    pagesClose: oneOf(PAGE_CLOSINGS, raw.pagesClose) ?? DEFAULT_SETTINGS.pagesClose,
-    smallPages: oneOf(SMALL_PAGES, raw.smallPages) ?? DEFAULT_SETTINGS.smallPages,
     changesShown: oneOf(CHANGES_SHOWN, raw.changesShown) ?? DEFAULT_SETTINGS.changesShown,
     storyText: oneOf(STORY_TEXTS, raw.storyText) ?? DEFAULT_SETTINGS.storyText,
     investigatorPlace:

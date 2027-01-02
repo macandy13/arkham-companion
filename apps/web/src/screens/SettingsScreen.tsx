@@ -11,8 +11,6 @@ import {
   ENEMY_TOKEN_FACES,
   INVESTIGATOR_PLACES,
   CHANGES_SHOWN,
-  PAGE_CLOSINGS,
-  SMALL_PAGES,
   SCREEN_MODES,
   STORY_TEXTS,
   TABLE_SKINS,
@@ -36,10 +34,11 @@ interface SettingsScreenProps {
  * that opens its own page (`CollectionScreen`); the table is picked by its playmat, the token set
  * by a row of its tokens, who draws the chaos tokens is a segmented choice, and what the app tells
  * the players (`Settings.reliance`, the level new games start with) is a ruled list, with how a
- * step that only changed things is told (`Settings.changesShown`: pinned notes or its page) and
- * whether the pages telling what the game did close by themselves (`Settings.pagesClose`) as
- * segmented choices under it, and whether the small pages keep the board free
- * (`Settings.smallPages`) as another; whether the screen stays on while nobody touches it is another segmented choice, and where the investigators stand on the play screen (`Settings.investigatorPlace`) one more. Every change is saved at once (`useSettings`).
+ * step that only changed things, a refusal and a pawn's move are told (`Settings.changesShown`:
+ * as notifications pinned to the table or as pages) as a segmented choice under it; whether the
+ * screen stays on while nobody touches it is another segmented choice, and where the investigators
+ * stand on the play screen (`Settings.investigatorPlace`) one more. Every change is saved at once
+ * (`useSettings`).
  */
 export function SettingsScreen({ packs = [] }: SettingsScreenProps) {
   const { t, i18n } = useTranslation();
@@ -206,34 +205,6 @@ export function SettingsScreen({ packs = [] }: SettingsScreenProps) {
           ))}
         </fieldset>
         <p>{t('settings.changesShownNote')}</p>
-        <fieldset aria-label={t('settings.pagesClose')} data-segmented>
-          {PAGE_CLOSINGS.map((pagesClose) => (
-            <label key={pagesClose}>
-              <input
-                type="radio"
-                name="pagesClose"
-                checked={settings.pagesClose === pagesClose}
-                onChange={() => update({ pagesClose })}
-              />
-              {t(`settings.pageClosings.${pagesClose}`)}
-            </label>
-          ))}
-        </fieldset>
-        <p>{t('settings.pagesCloseNote')}</p>
-        <fieldset aria-label={t('settings.smallPages')} data-segmented>
-          {SMALL_PAGES.map((smallPages) => (
-            <label key={smallPages}>
-              <input
-                type="radio"
-                name="smallPages"
-                checked={settings.smallPages === smallPages}
-                onChange={() => update({ smallPages })}
-              />
-              {t(`settings.smallPagesModes.${smallPages}`)}
-            </label>
-          ))}
-        </fieldset>
-        <p>{t('settings.smallPagesNote')}</p>
       </section>
       <section aria-labelledby="settings-cards">
         <h2 id="settings-cards">{t('settings.cards')}</h2>

@@ -1,7 +1,5 @@
-import type { ComponentProps } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { BoardView, Rejection } from '@arkham/engine';
-import { FreeBoardBox } from './FreeBoardBox';
 import { ModalDialog } from './ModalDialog';
 import { rejectionText } from './rejectionText';
 
@@ -17,13 +15,10 @@ export function RefusalPage({
   rejection,
   board,
   onDismiss,
-  freeBoard,
 }: {
   rejection: Rejection;
   board: BoardView;
   onDismiss: () => void;
-  /** Whether it leaves the board free, and the box at its foot that changes that (MO.8). */
-  freeBoard?: ComponentProps<typeof FreeBoardBox>;
 }) {
   const { t, i18n } = useTranslation();
   return (
@@ -31,7 +26,6 @@ export function RefusalPage({
       aria-labelledby="refusal-title"
       aria-describedby="refusal-reason"
       data-dialog="refusal"
-      modal={!freeBoard?.free}
       onCancel={onDismiss}
     >
       <h2 id="refusal-title">{t('toast.label')}</h2>
@@ -43,7 +37,6 @@ export function RefusalPage({
       >
         <p id="refusal-reason">{rejectionText(t, i18n.language, board, rejection)}</p>
         <footer>
-          {freeBoard && <FreeBoardBox {...freeBoard} />}
           <button type="submit">{t('toast.dismiss')}</button>
         </footer>
       </form>

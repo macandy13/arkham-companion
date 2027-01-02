@@ -256,29 +256,6 @@
   display: none;
 }
 
-/*
- * A small page that keeps the board free (MO.8, `Settings.smallPages`) stands at the foot of the
- * map like the slips it replaced, a plain dialog over the map's own layers, so the players can play
- * on around it. Positioned in the board's grid rather than fixed, so it never covers the turn dock.
- */
-#board > dialog[data-free][open] {
-  position: relative;
-  grid-area: map;
-  align-self: end;
-  justify-self: center;
-  z-index: var(--layer-lowered-dialog);
-  margin: 0 0 var(--space-3);
-}
-
-/* The box that frees the board sits apart from the page's buttons, at the start of its foot. */
-#board dialog label[data-part='free-board'] {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin-inline-end: auto;
-  font-size: var(--font-size-note);
-}
-
 /* A pick's job is a sentence, not a name: the smaller print keeps a long one on one line on a tablet. */
 #app dialog[data-shell][data-dialog='pick'] > article > hgroup > h2 {
   font-size: var(--font-size-subtitle);
@@ -908,6 +885,17 @@
 
 #status button[data-icon='undo']::before {
   mask-image: url('./icons/undo.svg');
+}
+
+/*
+ * While notes of what the game did or a move show, the header's Undo glows (MT.5c): it takes the
+ * whole step back, the one the notes tell (`PinnedNotes`), once they are gone too. A refusal changed nothing.
+ */
+body:has([data-part='pinned-notes']:not([data-tone='refusal']))
+  #status
+  button[data-icon='undo']:enabled {
+  border-color: var(--color-accent);
+  box-shadow: var(--turn-glow);
 }
 
 #status button[data-icon='remind']::before {

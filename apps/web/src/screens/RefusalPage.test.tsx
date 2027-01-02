@@ -153,22 +153,4 @@ describe('RefusalPage', () => {
 
     expect(onDismiss).toHaveBeenCalledOnce();
   });
-
-  it('leaves the board free with its box ticked, and unticking it blocks the board again', () => {
-    const show = vi.spyOn(HTMLDialogElement.prototype, 'show');
-    const freeBoard = { free: true, onFree: vi.fn() };
-    render(
-      <RefusalPage
-        rejection={{ code: 'restrictedFor', cannot: 'draw', what: 'actions', investigatorId: leo }}
-        board={table().board}
-        onDismiss={() => {}}
-        freeBoard={freeBoard}
-      />,
-    );
-
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Show as notification' }));
-
-    expect(show).toHaveBeenCalledOnce();
-    expect(freeBoard.onFree).toHaveBeenCalledWith(false);
-  });
 });
