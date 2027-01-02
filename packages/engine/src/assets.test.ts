@@ -10,6 +10,7 @@ import {
   boardView,
   cardCode,
   correctTokens,
+  decisionId,
   engagedWith,
   encounterDiscard,
   execute,
@@ -17,6 +18,7 @@ import {
   instanceId,
   investigatorId,
   newGame,
+  optionId,
   outOfGame,
   placeTokens,
   playAreaOf,
@@ -25,6 +27,7 @@ import {
   removeTokens,
   type AssetLimits,
   type Command,
+  type Decision,
   type GameState,
   type InstanceId,
   type TokenKind,
@@ -73,6 +76,26 @@ describe('PutAssetIntoPlay', () => {
       owner: alice,
       tokens: {},
     });
+  });
+
+  it('puts the Guard Dog into play while a treachery asks alice to choose, which stays asked', () => {
+    const { context, state } = newTable().start();
+    const treacheryChoice: Decision = {
+      id: decisionId('treachery_choice'),
+      kind: 'chooseOption',
+      prompt: 'decision.chooseOption',
+      decider: { kind: 'investigator', investigatorId: alice },
+      options: [{ id: optionId('take_horror'), label: 'Take 1 horror', commands: [] }],
+    };
+    const asked = stateAfter(context, state, {
+      type: 'RequestDecision',
+      decision: treacheryChoice,
+    });
+
+    const after = stateAfter(context, asked, putAssetIntoPlay(alice, guardDog.code));
+
+    expect(after.cards[onlyAssetOfAlice(after)]).toMatchObject({ code: 'guard_dog', owner: alice });
+    expect(after.pending).toEqual([treacheryChoice]);
   });
 
   it('refuses a story asset, which is no player card', () => {

@@ -1,5 +1,21 @@
 import {
+  advanceAct,
   atEndOfPhase,
+  atEndOfRound,
+  forEachCard,
+  move,
+  moveEnemyTowards,
+  moveTo,
+  onlyCopy,
+  revealLocation,
+  setAsideCopy,
+  shuffleEncounterDiscard,
+  shuffleSetAsideIntoEncounterDeck,
+  spawnEnemyAt,
+  swapFor,
+  thatCard,
+  whenEachUndefeatedInvestigatorResigned,
+  type Ability,
   cardCode,
   cardDbFrom,
   decisionId,
@@ -24,6 +40,7 @@ import {
   trait,
   you,
   youMustEither,
+  type CardCode,
   type CardDb,
   type CardStats,
   type LocationSymbol,
@@ -109,6 +126,62 @@ const build = setBuilders(sets.atDeathsDoorstep);
 const lodge = setBuilders(sets.silverTwilightLodge);
 const silverTwilight = ['Humanoid', 'Cultist', 'Silver Twilight'];
 
+const silverTwilightTrait = trait('Silver Twilight');
+/** The Entry Hall once act 1's back has swapped it for its Spectral version. */
+const spectralEntryHall = onlyCopy(TWILIGHT_ESTATE_CODES.entryHall);
+
+/** One room of the manor with the set-aside Spectral version act 1's back swaps it for. */
+export interface ManorRoom {
+  readonly room: CardCode;
+  readonly spectral: CardCode;
+}
+
+/**
+ * Act 1's back, as far as the app runs it: "Move each investigator and each enemy currently in the
+ * Entry Hall to the Victorian Halls. For each location in play, find the set-aside [[Spectral]]
+ * version of that location and swap them (all tokens and cards at the former location are now
+ * considered to be at the new location). If there is an investigator at that location, reveal
+ * it. … Spawn the set-aside The Spectral Watcher enemy in the Entry Hall. Shuffle the remainder of
+ * the set-aside The Watcher encounter set and the set-aside Realm of Death encounter set into the
+ * encounter deck, along with the encounter discard pile." The rooms in play are `rooms`, the set-aside
+ * cards to shuffle in `shuffledIn`, so Return to At Death's Doorstep adds its Wine Cellar and
+ * shuffles the Unstable Realm instead. Each investigator spawning one of the Monsters JUSTICE set
+ * aside, in player order, is done by hand, as is agenda 1's back that advances this act
+ * (Interlude I is read from the campaign guide).
+ */
+export function hiddenAgendasBack(
+  rooms: readonly ManorRoom[],
+  shuffledIn: readonly CardCode[],
+): Ability {
+  return whenAdvanced(
+    moveTo(onlyCopy(codes.victorianHalls), eachInvestigator({ at: onlyCopy(codes.entryHall) })),
+    forEachCard(
+      eachEnemy({ at: onlyCopy(codes.entryHall) }),
+      moveEnemyTowards(thatCard(), onlyCopy(codes.victorianHalls), { forced: true }),
+    ),
+    // One ability, so each step reads the table the steps before it left: the reveal finds the
+    // investigators the move put there, in the Spectral room the swap put in place. A reveal for
+    // each investigator there reveals once; a card's reveal of a revealed location does nothing.
+    ...rooms.flatMap(({ room, spectral }) => [
+      swapFor(onlyCopy(room), setAsideCopy(spectral), 'move'),
+      forEachCard(eachInvestigator({ at: onlyCopy(spectral) }), revealLocation(onlyCopy(spectral))),
+    ]),
+    spawnEnemyAt(setAsideCopy(codes.theSpectralWatcher), spectralEntryHall),
+    ...shuffleSetAsideIntoEncounterDeck(shuffledIn),
+    shuffleEncounterDiscard(),
+  );
+}
+
+/** The Watcher's and Realm of Death's set-aside cards act 1's back shuffles in, one per copy. */
+export const REALM_OF_DEATH_SHUFFLED_IN: readonly CardCode[] = [
+  codes.watchersGrasp,
+  codes.watchersGrasp,
+  codes.realmOfTorment,
+  codes.realmOfTorment,
+  codes.shapesInTheMist,
+  codes.shapesInTheMist,
+];
+
 /** The Trophy Room's action: gain 2 resources, or spend 2 resources to gain 1 clue. */
 export const TROPHY_ROOM_DECISION = decisionId('atDeathsDoorstep.trophyRoom');
 const trophyRoomKey = 'scenario.atDeathsDoorstep.trophyRoom';
@@ -156,14 +229,50 @@ export const deathsDoorstepOwnCardDefs: readonly CardStats[] = [
     // no-resolution steps.
     abilities: [whenAdvanced(defeatEachInvestigator())],
   }),
-  build.act({ code: codes.hiddenAgendas, name: 'Hidden Agendas', stage: 1 }),
+  build.act({
+    code: codes.hiddenAgendas,
+    name: 'Hidden Agendas',
+    stage: 1,
+    abilities: [hiddenAgendasBack(MANOR_ROOMS, REALM_OF_DEATH_SHUFFLED_IN)],
+  }),
   build.act({
     code: codes.theSpectralRealm,
     name: 'The Spectral Realm',
     stage: 2,
     cluesPerInvestigator: 4,
+    // "Reveal the Entry Hall. Shuffle the encounter discard pile into the encounter deck."
+    abilities: [
+      whenAdvanced(
+        revealLocation(onlyCopy(TWILIGHT_ESTATE_CODES.entryHall)),
+        shuffleEncounterDiscard(),
+      ),
+    ],
   }),
-  build.act({ code: codes.escapeTheCage, name: 'Escape the Cage', stage: 3 }),
+  build.act({
+    code: codes.escapeTheCage,
+    name: 'Escape the Cage',
+    stage: 3,
+    abilities: [
+      // "Forced – At the end of the round: Each [[Silver Twilight]] enemy in the Entry Hall
+      // escapes; place them beneath the Entry Hall, out of play. Move each ready [[Silver
+      // Twilight]] enemy with the aloof keyword once toward the Entry Hall."
+      atEndOfRound(
+        forEachCard(
+          eachEnemy({ trait: silverTwilightTrait, at: spectralEntryHall }),
+          move(thatCard(), { kind: 'beneath', hostId: spectralEntryHall }),
+        ),
+        forEachCard(
+          eachEnemy({ trait: silverTwilightTrait, ready: true, keyword: 'aloof' }),
+          moveEnemyTowards(thatCard(), spectralEntryHall, { forced: true }),
+        ),
+      ),
+      // "Objective – If each undefeated investigator has resigned, advance." Its back is R1.
+      whenEachUndefeatedInvestigatorResigned({
+        ...advanceAct(),
+        resolution: DEATHS_DOORSTEP_RESOLUTIONS.escaped,
+      }),
+    ],
+  }),
   {
     ...room(codes.entryHall, 'Entry Hall', 3, 'square', ['t']),
     actions: [resignAction()],

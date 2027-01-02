@@ -1,6 +1,7 @@
 export const PACKAGE_NAME = '@arkham/scenarios';
 
 export { CAMPAIGNS, SCENARIOS, type PlayableCampaign, type PlayableScenario } from './registry';
+export type { CampaignGuide, GuidePassage, GuideSection, ScenarioPassages } from './campaign_guide';
 
 export {
   attachableCards,
@@ -138,7 +139,8 @@ export {
   witchingHourCardDefs,
   witchingHourCards,
 } from './the_witching_hour/cards';
-export { theWitchingHour, WITCHING_HOUR_WOODS } from './the_witching_hour/scenario';
+export { theWitchingHour } from './the_witching_hour/scenario';
+export { WITCHING_HOUR_WOODS } from './the_witching_hour/cards';
 export { witchingHourResolutions } from './the_witching_hour/resolutions';
 export {
   DEATHS_DOORSTEP_CODES,
@@ -258,7 +260,8 @@ export {
   bloodMoneyCards,
   PENTHOUSE_CELLS,
 } from './blood_money/cards';
-export { bloodMoney, PENTHOUSE } from './blood_money/scenario';
+export { bloodMoney } from './blood_money/scenario';
+export { PENTHOUSE } from './blood_money/cards';
 export { bloodMoneyResolutions } from './blood_money/resolutions';
 export {
   AFFLICTED_COPIES,
@@ -454,6 +457,7 @@ export {
   INTERVIEW_DECISION,
   LOST_HUMANITY_DECISION,
   REPOSSESSION_DECISION,
+  HANDS_OF_TEN_DECISION,
   CITY_OF_ARCHIVES_SETS,
   PNAKOTUS,
   bodyOfAYithian,
@@ -750,6 +754,44 @@ export {
   THE_ROAD,
   horrorInHighGear,
 } from './horror_in_high_gear/scenario';
+export {
+  FALCON_POINT,
+  HOLDING_CELLS_CELL,
+  LIGHTHOUSE_CELLS,
+  LIGHT_IN_THE_FOG_CODES,
+  LIGHT_IN_THE_FOG_RESOLUTIONS,
+  TIDAL_TUNNEL_CELLS,
+  lightInTheFogCardDefs,
+  lightInTheFogCards,
+} from './a_light_in_the_fog/cards';
+export { lightInTheFogResolutions } from './a_light_in_the_fog/resolutions';
+export { aLightInTheFog } from './a_light_in_the_fog/scenario';
+export {
+  CAVE_CELLS,
+  HALL_CELLS,
+  LAIR_CELL,
+  LAIR_OF_DAGON_CODES,
+  LAIR_OF_DAGON_FACTS,
+  LAIR_OF_DAGON_RESOLUTIONS,
+  ORDER_HALL,
+  TIDAL_TUNNELS,
+  lairOfDagonCardDefs,
+  lairOfDagonCards,
+} from './the_lair_of_dagon/cards';
+export { lairOfDagonResolutions } from './the_lair_of_dagon/resolutions';
+export { theLairOfDagon } from './the_lair_of_dagon/scenario';
+export {
+  INTO_THE_MAELSTROM_CODES,
+  INTO_THE_MAELSTROM_RESOLUTIONS,
+  SANCTUMS as INTO_THE_MAELSTROM_SANCTUMS,
+  TIDAL_TUNNELS as INTO_THE_MAELSTROM_TIDAL_TUNNELS,
+  GATEWAY_CELL,
+  TUNNEL_CELLS,
+  YHANTHLEI,
+  intoTheMaelstromCardDefs,
+  intoTheMaelstromCards,
+} from './into_the_maelstrom/cards';
+export { intoTheMaelstrom } from './into_the_maelstrom/scenario';
 export {
   CHAMBER_CELL,
   FIRST_TUNNEL_CELLS,

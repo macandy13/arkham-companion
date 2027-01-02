@@ -150,6 +150,8 @@ export const appTexts = {
     vehicleEntered: '{{investigator}} steigt in {{vehicle}} ein',
     driverChosen: '{{investigator}} fährt {{vehicle}}',
     vehicleLeft: '{{investigator}} steigt aus {{vehicle}} aus',
+    captured: '{{investigator}} wird gefangen genommen und kommt in {{location}}',
+    freed: '{{investigator}} wird befreit',
     placedAt: '{{investigator}} beginnt in {{location}}',
     defeated: '{{investigator}} ist besiegt',
     resigned: '{{investigator}} zieht sich zurück',
@@ -174,6 +176,7 @@ export const appTexts = {
     faceDownKeySetAside: 'Ein verdeckter Schlüssel wird beiseitegelegt',
     faceDownKeyPlaced: 'Ein verdeckter Schlüssel wird auf {{card}} gelegt',
     keyTaken: '{{investigator}} übernimmt die Kontrolle über den Schlüssel {{key}}',
+    keySpent: 'Der Schlüssel {{key}} wird ausgegeben und auf die Szenariokarte gelegt',
     counterRemoved: 'Zähler {{name}} entfernt',
     counterChanged: '{{name}}: {{from}} → {{to}}',
     storyRecorded: 'Kampagnenlogbuch: {{text}}',
@@ -450,6 +453,8 @@ export const appTexts = {
     beneathAct_other: 'Unter dem Akt, {{count}} Karten',
     nextToAct_one: 'Neben dem Aktdeck, {{count}} Karte',
     nextToAct_other: 'Neben dem Aktdeck, {{count}} Karten',
+    attachedToCard_one: '{{count}} Karte an {{card}} angehängt',
+    attachedToCard_other: '{{count}} Karten an {{card}} angehängt',
     nextToAgenda_one: 'Neben dem Agendadeck, {{count}} Karte',
     nextToAgenda_other: 'Neben dem Agendadeck, {{count}} Karten',
     pursuitArea: 'Verfolgung',
@@ -615,6 +620,7 @@ export const appTexts = {
     confirm: 'Durch einen Karteneffekt bewegen',
   },
   smallPages: { leaveBoardFree: 'Als Benachrichtigung zeigen' },
+  pinnedNotes: { open: 'Die ganze Seite öffnen' },
   moveNotice: {
     label: 'Bewegen',
     moved_one: '{{name}} hat sich nach {{location}} bewegt, für {{count}} Aktion.',
@@ -645,6 +651,7 @@ export const appTexts = {
     sacrificed: 'Unter dem Agendadeck',
     tidalTunnel: 'Gezeitentunnel-Deck',
     unfathomableDepths: 'Unergründliche-Tiefen-Deck',
+    road: 'Straßendeck',
     leads: 'Spurendeck',
     beneathFindingAgentHarper: 'Unter „Agent Harper finden“',
   },
@@ -652,6 +659,7 @@ export const appTexts = {
     ichtacasPrey: 'Ichtacas Beute',
     ichtacasDestination: 'Ichtacas Ziel',
     noMoreParleys: 'fertig mit Reden: Ihr könnt mit diesem Gegner nicht mehr verhandeln',
+    cannotBeFlooded: 'für den Rest des Spiels vor der Flut geschützt',
   },
   /** One investigator's supply shop in an interlude (`SupplyShopPicker`). */
   supplyShop: {
@@ -834,6 +842,8 @@ export const appTexts = {
       explore: '{{investigator}} kann nicht erkunden.',
       disengage: '{{investigator}} kann sich nicht aus dem Kampf lösen.',
       investigate: '{{investigator}} kann an diesem Ort nicht ermitteln.',
+      fight: '{{investigator}} kann nicht kämpfen.',
+      engage: '{{investigator}} kann nicht in einen Kampf verwickelt werden.',
       trigger: '{{investigator}} kann die Aktionen auf Szenariokarten nicht ausführen.',
       damage: '{{investigator}} kann Gegnern keinen Schaden zufügen.',
       enter: '{{investigator}} kann keine Fahrzeuge betreten.',
@@ -1361,6 +1371,26 @@ export const appTexts = {
     toSetAside: 'Beiseitelegen',
     toCard: 'Auf {{card}}',
     toInvestigator: 'Zu {{investigator}}',
+    spent: 'ausgegeben, auf der Szenariokarte',
+    toSpent: 'Ausgegeben, auf die Szenariokarte',
+    takeAtSetup: {
+      red: 'Wer übernimmt die Kontrolle über den roten Schlüssel?',
+      blue: 'Wer übernimmt die Kontrolle über den blauen Schlüssel?',
+      green: 'Wer übernimmt die Kontrolle über den grünen Schlüssel?',
+      yellow: 'Wer übernimmt die Kontrolle über den gelben Schlüssel?',
+      purple: 'Wer übernimmt die Kontrolle über den lila Schlüssel?',
+      black: 'Wer übernimmt die Kontrolle über den schwarzen Schlüssel?',
+      white: 'Wer übernimmt die Kontrolle über den weißen Schlüssel?',
+    },
+    spend: {
+      red: 'Den roten Schlüssel ausgeben',
+      blue: 'Den blauen Schlüssel ausgeben',
+      green: 'Den grünen Schlüssel ausgeben',
+      yellow: 'Den gelben Schlüssel ausgeben',
+      purple: 'Den lila Schlüssel ausgeben',
+      black: 'Den schwarzen Schlüssel ausgeben',
+      white: 'Den weißen Schlüssel ausgeben',
+    },
   },
   handOver: {
     caption: 'Übergeben',
@@ -1630,8 +1660,14 @@ export const appTexts = {
   cardZoom: {
     open: '{{name}} lesen',
     close: 'Schließen',
-    showBack: 'Umdrehen',
-    showFront: 'Zurückdrehen',
+    showBack: 'Andere Seite ansehen',
+    showFront: 'Zurück zur Seite im Spiel',
+    spoiler: {
+      title: 'Die andere Seite von {{name}} ansehen?',
+      back: 'Die Rückseite verrät, was passiert, wenn die Karte vorrückt. Sieh sie dir nur an, wenn das Spiel es verlangt oder dir Spoiler nichts ausmachen.',
+      revealed:
+        'Die aufgedeckte Seite bleibt verborgen, bis ein Ermittler den Ort betritt. Sieh sie dir nur an, wenn das Spiel es verlangt oder dir Spoiler nichts ausmachen.',
+    },
     arkhamDb: 'Auf ArkhamDB öffnen',
     picture: { front: 'Die Vorderseite von {{name}}', back: 'Die Rückseite von {{name}}' },
     type: {
@@ -1789,6 +1825,10 @@ export const appTexts = {
     reliance: 'Hilfen',
     relianceNote:
       'Neue Spiele und Kampagnen beginnen damit. Der Spielverlauf eines Spiels ändert es nur für dieses Spiel.',
+    changesShown: 'Was das Spiel tat',
+    changesShownModes: { pinned: 'Am Tisch angeheftet', page: 'Auf einer Seite' },
+    changesShownNote:
+      'Angeheftet zeigt sich jede Änderung einige Sekunden auf einem Zettel neben der Karte oder dem Ermittler, den sie änderte; ein Tipp auf den Zettel öffnet die ganze Seite. Auf einer Seite wartet sie auf Fertig.',
     pagesClose: 'Was das Spiel tat, schließt von selbst',
     pageClosings: { never: 'Nie', after10: 'Nach 10 s', after30: 'Nach 30 s' },
     pagesCloseNote:
@@ -1800,6 +1840,11 @@ export const appTexts = {
     },
     smallPagesNote:
       'Eine Bewegung, eine abgelehnte Aktion oder was das Spiel tat kann als Benachrichtigung am Fuß der Karte erscheinen, sodass das Spielfeld frei bleibt. Aufgaben am Tisch, gezogene Karten und Fragen liegen immer über dem Spielfeld.',
+    story: 'Geschichte',
+    storyText: 'Erzähltexte',
+    storyTexts: { name: 'Abschnitt nennen', guide: 'Aus dem offiziellen Kampagnenbuch zeigen' },
+    storyTextNote:
+      'Die App zeigt den Erzähltext jeder Auflösung aus dem Kampagnenbuch, das Fantasy Flight Games veröffentlicht. Sie lädt es beim ersten Mal auf dieses Gerät (etwa 25 MB je Kampagne) und behält es für das Spiel ohne Netz. Das Buch gibt es nur auf Englisch, bisher für Das vergessene Zeitalter; andere Kampagnen nennen den Abschnitt zum Vorlesen.',
     chaosDrawNote:
       'Mit eurem eigenen Beutel zeigt die Fertigkeitsprobe keinen Ziehen-Knopf, nur euren Wert für den Marker, den ihr zieht.',
     tokenSet: 'Markerset',
@@ -1821,6 +1866,10 @@ export const appTexts = {
     screenModes: { stayOn: 'Bleibt an', deviceTimeout: 'Dunkelt ab wie eingestellt' },
     screenNote:
       'Hält den Bildschirm auf dem Spielplan und in der Kampagne an, damit sie zwischen den Zügen sichtbar bleiben.',
+    investigatorPlace: 'Ermittler',
+    investigatorPlaces: { fit: 'Wo die Karte Platz lässt', foot: 'Unten', side: 'Rechts' },
+    investigatorPlaceNote:
+      'Wo Ermittler und Zugknöpfe auf einem quer gehaltenen Tablet oder Computer stehen. Hochkant stehen sie immer unten.',
     languages: {
       en: 'English',
       de: 'Deutsch',
@@ -1862,6 +1911,9 @@ export const appTexts = {
       goesBackUnnamed: 'Kann nicht angelegt werden: Der Ort geht zurück, niemand bewegt sich',
     },
     chooseCosmosNeighbour: 'Neben welchem Ort wird {{card}} angelegt?',
+    chooseLocationToFlood:
+      'Die Flut steigt: Welcher Ort dieser Reihe wird als Nächstes überflutet?',
+    chooseNextInLine: 'Welcher Ort kommt als Nächstes in die Reihe, von links?',
     choosePlaceBeside:
       'Zu wenige Karten übrig: Wohin neben {{card}} kommt der oberste Ort des Decks?',
     placeBeside: {
@@ -1905,6 +1957,7 @@ export const appTexts = {
     evade: 'Entkommen vor {{card}}',
     cardTest: 'Probe für {{card}}',
     chooseSkill: '{{card}}: Auf welche Fertigkeit legst du die Probe ab?',
+    spendKey: '{{card}}: Welchen Schlüssel gibst du aus?',
     spendCluesAtRoundEnd: 'Die Runde endet: Hinweise ausgeben, damit der Akt vorrückt?',
     spendClues: 'Hinweise ausgeben und vorrücken',
     keepClues: 'Hinweise behalten',
@@ -2037,17 +2090,69 @@ export const appTexts = {
     newEntryHint: 'Einen Eintrag schreiben…',
     write: 'Schreiben',
     startTally: 'Strichliste',
-    writeIn: 'Eintragen in',
+    newName: 'Neuer Name in {{sheet}}',
+    newNameHint: 'Einen Namen eintragen…',
+    note: 'Notiz',
+    noteOn: 'Notiz zu {{sheet}}',
+    tableNote: 'Tischnotiz',
+    tableNoteOn: 'Tischnotiz zu {{sheet}}',
+    tableNoteLine: 'Neue Zeile auf der Tischnotiz zu {{sheet}}',
+    tableNoteWords: 'Tischnotiz zu {{sheet}}: {{lines}}',
+    tableNoteEmpty: 'Tischnotiz zu {{sheet}} geleert',
+    addLine: 'Hinzufügen',
+    takeOff: '„{{line}}“ von der Notiz nehmen',
     fallen: 'Getötete und wahnsinnige Ermittler',
     fallenAs: '{{name}} – {{fate}}',
     chaosBag: 'Chaosbeutel',
   },
+  campaignHistory: {
+    title: 'Verlauf des Kampagnenlogbuchs',
+    open: 'Verlauf',
+    started: 'Die Kampagne beginnt auf {{difficulty}} mit {{names}}.',
+    byHand: 'Von Hand geändert',
+    begins: 'Die Kampagne beginnt',
+    resolution: '{{scenario}}, Auflösung {{n}}',
+    noResolution: '{{scenario}}, keine Auflösung',
+    interlude: 'Zwischenspiel: {{name}}',
+    xpEach: '{{names}} erhalten je {{count}} Erfahrung',
+    xpFrom: '{{earned}}: {{parts}}',
+    parts: {
+      victory_one: '{{count}} Siegpunkt ({{cards}})',
+      victory_other: '{{count}} Siegpunkte ({{cards}})',
+      victoryCard: '{{card}} {{points}}',
+      perCard: '{{count}} für die Karten, die die Auflösung zählt',
+      printed: '{{count}} aus der Auflösung',
+    },
+    xpLost: '{{name}} verliert {{count}} Erfahrung',
+    xpSpent: '{{name}} gibt {{count}} Erfahrung aus',
+    xpUnspent: '{{name}} nimmt {{count}} ausgegebene Erfahrung zurück',
+    traumaHealed: {
+      physical: '{{name}} verliert {{count}} körperliches Trauma',
+      mental: '{{name}} verliert {{count}} geistiges Trauma',
+    },
+    alive: '{{name}} lebt wieder',
+    replaced: '{{by}} nimmt den Platz von {{name}} ein',
+    left: '{{name}} verlässt die Kampagne',
+    joined: '{{name}} tritt der Kampagne bei',
+    played: '{{scenario}} ist gespielt: {{outcome}}',
+    replayed: '{{scenario}} wird noch einmal gespielt',
+    position: 'Das nächste Szenario ist jetzt {{scenario}}',
+    order: 'Die kommenden Szenarien: {{names}}',
+    removed: 'Aus dem Logbuch gestrichen: {{note}}',
+    ended: 'Die Kampagne ist vorbei',
+  },
   interlude: {
     kicker: 'Zwischenspiel',
     read: 'Lest das Zwischenspiel {{name}} aus dem Kampagnenleitfaden vor.',
+    readSection: 'Lest {{heading}} auf Seite {{page}} des Kampagnenleitfadens vor.',
     readOn: 'Lest im Zwischenspiel weiter und antwortet, wie die Ermittler entscheiden.',
     title: 'Ins Kampagnenlogbuch',
     begin: 'Zwischenspiel {{name}} lesen',
+  },
+  storyPassage: {
+    source: 'Kampagnenbuch {{campaign}}, Seite {{page}}.',
+    sourcePages: 'Kampagnenbuch {{campaign}}, Seiten {{first}}–{{last}}.',
+    copyright: 'Erzähltext © Fantasy Flight Games, von ihrer Website geladen.',
   },
   resolution: {
     inLog: {
@@ -2122,6 +2227,15 @@ export const appTexts = {
       'Das Kampagnenlogbuch hat diese Änderungen abgelehnt, es wurde nichts eingetragen. Prüft die Auswahl und versucht es erneut.',
     later: 'Noch nicht',
     write: 'Ins Logbuch eintragen',
+    sum: {
+      heading: 'Erfahrung',
+      emptyDisplay: 'Keine Karten in der Siegpunktanzeige',
+      victory: 'Siegpunkte',
+      printed: 'Bonus aus der Auflösung',
+      perCard: 'Für die Karten, die die Auflösung zählt',
+      plus: '+{{count}}',
+      total: 'Erfahrung für jeden',
+    },
   },
   nextScenario: {
     replace: {
@@ -2174,6 +2288,10 @@ export const appTexts = {
       chaosTokensRemoved: 'Alle Marker {{tokens}} verlassen den Chaosbeutel für die Kampagne',
       keysSetAside: 'Marker {{keys}} aus der Sammlung werden als Schlüssel beiseitegelegt',
       colouredKeysSetAside: 'Die Schlüssel {{keys}} werden offen beiseitegelegt',
+      keysTakenByChoice_one:
+        'Ein Ermittler eurer Wahl übernimmt die Kontrolle über den Schlüssel {{keys}}',
+      keysTakenByChoice_other:
+        'Für jeden der Schlüssel {{keys}} übernimmt ein Ermittler eurer Wahl die Kontrolle über ihn',
       keysSetAsideFaceDown:
         'Die Schlüssel {{keys}} werden verdeckt beiseitegelegt und gemischt, sodass niemand weiß, welcher welcher ist',
       startClues_one: 'Jeder Ermittler beginnt mit {{count}} Hinweis',

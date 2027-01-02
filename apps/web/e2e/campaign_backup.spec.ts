@@ -7,7 +7,7 @@ import {
 } from './fixtures/saved_campaigns';
 
 // Journey: a campaign is backed up from its cover's menu, deleted, and loaded back from the file,
-// where it stands as before.
+// where it stands as before; its log's menu saves the same file.
 test('a campaign is exported, deleted and loaded back', async ({ page }) => {
   const covers = page.getByRole('list', { name: 'Your games' }).locator(':scope > li');
   const choose = async (action: string) => {
@@ -49,5 +49,19 @@ test('a campaign is exported, deleted and loaded back', async ({ page }) => {
     await expect(covers).toHaveCount(1);
     await expect(covers).toContainText('Sunday with Kim');
     await expect(page.getByRole('link', { name: 'Set up chapter 2' })).toBeVisible();
+  });
+
+  await test.step('Export it again from the menu of its log', async () => {
+    await choose('Read the log');
+    await expect(page.getByRole('heading', { name: 'Night of the Zealot' })).toBeVisible();
+    const download = page.waitForEvent('download');
+    await page.getByRole('banner').getByRole('button', { name: 'Menu' }).click();
+    await page
+      .getByRole('region', { name: 'Sunday with Kim' })
+      .getByRole('button', { name: 'Export' })
+      .click();
+    expect((await download).suggestedFilename()).toBe('Sunday-with-Kim.arkham.json');
+    await page.getByRole('link', { name: 'Back' }).click();
+    await expect(covers).toContainText('Sunday with Kim');
   });
 });

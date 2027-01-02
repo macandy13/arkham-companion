@@ -181,6 +181,8 @@ function stepWords(t: TFunction, log: CampaignLog, step: SetupStep): string[] {
     case 'setAsideKeys': {
       const keys = step.keys.map((key) => keyWord(key, t)).join(', ');
       if (step.faceDown) return [t('nextScenario.steps.keysSetAsideFaceDown', { keys })];
+      if (step.takenByChoice)
+        return [t('nextScenario.steps.keysTakenByChoice', { keys, count: step.keys.length })];
       return step.keys.every(isKeyColour)
         ? [t('nextScenario.steps.colouredKeysSetAside', { keys })]
         : [t('nextScenario.steps.keysSetAside', { keys })];

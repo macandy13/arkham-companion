@@ -1,4 +1,4 @@
-import type { Key } from './keys';
+import type { Key, KeyColour } from './keys';
 import { drawWithoutReplacement, groupBy, withoutKey } from '@arkham/util';
 import {
   cardStats,
@@ -83,6 +83,8 @@ export interface SetupDraft {
   readonly faceDownKeys: readonly Key[];
   /** The keys that start on a location (`SetAsideKeysStep.oneOn` face down, `on` face up). */
   readonly keysOn: readonly KeyOnLocationCode[];
+  /** Those of `keys` an investigator of the players' choice takes (`SetAsideKeysStep.takenByChoice`). */
+  readonly keysTakenByChoice: readonly KeyColour[];
   /** Locations revealed once the game has started (`MoveInvestigatorsStep.revealsInPlay`). */
   readonly revealedInPlay: readonly InstanceId[];
   /** The barriers `placeBarriers` steps place, between locations named by code. */
@@ -249,6 +251,9 @@ export function applyStep(draft: SetupDraft, step: PlacingStep, env: SetupEnv): 
             : []),
           ...(on !== undefined ? keys.map((key) => ({ key, on })) : []),
         ],
+        keysTakenByChoice: step.takenByChoice
+          ? [...draft.keysTakenByChoice, ...step.keys]
+          : draft.keysTakenByChoice,
       };
     }
     case 'startCounter':

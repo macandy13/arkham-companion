@@ -181,4 +181,17 @@ describe('SettingsScreen', () => {
 
     expect(loadSettings().smallPages).toBe('leaveBoardFree');
   });
+
+  it('lets the map pick where the investigators stand by default and saves keeping them on the right', () => {
+    renderSettings();
+    const place = screen.getByRole('group', { name: 'Investigators' });
+    expect(within(place).getByRole('radio', { name: 'Where the map leaves room' })).toHaveProperty(
+      'checked',
+      true,
+    );
+
+    fireEvent.click(within(place).getByRole('radio', { name: 'On the right' }));
+
+    expect(loadSettings().investigatorPlace).toBe('side');
+  });
 });

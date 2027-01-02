@@ -532,7 +532,11 @@ export const inTooDeepOwnCardDefs: readonly CardStats[] = [
       {
         free: true,
         condition: { kind: 'valueOf', value: keysControlled(you()), min: 1 },
-        effects: [moveTo(aLocation({ connectedTo: self() }))],
+        // "Cannot move from one of those locations to the other, even if they are connected": a
+        // street behind a barrier is no place to move to.
+        effects: [
+          moveTo(aLocation({ connectedTo: self(), barriersToward: { location: self(), max: 0 } })),
+        ],
       },
       parley({}, discardAsset()),
     ],

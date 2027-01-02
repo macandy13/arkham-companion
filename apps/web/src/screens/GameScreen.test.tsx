@@ -18,6 +18,7 @@ import {
   move,
   nextToDeck,
   placeDoomOnAgenda,
+  skillTest,
   takeOneClue,
 } from '@arkham/engine';
 import {
@@ -980,6 +981,31 @@ describe('GameScreen map', () => {
     expect(cardDuringTest).not.toBeNull();
     expect(afterTest).toBe(details);
     expect(screen.getAllByRole('dialog')).toEqual([details]);
+  });
+
+  it('asks for the discard an action costs before its test, and the test follows once it is done', async () => {
+    const printedStudy = theGatheringCards.get(cardCode('01111'));
+    if (!printedStudy) throw new Error('The Gathering has the Study');
+    // "[action] Discard the top 3 cards of your deck: Test [willpower] (4)", as Harlan
+    // Earnstone's Parley in Threads of Fate.
+    const studyWithACostlyTest: CardStats = {
+      ...printedStudy,
+      actions: [{ cost: { spend: 'deckCards', amount: 3 }, effects: [skillTest('willpower', 4)] }],
+    };
+    const store = await renderTheGathering('screen-map-cost-before-test', [studyWithACostlyTest]);
+    await doneWithOpeningHands();
+    const { actions } = store.getState();
+    await actions.nextPhase();
+    await actions.startTurn(investigatorId('alder'));
+
+    await actions.useCardAction(study, 0);
+    const atTheTable = await screen.findByRole('dialog', { name: 'At the table' });
+    const testWhileDiscarding = screen.queryByRole('radio', { name: 'Failed' });
+    fireEvent.click(within(atTheTable).getByRole('button', { name: 'Done' }));
+
+    expect(atTheTable.textContent).toContain('Discard the top 3 cards of your deck');
+    expect(testWhileDiscarding).toBeNull();
+    expect(await screen.findByRole('radio', { name: 'Failed' })).toBeTruthy();
   });
 
   it('lowers the drawn Obscuring Fog done by hand while the players tap the location to attach it to, and raises it once attached', async () => {

@@ -3,6 +3,7 @@ import type { AbilityCondition, RepeatedRef } from '../abilities';
 import type { CardCode, InvestigatorCode, ScenarioId, SupplyId } from '../ids';
 import type { CardFilter } from '../lookup';
 import type { ChaosToken, TokenKind } from '../state';
+import { totalVictory } from '../victory';
 import type { CampaignCommand } from './campaign_commands';
 import type {
   CampaignResult,
@@ -10,6 +11,7 @@ import type {
   ScenarioOutcome,
   StoryValue,
   TraumaKind,
+  XpEarnedFrom,
 } from './campaign_log';
 import { shopPoints, type SupplyShop } from './supply_shop';
 
@@ -332,7 +334,11 @@ export interface StepReader<S extends StepSource> {
   storyCount(key: string): number;
   /** The names the list record `key` holds, none when it holds no list. */
   storyNames(key: string): readonly string[];
-  tableXp(step: Extract<CampaignStep<S>, { kind: 'awardXp' }>): number;
+  /**
+   * What the table adds to an experience award: the cards of the victory display with their points
+   * when the step counts them, and how many cards its `perCardIn` names; none without a table.
+   */
+  tableXp(step: Extract<CampaignStep<S>, { kind: 'awardXp' }>): Omit<XpEarnedFrom, 'printed'>;
   /** The resolution the players read, which a replay records; none outside a resolution. */
   outcome(): ScenarioOutcome | undefined;
   cardName(code: CardCode): string;
@@ -348,6 +354,34 @@ export function proposeSteps<S extends StepSource>(
   steps: readonly CampaignStep<S>[],
   answers: readonly number[] = [],
 ): StepProposal {
+  const { changes, question } = walkSteps(reader, steps, answers);
+  return question ? { kind: 'question', question } : { kind: 'changes', changes };
+}
+
+/**
+ * How far `proposeSteps` got through a list of steps, step by step: the changes of the steps it
+ * walked, where each of the list's own (top-level) steps ends in them, and the question that
+ * stopped it, if one did. The app walks an interlude this way to show each step's question and
+ * changes right after the guide section that leads to it (`walkInterlude`).
+ */
+export interface StepWalk {
+  readonly changes: readonly ProposedChange[];
+  /**
+   * For each top-level step walked, in order, how many of `changes` the steps up to it propose;
+   * the last is the step that asks `question` when there is one.
+   */
+  readonly stepEnds: readonly number[];
+  /** For each top-level step walked, how many of the answers the steps up to it take. */
+  readonly answerEnds: readonly number[];
+  readonly question?: StepQuestion;
+}
+
+/** `proposeSteps`, keeping the changes before a question and where each top-level step ends. */
+export function walkSteps<S extends StepSource>(
+  reader: StepReader<S>,
+  steps: readonly CampaignStep<S>[],
+  answers: readonly number[],
+): StepWalk {
   const changes: ProposedChange[] = [];
   let answered = 0;
   // What the steps so far added to each count record, so a second raise builds on the first.
@@ -442,8 +476,15 @@ export function proposeSteps<S extends StepSource>(
     }
   }
 
-  const question = walk(steps);
-  return question ? { kind: 'question', question } : { kind: 'changes', changes };
+  const stepEnds: number[] = [];
+  const answerEnds: number[] = [];
+  for (const step of steps) {
+    const question = walkStep(step);
+    stepEnds.push(changes.length);
+    answerEnds.push(answered);
+    if (question) return { changes, stepEnds, answerEnds, question };
+  }
+  return { changes, stepEnds, answerEnds };
 }
 
 /**
@@ -548,10 +589,22 @@ function proposeStep<S extends StepSource>(
     case 'removeChaosToken':
       return [command({ type: 'RemoveChaosToken', token: step.token })];
     case 'awardXp': {
-      const amount = step.amount + reader.tableXp(step);
+      const { victory, perCard } = reader.tableXp(step);
+      const amount = step.amount + totalVictory(victory ?? []) + perCard;
       // `AwardXp` takes only positive amounts; earning nothing is no change to confirm.
       if (amount <= 0) return [];
-      return changesPerTarget(reader, step, (code) => ({ type: 'AwardXp', code, amount }));
+      // A printed amount says where it came from; a step that counts the table keeps what it
+      // counted, an empty victory display too, so the end-of-scenario summary can show the sum.
+      const countsTable = step.victoryDisplay === true || step.perCardIn !== undefined;
+      const from = countsTable
+        ? { printed: step.amount, ...(step.victoryDisplay === true && { victory }), perCard }
+        : undefined;
+      return changesPerTarget(reader, step, (code) => ({
+        type: 'AwardXp',
+        code,
+        amount,
+        ...(from && { from }),
+      }));
     }
     case 'addTrauma': {
       const { trauma, amount } = step;

@@ -32,7 +32,7 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 - [ ] Innsmouth Square spawns the Innsmouth Shoggoth there, exhausted, as it is revealed; its Parley moves a barrier to a different path.
 - [ ] Fish Street Bridge's shroud rises by 1 for each barrier around it.
 - [ ] Entering Innsmouth Harbour offers a move on to The House on Water Street.
-- [ ] Marsh Refinery lets an investigator holding a key move to a connecting street for free.
+- [ ] Marsh Refinery lets an investigator holding a key move to a connecting street for free, and offers no street behind a barrier.
 - [ ] Entering the flooded Railroad Station tests agility; its resign is offered there.
 - [ ] No card effect places a barrier next to Desolate Coastline: Inundated drawn there surges instead.
 

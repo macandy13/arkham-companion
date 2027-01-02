@@ -190,7 +190,11 @@ test('start The Forgotten Age: its log offers the prologue with the supplies fir
     await page.getByRole('button', { name: 'Read the interlude Prologue' }).click();
   });
 
-  await test.step('The prologue sells Fake Seeker the supplies', async () => {
+  await test.step('After its story, the prologue sells Fake Seeker the supplies', async () => {
+    await page
+      .getByRole('dialog', { name: 'Prologue' })
+      .getByRole('button', { name: 'Next' })
+      .click();
     const shop = page.getByRole('dialog', { name: 'Into the campaign log' });
     await expect(
       shop.getByRole('group', { name: /Fake Seeker: 10 of 10 supply points left/ }),

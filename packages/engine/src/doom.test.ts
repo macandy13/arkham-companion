@@ -1289,6 +1289,23 @@ describe('advancing to a chosen card (Advance with to)', () => {
     expect(next.cards[act2]!.zone).toEqual({ kind: 'outOfGame' });
   });
 
+  it('turns the set-aside face_down_act face up as it becomes the current act', () => {
+    const faceDownAct = instanceId('face_down_act');
+    const { context, state } = aliceAlone
+      .withCard(
+        faceDownAct,
+        blankAct('face_down_act', { stage: { number: 2, variant: 'b' } }),
+        { kind: 'setAside' },
+        { faceUp: false },
+      )
+      .start();
+
+    const next = stateAfter(context, state, { type: 'Advance', deck: 'act', to: faceDownAct });
+
+    expect(next.act.current).toBe(faceDownAct);
+    expect(next.cards[faceDownAct]!.faceUp).toBe(true);
+  });
+
   it('still removes all doom in play as the agenda advances to agenda3', () => {
     const doomed = stateAfter(context, state, placeDoomOnAgenda(2), placeDoomOn(ghoul, 1));
 

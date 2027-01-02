@@ -150,6 +150,8 @@ export const appTexts = {
     vehicleEntered: '{{investigator}} gets into {{vehicle}}',
     driverChosen: '{{investigator}} drives {{vehicle}}',
     vehicleLeft: '{{investigator}} gets out of {{vehicle}}',
+    captured: '{{investigator}} is captured and placed in {{location}}',
+    freed: '{{investigator}} is freed',
     placedAt: '{{investigator}} starts at {{location}}',
     defeated: '{{investigator}} is defeated',
     resigned: '{{investigator}} resigns',
@@ -174,6 +176,7 @@ export const appTexts = {
     faceDownKeySetAside: 'A face-down key is set aside',
     faceDownKeyPlaced: 'A face-down key is placed on {{card}}',
     keyTaken: '{{investigator}} takes control of the {{key}} key',
+    keySpent: 'The {{key}} key is spent onto the scenario reference card',
     counterRemoved: 'Counter {{name}} removed',
     counterChanged: '{{name}}: {{from}} → {{to}}',
     storyRecorded: 'Campaign log: {{text}}',
@@ -444,6 +447,8 @@ export const appTexts = {
     beneathAct_other: 'Beneath the act, {{count}} cards',
     nextToAct_one: 'Next to the act deck, {{count}} card',
     nextToAct_other: 'Next to the act deck, {{count}} cards',
+    attachedToCard_one: '{{count}} card attached to {{card}}',
+    attachedToCard_other: '{{count}} cards attached to {{card}}',
     nextToAgenda_one: 'Next to the agenda deck, {{count}} card',
     nextToAgenda_other: 'Next to the agenda deck, {{count}} cards',
     pursuitArea: 'Pursuit',
@@ -606,6 +611,7 @@ export const appTexts = {
     confirm: 'Move by a card effect',
   },
   smallPages: { leaveBoardFree: 'Show as notification' },
+  pinnedNotes: { open: 'Open the whole page' },
   moveNotice: {
     label: 'Move',
     moved_one: '{{name}} moved to {{location}}, for {{count}} action.',
@@ -640,6 +646,7 @@ export const appTexts = {
     sacrificed: 'Underneath the agenda deck',
     tidalTunnel: 'Tidal Tunnel deck',
     unfathomableDepths: 'Unfathomable Depths deck',
+    road: 'Road deck',
     leads: 'Leads deck',
     beneathFindingAgentHarper: 'Beneath Finding Agent Harper',
   },
@@ -648,6 +655,7 @@ export const appTexts = {
     ichtacasPrey: "Ichtaca's prey",
     ichtacasDestination: "Ichtaca's destination",
     noMoreParleys: 'done talking: you cannot parley with this enemy any more',
+    cannotBeFlooded: 'sealed against the flood for the rest of the game',
   },
   /** One investigator's supply shop in an interlude (`SupplyShopPicker`). */
   supplyShop: {
@@ -824,6 +832,8 @@ export const appTexts = {
       explore: '{{investigator}} cannot explore.',
       disengage: '{{investigator}} cannot disengage.',
       investigate: '{{investigator}} cannot investigate this location.',
+      fight: '{{investigator}} cannot fight.',
+      engage: '{{investigator}} cannot be engaged.',
       trigger: '{{investigator}} cannot take the actions on scenario cards.',
       damage: '{{investigator}} cannot damage enemies.',
       enter: '{{investigator}} cannot enter vehicles.',
@@ -1335,6 +1345,26 @@ export const appTexts = {
     toSetAside: 'Set aside',
     toCard: 'On {{card}}',
     toInvestigator: 'To {{investigator}}',
+    spent: 'spent, on the scenario reference card',
+    toSpent: 'Spent, on the scenario reference card',
+    takeAtSetup: {
+      red: 'Who takes control of the red key?',
+      blue: 'Who takes control of the blue key?',
+      green: 'Who takes control of the green key?',
+      yellow: 'Who takes control of the yellow key?',
+      purple: 'Who takes control of the purple key?',
+      black: 'Who takes control of the black key?',
+      white: 'Who takes control of the white key?',
+    },
+    spend: {
+      red: 'Spend the red key',
+      blue: 'Spend the blue key',
+      green: 'Spend the green key',
+      yellow: 'Spend the yellow key',
+      purple: 'Spend the purple key',
+      black: 'Spend the black key',
+      white: 'Spend the white key',
+    },
   },
   handOver: {
     caption: 'Hand over',
@@ -1604,8 +1634,14 @@ export const appTexts = {
   cardZoom: {
     open: 'Read {{name}}',
     close: 'Close',
-    showBack: 'Turn it over',
-    showFront: 'Turn it back',
+    showBack: 'Look at the other side',
+    showFront: 'Back to the side in play',
+    spoiler: {
+      title: 'Look at the other side of {{name}}?',
+      back: 'Its back tells what happens when it advances. Look only if the game tells you to, or if you do not mind spoilers.',
+      revealed:
+        'Its revealed side stays hidden until an investigator enters it. Look only if the game tells you to, or if you do not mind spoilers.',
+    },
     arkhamDb: 'Open on ArkhamDB',
     picture: { front: 'The front of {{name}}', back: 'The back of {{name}}' },
     type: {
@@ -1763,6 +1799,10 @@ export const appTexts = {
     reliance: 'Helpers',
     relianceNote:
       "New games and campaigns start with this. A game's own log changes it for that game alone.",
+    changesShown: 'What the game did',
+    changesShownModes: { pinned: 'Pinned to the table', page: 'On a page' },
+    changesShownNote:
+      'Pinned, each change shows for a few seconds on a note beside the card or investigator it changed, and a tap on a note opens the whole page. On a page, it waits for Done.',
     pagesClose: 'What the game did closes by itself',
     pageClosings: { never: 'Never', after10: 'After 10 s', after30: 'After 30 s' },
     pagesCloseNote:
@@ -1771,6 +1811,11 @@ export const appTexts = {
     smallPagesModes: { blockBoard: 'Show as page', leaveBoardFree: 'Show as notification' },
     smallPagesNote:
       'A move, a refused action or what the game did can show as a notification at the foot of the map, leaving the board free to play on. Jobs at the table, cards drawn and questions always come over the board.',
+    story: 'Story',
+    storyText: 'Story passages',
+    storyTexts: { name: 'Name the passage', guide: 'Show it from the official guide' },
+    storyTextNote:
+      'The app shows each resolution’s story text from the campaign guide Fantasy Flight Games publishes, which it downloads to this device the first time (about 25 MB per campaign) and keeps for offline play. So far for The Forgotten Age; other campaigns name the passage to read.',
     chaosDrawNote:
       'With your own bag the skill test shows no Draw button, only your total to hold against the token you draw.',
     tokenSet: 'Token set',
@@ -1792,6 +1837,14 @@ export const appTexts = {
     screenModes: { stayOn: 'Stays on', deviceTimeout: 'Dims as the device sets' },
     screenNote:
       'Keeps the screen from dimming and locking on the game board and the campaign, so they stay in sight between turns.',
+    investigatorPlace: 'Investigators',
+    investigatorPlaces: {
+      fit: 'Where the map leaves room',
+      foot: 'At the bottom',
+      side: 'On the right',
+    },
+    investigatorPlaceNote:
+      'Where the investigator and the turn buttons stand on a tablet or computer held sideways. Upright, they always stand at the bottom.',
     languages: {
       en: 'English',
       de: 'Deutsch',
@@ -1832,6 +1885,8 @@ export const appTexts = {
       goesBackUnnamed: "Can't connect: it goes back and no one moves",
     },
     chooseCosmosNeighbour: 'Next to which location does {{card}} connect?',
+    chooseLocationToFlood: 'The tide rises: which location of this row floods next?',
+    chooseNextInLine: 'Which location comes next in the line, from the left?',
     choosePlaceBeside:
       "Too few cards left: where next to {{card}} does the deck's top location go?",
     placeBeside: {
@@ -1875,6 +1930,7 @@ export const appTexts = {
     evade: 'Evade {{card}}',
     cardTest: 'Test for {{card}}',
     chooseSkill: '{{card}}: which skill do you test?',
+    spendKey: '{{card}}: which key do you spend?',
     spendCluesAtRoundEnd: 'The round ends: spend the clues to advance the act?',
     spendClues: 'Spend the clues and advance',
     keepClues: 'Keep the clues',
@@ -2006,17 +2062,69 @@ export const appTexts = {
     newEntryHint: 'Write an entry…',
     write: 'Write',
     startTally: 'Tally',
-    writeIn: 'Write in',
+    newName: 'New name on {{sheet}}',
+    newNameHint: 'Add a name…',
+    note: 'Note',
+    noteOn: 'Note on {{sheet}}',
+    tableNote: 'Table note',
+    tableNoteOn: 'Table note on {{sheet}}',
+    tableNoteLine: 'New line on the table note on {{sheet}}',
+    tableNoteWords: 'Table note on {{sheet}}: {{lines}}',
+    tableNoteEmpty: 'Table note on {{sheet}} cleared',
+    addLine: 'Add',
+    takeOff: 'Take “{{line}}” off the note',
     fallen: 'Killed and Insane Investigators',
     fallenAs: '{{name}} – {{fate}}',
     chaosBag: 'Chaos Bag',
   },
+  campaignHistory: {
+    title: 'Campaign log history',
+    open: 'History',
+    started: 'The campaign begins on {{difficulty}} with {{names}}.',
+    byHand: 'Changed by hand',
+    begins: 'The campaign begins',
+    resolution: '{{scenario}}, Resolution {{n}}',
+    noResolution: '{{scenario}}, no resolution',
+    interlude: 'Interlude: {{name}}',
+    xpEach: '{{names}} each earn {{count}} experience',
+    xpFrom: '{{earned}}: {{parts}}',
+    parts: {
+      victory_one: '{{count}} victory point ({{cards}})',
+      victory_other: '{{count}} victory points ({{cards}})',
+      victoryCard: '{{card}} {{points}}',
+      perCard: '{{count}} for the cards the resolution counts',
+      printed: '{{count}} from the resolution',
+    },
+    xpLost: '{{name}} loses {{count}} experience',
+    xpSpent: '{{name}} spends {{count}} experience',
+    xpUnspent: '{{name}} takes back {{count}} spent experience',
+    traumaHealed: {
+      physical: '{{name}} loses {{count}} physical trauma',
+      mental: '{{name}} loses {{count}} mental trauma',
+    },
+    alive: '{{name}} is alive again',
+    replaced: '{{by}} takes the place of {{name}}',
+    left: '{{name}} leaves the campaign',
+    joined: '{{name}} joins the campaign',
+    played: '{{scenario}} is done: {{outcome}}',
+    replayed: '{{scenario}} is to be played again',
+    position: 'The next scenario is now {{scenario}}',
+    order: 'The scenarios ahead: {{names}}',
+    removed: 'Struck from the log: {{note}}',
+    ended: 'The campaign is over',
+  },
   interlude: {
     kicker: 'Interlude',
     read: 'Read the interlude {{name}} aloud from the campaign guide.',
+    readSection: 'Read {{heading}} aloud from page {{page}} of the campaign guide.',
     readOn: 'Read on in the interlude, then answer as the investigators decide.',
     title: 'Into the campaign log',
     begin: 'Read the interlude {{name}}',
+  },
+  storyPassage: {
+    source: '{{campaign}} campaign guide, page {{page}}.',
+    sourcePages: '{{campaign}} campaign guide, pages {{first}}–{{last}}.',
+    copyright: 'Story text © Fantasy Flight Games, loaded from their website.',
   },
   resolution: {
     inLog: {
@@ -2091,6 +2199,15 @@ export const appTexts = {
       'The campaign log refused these changes, so nothing was written. Check the choices and try again.',
     later: 'Not yet',
     write: 'Write into the log',
+    sum: {
+      heading: 'Experience',
+      emptyDisplay: 'No cards in the victory display',
+      victory: 'Victory points',
+      printed: 'Bonus from the resolution',
+      perCard: 'For the cards the resolution counts',
+      plus: '+{{count}}',
+      total: 'Experience each',
+    },
   },
   nextScenario: {
     replace: {
@@ -2143,6 +2260,9 @@ export const appTexts = {
       chaosTokensRemoved: 'All {{tokens}} tokens leave the chaos bag for the campaign',
       keysSetAside: '{{keys}} tokens from the collection are set aside as keys',
       colouredKeysSetAside: 'The {{keys}} keys are set aside face up',
+      keysTakenByChoice_one: 'An investigator of your choice takes control of the {{keys}} key',
+      keysTakenByChoice_other:
+        'For each of the {{keys}} keys, an investigator of your choice takes control of it',
       keysSetAsideFaceDown:
         'The {{keys}} keys are set aside face down, shuffled so nobody knows which is which',
       startClues_one: 'Each investigator begins with {{count}} clue',

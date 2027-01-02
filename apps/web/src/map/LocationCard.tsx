@@ -15,7 +15,7 @@ import {
 import { useCardPicture } from '../catalog/cardImages';
 import { printedLength, printedText } from '../catalog/cardText';
 import { useCardTexts } from '../catalog/cardTexts';
-import { sideTextOf } from '@arkham/carddata';
+import { sideTextOf, type CardSide } from '@arkham/carddata';
 import { useDoubleTap } from '../screens/useDoubleTap';
 import { CardPatterns } from './CardPatterns';
 import { Shroud } from './LocationTile';
@@ -28,6 +28,14 @@ import './location_card.css';
  * since plain HTML cannot measure ahead whether it fits, as the printed cards do by tighter setting.
  */
 const LONG_TEXT = 200;
+
+/**
+ * The side of `location`'s card that lies face up: the front once revealed, the back (its
+ * unrevealed side) before, which the dialogs about it show first.
+ */
+export function sideInPlay(location: Pick<LocationView, 'revealed'>): CardSide {
+  return location.revealed ? 'front' : 'back';
+}
 
 /**
  * A location drawn as its portrait card, in scan units, as the location details show it beside
@@ -59,7 +67,7 @@ export function LocationCard({
   const texts = useCardTexts(card.code);
   const tap = useDoubleTap<SVGSVGElement>((element) => onDoubleTap?.(element));
   const { width, height } = PORTRAIT_SCAN;
-  const text = sideTextOf(texts, location.revealed ? 'front' : 'back');
+  const text = sideTextOf(texts, sideInPlay(location));
   const victory = location.revealed ? location.victory : undefined;
   const face = LOCATION_CARD_FACE;
 

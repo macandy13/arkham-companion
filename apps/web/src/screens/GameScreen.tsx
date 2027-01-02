@@ -11,6 +11,7 @@ import {
   gameId as toGameId,
   type InstanceId,
   type InvestigatorId,
+  type Rejection,
 } from '@arkham/engine';
 import { noticeOf, type AppState } from '../state/app_state';
 import { useCatalog, type CatalogSource } from '../catalog/useCatalog';
@@ -33,7 +34,9 @@ import { printedReferenceOf } from './ScenarioStatus';
 import { GameStatus } from './GameStatus';
 import { MapPickStrip } from './MapPickStrip';
 import { MapStrip } from './MapStrip';
+import { RefusalNote } from './RefusalNote';
 import { RefusalPage } from './RefusalPage';
+import { usePressedControl } from './usePressedControl';
 import { ResolutionPrompt } from '../campaign/ResolutionPrompt';
 import { useJustDrawn } from '../encounter/justDrawn';
 import { closingSeconds, loadSettings } from '../settings/settings';
@@ -106,12 +109,15 @@ export function GameScreen({
   const [shownInvestigator, setShownInvestigator] = useState<InvestigatorId>();
   // Read once: the setting changes only on the Settings screen, which the board is left for.
   const [closesAfter] = useState(() => closingSeconds(loadSettings().pagesClose));
-  const [{ smallPages }, updateSettings] = useSettings();
+  const [{ smallPages, changesShown, investigatorPlace }, updateSettings] = useSettings();
   const freeBoard = {
     free: smallPages === 'leaveBoardFree',
     onFree: (free: boolean) =>
       updateSettings({ smallPages: free ? 'leaveBoardFree' : 'blockBoard' }),
   };
+  const pressed = usePressedControl();
+  // The refusal whose pressed control no longer shows, told on its page instead of a note.
+  const [pagedRefusal, setPagedRefusal] = useState<Rejection>();
   // The pawn's last dragged move, with the log's length right after it (`StepPages`' `moved`).
   const [dragged, setDragged] = useState<{ move: DraggedMove; entries: number }>();
   const boardElement = useRef<HTMLDivElement>(null);
@@ -214,7 +220,7 @@ export function GameScreen({
                   id="board"
                   ref={boardElement}
                   data-view={detailTarget?.row}
-                  data-controls={phone ? undefined : controlsPlace(board, room)}
+                  data-controls={phone ? undefined : controlsPlace(board, room, investigatorPlace)}
                   data-spawning={mapPick.spawning ? true : undefined}
                 >
                   <GameHeader
@@ -350,10 +356,12 @@ export function GameScreen({
                     picking={open.picking !== undefined}
                     closesAfter={closesAfter}
                     freeBoard={freeBoard}
+                    pinned={changesShown === 'pinned'}
                     {...(readBefore.reads && {
                       ...(readBefore.before &&
                         readBefore.before.lines.length > 0 && { before: readBefore.before }),
                       locationsBefore: readBefore.locationsBefore,
+                      tasksBefore: readBefore.tasksBefore,
                       onReadBefore: readBefore.onRead,
                     })}
                     {...(drawnAnswer !== undefined && {
@@ -368,6 +376,7 @@ export function GameScreen({
                     onDismissLocations={() => store.getState().dismissNotice('newLocations')}
                     {...(draggedNow && {
                       moved: {
+                        to: draggedNow.to,
                         text: t('moveNotice.moved', {
                           name: board.investigator(draggedNow.investigator).name,
                           location: board.location(draggedNow.to).name,
@@ -395,14 +404,23 @@ export function GameScreen({
                       onCancel={() => store.getState().cancelPick()}
                     />
                   )}
-                  {open.rejection && (
-                    <RefusalPage
-                      freeBoard={freeBoard}
-                      rejection={open.rejection}
-                      board={board}
-                      onDismiss={() => store.getState().dismissRejection()}
-                    />
-                  )}
+                  {open.rejection &&
+                    (changesShown === 'pinned' && pagedRefusal !== open.rejection ? (
+                      <RefusalNote
+                        rejection={open.rejection}
+                        board={board}
+                        pressed={pressed}
+                        onDismiss={() => store.getState().dismissRejection()}
+                        onUnpinnable={() => setPagedRefusal(open.rejection)}
+                      />
+                    ) : (
+                      <RefusalPage
+                        freeBoard={freeBoard}
+                        rejection={open.rejection}
+                        board={board}
+                        onDismiss={() => store.getState().dismissRejection()}
+                      />
+                    ))}
                 </div>
               </DecisionHostContext.Provider>
             </InvestigatorClassContext>

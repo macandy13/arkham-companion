@@ -25,6 +25,7 @@ import {
   whenTokensOnSelf,
   encounterSetCode,
   exploreAction,
+  layLocationsInLine,
   explorationDeck,
   mapId,
   move,
@@ -233,9 +234,16 @@ function relicKeeper(chamberOfTime: CardCode): RelativeInvestigator {
 /**
  * Acts 1 and 2, whose rules name the Chamber of Time: act 1's reverse side shuffles the set-aside
  * chamber into the exploration deck, and act 2's clues are spent there. Return to The Doom of
- * Eztli plays the same acts with its new Chamber of Time.
+ * Eztli plays the same acts with its new Chamber of Time and Entryway. Act 2's reverse side hands the
+ * relic over and lays the locations out in a line from the chamber to the entryway, by their doom.
  */
-export function templeActs(chamberOfTime: CardCode): CardStats[] {
+export function templeActs({
+  chamberOfTime,
+  entryway,
+}: {
+  chamberOfTime: CardCode;
+  entryway: CardCode;
+}): CardStats[] {
   return [
     build.act({
       code: codes.intoTheRuins,
@@ -257,7 +265,14 @@ export function templeActs(chamberOfTime: CardCode): CardStats[] {
       spentAt: chamberOfTime,
       actions: [exploreAction()],
       abilities: [
-        whenAdvanced(move(onlyCopy(codes.relicOfAges), playAreaOf(relicKeeper(chamberOfTime)))),
+        whenAdvanced(
+          move(onlyCopy(codes.relicOfAges), playAreaOf(relicKeeper(chamberOfTime))),
+          layLocationsInLine({
+            left: onlyCopy(chamberOfTime),
+            right: onlyCopy(entryway),
+            fewestFirst: 'doom',
+          }),
+        ),
       ],
     }),
   ];
@@ -320,13 +335,13 @@ const escapeTheRuinsAbilities: Ability[] = [
  * hasn't resigned as it advances, the acts' clue spends (act 2's only at the Chamber of Time), act
  * 1's reverse side, which shuffles the set-aside Chamber of Time into the exploration deck and asks
  * about chalk (its Vengeance 1 counts once it is in the victory display), act 2's reverse side
- * giving the Relic of Ages to an investigator in the Chamber of Time, act 3's +1 evade for each
+ * giving the Relic of Ages to an investigator in the Chamber of Time and laying the locations out
+ * in a line by their doom (from then on act 3 connects each location only to its neighbours in the
+ * line), act 3's +1 evade for each
  * Serpent enemy while 3 or more vengeance points are in the victory display, act 3's objective and
  * its back's resolution as the last investigator leaves, the Harbinger retaliating while
  * exhausted, and its resource after each successful attack or evasion, with its vanishing (set
- * aside with its damage) at 2 per investigator. By hand, from the cards' details: act 2's reverse
- * side laying the locations out in a line with Reposition (from then on act 3 connects each
- * location only to its neighbours in the line), the locations' forced abilities but those of
+ * aside with its damage) at 2 per investigator. By hand, from the cards' details: the locations' forced abilities but those of
  * Burial Pit, Ancient Hall, Grand Chamber, Secret Passage, Chamber of Time and Underground Ruins
  * (whose vengeance also counts while an enemy is there).
  */
@@ -347,13 +362,13 @@ const doomOfEztliOwnCardDefs: readonly CardStats[] = [
     // "Each investigator who has not resigned is defeated", so the game ends without a resolution.
     abilities: [whenAdvanced(defeatEachInvestigator())],
   }),
-  ...templeActs(codes.chamberOfTime),
+  ...templeActs(codes),
   {
     ...build.act({ code: codes.escapeTheRuins, name: 'Escape the Ruins', stage: 3 }),
     abilities: escapeTheRuinsAbilities,
     // Act 2's back: "Until the end of the scenario, ignore all location connections. Instead, each
     // location is connected to each location to its left and right." Act 3 stays in play until
-    // the scenario ends, so it carries that lasting effect; the players lay the line out in one
+    // the scenario ends, so it carries that lasting effect; act 2's back lays the line out in one
     // row of the map, so its row is the line.
     connections: { link: 'sameRow', replacesPrinted: true },
     // "While there are 3 or more vengeance points in the victory display, each [[Serpent]] enemy

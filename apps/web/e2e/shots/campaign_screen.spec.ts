@@ -1,5 +1,11 @@
 import { expect, SAME_ON_A_PHONE, test } from '../fixtures/test';
 import { stepInvestigatorCounter } from '../fixtures/counter_bubble';
+import {
+  fakeGuardian,
+  fakeSeeker,
+  gatheringWonSteps,
+  openStoredCampaignSteps,
+} from '../fixtures/saved_campaigns';
 import { startCampaign } from '../fixtures/wizard';
 
 // Situations on the campaign log, each photographed as it ends; corner cases are in
@@ -28,6 +34,52 @@ test('the game log of The Gathering, read from the campaign log', async ({ page,
   await page.getByRole('button', { name: 'Game log of The Gathering' }).click();
 
   await expect(log).toContainText('The scenario begins');
+});
+
+test('the history of the campaign log, with the victory points behind The Gathering’s experience', async ({
+  page,
+  pictureOf,
+}) => {
+  const history = page.getByRole('dialog', { name: 'Campaign log history' });
+  pictureOf(history);
+  await openStoredCampaignSteps(page, 'Sunday with Kim', (id) =>
+    gatheringWonSteps(id, [fakeSeeker, fakeGuardian]),
+  );
+
+  await page.getByRole('banner').getByRole('button', { name: 'Menu' }).click();
+  await page.getByRole('button', { name: 'History' }).click();
+
+  await expect(history).toContainText(
+    'Fake Seeker, Fake Guardian each earn 6 experience: 4 victory points (Ghoul Priest 2, Attic 1, Cellar 1) + 2 from the resolution',
+  );
+});
+
+test('a table note stuck on Cultists Who Got Away, beside a name the players wrote', async ({
+  page,
+  pictureOf,
+}) => {
+  const away = page.getByRole('region', { name: 'Cultists Who Got Away' });
+  pictureOf(away);
+  await startCampaign(page, 'Fake Seeker');
+  await page.goto('/#/');
+  await page.getByRole('button', { name: /^More for / }).click();
+  await page.getByRole('button', { name: 'Read the log' }).click();
+
+  await away
+    .getByRole('textbox', { name: 'New name on Cultists Who Got Away' })
+    .fill('Herman Collins');
+  await away.getByRole('button', { name: 'Write' }).click();
+  await away.getByRole('button', { name: 'Note on Cultists Who Got Away' }).click();
+  const line = away.getByRole('textbox', {
+    name: 'New line on the table note on Cultists Who Got Away',
+  });
+  await line.fill('Ruth fled towards the docks');
+  await line.press('Enter');
+  await away.getByRole('button', { name: 'Note on Cultists Who Got Away' }).click();
+
+  await expect(
+    away.getByRole('complementary', { name: 'Table note on Cultists Who Got Away' }),
+  ).toHaveText(/Ruth fled towards the docks/);
 });
 
 test('the resolution of a game its only investigator lost to horror', async ({
@@ -161,4 +213,40 @@ test('the campaign notes with a line and a tally the players wrote on the log pa
   // The written notice slides away after OK; the picture waits until it is gone.
   await expect(page.getByRole('button', { name: 'Undo' })).toBeHidden();
   await expect(notes.getByRole('button', { name: 'Doubt: 1, change' })).toBeVisible();
+});
+
+test("The Forgotten Age's investigator column, its supplies on a line of their own", async ({
+  page,
+  pictureOf,
+  isMobile,
+}) => {
+  test.skip(isMobile, SAME_ON_A_PHONE);
+  const investigators = page.locator('#campaign-investigators');
+  pictureOf(investigators);
+  await page.goto('/#/new');
+  await page.getByRole('link', { name: 'New campaign' }).click();
+  await page.getByRole('radio', { name: 'The Forgotten Age', exact: true }).click();
+  await page.getByRole('button', { name: 'Next: Setup' }).click();
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page
+    .getByRole('list', { name: 'Investigators' })
+    .getByRole('button', { name: /Fake Seeker/ })
+    .click();
+  await page.getByRole('button', { name: 'Select', exact: true }).click();
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('button', { name: 'Start game' }).click();
+  await page.getByRole('button', { name: 'Read the interlude Prologue' }).click();
+  await page
+    .getByRole('dialog', { name: 'Prologue' })
+    .getByRole('button', { name: 'Next' })
+    .click();
+  const shop = page.getByRole('dialog', { name: 'Into the campaign log' });
+  for (const supply of ['Canteen', 'Compass', 'Binoculars']) {
+    await shop.getByRole('checkbox', { name: new RegExp(`^${supply}`) }).check();
+  }
+  await page.getByRole('button', { name: 'Write into the log' }).click();
+  // Writing the interlude leaves the page scrolled down to the next scenario's button.
+  await investigators.scrollIntoViewIfNeeded();
+
+  await expect(investigators).toContainText('Canteen');
 });

@@ -1,6 +1,6 @@
 // A path, not a package: digest.yml runs the CLI with plain node, without an install.
 import { ownerApprovedHead, type SubmittedReview } from '../../pr_facts/src/owner_review.ts';
-import { escapeHtml } from './highlight.ts';
+import { escapeHtml } from '../../util/src/string.ts';
 import { PAGE_CSS } from './page_assets.ts';
 import { inline, splitTitle } from './tour_input.ts';
 import { parseTour } from './tour.ts';

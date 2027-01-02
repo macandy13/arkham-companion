@@ -15,8 +15,11 @@
  *   pnpm playtest --shard 2/4            plays only every 4th run from the 2nd (and so the
  *                                        campaigns and committed records), so 4 processes split
  *                                        one seed's runs between the cores
- *   pnpm playtest --style wild           plays only runs of that play style (`realistic` or
- *                                        `wild`; both by default, by their shares)
+ *   pnpm playtest --style wild           plays only runs of that play style (`realistic`,
+ *                                        `shortcut`, `wild` or `superman`; all by default, by
+ *                                        their shares); `--style superman` shows by the
+ *                                        resolutions it prints which ones play can reach
+ *   pnpm playtest --scenario <id>        plays only games of that scenario (`the-gathering`)
  *   pnpm playtest --nightly              also writes `summary.md` (the job summary, with the
  *                                        statistics) and `findings.json` (one `NightlyFinding` per
  *                                        signature, for the issues) to the output directory,
@@ -37,6 +40,7 @@ import { join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import Anthropic from '@anthropic-ai/sdk';
+import { scenarioId, type ScenarioId } from '@arkham/engine';
 import { formatBaseline, playBaseline, type BaselineGame, type BaselinePlayer } from './baseline';
 import { claudeChooser, type ClaudeUsage } from './claude_player';
 import { campaignRunsFrom, playCampaign } from './campaign_run';
@@ -57,7 +61,7 @@ import { PLAY_STYLE_NAMES, runsFrom, inShard, type PlayStyle } from './run';
 import { describeStep } from './steps';
 import { findingReport, gameExport, gameExportPath, reportPath } from './report';
 import { shrink } from './shrink';
-import { gameStatistics, statisticsReport } from './statistics';
+import { gameStatistics, resolutionCoverage, statisticsReport } from './statistics';
 import { formatSummary, summarise } from './summary';
 
 const { values } = parseArgs({
@@ -107,13 +111,15 @@ function playGames(): number {
       `Campaign ${run.campaign}, seed ${run.seed}: stopped replaying ${stoppedReplaying}`,
     );
   const results = [
-    ...runsFrom(seed, games, styles(values.style))
+    ...runsFrom(seed, games, styles(values.style), scenarioNamed(values.scenario))
       .filter(shard)
       .map((run) => checkRun(run)),
     ...campaigns.flatMap(({ games: played }) => played),
   ];
   const summary = summarise(results);
+  const statistics = results.map((result) => gameStatistics(result));
   console.log(`Play tester, seed ${seed}\n${formatSummary(summary)}`);
+  console.log(`Resolutions by scenario:\n${resolutionCoverage(statistics)}`);
   const tester = testerVersion();
   const failing = results.flatMap((result) =>
     result.finding ? [recordOf(shrink(result), tester)] : [],
@@ -133,10 +139,9 @@ function playGames(): number {
     const findings = nightlyFindings(written);
     const comeBackFiles = comeBack.map(({ file }) => file);
     mkdirSync(out, { recursive: true });
-    const statistics = statisticsReport(results.map((result) => gameStatistics(result)));
     writeFileSync(
       join(out, 'summary.md'),
-      `${nightlySummary(seed, summary, findings, comeBackFiles)}\n\n${statistics}`,
+      `${nightlySummary(seed, summary, findings, comeBackFiles)}\n\n${statisticsReport(statistics)}`,
     );
     writeFileSync(join(out, 'findings.json'), JSON.stringify(findings, undefined, 2));
   }
@@ -219,6 +224,11 @@ function replayRecord(path: string): number {
     `${now.reproduced ? 'Reproduced' : 'Today it fails differently'}: ${now.finding.check} at step ${now.finding.step}\n${now.finding.message}`,
   );
   return 1;
+}
+
+/** The scenario `--scenario` names, or every one when none is named. */
+function scenarioNamed(named: string | undefined): readonly ScenarioId[] | undefined {
+  return named === undefined ? undefined : [scenarioId(named)];
 }
 
 /** The play style `--style` names, or all of them; fails for a style the tester does not have. */

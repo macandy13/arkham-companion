@@ -397,6 +397,15 @@ export function playSpreadingFlames(start: CampaignLog): CampaignLog {
   // from Resolution 1, then 1 more and 1 physical trauma from Resolution 2.
   const proposal = campaign.proposeResolution(ctx, table.state, spreadingFlamesResolutions);
   const both = [rolandBanks.code, daisyWalker.code];
+  const servantAndClearedLocations = {
+    printed: 3,
+    victory: [
+      { card: SPREADING_FLAMES_CODES.servantOfFlame, points: 2 },
+      { card: SPREADING_FLAMES_CODES.scienceHall, points: 1 },
+      { card: SPREADING_FLAMES_CODES.orneLibrary, points: 1 },
+    ],
+    perCard: 0,
+  };
   const flag = (key: string, value: boolean) => ({
     kind: 'command',
     command: { type: 'RecordStory', key, value: { kind: 'flag', value } },
@@ -412,7 +421,10 @@ export function playSpreadingFlames(start: CampaignLog): CampaignLog {
       })),
     },
     { kind: 'byHand', textKey: 'scenario.spreadingFlames.resolution.earnArmitage' },
-    ...both.map((code) => ({ kind: 'command', command: { type: 'AwardXp', code, amount: 7 } })),
+    ...both.map((code) => ({
+      kind: 'command',
+      command: { type: 'AwardXp', code, amount: 7, from: servantAndClearedLocations },
+    })),
     flag(ASH_STORY.savedMiskatonicUniversity, true),
     ...both.map((code) => ({ kind: 'command', command: { type: 'AwardXp', code, amount: 1 } })),
     ...both.map((code) => ({

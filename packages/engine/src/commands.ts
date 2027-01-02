@@ -1,4 +1,4 @@
-import type { Key, KeyPlace } from './keys';
+import type { Key, KeyColour, KeyPlace } from './keys';
 import type { Barriers } from './barriers';
 import type { FloodChange, FloodLevel } from './flood';
 import type { KeyOnLocation, SetupRecord } from './setup_steps';
@@ -65,6 +65,7 @@ export type Command = AskedByCard &
     | PutColumnAhead
     | SetAsideRoadBehind
     | MoveLocationOnMap
+    | LayLocationsInLine
     | PlaceEmptySpace
     | RemoveEmptySpace
     | RemoveLocation
@@ -95,6 +96,7 @@ export type Command = AskedByCard &
     | Advance
     | BecomeActAndAgenda
     | ReplaceStageDeck
+    | OpenStageDeck
     | SkipToStage
     | FlipBackOver
     | ResetDeck
@@ -117,6 +119,8 @@ export type Command = AskedByCard &
     | DrawCard
     | DrawEncounterCards
     | EngageEnemy
+    | CaptureInvestigator
+    | FreeInvestigator
     | DisengageEnemy
     | GainSurge
     | BlankCard
@@ -136,6 +140,7 @@ export type Command = AskedByCard &
     | DefeatEnemy
     | ExhaustCard
     | ChangeFloodLevel
+    | RaiseBottommostFloods
     | ChangeBarriers
     | EnterVehicle
     | LeaveVehicle
@@ -259,6 +264,11 @@ export interface StartScenario {
    * (`SetAsideKeysStep.oneOn`), face up the others (`SetAsideKeysStep.on`).
    */
   keysOn?: readonly KeyOnLocation[];
+  /**
+   * Those of `keys` an investigator of the players' choice takes as the game starts
+   * (`SetAsideKeysStep.takenByChoice`): the game opens with a question to the group per key.
+   */
+  keysTakenByChoice?: readonly KeyColour[];
   /** The barriers between locations in play as the game starts (`PlaceBarriersStep`). */
   barriers?: readonly Barriers[];
   /** The counters the scenario card starts with (`StartCounterStep`), in setup order. */
@@ -448,7 +458,7 @@ export interface SetAsideRoadBehind {
 
 /**
  * Moves the location `locationId`, in play on a map, to the free layout cell `at` of the same map
- * ("Move the placement of each location to form a straight line", The Doom of Eztli's act 2): only
+ * by hand (a card that moves them all does it with `LayLocationsInLine`): only
  * where the map draws it changes, so its tokens, attachments and the pieces there go with it.
  * Connections follow the printed symbols and the declared edges, not the layout, so they stay
  * unless a card connects adjacent locations (`ConnectionRule` `adjacent`). A cell another location
@@ -459,6 +469,26 @@ export interface MoveLocationOnMap {
   type: 'MoveLocationOnMap';
   locationId: InstanceId;
   at: GridCell;
+}
+
+/**
+ * "Move the placement of each location to form a straight line, with the Chamber of Time on the
+ * left and the Entryway on the right. Each other location is placed from left to right in between
+ * these two locations, in order of how much doom is on them, from lowest to highest (in the event
+ * of a tie, you may decide the order)" (The Doom of Eztli's act 2): every location of `left`'s map
+ * goes into one row, `left` first, `right` last, and the others between them, those with the
+ * fewest `fewestFirst` tokens leftmost. The lead picks the next one among equally many, one at a
+ * time. Like `MoveLocationOnMap`, only where the map draws them changes. Produces a
+ * `LayoutCellSet` per location once the order is settled. Nothing unless `left` and `right` are
+ * in play on one map, so an act the players advance without one of them still advances.
+ */
+export interface LayLocationsInLine {
+  type: 'LayLocationsInLine';
+  left: InstanceId;
+  right: InstanceId;
+  fewestFirst: TokenKind;
+  /** The locations between the two whose places are settled, from the left; set by the lead's picks. */
+  settled?: readonly InstanceId[];
 }
 
 /**
@@ -1428,12 +1458,30 @@ export interface ReplaceStageDeck {
 }
 
 /**
- * "If it is act 1a, skip directly to act 2a" (Sealed Passage): the first card of `deck` with the
- * printed stage number `stage` becomes current. The current card, its tokens back to the pool, and
- * any between leave the game without turning to their reverse sides, as nothing advances; the later
- * cards stay in the deck. Changes nothing when that stage is current already or lies behind it.
- * Produces `TokensChanged` for the current card's tokens, `CardMoved` for each card leaving, then
- * `CurrentCardChanged`.
+ * "Put the set-aside City of the Deep (v.II) into play next to the current act. It provides a new
+ * alternate objective" (Into the Maelstrom's Flashback XIV): `with`, a set-aside card of the deck's
+ * type, becomes the current card of the further deck `number`, which holds no card yet, beside the
+ * decks in play. Its abilities run like any current card's, and the scenario goes on while any deck
+ * of that kind has a card (`completeAdvance`). Produces the card's `CardMoved` onto the deck, a
+ * `CardFlipped` if it lay face down, then `CurrentCardChanged`.
+ */
+export interface OpenStageDeck {
+  type: 'OpenStageDeck';
+  deck: StageDeck;
+  number: DeckNumber;
+  with: InstanceId;
+}
+
+/**
+ * "If it is act 1a, skip directly to act 2a" (Sealed Passage), "Advance the agenda directly to
+ * agenda 2a (do not resolve agenda 1b)" (A Light in the Fog's act 1b): the first card of `deck`
+ * with the printed stage number `stage` becomes current. The current card and any between leave the
+ * game without turning to their reverse sides; the later cards stay in the deck. A skipped act's
+ * tokens go back to the pool. A skipped agenda still advances, so the doom on each card in play is
+ * removed as on any agenda advance (`doomRemoval`) and the agenda hands on the doom it keeps
+ * (`OnAdvance.passesOn`, "Move all doom on it to the next agenda"). Changes nothing when that
+ * stage is current already or lies behind it. Produces `TokensChanged` for the tokens removed or
+ * handed on, `CardMoved` for each card leaving, then `CurrentCardChanged`.
  */
 export interface SkipToStage {
   type: 'SkipToStage';
@@ -1680,14 +1728,25 @@ export interface UncoverLocation {
  * Puts `key` at `to`: set aside at setup, on a card ("place the [skull] key on …"), or under an
  * investigator's control, as a card effect or the players by hand say. With `RandomKey`, one of
  * the set-aside keys picked with the game's RNG ("place 1 random set-aside key on it"), nothing
- * when none is set aside. Produces `KeyMoved`, after a random pick's `PickedAtRandom`; rejected for
- * a key the scenario has none of when `to` is not set aside (`keyNotThere`), and for a card not in
- * play or an investigator out of the game.
+ * when none is set aside; with `HeldKeys`, each key an investigator controls, nothing when they
+ * control none. Produces `KeyMoved` (one per key), after a random pick's `PickedAtRandom`;
+ * rejected for a key the scenario has none of when `to` is not set aside (`keyNotThere`), and for
+ * a card not in play or an investigator out of the game.
  */
 export interface MoveKey {
   type: 'MoveKey';
-  key: Key | RandomKey;
+  key: Key | RandomKey | HeldKeys;
   to: KeyPlace;
+}
+
+/**
+ * The keys `MoveKey` takes from an investigator: each one `heldBy` controls ("place each of your
+ * keys on Holding Cells", A Light in the Fog), or with `only` just those of them ("if you control
+ * the black or red keys, place each one you control on the current act").
+ */
+export interface HeldKeys {
+  heldBy: InvestigatorId;
+  only?: readonly Key[];
 }
 
 /**
@@ -2232,6 +2291,32 @@ export interface ChooseDriver {
 }
 
 /**
+ * "You are captured" (A Light in the Fog: Oceiros Marsh's attack, Taken Captive, agenda 2's back):
+ * the investigator is removed from their location and placed at `locationId` (Holding Cells,
+ * which the scenario puts into play on the first capture), no move. Their engaged enemies stay
+ * where they were, disengaged, as enemies cannot enter Holding Cells and an enemy is always at a
+ * location, and engage anyone still there; they leave a vehicle they are in. Then they "cannot move, fight, or be engaged"
+ * until freed (`FreeInvestigator`). Produces `EnemyDisengaged` per engaged enemy, `VehicleLeft`,
+ * `InvestigatorCaptured`, then `EnemyEngaged` for those left behind; rejected for an investigator not in the game or a card that is no
+ * location in play.
+ */
+export interface CaptureInvestigator {
+  type: 'CaptureInvestigator';
+  investigatorId: InvestigatorId;
+  locationId: InstanceId;
+}
+
+/**
+ * "Free an investigator who is captured here" (Holding Cells): the investigator is no longer
+ * captured and stays where they are. Produces `InvestigatorFreed`; nothing for one who isn't
+ * captured.
+ */
+export interface FreeInvestigator {
+  type: 'FreeInvestigator';
+  investigatorId: InvestigatorId;
+}
+
+/**
  * Changes the flood level of the location `locationId` (Rules Reference, "Flood Tokens"): one
  * step up or down ("increase its flood level") or to a level ("becomes fully flooded"), as a card
  * effect or the players by hand say. Produces `FloodLevelChanged`; nothing when the level stays
@@ -2242,6 +2327,23 @@ export interface ChangeFloodLevel {
   type: 'ChangeFloodLevel';
   locationId: InstanceId;
   change: FloodChange;
+}
+
+/**
+ * "Find the 4 bottommost locations that can have their flood levels increased. Increase each of
+ * their flood levels" (A Light in the Fog's agendas 3 and 4): of the locations in play on a map's
+ * layout whose flood level can still rise (not fully flooded, not at `CardStats.floodsAtMost`),
+ * the `count` in the lowest layout rows each go up one level, row by row from the bottom. Where a
+ * row holds more of them than are left to pick, the lead investigator picks one at a time among
+ * that row (Rules Reference, "Choices"); `raised` lists the locations the effect has already raised,
+ * which the decision's options carry on. A location off every row (Holding Cells) is never among
+ * them. Produces `FloodLevelChanged` per location, then a `DecisionRequested` for a tie; nothing
+ * when no location can rise.
+ */
+export interface RaiseBottommostFloods {
+  type: 'RaiseBottommostFloods';
+  count: number;
+  raised?: readonly InstanceId[];
 }
 
 /**

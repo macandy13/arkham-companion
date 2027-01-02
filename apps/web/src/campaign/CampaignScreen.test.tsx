@@ -531,6 +531,43 @@ describe('CampaignScreen', () => {
     expect(within(appBar).getByRole('link', { name: 'Back' }).getAttribute('href')).toBe('/');
   });
 
+  it('downloads the campaign from the app bar menu under its title, and closes the menu', async () => {
+    Object.assign(URL, { createObjectURL: vi.fn(() => 'blob:test'), revokeObjectURL: vi.fn() });
+    const downloaded: string[] = [];
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+      this: HTMLAnchorElement,
+    ) {
+      downloaded.push(this.download);
+    });
+    const { gameStore, campaignId } = await storeCampaign(() => []);
+    renderLog(gameStore, `/campaign/${campaignId}`);
+    const appBar = screen.getByRole('banner');
+    await screen.findByRole('heading', { name: 'Night of the Zealot' });
+
+    fireEvent.click(within(appBar).getByRole('button', { name: 'Menu' }));
+    const entries = within(appBar).getByRole('region', { name: 'Zealot – Roland' });
+    fireEvent.click(within(entries).getByRole('button', { name: 'Export' }));
+
+    await waitFor(() => expect(downloaded).toEqual(['Zealot-Roland.arkham.json']));
+    expect(within(appBar).queryByRole('region', { name: 'Zealot – Roland' })).toBeNull();
+    click.mockRestore();
+  });
+
+  it('opens the history of the log from the app bar menu', async () => {
+    const { gameStore, campaignId } = await storeCampaign(() => [
+      { type: 'XpChanged', code: roland, account: 'earned', delta: 2 },
+    ]);
+    renderLog(gameStore, `/campaign/${campaignId}`);
+    const appBar = screen.getByRole('banner');
+    await screen.findByRole('heading', { name: 'Night of the Zealot' });
+
+    fireEvent.click(within(appBar).getByRole('button', { name: 'Menu' }));
+    fireEvent.click(within(appBar).getByRole('button', { name: 'History' }));
+
+    const history = await screen.findByRole('dialog', { name: 'Campaign log history' });
+    expect(history.textContent).toContain('Roland Banks earns 2 experience');
+  });
+
   it('leads its way back to the game whose menu opened it', async () => {
     const { gameStore, campaignId } = await storeCampaign(() => []);
 

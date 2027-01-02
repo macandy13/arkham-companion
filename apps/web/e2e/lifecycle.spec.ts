@@ -95,6 +95,10 @@ test('a game is started, resumed, managed and backed up', async ({ page }) => {
   });
 
   await test.step('The remaining games survive a reload', async () => {
+    // Opening the third game's menu scrolled the list, and after the delete the page is still a
+    // few pixels taller than the screen. The reload restores that scroll only if the list has
+    // loaded by then, so the final picture came out shifted in some runs; from the top it can't.
+    await page.evaluate(() => window.scrollTo(0, 0));
     await page.reload();
     await expect(items).toHaveCount(2);
   });

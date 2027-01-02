@@ -65,6 +65,8 @@ export type Event =
   | FloodLevelChanged
   | VehicleEntered
   | VehicleLeft
+  | InvestigatorCaptured
+  | InvestigatorFreed
   | DriverChosen
   | BarriersChanged
   | ChaosBagChanged
@@ -384,7 +386,8 @@ export interface MapAdded {
 
 /**
  * The location `cardId` is drawn in cell `at` of map `mapId` (`GameMap.layout`).
- * Produced by `PutLocationIntoPlay`, after the location's `CardMoved`, and by `MoveLocationOnMap`.
+ * Produced by `PutLocationIntoPlay`, after the location's `CardMoved`, and by `MoveLocationOnMap`
+ * and `LayLocationsInLine`.
  */
 export interface LayoutCellSet {
   type: 'LayoutCellSet';
@@ -1069,6 +1072,22 @@ export interface VehicleLeft {
   investigatorId: InvestigatorId;
   vehicleId: InstanceId;
   ability?: true;
+}
+
+/**
+ * The investigator was captured and placed at `locationId` (`Investigator.captured`). Produced by
+ * `CaptureInvestigator`.
+ */
+export interface InvestigatorCaptured {
+  type: 'InvestigatorCaptured';
+  investigatorId: InvestigatorId;
+  locationId: InstanceId;
+}
+
+/** The investigator was freed and is no longer captured. Produced by `FreeInvestigator`. */
+export interface InvestigatorFreed {
+  type: 'InvestigatorFreed';
+  investigatorId: InvestigatorId;
 }
 
 /**

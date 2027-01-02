@@ -79,6 +79,33 @@ export type PageClosing = (typeof PAGE_CLOSINGS)[number];
 export const SMALL_PAGES = ['blockBoard', 'leaveBoardFree'] as const;
 type SmallPages = (typeof SMALL_PAGES)[number];
 
+/**
+ * How the play screen tells a step that only changed things (MT.1, `StepPages`' `pinned`): as
+ * notes pinned where each change happened, which close by themselves (`pinned`), or on the step's
+ * page, which waits for Done (`page`).
+ */
+export const CHANGES_SHOWN = ['pinned', 'page'] as const;
+type ChangesShown = (typeof CHANGES_SHOWN)[number];
+
+/**
+ * How the app gives the story passages of the campaign guide (milestone MN): it names the part to
+ * read aloud from the players' own guide (`name`), or shows the passage itself (`guide`), cut out
+ * of FFG's guide PDF, which it downloads to the device the first time (`StoryPassage`). Off by
+ * default, since the download is large.
+ */
+export const STORY_TEXTS = ['name', 'guide'] as const;
+type StoryText = (typeof STORY_TEXTS)[number];
+
+/**
+ * Where the investigators and the turn dock stand on a tablet or computer held sideways
+ * (`controlsPlace`): `fit` lets the app pick the place that costs the map least, `foot` keeps them
+ * along the bottom of the table, `side` in a column on its right. Players pick one to keep the
+ * panel where their eyes expect it, whatever the map's shape. An upright screen and a low one keep
+ * their own place, as the other wouldn't fit.
+ */
+export const INVESTIGATOR_PLACES = ['fit', 'foot', 'side'] as const;
+export type InvestigatorPlace = (typeof INVESTIGATOR_PLACES)[number];
+
 /** The seconds a page closing by itself waits, none for one that waits for Done. */
 export function closingSeconds(closing: PageClosing): number | undefined {
   return { never: undefined, after10: 10, after30: 30 }[closing];
@@ -111,6 +138,9 @@ export interface Settings {
   readonly screen: ScreenMode;
   readonly pagesClose: PageClosing;
   readonly smallPages: SmallPages;
+  readonly changesShown: ChangesShown;
+  readonly storyText: StoryText;
+  readonly investigatorPlace: InvestigatorPlace;
 }
 
 /** Defaults for a fresh device; a dark table because the app is used at a dim one. */
@@ -126,6 +156,9 @@ export const DEFAULT_SETTINGS: Settings = {
   screen: 'stayOn',
   pagesClose: 'never',
   smallPages: 'blockBoard',
+  changesShown: 'pinned',
+  storyText: 'name',
+  investigatorPlace: 'fit',
 };
 
 /**
@@ -179,6 +212,10 @@ function parseSettings(value: unknown): Settings {
     screen: oneOf(SCREEN_MODES, raw.screen) ?? DEFAULT_SETTINGS.screen,
     pagesClose: oneOf(PAGE_CLOSINGS, raw.pagesClose) ?? DEFAULT_SETTINGS.pagesClose,
     smallPages: oneOf(SMALL_PAGES, raw.smallPages) ?? DEFAULT_SETTINGS.smallPages,
+    changesShown: oneOf(CHANGES_SHOWN, raw.changesShown) ?? DEFAULT_SETTINGS.changesShown,
+    storyText: oneOf(STORY_TEXTS, raw.storyText) ?? DEFAULT_SETTINGS.storyText,
+    investigatorPlace:
+      oneOf(INVESTIGATOR_PLACES, raw.investigatorPlace) ?? DEFAULT_SETTINGS.investigatorPlace,
   };
 }
 

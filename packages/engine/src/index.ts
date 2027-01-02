@@ -13,6 +13,7 @@ export * from './modifiers';
 export * from './scopes';
 export * from './restrictions';
 export type { Reminder, ReminderEnd, ReminderHolder, WordedReminder } from './reminders';
+export { isRemembered } from './reminders';
 export type { ReminderTrigger } from './reminders_due';
 export * from './action_costs';
 export type { CostWhileHere } from './costs_while_here';
@@ -29,6 +30,7 @@ export { handle, type CausedEvents } from './handle';
 export { type ChangeCause } from './change_cause';
 export { DEFAULT_RELIANCE, RELIANCES, showsNotice, type Reliance } from './reliance';
 export { changeNotices, noticeKindOf, type ChangeNotice, type NoticeKind } from './change_notices';
+export { noticeOriginOf, noticePlaceOf, type NoticePlace } from './notice_places';
 export { locationsMatching, neighbours, openConnections, shortestPaths } from './board';
 export {
   cardsInZones,
@@ -110,6 +112,7 @@ export type { AssetLimits } from './assets';
 export {
   isKeyColour,
   keyPlace,
+  KEY_COLOURS,
   keysControlledBy,
   keysOnCard,
   sameKeyPlace,
@@ -127,7 +130,7 @@ export {
   type PhaseStop,
   type SkillTestResult,
 } from './play_table';
-export { FLOOD_LEVELS } from './flood';
+export { FLOOD_LEVELS, NEVER_FLOODED } from './flood';
 export type { FloodChange, FloodLevel, FloodedFilter } from './flood';
 export { CommandRejected, type Rejection, type RejectionCode } from './rejection';
 export { execute, type ExecuteResult } from './execute';
@@ -231,7 +234,7 @@ export { checkInvariants } from './invariants';
 export { isUpkeepDraw, PHASE_OF_STEP, PHASE_STEP_TITLES } from './phases';
 export { BASE_ACTIONS_PER_TURN } from './turns';
 export { formatBoard } from './format_board';
-export { victoryPoints } from './victory';
+export { victoryPoints, type VictoryPointCard } from './victory';
 export {
   advanceAct,
   advanceActByYou,
@@ -272,6 +275,7 @@ export {
   afterYouDraw,
   becomeActAndAgenda,
   replaceStageDeck,
+  putIntoPlayNextToCurrent,
   skipToStage,
   resetStageDeck,
   flipBackOver,
@@ -358,6 +362,7 @@ export {
   finishExploration,
   putTopLocationsBeside,
   putColumnAhead,
+  layLocationsInLine,
   setAsideRoadBehind,
   afterALocationIsRevealed,
   randomCard,
@@ -388,6 +393,9 @@ export {
   moveIgnoringBarriers,
   enterVehicle,
   leaveYourVehicle,
+  capture,
+  freeInvestigator,
+  whenAnInvestigatorIsCaptured,
   rememberedOf,
   actDecksInPlay,
   howMany,
@@ -427,8 +435,15 @@ export {
   setForTheGame,
   shuffleEncounterDeck,
   placeRandomKey,
+  placeYourKeysOn,
   placeRandomFaceDownKey,
+  spendKey,
+  spendOneOf,
+  youControlOneOf,
+  keysSpent,
   changeFloodLevel,
+  cannotBeFloodedForTheRestOfTheGame,
+  raiseBottommostFloods,
   placeBreachesOn,
   placeBreachesAtRandom,
   resolveIncursion,
@@ -630,6 +645,7 @@ export type {
   LogCondition,
   LogSection,
   LogFacts,
+  NotedSection,
   PlayedScenario,
   ScenarioOutcome,
   StoryCondition,
@@ -638,6 +654,7 @@ export type {
   StoryWrite,
   TraumaKind,
   XpAccount,
+  XpEarnedFrom,
 } from './campaign/campaign_log';
 export type {
   CampaignDefinition,
@@ -655,6 +672,7 @@ export type {
   StepQuestion,
   StepSource,
   StepTarget,
+  StepWalk,
   SupplyTarget,
 } from './campaign/campaign_step';
 export type { CampaignContext, CampaignExecuteResult } from './campaign/handle_campaign';

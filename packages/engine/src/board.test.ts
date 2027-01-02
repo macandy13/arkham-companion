@@ -482,6 +482,110 @@ describe('a card that connects each location to its neighbours in its row (conne
   });
 });
 
+describe('a card that connects every location of a row to one another (connections wholeRow)', () => {
+  /**
+   * An agenda connecting whole rows: study at column 0, cellar at column 3 and hall at column 6 of
+   * row 0, the attic alone in row 3 below the study.
+   */
+  const rows = () =>
+    newGame()
+      .withAgenda(
+        instanceId('agenda'),
+        blankAgenda('row_agenda', fixed(9), { connections: { link: 'wholeRow' } }),
+      )
+      .withLocation(study, studyCard, { at: { column: 0, row: 0 } })
+      .withLocation(cellar, cellarCard, { at: { column: 3, row: 0 } })
+      .withLocation(hall, hallCard, { at: { column: 6, row: 0 } })
+      .withLocation(attic, atticCard, { at: { column: 0, row: 3 } })
+      .start();
+
+  it.each([
+    { from: study, connected: [cellar, hall] },
+    { from: cellar, connected: [hall, study] },
+    { from: hall, connected: [cellar, study] },
+    { from: attic, connected: [] },
+  ])('connects $from to each other location of its row: $connected', ({ from, connected }) => {
+    const { context, state } = rows();
+
+    expect([...neighbours(context, state, from)].sort()).toEqual(connected);
+  });
+
+  it('keeps the printed connection between the study and the attic below it', () => {
+    const { context, state } = newGame()
+      .withAgenda(
+        instanceId('agenda'),
+        blankAgenda('row_agenda', fixed(9), { connections: { link: 'wholeRow' } }),
+      )
+      .withLocation(study, blankLocation('study', { symbol: 'circle', connectsTo: ['square'] }), {
+        at: { column: 0, row: 0 },
+      })
+      .withLocation(hall, hallCard, { at: { column: 6, row: 0 } })
+      .withLocation(attic, blankLocation('attic', { symbol: 'square', connectsTo: ['circle'] }), {
+        at: { column: 0, row: 3 },
+      })
+      .start();
+
+    expect([...neighbours(context, state, study)].sort()).toEqual([attic, hall]);
+  });
+
+  it('connects the attic to the whole row once a card puts it into play there', () => {
+    const { context, state: initial } = newGame()
+      .withAgenda(
+        instanceId('agenda'),
+        blankAgenda('row_agenda', fixed(9), { connections: { link: 'wholeRow' } }),
+      )
+      .withLocation(study, studyCard, { at: { column: 0, row: 0 } })
+      .withLocation(hall, hallCard, { at: { column: 6, row: 0 } })
+      .withCard(attic, atticCard, setAside)
+      .start();
+
+    const { state } = runFrom(context, initial, [
+      { type: 'PutLocationIntoPlay', locationId: attic, mapId: main, at: { column: 3, row: 0 } },
+    ]);
+
+    expect([...neighbours(context, state, attic)].sort()).toEqual([hall, study]);
+  });
+});
+
+describe('a location connected to each location with a trait (connections toEachWithTrait)', () => {
+  /** The entryway, connected to each Cave; the grotto and the tunnel are Caves, the hall is not. */
+  const entrywayCard = blankLocation('entryway', {
+    connections: { toEachWithTrait: trait('Cave') },
+  });
+  const grottoCard = blankLocation('grotto', { traits: [trait('Cave')] });
+  const tunnelCard = blankLocation('tunnel', { traits: [trait('Cave')] });
+  const entryway = instanceId('entryway');
+  const grotto = instanceId('grotto');
+  const tunnel = instanceId('tunnel');
+
+  it.each([
+    { from: entryway, connected: [grotto] },
+    { from: grotto, connected: [entryway] },
+    { from: hall, connected: [] },
+  ])('connects $from to $connected, the hall without the trait to none', ({ from, connected }) => {
+    const { context, state } = newGame()
+      .withLocation(entryway, entrywayCard, { at: { column: 0, row: 0 } })
+      .withLocation(grotto, grottoCard, { at: { column: 6, row: 6 } })
+      .withLocation(hall, hallCard, { at: { column: 3, row: 0 } })
+      .start();
+
+    expect([...neighbours(context, state, from)].sort()).toEqual(connected);
+  });
+
+  it('connects the entryway to the tunnel, a Cave, once a card puts it into play', () => {
+    const { context, state: initial } = newGame()
+      .withLocation(entryway, entrywayCard, { at: { column: 0, row: 0 } })
+      .withCard(tunnel, tunnelCard, setAside)
+      .start();
+
+    const { state } = runFrom(context, initial, [
+      { type: 'PutLocationIntoPlay', locationId: tunnel, mapId: main, at: { column: 9, row: 9 } },
+    ]);
+
+    expect([...neighbours(context, state, entryway)]).toEqual([tunnel]);
+  });
+});
+
 describe('a scenario whose locations connect to the next column behind and ahead (connectsNextColumns)', () => {
   /**
    * A road: the study alone in column 0 (the rear), the hall and the cellar one above the other in

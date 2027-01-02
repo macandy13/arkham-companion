@@ -221,12 +221,12 @@ test('spawn the set-aside Ghoul Priest in the Attic', async ({ page, pictureOf }
 });
 
 // Journey: the mythos phase places the agenda's third doom and asks whether it advances; the
-// players answer first, then the page tells the doom.
+// players answer first, then a note pinned to the agenda tells the doom instead of a page.
 test('see what the mythos phase did once the question it raises is answered', async ({
   page,
   pictureOf,
 }) => {
-  pictureOf(page.getByRole('dialog', { name: 'What the game did' }));
+  pictureOf(page.getByRole('complementary', { name: 'Round 4, Mythos' }));
   await test.step('Resume a game in the upkeep of round 3 and go on to the mythos phase', async () => {
     await resumeImportedGame(page, 'Fourth mythos', beforeFourthMythosExport('Fourth mythos'));
     await page.getByRole('button', { name: 'Next' }).click();
@@ -240,11 +240,9 @@ test('see what the mythos phase did once the question it raises is answered', as
       .getByRole('button', { name: 'Not until the end of the phase (a card stops it)' })
       .click();
     await expect(question).toBeHidden();
-    await expect(
-      page
-        .getByRole('dialog', { name: 'What the game did' })
-        .getByRole('checkbox', { name: /1 doom on What's Going On\?!/ }),
-    ).toBeChecked();
+    const note = page.getByRole('complementary', { name: 'Round 4, Mythos' });
+    await expect(note).toContainText("1 doom on What's Going On?!");
+    await expect(page.getByRole('dialog', { name: 'What the game did' })).toHaveCount(0);
   });
 });
 
@@ -301,10 +299,6 @@ test('hold the agenda with a card as it would advance', async ({ page, pictureOf
       .getByRole('button', { name: 'Not until the end of the phase (a card stops it)' })
       .click();
     await expect(question).toBeHidden();
-    await page
-      .getByRole('dialog', { name: 'What the game did' })
-      .getByRole('button', { name: 'Done' })
-      .click();
   });
 
   await test.step("The agenda What's Going On?! stays, and the game log says why", async () => {

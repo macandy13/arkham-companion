@@ -254,6 +254,14 @@ export function apply(state: GameState, event: Event): GameState {
         ...withoutKey(inv, 'vehicle'),
         ...(event.ability && { vehicleAbilityRound: state.meta.round }),
       }));
+    case 'InvestigatorCaptured':
+      return applyInvestigator(state, event, (inv) => ({
+        ...inv,
+        locationId: event.locationId,
+        captured: true,
+      }));
+    case 'InvestigatorFreed':
+      return applyInvestigator(state, event, (inv) => withoutKey(inv, 'captured'));
     case 'DriverChosen':
       return withCard(state, event.vehicleId, (card) => ({
         ...card,

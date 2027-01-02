@@ -524,6 +524,7 @@ export const DRAGGED_UNDER_DECISION = decisionId('devilReef.draggedUnder');
 export const devilReefOwnCardDefs: readonly CardStats[] = [
   build.agenda({
     code: codes.secretsOfTheSeaOne,
+    reverseCard: codes.theTerrorOne,
     name: 'Secrets of the Sea (v. I)',
     stage: 1,
     doom: 9,
@@ -532,6 +533,7 @@ export const devilReefOwnCardDefs: readonly CardStats[] = [
   }),
   build.agenda({
     code: codes.secretsOfTheSeaTwo,
+    reverseCard: codes.theTerrorTwo,
     name: 'Secrets of the Sea (v. II)',
     stage: 1,
     doom: 9,

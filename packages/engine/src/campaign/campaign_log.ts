@@ -13,6 +13,7 @@ import {
 } from '../ids';
 import { CommandRejected } from '../rejection';
 import type { ChaosToken, Difficulty } from '../state';
+import type { VictoryPointCard } from '../victory';
 import type { RecordStory } from './campaign_commands';
 import type { LogSheet } from './campaign_definition';
 
@@ -31,6 +32,21 @@ export type TraumaKind = 'physical' | 'mental';
 
 /** The two XP totals the campaign log keeps per investigator. */
 export type XpAccount = 'earned' | 'spent';
+
+/**
+ * Where the experience a resolution awarded came from (`AwardXp.from`, kept on `XpChanged`), so the
+ * log's history can show how the victory display became experience: the resolution's printed
+ * amount ("2 bonus experience"), each card of the victory display with its victory points, and the
+ * cards a step counts one each for ("1 bonus experience for each enemy beneath the act",
+ * `perCardIn`). Kept whenever the step counts the table, even when it found nothing there, so the
+ * resolution dialog can show the sum; left out where the step awards a printed amount only.
+ */
+export interface XpEarnedFrom {
+  readonly printed: number;
+  /** Absent when the step doesn't count the victory display, empty when it found nothing there. */
+  readonly victory?: readonly VictoryPointCard[];
+  readonly perCard: number;
+}
 
 /**
  * One investigator's line in the campaign log, identified by the ArkhamDB
@@ -102,7 +118,7 @@ export type StoryValue =
   | { readonly kind: 'flag'; readonly value: boolean }
   /** A non-negative count, e.g. "doubt" marks. */
   | { readonly kind: 'count'; readonly value: number }
-  /** Names written under a heading, each at most once. */
+  /** Names written under a heading; one card may be named once per copy (the jungle watches). */
   | { readonly kind: 'list'; readonly entries: readonly string[] }
   /** Names written under a heading that later scenarios may cross out again. */
   | { readonly kind: 'crossableList'; readonly entries: readonly CrossableEntry[] };
@@ -141,7 +157,8 @@ export type StoryCondition =
  *   either order);
  * - `allOf`: each of `conditions` holds ("if the investigators rescued Josef and the investigators
  *   told the Lodge about the coven", The Inner Circle); also an interlude's `when` that needs
- *   two records.
+ *   two records;
+ * - `anyOf`: one of `conditions` holds; `atLeastOf`: at least `count` of them hold.
  */
 export type LogCondition =
   | { readonly kind: 'story'; readonly story: StoryCondition }
@@ -178,7 +195,17 @@ export type LogCondition =
    * One of `conditions` holds: "if you have completed The House Always Wins" in a campaign that
    * plays either it or its Return to version.
    */
-  | { readonly kind: 'anyOf'; readonly conditions: readonly LogCondition[] };
+  | { readonly kind: 'anyOf'; readonly conditions: readonly LogCondition[] }
+  /**
+   * At least `count` of `conditions` hold: Into the Maelstrom's setup counts how many of the four
+   * Campaign Log entries that give the investigators a key hold (four or three, exactly two,
+   * exactly one), one `when` step for each threshold.
+   */
+  | {
+      readonly kind: 'atLeastOf';
+      readonly count: number;
+      readonly conditions: readonly LogCondition[];
+    };
 
 /**
  * What a `LogCondition` is answered from: the log's story (empty for a standalone game), the
@@ -332,6 +359,78 @@ export function sectionEntry(
     default:
       return assertNever(section);
   }
+}
+
+/**
+ * A part of the log page the players can stick a table note on (`tableNoteRecord`): the campaign
+ * notes, one of the campaign's sheets, or the killed and insane investigators.
+ */
+export type NotedSection = LogSection | { readonly kind: 'fallen' };
+
+const TABLE_NOTE = 'tableNote:';
+
+/**
+ * The story record key of the table note stuck on `section`: a list of the players' own lines
+ * that no scenario, resolution or card ever reads, unlike a hand-written record
+ * (`handWrittenRecord`), which a card's "record in your campaign log" writes. Keeping the note in
+ * the story lets the log's own `RecordStory` write it, undo it and export it, with no event of
+ * its own.
+ */
+export function tableNoteRecord(section: NotedSection): string {
+  switch (section.kind) {
+    case 'notes':
+    case 'fallen':
+      return `${TABLE_NOTE}${section.kind}`;
+    case 'nameList':
+    case 'tally':
+      return `${TABLE_NOTE}${section.record}`;
+    default:
+      return assertNever(section);
+  }
+}
+
+/**
+ * Where the table note record `key` is stuck: `notes`, `fallen` or the record of the campaign's
+ * sheet (`tableNoteRecord`), or undefined for any other record, so the history and resolution
+ * dialogs can name the note by its sheet's heading.
+ */
+export function tableNotePlace(key: string): string | undefined {
+  return key.startsWith(TABLE_NOTE) ? key.slice(TABLE_NOTE.length) : undefined;
+}
+
+/** The lines of the table note stuck on `section`, none while nothing is written on it. */
+export function tableNoteLines(log: CampaignLog, section: NotedSection): readonly string[] {
+  return listRecord(log.story[tableNoteRecord(section)]);
+}
+
+/**
+ * What writing `words` on the table note of `section` writes: one more line, or undefined for
+ * blank words or a line the note already holds (a list holds each entry once).
+ */
+export function tableNoteEntry(
+  log: CampaignLog,
+  section: NotedSection,
+  words: string,
+): StoryWrite | undefined {
+  const line = words.trim();
+  const lines = tableNoteLines(log, section);
+  if (line === '' || lines.includes(line)) return undefined;
+  return { key: tableNoteRecord(section), value: { kind: 'list', entries: [...lines, line] } };
+}
+
+/** What taking `line` off the table note of `section` writes: the note without it. */
+export function tableNoteRemoval(
+  log: CampaignLog,
+  section: NotedSection,
+  line: string,
+): StoryWrite {
+  return {
+    key: tableNoteRecord(section),
+    value: {
+      kind: 'list',
+      entries: tableNoteLines(log, section).filter((held) => held !== line),
+    },
+  };
 }
 
 /** Whether `a` and `b` say the same, entry by entry for a list. */
@@ -545,6 +644,13 @@ export function logConditionHolds(facts: LogFacts, condition: LogCondition): boo
       if (answers.includes(true)) return true;
       return answers.includes(undefined) ? undefined : false;
     }
+    case 'atLeastOf': {
+      const answers = condition.conditions.map((part) => logConditionHolds(facts, part));
+      const held = answers.filter((answer) => answer === true).length;
+      if (held >= condition.count) return true;
+      const unknown = answers.filter((answer) => answer === undefined).length;
+      return held + unknown >= condition.count ? undefined : false;
+    }
     default:
       return assertNever(condition);
   }
@@ -564,6 +670,7 @@ export function mismatchedStory(
       return storyHolds(facts.story, condition.story) === undefined ? condition.story : undefined;
     case 'allOf':
     case 'anyOf':
+    case 'atLeastOf':
       return condition.conditions
         .map((part) => mismatchedStory(facts, part))
         .find((story) => story !== undefined);

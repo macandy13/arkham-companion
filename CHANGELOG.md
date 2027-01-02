@@ -2,6 +2,82 @@
 
 The sections dated up to 2026-10-22 were released as 1.0.0 to 1.8.0 by mistake: Release Please starts at 1.0.0 by default. Versioning restarted at 0.1.0 (see "Versions" in docs/product.md).
 
+## [0.1.89](https://github.com/macandy13/arkham-companion/compare/arkham-companion-v0.1.88...arkham-companion-v0.1.89) (2027-01-01)
+
+
+### Features
+
+* **engine:** a skipped agenda hands its kept doom on (MC7.13g) ([#3505](https://github.com/macandy13/arkham-companion/issues/3505)) ([cb4af42](https://github.com/macandy13/arkham-companion/commit/cb4af4270b4a64c120588f5a1d08f13b33c988f1))
+* **engine:** captured investigators (MC7.13d) ([#3486](https://github.com/macandy13/arkham-companion/issues/3486)) ([0eca20f](https://github.com/macandy13/arkham-companion/commit/0eca20fc13f088917d7859ea70211ff05603dd83))
+* **engine:** connect a location to each location with a trait (MC7.14e) ([#3527](https://github.com/macandy13/arkham-companion/issues/3527)) ([a0a79a9](https://github.com/macandy13/arkham-companion/commit/a0a79a96348c6982251f858e78a725963016e7c9))
+* **engine:** connect each road location to the next column behind and ahead (MC7.4a) ([#3428](https://github.com/macandy13/arkham-companion/issues/3428)) ([3776d62](https://github.com/macandy13/arkham-companion/commit/3776d628daf03b8e76dee6710ce370d32a9e28a5))
+* **engine:** connect every location of a row (MC7.13a) ([#3465](https://github.com/macandy13/arkham-companion/issues/3465)) ([02dee10](https://github.com/macandy13/arkham-companion/commit/02dee107003803bce5a943e1e310dea95777a0be))
+* **engine:** keep where a resolution's experience came from (MF.52a) ([#3482](https://github.com/macandy13/arkham-companion/issues/3482)) ([6f25fc8](https://github.com/macandy13/arkham-companion/commit/6f25fc8f232195ade806415110dc9bab4381a0dd))
+* **engine:** locations that cannot be flooded (MC7.13b) ([#3468](https://github.com/macandy13/arkham-companion/issues/3468)) ([1c88fc2](https://github.com/macandy13/arkham-companion/commit/1c88fc28436b686348ca96103f2a5fc2b7789786))
+* **engine:** place each key an investigator controls on a card (MC7.13h) ([#3514](https://github.com/macandy13/arkham-companion/issues/3514)) ([e7ec9f1](https://github.com/macandy13/arkham-companion/commit/e7ec9f130dbcfc109a79400851544a4e0993a5b2))
+* **engine:** place setup cards on road locations dealt from a deck (MC7.12a) ([#3432](https://github.com/macandy13/arkham-companion/issues/3432)) ([d99b621](https://github.com/macandy13/arkham-companion/commit/d99b62103bb7cc8559e76ed20577c46fe836c4d6))
+* **engine:** put a new column of road locations ahead of a revealed one (MC7.4b) ([#3429](https://github.com/macandy13/arkham-companion/issues/3429)) ([060a194](https://github.com/macandy13/arkham-companion/commit/060a194b950ed33540e80b491f18887dff19914c))
+* **engine:** raise the flood of the bottommost locations (MC7.13c) ([#3471](https://github.com/macandy13/arkham-companion/issues/3471)) ([8d3a062](https://github.com/macandy13/arkham-companion/commit/8d3a06245b907bc5b91848295c8046d45eefb0a1))
+* **engine:** set the empty road behind the investigators aside (MC7.4c) ([#3431](https://github.com/macandy13/arkham-companion/issues/3431)) ([d980500](https://github.com/macandy13/arkham-companion/commit/d980500b58d59efee3f5e6d44c41041c59b05f7e))
+* **engine:** spend keys onto the scenario reference card (MC7.14a) ([#3526](https://github.com/macandy13/arkham-companion/issues/3526)) ([9f8a661](https://github.com/macandy13/arkham-companion/commit/9f8a661d06c1ed75a5a272413f3896a738cf043a))
+* **play_tester:** players explore, take keys, enter vehicles and escape towards non-clue objectives (MP.13d) ([#3506](https://github.com/macandy13/arkham-companion/issues/3506)) ([dbdafe8](https://github.com/macandy13/arkham-companion/commit/dbdafe838c51c16bd3c5f3317a47c62ad4934f95))
+* **play_tester:** superman play style to reach every resolution (MP.13) ([#3448](https://github.com/macandy13/arkham-companion/issues/3448)) ([fc41656](https://github.com/macandy13/arkham-companion/commit/fc41656f4be63b7fb04b4c3f4d2c8b1e983c502f))
+* **scenarios:** add the Hidden Truths interlude (MC7.14c) ([#3534](https://github.com/macandy13/arkham-companion/issues/3534)) ([6fd2a00](https://github.com/macandy13/arkham-companion/commit/6fd2a0049d5d98b075ae5a64d3965196300d8766))
+* **scenarios:** automate At Death's Doorstep's acts (MP.13i) ([#3516](https://github.com/macandy13/arkham-companion/issues/3516)) ([c5b41c7](https://github.com/macandy13/arkham-companion/commit/c5b41c75b5a1dd45f257c4ed2c40f941bfc32aa1))
+* **scenarios:** automate Key to the Chamber and the Museum Halls' exhibit action (MP.13j) ([#3520](https://github.com/macandy13/arkham-companion/issues/3520)) ([78431a1](https://github.com/macandy13/arkham-companion/commit/78431a137b7887571675be1f81a9b925911687a1))
+* **scenarios:** automate The Witching Hour's and Blood Money's acts (MP.13h) ([#3513](https://github.com/macandy13/arkham-companion/issues/3513)) ([c58ae3f](https://github.com/macandy13/arkham-companion/commit/c58ae3f9c73a4606bdd46e8858cacb02cb1751a9))
+* **scenarios:** import A Light in the Fog (MC7.13e) ([#3523](https://github.com/macandy13/arkham-companion/issues/3523)) ([4820bb7](https://github.com/macandy13/arkham-companion/commit/4820bb715ad0b92616a0e960a9697b9e1a5de28b))
+* **scenarios:** import Horror in High Gear (MC7.12b) ([#3433](https://github.com/macandy13/arkham-companion/issues/3433)) ([d1cc9cb](https://github.com/macandy13/arkham-companion/commit/d1cc9cbb5d921739439d132c7f20855dcc1d80b7))
+* **scenarios:** import The Lair of Dagon (MC7.14b) ([#3531](https://github.com/macandy13/arkham-companion/issues/3531)) ([af6cdc5](https://github.com/macandy13/arkham-companion/commit/af6cdc5fa189be6fd64baf5c1657c4b0d5416d0d))
+* **scenarios:** lay Devil Reef's islands in two rows around Churning Waters (MC7.11g) ([#3335](https://github.com/macandy13/arkham-companion/issues/3335)) ([d9f6241](https://github.com/macandy13/arkham-companion/commit/d9f6241a579496c9c5ead458fc72caa19ce1f542))
+* **scenarios:** lay out The Doom of Eztli's line of locations as act 2 advances (MF.25hk) ([#3501](https://github.com/macandy13/arkham-companion/issues/3501)) ([0948cbf](https://github.com/macandy13/arkham-companion/commit/0948cbf7c66a73fc1790eb5150e30432ff9ce63c))
+* **web:** ask before showing a card's hidden side (MF.48) ([#3444](https://github.com/macandy13/arkham-companion/issues/3444)) ([5ca2633](https://github.com/macandy13/arkham-companion/commit/5ca2633b2ac494cd2c1eda8f4296b1386bdcb305))
+* **web:** enamel tokens, a back per deck and the last old controls redrawn (MD.13) ([#3417](https://github.com/macandy13/arkham-companion/issues/3417)) ([98669af](https://github.com/macandy13/arkham-companion/commit/98669afee87b749b33af0861f7d238f45d912cc2))
+* **web:** export a campaign from its log page (MF.51) ([#3485](https://github.com/macandy13/arkham-companion/issues/3485)) ([97ab41d](https://github.com/macandy13/arkham-companion/commit/97ab41d09c037e3df26583a2ffd14845a28475a7))
+* **web:** give the whole app a more atmospheric look (MD.12) ([#3307](https://github.com/macandy13/arkham-companion/issues/3307)) ([54aed6a](https://github.com/macandy13/arkham-companion/commit/54aed6ad93a85e1c083236c7cc2b57797b3c5d09))
+* **web:** pin notes to the map's edge, another map's tab and barrier lines (MT.2) ([#3529](https://github.com/macandy13/arkham-companion/issues/3529)) ([df6d8d0](https://github.com/macandy13/arkham-companion/commit/df6d8d0c7df6c32c8fdc1927dd53075f1c24eec0))
+* **web:** pin what the game did to the table as notes that close by themselves (MT.1) ([#3507](https://github.com/macandy13/arkham-companion/issues/3507)) ([d4fe577](https://github.com/macandy13/arkham-companion/commit/d4fe5775116c46845d3dd48b5d6d769bb7bb7f73))
+* **web:** play A Light in the Fog in The Innsmouth Conspiracy (MC7.13f) ([#3525](https://github.com/macandy13/arkham-companion/issues/3525)) ([0184292](https://github.com/macandy13/arkham-companion/commit/0184292e5c4e7b47793e32621e4b8403d5b99fdc))
+* **web:** play Horror in High Gear in The Innsmouth Conspiracy (MC7.12c) ([#3434](https://github.com/macandy13/arkham-companion/issues/3434)) ([01cfc5a](https://github.com/macandy13/arkham-companion/commit/01cfc5a23954d98fd8942be8052b20bef12a4e4e))
+* **web:** run the map on behind the header (MD.14) ([#3422](https://github.com/macandy13/arkham-companion/issues/3422)) ([65a4dfd](https://github.com/macandy13/arkham-companion/commit/65a4dfd0bc8459783063d165e6bbce714bf173f1))
+* **web:** show agenda and act backs printed as their own card upright with their text (MF.49) ([#3451](https://github.com/macandy13/arkham-companion/issues/3451)) ([85e8bea](https://github.com/macandy13/arkham-companion/commit/85e8bead892bacb56d2928136cf6d3dbc3e2fa7f))
+* **web:** show Bystanders at a location as tokens like enemies ([#3466](https://github.com/macandy13/arkham-companion/issues/3466)) ([95a65c7](https://github.com/macandy13/arkham-companion/commit/95a65c79f15f66aec5b0d7edec990b214fac571d))
+* **web:** show the history of campaign log changes (MF.52b) ([#3500](https://github.com/macandy13/arkham-companion/issues/3500)) ([4299830](https://github.com/macandy13/arkham-companion/commit/42998300d1a7c32c7b6091889df30402c0d2a108))
+
+
+### Bug fixes
+
+* **engine:** add an ally while an encounter card asks something (MF.48) ([#3453](https://github.com/macandy13/arkham-companion/issues/3453)) ([22b0962](https://github.com/macandy13/arkham-companion/commit/22b0962114613b3bc9bf2a8faae037421bbda282))
+* **engine:** advance an act once when its objective is met twice at one timing point (MP.13) ([#3522](https://github.com/macandy13/arkham-companion/issues/3522)) ([a54a011](https://github.com/macandy13/arkham-companion/commit/a54a0118bb0a38dfe37d8d4673d676f64b9bbe54))
+* **engine:** an agenda advances only once while its back resolves (MC7.13i) ([#3519](https://github.com/macandy13/arkham-companion/issues/3519)) ([e662e7e](https://github.com/macandy13/arkham-companion/commit/e662e7e64daae49e601c3ad565a0371deb9a3bae))
+* **engine:** keep the Eater of the Depths off a location that was just found (MF.25hi) ([#3437](https://github.com/macandy13/arkham-companion/issues/3437)) ([15422fe](https://github.com/macandy13/arkham-companion/commit/15422fec59273faa5056acbd86bc52bc55b918ad))
+* **engine:** leave an investigator a card keeps in place where a card effect would move them (MP.13c) ([#3498](https://github.com/macandy13/arkham-companion/issues/3498)) ([06e94f8](https://github.com/macandy13/arkham-companion/commit/06e94f8e97b9cfaa81539594a93bf32e7923f5dc))
+* **engine:** let a campaign story list name one card twice, once per copy (MP.13e) ([#3484](https://github.com/macandy13/arkham-companion/issues/3484)) ([345ba04](https://github.com/macandy13/arkham-companion/commit/345ba0420d89a62cc56d68bffff10d4ac687b316))
+* **engine:** show The Terror of Devil Reef as staying exhausted through the upkeep (MP.13b) ([#3467](https://github.com/macandy13/arkham-companion/issues/3467)) ([c942659](https://github.com/macandy13/arkham-companion/commit/c94265956cff2c391e329c88241c04adf9e57cbd))
+* **scenarios:** hand over the Relic and Alejandro on Threads of Fate's act 3 backs ([#3470](https://github.com/macandy13/arkham-companion/issues/3470)) ([9c0461f](https://github.com/macandy13/arkham-companion/commit/9c0461fdd05540c818ece80bfe09ff1505016763))
+* **scenarios:** let The Depths of Yoth's act 1 always reset the level (MF.25hj) ([#3438](https://github.com/macandy13/arkham-companion/issues/3438)) ([337008b](https://github.com/macandy13/arkham-companion/commit/337008b4a0a05211f8fe51e15dd3625d8bb75a77))
+* **scenarios:** offer no street behind a barrier for Marsh Refinery's move (MP.13) ([#3524](https://github.com/macandy13/arkham-companion/issues/3524)) ([b0f4841](https://github.com/macandy13/arkham-companion/commit/b0f484132314b293274bb8b54b843629b94015f0))
+* **web:** give The Forgotten Age's supplies their own rows in the campaign log ([#3476](https://github.com/macandy13/arkham-companion/issues/3476)) ([e4ff53f](https://github.com/macandy13/arkham-companion/commit/e4ff53f2de3518db4031307243016bf4e97d532e))
+* **web:** show an ally's name beside the investigator's portrait ([#3457](https://github.com/macandy13/arkham-companion/issues/3457)) ([396ac01](https://github.com/macandy13/arkham-companion/commit/396ac011fd5f459326a28d38b6addf87ada3334d))
+* **web:** show Bystanders put into play at a location ([#3443](https://github.com/macandy13/arkham-companion/issues/3443)) ([61c913c](https://github.com/macandy13/arkham-companion/commit/61c913cd67d7e21bf799ecc84f38d67725500d72))
+* **web:** show cards attached to the agenda or act ([#3455](https://github.com/macandy13/arkham-companion/issues/3455)) ([bb00d7b](https://github.com/macandy13/arkham-companion/commit/bb00d7bc7765257c7a12255153af1e3e74f42acc))
+
+
+### Refactoring
+
+* **engine:** give each filter of a repeated reference its own check (MF.47f) ([#3420](https://github.com/macandy13/arkham-companion/issues/3420)) ([beccb93](https://github.com/macandy13/arkham-companion/commit/beccb93b8e29a553c84f42278012b50c1d078265))
+* **engine:** keep one list of the commands left to the players (MF.47b) ([#3423](https://github.com/macandy13/arkham-companion/issues/3423)) ([9665e79](https://github.com/macandy13/arkham-companion/commit/9665e790f3e0e8bb6e4f284bf50a2d51406beb3c))
+* **engine:** let an ability's conditions add up (MF.47a) ([#3416](https://github.com/macandy13/arkham-companion/issues/3416)) ([10ebf3c](https://github.com/macandy13/arkham-companion/commit/10ebf3c4c7b06203108fe5c70bd141740a1c4506))
+* **scenarios:** name Horror in High Gear's road location numbers ([#3446](https://github.com/macandy13/arkham-companion/issues/3446)) ([c27a549](https://github.com/macandy13/arkham-companion/commit/c27a549197e697946c2a13b9515a39eaee9c523b))
+* **scenarios:** share the pieces scenarios had copied (MF.47e) ([#3419](https://github.com/macandy13/arkham-companion/issues/3419)) ([8e35a6b](https://github.com/macandy13/arkham-companion/commit/8e35a6b10ec372ec1fb383cc492ea56f5d79eca4))
+* **web:** word a step left to the players in one place (MF.47c) ([#3425](https://github.com/macandy13/arkham-companion/issues/3425)) ([e15a3d4](https://github.com/macandy13/arkham-companion/commit/e15a3d4068887c4c88c094e21b415be86c96e9ce))
+
+
+### Documentation
+
+* break up the long paragraphs of the card effects page (MF.47g) ([#3424](https://github.com/macandy13/arkham-companion/issues/3424)) ([a9bb7b5](https://github.com/macandy13/arkham-companion/commit/a9bb7b5a0eb26ed1f5fedc4300cf922b314ad400))
+* list the fan-made Return to Innsmouth milestone (MC7F) ([#3450](https://github.com/macandy13/arkham-companion/issues/3450)) ([fac4720](https://github.com/macandy13/arkham-companion/commit/fac4720fb6682450258c1eba3bd22e59ee560b7d))
+
 ## [0.1.88](https://github.com/macandy13/arkham-companion/compare/arkham-companion-v0.1.87...arkham-companion-v0.1.88) (2027-01-01)
 
 

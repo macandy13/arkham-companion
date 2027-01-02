@@ -7,6 +7,7 @@ import {
   decisionId,
   drawCard,
   beneath,
+  attachTo,
   eachInPlay,
   ifThereAre,
   eachInvestigator,
@@ -36,6 +37,7 @@ import {
   spawnEnemyAt,
   takeHorror,
   thatCard,
+  takeControl,
   thereAre,
   trait,
   whenAdvanced,
@@ -348,7 +350,8 @@ function strangeSigns(count: AbilityCondition, clues: 1 | 2): Ability {
  * connection symbols read from their pictures. Rules are printed values, keywords, Village Commons'
  * resign, Osborn's ban on gaining resources, the Schoolhouse's clues only by investigating,
  * Bishop's Brook closed to others while an investigator is there, The Hidden Chamber's locked door
- * until Key to the Chamber is attached to it, each other location's action to draw the card
+ * until Key to the Chamber is attached to it, the Key going to whoever draws it and its free action
+ * attaching it to The Hidden Chamber next door, each other location's action to draw the card
  * underneath it once there are no clues there, The Hidden Chamber putting itself into play
  * connected to where it was drawn, agendas 1 and 2 placing a random potential sacrifice underneath
  * the agenda deck, agenda 3 making each investigator resign, act 1 advancing as an investigator
@@ -359,7 +362,6 @@ function strangeSigns(count: AbilityCondition, clues: 1 | 2): Ability {
  *   Item search, the Church's and the House's spawns as they are revealed and their actions) and
  *   the bans on playing events in the House in the Reeds and committing skills in the Schoolhouse,
  *   stored on the cards but not enforced, as the players play their own cards;
- * - Key to the Chamber, which the players attach to The Hidden Chamber;
  * - act 2's objective when the Chamber's clues leave it another way than by an investigator
  *   discovering them, or when it holds none as act 2 begins; act 1's move of clues that lie on
  *   other cards than the locations and investigators;
@@ -552,7 +554,21 @@ const bloodOnTheAltarOwnCardDefs: readonly CardStats[] = [
     traits: [trait('Item'), trait('Key')],
     encounterCode: sets.bloodOnTheAltar,
     quantity: 1,
-    byHand: true,
+    // "Revelation – Take control of Key to the Chamber."
+    abilities: [whenRevealed(takeControl())],
+    // "[fast] If The Hidden Chamber is connected to your location: Attach Key to the Chamber to
+    // The Hidden Chamber."
+    actions: [
+      {
+        free: true,
+        whileControlled: true,
+        condition: thereAre(
+          eachInPlay({ code: codes.theHiddenChamber, connectedTo: yourLocation() }),
+          { min: 1 },
+        ),
+        effects: [attachTo(onlyCopy(codes.theHiddenChamber))],
+      },
+    ],
     ...picturesOf(codes.keyToTheChamber, 'front'),
   },
   build.enemy({

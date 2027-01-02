@@ -10,6 +10,7 @@ import type { HeaderCardKind } from './useDetailView';
 import { usePlay } from './PlayContext';
 import { CardZoom } from './CardZoom';
 import { HeaderSlot, HeaderCard, BookDetails } from './HeaderSlot';
+import { AttachedPile } from './AttachedCards';
 
 /**
  * The current act as a landscape card: its name, a big clue token with the clues that count towards
@@ -20,7 +21,8 @@ import { HeaderSlot, HeaderCard, BookDetails } from './HeaderSlot';
  * stays enabled, so a tap says to start a turn first (`noTurnInProgress`) instead of doing nothing. For an act
  * that advances itself once clues lie on it, the token counts those. A double tap opens the bubble
  * of the tokens on the act (`TokenBubble`): those clues, placed as card effects do, and any other
- * token a card puts there. Once cards lie beneath it, they are fanned at its corner
+ * token a card puts there. The cards attached to it (Hunted by Corsairs) are fanned at its corner
+ * and open its details (`AttachedPile`). Once cards lie beneath it, they are fanned at its corner
  * like the discard pile at the deck's (`HeaderPile`), and a tap opens them in the encounter dialog. Its full card also offers Advance in its Adjust group
  * (`useAdvanceByHand`): to the next act, another one or back, for an objective the engine leaves
  * to the players. Shown `full` (the phone's expanded header), a tap on the card opens it full
@@ -43,10 +45,15 @@ export function ActStatus({
   const { actions, busy } = usePlay();
   const { t } = useTranslation();
   const [zoomed, setZoomed] = useState(false);
+  // The details open from the attached cards' fan in the phone's full header too, which zooms its card.
+  const [details, setDetails] = useState(false);
   const { dialog, pay } = useCluePayment(board);
   const byHand = useAdvanceByHand(board, 'act', act);
   // Advancing can raise a decision (act 3's question), and that dialog must be the only one open.
-  const close = () => setZoomed(false);
+  const close = () => {
+    setZoomed(false);
+    setDetails(false);
+  };
   const offered = cardActionsOn(board, act.id);
   const actionRow = offered.length > 0 && (
     <CardActions board={board} offered={offered} onUse={close} />
@@ -108,6 +115,7 @@ export function ActStatus({
       >
         {tokenAndPlate}
       </HeaderCard>
+      <AttachedPile board={board} host={act.id} onOpen={() => setDetails(true)} />
       {act.number === undefined && (
         <>
           {board.encounter.beneathAct.length > 0 && <HeaderPile pile="beneathAct" {...piles} />}
@@ -121,7 +129,7 @@ export function ActStatus({
         </footer>
       )}
       {zoomed && full && <CardZoom card={board.cardFace(act.id)} onClose={close} />}
-      {zoomed && !full && (
+      {((zoomed && !full) || details) && (
         <BookDetails
           kind="act"
           board={board}

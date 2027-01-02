@@ -451,6 +451,9 @@ export function createAppStore(
         const { ctx } = await contextOf(gameId);
         return ctx && logSourceOf(await GameSession.open(gameStore, gameId, ctx));
       },
+      readCampaignHistory(campaignId) {
+        return gameStore.loadCampaignEvents(campaignId);
+      },
       async openCampaign(campaignId) {
         // Forget the last campaign, so a missing one never shows while another loads.
         set({ campaign: undefined });

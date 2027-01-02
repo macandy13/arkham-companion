@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 import cards from './cards.json' with { type: 'json' };
 import packs from './packs.json' with { type: 'json' };
 import { mockCardArt } from './mock_card_art';
+import { GUIDE_PDFS, mockGuide } from './mock_guide';
 import { watchSpotlight } from './spotlight';
 
 /** ArkhamDB endpoints the app reads, answered with the invented catalog. */
@@ -157,6 +158,13 @@ export const test = base.extend<
           if (catalogFixtures.has(url.pathname)) {
             return route.fulfill({
               json: catalogFixtures.get(url.pathname),
+              headers: { 'Access-Control-Allow-Origin': '*' },
+            });
+          }
+          if (GUIDE_PDFS.includes(url.href)) {
+            return route.fulfill({
+              body: mockGuide(url.href),
+              contentType: 'application/pdf',
               headers: { 'Access-Control-Allow-Origin': '*' },
             });
           }

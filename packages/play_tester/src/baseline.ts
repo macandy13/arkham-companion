@@ -68,7 +68,9 @@ export async function playBaseline(
   const end = gameEnd(table);
   const resolution = table.board.resolution;
   const ended: BaselineEnd =
-    end === 'eliminated' ? 'eliminated' : (resolution ?? (end ? 'no resolution' : 'cut off'));
+    end === 'eliminated' || end === 'resigned'
+      ? 'eliminated'
+      : (resolution ?? (end ? 'no resolution' : 'cut off'));
   return {
     run,
     end: ended,

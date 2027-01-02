@@ -20,8 +20,10 @@ import {
 } from './handle_campaign';
 import {
   proposeSteps,
+  walkSteps,
   type CampaignStep,
   type StepProposal,
+  type StepWalk,
   type StepReader,
   type SupplyTarget,
 } from './campaign_step';
@@ -121,6 +123,28 @@ export function proposeInterlude(
 }
 
 /**
+ * `proposeInterlude` step by step, for the app to walk the players through an interlude in the
+ * guide's order, each question and change right after the story section that leads to it
+ * (`GuideSection.step`): the changes of the steps walked so far, where each top-level step ends
+ * in them, and the question that stops the walk, if one does. Its changes are
+ * `proposeInterlude`'s once every question is answered, and the changes before a question are
+ * the ones it will keep, as no step reads a later answer. Throws as `proposeInterlude`.
+ */
+export function walkInterlude(
+  log: CampaignLog,
+  interlude: InterludeDefinition,
+  answers: readonly number[],
+): StepWalk {
+  const walk = walkSteps(logReader(log), interlude.steps, answers);
+  const changes = withoutChangesForEliminated(log, walk.changes);
+  // Leaving out changes only looks back, so the changes up to a step lose what they lose alone.
+  const stepEnds = walk.stepEnds.map(
+    (end) => withoutChangesForEliminated(log, walk.changes.slice(0, end)).length,
+  );
+  return { ...walk, changes, stepEnds };
+}
+
+/**
  * Writes a confirmed interlude to the campaign log in one step: the commands the players
  * confirmed (`proposeInterlude`, edited as they like), then `CompleteInterlude`, then for a skip
  * (`skipsTo`) `AdvanceScenario` past the scenario it skips. Either every
@@ -154,6 +178,16 @@ function follows(interlude: InterludeDefinition, last: ScenarioId | undefined): 
   const { afterScenario } = interlude;
   if (afterScenario === undefined || last === undefined) return afterScenario === last;
   return typeof afterScenario === 'string' ? afterScenario === last : afterScenario.includes(last);
+}
+
+/**
+ * Whether `condition` holds for the campaign `log` as an interlude's steps read it: the app asks
+ * it to pick the guide's story sections an interlude reads ("If Ichtaca is in the dark, read
+ * Silent Journey"), before anything of the interlude is written. Throws
+ * `storyConditionMismatch` for a story condition on a record of another kind.
+ */
+export function interludeConditionHolds(log: CampaignLog, condition: LogCondition): boolean {
+  return logReader(log).holds(condition);
 }
 
 /** Whether the log meets `interlude`'s `when`, as both the due check and the write ask. */
@@ -201,7 +235,7 @@ function logReader(log: CampaignLog): StepReader<'log'> {
         .filter((investigator) => investigator.fate === 'alive')
         .filter((investigator) => to === 'each' || carriesAsTargeted(investigator, to))
         .map((investigator) => investigator.code),
-    tableXp: () => 0,
+    tableXp: () => ({ victory: [], perCard: 0 }),
     // An interlude has no `replay` step: it has no scenario to play again.
     outcome: () => undefined,
     // An interlude has no `recordNames` step, so it never names a card.

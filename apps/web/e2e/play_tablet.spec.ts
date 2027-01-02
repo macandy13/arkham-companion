@@ -101,3 +101,39 @@ test('look at the other investigator over a map that runs on under the header an
     await expect(roland).toHaveCount(0);
   });
 });
+
+// Journey: the players like the investigator beside the map rather than under it. They pick "On the
+// right" in Settings, opened from the game's menu, and come back to the panel and the turn dock in a
+// column at the table's right, though Arkham's map would leave them the foot.
+test('move the investigators from the foot of the table to its right in Settings', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'a phone has a layout of its own');
+  await resumeImportedGame(page, 'Two in Arkham', midnightMasksForTwoExport('Two in Arkham'));
+  const map = page.getByRole('figure', { name: 'Arkham' });
+  const roland = page
+    .getByRole('region', { name: 'Investigators' })
+    .getByRole('region', { name: 'Roland Banks', exact: true });
+
+  await test.step('Roland Banks stands under the map', async () => {
+    const mapBox = (await map.boundingBox())!;
+    expect((await roland.boundingBox())!.y).toBeGreaterThan(mapBox.y + mapBox.height / 2);
+  });
+
+  await test.step('Pick "On the right" in Settings and go back to the game', async () => {
+    await page.getByRole('button', { name: 'Menu' }).click();
+    await page.getByRole('link', { name: 'Settings' }).click();
+    await page
+      .getByRole('group', { name: 'Investigators' })
+      .getByRole('radio', { name: 'On the right' })
+      .check();
+    await page.getByRole('link', { name: 'Back' }).click();
+  });
+
+  await test.step('Roland Banks stands right of the map', async () => {
+    await expect(roland).toBeVisible();
+    const mapBox = (await map.boundingBox())!;
+    expect((await roland.boundingBox())!.x).toBeGreaterThan(mapBox.x + mapBox.width / 2);
+  });
+});

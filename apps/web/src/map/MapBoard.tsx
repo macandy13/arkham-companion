@@ -17,6 +17,8 @@ import {
 } from '@arkham/engine';
 import { cycledIndex } from '@arkham/util';
 import { EnemyDetails } from '../enemies/EnemyDetails';
+import { AttachedCardZoom } from '../screens/AttachedCards';
+import { TokenBubble } from '../tokens/TokenBubble';
 import { EnemyBubble } from '../enemies/EnemyBubble';
 import { useDoubleTapOn } from '../screens/useDoubleTap';
 import { LocationBubble } from './LocationBubble';
@@ -64,6 +66,12 @@ import './map.css';
 import { usePlay } from '../screens/PlayContext';
 import { useCluePayment } from '../screens/CluePaymentDialog';
 import { MoveAnywayDialog, moveAnywayReason, type MoveAnywayReason } from './MoveAnywayDialog';
+
+/**
+ * The tokens a story asset lying at a location usually holds, which its token bubble counts even at
+ * none: clues, as a Bystander's Parley places them on her and the act counts them.
+ */
+const LYING_CARD_TOKENS = ['clue'] as const;
 
 /**
  * The visible maps of the open game, each drawn as an SVG of its location tiles at their book
@@ -174,6 +182,7 @@ export function MapBoard({
             id={tabId(map)}
             type="button"
             role="tab"
+            data-map-tab={map.id}
             aria-selected={map === current}
             aria-controls={panelId}
             tabIndex={map === current ? 0 : -1}
@@ -353,6 +362,12 @@ function MapDrawing({
     reason: MoveAnywayReason;
   }>();
   const [enemyFor, setEnemyFor] = useState<InstanceId>();
+  const [lyingOpen, setLyingOpen] = useState<InstanceId>();
+  const [lyingBubble, setLyingBubble] = useState<{ card: InstanceId; anchor: Element }>();
+  const tapLying = useDoubleTapOn<InstanceId>(
+    (card, anchor) => setLyingBubble({ card, anchor }),
+    setLyingOpen,
+  );
   const [bubble, setBubble] = useState<{ location: InstanceId; anchor: Element }>();
   const [enemyBubble, setEnemyBubble] = useState<{ enemy: InstanceId; anchor: Element }>();
   const tapEnemy = useDoubleTapOn<InstanceId>(
@@ -600,6 +615,11 @@ function MapDrawing({
                     onOpenVehicle={(vehicle) =>
                       setVehicleOpen({ location: location.id, vehicle: vehicle.card.id })
                     }
+                    lying={board.cardsLyingAt(location.id)}
+                    tokensOn={(card) => board.tokensOn(card)}
+                    {...(stepping && {
+                      onTapLying: (card, token, timeStamp) => tapLying(card.id, token, timeStamp),
+                    })}
                     turnOrder={board}
                     pickable={onPick !== undefined && (pickable?.includes(location.id) ?? true)}
                     here={hereOnTurn === location.id}
@@ -715,6 +735,23 @@ function MapDrawing({
       )}
       {tappedEnemy && (
         <EnemyDetails board={board} enemy={tappedEnemy} onClose={() => setEnemyFor(undefined)} />
+      )}
+      {lyingBubble && stepping && board.placeOf(lyingBubble.card).kind === 'atLocation' && (
+        <TokenBubble
+          card={lyingBubble.card}
+          title={board.cardFace(lyingBubble.card).name}
+          tokens={board.tokensOn(lyingBubble.card)}
+          usual={LYING_CARD_TOKENS}
+          anchor={lyingBubble.anchor}
+          onClose={() => setLyingBubble(undefined)}
+        />
+      )}
+      {lyingOpen && (
+        <AttachedCardZoom
+          board={board}
+          card={board.cardFace(lyingOpen)}
+          onClose={() => setLyingOpen(undefined)}
+        />
       )}
       {enterPayment}
       {anyway && (

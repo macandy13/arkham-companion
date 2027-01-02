@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  cardCode,
   cardImagePath,
   decisionId,
   encounterSetCode,
@@ -74,6 +75,28 @@ describe('setBuilders', () => {
 
     expect(stats.backImageSrc).toBe(back && cardImagePath(`/bundles/cards/${back}`));
   });
+
+  it.each([
+    {
+      type: 'an act',
+      stats: build.act({ code: '90006a', name: 'Plain Act', stage: 1, reverseCard: '90006b' }),
+    },
+    {
+      type: 'an agenda',
+      stats: build.agenda({
+        code: '90006a',
+        name: 'Plain Agenda',
+        stage: 1,
+        reverseCard: '90006b',
+      }),
+    },
+  ])(
+    "shows $type printed with a card of its own on its back with that card's picture",
+    ({ stats }) => {
+      expect(stats.reverseCard).toBe(cardCode('90006b'));
+      expect(stats.backImageSrc).toBe(cardImagePath('/bundles/cards/90006b.jpg'));
+    },
+  );
 });
 
 describe('act', () => {

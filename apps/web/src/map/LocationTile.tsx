@@ -10,6 +10,7 @@ import { useTranslation } from 'react-i18next';
 import { range } from '@arkham/util';
 import type {
   CardFaceView,
+  CardTokens,
   InstanceId,
   InvestigatorView,
   LocationSymbol,
@@ -54,6 +55,7 @@ import {
 } from './mapLayout';
 import type { DragHandlers } from './usePieceDrag';
 import { shrinkAround, useShrinkToFit } from './useShrinkToFit';
+import { StoryAssetToken } from './StoryAssetToken';
 import { EnemyToken } from './EnemyToken';
 import { LocationCardText } from './LocationCardText';
 import { type TurnOrder, Pawn } from './Pawn';
@@ -114,6 +116,9 @@ export function LocationTile({
   investigators,
   vehicles = [],
   onOpenVehicle,
+  lying,
+  tokensOn,
+  onTapLying,
   turnOrder,
   attached,
   remindersOn,
@@ -152,6 +157,12 @@ export function LocationTile({
   vehicles?: readonly VehicleView[];
   /** Opens a vehicle's details, where the investigators get in and out; without it the plate is no button. */
   onOpenVehicle?: (vehicle: VehicleView) => void;
+  /** The story assets lying at the location (`BoardView.cardsLyingAt`), each a token (`StoryAssetToken`). */
+  lying?: readonly CardFaceView[];
+  /** The tokens on a lying card, its token's badges (`BoardView.tokensOn`). */
+  tokensOn?: (card: InstanceId) => CardTokens;
+  /** A tap on a lying card's token, with the token and its time; without it the token is no button. */
+  onTapLying?: (card: CardFaceView, token: Element, timeStamp: number) => void;
   turnOrder: TurnOrder;
   dragOf: (piece: TilePiece) => DragHandlers | undefined;
   onOpen?: () => void;
@@ -179,7 +190,10 @@ export function LocationTile({
   // On the map the near level's page can't hang below the tile, where the next row lies, so the
   // tile lays itself out like the card within its own size: the caption rises onto the page.
   const near = level === 'near';
-  const pieces = piecesOnTile(investigators, enemies, vehicles, { near });
+  const pieces = piecesOnTile(investigators, enemies, vehicles, {
+    near,
+    ...(lying && { cards: lying }),
+  });
   const raised = near ? `translate(0 ${-NEAR_TILE.captionLift})` : undefined;
   const grown = (centre: Point) =>
     far ? shrinkAround(centre, LOCATION_FACE.farDiscScale) : undefined;
@@ -314,7 +328,18 @@ export function LocationTile({
       {onOpen && <DetailsButton location={location} onOpen={onOpen} />}
       <LocationPills location={location} reminders={remindersOn({ card: location.id })} />
       {pieces.map((piece) =>
-        'vehicle' in piece ? null : 'investigator' in piece ? (
+        'vehicle' in piece ? null : 'card' in piece ? (
+          <StoryAssetToken
+            key={piece.card.id}
+            card={piece.card}
+            tokens={tokensOn?.(piece.card.id) ?? {}}
+            centre={piece.centre}
+            {...(onTapLying && {
+              onTap: (token: Element, timeStamp: number) =>
+                onTapLying(piece.card, token, timeStamp),
+            })}
+          />
+        ) : 'investigator' in piece ? (
           <Pawn
             key={piece.investigator.id}
             investigator={piece.investigator}
@@ -763,6 +788,7 @@ function DetailsButton({ location, onOpen }: { location: LocationView; onOpen: (
     <g
       role="button"
       tabIndex={0}
+      data-part="details"
       aria-label={t('map.details', { location: location.name })}
       onKeyDown={onKeyDown}
       onClick={onClick}

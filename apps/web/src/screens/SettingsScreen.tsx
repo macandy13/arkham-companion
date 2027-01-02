@@ -9,9 +9,12 @@ import {
   CARD_THEMES,
   CHAOS_DRAWS,
   ENEMY_TOKEN_FACES,
+  INVESTIGATOR_PLACES,
+  CHANGES_SHOWN,
   PAGE_CLOSINGS,
   SMALL_PAGES,
   SCREEN_MODES,
+  STORY_TEXTS,
   TABLE_SKINS,
   TOKEN_SETS,
   UI_LANGUAGES,
@@ -32,10 +35,11 @@ interface SettingsScreenProps {
  * label in a column of spaced capitals and its fields as written lines. The collection is one line
  * that opens its own page (`CollectionScreen`); the table is picked by its playmat, the token set
  * by a row of its tokens, who draws the chaos tokens is a segmented choice, and what the app tells
- * the players (`Settings.reliance`, the level new games start with) is a ruled list, with whether
- * the pages telling what the game did close by themselves (`Settings.pagesClose`) as a segmented
- * choice under it, and whether the small pages keep the board free (`Settings.smallPages`) as
- * another; whether the screen stays on while nobody touches it is another segmented choice. Every change is saved at once (`useSettings`).
+ * the players (`Settings.reliance`, the level new games start with) is a ruled list, with how a
+ * step that only changed things is told (`Settings.changesShown`: pinned notes or its page) and
+ * whether the pages telling what the game did close by themselves (`Settings.pagesClose`) as
+ * segmented choices under it, and whether the small pages keep the board free
+ * (`Settings.smallPages`) as another; whether the screen stays on while nobody touches it is another segmented choice, and where the investigators stand on the play screen (`Settings.investigatorPlace`) one more. Every change is saved at once (`useSettings`).
  */
 export function SettingsScreen({ packs = [] }: SettingsScreenProps) {
   const { t, i18n } = useTranslation();
@@ -155,6 +159,23 @@ export function SettingsScreen({ packs = [] }: SettingsScreenProps) {
         </fieldset>
         <p>{t('settings.chaosDrawNote')}</p>
       </section>
+      <section aria-labelledby="settings-story">
+        <h2 id="settings-story">{t('settings.story')}</h2>
+        <fieldset aria-label={t('settings.storyText')} data-segmented>
+          {STORY_TEXTS.map((storyText) => (
+            <label key={storyText}>
+              <input
+                type="radio"
+                name="storyText"
+                checked={settings.storyText === storyText}
+                onChange={() => update({ storyText })}
+              />
+              {t(`settings.storyTexts.${storyText}`)}
+            </label>
+          ))}
+        </fieldset>
+        <p>{t('settings.storyTextNote')}</p>
+      </section>
       <section aria-labelledby="settings-reliance">
         <h2 id="settings-reliance">{t('settings.reliance')}</h2>
         <fieldset aria-label={t('reliance.title')} data-ruled>
@@ -171,6 +192,20 @@ export function SettingsScreen({ packs = [] }: SettingsScreenProps) {
           ))}
         </fieldset>
         <p>{t('settings.relianceNote')}</p>
+        <fieldset aria-label={t('settings.changesShown')} data-segmented>
+          {CHANGES_SHOWN.map((changesShown) => (
+            <label key={changesShown}>
+              <input
+                type="radio"
+                name="changesShown"
+                checked={settings.changesShown === changesShown}
+                onChange={() => update({ changesShown })}
+              />
+              {t(`settings.changesShownModes.${changesShown}`)}
+            </label>
+          ))}
+        </fieldset>
+        <p>{t('settings.changesShownNote')}</p>
         <fieldset aria-label={t('settings.pagesClose')} data-segmented>
           {PAGE_CLOSINGS.map((pagesClose) => (
             <label key={pagesClose}>
@@ -245,6 +280,20 @@ export function SettingsScreen({ packs = [] }: SettingsScreenProps) {
           ))}
         </fieldset>
         <p>{t('settings.screenNote')}</p>
+        <fieldset aria-label={t('settings.investigatorPlace')} data-segmented>
+          {INVESTIGATOR_PLACES.map((investigatorPlace) => (
+            <label key={investigatorPlace}>
+              <input
+                type="radio"
+                name="investigatorPlace"
+                checked={settings.investigatorPlace === investigatorPlace}
+                onChange={() => update({ investigatorPlace })}
+              />
+              {t(`settings.investigatorPlaces.${investigatorPlace}`)}
+            </label>
+          ))}
+        </fieldset>
+        <p>{t('settings.investigatorPlaceNote')}</p>
       </section>
     </form>
   );

@@ -3,7 +3,8 @@
  * `.github/workflows/review-tour.yml` in a checkout that has both commits. Reads the tour block
  * from the PR body and writes it as the description's Markdown section to `--markdown`
  * (`renderMarkdown`); writes nothing when the body has no block, and fails with the reason when
- * the block is malformed or points at nothing. Prints the tour's size ("4 stops · 1 question · …").
+ * the block is malformed or names a golden that doesn't exist. `--pr` is read by nothing any more but
+ * stays accepted, since `review-tour.yml` passes it.
  *
  *   node cli.ts --body <file> --title <PR title> --pr <number> --repo <owner/name>
  *     --base <sha> --head <sha> --markdown <file> --assets <url>
@@ -16,24 +17,15 @@
  * this push, so pictures still missing are missing for good.
  */
 import { execFileSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
-import { parseDiff, type FileDiff } from '../../pr_facts/src/diff.ts';
-import { cutStopLines } from './diff_lines.ts';
 import { GOLDEN_DIR, pictureVariants } from './pictures.ts';
-import {
-  type TourInput,
-  tourSummary,
-  type StopCode,
-  type StopContent,
-  type StopPicture,
-} from './tour_input.ts';
+import type { TourInput, TourPicture } from './tour_input.ts';
 import { renderMarkdown } from './markdown.ts';
 import { pictureCheck, uiFiles } from './picture_check.ts';
 import { readSpotlight, SPOTLIGHT_DIR } from './spotlight.ts';
-import { parseTour, type CodeRef, type TourStop } from './tour.ts';
+import { parseTour } from './tour.ts';
 
 const required = { type: 'string', default: '' } as const;
 const { values } = parseArgs({
@@ -59,7 +51,6 @@ if (missing.length > 0) {
 const { head, repo } = values;
 // The PR's changes are relative to where it forked from the base branch, as GitHub's diff shows them.
 const base = execFileSync('git', ['merge-base', values.base, head], { encoding: 'utf8' }).trim();
-const prUrl = `https://github.com/${repo}/pull/${values.pr}`;
 
 const tour = parseTour(readFileSync(values.body, 'utf8'));
 if (tour === undefined) {
@@ -71,12 +62,6 @@ function git(...args: string[]): string {
   return execFileSync('git', args, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
 }
 
-const codeFiles = [...new Set(tour.stops.flatMap((stop) => stop.code.map((ref) => ref.file)))];
-// Full context, so every head line of a file a stop shows comes with its change marks.
-const diffs =
-  codeFiles.length > 0
-    ? parseDiff(git('diff', '-U1000000', '--no-renames', base, head, '--', ...codeFiles))
-    : new Map<string, FileDiff>();
 // NUL-separated, since git quotes paths with non-ASCII characters (test titles with ’) otherwise.
 const goldens = (commit: string) =>
   new Set(git('ls-tree', '-r', '-z', '--name-only', commit, '--', GOLDEN_DIR).split('\0'));
@@ -89,27 +74,8 @@ function rawUrl(commit: string, path: string): string {
   return `https://raw.githubusercontent.com/${repo}/${commit}/${path.split('/').map(encodeURIComponent).join('/')}`;
 }
 
-function stopCode(ref: CodeRef): StopCode {
-  const diff = diffs.get(ref.file);
-  const anchor = createHash('sha256').update(ref.file).digest('hex');
-  const [first, last] = [ref.ranges[0], ref.ranges.at(-1)];
-  return {
-    file: ref.file,
-    newFile: diff?.newFile ?? false,
-    added: diff?.added ?? 0,
-    removed: diff?.removed ?? 0,
-    lines: cutStopLines(
-      ref,
-      diff,
-      git('show', `${head}:${ref.file}`).replace(/\n$/, '').split('\n'),
-    ),
-    diffUrl: `${prUrl}/files#diff-${anchor}R${first?.from}-R${last?.to}`,
-  };
-}
-
-/** A golden a stop or a piece of evidence names, for every device that has it. */
-function pictureContent(golden: string | undefined): StopPicture[] {
-  if (golden === undefined) return [];
+/** A golden the tour names, for every device that has it. */
+function pictureContent(golden: string): TourPicture[] {
   return pictureVariants(golden, baseGoldens, headGoldens).map((picture) => ({
     device: picture.device,
     changed: changedGoldens.has(picture.after ?? picture.before ?? ''),
@@ -117,20 +83,6 @@ function pictureContent(golden: string | undefined): StopPicture[] {
     ...(picture.after !== undefined && { after: rawUrl(head, picture.after) }),
   }));
 }
-
-function stopContent(stop: TourStop): StopContent {
-  return { code: stop.code.map(stopCode), pictures: pictureContent(stop.picture) };
-}
-
-const stops = tour.stops.map(stopContent);
-// Binary files (goldens) count as "-" in numstat and are left out, like the review digest's size does.
-const allChanged = git('diff', '--numstat', '--no-renames', base, head)
-  .split('\n')
-  .map((line) => line.split('\t'))
-  .reduce((sum, [added, removed]) => sum + (Number(added) || 0) + (Number(removed) || 0), 0);
-const onTour = stops
-  .flatMap((stop) => stop.code.flatMap((code) => code.lines))
-  .filter((line) => line.kind === 'added' || line.kind === 'removed').length;
 
 const changedFiles = git('diff', '--name-only', '--no-renames', base, head)
   .split('\n')
@@ -156,13 +108,11 @@ function spotlight(): TourInput['spotlight'] {
   }
 }
 
-const input = {
-  pr: { number: Number(values.pr), title: values.title, url: prUrl, headSha: head },
+const input: TourInput = {
+  pr: { title: values.title, headSha: head },
   tour,
-  stops,
-  evidence: tour.evidence.map((item) => pictureContent(item.picture)),
+  pictures: tour.pictures.map(pictureContent),
   spotlight: spotlight(),
-  changedLines: { all: allChanged, onTour },
 };
 if (values.check) {
   const changedGolden = (picture: string) =>
@@ -177,4 +127,3 @@ if (values.check) {
   writeFileSync(values.check, JSON.stringify(check));
 }
 writeFileSync(values.markdown, renderMarkdown(input, values.assets));
-console.log(tourSummary(input).join(' · '));

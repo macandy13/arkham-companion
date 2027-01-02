@@ -796,6 +796,43 @@ describe('proposeInterlude', () => {
   });
 });
 
+describe('interludeConditionHolds (Roland carries a map, Daisy nothing)', () => {
+  const map = supplyId('map');
+  const torches = supplyId('torches');
+  const expedition = makeCampaignLog({
+    investigators: [{ ...rolandMember, supplies: { [map]: 1 } }, daisyMember],
+    story: { braziersAreLit: { kind: 'flag', value: true } },
+  });
+
+  it.each([
+    ['a supply someone carries', { kind: 'supply', supply: map } as const, true],
+    ['a supply nobody carries', { kind: 'supply', supply: torches } as const, false],
+    [
+      'a yes flag in the log',
+      { kind: 'story', story: { kind: 'flag', key: 'braziersAreLit', value: true } } as const,
+      true,
+    ],
+    [
+      'a flag the log lacks',
+      { kind: 'story', story: { kind: 'flag', key: 'theWayIsShut', value: true } } as const,
+      false,
+    ],
+  ])('answers %s', (_, condition, holds) => {
+    expect(campaign.interludeConditionHolds(expedition, condition)).toBe(holds);
+  });
+
+  it('refuses a story condition on a record of another kind', () => {
+    const asksAList = {
+      kind: 'story',
+      story: { kind: 'listsName', key: 'braziersAreLit', name: 'Ruth Turner' },
+    } as const;
+
+    expect(
+      campaignRejectionOf(() => campaign.interludeConditionHolds(expedition, asksAList)),
+    ).toEqual({ code: 'storyConditionMismatch', key: 'braziersAreLit', condition: 'listsName' });
+  });
+});
+
 describe('findDueInterlude for an interlude after whichever of two scenarios came second', () => {
   const armitagesFate = interludeId('armitages_fate');
   const definition: CampaignDefinition = {
@@ -975,5 +1012,84 @@ describe('applyInterlude', () => {
         campaign.applyInterlude(campaignContext, played, interludeOf(), []),
       ),
     ).toEqual({ code: 'interludeAlreadyPlayed', interludeId: theSurvivors });
+  });
+});
+
+describe('walkInterlude (Roland and Daisy after the first scenario)', () => {
+  const flag = (key: string): InterludeStep => ({
+    kind: 'record',
+    key,
+    value: { kind: 'flag', value: true },
+  });
+  const recorded = (key: string) => ({
+    kind: 'command',
+    command: { type: 'RecordStory', key, value: { kind: 'flag', value: true } },
+  });
+  const campOrRoad: InterludeStep = {
+    kind: 'decide',
+    questionKey: 'interlude.where',
+    options: [
+      { labelKey: 'interlude.camp', steps: [flag('madeCamp')] },
+      { labelKey: 'interlude.road', steps: [flag('tookTheRoad')] },
+    ],
+  };
+  const marchThenChoose = interludeOf(flag('marched'), campOrRoad, flag('arrived'));
+
+  it('stops at the unanswered question, keeping the changes of the steps before it', () => {
+    const walk = campaign.walkInterlude(afterFirstScenario, marchThenChoose, []);
+
+    expect(walk).toEqual({
+      changes: [recorded('marched')],
+      stepEnds: [1, 1],
+      answerEnds: [0, 0],
+      question: { questionKey: 'interlude.where', options: ['interlude.camp', 'interlude.road'] },
+    });
+  });
+
+  it('ends each top-level step where its changes and answers end once the question is answered', () => {
+    const road = 1;
+
+    const walk = campaign.walkInterlude(afterFirstScenario, marchThenChoose, [road]);
+
+    expect(walk).toEqual({
+      changes: [recorded('marched'), recorded('tookTheRoad'), recorded('arrived')],
+      stepEnds: [1, 2, 3],
+      answerEnds: [0, 1, 1],
+    });
+  });
+
+  it('ends the steps within the changes that are left once an investigator is eliminated', () => {
+    const daisyGoesInsane: InterludeStep = {
+      kind: 'addTrauma',
+      to: 'each',
+      trauma: 'mental',
+      amount: 1,
+    };
+    const insaneDaisy = {
+      ...afterFirstScenario,
+      investigators: [rolandMember, { ...daisyMember, mentalTrauma: 8 }],
+    };
+
+    const walk = campaign.walkInterlude(
+      insaneDaisy,
+      interludeOf(daisyGoesInsane, { kind: 'awardXp', to: 'each', amount: 2 }),
+      [],
+    );
+
+    expect(walk).toEqual({
+      changes: [
+        {
+          kind: 'command',
+          command: { type: 'AddTrauma', code: rolandMember.code, kind: 'mental', amount: 1 },
+        },
+        {
+          kind: 'command',
+          command: { type: 'AddTrauma', code: daisyMember.code, kind: 'mental', amount: 1 },
+        },
+        { kind: 'command', command: { type: 'AwardXp', code: rolandMember.code, amount: 2 } },
+      ],
+      stepEnds: [2, 3],
+      answerEnds: [0, 0],
+    });
   });
 });

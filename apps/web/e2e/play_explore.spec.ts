@@ -28,10 +28,9 @@ test('explore the jungle from the Expedition Camp', { tag: '@flow' }, async ({ p
       .getByRole('button', { name: 'Resolve' })
       .click();
     await page.getByRole('button', { name: 'Each investigator loses 2 resources' }).click();
-    await page
-      .getByRole('dialog', { name: 'What the game did' })
-      .getByRole('button', { name: 'Done' })
-      .click();
+    await expect(page.getByRole('complementary', { name: 'Setup' })).toContainText(
+      'Fake Seeker spends 2 resources (Low on Supplies)',
+    );
   });
 
   await test.step('He explores again', async () => {

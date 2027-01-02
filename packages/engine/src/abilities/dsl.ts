@@ -1,5 +1,5 @@
 import type { ScaledValue, TokenAmount, Trait } from '../cards';
-import type { FloodChange, FloodedFilter } from '../flood';
+import { NEVER_FLOODED, type FloodChange, type FloodedFilter } from '../flood';
 import type {
   Advance,
   ChangeChaosBag,
@@ -16,6 +16,7 @@ import type {
   FlipCard,
   SwapCard,
   StageDeck,
+  DeckNumber,
   SpawnEnemy,
   ShuffleEncounterDeck,
   ShuffleEncounterDiscard,
@@ -2037,6 +2038,7 @@ export function eachInvestigator(
     | 'withEnemy'
     | 'others'
     | 'inVehicle'
+    | 'captured'
   > = {},
 ): Extract<RelativeInvestigator, { ref: 'eachInvestigator' }> {
   return { ref: 'eachInvestigator', ...filter };
@@ -2128,6 +2130,31 @@ export function enterVehicle(
   who: RelativeInvestigator = { ref: 'windowInvestigator' },
 ): AbilityEffect {
   return { type: 'EnterVehicle', investigatorId: who, vehicleId: vehicle };
+}
+
+/**
+ * "You are captured" (A Light in the Fog): `who` (the investigator the window names by default)
+ * is placed at `at` (Holding Cells), captured (`CaptureInvestigator`).
+ */
+export function capture(
+  at: RelativeCard,
+  who: RelativeInvestigator = { ref: 'windowInvestigator' },
+): AbilityEffect {
+  return { type: 'CaptureInvestigator', investigatorId: who, locationId: at };
+}
+
+/**
+ * "Forced – When an investigator is captured: …" on an agenda or act (A Light in the Fog's agenda
+ * 2): `effects` run each time `CaptureInvestigator` captures someone, the investigator the window
+ * names being the one captured.
+ */
+export function whenAnInvestigatorIsCaptured(...effects: AbilityEffect[]): Ability {
+  return { window: { on: 'captured' }, effects };
+}
+
+/** "Free an investigator who is captured here" (Holding Cells): `who` is captured no longer (`FreeInvestigator`). */
+export function freeInvestigator(who: RelativeInvestigator): AbilityEffect {
+  return { type: 'FreeInvestigator', investigatorId: who };
 }
 
 /**
@@ -2628,6 +2655,15 @@ export function remember(card: RelativeCard, mark: CardMark): AbilityEffect {
   return { type: 'MarkCard', cardId: card, mark };
 }
 
+/**
+ * "For the remainder of the game, this location cannot be flooded" (Into the Maelstrom's
+ * Sanctums): marks `card` (`NEVER_FLOODED`), so no flood change raises it from then on. It changes
+ * no level itself; the Sanctums unflood first (`changeFloodLevel('unflooded', …)`).
+ */
+export function cannotBeFloodedForTheRestOfTheGame(card: RelativeCard): AbilityEffect {
+  return remember(card, NEVER_FLOODED);
+}
+
 /** "Ready it" (`ReadyCard`), an enemy or an asset; a card that is ready already stays as it is. */
 export function readyCard(card: InstanceId): ReadyCard;
 export function readyCard(card: RelativeCard): AbilityEffect;
@@ -2648,6 +2684,15 @@ export function disengageEnemy(enemy: InstanceId | RelativeCard): DisengageEnemy
  */
 export function retreatEnemy(enemy: RelativeCard): AbilityEffect {
   return { type: 'RetreatEnemy', enemyId: enemy };
+}
+
+/**
+ * "Find the 4 bottommost locations that can have their flood levels increased. Increase each of
+ * their flood levels" (`RaiseBottommostFloods`, A Light in the Fog's agendas 3 and 4): the lead
+ * picks within the row where the count runs out.
+ */
+export function raiseBottommostFloods(count: number): AbilityEffect {
+  return { type: 'RaiseBottommostFloods', count };
 }
 
 /**
@@ -2861,6 +2906,19 @@ export function becomeActAndAgenda(): AbilityEffect {
 }
 
 /**
+ * "Put the set-aside City of the Deep (v.II) into play next to the current act" (`OpenStageDeck`):
+ * `card` becomes the current card of the further deck `number`, beside the current one, written
+ * `putIntoPlayNextToCurrent('act', 2, setAsideCopy(codes.cityOfTheDeepTwo))`.
+ */
+export function putIntoPlayNextToCurrent(
+  deck: StageDeck,
+  number: DeckNumber,
+  card: RelativeCard,
+): AbilityEffect {
+  return { type: 'OpenStageDeck', deck, number, with: card };
+}
+
+/**
  * "Remove the current act deck from the game. Put the set-aside act 3a into play as the current
  * act" (`ReplaceStageDeck`), written `replaceStageDeck('act', onlyCopy(codes.theReturnTrip))`.
  */
@@ -2870,7 +2928,8 @@ export function replaceStageDeck(deck: StageDeck, card: RelativeCard): AbilityEf
 
 /**
  * "If it is act 1a, skip directly to act 2a" (`SkipToStage`), written `skipToStage('act', 2)`: no
- * reverse side resolves, and nothing happens from act 2 on.
+ * reverse side resolves, and nothing happens from act 2 on. A skipped agenda still removes the doom
+ * in play and hands on the doom it keeps, as on any agenda advance.
  */
 export function skipToStage(deck: StageDeck, stage: number): AbilityEffect {
   return { type: 'SkipToStage', deck, stage };
@@ -3501,6 +3560,76 @@ export function placeRandomFaceDownKey(card: RelativeCard = self()): AbilityEffe
 }
 
 /**
+ * "Place each of your keys on [card]" (A Light in the Fog's Oceiros Marsh and Taken Captive): each
+ * key `who` controls, the investigator the window names by default, goes onto `card` (`MoveKey` of
+ * `HeldKeys`); with `only`, just those keys: "If you control the black or red keys, place each one
+ * you control on the current act".
+ */
+export function placeYourKeysOn(
+  card: RelativeCard,
+  {
+    who = { ref: 'windowInvestigator' },
+    only,
+  }: { who?: RelativeInvestigator; only?: readonly Key[] } = {},
+): AbilityEffect {
+  return {
+    type: 'MoveKey',
+    key: { heldBy: who, ...(only && { only }) },
+    to: { kind: 'card', cardId: card },
+  };
+}
+
+/**
+ * "Spend the purple key" (The Lair of Dagon): the key goes from whoever controls it onto the
+ * scenario reference card ("Only an investigator in control of a key may spend it. Spent keys are
+ * placed on the scenario reference card"). The ability's `condition` says who must control it:
+ * `youControlOneOf(['red'])` for "Spend the red key:", the investigators at a location for
+ * "Investigators at the Grand Entryway spend the purple key … as a group".
+ */
+export function spendKey(key: Key): AbilityEffect {
+  return { type: 'MoveKey', key, to: { kind: 'spent' } };
+}
+
+/**
+ * "Spend the blue, red, white, or yellow key" or "Spend 1 key" (The Lair of Dagon): the
+ * investigator the window names spends one of `keys` they control, choosing under `id` when they
+ * control several (`spendKey`); one they control alone is spent without asking. Pair it with
+ * `youControlOneOf(keys)` as the ability's condition, so it is offered only to someone who can pay.
+ */
+export function spendOneOf(id: DecisionId, keys: readonly Key[]): AbilityEffect {
+  return youMustEither(
+    id,
+    'decision.spendKey',
+    keys.map((key) => ({
+      id: key,
+      label: `keys.spend.${key}`,
+      when: youControlOneOf([key]),
+      effects: [spendKey(key)],
+    })),
+  );
+}
+
+/** "If you control the red key", or any one of several keys: what spending one of them needs. */
+export function youControlOneOf(keys: readonly Key[]): AbilityCondition {
+  return {
+    kind: 'anyOf',
+    conditions: keys.map((key) => ({
+      kind: 'valueOf' as const,
+      value: keysControlled(you(), { key }),
+      min: 1,
+    })),
+  };
+}
+
+/**
+ * The keys spent onto the scenario reference card, for a token's modifier and `ifValue`: "[skull]:
+ * -1 for each key on this card" (The Lair of Dagon).
+ */
+export function keysSpent(): Quantity {
+  return { kind: 'spentKeys' };
+}
+
+/**
  * "Place N breaches on [location]": breaches from the token pool, one at a time, an incursion
  * instead of any 4th (`MoveTokens`, `breaches.ts`); with `{ upTo }`, as many as bring it to that
  * count ("place breaches on attached location until there are exactly 3", Primordial Gateway).
@@ -3710,14 +3839,26 @@ export function turnOver(card: InstanceId | RelativeCard): FlipCard & AbilityEff
 
 /**
  * "Replace it with its Spectral version": `version`, out of play, takes the card's place
- * (`SwapCard`), the card's tokens leaving with it unless `tokens` moves them.
+ * (`SwapCard`), the card's tokens leaving with it unless `tokens` moves them. On a card the two
+ * are references: "find the set-aside Spectral version of the Entry Hall and swap them" is
+ * `swapFor(onlyCopy(entryHall), setAsideCopy(spectralEntryHall), 'move')`.
  */
 export function swapFor(
   card: InstanceId,
   version: InstanceId,
+  tokens?: NonNullable<SwapCard['tokens']>,
+): SwapCard;
+export function swapFor(
+  card: RelativeCard,
+  version: RelativeCard,
+  tokens?: NonNullable<SwapCard['tokens']>,
+): AbilityEffect;
+export function swapFor(
+  card: InstanceId | RelativeCard,
+  version: InstanceId | RelativeCard,
   tokens: NonNullable<SwapCard['tokens']> = 'leave',
-): SwapCard {
-  return { type: 'SwapCard', cardId: card, versionId: version, tokens };
+): SwapCard & AbilityEffect {
+  return { type: 'SwapCard', cardId: card, versionId: version, tokens } as SwapCard & AbilityEffect;
 }
 
 /**
@@ -3824,6 +3965,20 @@ export function putColumnAhead(
     first: scenarioDeck(deck),
     fillWith,
   };
+}
+
+/**
+ * "Move the placement of each location to form a straight line, with <left> on the left and
+ * <right> on the right", the others between them from the fewest `fewestFirst` tokens to the most
+ * (`LayLocationsInLine`, The Doom of Eztli's act 2), written
+ * `layLocationsInLine({ left: onlyCopy(chamberOfTime), right: onlyCopy(entryway), fewestFirst: 'doom' })`.
+ */
+export function layLocationsInLine(line: {
+  left: RelativeCard;
+  right: RelativeCard;
+  fewestFirst: TokenKind;
+}): AbilityEffect {
+  return { type: 'LayLocationsInLine', ...line };
 }
 
 /**

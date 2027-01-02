@@ -13,6 +13,7 @@ import {
   type PlayTable,
 } from '@arkham/engine';
 import { isRare } from './random_bot';
+import { resigningAdvancesAct, retreatsNow } from './objective';
 import type { Step } from './steps';
 
 /**
@@ -24,7 +25,7 @@ const GOAL_WEIGHT = 50;
 /**
  * The _goal_ bot's weights (product.md "Continuous play tester") for the `offered` steps: it goes
  * for clues (investigates where there are some, else moves towards the nearest location with
- * clues or still unrevealed), advances the act, deals first with what is engaged with it (a
+ * clues or still unrevealed), takes the free card actions that cost nothing, advances the act, gets into and drives vehicles, deals first with what is engaged with it (a
  * fight or an evasion, whichever it passes by more: `betterAgainst`), resolves the
  * attacks due and moves the round on once there is nothing left to do. It never corrects the
  * board or undoes, and never cancels a revelation or an enemy attack, which takes a card it
@@ -40,9 +41,13 @@ export function goalWeights(table: PlayTable, offered: readonly Step[]): number[
     at === undefined || cluesHere ? [] : (nearestClues(board, at)?.firstSteps ?? []);
   const actionsLeft = turn === undefined ? 0 : board.investigator(turn).actions;
   const turnsToStart = offered.some(({ verb }) => verb === 'startTurn');
+  const resignPays = resigningAdvancesAct(table) || retreatsNow(table);
   const movesOn = (step: Step): boolean => {
     switch (step.verb) {
       case 'spendCluesToAdvanceAct':
+      case 'placeExplored':
+      case 'takeKeys':
+      case 'enterVehicle':
       case 'resolveEnemyAttacks':
       case 'startTurn':
         return true;
@@ -57,6 +62,13 @@ export function goalWeights(table: PlayTable, offered: readonly Step[]): number[
         return cluesHere && engaged.length === 0;
       case 'moveTo':
         return towardClues.includes(step.location) && engaged.length === 0;
+      case 'useCardAction':
+        return (
+          (resignPays && resigns(table, step)) ||
+          drivesVehicle(table, step) ||
+          costsNothing(table, step) ||
+          (!cluesHere && towardClues.length === 0 && engaged.length === 0)
+        );
       case 'endTurn':
         return actionsLeft === 0;
       case 'nextPhase':
@@ -66,7 +78,10 @@ export function goalWeights(table: PlayTable, offered: readonly Step[]): number[
     }
   };
   return offered.map((step) =>
-    isRare(step) || cancelsWithoutCard(table, step) || holdsBack(table, step)
+    isRare(step) ||
+    cancelsWithoutCard(table, step) ||
+    holdsBack(table, step) ||
+    (resigns(table, step) && !resignPays)
       ? 0
       : movesOn(step)
         ? GOAL_WEIGHT
@@ -163,7 +178,7 @@ export function nearestClues(
  * `from` is one) and the locations next to `from` that start a shortest way there; none when no
  * way leads to one. `nearestClues` and the act's objective (`objectivePoints`) look for theirs.
  */
-export function nearestWhere(
+function nearestWhere(
   board: BoardView,
   from: InstanceId,
   wanted: (location: InstanceId) => boolean,
@@ -190,4 +205,43 @@ export function nearestWhere(
     frontier = further;
   }
   return undefined;
+}
+
+/**
+ * Whether `step` is a vehicle's own action (Horror in High Gear's cars: start, drive, stop): the
+ * way investigators in it get anywhere, as moving on foot costs two more actions there.
+ */
+function drivesVehicle(table: PlayTable, step: Step & { verb: 'useCardAction' }): boolean {
+  const code = table.state.cards[step.card]?.code;
+  return code !== undefined && table.ctx.cards.get(code)?.vehicle !== undefined;
+}
+
+/**
+ * Whether `step` is a free card action the investigator may take now at no cost ("[fast] If there
+ * are no clues here: Draw the encounter card underneath", Blood on the Altar's locations): as it
+ * costs neither an action nor anything printed before its colon, taking it when offered is how the
+ * group finds what such cards hide, which the scenario's objectives often need. A price written
+ * as the action's own damage or horror (In the Clutches of Chaos's Shrouded locations, "[fast]
+ * Take 1 horror: Move 1 breach") counts as a cost too.
+ */
+function costsNothing(table: PlayTable, step: Step & { verb: 'useCardAction' }): boolean {
+  const code = table.state.cards[step.card]?.code;
+  const printed =
+    code === undefined ? undefined : table.ctx.cards.get(code)?.actions?.[step.action];
+  return (
+    printed?.free === true &&
+    printed.designator !== 'resign' &&
+    printed.cost === undefined &&
+    printed.effects.every((effect) => effect.type !== 'TakeDamageAndHorror')
+  );
+}
+
+/** Whether `step` is a card action that resigns (a location's "[action] Resign."). */
+export function resigns(table: PlayTable, step: Step): boolean {
+  if (step.verb !== 'useCardAction') return false;
+  const turn = table.board.turn;
+  return (
+    turn !== undefined &&
+    table.board.cardAction(turn, step.card, step.action)?.designator === 'resign'
+  );
 }

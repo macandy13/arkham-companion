@@ -6,6 +6,7 @@ import {
   wagesOfSinStartedExport,
 } from './fixtures/saved_games';
 import { startQuickGame } from './fixtures/wizard';
+import { readPinnedNotes } from './fixtures/pinned_notes';
 
 // Journey: run the game clock from the header and the status row – read the agenda's doom and the
 // act's clues, correct the doom in the agenda's token bubble, move on a phase, see why a step is refused, write a note in the game log, go back to a step from the game log and take a step back,
@@ -45,14 +46,13 @@ test('play the phases from the header', async ({ page }) => {
 
   await test.step('Try to move on before anyone took a turn', async () => {
     await page.getByRole('button', { name: 'Next' }).click();
-    await expect(page.getByRole('dialog', { name: 'Not possible' })).toContainText(
+    await expect(page.getByRole('complementary', { name: 'Not possible' })).toContainText(
       'First Fake Seeker must take a turn.',
     );
   });
 
-  await test.step('Dismiss the reason', async () => {
-    await page.getByRole('button', { name: 'OK', exact: true }).click();
-    await expect(page.getByRole('dialog', { name: 'Not possible' })).toBeHidden();
+  await test.step('Tap the table to put the reason away', async () => {
+    await readPinnedNotes(page, /Not possible/);
   });
 
   await test.step('Write a note of the table into the game log', async () => {
@@ -119,7 +119,7 @@ const currentPhase = (page: Page) =>
 // Journey, continued: play The Gathering on through two full rounds from Roland Banks' first turn,
 // and reload the page once round 2's mythos phase has drawn, the riskiest moment to lose the tab:
 // the game comes back exactly as it was. What the game does by itself, the mythos phase's doom,
-// shows in a notice that stays until OK; the upkeep's resource is ticked at the table.
+// is pinned to the agenda as a note; the upkeep's resource is ticked at the table.
 test(
   'play two rounds and reload in the middle of the mythos phase',
   { tag: '@flow' },
@@ -162,17 +162,13 @@ test(
       await expect(resources).toHaveText('6');
     });
 
-    await test.step('Start round 2: its doom is told on its own page before Dissonant Voices, drawn for Roland Banks, who resolves it', async () => {
+    await test.step('Start round 2: its doom is pinned to the agenda before Dissonant Voices, drawn for Roland Banks, who resolves it', async () => {
       await page.getByRole('button', { name: 'Next' }).click();
-      await expect(page.getByRole('heading', { name: 'Round 2' })).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Round 2', exact: true })).toBeVisible();
       await expect(currentPhase(page)).toHaveText('Mythos');
-      const doom = page.getByRole('dialog', { name: 'What the game did' });
-      await expect(
-        doom.getByRole('checkbox', { name: /1 doom on What's Going On\?! \(mythos phase\)/ }),
-      ).toBeChecked();
       const revelation = page.getByRole('dialog', { name: 'Revelation of Dissonant Voices' });
       await expect(revelation).toHaveCount(0);
-      await doom.getByRole('button', { name: 'Done' }).click();
+      await readPinnedNotes(page, /Round 2, Mythos/, "1 doom on What's Going On?!");
       await expect(revelation.getByRole('group', { name: 'Done by the app' })).toHaveCount(0);
       await revelation.getByRole('button', { name: 'Resolve' }).click();
       await expect(revelation).toBeHidden();
@@ -214,7 +210,12 @@ test(
       await upkeep.getByRole('button', { name: 'Done' }).click();
       await expect(upkeep).toBeHidden();
       await page.getByRole('button', { name: 'Next' }).click();
-      await expect(page.getByRole('heading', { name: 'Round 3' })).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Round 3', exact: true })).toBeVisible();
+      await expect(
+        page.getByRole('complementary', { name: 'Round 3, Mythos' }).getByRole('button', {
+          name: "1 doom on What's Going On?!",
+        }),
+      ).toBeVisible();
     });
   },
 );

@@ -80,6 +80,7 @@ const REFUSAL_KINDS: Readonly<Record<RejectionCode, RefusalKind>> = {
   notAnAdvanceTarget: 'never',
   notAResetTarget: 'never',
   notCurrentStageCard: 'never',
+  stageDeckInPlay: 'never',
   duplicateInvestigator: 'never',
   duplicateCard: 'never',
   unknownCard: 'never',

@@ -1,4 +1,8 @@
 import {
+  perInvestigator,
+  putLocationIntoPlay,
+  scenarioDeck,
+  type CardAction,
   readyCard,
   engagesYou,
   enemyAttacks,
@@ -207,11 +211,27 @@ const doomOnTheHuntingHorror = ifCondition(
 );
 
 /**
+ * The Museum Halls' "[action] Investigators in the Museum Halls spend 1 [per_investigator] clues, as
+ * a group: Put the top card of the Exhibit deck into play, unrevealed." The players place it on the
+ * map, as they lay the museum out; the Museum Halls connect to it by their text
+ * (`ScenarioDefinition.connections`).
+ */
+const openTheNextExhibit: CardAction = {
+  cost: { spend: 'groupClues', amount: perInvestigator(1), at: codes.museumHalls },
+  effects: [
+    forEachCard(
+      eachInZone(scenarioDeck(EXHIBIT_DECK), { top: 1 }),
+      ...putLocationIntoPlay(thatCard(), MUSEUM),
+    ),
+  ],
+};
+
+/**
  * The scenario's own cards as printed, entered by hand from ArkhamDB, the connection symbols read
  * from the card pictures. Rules are printed values, keywords, the Museum Entrance's Resign and its
  * ban on gaining resources, the first Administration Office's and the Restricted Hall's bans on
  * investigating, the Museum Halls' barrier while unrevealed, agenda 1's and 2's doom on Hunting
- * Horror in play, agenda 3 defeating each investigator still in play with 1 physical trauma, act
+ * Horror in play, the Museum Halls' clue spend that puts the next Exhibit Hall into play, agenda 3 defeating each investigator still in play with 1 physical trauma, act
  * 1's clues revealing the Museum Halls, the acts 2 advancing as an investigator enters the
  * Restricted Hall, act 3 advancing as its last clue is discovered and its reverse side's choice of
  * resolution. By hand, from the cards' details:
@@ -222,7 +242,6 @@ const doomOnTheHuntingHorror = ifCondition(
  *   success, advances act 1 to Breaking and Entering (Advance to, from act 1's details) instead of
  *   Night at the Museum; Adam Lynch (act 1, clues spent) or Harold Walsted (Breaking and Entering)
  *   taken into an investigator's control;
- * - the Museum Halls' clue spend that puts the top card of the Exhibit deck into play;
  * - act 3's objective when the Restricted Hall's clues leave it another way than by an
  *   investigator discovering them;
  * - the locations' other texts, the second Administration Office's "while you have 4 or fewer
@@ -319,6 +338,7 @@ const theMiskatonicMuseumOwnCardDefs: readonly CardStats[] = [
     unrevealedConnectsTo: ['circle'],
     // The locked entrance on its unrevealed side: act 1 reveals it.
     restrictions: [{ cannot: 'moveInto', of: 'self', unrevealed: true }],
+    actions: [openTheNextExhibit],
   }),
   build.location({
     code: codes.securityOffice,

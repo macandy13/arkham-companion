@@ -5,7 +5,11 @@ import {
   cardStats,
   emptyState,
   execute,
+  atLocation,
   instanceId,
+  investigatorId,
+  newGame,
+  PlayTable,
   perInvestigator,
   resolutionId,
   scenario,
@@ -15,6 +19,7 @@ import {
   type ScenarioContext,
 } from '@arkham/engine';
 import {
+  cardIn,
   investigatorSeats,
   namesIn,
   runFrom,
@@ -24,6 +29,7 @@ import {
   CIRCLE_STORY,
   LOST_IN_THE_WOODS_DECISION,
   theWitchingHour,
+  UNION_AND_DISILLUSION_CODES,
   WITCHING_HOUR_CODES,
   WITCHING_HOUR_RESOLUTIONS,
   WITCHING_HOUR_WOODS,
@@ -138,6 +144,48 @@ describe('The Witching Hour acts', () => {
 
   it('leaves Witch Hauntings, where a single investigator spends the clues, to the players', () => {
     expect(act(WITCHING_HOUR_CODES.witchHauntings).advance).toBeUndefined();
+  });
+});
+
+describe("The Witching Hour's circle", () => {
+  const circle = instanceId(`${WITCHING_HOUR_CODES.witchesCircle}#1`);
+  const anette = instanceId(`${WITCHING_HOUR_CODES.anetteMason}#1`);
+  const tank = investigatorId('tank');
+  /** A standalone game advanced to Paths into Twilight and past it, to A Circle Unbroken. */
+  const atTheCircle = () =>
+    runFrom(ctx, started(), [
+      {
+        type: 'Advance',
+        deck: 'act',
+        to: instanceId(`${WITCHING_HOUR_CODES.pathsIntoTwilight}#1`),
+      },
+      { type: 'Advance', deck: 'act' },
+    ]).state;
+
+  it('puts the Witches’ Circle into play on the woods and spawns Anette Mason there when Paths into Twilight advances', () => {
+    const state = atTheCircle();
+
+    expect(state.cards[circle]?.zone).toEqual({ kind: 'location', mapId: WITCHING_HOUR_WOODS });
+    expect(state.cards[anette]?.zone).toEqual({ kind: 'atLocation', locationId: circle });
+  });
+
+  it('ends in R1 when Anette Mason is defeated on A Circle Unbroken', () => {
+    const state = runFrom(ctx, atTheCircle(), [{ type: 'DefeatEnemy', enemyId: anette }]).state;
+
+    expect(state.meta.resolution).toBe(WITCHING_HOUR_RESOLUTIONS.anetteDefeated);
+  });
+
+  it('ends in R2 when the last clue on the Witches’ Circle is discovered', () => {
+    const state = atTheCircle();
+    const clues = state.cards[circle]?.tokens.clue ?? 0;
+
+    const ended = runFrom(ctx, state, [
+      { type: 'MoveInvestigator', investigatorId: tank, to: circle, ignoreConnections: true },
+      { type: 'DiscoverClues', investigatorId: tank, locationId: circle, amount: clues },
+    ]).state;
+
+    expect(clues).toBe(6);
+    expect(ended.meta.resolution).toBe(WITCHING_HOUR_RESOLUTIONS.circleBroken);
   });
 });
 
@@ -257,5 +305,61 @@ describe('The Witching Hour resolutions', () => {
       [CIRCLE_STORY.witchesSpellWasBroken]: { kind: 'flag', value: false },
       ...(mementos && { [CIRCLE_STORY.mementosDiscovered]: mementos }),
     });
+  });
+});
+
+describe('The Witching Hour witches gathering at the circle', () => {
+  const alice = investigatorId('alice');
+  const circle = instanceId('witches_circle');
+  const barn = instanceId('overgrown_barn');
+  const mine = instanceId('abandoned_mine');
+  const nightHowls = instanceId('the_night_howls');
+  const initiateAtCircle = instanceId('initiate_at_circle');
+  const initiateAtMine = instanceId('initiate_at_mine');
+  const exhaustedInitiate = instanceId('exhausted_initiate');
+  const cardOf = (code: string) => cardIn(witchingHourCards, code);
+  const covenInitiate = UNION_AND_DISILLUSION_CODES.covenInitiate;
+  /**
+   * Alice's round on The Night Howls in the Overgrown Barn; the Abandoned Mine connects to it and
+   * to the Witches' Circle. A Coven Initiate (Witch) waits at the circle, two more at the mine,
+   * one of which each test exhausts.
+   */
+  const table = () =>
+    PlayTable.start(
+      newGame()
+        .withLocation(circle, cardOf(WITCHING_HOUR_CODES.witchesCircle), { revealed: true })
+        .withLocation(barn, cardOf(WITCHING_HOUR_CODES.overgrownBarn), { revealed: true })
+        .withLocation(mine, cardOf(WITCHING_HOUR_CODES.abandonedMine), { revealed: true })
+        .withAgenda(nightHowls, cardOf(WITCHING_HOUR_CODES.theNightHowls))
+        .withCard(initiateAtCircle, cardOf(covenInitiate), atLocation(circle))
+        .withCard(initiateAtMine, cardOf(covenInitiate), atLocation(mine))
+        .withCard(exhaustedInitiate, cardOf(covenInitiate), atLocation(mine))
+        .withInvestigator(alice, { locationId: barn }),
+    );
+  /** Plays alice's round from the mythos phase up to the enemy phase. */
+  const toTheEnemyPhase = (played: PlayTable) => {
+    played.nextPhase();
+    played.startTurn(alice);
+    played.endTurn(alice);
+    played.nextPhase();
+  };
+
+  it('moves the ready witch at the mine to the circle as the enemy phase begins, leaving the exhausted one', () => {
+    const played = table();
+    played.play({ type: 'ExhaustCard', cardId: exhaustedInitiate });
+    toTheEnemyPhase(played);
+
+    expect(played.state.cards[initiateAtMine]?.zone).toEqual(atLocation(circle));
+    expect(played.state.cards[exhaustedInitiate]?.zone).toEqual(atLocation(mine));
+  });
+
+  it('places 1 doom on The Night Howls for each witch at the circle as the round ends', () => {
+    const played = table();
+    played.play({ type: 'ExhaustCard', cardId: exhaustedInitiate });
+    toTheEnemyPhase(played);
+    const ended = () => played.events.some(({ type }) => type === 'RoundEnded');
+    while (!ended()) played.nextPhase();
+
+    expect(played.state.cards[nightHowls]?.tokens.doom).toBe(2);
   });
 });

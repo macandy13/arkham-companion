@@ -252,9 +252,9 @@ describe('InvestigatorPicker', () => {
 
     openPortrait('Alder');
     fireEvent.click(screen.getByRole('button', { name: 'Read Alder' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Turn it over' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Look at the other side' }));
 
-    expect(screen.getByRole('button', { name: 'Turn it back' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Back to the side in play' })).toBeTruthy();
   });
 
   it('counts the filters set on the filter button', () => {

@@ -1,0 +1,250 @@
+/*
+ * The notes pinned where a step changed something (MT.1, PinnedNotes): small paper bubbles
+ * (paper_bubble.css places them and draws their point) that leave the board free, each with a
+ * ring lighting its place and a pocket watch running down until they close. Held by a press or
+ * the pointer (`data-held`), the watch stops.
+ */
+[data-bubble='note'] {
+  max-inline-size: var(--pinned-note-width);
+}
+
+[data-bubble='note'] > h2 {
+  white-space: normal;
+}
+
+/*
+ * The whole slip opens the step's page, so its words are the button, set like the slip's text; a
+ * refusal's slip opens nothing, its words a plain paragraph set the same.
+ */
+[data-bubble='note'] > button,
+[data-bubble='note'] > p {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  /* Room beside the last line for the watch lying on the corner. */
+  padding-inline-end: calc(var(--pinned-clock-size) / 2);
+}
+
+[data-bubble='note'] > button {
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+/*
+ * The note's time on a pocket watch lying on its lower right corner, the watching eye: a bronze
+ * case rendered in 3D with tentacles coiled around it (`pocket_watch_eye.png`, its face left
+ * clear), over a face that is an amber eye whose bronze lids close as the time runs out. When
+ * they meet, the note is gone. The face's place follows the render (`--pinned-watch-*`).
+ */
+@property --pinned-eye-open {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 1;
+}
+
+/* Drawn on the kicker's pseudo-elements, placed against the note's corner. */
+[data-bubble='note'] > h2::before,
+[data-bubble='note'] > h2::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  --watch-width: calc(var(--pinned-clock-size) * var(--pinned-watch-aspect));
+  --eye: calc(var(--watch-width) * var(--pinned-watch-face-width));
+}
+
+/*
+ * The eye: an almond between two lids, each the paper outside a circle far above or below the
+ * face, pulled apart by `--pinned-eye-open` (1 wide open, 0 shut).
+ */
+[data-bubble='note'] > h2::after {
+  --lid: calc(var(--eye) * 1.2);
+  --lid-gap: calc(var(--eye) * 0.24 * var(--pinned-eye-open));
+  --lid-off: calc(var(--lid) - var(--lid-gap));
+  inset-block-end: calc(
+    var(--pinned-clock-overhang) + var(--pinned-clock-size) * (1 - var(--pinned-watch-face-y)) -
+      var(--eye) / 2
+  );
+  inset-inline-end: calc(
+    var(--pinned-clock-overhang) + var(--watch-width) * (1 - var(--pinned-watch-face-x)) -
+      var(--eye) / 2
+  );
+  inline-size: var(--eye);
+  block-size: var(--eye);
+  border-radius: var(--radius-round);
+  background:
+    radial-gradient(ellipse 32% 16% at 36% 26%, var(--pinned-eye-glint), transparent),
+    radial-gradient(
+      circle at 50% calc(50% + var(--lid-off)),
+      transparent var(--lid),
+      var(--pinned-eye-lid-rim) 0 calc(var(--lid) + var(--eye) * 0.04),
+      var(--pinned-eye-lid) 0
+    ),
+    radial-gradient(
+      circle at 50% calc(50% - var(--lid-off)),
+      transparent var(--lid),
+      var(--pinned-eye-lid-rim) 0 calc(var(--lid) + var(--eye) * 0.04),
+      var(--pinned-eye-lid) 0
+    ),
+    radial-gradient(ellipse 11% 36% at 50% 50%, var(--color-ink) 95%, transparent),
+    radial-gradient(
+      circle,
+      var(--pinned-eye-iris) 0,
+      var(--pinned-eye-iris-edge) 58%,
+      var(--pinned-eye-glow) 63%,
+      var(--pinned-eye-white) 70%
+    );
+}
+
+[data-bubble='note'] > h2::before {
+  inset-block-end: var(--pinned-clock-overhang);
+  inset-inline-end: var(--pinned-clock-overhang);
+  z-index: 1;
+  inline-size: var(--watch-width);
+  block-size: var(--pinned-clock-size);
+  background: url('./pocket_watch_eye.png') center / contain no-repeat;
+  filter: var(--pinned-clock-shadow);
+}
+
+/*
+ * A refusal (MT.5): the reason in the red ink of a change that hurts, the control pressed ringed in
+ * it too.
+ */
+
+/* The slip is paper whatever the table, so its ink is the paper's red. */
+[data-part='pinned-notes'][data-tone='refusal'] [data-bubble='note'] > p {
+  color: var(--color-change-hurts-paper);
+}
+
+[data-part='pinned-notes'][data-tone='refusal'] [data-part='pinned-ring'] {
+  outline-color: var(--color-change-hurts);
+}
+
+/*
+ * A pawn's paid move (MT.5b): longer, as its note offers Undo and Make free, the outlined pills of
+ * the design language in a row under its lines.
+ */
+[data-part='pinned-notes'][data-tone='move'] {
+  --pinned-notes-closes: var(--pinned-move-closes);
+}
+
+[data-bubble='note'] > footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-block-start: var(--space-2);
+  padding-inline-end: calc(var(--pinned-clock-size) / 2);
+}
+
+[data-part='pinned-ring'] {
+  position: fixed;
+  inset-inline-start: var(--ring-left);
+  inset-block-start: var(--ring-top);
+  inline-size: var(--ring-width);
+  block-size: var(--ring-height);
+  z-index: var(--layer-bubble);
+  border-radius: var(--radius);
+  box-shadow: var(--turn-glow);
+  outline: var(--border-width) solid var(--color-accent);
+  pointer-events: none;
+}
+
+/*
+ * Where a change came from (MT.3): the place it left, outlined faint and dashed like a spot just
+ * emptied, and a dashed trail from there to the note's place, over the whole screen.
+ */
+[data-part='pinned-origin'] {
+  position: fixed;
+  inset-inline-start: var(--ring-left);
+  inset-block-start: var(--ring-top);
+  inline-size: var(--ring-width);
+  block-size: var(--ring-height);
+  z-index: var(--layer-bubble);
+  border: var(--border-width) dashed var(--color-accent);
+  border-radius: var(--radius);
+  opacity: var(--pinned-origin-opacity);
+  pointer-events: none;
+}
+
+[data-part='pinned-trails'] {
+  position: fixed;
+  inset: 0;
+  z-index: var(--layer-bubble);
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+[data-part='pinned-trails'] > line {
+  stroke: var(--color-accent);
+  stroke-width: var(--pinned-trail-width);
+  stroke-dasharray: var(--pinned-trail-dash);
+  stroke-linecap: round;
+  filter: drop-shadow(var(--turn-glow));
+}
+
+/*
+ * A place the map has panned out of view (MT.2): an arrow on the map's edge, pointing beyond it
+ * towards the place (`data-side`), drawn as a wedge in the accent colour where the ring would be.
+ */
+[data-part='pinned-edge'] {
+  position: fixed;
+  inset-inline-start: var(--ring-left);
+  inset-block-start: var(--ring-top);
+  z-index: var(--layer-bubble);
+  inline-size: var(--pinned-edge-size);
+  block-size: var(--pinned-edge-size);
+  background: var(--color-accent);
+  filter: drop-shadow(var(--turn-glow));
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+  /* Its tip on the edge, turning about the tip for the other sides. */
+  translate: -100% -50%;
+  transform-origin: 100% 50%;
+  pointer-events: none;
+}
+
+[data-part='pinned-edge'][data-side='left'] {
+  rotate: 180deg;
+}
+
+[data-part='pinned-edge'][data-side='top'] {
+  rotate: -90deg;
+}
+
+[data-part='pinned-edge'][data-side='bottom'] {
+  rotate: 90deg;
+}
+
+/* On a phone the notes are smaller, as they hang over a narrower table. */
+@media (max-width: 40rem) {
+  [data-bubble='note'] {
+    --pinned-clock-size: var(--pinned-clock-size-phone);
+    max-inline-size: var(--pinned-note-width-phone);
+    font-size: var(--font-size-note);
+  }
+
+  [data-bubble='note'] > h2 {
+    font-size: var(--font-size-note);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-bubble='note'] > h2::after {
+    animation: pinned-notes-run-down var(--pinned-notes-closes) linear forwards;
+  }
+
+  [data-part='pinned-notes'][data-held] [data-bubble='note'] > h2::after {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes pinned-notes-run-down {
+  to {
+    --pinned-eye-open: 0;
+  }
+}

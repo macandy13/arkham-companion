@@ -248,6 +248,8 @@ export interface InvestigatorView {
   at?: CardName;
   /** The printed name of the vehicle they are in (`Investigator.vehicle`), left out while in none. */
   vehicle?: CardName;
+  /** Whether they are captured (`Investigator.captured`, A Light in the Fog), left out while free. */
+  captured?: true;
   clues: number;
   resources: number;
   /** The health `damage` counts down from: the printed one, changed by the cards in play (`withModifiedLimits`). */
@@ -321,7 +323,11 @@ export interface EnemyView {
   /** The doom on it (Cult of Umôrdhoth cultists gain doom), left out while there is none. */
   doom?: number;
   exhausted?: true;
-  /** It does not ready in this round's upkeep phase (`GameMeta.exhaustedThroughUpkeep`, The Winged Serpent). */
+  /**
+   * It does not ready in this round's upkeep phase: `GameMeta.exhaustedThroughUpkeep` (The Winged
+   * Serpent) or `GameMeta.cannotReadyThisRound` (The Terror of Devil Reef), as the upkeep is part of
+   * the round.
+   */
   exhaustedThroughUpkeep?: true;
   /** The printed names of the cards attached to it (Handcuffs), in play order; left out when none. */
   attachments?: CardName[];
@@ -410,6 +416,14 @@ export type LocationView = LocationViewBase &
 interface BarriersView {
   to: InstanceId;
   count: number;
+}
+
+/** The card an agenda's or act's reverse side is printed as (`CardFaceView.reverseCard`). */
+interface ReverseCardView {
+  code: CardCode;
+  /** That card's name and type, absent where the game's card data doesn't hold that card. */
+  name?: CardName;
+  type?: CardType;
 }
 
 /** What a `LocationView` shows on either side of the card. */
@@ -535,6 +549,12 @@ export interface CardFaceView {
   image?: CardImagePath;
   /** The picture of its back (`CardStats.backImageSrc`), for a card with two sides. */
   backImage?: CardImagePath;
+  /**
+   * The card its reverse side is printed as (`CardStats.reverseCard`): an agenda or act whose
+   * back is an enemy, a location or a Bystander, which the screen shows upright with that card's
+   * name and text.
+   */
+  reverseCard?: ReverseCardView;
   /** The encounter set it belongs to (`CardStats.encounterCode`), whose icon its set medallion prints. */
   encounterSet?: EncounterSetCode;
   /** Its text box counts as blank until the turn ends (`isBlank`, Roald Ellsworth); absent otherwise. */
@@ -1893,6 +1913,19 @@ export class BoardView {
     return requireInvestigator(this.state, investigator).locationId;
   }
 
+  /**
+   * The map the card `id` lies on: a location's own, else that of the location it is at
+   * (`locationOfCard`: standing there, attached to a card there, in the threat area of an
+   * investigator there); none for a card on no map. The screen draws only one map at a time, so a
+   * change to a card on another map is pinned to that map's tab (MT.2).
+   */
+  mapOfCard(id: InstanceId): MapId | undefined {
+    const card = this.state.cards[id];
+    const at = card && locationOfCard(this.state, card);
+    const location = at === undefined ? undefined : this.state.cards[at];
+    return location?.zone.kind === 'location' ? location.zone.mapId : undefined;
+  }
+
   /** The printed names of the in-play locations on `map`, in map order. */
   locationsOn(map: MapId): CardName[] {
     return this.locations.filter((location) => location.map === map).map((l) => l.name);
@@ -1966,6 +1999,21 @@ export class BoardView {
   cardsIn(zone: Zone): readonly CardFaceView[] {
     return cardsInZone(this.state, zone).map((id) =>
       cardFaceOf(this.ctx, this.state, requireCard(this.state.cards, id)),
+    );
+  }
+
+  /**
+   * The cards lying at a location that are neither enemies (`enemiesAt`) nor vehicles
+   * (`vehiclesAt`), in card order: a story asset an act or card puts into play there (Maria
+   * DeSilva at the Curiositie Shoppe, Lita Chantler in the Parlor), which the map draws as a token
+   * like an enemy's, since the players treat such a person as a figure at the location.
+   */
+  cardsLyingAt(location: InstanceId): readonly CardFaceView[] {
+    return this.cardsIn({ kind: 'atLocation', locationId: location }).filter(
+      (card) =>
+        card.type !== 'enemy' &&
+        cardStats(this.ctx.cards, requireCard(this.state.cards, card.id).code).vehicle ===
+          undefined,
     );
   }
 
@@ -2052,9 +2100,14 @@ function ids(cards: readonly CardInstance[]): string {
   return cards.map((card) => card.id).join(', ');
 }
 
+function reverseCardOf(ctx: EngineContext, code: CardCode): ReverseCardView {
+  const stats = ctx.cards.get(code);
+  return { code, ...(stats && { name: cardName(stats.name), type: stats.typeCode }) };
+}
+
 function cardFaceOf(ctx: EngineContext, state: GameState, card: CardInstance): CardFaceView {
   const stats = cardStats(ctx.cards, card.code);
-  const { typeCode, imageSrc, backImageSrc, encounterCode, back } = stats;
+  const { typeCode, imageSrc, backImageSrc, encounterCode, back, reverseCard } = stats;
   const { usualPlaces, revelationTests, revelationWounds, revelationDoom } = stats;
   const limits = assetLimits(ctx, state, card);
   return {
@@ -2065,6 +2118,7 @@ function cardFaceOf(ctx: EngineContext, state: GameState, card: CardInstance): C
     traits: traitsOf(ctx, state, card),
     ...(imageSrc === undefined ? {} : { image: imageSrc }),
     ...(backImageSrc === undefined ? {} : { backImage: backImageSrc }),
+    ...(reverseCard === undefined ? {} : { reverseCard: reverseCardOf(ctx, reverseCard) }),
     ...(encounterCode === undefined ? {} : { encounterSet: encounterCode }),
     ...(isBlank(ctx, state, card) ? { blank: true as const } : {}),
     ...(card.exhausted ? { exhausted: true as const } : {}),
@@ -2208,6 +2262,7 @@ function freshInvestigatorView(
     status: investigator.status,
     ...(at === undefined ? {} : { at }),
     ...(vehicle === undefined ? {} : { vehicle }),
+    ...(investigator.captured ? { captured: true as const } : {}),
     clues: heldTokens(investigator, 'clue'),
     resources: heldTokens(investigator, 'resource'),
     health: limits.health,
@@ -2261,7 +2316,8 @@ function enemyView(ctx: EngineContext, state: GameState, enemy: CardInstance): E
     ...(enemy.tokens.damage ? { damage: enemy.tokens.damage } : {}),
     ...(enemy.tokens.doom ? { doom: enemy.tokens.doom } : {}),
     ...(enemy.exhausted ? { exhausted: true as const } : {}),
-    ...(state.meta.exhaustedThroughUpkeep?.includes(enemy.id)
+    ...(state.meta.exhaustedThroughUpkeep?.includes(enemy.id) ||
+    state.meta.cannotReadyThisRound?.includes(enemy.id)
       ? { exhaustedThroughUpkeep: true as const }
       : {}),
     ...listIfAny('attachments', cardNamesIn(ctx, state, { kind: 'attachedTo', hostId: enemy.id })),

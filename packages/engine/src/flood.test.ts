@@ -1,9 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { rejectionOf } from '../test/utils';
 import {
+  advanceAct,
+  blankAct,
   blankAgenda,
   blankEnemy,
   blankLocation,
+  cannotBeFloodedForTheRestOfTheGame,
+  cardCode,
   changeFloodLevel,
   eachInPlay,
   fixed,
@@ -12,10 +16,14 @@ import {
   investigatorId,
   mapId,
   placeDoomOn,
+  placeDoomOnSelf,
   newGame,
+  NEVER_FLOODED,
+  onlyCopy,
   PlayTable,
   atLocation,
   thatCard,
+  thereAre,
   whenAdvanced,
   whenRevealed,
   type FloodChange,
@@ -148,6 +156,28 @@ describe('a location that cannot be fully flooded', () => {
   });
 });
 
+describe('a location that cannot be flooded', () => {
+  /** "Lantern Room cannot be flooded." */
+  const lanternRoom = instanceId('lantern_room');
+  const lanternRoomCard = blankLocation('lantern_room', { floodsAtMost: 'unflooded' });
+
+  it.each<{ change: FloodChange; name: string }>([
+    { change: 'increase', name: 'an increase' },
+    { change: 'partial', name: 'becoming partially flooded' },
+    { change: 'full', name: 'becoming fully flooded' },
+  ])('leaves the Lantern Room unflooded after $name', ({ change }) => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(lanternRoom, lanternRoomCard, { revealed: true })
+        .withInvestigator(alice, { locationId: lanternRoom }),
+    );
+
+    table.play({ type: 'ChangeFloodLevel', locationId: lanternRoom, change });
+
+    expect(table.board.location(lanternRoom).flood ?? 'unflooded').toBe('unflooded');
+  });
+});
+
 describe('the scenarios that flood', () => {
   it.each<{ scenario: string; game: GameBuilder; floods: boolean }>([
     {
@@ -208,6 +238,102 @@ describe('which locations count as flooded', () => {
   );
 });
 
+describe('a location sealed against the flood for the rest of the game', () => {
+  /**
+   * The Temple, fully flooded, beside the Slums. Agenda 1's reverse side reads like a Sanctum's
+   * action: "Unflood this location. For the remainder of the game, this location cannot be flooded."
+   */
+  const temple = instanceId('temple');
+  const sealTheTemple = blankAgenda('seal_the_temple', fixed(1), {
+    abilities: [
+      whenAdvanced(
+        changeFloodLevel('unflooded', onlyCopy(cardCode('temple'))),
+        cannotBeFloodedForTheRestOfTheGame(onlyCopy(cardCode('temple'))),
+      ),
+    ],
+  });
+  const sealedTemple = () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(temple, blankLocation('temple'), { revealed: true })
+        .withLocation(slums, blankLocation('slums'), { revealed: true })
+        .withInvestigator(alice, { locationId: temple })
+        .withAgenda(instanceId('seal_the_temple'), sealTheTemple)
+        .withAgenda(instanceId('the_flood'), blankAgenda('the_flood', fixed(9))),
+    );
+    table.play({ type: 'ChangeFloodLevel', locationId: temple, change: 'full' });
+    table.play({ type: 'Advance', deck: 'agenda' });
+    return table;
+  };
+
+  it('unfloods the fully flooded Temple and marks it as agenda 1 advances', () => {
+    const table = sealedTemple();
+
+    expect(table.board.location(temple).flood ?? 'unflooded').toBe('unflooded');
+    expect(table.state.cards[temple]?.flags[NEVER_FLOODED]).toBe(true);
+  });
+
+  it.each<{ change: FloodChange; name: string }>([
+    { change: 'increase', name: 'an increase' },
+    { change: 'partial', name: 'becoming partially flooded' },
+    { change: 'full', name: 'becoming fully flooded' },
+  ])('leaves the sealed Temple unflooded after $name', ({ change }) => {
+    const table = sealedTemple();
+
+    table.play({ type: 'ChangeFloodLevel', locationId: temple, change });
+
+    expect(table.board.location(temple).flood ?? 'unflooded').toBe('unflooded');
+  });
+
+  it('still floods the Slums beside it', () => {
+    const table = sealedTemple();
+
+    table.play({ type: 'ChangeFloodLevel', locationId: slums, change: 'increase' });
+
+    expect(table.board.location(slums).flood).toBe('partial');
+  });
+});
+
+describe('which locations can have their flood levels increased (floodable)', () => {
+  it.each<{ level: FloodLevel; highest: 'full' | 'partial'; floodable: boolean }>([
+    { level: 'unflooded', highest: 'full', floodable: true },
+    { level: 'partial', highest: 'full', floodable: true },
+    { level: 'full', highest: 'full', floodable: false },
+    { level: 'partial', highest: 'partial', floodable: false },
+  ])(
+    'counts a $level Harbour that floods at most $highest as floodable: $floodable',
+    ({ level, highest, floodable }) => {
+      const highTide = blankAgenda('high_tide', fixed(1), {
+        abilities: [
+          whenAdvanced(
+            forEachCard(
+              eachInPlay({ typeCode: 'location', floodable: true }),
+              placeDoomOn(thatCard(), 1),
+            ),
+          ),
+        ],
+      });
+      const harbourCard = blankLocation(
+        'harbour',
+        highest === 'partial' ? { floodsAtMost: 'partial' } : {},
+      );
+      const table = PlayTable.start(
+        newGame()
+          .withLocation(harbour, harbourCard, { revealed: true })
+          .withInvestigator(alice, { locationId: harbour })
+          .withAgenda(instanceId('high_tide'), highTide)
+          .withAgenda(instanceId('ebb_tide'), blankAgenda('ebb_tide', fixed(9))),
+      );
+      if (level !== 'unflooded')
+        table.play({ type: 'ChangeFloodLevel', locationId: harbour, change: level });
+
+      table.play({ type: 'Advance', deck: 'agenda' });
+
+      expect(table.board.location(harbour).doom).toBe(floodable ? 1 : undefined);
+    },
+  );
+});
+
 describe('a flooded location leaving play', () => {
   it('takes its flood token off the Slums as it is set aside, so it comes back unflooded', () => {
     const table = PlayTable.start(
@@ -222,5 +348,81 @@ describe('a flooded location leaving play', () => {
     table.play({ type: 'PutLocationIntoPlay', locationId: slums, mapId: mapId('main') });
 
     expect(table.board.location(slums).flood).toBeUndefined();
+  });
+});
+
+describe('a flood level raised or lowered (the floodChanged window)', () => {
+  const chamber = instanceId('chamber');
+  /**
+   * Alice in the Chamber: "Forced – After any location's flood value is increased: Place 1 doom
+   * on this location." Act 1: "If each location in play is unflooded, advance." The Harbour is
+   * partially flooded, the Chamber unflooded.
+   */
+  const withTheHarbourFlooded = () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(
+          chamber,
+          blankLocation('chamber', {
+            abilities: [
+              { window: { on: 'floodChanged', change: 'raised' }, effects: [placeDoomOnSelf(1)] },
+            ],
+          }),
+          { revealed: true },
+        )
+        .withLocation(harbour, blankLocation('harbour'), { revealed: true })
+        .withInvestigator(alice, { locationId: chamber })
+        .withAct(
+          instanceId('drain_the_city'),
+          blankAct('drain_the_city', {
+            abilities: [
+              {
+                window: { on: 'floodChanged', change: 'lowered', of: 'currentActOrAgenda' },
+                condition: thereAre(eachInPlay({ typeCode: 'location', flooded: 'any' }), {
+                  max: 0,
+                }),
+                effects: [advanceAct()],
+              },
+            ],
+          }),
+        )
+        .withAct(instanceId('the_deep'), blankAct('the_deep')),
+    );
+    table.play({ type: 'ChangeFloodLevel', locationId: harbour, change: 'partial' });
+    return table;
+  };
+
+  it.each<{ change: FloodChange; doom: number }>([
+    { change: 'increase', doom: 2 },
+    { change: 'decrease', doom: 1 },
+  ])(
+    'places $doom doom in all on the Chamber, one for the Harbour flooding first, after a $change of the Harbour',
+    ({ change, doom }) => {
+      const table = withTheHarbourFlooded();
+
+      table.play({ type: 'ChangeFloodLevel', locationId: harbour, change });
+
+      expect(table.board.location(chamber).doom).toBe(doom);
+    },
+  );
+
+  it('places no more doom on the Chamber after an increase of the fully flooded Harbour', () => {
+    const table = withTheHarbourFlooded();
+    table.play({ type: 'ChangeFloodLevel', locationId: harbour, change: 'full' });
+
+    table.play({ type: 'ChangeFloodLevel', locationId: harbour, change: 'increase' });
+
+    expect(table.board.location(chamber).doom).toBe(2);
+  });
+
+  it.each<{ change: FloodChange; act: string }>([
+    { change: 'decrease', act: 'the_deep' },
+    { change: 'increase', act: 'drain_the_city' },
+  ])('leaves act $act current after a $change of the Harbour', ({ change, act }) => {
+    const table = withTheHarbourFlooded();
+
+    table.play({ type: 'ChangeFloodLevel', locationId: harbour, change });
+
+    expect(table.board.act?.name).toBe(act);
   });
 });

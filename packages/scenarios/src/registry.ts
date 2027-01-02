@@ -4,6 +4,7 @@ import {
   type CardDb,
   type ScenarioDefinition,
 } from '@arkham/engine';
+import type { CampaignGuide } from './campaign_guide';
 import { brethrenOfAsh } from './brethren_of_ash/campaign';
 import { childrenOfBlood } from './children_of_blood/campaign';
 import { twilightEstateCards } from './disappearance_at_the_twilight_estate/cards';
@@ -122,6 +123,7 @@ import { returnToWhereDoomAwaitsCards } from './return_to_where_doom_awaits/card
 import { returnToWhereDoomAwaits } from './return_to_where_doom_awaits/scenario';
 import { returnToLostInTimeAndSpaceCards } from './return_to_lost_in_time_and_space/cards';
 import { returnToLostInTimeAndSpace } from './return_to_lost_in_time_and_space/scenario';
+import { FORGOTTEN_AGE_GUIDE } from './the_forgotten_age/guide';
 import { returnToTheForgottenAge, theForgottenAge } from './the_forgotten_age/campaign';
 import { doomOfEztliCards } from './the_doom_of_eztli/cards';
 import { theDoomOfEztli } from './the_doom_of_eztli/scenario';
@@ -145,6 +147,14 @@ import { inTooDeepCards } from './in_too_deep/cards';
 import { inTooDeep } from './in_too_deep/scenario';
 import { devilReefCards } from './devil_reef/cards';
 import { devilReef } from './devil_reef/scenario';
+import { horrorInHighGearCards } from './horror_in_high_gear/cards';
+import { horrorInHighGear } from './horror_in_high_gear/scenario';
+import { lightInTheFogCards } from './a_light_in_the_fog/cards';
+import { aLightInTheFog } from './a_light_in_the_fog/scenario';
+import { lairOfDagonCards } from './the_lair_of_dagon/cards';
+import { theLairOfDagon } from './the_lair_of_dagon/scenario';
+import { intoTheMaelstromCards } from './into_the_maelstrom/cards';
+import { intoTheMaelstrom } from './into_the_maelstrom/scenario';
 import { theInnsmouthConspiracy } from './the_innsmouth_conspiracy/campaign';
 import { pitOfDespairCards } from './the_pit_of_despair/cards';
 import { thePitOfDespair } from './the_pit_of_despair/scenario';
@@ -191,6 +201,12 @@ export interface PlayableCampaign {
     readonly textKey: string;
     readonly packCodes: readonly string[];
   };
+  /**
+   * Where the story passages of the campaign's scenarios are in its official guide, for the app to
+   * show them. Left out until a campaign's passages are entered (milestone MN, #2539); the Return
+   * to version has none, as FFG publishes no guide for the Return to boxes.
+   */
+  readonly guide?: CampaignGuide;
 }
 
 /** Every playable scenario, in campaign order. */
@@ -469,6 +485,10 @@ export const SCENARIOS: readonly PlayableScenario[] = [
   },
   { definition: inTooDeep, cards: inTooDeepCards, textKey: 'inTooDeep' },
   { definition: devilReef, cards: devilReefCards, textKey: 'devilReef' },
+  { definition: horrorInHighGear, cards: horrorInHighGearCards, textKey: 'horrorInHighGear' },
+  { definition: aLightInTheFog, cards: lightInTheFogCards, textKey: 'aLightInTheFog' },
+  { definition: theLairOfDagon, cards: lairOfDagonCards, textKey: 'theLairOfDagon' },
+  { definition: intoTheMaelstrom, cards: intoTheMaelstromCards, textKey: 'intoTheMaelstrom' },
 ];
 
 /** Every playable campaign, in play order. */
@@ -502,6 +522,7 @@ export const CAMPAIGNS: readonly PlayableCampaign[] = [
   {
     definition: theForgottenAge,
     textKey: 'theForgottenAge',
+    guide: FORGOTTEN_AGE_GUIDE,
     // The Forgotten Age's deluxe box and its six Mythos packs; its campaign expansion reprints them.
     // The Return to box is listed too, as with Night of the Zealot.
     packCodes: ['tfa', 'tof', 'tbb', 'hote', 'tcoa', 'tdoy', 'sha', 'tfac', 'rttfa'],

@@ -363,6 +363,42 @@
   --step-pages-countdown-height: 3px;
   --step-pages-closes-short: 10s;
   --step-pages-closes-long: 30s;
+  /*
+   * The notes pinned where a step changed something (MT.1, PinnedNotes): as wide as two short
+   * lines of the table's words, and gone after the time `PINNED_NOTES_MS` counts, which their
+   * pocket watch shows.
+   */
+  --pinned-note-width: 16rem;
+  --pinned-note-width-phone: 12rem;
+  /* The arrow on the map's edge towards a place panned out of view (MT.2). */
+  --pinned-edge-size: 1.25rem;
+  /*
+   * The pocket watch a note runs down on, the watching eye, lying over its lower right corner by a
+   * third: its height, its colours (an amber eye under bronze lids) and the shadow it casts.
+   */
+  --pinned-clock-size: 3.5rem;
+  --pinned-clock-size-phone: 2.75rem;
+  --pinned-clock-overhang: -1.1rem;
+  /* Where the render's face is: its width and middle as shares of the 236 × 216 picture. */
+  --pinned-watch-aspect: 1.0926;
+  --pinned-watch-face-width: 0.506;
+  --pinned-watch-face-x: 0.484;
+  --pinned-watch-face-y: 0.561;
+  --pinned-clock-shadow: drop-shadow(0.1rem 0.3rem 0.25rem rgb(0 0 0 / 65%));
+  --pinned-eye-iris: #f0b040;
+  --pinned-eye-iris-edge: #6a3208;
+  --pinned-eye-glow: #6fa055;
+  --pinned-eye-white: #1c2216;
+  --pinned-eye-lid: #7e5226;
+  --pinned-eye-lid-rim: #f0c070;
+  --pinned-eye-glint: rgb(255 250 235 / 45%);
+  /* The dashed trail from where a change came from to its note, and the faint outline left there (MT.3). */
+  --pinned-trail-width: 2px;
+  --pinned-trail-dash: 6 5;
+  --pinned-origin-opacity: 0.6;
+  --pinned-notes-closes: 5s;
+  /* A pawn's move's notes, longer for their Undo and Make free: the time `MOVE_NOTES_MS` counts (MT.5b). */
+  --pinned-move-closes: 8s;
   /* The radio mark on a ruled line of the settings form ("What the app tells you", MD.3g). */
   --form-mark-size: 1.125rem;
   /* Minimum size of anything tappable, for use on a shared tablet. */
@@ -473,7 +509,6 @@
     rgb(6 8 8 / 94%) 72%,
     transparent 76%
   );
-  --color-action-icon: #ffc36a;
   /* The round portrait of whose turn it is, or who may start one, in the turn dock (TurnDock). */
   --turn-portrait-size: 2.5rem;
   /* Next in the status row while it is the step to take: the turn dock's gem in small. */
@@ -688,6 +723,8 @@
   --here-glow: drop-shadow(0 0 16px rgb(255 178 80 / 85%));
   --color-pawn-rim: #d9a950;
   --color-enemy-rim: #b3241a;
+  /* A story asset lying at a location (a Bystander): pale as paper, apart from the gold pawns and red enemies. */
+  --color-story-asset-rim: #ebdfc2;
   /* A connection with barriers on it (In Too Deep) is dashed: closed to investigators. */
   --map-barred-dash: 6px 5px;
   /*
@@ -1102,8 +1139,45 @@
   --stat-icon-size: 0.875rem;
   /* An icon on an icon button (`button[data-icon]` in base.css). */
   --icon-size: 1.25rem;
+  /*
+   * The bronze an icon is cast in (MD.15a), the metal of the tentacle ornaments: a light catching its
+   * upper edge, a dark lip under it, so the stroke stands off the table. The icon's
+   * file only gives its shape (the mask); these paint it.
+   */
+  --icon-paint: linear-gradient(160deg, #f6e0a8, #c8944e 38%, #6b4420 68%, #dcae6c);
+  --icon-relief: drop-shadow(0 1px 0 rgb(0 0 0 / 85%))
+    drop-shadow(0 -0.6px 0 rgb(255 236 190 / 55%));
+  /*
+   * On paper the light bronze fades into the page, so there it is a dark, old bronze, pressed into
+   * the paper: the page's light shows under its lower edge instead of a shadow.
+   */
+  --icon-paint-on-paper: linear-gradient(160deg, #8a5a26, #5a3512 45%, #2e1a08 75%, #6e4518);
+  --icon-relief-on-paper: drop-shadow(0 1px 0 rgb(255 248 230 / 60%));
+  /*
+   * A card's dog-eared corner that turns it over (`TurnCorner`): the fold is the lower right half of
+   * a square, the paper's back darker at the crease, with the shadow it casts on the card along its
+   * edge. The shape cuts the square down to the fold and that shadow, so only they take a tap; its
+   * arrow sits in the fold's outer corner.
+   */
+  --turn-corner-size: 4.25rem;
+  --turn-corner-fold: linear-gradient(
+    135deg,
+    transparent 0 36%,
+    rgb(0 0 0 / 50%) 49.5%,
+    #b9a887 50%,
+    #e6d9bb 62%,
+    #f3ead4 100%
+  );
+  --turn-corner-shape: polygon(100% 0, 100% 100%, 0 100%, 0 76%, 76% 0);
+  --turn-corner-icon-size: 1.6rem;
+  --turn-corner-icon-inset: 0.45rem;
   /* An ally's slim row under the investigator's card (AllyRows) and the token faces in it. */
   --ally-row-height: 2.25rem;
+  /*
+   * Its width beside the portrait at the foot of a wide table, where the row has no width to share:
+   * room for a name like "Fake Constable" and both values.
+   */
+  --ally-row-width: 13rem;
   --ally-token-size: 1.375rem;
   /* One − token count + stepper in the wound placement dialog's rows (PlaceWoundsDialog). */
   --wound-stepper-width: calc(
@@ -1275,6 +1349,22 @@
     ),
     linear-gradient(#fbf8ec, #f1ead2);
   --sheet-shadow: drop-shadow(0 5px 6px rgb(0 0 0 / 45%));
+  /*
+   * The players' table note (MF.58): a yellow sticky note taped onto a sheet, a little crooked,
+   * so what the table jots down never looks like the campaign's own records.
+   */
+  --sticky-paper: linear-gradient(#f6e27a, #f1d65a);
+  --sticky-ink: #3d3318;
+  --sticky-tilt: 1.5deg;
+  --sticky-width: min(17rem, 85%);
+  --sticky-shadow: 0 6px 10px -4px rgb(0 0 0 / 55%);
+  --sticky-tape: rgb(255 255 255 / 45%);
+  --sticky-tape-width: 3.2rem;
+  --sticky-tape-left: 40%;
+  --sticky-tape-height: 1.1rem;
+  /* Room beside a sheet's heading for its Note button. */
+  --note-button-room: 4.5rem;
+  --font-size-sticky: 1.35rem;
   --sheet-rule-width: 1.5px;
   /* A line drawn by hand: a box, an underline, a tally stroke. */
   --sheet-ink-width: 2px;

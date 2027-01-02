@@ -4,7 +4,9 @@ import {
   type Edge,
   type Event,
   type GameState,
+  type GridCell,
   type InstanceId,
+  type MapId,
   type Zone,
 } from '../../src/index';
 
@@ -30,4 +32,11 @@ export function drawnCards(events: readonly Event[]): InstanceId[] {
 export function cluesAndDoomOn(state: GameState, id: InstanceId): { clue: number; doom: number } {
   const tokens = state.cards[id]?.tokens;
   return { clue: tokens?.clue ?? 0, doom: tokens?.doom ?? 0 };
+}
+
+/** The cell of `location` on the map `map` of `state`, for asserting where a setup placed it. */
+export function cellOn(state: GameState, map: MapId, location: InstanceId): GridCell {
+  const cell = state.board.maps[map]?.layout[location];
+  if (!cell) throw new Error(`${location} is not on the map ${map}`);
+  return cell;
 }

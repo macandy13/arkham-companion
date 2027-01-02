@@ -3,6 +3,7 @@ import type {
   AskedByCard,
   BecomeActAndAgenda,
   ReplaceStageDeck,
+  OpenStageDeck,
   SkipToStage,
   DeckRef,
   ChangeChaosBag,
@@ -104,13 +105,17 @@ export function handleReleaseChaosToken(
  * `Advance`, first step: the card's tokens are cleared, all doom in play for an agenda, and it
  * turns to its reverse side, staying current while that resolves; `completeAdvance` replaces it.
  * A `to` card is checked here, before anything happens (`advanceTargets`).
+ * An advance that a card of the deck asked for once that card is no longer current does nothing
+ * (`advancedAlready`).
  */
 export function handleAdvance(
   ctx: EngineContext,
   state: GameState,
   asked: Advance & AskedByCard,
 ): Event[] {
+  if (advancedAlready(ctx, state, asked)) return [];
   const cmd = ownDeck(state, asked);
+  if (isAdvancing(state, cmd)) return [];
   if (cmd.to !== undefined && !advanceTargets(ctx, state, cmd).includes(cmd.to))
     throw new CommandRejected({ code: 'notAnAdvanceTarget', deck: cmd.deck, cardId: cmd.to });
   const cleared =
@@ -131,6 +136,26 @@ export function handleAdvance(
     // Requested with the flip, so the back's own abilities, which the flip triggers, wait for it.
     ...(read === undefined ? [] : [{ type: 'DecisionRequested' as const, decision: read }]),
   ];
+}
+
+/** Turns a stage card that is face down to its front, as a deck's current card always shows it. */
+function turnFaceUp(card: CardInstance): CardFlipped[] {
+  return card.faceUp ? [] : [{ type: 'CardFlipped', cardId: card.id, faceUp: true }];
+}
+
+/**
+ * Whether the deck's current card is already advancing: turned to its reverse side, which is
+ * resolving. The front's forced abilities stay active meanwhile (Arkham Grimoire, "Act Deck and
+ * Agenda Deck", step 2), so A Light in the Fog's agenda 2, "When an investigator is captured:
+ * Advance this agenda", hears the captures its own back makes; advancing it again then does
+ * nothing, as it is already advancing (our reading; no ruling found). A card that became act and
+ * agenda at once (`BecomeActAndAgenda`) shows that side as its face, so it is not advancing.
+ */
+function isAdvancing(state: GameState, ref: DeckRef): boolean {
+  const current = currentCardId(state, ref.deck, ref.number);
+  if (current === undefined || state.cards[current]?.faceUp !== false) return false;
+  const other = ref.deck === 'agenda' ? 'act' : 'agenda';
+  return !currentCardIds(state, other).includes(current);
 }
 
 /**
@@ -228,7 +253,7 @@ export function handleResetDeck(
       const card = requireCard(state.cards, id);
       return [
         moveCardEvent(card, deckZone(cmd), index),
-        ...(card.faceUp ? [] : [{ type: 'CardFlipped' as const, cardId: id, faceUp: true }]),
+        ...turnFaceUp(card),
         ...(id === to ? [] : clearTokensEvents(card)),
       ];
     }),
@@ -254,14 +279,40 @@ export function handleReplaceStageDeck(
     ...clearTokensEvents(current),
     ...leaving.map((id) => moveCardEvent(requireCard(state.cards, id), { kind: 'outOfGame' })),
     moveCardEvent(replacement, deckZone(cmd), 0),
-    ...(replacement.faceUp
-      ? []
-      : [{ type: 'CardFlipped' as const, cardId: replacement.id, faceUp: true }]),
+    ...turnFaceUp(replacement),
     currentCardChanged(cmd, replacement.id),
   ];
 }
 
-/** `SkipToStage`: the cards before the first one of `stage` leave the game, and it becomes current. */
+/**
+ * `OpenStageDeck`: `with` goes from the set-aside cards onto the empty further deck `number` and
+ * becomes its current card. Rejects a card that is not set aside or not of the deck's type, and a
+ * deck that already holds cards, which only an advance or a reset changes.
+ */
+export function handleOpenStageDeck(
+  ctx: EngineContext,
+  state: GameState,
+  cmd: OpenStageDeck,
+): (CardMoved | CardFlipped | CurrentCardChanged)[] {
+  const card = requireCard(state.cards, cmd.with);
+  if (card.zone.kind !== 'setAside' || !isStageCard(ctx, state, cmd.deck, card.id))
+    throw new CommandRejected({ code: 'notAnAdvanceTarget', deck: cmd.deck, cardId: cmd.with });
+  if (cardsInZone(state, deckZone(cmd)).length > 0)
+    throw new CommandRejected({ code: 'stageDeckInPlay', deck: cmd.deck, number: cmd.number });
+  return [
+    moveCardEvent(card, deckZone(cmd), 0),
+    ...turnFaceUp(card),
+    currentCardChanged(cmd, card.id),
+  ];
+}
+
+/**
+ * `SkipToStage`: the cards before the first one of `stage` leave the game, and it becomes current.
+ * A skipped act's tokens go back to the pool. A skipped agenda still advances ("Advance the agenda
+ * directly to agenda 2a (do not resolve agenda 1b)", A Light in the Fog's act 1b): the doom on
+ * each card in play goes as on any agenda advance, and the doom the agenda keeps and hands on
+ * (`OnAdvance.passesOn`, "Move all doom on it to the next agenda") goes onto the new current card.
+ */
 export function handleSkipToStage(
   ctx: EngineContext,
   state: GameState,
@@ -273,13 +324,24 @@ export function handleSkipToStage(
     (id) => cardStats(ctx.cards, requireCard(state.cards, id).code).stage?.number === cmd.stage,
   );
   if (target === undefined || deck.indexOf(target) <= deck.indexOf(current.id)) return [];
-  return [
-    ...clearTokensEvents(current),
-    ...deck
-      .slice(0, deck.indexOf(target))
-      .map((id) => moveCardEvent(requireCard(state.cards, id), { kind: 'outOfGame' })),
-    currentCardChanged(cmd, target),
-  ];
+  const leaving = deck
+    .slice(0, deck.indexOf(target))
+    .map((id) => moveCardEvent(requireCard(state.cards, id), { kind: 'outOfGame' }));
+  if (cmd.deck === 'act')
+    return [...clearTokensEvents(current), ...leaving, currentCardChanged(cmd, target)];
+  // An agenda deck advancing removes all doom from each card in play (Rules Reference, "Act Deck
+  // and Agenda Deck"), the skipped agenda's own too unless it keeps it (`keepsDoomOn`); only doom
+  // it keeps can be handed on, as on an ordinary advance.
+  const doomCleared = doomRemoval(ctx, state, current);
+  const ownDoomGoes = doomCleared.some((event) => 'cardId' in event && event.cardId === current.id);
+  const handedOn = passedTokens(ctx, current, target).filter(
+    (event) => !(ownDoomGoes && event.token === 'doom'),
+  );
+  const handled = new Set(handedOn.map((event) => event.token));
+  const ownTokens = clearTokensEvents(current).filter(
+    (event) => !handled.has(event.token) && !(ownDoomGoes && event.token === 'doom'),
+  );
+  return [...handedOn, ...ownTokens, ...doomCleared, ...leaving, currentCardChanged(cmd, target)];
 }
 
 /**
@@ -316,17 +378,14 @@ export function completeAdvance(
   if (state.agenda.current === card.id && state.act.current === card.id) return [];
   // Its reverse side flipped it back over (`FlipBackOver`): it stays current, even as the last card.
   if (state.meta.flippingBack === card.id)
-    return [
-      ...(card.faceUp ? [] : [{ type: 'CardFlipped' as const, cardId: card.id, faceUp: true }]),
-      currentCardChanged(cmd, card.id),
-    ];
+    return [...turnFaceUp(card), currentCardChanged(cmd, card.id)];
   const nextId = to ?? nextCardId(state, cmd, card.id);
   // A question that chose no resolution (a prey tie, say) leaves the fallback to end it.
   const decided = state.meta.ended === true || (asked && resolution === undefined);
   // Its reverse side already placed it ("Place this act in the victory display", Turn Back
   // Time's acts): it stays there instead of leaving the game.
   const placed = !sameZone(card.zone, deckZone(cmd));
-  const replaced: (TokensChanged | CardMoved | CurrentCardChanged)[] = [
+  const replaced: (TokensChanged | CardMoved | CardFlipped | CurrentCardChanged)[] = [
     // RR "Leaves Play": all attachments on the card are discarded (Light of Aforgomon).
     ...cardsInZone(state, attachedTo(card.id)).flatMap((id) =>
       discardEncounterCard(ctx, state, id),
@@ -448,7 +507,7 @@ function toTopOfDeck(
   ref: DeckRef,
   advancing: InstanceId,
   cardId: InstanceId,
-): CardMoved[] {
+): (CardMoved | CardFlipped)[] {
   const card = requireCard(state.cards, cardId);
   const inDeck = cardsInZone(state, deckZone(ref)).filter((id) => id !== advancing);
   const stage = stageNumber(ctx, state, cardId);
@@ -460,6 +519,8 @@ function toTopOfDeck(
   return [
     ...skipped.map((id) => moveCardEvent(requireCard(state.cards, id), { kind: 'outOfGame' })),
     moveCardEvent(card, deckZone(ref), 0),
+    // A set-aside card may wait face down; as the current card it shows its front (side a).
+    ...turnFaceUp(card),
   ];
 }
 
@@ -494,6 +555,23 @@ export function handleBecomeActAndAgenda(
     ),
     currentCardChanged({ deck: 'act' }, actAndAgenda),
   ];
+}
+
+/**
+ * Whether an agenda or act asked to advance its own deck after it has already advanced: an objective
+ * met twice at one timing point, as when two investigators in one car enter Falcon Point Approach
+ * together ("each investigator is at", Horror in High Gear) or two enter the location an objective
+ * names. The objective is met once; the second advance would otherwise advance the card behind it,
+ * or find no act at all after the scenario ended.
+ */
+function advancedAlready(
+  ctx: EngineContext,
+  state: GameState,
+  cmd: Advance & AskedByCard,
+): boolean {
+  const source = cmd.source && state.cards[cmd.source.cardId];
+  if (!source || cardStats(ctx.cards, source.code).typeCode !== cmd.deck) return false;
+  return !currentCardIds(state, cmd.deck).includes(source.id);
 }
 
 /**

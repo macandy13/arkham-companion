@@ -30,7 +30,8 @@ import { handleMarkCard } from './handle_card_marks';
 import { handleResolveHauntedAbilities } from './handle_haunted';
 import { handleExhaustCard, handleReadyCard } from './handle_exhaust';
 import { barriersChangedEvents } from './barriers';
-import { handleChangeFloodLevel } from './handle_flood';
+import { handleChangeFloodLevel, handleRaiseBottommostFloods } from './handle_flood';
+import { handleCaptureInvestigator, handleFreeInvestigator } from './handle_capture';
 import { handleChooseDriver, handleEnterVehicle, handleLeaveVehicle } from './vehicles';
 import { handlePickAtRandom, handleResolveAtRandom, pickedOutcome } from './handle_random';
 import { handleConnectFromCosmos, handleDrawFromCosmos } from './cosmos';
@@ -55,6 +56,7 @@ import {
   handlePutColumnAhead,
   handleSetAsideRoadBehind,
   handleMoveLocationOnMap,
+  handleLayLocationsInLine,
   handlePlaceEmptySpace,
   handleRemoveEmptySpace,
   handleRemoveLocation,
@@ -109,6 +111,7 @@ import {
   handleAdvance,
   handleBecomeActAndAgenda,
   handleReplaceStageDeck,
+  handleOpenStageDeck,
   handleSkipToStage,
   handleFlipBackOver,
   handleResetDeck,
@@ -394,6 +397,7 @@ const COMMAND_SPECS: CommandSpecs = {
     byHand: true,
     allowedWhilePending: true,
   },
+  LayLocationsInLine: { handle: handleLayLocationsInLine },
   PlaceEmptySpace: { handle: (_ctx, state, command) => handlePlaceEmptySpace(state, command) },
   RemoveEmptySpace: { handle: (_ctx, state, command) => handleRemoveEmptySpace(state, command) },
   RemoveLocation: { handle: handleRemoveLocation, byHand: true },
@@ -465,7 +469,10 @@ const COMMAND_SPECS: CommandSpecs = {
     byHand: true,
   },
   AttachPlayerCard: { handle: handleAttachPlayerCard, byHand: true },
-  PutAssetIntoPlay: { handle: handlePutAssetIntoPlay, byHand: true },
+  // An asset the players put into play at the table and forgot to add is a fix to the board, needed
+  // whenever it comes up, also while the game asks something (a treachery's choice, an attack whose
+  // wounds the ally should soak).
+  PutAssetIntoPlay: { handle: handlePutAssetIntoPlay, byHand: true, allowedWhilePending: true },
   DrawWeakness: {
     handle: handleDrawWeakness,
     // As for an encounter draw, the revelation resolves before the card is placed.
@@ -485,6 +492,7 @@ const COMMAND_SPECS: CommandSpecs = {
   ResetDeck: { handle: handleResetDeck },
   BecomeActAndAgenda: { handle: (_ctx, state, cmd) => handleBecomeActAndAgenda(state, cmd) },
   ReplaceStageDeck: { handle: handleReplaceStageDeck },
+  OpenStageDeck: { handle: handleOpenStageDeck },
   SkipToStage: { handle: handleSkipToStage },
   FlipBackOver: { handle: (_ctx, state, command) => handleFlipBackOver(state, command) },
   EndScenario: { handle: (_ctx, _state, command) => handleEndScenario(command) },
@@ -577,7 +585,13 @@ const COMMAND_SPECS: CommandSpecs = {
     handle: (ctx, state, cmd) => handleChangeFloodLevel(ctx, state, cmd),
     byHand: true,
   },
+  RaiseBottommostFloods: { handle: handleRaiseBottommostFloods },
   ChangeBarriers: { handle: barriersChangedEvents, byHand: true },
+  CaptureInvestigator: { handle: handleCaptureInvestigator, byHand: true },
+  FreeInvestigator: {
+    handle: (_ctx, state, cmd) => handleFreeInvestigator(state, cmd),
+    byHand: true,
+  },
   // The Vehicles rule's [fast] ability, which an investigator may use in any player window.
   EnterVehicle: { handle: handleEnterVehicle, inPlayerWindow: true },
   LeaveVehicle: { handle: handleLeaveVehicle, inPlayerWindow: true },

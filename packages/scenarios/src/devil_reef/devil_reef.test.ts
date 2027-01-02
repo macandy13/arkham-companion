@@ -30,6 +30,7 @@ import {
   type ScenarioOutcome,
 } from '@arkham/engine';
 import {
+  cellOn,
   daisyMember,
   makeCampaignLog,
   namesIn,
@@ -151,9 +152,7 @@ function rolandAt(table: PlayTable, location: InstanceId): void {
 
 /** The cell of `location` on the reef. */
 function cellOf(table: PlayTable, location: InstanceId): GridCell {
-  const cell = table.state.board.maps[THE_REEF]?.layout[location];
-  if (!cell) throw new Error(`${location} is not on the reef`);
-  return cell;
+  return cellOn(table.state, THE_REEF, location);
 }
 
 /** The cell one card step to the left, right, above or below `cell`. */

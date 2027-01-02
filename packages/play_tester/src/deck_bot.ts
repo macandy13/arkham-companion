@@ -1,6 +1,7 @@
 import {
   byId,
   byName,
+  enemiesOnTable,
   ATTACK_SKIP_OPTION,
   CANCEL_REVELATION_OPTION,
   isEnemyAttackDecision,
@@ -15,9 +16,9 @@ import {
 } from '@arkham/engine';
 import { goalStep } from './player';
 import { deckFor, type CardUse, type PlayerCard } from './player_cards';
-import type { Run, SeededRandom } from './run';
+import { PLAY_STYLES, type Run, type SeededRandom } from './run';
 import { answerStep, type CardEffect, type Step, type StepPicker } from './steps';
-import { drawnResult, openDrawnTest } from './test_answers';
+import { drawnResult, openDrawnTest, supermanAnswer } from './test_answers';
 
 /** The cards an investigator plays or commits in one turn at most (player-card-analysis.md). */
 const PLAYS_PER_TURN = 3;
@@ -58,12 +59,20 @@ interface Seat {
  */
 export class DeckBot {
   private readonly seats = new Map<CardName, Seat>();
+  private readonly superman: boolean;
   private readonly queue: Step[] = [];
   private round = 0;
   private turn: { investigator?: CardName; plays: number } = { plays: 0 };
 
-  /** A bot for the investigators named in `decks`, each drawing an opening hand off the top of their deck. */
-  constructor(decks: ReadonlyMap<CardName, readonly PlayerCard[]>) {
+  /**
+   * A bot for the investigators named in `decks`, each drawing an opening hand off the top of
+   * their deck; with `superman`, they pass every test (`supermanAnswer`).
+   */
+  constructor(
+    decks: ReadonlyMap<CardName, readonly PlayerCard[]>,
+    { superman = false }: { superman?: boolean } = {},
+  ) {
+    this.superman = superman;
     for (const [name, cards] of decks) {
       const deck = [...cards];
       this.seats.set(name, {
@@ -78,11 +87,12 @@ export class DeckBot {
 
   /**
    * The bot for `run`, with a shuffled deck for each of its investigators (`deckFor`), each
-   * mulliganed for its staples (`mulligan`).
+   * mulliganed for its staples (`mulligan`); superman investigators in a `superman` run.
    */
   static forRun(run: Run, random: SeededRandom): DeckBot {
     return new DeckBot(
       new Map(run.seats.map((name) => [name, mulligan(deckFor(name, random), random)])),
+      { superman: PLAY_STYLES[run.style].superman },
     );
   }
 
@@ -96,7 +106,8 @@ export class DeckBot {
     this.keepUp(table);
     const open = table.state.pending.length > 0;
     const [next] = this.queue;
-    if (next && (!open || answersOpenDecision(next))) return this.queue.shift()!;
+    if (next && (!open || answersOpenDecision(next)))
+      return withoutGoneEnemies(table, this.queue.shift()!);
     const steps =
       (open ? undefined : this.soaked(table)) ??
       this.cancelledAttack(table) ??
@@ -122,7 +133,7 @@ export class DeckBot {
    * look ahead plays its fork with one (`outlook`), so it plans with the hand without spending it.
    */
   clone(): DeckBot {
-    const copy = new DeckBot(new Map());
+    const copy = new DeckBot(new Map(), { superman: this.superman });
     for (const [name, seat] of this.seats)
       copy.seats.set(name, {
         ...seat,
@@ -277,6 +288,7 @@ export class DeckBot {
    * tested icon committed (while the turn has plays left), the best weapon on a fight, a boost
    * paid with resources, Lucky! when it turns a near fail into a pass, then the result with the
    * damage or clues a pass confirms. Spent resources and played events come as steps before it.
+   * A superman needs no cards to pass, so keeps them for later.
    */
   private answeredTest(table: PlayTable, random: SeededRandom): Step[] | undefined {
     const decision = openDrawnTest(table);
@@ -284,6 +296,10 @@ export class DeckBot {
     const investigator = table.board.investigator(decision.decider.investigatorId);
     const seat = this.seats.get(investigator.name);
     if (!seat) return undefined;
+    if (this.superman) {
+      const answer = supermanAnswer(table, decision, random);
+      return answer && [answer];
+    }
     const { skill, action: kind } = decision.skillTest;
     const used: CardName[] = [];
     const before: Step[] = [];
@@ -672,6 +688,21 @@ function passAmount(decision: Decision, extra: number): { amount?: number } {
   const range = decision.options.find(({ id }) => id === 'pass')?.amounts?.amount;
   if (!range) return {};
   return { amount: Math.min(range.default + extra, range.max ?? Infinity) };
+}
+
+/**
+ * `step` without the effects on an enemy that left play since the bot queued it: the play action
+ * before a card's effect can provoke an attack of opportunity from the very enemy the card was to
+ * evade, and one that leaves play after it attacks (Tindalos Alpha) leaves the card nothing to
+ * do, as at the table, where the card is still played and paid for.
+ */
+function withoutGoneEnemies(table: PlayTable, step: Step): Step {
+  if (step.verb !== 'playerCard') return step;
+  const onTable = new Set(enemiesOnTable(table.ctx, table.state).map(({ id }) => id));
+  return {
+    ...step,
+    effects: step.effects.filter((effect) => !('enemy' in effect) || onTable.has(effect.enemy)),
+  };
 }
 
 /** A revealed location connected to `location`, to escape to. */

@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
+  advanceAct,
+  atLocation,
+  blankAsset,
   blankAct,
   blankAgenda,
   decisionId,
@@ -14,7 +17,12 @@ import {
   newGame,
   PlayTable,
   blankTreachery,
+  resignAction,
   takeDamage,
+  takeHorror,
+  gainResources,
+  type CardAction,
+  whenEachUndefeatedInvestigatorResigned,
   whenRevealed,
 } from '@arkham/engine';
 import { goalWeights } from './goal_bot';
@@ -225,6 +233,125 @@ describe('the steps the goal bot wants', () => {
         { verb: 'undo' },
         { verb: 'placeDoom' },
         { verb: 'takeDamage', investigator: cardName('alice') },
+      ]),
+    );
+  });
+});
+
+describe('the card actions the goal bot wants', () => {
+  /** A hall with a card action (take 1 horror) and the Resign action; no clues anywhere. */
+  const hallWithActions = blankLocation('hall', {
+    actions: [{ effects: [takeHorror(1)] }, resignAction()],
+  });
+  const takesHorror: Step = {
+    verb: 'useCardAction',
+    investigator: cardName('alice'),
+    card: hall,
+    action: 0,
+  };
+  const resigns: Step = {
+    verb: 'useCardAction',
+    investigator: cardName('alice'),
+    card: hall,
+    action: 1,
+  };
+  const game = newGame()
+    .withLocation(hall, hallWithActions, { revealed: true })
+    .withInvestigator(alice, { locationId: hall })
+    .withTurnOf(alice);
+  const weightOf = (table: PlayTable, step: Step) => {
+    const offered = offeredSteps(table);
+    return goalWeights(table, offered)[
+      offered.findIndex((one) => JSON.stringify(one) === JSON.stringify(step))
+    ];
+  };
+
+  it('uses a card action when no clues are left to investigate or move towards, but never resigns', () => {
+    const table = PlayTable.start(game);
+
+    expect(wanted(table)).toContainEqual(takesHorror);
+    expect(weightOf(table, resigns)).toBe(0);
+  });
+
+  it('leaves the card action for the clues while the hall still has some', () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(hall, hallWithActions, { revealed: true, clues: 1 })
+        .withInvestigator(alice, { locationId: hall })
+        .withTurnOf(alice),
+    );
+
+    expect(wanted(table)).not.toContainEqual(takesHorror);
+  });
+
+  /** Alice's turn in a hall with 1 clue left and the single card action `action`. */
+  const hallWithOneClueAnd = (action: CardAction) =>
+    PlayTable.start(
+      newGame()
+        .withLocation(hall, blankLocation('hall', { actions: [action] }), {
+          revealed: true,
+          clues: 1,
+        })
+        .withInvestigator(alice, { locationId: hall })
+        .withTurnOf(alice),
+    );
+  /** The hall's only card action, action 0. */
+  const usesTheHallsAction: Step = {
+    verb: 'useCardAction',
+    investigator: cardName('alice'),
+    card: hall,
+    action: 0,
+  };
+
+  it('takes a free card action that costs nothing even while the hall still has clues', () => {
+    /** "[fast] Gain 1 resource.": free, no cost, as Blood on the Altar's "draw the card underneath". */
+    const table = hallWithOneClueAnd({ free: true, effects: [gainResources(1)] });
+
+    expect(wanted(table)).toContainEqual(usesTheHallsAction);
+  });
+
+  it.each<{ name: string; action: CardAction }>([
+    {
+      name: 'spends 2 resources',
+      action: { free: true, cost: { spend: 'resources', amount: 2 }, effects: [gainResources(1)] },
+    },
+    { name: 'takes 1 horror', action: { free: true, effects: [takeHorror(1), gainResources(1)] } },
+  ])('leaves a free card action that $name for the clues while the hall has some', ({ action }) => {
+    const table = hallWithOneClueAnd(action);
+
+    expect(wanted(table)).not.toContainEqual(usesTheHallsAction);
+  });
+
+  it('resigns when the act advances once every investigator has resigned (an escape)', () => {
+    /** "Objective – If each undefeated investigator has resigned, advance." */
+    const escape = blankAct('escape', {
+      abilities: [whenEachUndefeatedInvestigatorResigned(advanceAct())],
+    });
+    const table = PlayTable.start(game.withAct(instanceId('escape'), escape));
+
+    expect(wanted(table)).toContainEqual(resigns);
+  });
+});
+
+describe('keys and vehicles the goal bot wants', () => {
+  const lobby = instanceId('lobby');
+  const rowboat = instanceId('rowboat');
+
+  it('takes the red key in the cleared lobby and gets into the rowboat there', () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(lobby, blankLocation('lobby'), { revealed: true, clues: 0 })
+        .withCard(rowboat, blankAsset('rowboat', { vehicle: {} }), atLocation(lobby))
+        .withInvestigator(alice, { locationId: lobby })
+        .withSetAsideKeys(['red'])
+        .withTurnOf(alice),
+    );
+    table.play({ type: 'MoveKey', key: 'red', to: { kind: 'card', cardId: lobby } });
+
+    expect(wanted(table)).toEqual(
+      expect.arrayContaining([
+        { verb: 'takeKeys', investigator: cardName('alice') },
+        { verb: 'enterVehicle', investigator: cardName('alice'), vehicle: rowboat },
       ]),
     );
   });

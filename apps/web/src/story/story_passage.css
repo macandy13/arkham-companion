@@ -1,0 +1,48 @@
+/*
+ * A story passage from the campaign guide (StoryPassage, InterludeStory), a figure quoting the
+ * guide, set as the guide sets it: on the dialog's paper, a lighter inset between rules, the story
+ * in italics with its stressed words upright, and the guide and page as a small caption beneath.
+ * An interlude's sections each sit under their guide heading, set in the kicker's small capitals,
+ * which opens or closes the section.
+ */
+figure:is(:has(> blockquote), :has(> details > blockquote)) {
+  margin: var(--space-3) 0 0;
+  padding: var(--space-2) var(--space-3);
+  border-block: var(--border-width) solid var(--color-paper-rule);
+  background: var(--color-paper-surface);
+  color: var(--color-ink);
+}
+
+figure:is(:has(> blockquote), :has(> details > blockquote)) blockquote {
+  margin: 0;
+  font-style: italic;
+}
+
+figure:is(:has(> blockquote), :has(> details > blockquote)) blockquote p {
+  margin: 0 0 var(--space-2);
+}
+
+figure:is(:has(> blockquote), :has(> details > blockquote)) em {
+  font-style: normal;
+}
+
+figure:is(:has(> blockquote), :has(> details > blockquote)) summary {
+  padding-block: var(--space-1);
+  font-family: var(--font-family-kicker);
+  cursor: pointer;
+}
+
+/* The source's link keeps a finger's height, so the caption lines it up with the rest. */
+figure:is(:has(> blockquote), :has(> details > blockquote)) figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-2);
+  color: var(--color-ink-muted);
+  font-size: var(--font-size-note);
+}
+
+figure:is(:has(> blockquote), :has(> details > blockquote)) figcaption a {
+  padding: 0;
+  color: inherit;
+}

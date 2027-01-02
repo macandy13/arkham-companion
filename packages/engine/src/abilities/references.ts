@@ -1,5 +1,5 @@
 import { isClosedToEnemy, isRestricted } from '../restrictions';
-import { matchesFlooded } from '../flood';
+import { canFloodHigher, matchesFlooded } from '../flood';
 import { assertNever } from '@arkham/util';
 import { comparableName, resolveAmount, type EngineContext } from '../cards';
 import type { Command, RequestDecision, ResolveAtRandom, ResolveEffect } from '../commands';
@@ -61,6 +61,7 @@ import {
 } from './types';
 import type { OpenedWindow } from './window_listeners';
 import { heldTokens } from '../tokens';
+import { keysOnCard } from '../keys';
 
 /**
  * What conditions and quantities read of a window: an `OpenedWindow`, or a skill test as its
@@ -488,6 +489,7 @@ function eachInvestigatorId(
     checkOf(each.maySpendClues, () => (inv) => maySpendClues(ctx, state, inv.id)),
     checkOf(each.withEnemy, (filter) => (inv) => isWithEnemy(ctx, state, inv, filter)),
     checkOf(each.inVehicle, (inVehicle) => (inv) => (inv.vehicle !== undefined) === inVehicle),
+    checkOf(each.captured, (captured) => (inv) => (inv.captured === true) === captured),
     checkOf(each.others, () => (inv) => inv.id !== refs.windowInvestigator),
     checkOf(
       each.resolving,
@@ -637,6 +639,10 @@ function conditionChecks(
     checkOf(each.unengaged, () => (card) => card.zone.kind !== 'engaged'),
     checkOf(each.flooded, (flooded) => (card) => matchesFlooded(card, flooded)),
     checkOf(
+      each.floodable,
+      () => (card) => card.zone.kind === 'location' && canFloodHigher(ctx, card),
+    ),
+    checkOf(
       each.controlled,
       (controlled) => (card) => (card.zone.kind === 'playArea') === controlled,
     ),
@@ -658,6 +664,12 @@ function conditionChecks(
       each.beneathIt,
       (count) => (card) => inRange(cardsInZone(state, beneath(card.id)).length, count, playerCount),
     ),
+    checkOf(each.keys, (held) => (card) => {
+      const keys = keysOnCard(state, card.id).filter(
+        (key) => held.key === undefined || key === held.key,
+      );
+      return inRange(keys.length, held, playerCount);
+    }),
   ];
 }
 

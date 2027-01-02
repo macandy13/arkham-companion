@@ -512,7 +512,15 @@ describe('The Devourer Below resolutions', () => {
         kind: 'command',
         command: { type: 'AddTrauma', code: tank, kind: 'mental', amount: 2 },
       },
-      { kind: 'command', command: { type: 'AwardXp', code: tank, amount: 5 } },
+      {
+        kind: 'command',
+        command: {
+          type: 'AwardXp',
+          code: tank,
+          amount: 5,
+          from: { printed: 5, victory: [], perCard: 0 },
+        },
+      },
       byHand('upgradeDecks'),
       { kind: 'command', command: { type: 'EndCampaign', result: 'won' } },
     ]);
@@ -534,7 +542,15 @@ describe('The Devourer Below resolutions', () => {
         kind: 'command',
         command: { type: 'AddTrauma', code: tank, kind: 'mental', amount: 2 },
       },
-      { kind: 'command', command: { type: 'AwardXp', code: tank, amount: 10 } },
+      {
+        kind: 'command',
+        command: {
+          type: 'AwardXp',
+          code: tank,
+          amount: 10,
+          from: { printed: 10, victory: [], perCard: 0 },
+        },
+      },
       byHand('upgradeDecks'),
       { kind: 'command', command: { type: 'EndCampaign', result: 'won' } },
     ]);

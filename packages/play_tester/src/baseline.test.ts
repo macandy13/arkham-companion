@@ -19,11 +19,36 @@ const gatheringRun = (seed: number, difficulty: Run['difficulty'] = 'easy'): Run
 // default on a busy CI runner, where it failed a PR's check.
 describe('a baseline game', { timeout: 20_000 }, () => {
   it.each([
-    { outcome: 'won through the act deck (R2)', seed: 37, end: 'R2', won: true, acts: 3 },
-    { outcome: 'lost to the agenda deck (R3)', seed: 29, end: 'R3', won: false, acts: 1 },
-    { outcome: 'lost with everyone out', seed: 7, end: 'eliminated', won: false, acts: 2 },
-  ])('played by the bot is $outcome', async ({ seed, end, won, acts }) => {
-    expect(await playBaseline(gatheringRun(seed), 'bot')).toMatchObject({ end, won, acts });
+    {
+      outcome: 'won through the act deck (R2)',
+      seed: 37,
+      difficulty: 'easy',
+      end: 'R2',
+      won: true,
+      acts: 3,
+    },
+    {
+      outcome: 'lost to the agenda deck (R3)',
+      seed: 23,
+      difficulty: 'hard',
+      end: 'R3',
+      won: false,
+      acts: 1,
+    },
+    {
+      outcome: 'lost with everyone out',
+      seed: 7,
+      difficulty: 'easy',
+      end: 'eliminated',
+      won: false,
+      acts: 2,
+    },
+  ] as const)('played by the bot is $outcome', async ({ seed, difficulty, end, won, acts }) => {
+    expect(await playBaseline(gatheringRun(seed, difficulty), 'bot')).toMatchObject({
+      end,
+      won,
+      acts,
+    });
   });
 
   it('played by the Claude player asks its chooser and plays to the end', async () => {

@@ -24,7 +24,7 @@ import { CIRCLE_STORY } from '../the_circle_undone/story';
 import { DEVOURER_BELOW_CODES } from '../the_devourer_below/cards';
 import { RETURN_TO_THE_DEVOURER_BELOW_CODES } from '../return_to_the_devourer_below/cards';
 import { WITCHING_HOUR_CODES } from '../the_witching_hour/cards';
-import { WITCHING_HOUR_WOODS } from '../the_witching_hour/scenario';
+import { WITCHING_HOUR_WOODS } from '../the_witching_hour/cards';
 import {
   RETURN_TO_THE_WITCHING_HOUR_CODES,
   RETURN_TO_THE_WITCHING_HOUR_RESOLUTIONS,

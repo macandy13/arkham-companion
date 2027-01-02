@@ -172,7 +172,7 @@ export function EnemyToken({
  * drawn `beside` an enemy's token rather than in it carries the enemy's id (`data-badge-of`, for
  * `tokenTargetAt`) and fades with the token (`data-engaged`, `data-ghost`).
  */
-function Badge({
+export function Badge({
   kind,
   value,
   change,

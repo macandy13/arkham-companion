@@ -12,8 +12,12 @@ import {
   type CampaignInvestigator,
   type CampaignLog,
   type CampaignRejection,
+  type EngineContext,
+  type GameState,
   type InvestigatorCard,
   type ProposedChange,
+  type ScenarioOutcome,
+  type ScenarioResolutions,
   type StartCampaign,
   type SupplyId,
 } from '../../src/index';
@@ -156,8 +160,8 @@ export function campaignRejectionOf(fn: () => unknown): CampaignRejection {
 /**
  * A proposal's changes in short, for a resolution test to compare as one list: `key: value` for a
  * story record, `choice of <command>` for a choice, the text key of a by-hand step, the experience
- * (`AwardXp 3`), card (`EarnCard 04148`) or trauma (`AddTrauma mental 1`) a command gives, and the
- * type of any other command. Command types in `skip` are left out (a defeat's trauma, when the test
+ * (`AwardXp 3`), card (`EarnCard 04148`), trauma (`AddTrauma mental 1`) or chaos token
+ * (`AddChaosToken tablet`) a command gives, and the type of any other command. Command types in `skip` are left out (a defeat's trauma, when the test
  * is about something else).
  */
 export function resolutionSummary(
@@ -179,10 +183,30 @@ export function resolutionSummary(
         return [`EarnCard ${command.card}`];
       case 'AddTrauma':
         return [`AddTrauma ${command.kind} ${command.amount}`];
+      case 'AddChaosToken':
+        return [`AddChaosToken ${command.token}`];
       default:
         return [command.type];
     }
   });
+}
+
+/**
+ * What the resolution for `outcome` proposes once the game `state` plays has ended, in short
+ * (`resolutionSummary`), with `answers` to the questions it asks on the way, in order.
+ */
+export function proposedResolution(
+  ctx: EngineContext,
+  state: GameState,
+  resolutions: ScenarioResolutions,
+  outcome: ScenarioOutcome,
+  answers: readonly number[] = [],
+): string[] {
+  const ended: GameState = { ...state, meta: { ...state.meta, ended: true } };
+  const proposal = campaign.askResolution(ctx, ended, resolutions, outcome, answers);
+  if (proposal?.kind === 'question')
+    throw new Error(`the resolution still asks ${proposal.question.questionKey}`);
+  return resolutionSummary(proposal?.changes);
 }
 
 /**

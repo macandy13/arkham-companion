@@ -645,6 +645,22 @@ describe('locations', () => {
     ]);
   });
 
+  it.each([
+    ['the attic, its own map', 'attic', mapId('upstairs')],
+    ['the rats standing in the attic, its map', 'rats', mapId('upstairs')],
+    ['the cloud attached to the attic, its map', 'cloud', mapId('upstairs')],
+    ['the ghoul set aside, none', 'ghoul', undefined],
+  ])('names the map a card lies on for %s', (_, card, map) => {
+    const attic = instanceId('attic');
+    const { context, state } = house
+      .withCard(instanceId('rats'), blankEnemy('rats'), atLocation(attic))
+      .withCard(instanceId('cloud'), blankTreachery('cloud'), attachedTo(attic))
+      .withCard(instanceId('ghoul'), blankEnemy('ghoul'), { kind: 'setAside' })
+      .start();
+
+    expect(boardView(context, state).mapOfCard(instanceId(card))).toBe(map);
+  });
+
   it('counts the facedown cards beneath a location, never naming them', () => {
     const { context, state } = house
       .withCard(
@@ -2762,6 +2778,23 @@ describe('cardsIn', () => {
   });
 });
 
+describe('cardsLyingAt', () => {
+  it('lists the story assets at a location, not the cards attached to it, its enemies or vehicles', () => {
+    const { context, state } = newGame()
+      .withLocation(study, blankLocation('study'))
+      .withInvestigator(alice, { locationId: study })
+      .withCard(instanceId('locked_door'), blankTreachery('locked_door'), attachedTo(study))
+      .withCard(instanceId('bystander'), blankAsset('bystander'), atLocation(study))
+      .withCard(instanceId('lurker'), blankEnemy('lurker'), atLocation(study))
+      .withCard(instanceId('car'), blankAsset('car', { vehicle: {} }), atLocation(study))
+      .start();
+
+    const cards = boardView(context, state).cardsLyingAt(study);
+
+    expect(cards.map((card) => card.id)).toEqual([instanceId('bystander')]);
+  });
+});
+
 describe('cardFace', () => {
   it('reads one card by its id: an enemy with its traits and picture', () => {
     const { context, state } = newGame()
@@ -2785,6 +2818,41 @@ describe('cardFace', () => {
       traits: ['Ghoul'],
       image: '/cards/ghoul.png',
     });
+  });
+
+  it("names the card an act is printed with on its back, with that card's name and type", () => {
+    const { context, state } = newGame()
+      .withLocation(study, blankLocation('study'))
+      .withInvestigator(alice, { locationId: study })
+      .withCardData(blankAsset('harlan_earnstone'))
+      .withAct(
+        instanceId('harlan_is_in_danger'),
+        blankAct('harlan_is_in_danger', { reverseCard: cardCode('harlan_earnstone') }),
+      )
+      .start();
+
+    const act = boardView(context, state).cardFace(instanceId('harlan_is_in_danger'));
+
+    expect(act.reverseCard).toEqual({
+      code: 'harlan_earnstone',
+      name: 'harlan_earnstone',
+      type: 'asset',
+    });
+  });
+
+  it("names only the code of the card on an act's back that the game's card data lacks", () => {
+    const { context, state } = newGame()
+      .withLocation(study, blankLocation('study'))
+      .withInvestigator(alice, { locationId: study })
+      .withAct(
+        instanceId('missing_persons'),
+        blankAct('missing_persons', { reverseCard: cardCode('police_station') }),
+      )
+      .start();
+
+    const act = boardView(context, state).cardFace(instanceId('missing_persons'));
+
+    expect(act.reverseCard).toEqual({ code: 'police_station' });
   });
 });
 

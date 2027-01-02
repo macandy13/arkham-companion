@@ -331,7 +331,8 @@
 /*
  * The piles beside a card lie fanned on its lower right corner, as players leave them on the table:
  * the encounter discard pile on the deck (a second encounter deck's on its own), the set-aside cards on the scenario card, the cards
- * beneath the act (Smoke and Mirrors' interrogated suspects) on the act. The victory
+ * beneath the act (Smoke and Mirrors' interrogated suspects) on the act, the cards attached to the
+ * agenda or act (Conspiracy of Blood) on it. The victory
  * display lies on its own. Up to three of a pile's top cards fan out, the top one in
  * front, with the pile's count (the victory points for the victory display) on a disc at its foot.
  * An empty pile is only a small dashed card outline.
@@ -358,7 +359,8 @@
     [data-pile='setAside'],
     [data-pile='beneathAct'],
     [data-pile='nextToAct'],
-    [data-pile='nextToAgenda']
+    [data-pile='nextToAgenda'],
+    [data-pile='attached']
   ) {
   margin-inline-start: var(--pile-fan-tuck);
 }
@@ -1739,7 +1741,6 @@
     [data-part='connections'][data-compact]
     > button[data-icon]::before {
     order: 0;
-    color: var(--color-text);
   }
 
   #board[data-view='map']

@@ -2027,6 +2027,20 @@ describe('enemiesMatching with withoutToken', () => {
   });
 });
 
+describe('enemiesMatching with keyword', () => {
+  it('matches the aloof ghoul, not the plain one, for "each enemy with the aloof keyword"', () => {
+    const aloofGhoul = instanceId('aloof_ghoul');
+    const { context, state } = aliceInHall
+      .withCard(ghoul, ghoulCard, atLocation(cellar))
+      .withCard(aloofGhoul, aloofGhoulCard, atLocation(cellar))
+      .start();
+
+    const enemies = enemiesMatching(context, state, { keyword: 'aloof' });
+
+    expect(enemies.map((card) => card.id)).toEqual([aloofGhoul]);
+  });
+});
+
 describe('enemiesMatching with ready', () => {
   it.each([
     { exhausted: false, matched: ['ghoul'] },

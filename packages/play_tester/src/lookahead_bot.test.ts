@@ -4,6 +4,7 @@ import {
   cardName,
   fixed,
   instanceId,
+  setAside,
   investigatorId,
   newGame,
   PlayTable,
@@ -154,11 +155,19 @@ describe("a look ahead with the deck bot's hand", () => {
 });
 
 describe('how the lookahead bot scores a change of the board', () => {
-  /** Alice, health 9 and sanity 3, at a study with 2 clues. */
+  const cellar = instanceId('cellar');
+  const attic = instanceId('attic');
+  /**
+   * Alice, health 9 and sanity 3, at a study with 2 clues; an unrevealed attic without clues; a
+   * cellar without clues set aside; the red key set aside.
+   */
   const start = () =>
     PlayTable.start(
       newGame()
         .withLocation(easy_study, blankLocation('easy_study'), { revealed: true, clues: 2 })
+        .withLocation(attic, blankLocation('attic', { clues: fixed(0) }))
+        .withCard(cellar, blankLocation('cellar'), setAside)
+        .withSetAsideKeys(['red'])
         .withInvestigator(alice, {
           locationId: easy_study,
           health: 9,
@@ -184,6 +193,29 @@ describe('how the lookahead bot scores a change of the board', () => {
       points: -50,
     },
     {
+      change: "the set-aside cellar put into play on the study's map, as an Explore finds one",
+      play: (table: PlayTable) => {
+        const zone = table.state.cards[easy_study]!.zone;
+        if (zone.kind === 'location') table.putLocationIntoPlay(cellar, zone.mapId);
+      },
+      points: 20,
+    },
+    {
+      change: 'the red key taken by alice',
+      play: (table: PlayTable) =>
+        table.play({
+          type: 'MoveKey',
+          key: 'red',
+          to: { kind: 'investigator', investigatorId: alice },
+        }),
+      points: 30,
+    },
+    {
+      change: 'the attic revealed, without clues',
+      play: (table: PlayTable) => table.play({ type: 'RevealLocation', locationId: attic }),
+      points: 10,
+    },
+    {
       change: 'the defeat of the only investigator, by 3 horror',
       play: (table: PlayTable) => table.takeHorror(alice, 3),
       points: -1000,
@@ -197,4 +229,36 @@ describe('how the lookahead bot scores a change of the board', () => {
 
     expect(progress(before, table.board, table.events.slice(logged))).toBe(points);
   });
+
+  it('scores a clue discovered as 0 while the group is escaping, as only resigning advances the act', () => {
+    const table = start();
+    const before = table.board;
+    const logged = table.events.length;
+
+    table.investigate(alice, { result: 'pass' });
+
+    expect(progress(before, table.board, table.events.slice(logged), { escaping: true })).toBe(0);
+  });
+
+  it.each([
+    {
+      retreating: true,
+      points: 200,
+      why: 'the last agenda would defeat her at the next mythos phase',
+    },
+    { retreating: false, points: -1000, why: 'nothing forces her out' },
+  ])(
+    'scores the resignation of the only investigator as $points when $why',
+    ({ retreating, points }) => {
+      const table = start();
+      const before = table.board;
+      const logged = table.events.length;
+
+      table.play({ type: 'Resign', investigatorId: alice, immediately: true });
+
+      expect(progress(before, table.board, table.events.slice(logged), { retreating })).toBe(
+        points,
+      );
+    },
+  );
 });

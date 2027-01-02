@@ -5,6 +5,7 @@ import {
   cannotGainResources,
   type BoardView,
   type EncounterCardView,
+  type InstanceId,
   type InvestigatorId,
   type Reliance,
 } from '@arkham/engine';
@@ -14,6 +15,7 @@ import { type AutomaticChanges } from '../log/gameLog';
 import { LineText } from '../log/LineText';
 import { DrawnCardPage } from '../encounter/DrawnCardPage';
 import type { DrawnCard } from '../encounter/drawnCards';
+import { sideInPlay } from '../map/LocationCard';
 import { NewLocationPage } from '../map/NewLocationPage';
 import type { NewLocation } from '../map/newLocations';
 import { CardDialog } from './CardDialog';
@@ -30,6 +32,7 @@ import {
 } from './step_page_list';
 import { useToldStep } from './told_step';
 import { FoundPage } from './FoundPage';
+import { PinnedNotes } from './PinnedNotes';
 import './step_pages.css';
 
 /**
@@ -68,9 +71,11 @@ export function StepPages({
   picking = false,
   closesAfter,
   freeBoard,
+  pinned = false,
   onAnswer,
   before,
   locationsBefore = [],
+  tasksBefore = [],
   onReadBefore,
 }: {
   board: BoardView;
@@ -87,10 +92,12 @@ export function StepPages({
    * The move a pawn's drag just played, which spent an action (`MapBoard.onDragMove`): what it
    * cost (`text`), a way to make it free instead, as a card grants (`onMakeFree`), and to forget it
    * once the page is read (`onDone`). The step's first page then tells the move with what it set
-   * off (MO.4c).
+   * off (MO.4c); pinned, the move is a note at the location it went to (`to`), Undo and Make free
+   * on it (MT.5b).
    */
   moved?: {
     readonly text: string;
+    readonly to: InstanceId;
     readonly onMakeFree: () => void;
     readonly onDone: () => void;
   };
@@ -135,6 +142,13 @@ export function StepPages({
    */
   freeBoard?: ComponentProps<typeof FreeBoardBox>;
   /**
+   * Whether a step that only changed things the screen shows tells them as notes pinned where they
+   * happened, closing by themselves (MT.1, `PinnedNotes`, `Settings.changesShown`), rather than on
+   * its page; the page still opens from a note, and tells a step with a change the screen can't
+   * point at.
+   */
+  pinned?: boolean;
+  /**
    * The open question the pages answer as they close: the upkeep draw's (`isUpkeepDraw`). Its
    * page lists every active investigator's upkeep with a box for their resource, and Done says
    * they drew and gives the resource to those ticked (`gaining`), as a card can skip one.
@@ -142,8 +156,9 @@ export function StepPages({
   onAnswer?: (gaining: readonly InvestigatorId[]) => void;
   /**
    * What the step did before the open question about a drawn card (the mythos phase's doom), told
-   * on a page of its own ahead of the question though the pages wait for it; Done says it was
-   * read (`onReadBefore`), and the question's dialog follows.
+   * ahead of the question though the pages wait for it: as notes pinned where it happened when
+   * `pinned` and it is all there is to read before the question (MT.4), else on a page of its own.
+   * Their closing, or Done, says it was read (`onReadBefore`), and the question's dialog follows.
    */
   before?: AutomaticChanges;
   /**
@@ -153,6 +168,12 @@ export function StepPages({
    * read (`onReadBefore`).
    */
   locationsBefore?: readonly NewLocation[];
+  /**
+   * The jobs at the table the step that asks the open question left before it (a cost paid by
+   * hand before the action's test), a page ahead of the question, after `before`: the players do
+   * them first, and Done on the last page dismisses them, so the answer doesn't ask them again.
+   */
+  tasksBefore?: readonly SkippedEffect[];
   onReadBefore?: () => void;
 }) {
   const { t } = useTranslation();
@@ -190,10 +211,11 @@ export function StepPages({
   // Done with a resource left unticked warns once, as forgetting it is likelier than a card
   // skipping it; a second Done goes on without it.
   const [warned, setWarned] = useState<number>();
-  const readsBefore = readsBeforeQuestion(before, locationsBefore);
+  const readsBefore = readsBeforeQuestion(before, locationsBefore, tasksBefore);
   const pages = stepPagesOf(board, toldStep, {
     ...(before && { before }),
     locationsBefore,
+    tasksBefore,
     ...(asksUpkeep && { upkeeps }),
     ...(moved && { moved: moved.text }),
     held,
@@ -208,13 +230,25 @@ export function StepPages({
   const shown = page !== undefined && !picking && (!held || readsBefore);
   const warning =
     asksUpkeep && page?.kind === 'upkeep' && warned === told && withoutResource.length > 0;
+  // The step told on its page after all: a note opened it, or a change had no place to pin.
+  const [pagedAt, setPagedAt] = useState<number>();
+  // What the step did before an open question pins too when that is all it tells (MT.4, the
+  // mythos doom before a drawn card): its notes play first and the question opens once they close,
+  // as the players read what happened before they answer what it asks.
+  const pins =
+    pinned &&
+    (!held || readsBefore) &&
+    pagedAt !== told &&
+    pages.length === 1 &&
+    (page?.kind === 'changes' || page?.kind === 'move');
   const closing =
-    shown && closesAfter !== undefined && pages.every(({ kind }) => kind === 'changes');
+    shown && !pins && closesAfter !== undefined && pages.every(({ kind }) => kind === 'changes');
   const done = () => {
     if (readsBefore) {
-      // Read before the question, the locations are dismissed in the store, so neither the answer
+      // Read before the question, the locations and jobs are dismissed in the store, so neither the answer
       // nor a reload tells them again (MO.3d).
       if (locationsBefore.length > 0) onDismissLocations();
+      if (tasksBefore.length > 0) onDismissTasks();
       onReadBefore?.();
       return;
     }
@@ -243,6 +277,31 @@ export function StepPages({
   }, [closing, closesAfter, told]);
   // The questions come first: the players read what happened once the game stops asking.
   if (!shown) return null;
+  if (pins && (page.kind === 'changes' || page.kind === 'move')) {
+    return (
+      <PinnedNotes
+        // A new step starts its notes afresh: their places, their hold and their full time.
+        key={told}
+        lines={page.changes?.lines ?? []}
+        {...(page.kind === 'move' &&
+          moved && {
+            move: {
+              text: moved.text,
+              to: moved.to,
+              actions: [
+                ...(canUndo ? [{ label: t('header.undo'), onClick: onUndo, disabled: busy }] : []),
+                { label: t('moveNotice.makeFree'), onClick: moved.onMakeFree, disabled: busy },
+              ],
+            },
+          })}
+        kicker={phaseOf(board, t)}
+        onClosed={done}
+        onOpen={() => setPagedAt(told)}
+        onUnpinnable={() => setPagedAt(told)}
+        mapOf={(card) => board.mapOfCard(card)}
+      />
+    );
+  }
 
   const last = index === pages.length - 1;
   const small = page.kind === 'changes' || page.kind === 'move';
@@ -353,7 +412,7 @@ export function StepPages({
         key={`${told}-${index}`}
         name="step"
         card={board.cardFace(id)}
-        side={location.revealed ? 'front' : 'back'}
+        side={sideInPlay(location)}
         justDrawn
         above={pips}
         kicker={t(`stepPages.location.${came}`, { phase: phaseOf(board, t) })}

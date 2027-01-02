@@ -200,6 +200,12 @@ export type WindowEvent =
    */
   | { on: 'controlTaken' }
   /**
+   * An investigator was captured (`InvestigatorCaptured`), heard by the current agenda and act,
+   * naming that investigator: "Forced – When an investigator is captured: Advance this agenda" (A
+   * Light in the Fog's agenda 2).
+   */
+  | { on: 'captured' }
+  /**
    * An investigator drew a card from an encounter deck (its top, or a card searched out of it) (`EncounterCardDrawn` with
    * `fromEncounterDeck`), heard by the current agenda and act, naming the drawer and the card
    * (`thatCard()`, which a `filter` narrows): "the first treachery you draw from the encounter deck
@@ -320,6 +326,14 @@ export type WindowEvent =
    */
   | { on: 'tokensPlaced'; token: TokenKind }
   /**
+   * A location's flood level went up (`raised`) or down (`lowered`) (`FloodLevelChanged`), naming
+   * the location as the window's location and subject. Heard by every card in play ("Forced – After
+   * any location's flood value is increased: Each investigator at this location takes 1 horror",
+   * Syzygy Chamber) and by the current agenda and act, for an objective only a lower flood level
+   * can fulfil ("If each location in play is unflooded, advance", City of the Deep v. I).
+   */
+  | { on: 'floodChanged'; change: 'raised' | 'lowered' }
+  /**
    * "When [this enemy] is defeated": opened by `EnemyDefeated` for the enemy,
    * naming the location it was at, the investigator who defeated it in a fight when the app knows
    * (`EnemyDefeated.by`, else nobody) and the tokens it carried (the `carried` quantity). It resolves once the
@@ -403,11 +417,13 @@ export function defaultScope(on: WindowEvent['on']): ListenerScope {
     case 'explored':
     case 'spawnBlocked':
     case 'noEmptyLocation':
+    case 'floodChanged':
       return 'inPlay';
     case 'addedToVictoryDisplay':
     case 'eliminated':
     case 'remembered':
     case 'controlTaken':
+    case 'captured':
       return 'currentActOrAgenda';
     case 'succeeded':
     case 'tokenRevealed':
@@ -568,6 +584,20 @@ export type EachInPlayRef = {
    */
   flooded?: FloodedFilter;
   /**
+   * Only cards with a number of keys on them in range (`keysOnCard`), with `key` only that key:
+   * "each [[Sanctum]] location with a key on it" is `{ min: 1 }`, "the Vault of Riches with the
+   * purple key" `{ key: 'purple', min: 1 }` (Into the Maelstrom). Keys an investigator controls are
+   * on no card. A face-down key counts too, even for `key`: no card names a key that only ever lies
+   * face down, and the Vault's purple key is placed by whoever controls it, so face up.
+   */
+  keys?: { key?: Key } & StatRange;
+  /**
+   * Only locations whose flood level "can be increased" (`canFloodHigher`): neither fully flooded
+   * nor at their own highest (`CardStats.floodsAtMost`): the set A Light in the Fog's last agenda
+   * checks for "If you cannot, proceed to (→R3)".
+   */
+  floodable?: true;
+  /**
    * Only locations with a number of barriers in range between them and the location `location`
    * names (`barriersBetween`, In Too Deep): "a connecting location with no barriers between it and
    * your location" is `{ location: yourLocation(), max: 0 }` with `connectedTo`. None while it
@@ -653,6 +683,11 @@ export type EachInvestigatorRef = {
    * a vehicle" (Devil Reef's tablet).
    */
   inVehicle?: boolean;
+  /**
+   * Only those captured (`true`) or free (`false`, `Investigator.captured`): "an investigator who
+   * is captured here" (Holding Cells).
+   */
+  captured?: boolean;
   /**
    * "Each other investigator": all but the one the window names (the drawer), as Arrows from the
    * Trees' "Each other investigator at an [[Ancient]] location must also resolve that effect".
@@ -838,6 +873,7 @@ export type AbilityCommand =
           | 'MoveCard'
           | 'RevealLocation'
           | 'FlipCard'
+          | 'SwapCard'
           | 'SpawnEnemy'
           | 'DefeatEnemy'
           | 'MoveEnemy'
@@ -849,9 +885,12 @@ export type AbilityCommand =
           | 'ReadyCard'
           | 'ExhaustCard'
           | 'ChangeFloodLevel'
+          | 'RaiseBottommostFloods'
           | 'ChangeBarriers'
           | 'EnterVehicle'
           | 'LeaveVehicle'
+          | 'CaptureInvestigator'
+          | 'FreeInvestigator'
           | 'MarkCard'
           | 'AddReminder'
           | 'ResolveHauntedAbilities'
@@ -865,12 +904,14 @@ export type AbilityCommand =
           | 'PutLocationsBeside'
           | 'PutColumnAhead'
           | 'SetAsideRoadBehind'
+          | 'LayLocationsInLine'
           | 'AddConnection'
           | 'ConnectUntil'
           | 'RemoveConnection'
           | 'RemoveLocation'
           | 'BecomeActAndAgenda'
           | 'ReplaceStageDeck'
+          | 'OpenStageDeck'
           | 'SkipToStage'
           | 'ResetDeck'
           | 'FlipBackOver'
@@ -1283,6 +1324,8 @@ export type TokenX =
  *   given: "if you control the yellow key" is at least 1 (Bone-Ridden Pit), "if you do not
  *   control a key" at most 0 (Fish Graveyard). With `together`, one number for all of them:
  *   "if investigators at Altar to Dagon control the blue key" (The Pit of Despair).
+ * - `spentKeys`: the keys spent onto the scenario reference card (`spentKeys`): "[skull]: -1 for
+ *   each key on this card" (The Lair of Dagon).
  * - `chaosTokens`: the copies of `token` in the chaos bag or sealed on cards
  *   (`copiesInBagOrSealed`): "if there are at least 3 [tablet] tokens in the chaos bag or sealed on
  *   cards in play" (Pnakotus).
@@ -1313,6 +1356,7 @@ export type Quantity =
   | { kind: 'drawnThisPhase'; filter: CardFilter }
   | { kind: 'remembered'; facts: readonly string[] }
   | { kind: 'keys'; who: RelativeInvestigator; key?: Key; together?: true }
+  | { kind: 'spentKeys' }
   | { kind: 'chaosTokens'; token: ChaosToken }
   | { kind: 'carried'; token: TokenKind }
   | { kind: 'discovered' }

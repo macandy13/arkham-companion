@@ -663,8 +663,24 @@ describe('The Gathering agendas 2 and 3', () => {
         command: { type: 'EarnCard', code: tankCode, card: codes.litaChantler },
       },
       { kind: 'byHand', textKey: 'scenario.theGathering.resolution.earnLita' },
-      { kind: 'command', command: { type: 'AwardXp', code: tankCode, amount: 2 } },
-      { kind: 'command', command: { type: 'AwardXp', code: seekerCode, amount: 2 } },
+      {
+        kind: 'command',
+        command: {
+          type: 'AwardXp',
+          code: tankCode,
+          amount: 2,
+          from: { printed: 2, victory: [], perCard: 0 },
+        },
+      },
+      {
+        kind: 'command',
+        command: {
+          type: 'AwardXp',
+          code: seekerCode,
+          amount: 2,
+          from: { printed: 2, victory: [], perCard: 0 },
+        },
+      },
       { kind: 'byHand', textKey: 'scenario.theGathering.resolution.upgradeDecks' },
       {
         kind: 'command',

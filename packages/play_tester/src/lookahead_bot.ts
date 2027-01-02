@@ -10,7 +10,7 @@ import {
 } from '@arkham/engine';
 import type { DeckBot } from './deck_bot';
 import { goalWeights, nearestClues } from './goal_bot';
-import { objectivePoints } from './objective';
+import { canEscape, objectivePoints, retreatsNow } from './objective';
 import { offeredSteps } from './random_bot';
 import { SeededRandom } from './run';
 import { playStep, type Step, type StepPicker } from './steps';
@@ -41,12 +41,16 @@ const POINTS = {
   moveToClues: -2,
   defeated: -400,
   resigned: -40,
+  retreated: 200,
   harm: -5,
   harmNearDefeat: -25,
   enemyInPlay: -12,
   enemyEngaged: -10,
   enemyDamage: 4,
   heldForAct: 4,
+  locationInPlay: 20,
+  key: 30,
+  locationRevealed: 10,
 } as const;
 
 /** Health or sanity left at or below which each further point of harm weighs `harmNearDefeat`. */
@@ -107,7 +111,12 @@ export function outlook(table: PlayTable, step: Step, seed: number, deck?: DeckB
     if (outcome === 'refused') break;
   }
   const events = copy.events.slice(logged);
-  return progress(before, copy.board, events) + objectivePoints(table, copy, events);
+  return (
+    progress(before, copy.board, events, {
+      escaping: canEscape(table),
+      retreating: retreatsNow(table),
+    }) + objectivePoints(table, copy, events)
+  );
 }
 
 /**
@@ -149,13 +158,29 @@ function over(board: BoardView): boolean {
 /**
  * How far the game moved on from `before` to `after`, with the `events` logged in between
  * (`POINTS`): a resolution or the end without one (every investigator out), acts and agendas
- * advanced, doom, the clues the group holds or put on the act, the clues on revealed locations
+ * advanced, doom, the clues the group holds or put on the act, the keys it controls (The
+ * Innsmouth Conspiracy's objectives ask for them), the clues on revealed locations
  * and how far the investigators are from the nearest ones, the harm and defeat of each
  * investigator, and the enemies in play, engaged and damaged.
+ * While `escaping` (the act advances only as the investigators resign: In Too Deep, The Pit of
+ * Despair), clues count for nothing, neither held nor left on locations nor nearby: they can't
+ * advance the act, so a group that gathers them instead of heading for the exit loses to the
+ * agenda, and the clues an act's action spends on clearing the way (In Too Deep's barriers) then
+ * cost the look ahead nothing.
+ * While `retreating` (`retreatsNow`: the last agenda defeats everyone at the next mythos phase), a
+ * resignation scores `retreated` and the end it brings no loss, as long as nobody was defeated.
  */
-export function progress(before: BoardView, after: BoardView, events: readonly Event[]): number {
+export function progress(
+  before: BoardView,
+  after: BoardView,
+  events: readonly Event[],
+  { escaping = false, retreating = false }: { escaping?: boolean; retreating?: boolean } = {},
+): number {
   if (after.resolution !== undefined) return POINTS.resolution;
-  if (over(after)) return POINTS.eliminated;
+  const defeated = before.investigators.some(
+    ({ id, status }) => status === 'active' && after.investigator(id).status === 'defeated',
+  );
+  if (over(after) && !(retreating && !defeated)) return POINTS.eliminated;
   const advanced = (type: Event['type']) => events.filter((event) => event.type === type).length;
   const clues = (board: BoardView) =>
     sum(board.investigators.map(({ clues }) => clues)) + (board.act?.clues ?? 0);
@@ -166,20 +191,27 @@ export function progress(before: BoardView, after: BoardView, events: readonly E
     const advance = board.act?.advance;
     return advance && advance.kind !== 'cluesOnAct' ? Math.min(advance.held, advance.threshold) : 0;
   };
+  const revealed = (board: BoardView) => board.locations.filter((l) => l.revealed).length;
+  const keys = (board: BoardView) => sum(board.investigators.map(({ keys }) => keys?.length ?? 0));
   const cluesOnLocations = (board: BoardView) =>
     sum(board.locations.map(({ revealed, clues }) => (revealed ? clues : 0)));
+  const clueWeight = escaping ? 0 : 1;
   return (
     POINTS.actAdvanced * advanced('ActAdvanced') +
     POINTS.agendaAdvanced * advanced('AgendaAdvanced') +
     POINTS.doom * (after.doomInPlay - before.doomInPlay) +
-    POINTS.clue * (clues(after) - clues(before)) +
-    POINTS.clueOnLocation * (cluesOnLocations(after) - cluesOnLocations(before)) +
-    POINTS.moveToClues * (movesToClues(after) - movesToClues(before)) +
-    sum(before.investigators.map(({ id }) => investigatorPoints(before, after, id))) +
+    clueWeight *
+      (POINTS.clue * (clues(after) - clues(before)) +
+        POINTS.clueOnLocation * (cluesOnLocations(after) - cluesOnLocations(before)) +
+        POINTS.moveToClues * (movesToClues(after) - movesToClues(before))) +
+    sum(before.investigators.map(({ id }) => investigatorPoints(before, after, id, retreating))) +
     POINTS.enemyInPlay * (after.enemies.length - before.enemies.length) +
     POINTS.enemyEngaged * (engaged(after) - engaged(before)) +
     POINTS.enemyDamage * (enemyDamage(after) - enemyDamage(before)) +
-    POINTS.heldForAct * (heldForAct(after) - heldForAct(before))
+    POINTS.heldForAct * (heldForAct(after) - heldForAct(before)) +
+    POINTS.locationInPlay * (after.locations.length - before.locations.length) +
+    POINTS.key * (keys(after) - keys(before)) +
+    POINTS.locationRevealed * (revealed(after) - revealed(before))
   );
 }
 
@@ -198,18 +230,20 @@ function movesToClues(board: BoardView): number {
 
 /**
  * The points for what happened to `investigator` between `before` and `after`: defeat or
- * resignation, else each point of damage and horror taken (or healed), weighing more within
+ * resignation (`retreated` while `retreating`), else each point of damage and horror taken (or healed), weighing more within
  * `NEAR_DEFEAT` of defeat.
  */
 function investigatorPoints(
   before: BoardView,
   after: BoardView,
   investigator: InvestigatorId,
+  retreating: boolean,
 ): number {
   const was = before.investigator(investigator);
   const is = after.investigator(investigator);
   if (was.status === 'active' && is.status === 'defeated') return POINTS.defeated;
-  if (was.status === 'active' && is.status === 'resigned') return POINTS.resigned;
+  if (was.status === 'active' && is.status === 'resigned')
+    return retreating ? POINTS.retreated : POINTS.resigned;
   const harm = (now: number, was: number, limit: number) => {
     const points = (taken: number) =>
       limit - taken <= NEAR_DEFEAT ? POINTS.harmNearDefeat : POINTS.harm;

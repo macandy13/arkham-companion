@@ -15,6 +15,7 @@ import { ChoiceRows } from '../screens/ChoiceRows';
 import { TaskRows } from '../screens/TaskRows';
 import { flagNoteKey } from './CampaignSheets';
 import { SupplyShopPicker } from './SupplyShopPicker';
+import type { Stretch } from './interlude_pages';
 
 /** Where a change goes on the log page, which is how the list is grouped. */
 type ChangeGroup = 'notes' | 'investigators' | 'chaosBag' | 'atTheTable';
@@ -28,7 +29,9 @@ const GROUPS: readonly ChangeGroup[] = ['notes', 'investigators', 'chaosBag', 'a
  * option picked for each, by the change's index, the first until they pick (`confirmedCommands`).
  * An investigator's supply shop (an interlude's `supplyShop`) asks what they buy: `shopPicks`
  * holds each shop's picks by the change's index, nothing until they buy. `idPrefix` keeps the ids
- * and radio names of two lists apart.
+ * and radio names of two lists apart. `only` shows just the changes at those places, still picked
+ * by their place in all of `changes`, and no group it leaves empty: an interlude page's share
+ * (`interludePages`).
  */
 export function ProposedChanges({
   changes,
@@ -39,6 +42,7 @@ export function ProposedChanges({
   shopPicks = new Map(),
   onShopPicks = () => {},
   nameOf = (code) => code,
+  only,
 }: {
   readonly changes: readonly ProposedChange[];
   readonly picks: ReadonlyMap<number, number>;
@@ -49,12 +53,15 @@ export function ProposedChanges({
   readonly onShopPicks?: (index: number, picks: SupplyPicks) => void;
   /** The printed name of the investigator a shop is for. */
   readonly nameOf?: (code: InvestigatorCode) => string;
+  readonly only?: Stretch;
 }) {
   const { t } = useTranslation();
-  const indexed = changes.map((change, index) => ({ change, index }));
+  const indexed = changes
+    .map((change, index) => ({ change, index }))
+    .filter(({ index }) => only === undefined || (index >= only.from && index < only.to));
   return GROUPS.map((group) => {
     const inGroup = indexed.filter(({ change }) => groupOf(change) === group);
-    if (group !== 'chaosBag' && inGroup.length === 0) return null;
+    if ((only !== undefined || group !== 'chaosBag') && inGroup.length === 0) return null;
     return (
       <section key={group} aria-labelledby={`${idPrefix}-${group}`}>
         <h3 id={`${idPrefix}-${group}`}>{t(`resolution.groups.${group}`)}</h3>
@@ -187,6 +194,14 @@ export function useDescribeCommand(
     (log && campaign.findInvestigator(log, code)?.name) ?? code;
 
   const story = (key: string, value: StoryValue): string => {
+    const place = campaign.tableNotePlace(key);
+    if (place !== undefined) {
+      const sheet = tableNoteHeading(t, storyKey, place);
+      const lines = value.kind === 'list' ? value.entries : [];
+      return lines.length > 0
+        ? t('campaignLog.tableNoteWords', { sheet, lines: lines.join('; ') })
+        : t('campaignLog.tableNoteEmpty', { sheet });
+    }
     const handWritten = campaign.handWrittenText(key);
     if (handWritten !== undefined) return handWrittenWords(t, handWritten, value);
     const record = `${storyKey}.${key}`;
@@ -277,6 +292,20 @@ export function useDescribeCommand(
         return assertNever(command);
     }
   };
+}
+
+/**
+ * The heading of the sheet a table note is stuck on, from its place (`campaign.tableNotePlace`):
+ * the campaign notes, the killed and insane investigators, or one of the campaign's own sheets.
+ */
+export function tableNoteHeading(
+  t: TFunction,
+  storyKey: string | undefined,
+  place: string,
+): string {
+  if (place === 'notes') return t('campaignLog.notes');
+  if (place === 'fallen') return t('campaignLog.fallen');
+  return t(`${storyKey}.${place}`);
 }
 
 /** A line or tally the players wrote during the game (MH.7e), in their own words. */

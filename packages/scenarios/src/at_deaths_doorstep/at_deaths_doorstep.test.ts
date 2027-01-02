@@ -20,6 +20,7 @@ import {
 } from '@arkham/engine';
 import {
   answer,
+  codesIn,
   investigatorSeats,
   namesIn,
   runFrom,
@@ -35,6 +36,7 @@ import {
   MANOR_ROOMS,
   MEIGER_MANOR,
   TROPHY_ROOM_DECISION,
+  TWILIGHT_ESTATE_CODES,
 } from '../index';
 
 const ctx: ScenarioContext = {
@@ -148,6 +150,137 @@ describe("At Death's Doorstep acts, Entry Hall and reference", () => {
       side.tablet,
       side.elderThing,
     ]);
+  });
+});
+
+describe("At Death's Doorstep acts' backs", () => {
+  const codes = DEATHS_DOORSTEP_CODES;
+  const missingPersonsDone = answer(
+    'setupByHand:scenario.atDeathsDoorstep.setup.missingPersons',
+    'done',
+  );
+  /** The game after act 1, Hidden Agendas, advanced with tank and seeker still in the Entry Hall. */
+  const afterAct1 = () =>
+    runFrom(ctx, started(), [missingPersonsDone, { type: 'Advance', deck: 'act' }]).state;
+  const codeWhere = (state: GameState, investigator: string) =>
+    state.cards[state.investigators.find(({ id }) => id === investigator)!.locationId!]?.code;
+
+  it('swaps every room for its Spectral version as Hidden Agendas advances', () => {
+    const state = afterAct1();
+    const rooms = (state.order[zoneKey({ kind: 'location', mapId: MEIGER_MANOR })] ?? []).map(
+      (id) => state.cards[id]!.code,
+    );
+
+    expect(rooms.sort()).toEqual(MANOR_ROOMS.map(({ spectral }) => spectral).sort());
+  });
+
+  it('moves tank and seeker out of the Entry Hall into the revealed Spectral Victorian Halls', () => {
+    const state = afterAct1();
+    const halls = Object.values(state.cards).find(
+      ({ code, zone }) => code === TWILIGHT_ESTATE_CODES.victorianHalls && zone.kind === 'location',
+    )!.id;
+
+    expect([codeWhere(state, 'tank'), codeWhere(state, 'seeker')]).toEqual([
+      TWILIGHT_ESTATE_CODES.victorianHalls,
+      TWILIGHT_ESTATE_CODES.victorianHalls,
+    ]);
+    expect(state.cards[halls]?.faceUp).toBe(true);
+  });
+
+  it('spawns The Spectral Watcher in the Spectral Entry Hall and shuffles the Watcher and Realm of Death cards in', () => {
+    const state = afterAct1();
+    const watcher = Object.values(state.cards).find(
+      ({ code }) => code === codes.theSpectralWatcher,
+    )!;
+    const entryHall = Object.values(state.cards).find(
+      ({ code, zone }) => code === TWILIGHT_ESTATE_CODES.entryHall && zone.kind === 'location',
+    )!;
+
+    expect(watcher.zone).toEqual({ kind: 'atLocation', locationId: entryHall.id });
+    expect(namesIn(ctx.cards, state, { kind: 'setAside' })).not.toContain("Watcher's Grasp");
+    expect(codesIn(state, { kind: 'encounterDeck' })).toEqual(
+      expect.arrayContaining([codes.watchersGrasp, codes.realmOfTorment, codes.shapesInTheMist]),
+    );
+  });
+
+  it('leaves the Spectral Entry Hall unrevealed after Hidden Agendas, and reveals it as The Spectral Realm advances', () => {
+    const spectralEntryHallOf = (state: GameState) =>
+      Object.values(state.cards).find(
+        ({ code, zone }) => code === TWILIGHT_ESTATE_CODES.entryHall && zone.kind === 'location',
+      )!;
+    const act1 = afterAct1();
+    const state = runFrom(ctx, act1, [{ type: 'Advance', deck: 'act' }]).state;
+
+    expect(spectralEntryHallOf(act1).faceUp).toBe(false);
+    expect(spectralEntryHallOf(state).faceUp).toBe(true);
+  });
+
+  it.each([
+    { act: 'Hidden Agendas', before: [] as Command[] },
+    { act: 'The Spectral Realm', before: [{ type: 'Advance', deck: 'act' }] as Command[] },
+  ])('shuffles the encounter discard pile back into the deck as $act advances', ({ before }) => {
+    const ready = runFrom(ctx, started(), [missingPersonsDone, ...before]).state;
+    const discarded = ready.order[zoneKey({ kind: 'encounterDeck' })]![0]!;
+    const withDiscard = runFrom(ctx, ready, [
+      { type: 'MoveCard', cardId: discarded, to: { kind: 'encounterDiscard' } },
+    ]).state;
+
+    const state = runFrom(ctx, withDiscard, [{ type: 'Advance', deck: 'act' }]).state;
+
+    expect(state.cards[discarded]?.zone).toEqual({ kind: 'encounterDeck' });
+  });
+
+  it('puts the Lodge Neophyte in the Entry Hall beneath it and moves the one in the Victorian Halls toward it as the round on Escape the Cage ends', () => {
+    const table = PlayTable.setUp(ctx, { seed: 1, investigators: investigatorSeats(2) });
+    table.doSetupByHand();
+    table.play({ type: 'Advance', deck: 'act' });
+    table.play({ type: 'Advance', deck: 'act' });
+    const inPlay = (code: CardCode) =>
+      Object.values(table.state.cards).find(
+        (card) => card.code === code && card.zone.kind === 'location',
+      )!.id;
+    const inPlayEnemy = (code: CardCode) =>
+      Object.values(table.state.cards).find(
+        (card) => card.code === code && card.zone.kind === 'atLocation',
+      )!.id;
+    const [escaping, approaching] = Object.values(table.state.cards)
+      .filter(({ code }) => code === codes.lodgeNeophyte)
+      .map(({ id }) => id);
+    const entryHall = inPlay(TWILIGHT_ESTATE_CODES.entryHall);
+    const halls = inPlay(TWILIGHT_ESTATE_CODES.victorianHalls);
+    table.play({ type: 'SpawnEnemy', enemyId: escaping!, at: entryHall });
+    table.play({ type: 'SpawnEnemy', enemyId: approaching!, at: halls });
+    // The Spectral Watcher would hunt the investigators; this test is about the lodge alone.
+    table.play({
+      type: 'MoveCard',
+      cardId: inPlayEnemy(codes.theSpectralWatcher),
+      to: { kind: 'setAside' },
+    });
+
+    table.nextPhase();
+    for (const investigator of table.state.investigators) {
+      table.startTurn(investigator.id);
+      table.endTurn(investigator.id);
+    }
+    const round = table.state.meta.round;
+    while (table.state.meta.round === round) table.nextPhase();
+
+    expect(table.state.cards[escaping!]?.zone).toEqual({ kind: 'beneath', hostId: entryHall });
+    expect(table.state.cards[approaching!]?.zone).toEqual({
+      kind: 'atLocation',
+      locationId: entryHall,
+    });
+  });
+
+  it('ends in R1 as Escape the Cage advances once each undefeated investigator has resigned', () => {
+    const state = runFrom(ctx, started(), [
+      missingPersonsDone,
+      { type: 'Advance', deck: 'act', to: instanceId(`${codes.escapeTheCage}#1`) },
+      { type: 'Resign', investigatorId: investigatorId('tank'), immediately: true },
+      { type: 'Resign', investigatorId: investigatorId('seeker'), immediately: true },
+    ]).state;
+
+    expect(state.meta.resolution).toBe(DEATHS_DOORSTEP_RESOLUTIONS.escaped);
   });
 });
 

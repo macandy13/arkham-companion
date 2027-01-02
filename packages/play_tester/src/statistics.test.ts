@@ -11,7 +11,12 @@ import {
 } from '@arkham/engine';
 import { theGathering, theGatheringCards } from '@arkham/scenarios';
 import { scenarioContext, setUpTable, setupOptions, type Run } from './run';
-import { gameStatistics, statisticsReport, type GameStatistics } from './statistics';
+import {
+  gameStatistics,
+  resolutionCoverage,
+  statisticsReport,
+  type GameStatistics,
+} from './statistics';
 import { playStep } from './steps';
 
 describe("a game's statistics", () => {
@@ -177,6 +182,12 @@ describe('the statistics report', () => {
         "| What's Going On?!: DiscardFromHand | 2 | 100.0 % |",
         '| Crypt Chill: DiscardAsset | 1 | 50.0 % |',
       ].join('\n'),
+    );
+  });
+
+  it('lists per scenario the resolutions reached, most first, and those never reached', () => {
+    expect(resolutionCoverage([lost, won, { ...won, outcome: 'R2' }, won])).toBe(
+      'the-gathering: reached R1 2, R2 1; never R3',
     );
   });
 

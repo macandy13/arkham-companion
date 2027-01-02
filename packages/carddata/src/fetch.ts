@@ -44,6 +44,9 @@ export const DEFAULT_PACKS = [
   'itd',
   'def',
   'hhg',
+  'lif',
+  'lod',
+  'itm',
   'ptc',
 ];
 

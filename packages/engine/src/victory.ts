@@ -6,6 +6,7 @@ import { enemiesAt } from './enemies';
 import { investigatorsAt } from './engagement';
 import { lastingChanges } from './lasting_modifiers';
 import { cardsInZone, requireCard } from './lookup';
+import type { CardCode } from './ids';
 import type { PointsValue } from './modifiers';
 import type { CardInstance, GameState } from './state';
 import { victoryDisplay } from './zone';
@@ -18,7 +19,33 @@ import { victoryDisplay } from './zone';
  * the ended game stays as it was played. Resolutions turn it into experience.
  */
 export function victoryPoints(ctx: EngineContext, state: GameState): number {
-  return totalPoints(ctx, state, endingVictoryDisplay(ctx, state), 'victory');
+  return totalVictory(victoryPointCards(ctx, state));
+}
+
+/** The victory points `cards` are worth together. */
+export function totalVictory(cards: readonly VictoryPointCard[]): number {
+  return sum(cards.map(({ points }) => points));
+}
+
+/**
+ * A card that counts towards the victory points at the scenario's end, with the points it is worth
+ * (`victoryPointCards`). A resolution keeps them on the experience it awards (`XpEarnedFrom`), so
+ * the log's history can say which cards the experience came from.
+ */
+export interface VictoryPointCard {
+  readonly card: CardCode;
+  readonly points: number;
+}
+
+/**
+ * The cards `victoryPoints` adds up, in the order of the victory display and then the cleared
+ * locations, each with its points; a card there that is worth none is left out.
+ */
+export function victoryPointCards(ctx: EngineContext, state: GameState): VictoryPointCard[] {
+  return endingVictoryDisplay(ctx, state).flatMap((card) => {
+    const points = cardPoints(ctx, state, card, 'victory') ?? 0;
+    return points > 0 ? [{ card: card.code, points }] : [];
+  });
 }
 
 /**

@@ -234,6 +234,13 @@ export interface Investigator {
    * `meta.round` needs no reset at the round's end.
    */
   vehicleAbilityRound?: number;
+  /**
+   * Whether they are captured (A Light in the Fog's Captured!): held at their location, which a
+   * card placed them at (Holding Cells), where they "cannot move, fight, or be engaged"
+   * (`capturedForbids`) until a card frees them. Set by `InvestigatorCaptured`, cleared by
+   * `InvestigatorFreed`; absent while free, so older saves load unchanged.
+   */
+  captured?: true;
   /** Their printed health, before the cards in play change it (`withModifiedLimits`). */
   health: number;
   /** Their printed sanity, before the cards in play change it. */

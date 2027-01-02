@@ -16,6 +16,7 @@ import type {
   StoryValue,
   TraumaKind,
   XpAccount,
+  XpEarnedFrom,
 } from './campaign_log';
 
 /**
@@ -81,12 +82,16 @@ export interface ChaosTokenRemoved {
   readonly token: ChaosToken;
 }
 
-/** An XP total changed by `delta`. Produced by `AwardXp`, `SpendXp` and `AdjustCampaign` `xp`. */
+/**
+ * An XP total changed by `delta`. Produced by `AwardXp` (with its `from`, which replay never reads),
+ * `SpendXp` and `AdjustCampaign` `xp`.
+ */
 export interface XpChanged {
   readonly type: 'XpChanged';
   readonly code: InvestigatorCode;
   readonly account: XpAccount;
   readonly delta: number;
+  readonly from?: XpEarnedFrom;
 }
 
 /** A trauma count changed by `delta`. Produced by `AddTrauma` and `AdjustCampaign` `trauma`. */

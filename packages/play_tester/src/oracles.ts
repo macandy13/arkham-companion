@@ -208,13 +208,17 @@ const ORACLES: readonly Oracle[] = [
       // burning location) ends before any hunter moves.
       if (after.ended || !huntersMoved(before, after) || after.decisions.some(asksAboutHunters))
         return undefined;
+      // A forced move as the investigation phase ends (Horror in High Gear's running cars drive
+      // on, revealing the road ahead) comes before the hunters move, so they hunt the
+      // investigators where that move left them, on the road as it is then.
+      const hunted = investigatorsMoved(before, after) ? after : before;
       for (const hunter of movingHunters(before)) {
         const to = locationOfEnemy(after, hunter.id);
         if (to === undefined) continue;
         // A step into a location closed to the hunter (The Terror of Devil Reef and Caves) is no
         // step at all: it takes another equally short one or stays.
-        const expected = hunterSteps(before, hunter.at, stillActive(after)).filter(
-          (step) => !before.isClosedToEnemy(hunter.id, step),
+        const expected = hunterSteps(hunted, hunter.at, stillActive(after)).filter(
+          (step) => !hunted.isClosedToEnemy(hunter.id, step),
         );
         if (expected.length === 0 && to !== hunter.at)
           return `${hunter.name} moved from ${nameOf(before, hunter.at)} to ${nameOf(before, to)}, though it had to stay`;
@@ -262,6 +266,13 @@ const HUNTER_PROMPTS: ReadonlySet<string> = new Set([
 
 function asksAboutHunters({ prompt }: BoardView['decisions'][number]): boolean {
   return HUNTER_PROMPTS.has(prompt);
+}
+
+/** Whether an investigator still in the game stands somewhere else in `after` than in `before`. */
+function investigatorsMoved(before: BoardView, after: BoardView): boolean {
+  return after.investigators.some(
+    ({ id, status }) => status === 'active' && after.locationOf(id) !== before.locationOf(id),
+  );
 }
 
 /** Whether the step from `before` to `after` ran enemy step 1, in which the hunters move. */
