@@ -397,7 +397,7 @@ function undoesTo(table: PlayTable, before: GameState, replayedBefore?: number):
  */
 export function gameEnd(table: PlayTable): GameEnd | undefined {
   const { board } = table;
-  if (board.ended && table.state.meta.resolution !== undefined) return 'resolution';
+  if (board.ended && board.resolution !== undefined) return 'resolution';
   if (board.investigators.every(({ status }) => status !== 'active')) return 'eliminated';
   if (board.ended) return 'resolution';
   return undefined;
