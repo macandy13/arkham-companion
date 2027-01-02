@@ -30,6 +30,7 @@ export default defineConfig({
         'apps/web/scripts/spotlight/cli.ts',
         'packages/merge_gate/src/cli.ts',
         'packages/merge_gate/src/verdict_cli.ts',
+        'packages/pr_facts/src/review_ready_cli.ts',
         'packages/review_digest/src/cli.ts',
         'packages/review_tour/src/cli.ts',
         'packages/refactor_scan/src/cli.ts',
