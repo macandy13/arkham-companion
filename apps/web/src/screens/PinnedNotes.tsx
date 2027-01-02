@@ -2,6 +2,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type RefObject } f
 import { assertNever } from '@arkham/util';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import type { LogLine } from '../log/gameLog';
 import { lengthInPixels } from './PaperBubble';
 import type { InstanceId, MapId } from '@arkham/engine';
@@ -25,10 +26,11 @@ const PINNED_WAVE = { tablet: 4, phone: 2 } as const;
 /**
  * The lines pinned to one place on the screen, in the order the step did them, and the places in
  * sight their changes came from (MT.3), each outlined and joined to the note's place by a trail.
+ * Its lines are the words shown, so a note can say more than a game log line (a refusal, MT.5).
  */
-interface Note {
+export interface Note {
   readonly anchor: Anchor;
-  readonly lines: readonly LogLine[];
+  readonly lines: readonly string[];
   readonly origins: readonly Anchor[];
 }
 
@@ -65,23 +67,69 @@ export function PinnedNotes({
   /** The map a card lies on, to pin a change on a map not shown to that map's tab. */
   mapOf: (card: InstanceId) => MapId | undefined;
 }) {
+  const { t } = useTranslation();
   const [notes, setNotes] = useState<readonly Note[]>();
   const unpinnable = useRef(onUnpinnable);
   const mapOfNow = useRef(mapOf);
+  const words = useRef((line: LogLine) => lineText(t, line));
   useEffect(() => {
     unpinnable.current = onUnpinnable;
     mapOfNow.current = mapOf;
+    words.current = (line) => lineText(t, line);
   });
   // Looked for in the next frame, once the board this step changed is laid out: a place the step
   // brought in (an enemy spawned) has no element before that.
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
-      const found = notesOf(lines, document, mapOfNow.current);
+      const found = notesOf(lines, document, mapOfNow.current, words.current);
       if (found === undefined) unpinnable.current();
       else setNotes(found);
     });
     return () => cancelAnimationFrame(frame);
   }, [lines]);
+  if (notes === undefined) return null;
+  return (
+    <NotesOnTable
+      notes={notes}
+      kicker={kicker}
+      ms={PINNED_NOTES_MS}
+      onClosed={onClosed}
+      onOpen={onOpen}
+    />
+  );
+}
+
+/**
+ * A game log line as a note says it: the step of the round is the kicker, so only a card behind
+ * the change is worth naming beside it.
+ */
+function lineText(t: TFunction, line: LogLine): string {
+  return line.cause !== undefined && line.step === undefined
+    ? `${line.text} ${t('log.because', { cause: line.cause })}`
+    : line.text;
+}
+
+/**
+ * Notes on the table (MT.1, MT.4), whatever they tell: the slips, each beside its place, in waves
+ * of `PINNED_WAVE`, closing by themselves after `ms` (`onClosed`) unless a press or the pointer
+ * holds them; a tap anywhere off them moves on to the next wave, or closes the last. With `onOpen`
+ * a tap on a slip opens the page it stands for; a refusal (`tone`) has none and is drawn in red ink.
+ */
+export function NotesOnTable({
+  notes,
+  kicker,
+  ms,
+  tone,
+  onClosed,
+  onOpen,
+}: {
+  notes: readonly Note[];
+  kicker: string;
+  ms: number;
+  tone?: 'refusal';
+  onClosed: () => void;
+  onOpen?: () => void;
+}) {
   const [held, setHeld] = useState(false);
   const perWave = PINNED_WAVE[usePhone() ? 'phone' : 'tablet'];
   const [wave, setWave] = useState(0);
@@ -91,41 +139,40 @@ export function PinnedNotes({
   });
   // What is left of a wave's time, kept across a hold, as their pocket watch stops while held too;
   // tied to its wave, so the next wave starts with its full time.
-  const left = useRef({ wave: 0, ms: PINNED_NOTES_MS });
-  const waves = notes === undefined ? 0 : Math.ceil(notes.length / perWave);
+  const left = useRef({ wave: 0, ms });
+  const waves = Math.ceil(notes.length / perWave);
   const onward = useRef(() => {});
   useEffect(() => {
     onward.current = () => {
-      left.current = { wave: wave + 1, ms: PINNED_NOTES_MS };
+      left.current = { wave: wave + 1, ms };
       if (wave + 1 < waves) setWave(wave + 1);
       else closed.current();
     };
   });
   useEffect(() => {
-    if (notes === undefined || held) return;
+    if (held) return;
     const started = performance.now();
     const timer = setTimeout(() => onward.current(), left.current.ms);
     return () => {
       clearTimeout(timer);
       if (left.current.wave === wave) left.current.ms -= performance.now() - started;
     };
-  }, [notes, held, wave]);
+  }, [held, wave]);
   const section = useRef<HTMLElement>(null);
   useEffect(() => {
-    if (notes === undefined) return;
     const skip = (event: PointerEvent) => {
       if (event.target instanceof Node && section.current?.contains(event.target)) return;
       onward.current();
     };
     document.addEventListener('pointerdown', skip);
     return () => document.removeEventListener('pointerdown', skip);
-  }, [notes]);
-  if (notes === undefined) return null;
+  }, []);
   return createPortal(
     <section
       ref={section}
       data-part="pinned-notes"
       aria-live="polite"
+      {...(tone && { 'data-tone': tone })}
       {...(held && { 'data-held': true })}
       onPointerEnter={() => setHeld(true)}
       onPointerLeave={() => setHeld(false)}
@@ -133,7 +180,7 @@ export function PinnedNotes({
     >
       {notes.slice(wave * perWave, (wave + 1) * perWave).map((note, at) => (
         // Keyed by the wave too, so each wave's watches start full.
-        <PinnedNote key={`${wave}:${at}`} note={note} kicker={kicker} onOpen={onOpen} />
+        <PinnedNote key={`${wave}:${at}`} note={note} kicker={kicker} {...(onOpen && { onOpen })} />
       ))}
     </section>,
     document.body,
@@ -148,15 +195,16 @@ function notesOf(
   lines: readonly LogLine[],
   root: ParentNode,
   mapOf: (card: InstanceId) => MapId | undefined,
+  words: (line: LogLine) => string,
 ): readonly Note[] | undefined {
-  const notes: { anchor: Anchor; lines: LogLine[]; origins: Anchor[] }[] = [];
+  const notes: { anchor: Anchor; lines: string[]; origins: Anchor[] }[] = [];
   for (const line of lines) {
     const anchor = line.place && anchorOf(line.place, root, mapOf);
     if (anchor === undefined) return undefined;
     const found = notes.find((each) => each.anchor.key === anchor.key);
     const note = found ?? { anchor, lines: [], origins: [] };
     if (!found) notes.push(note);
-    note.lines.push(line);
+    note.lines.push(words(line));
     // Only a place that shows where it is gets a trail: an edge or a tab would point nowhere.
     const origin = line.origin && anchorOf(line.origin, root, mapOf);
     if (
@@ -176,7 +224,7 @@ function notesOf(
  * from there to the place (MT.3). Placed
  * by custom properties, as a paper bubble is (`PaperBubble`).
  */
-function PinnedNote({ note, kicker, onOpen }: { note: Note; kicker: string; onOpen: () => void }) {
+function PinnedNote({ note, kicker, onOpen }: { note: Note; kicker: string; onOpen?: () => void }) {
   const { t } = useTranslation();
   const heading = useId();
   const slip = useRef<HTMLElement>(null);
@@ -222,6 +270,7 @@ function PinnedNote({ note, kicker, onOpen }: { note: Note; kicker: string; onOp
     });
   };
   useLayoutEffect(place);
+  const lines = note.lines.map((line, at) => <span key={at}>{line}</span>);
   // Each frame again while the note shows: a token still gliding to its new place, a scroll or a
   // resize moves the places under the notes, and each note follows its own.
   const follow = useRef(place);
@@ -254,17 +303,13 @@ function PinnedNote({ note, kicker, onOpen }: { note: Note; kicker: string; onOp
       <Mark mark={note.anchor.mark} at={mark} />
       <aside ref={slip} aria-labelledby={heading} data-bubble="note">
         <h2 id={heading}>{kicker}</h2>
-        <button type="button" title={t('pinnedNotes.open')} onClick={onOpen}>
-          {note.lines.map((line, at) => (
-            <span key={at}>
-              {line.text}
-              {/* The step of the round is the kicker; a card behind a change is worth naming. */}
-              {line.cause !== undefined && line.step === undefined && (
-                <> {t('log.because', { cause: line.cause })}</>
-              )}
-            </span>
-          ))}
-        </button>
+        {onOpen ? (
+          <button type="button" title={t('pinnedNotes.open')} onClick={onOpen}>
+            {lines}
+          </button>
+        ) : (
+          <p>{lines}</p>
+        )}
       </aside>
     </>
   );

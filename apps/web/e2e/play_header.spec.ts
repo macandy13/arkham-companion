@@ -46,14 +46,13 @@ test('play the phases from the header', async ({ page }) => {
 
   await test.step('Try to move on before anyone took a turn', async () => {
     await page.getByRole('button', { name: 'Next' }).click();
-    await expect(page.getByRole('dialog', { name: 'Not possible' })).toContainText(
+    await expect(page.getByRole('complementary', { name: 'Not possible' })).toContainText(
       'First Fake Seeker must take a turn.',
     );
   });
 
-  await test.step('Dismiss the reason', async () => {
-    await page.getByRole('button', { name: 'OK', exact: true }).click();
-    await expect(page.getByRole('dialog', { name: 'Not possible' })).toBeHidden();
+  await test.step('Tap the table to put the reason away', async () => {
+    await readPinnedNotes(page, /Not possible/);
   });
 
   await test.step('Write a note of the table into the game log', async () => {

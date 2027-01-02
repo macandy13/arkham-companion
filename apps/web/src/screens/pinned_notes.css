@@ -12,13 +12,21 @@
   white-space: normal;
 }
 
-/* The whole slip opens the step's page, so its words are the button, set like the slip's text. */
-[data-bubble='note'] > button {
+/*
+ * The whole slip opens the step's page, so its words are the button, set like the slip's text; a
+ * refusal's slip opens nothing, its words a plain paragraph set the same.
+ */
+[data-bubble='note'] > button,
+[data-bubble='note'] > p {
   display: grid;
   gap: var(--space-1);
+  margin: 0;
   padding: 0;
   /* Room beside the last line for the watch lying on the corner. */
   padding-inline-end: calc(var(--pinned-clock-size) / 2);
+}
+
+[data-bubble='note'] > button {
   border: none;
   background: none;
   color: inherit;
@@ -100,6 +108,23 @@
   block-size: var(--pinned-clock-size);
   background: url('./pocket_watch_eye.png') center / contain no-repeat;
   filter: var(--pinned-clock-shadow);
+}
+
+/*
+ * A refusal (MT.5): the reason in the red ink of a change that hurts, the control pressed ringed in
+ * it too, and a shorter time, as it only says why nothing happened.
+ */
+[data-part='pinned-notes'][data-tone='refusal'] {
+  --pinned-notes-closes: var(--pinned-refusal-closes);
+}
+
+/* The slip is paper whatever the table, so its ink is the paper's red. */
+[data-part='pinned-notes'][data-tone='refusal'] [data-bubble='note'] > p {
+  color: var(--color-change-hurts-paper);
+}
+
+[data-part='pinned-notes'][data-tone='refusal'] [data-part='pinned-ring'] {
+  outline-color: var(--color-change-hurts);
 }
 
 [data-part='pinned-ring'] {

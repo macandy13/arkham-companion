@@ -52,7 +52,7 @@ import { headerSlots } from '../fixtures/game_regions';
 import { dragTo } from '../fixtures/drag';
 import { readNewLocation } from '../fixtures/location_pages';
 import { takeTheWounds } from '../fixtures/wounds';
-import { placeInvestigators } from '../fixtures/settings';
+import { placeInvestigators, showChangesAsPages } from '../fixtures/settings';
 import { readPinnedNotes } from '../fixtures/pinned_notes';
 
 /** Why a table skin or card style is pictured on the tablet only: it is a look, not a layout. */
@@ -912,11 +912,24 @@ test('Roland Banks’ health bubble, opened by a double tap on his heart', async
   ).toBeEnabled();
 });
 
+test('the refusal of moving on during Roland Banks’ turn, a red note pinned to Next', async ({
+  page,
+}) => {
+  await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
+
+  await page.getByRole('button', { name: 'Next' }).click();
+
+  await expect(page.getByRole('complementary', { name: 'Not possible' })).toContainText(
+    'Finish Roland Banks’s turn first.',
+  );
+});
+
 test('the refusal of moving on during Roland Banks’ turn, a small page centred over the board', async ({
   page,
   isMobile,
 }) => {
   test.skip(isMobile, SAME_ON_A_PHONE);
+  await showChangesAsPages(page);
   await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
 
   await page.getByRole('button', { name: 'Next' }).click();
@@ -931,6 +944,7 @@ test('the refusal at the foot of the map once the players keep the board free', 
   isMobile,
 }) => {
   test.skip(isMobile, SAME_ON_A_PHONE);
+  await showChangesAsPages(page);
   await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
   await page.getByRole('button', { name: 'Next' }).click();
   const refusal = page.getByRole('dialog', { name: 'Not possible' });
