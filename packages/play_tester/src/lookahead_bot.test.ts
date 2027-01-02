@@ -239,4 +239,26 @@ describe('how the lookahead bot scores a change of the board', () => {
 
     expect(progress(before, table.board, table.events.slice(logged), { escaping: true })).toBe(0);
   });
+
+  it.each([
+    {
+      retreating: true,
+      points: 200,
+      why: 'the last agenda would defeat her at the next mythos phase',
+    },
+    { retreating: false, points: -1000, why: 'nothing forces her out' },
+  ])(
+    'scores the resignation of the only investigator as $points when $why',
+    ({ retreating, points }) => {
+      const table = start();
+      const before = table.board;
+      const logged = table.events.length;
+
+      table.play({ type: 'Resign', investigatorId: alice, immediately: true });
+
+      expect(progress(before, table.board, table.events.slice(logged), { retreating })).toBe(
+        points,
+      );
+    },
+  );
 });

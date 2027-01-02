@@ -189,16 +189,52 @@ export function actAdvancesOnlyByHand(table: PlayTable): boolean {
   const deck: Zone =
     view.number === undefined ? { kind: 'actDeck' } : { kind: 'actDeck', number: view.number };
   const last = cardsInZones(table.ctx, table.state, [deck], {}).length <= 1;
-  return !last && !advancesAct(table.ctx.cards.get(act.code));
+  return (
+    !last &&
+    !holdsEffect(
+      table.ctx.cards.get(act.code),
+      (effect) => effect['type'] === 'Advance' && effect['deck'] === 'act',
+    )
+  );
 }
 
-/** Whether an Advance of the act deck sits anywhere in `value`, nested effects included. */
-function advancesAct(value: unknown): boolean {
-  if (Array.isArray(value)) return value.some(advancesAct);
+/**
+ * Whether the investigator whose turn it is on `table` had better resign with their last action
+ * of the round: the current agenda is the last of its deck, the doom the next mythos phase places
+ * reaches its threshold, and its advance defeats the investigators (Threads of Fate's Hidden
+ * Entanglements). A player leaves then, as resigning keeps what the game achieved for the
+ * no-resolution ending, which such scenarios grade by the progress made, while staying only adds
+ * the defeat's trauma. The last action, so the round's other actions still make progress.
+ */
+export function retreatsNow(table: PlayTable): boolean {
+  const { board } = table;
+  const agenda = currentCard(table.state, 'agenda');
+  const view = board.agenda;
+  if (!agenda || !view?.threshold || board.turn === undefined) return false;
+  const deck: Zone =
+    view.number === undefined
+      ? { kind: 'agendaDeck' }
+      : { kind: 'agendaDeck', number: view.number };
+  return (
+    board.investigator(board.turn).actions <= 1 &&
+    view.doomCounted + 1 >= view.threshold &&
+    cardsInZones(table.ctx, table.state, [deck], {}).length <= 1 &&
+    holdsEffect(
+      table.ctx.cards.get(agenda.code),
+      (effect) => effect['type'] === 'DefeatInvestigator',
+    )
+  );
+}
+
+/** Whether an effect `matches` accepts sits anywhere in `value`, nested effects included. */
+function holdsEffect(
+  value: unknown,
+  matches: (effect: Readonly<Record<string, unknown>>) => boolean,
+): boolean {
+  if (Array.isArray(value)) return value.some((item) => holdsEffect(item, matches));
   if (typeof value !== 'object' || value === null) return false;
   const record = value as Readonly<Record<string, unknown>>;
-  if (record['type'] === 'Advance' && record['deck'] === 'act') return true;
-  return Object.values(record).some(advancesAct);
+  return matches(record) || Object.values(record).some((item) => holdsEffect(item, matches));
 }
 
 /**

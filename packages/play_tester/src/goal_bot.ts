@@ -13,7 +13,7 @@ import {
   type PlayTable,
 } from '@arkham/engine';
 import { isRare } from './random_bot';
-import { resigningAdvancesAct } from './objective';
+import { resigningAdvancesAct, retreatsNow } from './objective';
 import type { Step } from './steps';
 
 /**
@@ -41,7 +41,7 @@ export function goalWeights(table: PlayTable, offered: readonly Step[]): number[
     at === undefined || cluesHere ? [] : (nearestClues(board, at)?.firstSteps ?? []);
   const actionsLeft = turn === undefined ? 0 : board.investigator(turn).actions;
   const turnsToStart = offered.some(({ verb }) => verb === 'startTurn');
-  const resignToAdvance = resigningAdvancesAct(table);
+  const resignPays = resigningAdvancesAct(table) || retreatsNow(table);
   const movesOn = (step: Step): boolean => {
     switch (step.verb) {
       case 'spendCluesToAdvanceAct':
@@ -64,7 +64,7 @@ export function goalWeights(table: PlayTable, offered: readonly Step[]): number[
         return towardClues.includes(step.location) && engaged.length === 0;
       case 'useCardAction':
         return (
-          (resignToAdvance && resigns(table, step)) ||
+          (resignPays && resigns(table, step)) ||
           drivesVehicle(table, step) ||
           costsNothing(table, step) ||
           (!cluesHere && towardClues.length === 0 && engaged.length === 0)
@@ -81,7 +81,7 @@ export function goalWeights(table: PlayTable, offered: readonly Step[]): number[
     isRare(step) ||
     cancelsWithoutCard(table, step) ||
     holdsBack(table, step) ||
-    (resigns(table, step) && !resignToAdvance)
+    (resigns(table, step) && !resignPays)
       ? 0
       : movesOn(step)
         ? GOAL_WEIGHT

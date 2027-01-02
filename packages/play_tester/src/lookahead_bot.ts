@@ -10,7 +10,7 @@ import {
 } from '@arkham/engine';
 import type { DeckBot } from './deck_bot';
 import { goalWeights, nearestClues } from './goal_bot';
-import { canEscape, objectivePoints } from './objective';
+import { canEscape, objectivePoints, retreatsNow } from './objective';
 import { offeredSteps } from './random_bot';
 import { SeededRandom } from './run';
 import { playStep, type Step, type StepPicker } from './steps';
@@ -41,6 +41,7 @@ const POINTS = {
   moveToClues: -2,
   defeated: -400,
   resigned: -40,
+  retreated: 200,
   harm: -5,
   harmNearDefeat: -25,
   enemyInPlay: -12,
@@ -111,8 +112,10 @@ export function outlook(table: PlayTable, step: Step, seed: number, deck?: DeckB
   }
   const events = copy.events.slice(logged);
   return (
-    progress(before, copy.board, events, { escaping: canEscape(table) }) +
-    objectivePoints(table, copy, events)
+    progress(before, copy.board, events, {
+      escaping: canEscape(table),
+      retreating: retreatsNow(table),
+    }) + objectivePoints(table, copy, events)
   );
 }
 
@@ -164,15 +167,18 @@ function over(board: BoardView): boolean {
  * advance the act, so a group that gathers them instead of heading for the exit loses to the
  * agenda, and the clues an act's action spends on clearing the way (In Too Deep's barriers) then
  * cost the look ahead nothing.
+ * While `retreating` (`retreatsNow`: the last agenda defeats everyone at the next mythos phase), a
+ * resignation scores `retreated` and the end it brings no loss, as long as nobody was defeated.
  */
 export function progress(
   before: BoardView,
   after: BoardView,
   events: readonly Event[],
-  { escaping = false }: { escaping?: boolean } = {},
+  { escaping = false, retreating = false }: { escaping?: boolean; retreating?: boolean } = {},
 ): number {
   if (after.resolution !== undefined) return POINTS.resolution;
-  if (over(after)) return POINTS.eliminated;
+  const defeated = after.investigators.some(({ status }) => status === 'defeated');
+  if (over(after) && !(retreating && !defeated)) return POINTS.eliminated;
   const advanced = (type: Event['type']) => events.filter((event) => event.type === type).length;
   const clues = (board: BoardView) =>
     sum(board.investigators.map(({ clues }) => clues)) + (board.act?.clues ?? 0);
@@ -196,7 +202,7 @@ export function progress(
       (POINTS.clue * (clues(after) - clues(before)) +
         POINTS.clueOnLocation * (cluesOnLocations(after) - cluesOnLocations(before)) +
         POINTS.moveToClues * (movesToClues(after) - movesToClues(before))) +
-    sum(before.investigators.map(({ id }) => investigatorPoints(before, after, id))) +
+    sum(before.investigators.map(({ id }) => investigatorPoints(before, after, id, retreating))) +
     POINTS.enemyInPlay * (after.enemies.length - before.enemies.length) +
     POINTS.enemyEngaged * (engaged(after) - engaged(before)) +
     POINTS.enemyDamage * (enemyDamage(after) - enemyDamage(before)) +
@@ -222,18 +228,20 @@ function movesToClues(board: BoardView): number {
 
 /**
  * The points for what happened to `investigator` between `before` and `after`: defeat or
- * resignation, else each point of damage and horror taken (or healed), weighing more within
+ * resignation (`retreated` while `retreating`), else each point of damage and horror taken (or healed), weighing more within
  * `NEAR_DEFEAT` of defeat.
  */
 function investigatorPoints(
   before: BoardView,
   after: BoardView,
   investigator: InvestigatorId,
+  retreating: boolean,
 ): number {
   const was = before.investigator(investigator);
   const is = after.investigator(investigator);
   if (was.status === 'active' && is.status === 'defeated') return POINTS.defeated;
-  if (was.status === 'active' && is.status === 'resigned') return POINTS.resigned;
+  if (was.status === 'active' && is.status === 'resigned')
+    return retreating ? POINTS.retreated : POINTS.resigned;
   const harm = (now: number, was: number, limit: number) => {
     const points = (taken: number) =>
       limit - taken <= NEAR_DEFEAT ? POINTS.harmNearDefeat : POINTS.harm;
