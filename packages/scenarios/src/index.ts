@@ -779,6 +779,20 @@ export {
 export { lairOfDagonResolutions } from './the_lair_of_dagon/resolutions';
 export { theLairOfDagon } from './the_lair_of_dagon/scenario';
 export {
+  INTO_THE_MAELSTROM_CODES,
+  INTO_THE_MAELSTROM_RESOLUTIONS,
+  SANCTUMS,
+  TIDAL_TUNNELS as INTO_THE_MAELSTROM_TIDAL_TUNNELS,
+  intoTheMaelstromCardDefs,
+  intoTheMaelstromCards,
+} from './into_the_maelstrom/cards';
+export {
+  GATEWAY_CELL,
+  TUNNEL_CELLS,
+  YHANTHLEI,
+  intoTheMaelstrom,
+} from './into_the_maelstrom/scenario';
+export {
   CHAMBER_CELL,
   FIRST_TUNNEL_CELLS,
   THE_PIT,
