@@ -52,6 +52,7 @@ import { headerSlots } from '../fixtures/game_regions';
 import { dragTo } from '../fixtures/drag';
 import { readNewLocation } from '../fixtures/location_pages';
 import { takeTheWounds } from '../fixtures/wounds';
+import { placeInvestigators } from '../fixtures/settings';
 
 /** Why a table skin or card style is pictured on the tablet only: it is a look, not a layout. */
 const ONE_PICTURE_PER_LOOK =
@@ -61,6 +62,22 @@ const ONE_PICTURE_PER_LOOK =
 // checked by their DOM alone in `e2e/states/game_screen.spec.ts` (coding guidelines §3).
 
 test('the house map with Roland Banks in the Hallway', async ({ page }) => {
+  await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
+
+  const hallway = page
+    .getByRole('figure', { name: 'House' })
+    .getByRole('group', { name: 'Hallway' });
+  await expect(hallway.getByRole('img', { name: 'Roland Banks' })).toBeVisible();
+});
+
+// The house map would leave the investigators the foot of the table; the players keep them on the
+// right instead (Settings, "Investigators").
+test('the house map with Roland Banks in a column on its right, where the players keep him', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'A phone has a layout of its own.');
+  await placeInvestigators(page, 'side');
   await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
 
   const hallway = page

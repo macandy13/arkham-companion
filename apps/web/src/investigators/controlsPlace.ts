@@ -1,5 +1,6 @@
 import { type BoardView, GRID_CELLS_PER_CARD } from '@arkham/engine';
 import { tileCells } from '../map/mapLayout';
+import type { InvestigatorPlace } from '../settings/settings';
 import { useMediaQuery } from '../screens/usePhone';
 
 /**
@@ -19,14 +20,20 @@ export type TableRoom = 'upright' | 'low' | 'wide';
 const MOST_ROWS_OVER_FOOT = 3;
 
 /**
- * The place that costs the map least: the side for a map too tall to stand over the controls and on
- * a low screen; the foot otherwise, and always on an upright screen, which has the height but not
- * the width. The size of the team doesn't matter, as only one investigator shows at a time
- * (`InvestigatorBar`).
+ * Where the controls stand: always at the foot of an upright screen, which has the height but not
+ * the width, and at the side of a low one, which has no height to spare. On a wide screen the
+ * players' `chosen` place (`Settings.investigatorPlace`), or with `fit` the one that costs the map
+ * least: the side for a map too tall to stand over the controls, the foot otherwise. The size of
+ * the team doesn't matter, as only one investigator shows at a time (`InvestigatorBar`).
  */
-export function controlsPlace(board: BoardView, room: TableRoom): ControlsPlace {
+export function controlsPlace(
+  board: BoardView,
+  room: TableRoom,
+  chosen: InvestigatorPlace,
+): ControlsPlace {
   if (room === 'upright') return 'foot';
   if (room === 'low') return 'side';
+  if (chosen !== 'fit') return chosen;
   const shown = board.maps.filter((map) => map.visible && map.locations.length > 0);
   return shown.some((map) => rowsOf(map) > MOST_ROWS_OVER_FOOT) ? 'side' : 'foot';
 }

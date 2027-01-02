@@ -30,3 +30,20 @@ export async function showStoryText(page: Page): Promise<void> {
     { key: SETTINGS_STORAGE_KEY, value: stored },
   );
 }
+
+/**
+ * Stores the default settings with the investigators kept at `place` on a screen held sideways
+ * (`Settings.investigatorPlace`) before the page loads, as if the players had picked it in Settings.
+ */
+export async function placeInvestigators(
+  page: Page,
+  place: (typeof DEFAULT_SETTINGS)['investigatorPlace'],
+): Promise<void> {
+  const stored = JSON.stringify({ ...DEFAULT_SETTINGS, investigatorPlace: place });
+  await page.addInitScript(
+    ({ key, value }) => {
+      localStorage.setItem(key, value);
+    },
+    { key: SETTINGS_STORAGE_KEY, value: stored },
+  );
+}

@@ -9,6 +9,7 @@ import {
   CARD_THEMES,
   CHAOS_DRAWS,
   ENEMY_TOKEN_FACES,
+  INVESTIGATOR_PLACES,
   CHANGES_SHOWN,
   PAGE_CLOSINGS,
   SMALL_PAGES,
@@ -38,7 +39,7 @@ interface SettingsScreenProps {
  * step that only changed things is told (`Settings.changesShown`: pinned notes or its page) and
  * whether the pages telling what the game did close by themselves (`Settings.pagesClose`) as
  * segmented choices under it, and whether the small pages keep the board free
- * (`Settings.smallPages`) as another; whether the screen stays on while nobody touches it is another segmented choice. Every change is saved at once (`useSettings`).
+ * (`Settings.smallPages`) as another; whether the screen stays on while nobody touches it is another segmented choice, and where the investigators stand on the play screen (`Settings.investigatorPlace`) one more. Every change is saved at once (`useSettings`).
  */
 export function SettingsScreen({ packs = [] }: SettingsScreenProps) {
   const { t, i18n } = useTranslation();
@@ -279,6 +280,20 @@ export function SettingsScreen({ packs = [] }: SettingsScreenProps) {
           ))}
         </fieldset>
         <p>{t('settings.screenNote')}</p>
+        <fieldset aria-label={t('settings.investigatorPlace')} data-segmented>
+          {INVESTIGATOR_PLACES.map((investigatorPlace) => (
+            <label key={investigatorPlace}>
+              <input
+                type="radio"
+                name="investigatorPlace"
+                checked={settings.investigatorPlace === investigatorPlace}
+                onChange={() => update({ investigatorPlace })}
+              />
+              {t(`settings.investigatorPlaces.${investigatorPlace}`)}
+            </label>
+          ))}
+        </fieldset>
+        <p>{t('settings.investigatorPlaceNote')}</p>
       </section>
     </form>
   );

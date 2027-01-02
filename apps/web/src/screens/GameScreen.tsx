@@ -106,7 +106,7 @@ export function GameScreen({
   const [shownInvestigator, setShownInvestigator] = useState<InvestigatorId>();
   // Read once: the setting changes only on the Settings screen, which the board is left for.
   const [closesAfter] = useState(() => closingSeconds(loadSettings().pagesClose));
-  const [{ smallPages, changesShown }, updateSettings] = useSettings();
+  const [{ smallPages, changesShown, investigatorPlace }, updateSettings] = useSettings();
   const freeBoard = {
     free: smallPages === 'leaveBoardFree',
     onFree: (free: boolean) =>
@@ -214,7 +214,7 @@ export function GameScreen({
                   id="board"
                   ref={boardElement}
                   data-view={detailTarget?.row}
-                  data-controls={phone ? undefined : controlsPlace(board, room)}
+                  data-controls={phone ? undefined : controlsPlace(board, room, investigatorPlace)}
                   data-spawning={mapPick.spawning ? true : undefined}
                 >
                   <GameHeader
