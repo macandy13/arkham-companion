@@ -31,8 +31,7 @@
  * The note's time on a pocket watch lying on its lower right corner, the watching eye: a bronze
  * case rendered in 3D with tentacles coiled around it (`pocket_watch_eye.png`, its face left
  * clear), over a face that is an amber eye whose bronze lids close as the time runs out. When
- * they meet, the note is gone. Its place and size follow the render: 236 × 216, the face's middle
- * at 48.4 % × 56.1 %, as wide as 50.6 % of the picture.
+ * they meet, the note is gone. The face's place follows the render (`--pinned-watch-*`).
  */
 @property --pinned-eye-open {
   syntax: '<number>';
@@ -46,8 +45,8 @@
   content: '';
   position: absolute;
   pointer-events: none;
-  --watch-width: calc(var(--pinned-clock-size) * 1.0926);
-  --eye: calc(var(--watch-width) * 0.506);
+  --watch-width: calc(var(--pinned-clock-size) * var(--pinned-watch-aspect));
+  --eye: calc(var(--watch-width) * var(--pinned-watch-face-width));
 }
 
 /*
@@ -59,10 +58,12 @@
   --lid-gap: calc(var(--eye) * 0.24 * var(--pinned-eye-open));
   --lid-off: calc(var(--lid) - var(--lid-gap));
   inset-block-end: calc(
-    var(--pinned-clock-overhang) + var(--pinned-clock-size) * 0.439 - var(--eye) / 2
+    var(--pinned-clock-overhang) + var(--pinned-clock-size) * (1 - var(--pinned-watch-face-y)) -
+      var(--eye) / 2
   );
   inset-inline-end: calc(
-    var(--pinned-clock-overhang) + var(--watch-width) * 0.516 - var(--eye) / 2
+    var(--pinned-clock-overhang) + var(--watch-width) * (1 - var(--pinned-watch-face-x)) -
+      var(--eye) / 2
   );
   inline-size: var(--eye);
   block-size: var(--eye);
@@ -149,17 +150,13 @@
 /* On a phone the notes are smaller, as they hang over a narrower table. */
 @media (max-width: 40rem) {
   [data-bubble='note'] {
+    --pinned-clock-size: var(--pinned-clock-size-phone);
     max-inline-size: var(--pinned-note-width-phone);
     font-size: var(--font-size-note);
   }
 
   [data-bubble='note'] > h2 {
     font-size: var(--font-size-note);
-  }
-
-  [data-bubble='note'] > h2::before,
-  [data-bubble='note'] > h2::after {
-    --pinned-clock-size: var(--pinned-clock-size-phone);
   }
 }
 

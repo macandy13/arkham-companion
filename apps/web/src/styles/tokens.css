@@ -379,6 +379,11 @@
   --pinned-clock-size: 3.5rem;
   --pinned-clock-size-phone: 2.75rem;
   --pinned-clock-overhang: -1.1rem;
+  /* Where the render's face is: its width and middle as shares of the 236 × 216 picture. */
+  --pinned-watch-aspect: 1.0926;
+  --pinned-watch-face-width: 0.506;
+  --pinned-watch-face-x: 0.484;
+  --pinned-watch-face-y: 0.561;
   --pinned-clock-shadow: drop-shadow(0.1rem 0.3rem 0.25rem rgb(0 0 0 / 65%));
   --pinned-eye-iris: #f0b040;
   --pinned-eye-iris-edge: #6a3208;
