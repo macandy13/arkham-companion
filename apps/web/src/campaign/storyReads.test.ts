@@ -309,6 +309,10 @@ describe('storyReadLines', () => {
       step: { kind: 'setAsideKeys', keys: ['blue'], takenByChoice: true },
       effect: 'An investigator of your choice takes control of the Blue key',
     },
+    {
+      step: { kind: 'setAsideKeys', keys: ['blue', 'red'], takenByChoice: true },
+      effect: 'For each of the Blue, Red keys, an investigator of your choice takes control of it',
+    },
   ])('words setting aside the $step.keys keys as "$effect"', ({ step, effect }) => {
     const lines = linesOf([
       {

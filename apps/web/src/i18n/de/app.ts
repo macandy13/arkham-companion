@@ -2276,8 +2276,10 @@ export const appTexts = {
       chaosTokensRemoved: 'Alle Marker {{tokens}} verlassen den Chaosbeutel für die Kampagne',
       keysSetAside: 'Marker {{keys}} aus der Sammlung werden als Schlüssel beiseitegelegt',
       colouredKeysSetAside: 'Die Schlüssel {{keys}} werden offen beiseitegelegt',
-      keysTakenByChoice:
+      keysTakenByChoice_one:
         'Ein Ermittler eurer Wahl übernimmt die Kontrolle über den Schlüssel {{keys}}',
+      keysTakenByChoice_other:
+        'Für jeden der Schlüssel {{keys}} übernimmt ein Ermittler eurer Wahl die Kontrolle über ihn',
       keysSetAsideFaceDown:
         'Die Schlüssel {{keys}} werden verdeckt beiseitegelegt und gemischt, sodass niemand weiß, welcher welcher ist',
       startClues_one: 'Jeder Ermittler beginnt mit {{count}} Hinweis',
