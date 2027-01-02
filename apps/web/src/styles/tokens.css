@@ -1118,7 +1118,7 @@
   --icon-size: 1.25rem;
   /*
    * The bronze an icon is cast in (MD.15a), the metal of the tentacle ornaments: a light catching its
-   * upper edge, a dark lip under it, so the stroke stands off the table or the paper. The icon's
+   * upper edge, a dark lip under it, so the stroke stands off the table. The icon's
    * file only gives its shape (the mask); these paint it.
    */
   --icon-paint: linear-gradient(160deg, #f6e0a8, #c8944e 38%, #6b4420 68%, #dcae6c);
