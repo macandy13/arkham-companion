@@ -48,6 +48,24 @@ export interface GuideSection extends GuidePassage {
 }
 
 /**
+ * One section of a scenario's introduction in the guide ("Intro 2:"), or its untitled opening
+ * under the scenario's title (`heading` is then the title's first words, "Scenario I"), read
+ * before the scenario's setup. The guide's checks pick it as for an interlude's sections
+ * (`GuideSection`): `when` and `unless` read the campaign log, `atTheTable` marks a section only
+ * the players can pick (whom they consult in Heart of the Elders). The intro's own questions are
+ * the scenario's setup questions (`ChooseStep`, by their `key`): `asks` is the one the section
+ * ends on, asked right after it, and `chosen` reads a section only for one answer to one of them
+ * (Intro 4 when the investigators stop Ichtaca).
+ */
+export interface IntroSection extends GuidePassage {
+  readonly when?: LogCondition;
+  readonly unless?: LogCondition;
+  readonly atTheTable?: true;
+  readonly asks?: string;
+  readonly chosen?: { readonly question: string; readonly answer: string };
+}
+
+/**
  * The story passages of one scenario, by what the resolution step of the app names: each
  * resolution id of `ScenarioDefinition.resolutions` and "no resolution". Without a resolution the
  * guide either prints a passage of its own or sends the players to a resolution ("Read
@@ -56,6 +74,8 @@ export interface GuideSection extends GuidePassage {
  * and the app then names the part to read instead of showing it.
  */
 export interface ScenarioPassages {
+  /** Its introduction's sections in the guide's order, read before its setup. */
+  readonly intro?: readonly IntroSection[];
   readonly resolutions: Readonly<Partial<Record<ResolutionId, GuidePassage>>>;
   readonly noResolution?: GuidePassage | { readonly sameAs: ResolutionId };
 }

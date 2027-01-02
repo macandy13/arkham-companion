@@ -62,6 +62,26 @@ const restfulSleep = (page: number, step: number): GuideSection[] => [
   { page, heading: 'Tossing and Turning', atTheTable: true, step },
 ];
 
+/** The Depths of Yoth's Intro 2 and 3: the investigators forge their own path or Ichtaca's faith is restored. */
+const ichtacaWon: LogCondition = {
+  kind: 'anyOf',
+  conditions: [logSays(story.forgingOwnPath), logSays(story.ichtacasFaithRestored)],
+};
+const pocketknife = carried(supplies.pocketknife);
+
+/** The setup questions the intros end on, by their keys (`ChooseStep.key`). */
+const threadsOfFateSetup = {
+  ichtaca: 'scenario.threadsOfFate.setup.ichtaca',
+  stopHer: 'scenario.threadsOfFate.setup.stopHer',
+  letHerGo: 'scenario.threadsOfFate.setup.letHerGo',
+  ownPath: 'scenario.threadsOfFate.setup.ownPath',
+} as const;
+const cityOfArchivesSetup = {
+  captivity: 'scenario.theCityOfArchives.setup.captivity',
+  cooperate: 'scenario.theCityOfArchives.setup.cooperate',
+  resist: 'scenario.theCityOfArchives.setup.resist',
+} as const;
+
 /**
  * The Forgotten Age's campaign guide (product AHC73, 42 pages) and where each resolution's story
  * starts in it. The Doom of Eztli's "no resolution" sends the players to Resolution 2 or 3 by how
@@ -76,6 +96,7 @@ export const FORGOTTEN_AGE_GUIDE: CampaignGuide = {
   pdf: 'https://cdn.svc.asmodee.net/production-fantasyflightgames/uploads/2026/09/ahc73_campaign_guide_v2-compressed.pdf',
   scenarios: {
     [theUntamedWilds.id]: {
+      intro: [{ page: 5, heading: 'Scenario I' }],
       resolutions: {
         [R1]: { page: 6, heading: 'Resolution 1' },
         [R2]: { page: 6, heading: 'Resolution 2' },
@@ -83,6 +104,10 @@ export const FORGOTTEN_AGE_GUIDE: CampaignGuide = {
       noResolution: { page: 5, heading: NO_RESOLUTION },
     },
     [theDoomOfEztli.id]: {
+      intro: [
+        { page: 8, heading: 'Intro 1', when: logSays(story.waitedForAdditionalSupplies) },
+        { page: 8, heading: 'Intro 2', when: logSays(story.clearedAPathToTheRuins) },
+      ],
       resolutions: {
         [R1]: { page: 9, heading: 'Resolution 1' },
         [R2]: { page: 9, heading: 'Resolution 2' },
@@ -90,6 +115,44 @@ export const FORGOTTEN_AGE_GUIDE: CampaignGuide = {
       },
     },
     [threadsOfFate.id]: {
+      intro: [
+        { page: 12, heading: 'Intro 1' },
+        {
+          page: 12,
+          heading: 'Intro 2',
+          when: {
+            kind: 'anyOf',
+            conditions: [
+              logSays(story.gaveRelicToAlejandro),
+              logSays(story.alejandroRecoveredTheRelic),
+            ],
+          },
+          asks: threadsOfFateSetup.ichtaca,
+        },
+        {
+          page: 12,
+          heading: 'Intro 3',
+          when: logSays(story.gaveRelicToHarlan),
+          asks: threadsOfFateSetup.ichtaca,
+        },
+        {
+          page: 12,
+          heading: 'Intro 4',
+          chosen: { question: threadsOfFateSetup.ichtaca, answer: threadsOfFateSetup.stopHer },
+        },
+        {
+          page: 12,
+          heading: 'Intro 5',
+          chosen: { question: threadsOfFateSetup.ichtaca, answer: threadsOfFateSetup.letHerGo },
+        },
+        {
+          page: 12,
+          heading: 'Intro 6',
+          when: logSays(story.gaveRelicToHarlan),
+          chosen: { question: threadsOfFateSetup.ichtaca, answer: threadsOfFateSetup.letHerGo },
+          asks: threadsOfFateSetup.ownPath,
+        },
+      ],
       resolutions: { [R1]: { page: 15, heading: 'Resolution 1' } },
       noResolution: { sameAs: R1 },
     },
@@ -101,10 +164,18 @@ export const FORGOTTEN_AGE_GUIDE: CampaignGuide = {
       noResolution: { page: 19, heading: NO_RESOLUTION },
     },
     [heartOfTheEldersPartOne.id]: {
+      // Whom the investigators consult is theirs to pick by the story assets in their decks.
+      intro: [
+        { page: 22, heading: 'Intro 1' },
+        { page: 22, heading: 'Intro 2', atTheTable: true },
+        { page: 22, heading: 'Intro 3', atTheTable: true },
+        { page: 22, heading: 'Intro 4', atTheTable: true },
+      ],
       resolutions: { [R1]: { page: 23, heading: 'Resolution 1' } },
       noResolution: { page: 23, heading: NO_RESOLUTION },
     },
     [heartOfTheEldersPartTwo.id]: {
+      intro: [{ page: 23, heading: 'Scenario V' }],
       resolutions: {
         [R1]: { page: 24, heading: 'Resolution 1' },
         [R2]: { page: 24, heading: 'Resolution 2' },
@@ -112,10 +183,57 @@ export const FORGOTTEN_AGE_GUIDE: CampaignGuide = {
       noResolution: { page: 24, heading: NO_RESOLUTION },
     },
     [theCityOfArchives.id]: {
+      intro: [
+        { page: 25, heading: 'Intro 1', asks: cityOfArchivesSetup.captivity },
+        {
+          page: 25,
+          heading: 'Intro 2',
+          chosen: {
+            question: cityOfArchivesSetup.captivity,
+            answer: cityOfArchivesSetup.cooperate,
+          },
+        },
+        {
+          page: 25,
+          heading: 'Intro 3',
+          chosen: { question: cityOfArchivesSetup.captivity, answer: cityOfArchivesSetup.resist },
+        },
+      ],
       resolutions: { [R1]: { page: 27, heading: 'Resolution 1' } },
       noResolution: { page: 27, heading: NO_RESOLUTION },
     },
     [theDepthsOfYoth.id]: {
+      intro: [
+        { page: 29, heading: 'Intro 1' },
+        { page: 29, heading: 'Intro 2', when: logSays(story.forgingOwnPath) },
+        {
+          page: 29,
+          heading: 'Intro 3',
+          when: logSays(story.ichtacasFaithRestored),
+          unless: logSays(story.forgingOwnPath),
+        },
+        // Intro 2 and 3 go straight to the setup; only Intro 4 reads on to the relic.
+        { page: 29, heading: 'Intro 4', unless: ichtacaWon },
+        { page: 30, heading: 'Intro 5', when: logSays(story.relicIsMissing), unless: ichtacaWon },
+        {
+          page: 30,
+          heading: 'Intro 6',
+          when: logSays(story.foundTheMissingRelic),
+          unless: ichtacaWon,
+        },
+        {
+          page: 30,
+          heading: 'Intro 7',
+          when: { kind: 'allOf', conditions: [logSays(story.foundTheMissingRelic), pocketknife] },
+          unless: ichtacaWon,
+        },
+        {
+          page: 30,
+          heading: 'Intro 8',
+          when: logSays(story.foundTheMissingRelic),
+          unless: { kind: 'anyOf', conditions: [ichtacaWon, pocketknife] },
+        },
+      ],
       resolutions: {
         [R1]: { page: 31, heading: 'Resolution 1' },
         [R2]: { page: 32, heading: 'Resolution 2' },
@@ -123,6 +241,13 @@ export const FORGOTTEN_AGE_GUIDE: CampaignGuide = {
       noResolution: { sameAs: R1 },
     },
     [shatteredAeons.id]: {
+      intro: [
+        { page: 34, heading: 'Intro 1', when: logSays(story.braziersAreLit) },
+        { page: 34, heading: 'Intro 2', when: logSays(story.braziersRemainUnlit) },
+        { page: 34, heading: 'Intro 3' },
+        { page: 34, heading: 'Intro 4', when: logSays(story.foundTheMissingRelic) },
+        { page: 34, heading: 'Intro 5', when: logSays(story.relicIsMissing) },
+      ],
       resolutions: {
         [R1]: { page: 35, heading: 'Resolution 1' },
         [R2]: { page: 36, heading: 'Resolution 2' },
@@ -133,6 +258,10 @@ export const FORGOTTEN_AGE_GUIDE: CampaignGuide = {
       noResolution: { sameAs: R4 },
     },
     [turnBackTime.id]: {
+      intro: [
+        { page: 37, heading: 'Intro 1', when: logSays(story.waitedForAdditionalSupplies) },
+        { page: 37, heading: 'Intro 2', when: logSays(story.clearedAPathToTheRuins) },
+      ],
       resolutions: { [R1]: { page: 38, heading: 'Resolution 1' } },
       noResolution: { page: 38, heading: NO_RESOLUTION },
     },

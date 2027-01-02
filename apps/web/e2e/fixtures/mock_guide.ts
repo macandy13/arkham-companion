@@ -70,12 +70,13 @@ function pdf(pageCount: number, contentOf: (page: number) => string): string {
   return out;
 }
 
-/** The mock of the guide at `address`, with every passage and interlude section the app places in it. */
+/** The mock of the guide at `address`, with every passage, intro and interlude section the app places in it. */
 export function mockGuide(address: string): string {
   const guide = CAMPAIGNS.find((campaign) => campaign.guide?.pdf === address)?.guide;
   const passages = Object.values(guide?.scenarios ?? {}).flatMap((scenario) => [
     ...Object.values(scenario?.resolutions ?? {}),
     ...(scenario?.noResolution && 'page' in scenario.noResolution ? [scenario.noResolution] : []),
+    ...(scenario?.intro ?? []),
   ]);
   const sections = Object.values(guide?.interludes ?? {}).flatMap((each) => each ?? []);
   const unique = [

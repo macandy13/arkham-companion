@@ -11,16 +11,21 @@ interface SetupQuestionsProps {
   readonly picked: SetupAnswers | undefined;
   /** All answers after the players picked another option. */
   readonly onChange: (answers: SetupAnswers) => void;
+  /** Only the questions whose key this lets through, when the setup's questions are spread over pages. */
+  readonly only?: readonly string[];
 }
 
 /**
  * The setup questions a scenario asks before the game starts (New Horizons: search during the day
  * or after dark), each a segmented row of its options like the difficulty: in the new game
- * wizard's setup step and in the campaign's next scenario dialog. Nothing when it asks none.
+ * wizard's setup step and in the campaign's next scenario dialog, where the introduction's pages
+ * ask some of them (`only`). Nothing when it asks none.
  */
-export function SetupQuestions({ setup, facts, picked, onChange }: SetupQuestionsProps) {
+export function SetupQuestions({ setup, facts, picked, onChange, only }: SetupQuestionsProps) {
   const { t } = useTranslation();
-  const questions = setupQuestions(setup, facts, picked);
+  const questions = setupQuestions(setup, facts, picked).filter(
+    ({ question }) => !only || only.includes(question.key),
+  );
 
   return questions.map(({ question, answer }) => (
     <fieldset key={question.key} data-segmented>

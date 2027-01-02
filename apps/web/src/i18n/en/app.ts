@@ -2116,12 +2116,12 @@ export const appTexts = {
   interlude: {
     kicker: 'Interlude',
     read: 'Read the interlude {{name}} aloud from the campaign guide.',
-    readSection: 'Read {{heading}} aloud from page {{page}} of the campaign guide.',
     readOn: 'Read on in the interlude, then answer as the investigators decide.',
     title: 'Into the campaign log',
     begin: 'Read the interlude {{name}}',
   },
   storyPassage: {
+    readSection: 'Read {{heading}} aloud from page {{page}} of the campaign guide.',
     source: '{{campaign}} campaign guide, page {{page}}.',
     sourcePages: '{{campaign}} campaign guide, pages {{first}}–{{last}}.',
     copyright: 'Story text © Fantasy Flight Games, loaded from their website.',

@@ -10,7 +10,7 @@ import {
   type CampaignLog,
   type ChaosToken,
 } from '@arkham/engine';
-import { guidePageUrl, passageFor, sectionsFor } from './story_passages';
+import { guidePageUrl, introFor, passageFor, sectionsFor } from './story_passages';
 
 describe('passageFor', () => {
   const forgottenAgeGuide =
@@ -240,5 +240,84 @@ describe('sectionsFor', () => {
 
   it('finds no sections for an interlude of a campaign without a guide', () => {
     expect(sectionsFor(interludeId('the-survivors'), fellWithTorches)).toEqual([]);
+  });
+});
+
+describe('introFor', () => {
+  const said = { kind: 'flag', value: true } as const;
+  const logSaying = (...flags: string[]): CampaignLog => ({
+    ...campaign.createEmptyLog(),
+    story: Object.fromEntries(flags.map((key) => [key, said])),
+  });
+  const headingsOf = (id: string, log: CampaignLog) =>
+    introFor(scenarioId(id), log).map(({ found }) => found.passage.heading);
+
+  it.each([
+    ['forging their own path', ['forgingOwnPath', 'foundTheMissingRelic'], ['Intro 1', 'Intro 2']],
+    ['Ichtaca’s faith restored', ['ichtacasFaithRestored'], ['Intro 1', 'Intro 3']],
+    ['the relic missing', ['relicIsMissing'], ['Intro 1', 'Intro 4', 'Intro 5']],
+    ['the relic found', ['foundTheMissingRelic'], ['Intro 1', 'Intro 4', 'Intro 6', 'Intro 8']],
+  ])('reads The Depths of Yoth’s intro with %s', (_, flags, headings) => {
+    expect(headingsOf('the-depths-of-yoth', logSaying(...flags))).toEqual(headings);
+  });
+
+  it('reads the pocketknife’s Intro 7 instead of Intro 8 when an investigator carries one', () => {
+    const withKnife: CampaignLog = {
+      ...logSaying('foundTheMissingRelic'),
+      investigators: [
+        {
+          code: investigatorCode('04001'),
+          name: 'Leo Anderson',
+          health: 8,
+          sanity: 6,
+          physicalTrauma: 0,
+          mentalTrauma: 0,
+          xpEarned: 0,
+          xpSpent: 0,
+          fate: 'alive',
+          earnedCards: [],
+          supplies: { [supplyId('pocketknife')]: 1 },
+        },
+      ],
+    };
+
+    expect(headingsOf('the-depths-of-yoth', withKnife)).toEqual([
+      'Intro 1',
+      'Intro 4',
+      'Intro 6',
+      'Intro 7',
+    ]);
+  });
+
+  it('passes on the question each of Threads of Fate’s sections asks and the answer picking it', () => {
+    expect(
+      introFor(scenarioId('threads-of-fate'), logSaying('gaveRelicToHarlan')).map(
+        ({ found, asks, chosen }) => [found.passage.heading, asks, chosen?.answer],
+      ),
+    ).toEqual([
+      ['Intro 1', undefined, undefined],
+      ['Intro 3', 'scenario.threadsOfFate.setup.ichtaca', undefined],
+      ['Intro 4', undefined, 'scenario.threadsOfFate.setup.stopHer'],
+      ['Intro 5', undefined, 'scenario.threadsOfFate.setup.letHerGo'],
+      ['Intro 6', 'scenario.threadsOfFate.setup.ownPath', 'scenario.threadsOfFate.setup.letHerGo'],
+    ]);
+  });
+
+  it('offers whom Heart of the Elders consults closed, for the table to pick', () => {
+    expect(
+      introFor(scenarioId('heart-of-the-elders-part-1'), logSaying()).map(({ found, open }) => [
+        found.passage.heading,
+        open,
+      ]),
+    ).toEqual([
+      ['Intro 1', true],
+      ['Intro 2', false],
+      ['Intro 3', false],
+      ['Intro 4', false],
+    ]);
+  });
+
+  it('finds no intro for a scenario of a campaign without a guide', () => {
+    expect(introFor(scenarioId('the-gathering'), logSaying())).toEqual([]);
   });
 });

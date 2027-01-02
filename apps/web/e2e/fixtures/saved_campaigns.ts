@@ -228,6 +228,20 @@ export function restlessNightsDueEvents(
 }
 
 /**
+ * The events of a Forgotten Age campaign whose log was moved on by hand to The City of Archives,
+ * with nothing written about the scenarios before it, so its setup is next.
+ */
+export function cityOfArchivesNextEvents(
+  campaignId: string,
+  team: readonly LoggedInvestigator[],
+): unknown[] {
+  return [
+    ...forgottenAgeStartedEvents(campaignId, team),
+    { type: 'ScenarioPositionChanged', position: 6 },
+  ];
+}
+
+/**
  * A Night of the Zealot campaign on Easy with `team` as the steps the app stored (`StoredStep`):
  * started, then The Gathering's resolution 1 written three hours later, each earning the 4
  * victory points of the Ghoul Priest, Attic and Cellar plus its 2 bonus experience, then the
