@@ -354,6 +354,34 @@ export function proposeSteps<S extends StepSource>(
   steps: readonly CampaignStep<S>[],
   answers: readonly number[] = [],
 ): StepProposal {
+  const { changes, question } = walkSteps(reader, steps, answers);
+  return question ? { kind: 'question', question } : { kind: 'changes', changes };
+}
+
+/**
+ * How far `proposeSteps` got through a list of steps, step by step: the changes of the steps it
+ * walked, where each of the list's own (top-level) steps ends in them, and the question that
+ * stopped it, if one did. The app walks an interlude this way to show each step's question and
+ * changes right after the guide section that leads to it (`walkInterlude`).
+ */
+export interface StepWalk {
+  readonly changes: readonly ProposedChange[];
+  /**
+   * For each top-level step walked, in order, how many of `changes` the steps up to it propose;
+   * the last is the step that asks `question` when there is one.
+   */
+  readonly stepEnds: readonly number[];
+  /** For each top-level step walked, how many of the answers the steps up to it take. */
+  readonly answerEnds: readonly number[];
+  readonly question?: StepQuestion;
+}
+
+/** `proposeSteps`, keeping the changes before a question and where each top-level step ends. */
+export function walkSteps<S extends StepSource>(
+  reader: StepReader<S>,
+  steps: readonly CampaignStep<S>[],
+  answers: readonly number[],
+): StepWalk {
   const changes: ProposedChange[] = [];
   let answered = 0;
   // What the steps so far added to each count record, so a second raise builds on the first.
@@ -448,8 +476,15 @@ export function proposeSteps<S extends StepSource>(
     }
   }
 
-  const question = walk(steps);
-  return question ? { kind: 'question', question } : { kind: 'changes', changes };
+  const stepEnds: number[] = [];
+  const answerEnds: number[] = [];
+  for (const step of steps) {
+    const question = walkStep(step);
+    stepEnds.push(changes.length);
+    answerEnds.push(answered);
+    if (question) return { changes, stepEnds, answerEnds, question };
+  }
+  return { changes, stepEnds, answerEnds };
 }
 
 /**

@@ -672,6 +672,7 @@ export type {
   StepQuestion,
   StepSource,
   StepTarget,
+  StepWalk,
   SupplyTarget,
 } from './campaign/campaign_step';
 export type { CampaignContext, CampaignExecuteResult } from './campaign/handle_campaign';

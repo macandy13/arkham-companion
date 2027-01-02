@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { campaign, resolutionId, scenarioId } from '@arkham/engine';
+import { campaign, interludeId, resolutionId, scenarioId } from '@arkham/engine';
 import { CAMPAIGNS, SCENARIOS } from './registry';
 
 describe('PlayableCampaign.guide', () => {
@@ -53,6 +53,26 @@ describe('CampaignGuide.interludes', () => {
     'places sections only for $id, an interlude of its campaign',
     ({ campaign, id }) => {
       expect(campaign.interludes?.map((interlude) => interlude.id)).toContain(id);
+    },
+  );
+
+  it.each(guided)("ties $id's sections to its own steps, in their order", ({ campaign, id }) => {
+    const steps = campaign.interludes?.find((interlude) => interlude.id === id)?.steps ?? [];
+    const guide = CAMPAIGNS.find(({ definition }) => definition === campaign)?.guide;
+    const sections = guide?.interludes?.[interludeId(id)] ?? [];
+    const tied = sections.flatMap(({ step }) => (step === undefined ? [] : [step]));
+
+    expect(tied.every((step) => step < steps.length)).toBe(true);
+    expect(tied).toEqual([...tied].sort((a, b) => a - b));
+  });
+
+  it.each(guided)(
+    "ties each section of $id that its steps' records pick to the step recording it",
+    ({ campaign, id }) => {
+      const guide = CAMPAIGNS.find(({ definition }) => definition === campaign)?.guide;
+      const sections = guide?.interludes?.[interludeId(id)] ?? [];
+
+      expect(sections.filter(({ recorded, step }) => recorded && step === undefined)).toEqual([]);
     },
   );
 });

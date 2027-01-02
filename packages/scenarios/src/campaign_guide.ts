@@ -22,16 +22,29 @@ export interface GuidePassage {
  * - `when`: read only when this holds;
  * - `unless`: read only when this does not hold (no one carries gasoline);
  * - `atTheTable`: the check is one only the players can answer (each investigator's own blanket,
- *   a Poisoned weakness, the lookout they pick, an answer they give in this interlude), so the
- *   section is offered closed under its heading, for those it applies to; with `when` or
- *   `unless` too, only where the log allows it (no binoculars, no lookout reads Shapes in the
- *   Trees);
+ *   a Poisoned weakness, the lookout they pick), so the section is offered closed under its
+ *   heading, for those it applies to; with `when` or `unless` too, only where the log allows it
+ *   (no binoculars, no lookout reads Shapes in the Trees);
+ * - `recorded`: read only when the interlude's own steps record this story flag, which an answer
+ *   given in it decides (Expedition's End 2 when the relic goes to the museum);
  * - none of them: every group reads it.
+ *
+ * `step` ties the section to the interlude's steps (`InterludeDefinition.steps`, by index): the
+ * app walks the players through the sections one page at a time and asks the questions and
+ * shows the changes of the steps up to this one right after it, the guide's "read X, then cross
+ * off …" (`walkInterlude`). Where sections share a step, the first asks its question and the
+ * last shows its changes, so a section the answer picks comes between them. `checksFirst`: the
+ * guide checks the supplies before the section, which those the check left short read ("cross
+ * off one provisions per investigator … for each they cannot, read Low on Rations"), so the
+ * step's changes come on a page before it.
  */
 export interface GuideSection extends GuidePassage {
   readonly when?: LogCondition;
   readonly unless?: LogCondition;
   readonly atTheTable?: true;
+  readonly recorded?: string;
+  readonly step?: number;
+  readonly checksFirst?: true;
 }
 
 /**

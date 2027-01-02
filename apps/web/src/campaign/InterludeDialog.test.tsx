@@ -14,6 +14,7 @@ import {
   type InterludeDefinition,
   type SupplyShop,
 } from '@arkham/engine';
+import { theForgottenAge } from '@arkham/scenarios';
 import { initI18n } from '../i18n';
 import { InterludeDialog } from './InterludeDialog';
 
@@ -95,5 +96,159 @@ describe('InterludeDialog with a supply shop', () => {
         { type: 'GainSupplies', code: roland, supply: rope, count: 1 },
       ],
     ]);
+  });
+});
+
+describe('InterludeDialog walking through Expedition’s End (Roland recovered the relic)', () => {
+  beforeAll(async () => {
+    await initI18n('en');
+  });
+  afterEach(cleanup);
+
+  const expeditionsEnd = theForgottenAge.interludes?.find(
+    ({ id }) => id === interludeId('expeditions-end'),
+  );
+  const relicRecovered: CampaignLog = {
+    ...rolandAlone,
+    story: { investigatorsRecoveredTheRelic: { kind: 'flag', value: true } },
+  };
+  const open = () => {
+    const written: CampaignCommand[][] = [];
+    if (!expeditionsEnd) throw new Error('The Forgotten Age has no Expedition’s End.');
+    render(
+      <InterludeDialog
+        log={relicRecovered}
+        interlude={expeditionsEnd}
+        storyKey="story.theForgottenAge"
+        busy={false}
+        failed={false}
+        onWrite={(commands) => written.push([...commands])}
+        onLater={() => {}}
+      />,
+    );
+    return written;
+  };
+  const next = () => fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+  const hideIt = () =>
+    fireEvent.click(screen.getByRole('radio', { name: /hide it with Harlan Earnstone/ }));
+  const reads = (heading: string, page: number) =>
+    screen.getByText(`Read ${heading} aloud from page ${page} of the campaign guide.`);
+
+  it('asks where the relic goes right after the first section', () => {
+    open();
+
+    expect(reads('Expedition’s End 1', 10)).toBeTruthy();
+    expect(screen.getByRole('radio', { name: /give it to Alejandro/ })).toBeTruthy();
+  });
+
+  it('goes on with the section the answer picks, then the last one, then what it writes', () => {
+    const written = open();
+
+    hideIt();
+    next();
+    expect(reads('Expedition’s End 3', 11)).toBeTruthy();
+    next();
+    expect(reads('Expedition’s End 4', 11)).toBeTruthy();
+    next();
+    fireEvent.click(screen.getByRole('button', { name: 'Write into the log' }));
+
+    expect(written).toHaveLength(1);
+  });
+
+  it('asks the question again, still on the answer given, when going back to its section', () => {
+    open();
+
+    hideIt();
+    next();
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+
+    expect(reads('Expedition’s End 1', 10)).toBeTruthy();
+    expect(
+      screen.getByRole<HTMLInputElement>('radio', { name: /hide it with Harlan Earnstone/ })
+        .checked,
+    ).toBe(true);
+  });
+});
+
+describe('InterludeDialog with two questions and no guide sections', () => {
+  beforeAll(async () => {
+    await initI18n('en');
+  });
+  afterEach(cleanup);
+
+  const question = (key: string): InterludeDefinition['steps'][number] => ({
+    kind: 'decide',
+    questionKey: key,
+    options: [
+      { labelKey: 'yes', steps: [] },
+      { labelKey: 'no', steps: [] },
+    ],
+  });
+  const twoQuestions: InterludeDefinition = {
+    id: interludeId('two-questions'),
+    steps: [question('first question'), question('second question')],
+  };
+
+  it('takes only the last answer back from the last page', () => {
+    render(
+      <InterludeDialog
+        log={rolandAlone}
+        interlude={twoQuestions}
+        storyKey={undefined}
+        busy={false}
+        failed={false}
+        onWrite={() => {}}
+        onLater={() => {}}
+      />,
+    );
+    const next = () => fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+
+    next();
+    next();
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+
+    expect(screen.getByRole('group', { name: 'second question' })).toBeTruthy();
+  });
+});
+
+describe('InterludeDialog walking through Those Held Captive (2 tablet tokens, Alejandro rescued)', () => {
+  beforeAll(async () => {
+    await initI18n('en');
+  });
+  afterEach(cleanup);
+
+  const thoseHeldCaptive = theForgottenAge.interludes?.find(
+    ({ id }) => id === interludeId('those-held-captive'),
+  );
+  const alejandroRescued: CampaignLog = {
+    ...rolandAlone,
+    chaosBag: ['tablet', 'tablet'],
+    story: { rescuedAlejandro: { kind: 'flag', value: true } },
+  };
+
+  it('asks about The Custodian again when going back from the section its answer picked', () => {
+    if (!thoseHeldCaptive) throw new Error('The Forgotten Age has no Those Held Captive.');
+    render(
+      <InterludeDialog
+        log={alejandroRescued}
+        interlude={thoseHeldCaptive}
+        storyKey="story.theForgottenAge"
+        busy={false}
+        failed={false}
+        onWrite={() => {}}
+        onLater={() => {}}
+      />,
+    );
+    const controlled = () =>
+      screen.getByRole<HTMLInputElement>('radio', { name: /an investigator controlled/ });
+
+    fireEvent.click(controlled());
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+    expect(
+      screen.getByText('Read A Mind Recovered aloud from page 28 of the campaign guide.'),
+    ).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+
+    expect(controlled().checked).toBe(true);
   });
 });

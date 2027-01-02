@@ -1,13 +1,17 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { campaign, interludeId, resolutionId, scenarioId } from '@arkham/engine';
+import { resolutionId, scenarioId } from '@arkham/engine';
 import { initI18n } from '../i18n';
 import { DEFAULT_SETTINGS, saveSettings } from '../settings/settings';
-import { loadGuidePages } from './guide_pdf';
-import { InterludeStory, StoryPassage } from './StoryPassage';
+import type { SectionToRead } from './story_passages';
 
 vi.mock('./guide_pdf', () => ({ loadGuidePages: vi.fn() }));
+// Test files share their worker's modules (vitest.config.ts), so another file may have loaded the
+// real guide reader already: importing afresh makes sure these get the mock.
+vi.resetModules();
+const { loadGuidePages } = await import('./guide_pdf');
+const { SectionStory, StoryPassage } = await import('./StoryPassage');
 
 const forgottenAgeGuide =
   'https://cdn.svc.asmodee.net/production-fantasyflightgames/uploads/2026/09/ahc73_campaign_guide_v2-compressed.pdf';
@@ -111,7 +115,7 @@ describe('StoryPassage', () => {
   });
 });
 
-describe('InterludeStory', () => {
+describe('SectionStory', () => {
   beforeAll(async () => {
     await initI18n('en');
   });
@@ -121,7 +125,7 @@ describe('InterludeStory', () => {
   });
   afterEach(cleanup);
 
-  /** Page 28 of an invented guide with two of Those Held Captive's sections; the others are missing, which is warned about. */
+  /** Page 28 of an invented guide with two of Those Held Captive's sections. */
   const inventedPage28 = {
     page: 28,
     width: 612,
@@ -132,84 +136,55 @@ describe('InterludeStory', () => {
       { text: 'The gate held.', x: 145, y: 670, width: 60, size: 9, font: 'X+Serif-Italic' },
     ],
   };
-  /** Nobody carries chalk, so the log picks The Way Is Shut. */
-  const noChalk = campaign.createEmptyLog();
+  const section = (heading: string, open: boolean): SectionToRead => ({
+    found: {
+      pdf: forgottenAgeGuide,
+      passage: { page: 28, heading },
+      campaignTextKey: 'theForgottenAge',
+    },
+    open,
+  });
 
-  it('shows each section under its heading, the log’s picks open and those for the table closed', async () => {
+  it.each([
+    { heading: 'The Way Is Shut', open: true, story: 'The gate held.' },
+    { heading: 'Forever Lost', open: false, story: 'He was gone.' },
+  ])(
+    'shows $heading under its heading, open: $open, with the guide and page as its source',
+    async ({ heading, open, story }) => {
+      saveSettings({ ...DEFAULT_SETTINGS, storyText: 'guide' });
+      vi.mocked(loadGuidePages).mockResolvedValue([inventedPage28]);
+
+      render(<SectionStory section={section(heading, open)} fallback={<p>Read it aloud.</p>} />);
+
+      const details = (await screen.findByText(heading)).closest('details');
+      expect(details?.open).toBe(open);
+      expect(details?.querySelector('blockquote')?.textContent).toBe(story);
+      expect(
+        screen.getByRole('link', { name: 'The Forgotten Age campaign guide, page 28.' }),
+      ).toBeTruthy();
+    },
+  );
+
+  it('names the section when the guide has no story under its heading', async () => {
     saveSettings({ ...DEFAULT_SETTINGS, storyText: 'guide' });
     vi.mocked(loadGuidePages).mockResolvedValue([inventedPage28]);
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
 
     render(
-      <InterludeStory
-        interludeId={interludeId('those-held-captive')}
-        log={noChalk}
-        fallback={<p>Read Those Held Captive aloud.</p>}
-      />,
+      <SectionStory section={section('Low on Rations', false)} fallback={<p>Read it aloud.</p>} />,
     );
 
-    const shut = (await screen.findByText('The Way Is Shut')).closest('details');
-    const lost = screen.getByText('Forever Lost').closest('details');
-    expect(shut?.open).toBe(true);
-    expect(shut?.querySelector('blockquote')?.textContent).toBe('The gate held.');
-    expect(lost?.open).toBe(false);
-    expect(lost?.querySelector('blockquote')?.textContent).toBe('He was gone.');
-    expect(screen.queryByText('The Way Is Open')).toBeNull();
-    expect(
-      screen.getByRole('link', { name: 'The Forgotten Age campaign guide, page 28.' }),
-    ).toBeTruthy();
+    await vi.waitFor(() => expect(warn).toHaveBeenCalled());
+    expect(screen.getByText('Read it aloud.')).toBeTruthy();
     warn.mockRestore();
   });
 
-  it('names the pages as the source when the sections run over two', async () => {
-    saveSettings({ ...DEFAULT_SETTINGS, storyText: 'guide' });
-    const bold = 'X+Serif-Bold';
-    const italic = 'X+Serif-Italic';
-    vi.mocked(loadGuidePages).mockImplementation(async (_, page) => [
-      page === 20
-        ? {
-            page: 20,
-            width: 612,
-            items: [
-              { text: 'Low on Rations:', x: 70, y: 700, width: 60, size: 9, font: bold },
-              { text: 'We went hungry.', x: 135, y: 700, width: 60, size: 9, font: italic },
-            ],
-          }
-        : {
-            page: 21,
-            width: 612,
-            items: [
-              { text: 'The Poison Spreads:', x: 70, y: 700, width: 80, size: 9, font: bold },
-              { text: 'The fever rose.', x: 155, y: 700, width: 60, size: 9, font: italic },
-            ],
-          },
-    ]);
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-
+  it('names the section while story text is off', () => {
     render(
-      <InterludeStory
-        interludeId={interludeId('the-jungle-beckons')}
-        log={campaign.createEmptyLog()}
-        fallback={<p>Read The Jungle Beckons aloud.</p>}
-      />,
+      <SectionStory section={section('The Way Is Shut', true)} fallback={<p>Read it aloud.</p>} />,
     );
 
-    expect(
-      await screen.findByRole('link', { name: 'The Forgotten Age campaign guide, pages 20–21.' }),
-    ).toBeTruthy();
-    warn.mockRestore();
-  });
-
-  it('names the interlude while story text is off', () => {
-    render(
-      <InterludeStory
-        interludeId={interludeId('those-held-captive')}
-        log={noChalk}
-        fallback={<p>Read Those Held Captive aloud.</p>}
-      />,
-    );
-
-    expect(screen.getByText('Read Those Held Captive aloud.')).toBeTruthy();
+    expect(screen.getByText('Read it aloud.')).toBeTruthy();
     expect(loadGuidePages).not.toHaveBeenCalled();
   });
 });

@@ -15,6 +15,7 @@ import { ChoiceRows } from '../screens/ChoiceRows';
 import { TaskRows } from '../screens/TaskRows';
 import { flagNoteKey } from './CampaignSheets';
 import { SupplyShopPicker } from './SupplyShopPicker';
+import type { Stretch } from './interlude_pages';
 
 /** Where a change goes on the log page, which is how the list is grouped. */
 type ChangeGroup = 'notes' | 'investigators' | 'chaosBag' | 'atTheTable';
@@ -28,7 +29,9 @@ const GROUPS: readonly ChangeGroup[] = ['notes', 'investigators', 'chaosBag', 'a
  * option picked for each, by the change's index, the first until they pick (`confirmedCommands`).
  * An investigator's supply shop (an interlude's `supplyShop`) asks what they buy: `shopPicks`
  * holds each shop's picks by the change's index, nothing until they buy. `idPrefix` keeps the ids
- * and radio names of two lists apart.
+ * and radio names of two lists apart. `only` shows just the changes at those places, still picked
+ * by their place in all of `changes`, and no group it leaves empty: an interlude page's share
+ * (`interludePages`).
  */
 export function ProposedChanges({
   changes,
@@ -39,6 +42,7 @@ export function ProposedChanges({
   shopPicks = new Map(),
   onShopPicks = () => {},
   nameOf = (code) => code,
+  only,
 }: {
   readonly changes: readonly ProposedChange[];
   readonly picks: ReadonlyMap<number, number>;
@@ -49,12 +53,15 @@ export function ProposedChanges({
   readonly onShopPicks?: (index: number, picks: SupplyPicks) => void;
   /** The printed name of the investigator a shop is for. */
   readonly nameOf?: (code: InvestigatorCode) => string;
+  readonly only?: Stretch;
 }) {
   const { t } = useTranslation();
-  const indexed = changes.map((change, index) => ({ change, index }));
+  const indexed = changes
+    .map((change, index) => ({ change, index }))
+    .filter(({ index }) => only === undefined || (index >= only.from && index < only.to));
   return GROUPS.map((group) => {
     const inGroup = indexed.filter(({ change }) => groupOf(change) === group);
-    if (group !== 'chaosBag' && inGroup.length === 0) return null;
+    if ((only !== undefined || group !== 'chaosBag') && inGroup.length === 0) return null;
     return (
       <section key={group} aria-labelledby={`${idPrefix}-${group}`}>
         <h3 id={`${idPrefix}-${group}`}>{t(`resolution.groups.${group}`)}</h3>

@@ -165,7 +165,6 @@ describe('sectionsFor', () => {
 
   it.each([
     ['the-drive-south', 'gasoline', undefined, 'Out of Gas'],
-    ['the-jungle-beckons', 'gasoline', undefined, 'Out of Gas'],
     ['the-jungle-beckons', 'map', 'A Path Discovered', undefined],
     ['the-jungle-beckons', 'canteen', 'Patterns in the Stone', 'Secrets in the Stone'],
     ['those-held-captive', 'chalk', 'The Way Is Open', 'The Way Is Shut'],
@@ -196,27 +195,17 @@ describe('sectionsFor', () => {
     expect(headingsOf(carrying('torches'))).not.toContain('Reading Signs');
   });
 
-  it('opens Expedition’s End 1 and 4 and offers 2 and 3, which hang on the interlude’s question, closed', () => {
+  it('passes on which step each of Expedition’s End’s sections leads to and which record picks it', () => {
     expect(
       sectionsFor(interludeId('expeditions-end'), campaign.createEmptyLog()).map(
-        ({ found, open }) => [found.passage.heading, open],
+        ({ found, open, step, recorded }) => [found.passage.heading, open, step, recorded],
       ),
     ).toEqual([
-      ['Expedition’s End 1', true],
-      ['Expedition’s End 2', false],
-      ['Expedition’s End 3', false],
-      ['Expedition’s End 4', true],
+      ['Expedition’s End 1', true, 0, undefined],
+      ['Expedition’s End 2', true, 0, 'gaveRelicToAlejandro'],
+      ['Expedition’s End 3', true, 0, 'gaveRelicToHarlan'],
+      ['Expedition’s End 4', true, undefined, undefined],
     ]);
-  });
-
-  it('offers A Mind Recovered and Forever Lost closed, as the interlude asks about The Custodian', () => {
-    const sections = sectionsFor(interludeId('those-held-captive'), campaign.createEmptyLog());
-
-    expect(
-      sections
-        .filter(({ found }) => ['A Mind Recovered', 'Forever Lost'].includes(found.passage.heading))
-        .map(({ open }) => open),
-    ).toEqual([false, false]);
   });
 
   it.each<[string, ChaosToken[], string[], boolean]>([

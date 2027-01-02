@@ -50,11 +50,16 @@ export function guidePageUrl({ pdf, passage }: FoundPassage): string {
 
 /**
  * A section of an interlude the players read (`GuideSection`): `open` when the log settles that
- * they read it, closed under its heading when only the table can tell (`atTheTable`).
+ * they read it, closed under its heading when only the table can tell (`atTheTable`). `step`,
+ * `recorded` and `checksFirst` are the section's own, which place it among the interlude's steps
+ * (`interludePages`).
  */
 export interface SectionToRead {
   readonly found: FoundPassage;
   readonly open: boolean;
+  readonly step?: number;
+  readonly recorded?: string;
+  readonly checksFirst?: true;
 }
 
 /**
@@ -72,10 +77,14 @@ export function sectionsFor(interludeId: InterludeId, log: CampaignLog): Section
       const reads = readsSection(section, log);
       if (reads === false) return [];
       const passage: GuidePassage = { page: section.page, heading: section.heading };
+      const { step, recorded, checksFirst } = section;
       return [
         {
           found: { pdf: guide.pdf, passage, campaignTextKey: textKey },
           open: reads === true && section.atTheTable !== true,
+          ...(step !== undefined && { step }),
+          ...(recorded !== undefined && { recorded }),
+          ...(checksFirst && { checksFirst }),
         },
       ];
     });

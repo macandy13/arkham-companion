@@ -11,18 +11,21 @@ import { ProposedChanges, confirmedCommands, useDescribeCommand } from './Propos
 import './campaign_dialogs.css';
 import { ModalDialog } from '../screens/ModalDialog';
 import { ChoiceRows } from '../screens/ChoiceRows';
-import { InterludeStory } from '../story/StoryPassage';
+import { SectionStory } from '../story/StoryPassage';
+import { sectionsFor } from '../story/story_passages';
+import { interludePages } from './interlude_pages';
 
 /**
- * An interlude between two scenarios (MC1.6e), read like a resolution (`ResolutionDialog`): the
- * players read it aloud from the campaign guide, answer each decision it asks, one at a time and
- * in the guide's order (`campaign.proposeInterlude`), then confirm what it writes into the log,
- * picking an investigator where it asks for one. "Back" takes the last answer back, still picked
- * on its question; before the
- * first, "Not yet" closes the dialog. Writing hands the confirmed commands to `onWrite`; `failed`
- * says the last write was refused, so the log is unchanged. The interlude's story is the guide's
- * own sections where story text is on (`InterludeStory`), otherwise a line naming the interlude
- * (`<storyKey>.interludes.<id>`); its decisions are the keys the definition names.
+ * An interlude between two scenarios (MC1.6e), read like a resolution (`ResolutionDialog`), one
+ * page at a time in the guide's order (`interludePages`): each story section the players read
+ * (`SectionStory`, or a line naming it where story text is off), right after it the question it
+ * leads to and the changes that follow it, picking an investigator where one is asked for, and
+ * last everything the interlude writes into the log, to confirm (`campaign.walkInterlude`).
+ * "Back" goes to the page before, asking its question again; on the first page "Not yet" closes
+ * the dialog. An interlude whose guide the app doesn't place has only the last page, which asks
+ * each question in turn and names the interlude to read (`<storyKey>.interludes.<id>`). Writing
+ * hands the confirmed commands to `onWrite`; `failed` says the last write was refused, so the log
+ * is unchanged.
  */
 export function InterludeDialog({
   log,
@@ -44,6 +47,7 @@ export function InterludeDialog({
 }) {
   const { t } = useTranslation();
   const [answers, setAnswers] = useState<readonly number[]>([]);
+  const [at, setAt] = useState(0);
   // The option the open question has picked, before "Next" makes it an answer.
   const [selected, setSelected] = useState(0);
   // The option each choice has picked, by the choice's place in the changes.
@@ -52,51 +56,84 @@ export function InterludeDialog({
   const [shopPicks, setShopPicks] = useState<ReadonlyMap<number, SupplyPicks>>(new Map());
   const describe = useDescribeCommand(log, storyKey);
 
-  const proposal = campaign.proposeInterlude(log, interlude, answers);
+  const walk = campaign.walkInterlude(log, interlude, answers);
+  const sections = sectionsFor(interlude.id, log);
+  const pages = interludePages(sections, walk);
+  const page = pages[Math.min(at, pages.length - 1)] ?? {
+    changes: { from: 0, to: 0 },
+    answers: { from: 0, to: 0 },
+  };
   const name = t(`${storyKey}.interludes.${interlude.id}`);
+  // Answers change what follows them, so what was picked after them is picked afresh.
   const answer = (next: readonly number[], picked = 0) => {
     setAnswers(next);
     setSelected(picked);
     setPicks(new Map());
     setShopPicks(new Map());
   };
+  const back = () => {
+    const before = pages[at - 1];
+    // A question asked where this page stands is asked again there; otherwise the page before
+    // asks its own again.
+    if (page.answeredHere) answer(answers.slice(0, -1), answers.at(-1));
+    else {
+      if (before && before.answers.to > before.answers.from)
+        answer(answers.slice(0, before.answers.from), answers[before.answers.from]);
+      setAt(at - 1);
+    }
+  };
 
   return (
     <ModalDialog id="interlude" aria-labelledby="interlude-title" onCancel={onLater}>
       <hgroup>
         <p>{t('interlude.kicker')}</p>
-        <h2 id="interlude-title">{proposal.kind === 'question' ? name : t('interlude.title')}</h2>
+        <h2 id="interlude-title">{page.summary ? t('interlude.title') : name}</h2>
       </hgroup>
-      {answers.length === 0 ? (
-        <InterludeStory
-          interludeId={interlude.id}
-          log={log}
-          fallback={<p>{t('interlude.read', { name })}</p>}
+      {page.section ? (
+        <SectionStory
+          key={at}
+          section={page.section}
+          fallback={
+            <p>
+              {t('interlude.readSection', {
+                heading: page.section.found.passage.heading,
+                page: page.section.found.passage.page,
+              })}
+            </p>
+          }
         />
       ) : (
-        <p>{t('interlude.readOn')}</p>
+        sections.length === 0 && (
+          <p>{answers.length === 0 ? t('interlude.read', { name }) : t('interlude.readOn')}</p>
+        )
       )}
       <form
         onSubmit={(event) => {
           event.preventDefault();
-          if (proposal.kind === 'question') answer([...answers, selected]);
-          else onWrite(confirmedCommands(proposal.changes, picks, shopPicks));
+          if (page.question) {
+            answer([...answers, selected]);
+            // A page of its own for a question gives way to the sections its answer picks.
+            if (page.section) setAt(at + 1);
+          } else if (page.summary) onWrite(confirmedCommands(walk.changes, picks, shopPicks));
+          else setAt(at + 1);
         }}
       >
-        {proposal.kind === 'question' ? (
+        {page.question && (
           <ChoiceRows
-            legend={t(proposal.question.questionKey)}
+            legend={t(page.question.questionKey)}
             name="interlude-answer"
-            rows={proposal.question.options.map((labelKey, index) => ({
+            rows={page.question.options.map((labelKey, index) => ({
               key: index,
               label: t(labelKey),
             }))}
             picked={selected}
             onPick={setSelected}
           />
-        ) : (
+        )}
+        {!page.question && (page.summary || page.changes.to > page.changes.from) && (
           <ProposedChanges
-            changes={proposal.changes}
+            changes={walk.changes}
+            {...(!page.summary && { only: page.changes })}
             picks={picks}
             onPick={(index, option) => setPicks(new Map(picks).set(index, option))}
             describe={describe}
@@ -108,17 +145,17 @@ export function InterludeDialog({
         )}
         {failed && <p role="alert">{t('resolution.failed')}</p>}
         <footer>
-          {answers.length === 0 ? (
+          {at === 0 && !page.answeredHere ? (
             <button type="button" onClick={onLater}>
               {t('resolution.later')}
             </button>
           ) : (
-            <button type="button" onClick={() => answer(answers.slice(0, -1), answers.at(-1))}>
+            <button type="button" onClick={back}>
               {t('resolution.back')}
             </button>
           )}
           <button type="submit" disabled={busy}>
-            {proposal.kind === 'question' ? t('resolution.next') : t('resolution.write')}
+            {page.summary ? t('resolution.write') : t('resolution.next')}
           </button>
         </footer>
       </form>

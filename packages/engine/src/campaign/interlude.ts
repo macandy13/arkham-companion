@@ -20,8 +20,10 @@ import {
 } from './handle_campaign';
 import {
   proposeSteps,
+  walkSteps,
   type CampaignStep,
   type StepProposal,
+  type StepWalk,
   type StepReader,
   type SupplyTarget,
 } from './campaign_step';
@@ -118,6 +120,28 @@ export function proposeInterlude(
   const proposal = proposeSteps(logReader(log), interlude.steps, answers);
   if (proposal.kind === 'question') return proposal;
   return { kind: 'changes', changes: withoutChangesForEliminated(log, proposal.changes) };
+}
+
+/**
+ * `proposeInterlude` step by step, for the app to walk the players through an interlude in the
+ * guide's order, each question and change right after the story section that leads to it
+ * (`GuideSection.step`): the changes of the steps walked so far, where each top-level step ends
+ * in them, and the question that stops the walk, if one does. Its changes are
+ * `proposeInterlude`'s once every question is answered, and the changes before a question are
+ * the ones it will keep, as no step reads a later answer. Throws as `proposeInterlude`.
+ */
+export function walkInterlude(
+  log: CampaignLog,
+  interlude: InterludeDefinition,
+  answers: readonly number[],
+): StepWalk {
+  const walk = walkSteps(logReader(log), interlude.steps, answers);
+  const changes = withoutChangesForEliminated(log, walk.changes);
+  // Leaving out changes only looks back, so the changes up to a step lose what they lose alone.
+  const stepEnds = walk.stepEnds.map(
+    (end) => withoutChangesForEliminated(log, walk.changes.slice(0, end)).length,
+  );
+  return { ...walk, changes, stepEnds };
 }
 
 /**

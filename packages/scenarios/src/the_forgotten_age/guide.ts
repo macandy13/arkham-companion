@@ -37,21 +37,29 @@ function carried(supply: (typeof supplies)[keyof typeof supplies]): LogCondition
   return { kind: 'supply', supply };
 }
 
-/** The sections each investigator reads for themselves: their Poisoned weakness, their rations. */
-const poisonSpreads = (page: number): GuideSection => ({
+/**
+ * The sections each investigator reads for themselves: their Poisoned weakness, their rations,
+ * each read after the interlude's step `step` checks the supplies (the medicine, the provisions
+ * crossed off).
+ */
+const poisonSpreads = (page: number, step: number): GuideSection => ({
   page,
   heading: 'The Poison Spreads',
   atTheTable: true,
+  step,
+  checksFirst: true,
 });
-const lowOnRations = (page: number): GuideSection => ({
+const lowOnRations = (page: number, step: number): GuideSection => ({
   page,
   heading: 'Low on Rations',
   atTheTable: true,
+  step,
+  checksFirst: true,
 });
-/** Those with a blanket read the first, the rest the second. */
-const restfulSleep = (page: number): GuideSection[] => [
+/** Those with a blanket read the first, the rest the second; then the trauma of step `step`. */
+const restfulSleep = (page: number, step: number): GuideSection[] => [
   { page, heading: 'Restful Sleep', atTheTable: true },
-  { page, heading: 'Tossing and Turning', atTheTable: true },
+  { page, heading: 'Tossing and Turning', atTheTable: true, step },
 ];
 
 /**
@@ -132,8 +140,8 @@ export const FORGOTTEN_AGE_GUIDE: CampaignGuide = {
   interludes: {
     [FORGOTTEN_AGE_PROLOGUE.id]: [{ page: 4, heading: 'Prologue' }],
     [RESTLESS_NIGHTS.id]: [
-      ...restfulSleep(7),
-      lowOnRations(7),
+      ...restfulSleep(7, 0),
+      lowOnRations(7, 1),
       // The lookout is the lead investigator's pick, whose own binoculars decide.
       {
         page: 7,
@@ -141,14 +149,14 @@ export const FORGOTTEN_AGE_GUIDE: CampaignGuide = {
         when: carried(supplies.binoculars),
         atTheTable: true,
       },
-      { page: 7, heading: 'Eyes in the Dark', atTheTable: true },
-      poisonSpreads(7),
+      { page: 7, heading: 'Eyes in the Dark', atTheTable: true, step: 2 },
+      poisonSpreads(7, 3),
     ],
     [EXPEDITIONS_END.id]: [
-      { page: 10, heading: 'Expedition’s End 1' },
-      // The museum or hiding the relic, the interlude's own question.
-      { page: 11, heading: 'Expedition’s End 2', atTheTable: true },
-      { page: 11, heading: 'Expedition’s End 3', atTheTable: true },
+      // The lead investigator decides where the relic goes right after reading the first.
+      { page: 10, heading: 'Expedition’s End 1', step: 0 },
+      { page: 11, heading: 'Expedition’s End 2', recorded: story.gaveRelicToAlejandro, step: 0 },
+      { page: 11, heading: 'Expedition’s End 3', recorded: story.gaveRelicToHarlan, step: 0 },
       { page: 11, heading: 'Expedition’s End 4' },
     ],
     [THE_DRIVE_SOUTH.id]: [
@@ -159,14 +167,15 @@ export const FORGOTTEN_AGE_GUIDE: CampaignGuide = {
       { page: 17, heading: 'Growing Concern', when: logSays(story.relicIsMissing) },
       { page: 17, heading: 'Alejandro’s Thoughts', when: logSays(story.rescuedAlejandro) },
       { page: 17, heading: 'An Empty Seat', when: logSays(story.alejandroIsMissing) },
-      { page: 17, heading: 'Out of Gas', unless: carried(supplies.gasoline) },
+      { page: 17, heading: 'Out of Gas', unless: carried(supplies.gasoline), step: 0 },
     ],
     [JUNGLE_BECKONS.id]: [
-      { page: 20, heading: 'Interlude III' },
-      { page: 20, heading: 'Out of Gas', unless: carried(supplies.gasoline) },
-      { page: 20, heading: 'A Path Discovered', when: carried(supplies.map) },
-      lowOnRations(20),
-      poisonSpreads(21),
+      // The gasoline is crossed off after the opening; only when none was is Out of Gas read.
+      { page: 20, heading: 'Interlude III', step: 0 },
+      { page: 20, heading: 'Out of Gas', recorded: story.outOfGasInTheJungle, step: 0 },
+      { page: 20, heading: 'A Path Discovered', when: carried(supplies.map), step: 1 },
+      lowOnRations(20, 2),
+      poisonSpreads(21, 3),
       { page: 21, heading: 'Patterns in the Stone', when: carried(supplies.canteen) },
       { page: 21, heading: 'Secrets in the Stone', unless: carried(supplies.canteen) },
       {
@@ -180,24 +189,30 @@ export const FORGOTTEN_AGE_GUIDE: CampaignGuide = {
             logSays(story.ichtacaHasConfidence),
           ],
         },
+        step: 4,
       },
     ],
     [THOSE_HELD_CAPTIVE.id]: [
       // Both hang on whether The Custodian was under an investigator's control, which the
-      // interlude asks.
-      { page: 28, heading: 'A Mind Recovered', atTheTable: true },
-      { page: 28, heading: 'Forever Lost', atTheTable: true },
+      // interlude asks before either is read.
+      {
+        page: 28,
+        heading: 'A Mind Recovered',
+        recorded: story.alejandroRemembersEverything,
+        step: 1,
+      },
+      { page: 28, heading: 'Forever Lost', recorded: story.alejandroIsSetAgainstYou, step: 1 },
       { page: 28, heading: 'The Way Is Open', when: carried(supplies.chalk) },
-      { page: 28, heading: 'The Way Is Shut', unless: carried(supplies.chalk) },
-      lowOnRations(28),
-      poisonSpreads(28),
-      ...restfulSleep(29),
+      { page: 28, heading: 'The Way Is Shut', unless: carried(supplies.chalk), step: 2 },
+      lowOnRations(28, 3),
+      poisonSpreads(28, 4),
+      ...restfulSleep(29, 5),
     ],
     [THE_DARKNESS.id]: [
       { page: 32, heading: 'The Darkness 1', when: logSays(story.fellIntoTheDepths) },
       { page: 32, heading: 'The Darkness 2' },
       { page: 33, heading: 'Arcane Thrumming', when: logSays(story.foundTheMissingRelic) },
-      { page: 33, heading: 'Growing Concern', when: logSays(story.relicIsMissing) },
+      { page: 33, heading: 'Growing Concern', when: logSays(story.relicIsMissing), step: 0 },
       {
         page: 33,
         heading: 'Final Dawning',
@@ -209,15 +224,17 @@ export const FORGOTTEN_AGE_GUIDE: CampaignGuide = {
             logSays(story.forgingOwnPath),
           ],
         },
+        step: 0,
       },
-      { page: 33, heading: 'Torchlight', when: carried(supplies.torches) },
-      { page: 33, heading: 'The Abyss', unless: carried(supplies.torches) },
+      { page: 33, heading: 'Torchlight', when: carried(supplies.torches), step: 1 },
+      { page: 33, heading: 'The Abyss', unless: carried(supplies.torches), step: 1 },
       {
         page: 33,
         heading: 'Reading Signs',
         when: { kind: 'allOf', conditions: [carried(supplies.torches), carried(supplies.map)] },
+        step: 1,
       },
     ],
-    [FORGOTTEN_AGE_EPILOGUE.id]: [{ page: 37, heading: 'Epilogue' }],
+    [FORGOTTEN_AGE_EPILOGUE.id]: [{ page: 37, heading: 'Epilogue', step: 0 }],
   },
 };
