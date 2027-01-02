@@ -28,6 +28,7 @@ import {
 import { dragTo } from '../fixtures/drag';
 import { takeTheWounds } from '../fixtures/wounds';
 import { seatQuickGame } from '../fixtures/wizard';
+import { readPinnedNotes } from '../fixtures/pinned_notes';
 
 // Corner cases of the game screen, on the tablet and the phone, checked by what the page holds:
 // a picture of each would add a golden for little a review learns from it (coding guidelines §3).
@@ -510,11 +511,9 @@ test('Grasping Hands failed by 2 with no token drawn in the app, its margin of f
   page,
 }) => {
   await resumeImportedGame(page, 'Grasping Hands', graspingHandsDrawnExport('Grasping Hands'));
-  // What the mythos phase did before the draw comes first, on a page of its own.
-  await page
-    .getByRole('dialog', { name: 'What the game did' })
-    .getByRole('button', { name: 'Done' })
-    .click();
+  // What the step did before the draw is pinned to the table first and closes by itself, once the
+  // pointer, left where the import was tapped, is off its notes.
+  await page.mouse.move(0, 0);
   const decision = page.getByRole('dialog', { name: 'Test for Grasping Hands' });
 
   await decision.getByRole('radio', { name: 'Failed' }).check();
@@ -552,11 +551,8 @@ test('the Ghoul Minion drawn for Roland Banks, handed over to Daisy Walker befor
     twoGhoulsOnTopExport('Two ghouls', { atTable: true }),
   );
   await page.getByRole('button', { name: 'Next' }).click();
-  // The mythos phase's doom comes first, on a page of its own.
-  await page
-    .getByRole('dialog', { name: 'What the game did' })
-    .getByRole('button', { name: 'Done' })
-    .click();
+  // The mythos phase's doom comes first, pinned to the agenda.
+  await readPinnedNotes(page, /Mythos/, /doom/);
 
   const minion = page.getByRole('dialog', { name: 'Ghoul Minion' });
   await expect(minion.getByText(/drawn for Roland Banks/)).toBeVisible();

@@ -6,6 +6,7 @@ import type { LogLine } from '../log/gameLog';
 import { lengthInPixels } from './PaperBubble';
 import type { InstanceId, MapId } from '@arkham/engine';
 import { anchorOf, type Anchor } from './pinned_places';
+import { usePhone } from './usePhone';
 import './pinned_notes.css';
 
 /**
@@ -13,6 +14,13 @@ import './pinned_notes.css';
  * three short lines at the table, short enough that they are gone before the next step.
  */
 export const PINNED_NOTES_MS = 5000;
+
+/**
+ * How many notes show at once, a wave (MT.4): a busy step changes more places than the table can
+ * take in at a glance, so the rest follow in the order the step did them, each wave for its own
+ * `PINNED_NOTES_MS`. Fewer on a phone, where two slips already cover much of the map.
+ */
+export const PINNED_WAVE = { tablet: 4, phone: 2 } as const;
 
 /**
  * The lines pinned to one place on the screen, in the order the step did them, and the places in
@@ -29,9 +37,11 @@ interface Note {
  * self-closing notifications"): a paper slip beside each place the step changed, the agenda, an
  * investigator, a pile, a location, pointing at it while a ring lights it, the lines about that
  * place on it. The slips leave the board free and close by themselves after `PINNED_NOTES_MS`
- * (`onClosed`, as the page's Done would), a brass pocket watch in their corner running down; a press or the pointer
- * on one holds them all until it leaves. A tap on a slip opens the step's page (`onOpen`), to read
- * it whole or set something right by hand.
+ * (`onClosed`, as the page's Done would), a pocket watch on their corner running down; a press or
+ * the pointer on one holds them all until it leaves. A tap on a slip opens the step's page
+ * (`onOpen`), to read it whole or set something right by hand. More places than a wave holds
+ * (`PINNED_WAVE`) show in waves, one after the other; a tap anywhere off the notes moves on to the
+ * next wave at once, or closes the last.
  *
  * Every line needs a place on the screen (`anchorOf`: the place itself, the map's edge towards a
  * tile panned out of view, another map's tab, the middle of the line between two locations); when
@@ -73,24 +83,46 @@ export function PinnedNotes({
     return () => cancelAnimationFrame(frame);
   }, [lines]);
   const [held, setHeld] = useState(false);
+  const perWave = PINNED_WAVE[usePhone() ? 'phone' : 'tablet'];
+  const [wave, setWave] = useState(0);
   const closed = useRef(onClosed);
   useEffect(() => {
     closed.current = onClosed;
   });
-  // What is left of their time, kept across a hold, as their pocket watch stops while held too.
+  // What is left of the wave's time, kept across a hold, as their pocket watch stops while held too.
   const left = useRef(PINNED_NOTES_MS);
+  const waves = notes === undefined ? 0 : Math.ceil(notes.length / perWave);
+  const onward = useRef(() => {});
+  useEffect(() => {
+    onward.current = () => {
+      left.current = PINNED_NOTES_MS;
+      if (wave + 1 < waves) setWave(wave + 1);
+      else closed.current();
+    };
+  });
   useEffect(() => {
     if (notes === undefined || held) return;
     const started = performance.now();
-    const timer = setTimeout(() => closed.current(), left.current);
+    const timer = setTimeout(() => onward.current(), left.current);
     return () => {
       clearTimeout(timer);
       left.current -= performance.now() - started;
     };
-  }, [notes, held]);
+  }, [notes, held, wave]);
+  const section = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (notes === undefined) return;
+    const skip = (event: PointerEvent) => {
+      if (event.target instanceof Node && section.current?.contains(event.target)) return;
+      onward.current();
+    };
+    document.addEventListener('pointerdown', skip);
+    return () => document.removeEventListener('pointerdown', skip);
+  }, [notes]);
   if (notes === undefined) return null;
   return createPortal(
     <section
+      ref={section}
       data-part="pinned-notes"
       aria-live="polite"
       {...(held && { 'data-held': true })}
@@ -98,8 +130,9 @@ export function PinnedNotes({
       onPointerLeave={() => setHeld(false)}
       onPointerDown={() => setHeld(true)}
     >
-      {notes.map((note, at) => (
-        <PinnedNote key={at} note={note} kicker={kicker} onOpen={onOpen} />
+      {notes.slice(wave * perWave, (wave + 1) * perWave).map((note, at) => (
+        // Keyed by the wave too, so each wave's watches start full.
+        <PinnedNote key={`${wave}:${at}`} note={note} kicker={kicker} onOpen={onOpen} />
       ))}
     </section>,
     document.body,

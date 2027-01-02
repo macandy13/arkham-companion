@@ -53,6 +53,7 @@ import { dragTo } from '../fixtures/drag';
 import { readNewLocation } from '../fixtures/location_pages';
 import { takeTheWounds } from '../fixtures/wounds';
 import { placeInvestigators } from '../fixtures/settings';
+import { readPinnedNotes } from '../fixtures/pinned_notes';
 
 /** Why a table skin or card style is pictured on the tablet only: it is a look, not a layout. */
 const ONE_PICTURE_PER_LOOK =
@@ -1373,11 +1374,8 @@ test(
     );
 
     await page.getByRole('button', { name: 'Next' }).click();
-    // The mythos phase's doom comes first, on a page of its own.
-    await page
-      .getByRole('dialog', { name: 'What the game did' })
-      .getByRole('button', { name: 'Done' })
-      .click();
+    // The mythos phase's doom comes first, pinned to the agenda.
+    await readPinnedNotes(page, /Mythos/, /doom/);
 
     const minion = page.getByRole('dialog', { name: 'Ghoul Minion' });
     await expect(minion.getByRole('button', { name: 'Hand over to Daisy Walker' })).toBeVisible();

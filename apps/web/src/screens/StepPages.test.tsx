@@ -580,6 +580,40 @@ describe('StepPages', () => {
       expect(screen.getByRole('complementary', { name: 'Round 2, Mythos' })).toBeTruthy();
     });
 
+    it('pins what came before an open question, the question following once the note closes', () => {
+      rolandsPanel();
+      const table = beforeUpkeep();
+      const onReadBefore = vi.fn();
+      const horrorBeforeTheQuestion: AutomaticChanges = {
+        step: 'mythos phase',
+        lines: [
+          {
+            event: 'TokensChanged',
+            text: 'Roland Banks takes 1 horror',
+            place: { kind: 'investigator', investigatorId: roland },
+          },
+        ],
+      };
+      render(
+        pagesFor(table, {
+          held: true,
+          pinned: true,
+          before: horrorBeforeTheQuestion,
+          onReadBefore,
+        }),
+      );
+      act(() => vi.advanceTimersToNextFrame());
+      const note = screen.getByRole('complementary', { name: 'Round 1, Enemy' });
+      const readWhilePinned = onReadBefore.mock.calls.length;
+
+      act(() => vi.advanceTimersByTime(PINNED_NOTES_MS));
+
+      expect(within(note).getByRole('button').textContent).toBe('Roland Banks takes 1 horror');
+      expect(screen.queryByRole('dialog')).toBeNull();
+      expect(readWhilePinned).toBe(0);
+      expect(onReadBefore).toHaveBeenCalledOnce();
+    });
+
     it('opens the page of what the game did on a tap on the note', () => {
       rolandsPanel();
       const table = beforeUpkeep();
