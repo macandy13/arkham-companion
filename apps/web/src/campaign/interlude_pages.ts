@@ -23,6 +23,12 @@ export interface InterludePage {
   readonly answers: Stretch;
   readonly question?: StepQuestion;
   readonly summary?: true;
+  /**
+   * The page's answers were given where it stands, on the page itself or on a page of its own
+   * that gave way to it (A Mind Recovered after The Custodian's question), so "Back" takes the
+   * last of them back there instead of going to the page before.
+   */
+  readonly answeredHere?: true;
 }
 
 /**
@@ -74,7 +80,7 @@ export function interludePages(
       pages.push(
         {
           changes: { from: changesUpTo(shown), to: changesUpTo(step + 1) },
-          answers: { from: asked, to: answersTo },
+          ...answersOf(asked, answersTo, true),
         },
         {
           section,
@@ -93,17 +99,29 @@ export function interludePages(
     pages.push({
       section,
       changes: { from: changesUpTo(shown), to: changesTo },
-      answers: { from: asked, to: answersTo },
+      ...answersOf(asked, answersTo, section.recorded !== undefined),
     });
     asked = answersTo;
     if (claims && !sharedLater) shown = step + 1;
   }
   pages.push({
     changes: { from: changesUpTo(shown), to: walk.changes.length },
-    answers: { from: asked, to: given },
+    ...answersOf(asked, given, true),
     ...(walk.question ? { question: walk.question } : { summary: true }),
   });
   return pages;
+}
+
+/**
+ * A page's answers, from `from` to `to`; `here` when a page without the question they answer
+ * would still have been where it was asked (`InterludePage.answeredHere`).
+ */
+function answersOf(
+  from: number,
+  to: number,
+  here: boolean,
+): Pick<InterludePage, 'answers' | 'answeredHere'> {
+  return { answers: { from, to }, ...(here && to > from && { answeredHere: true }) };
 }
 
 /** Whether `changes` record the story flag `key`. */

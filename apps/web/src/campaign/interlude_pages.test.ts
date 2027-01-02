@@ -27,12 +27,13 @@ const whereTheRelicGoes: StepQuestion = {
 
 /** What the pages show: each section's heading or "—", its changes, answers and question. */
 function outline(pages: ReturnType<typeof interludePages>) {
-  return pages.map(({ section: read, changes, answers, question, summary }) => ({
+  return pages.map(({ section: read, changes, answers, question, summary, answeredHere }) => ({
     read: read?.found.passage.heading ?? '—',
     changes: [changes.from, changes.to],
     answers: [answers.from, answers.to],
     ...(question && { asks: question.questionKey }),
     ...(summary && { summary }),
+    ...(answeredHere && { answeredHere }),
   }));
 }
 
@@ -129,6 +130,27 @@ describe('interludePages', () => {
     ]);
   });
 
+  it('asks again where A Mind Recovered stands, once answered, as its question had a page of its own', () => {
+    const walk = {
+      changes: [recorded('processWasPerfected'), recorded('remembers')],
+      stepEnds: [1, 2],
+      answerEnds: [0, 1],
+    };
+
+    const pages = interludePages(
+      [
+        section('A Mind Recovered', { step: 1, recorded: 'remembers' }),
+        section('Forever Lost', { step: 1, recorded: 'setAgainstYou' }),
+      ],
+      walk,
+    );
+
+    expect(outline(pages)).toEqual([
+      { read: 'A Mind Recovered', changes: [0, 2], answers: [0, 1], answeredHere: true },
+      { read: '—', changes: [2, 2], answers: [1, 1], summary: true },
+    ]);
+  });
+
   it('shows the check of the supplies on a page before the section those left short read', () => {
     const walk = {
       changes: [recorded('sleptWell'), recorded('provisionsCrossedOff')],
@@ -161,7 +183,7 @@ describe('interludePages', () => {
     {
       walked: 'once answered',
       walk: { changes: [recorded('hidden')], stepEnds: [1], answerEnds: [1] },
-      last: { read: '—', changes: [0, 1], answers: [0, 1], summary: true },
+      last: { read: '—', changes: [0, 1], answers: [0, 1], summary: true, answeredHere: true },
     },
   ])('has only the last page without sections, $walked', ({ walk, last }) => {
     expect(outline(interludePages([], walk))).toEqual([last]);

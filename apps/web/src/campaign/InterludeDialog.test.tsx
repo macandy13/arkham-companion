@@ -210,3 +210,45 @@ describe('InterludeDialog with two questions and no guide sections', () => {
     expect(screen.getByRole('group', { name: 'second question' })).toBeTruthy();
   });
 });
+
+describe('InterludeDialog walking through Those Held Captive (2 tablet tokens, Alejandro rescued)', () => {
+  beforeAll(async () => {
+    await initI18n('en');
+  });
+  afterEach(cleanup);
+
+  const thoseHeldCaptive = theForgottenAge.interludes?.find(
+    ({ id }) => id === interludeId('those-held-captive'),
+  );
+  const alejandroRescued: CampaignLog = {
+    ...rolandAlone,
+    chaosBag: ['tablet', 'tablet'],
+    story: { rescuedAlejandro: { kind: 'flag', value: true } },
+  };
+
+  it('asks about The Custodian again when going back from the section its answer picked', () => {
+    if (!thoseHeldCaptive) throw new Error('The Forgotten Age has no Those Held Captive.');
+    render(
+      <InterludeDialog
+        log={alejandroRescued}
+        interlude={thoseHeldCaptive}
+        storyKey="story.theForgottenAge"
+        busy={false}
+        failed={false}
+        onWrite={() => {}}
+        onLater={() => {}}
+      />,
+    );
+    const controlled = () =>
+      screen.getByRole<HTMLInputElement>('radio', { name: /an investigator controlled/ });
+
+    fireEvent.click(controlled());
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+    expect(
+      screen.getByText('Read A Mind Recovered aloud from page 28 of the campaign guide.'),
+    ).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+
+    expect(controlled().checked).toBe(true);
+  });
+});
