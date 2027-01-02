@@ -31,11 +31,15 @@ describe('PlayableCampaign.guide', () => {
     expect(resolutionsOf(id)).toEqual(expect.arrayContaining(sameAs));
   });
 
-  it('starts Shattered Aeons without a resolution where the guide sends it: Resolution 4', () => {
+  it.each([
+    ['threads-of-fate', 'R1'],
+    ['the-depths-of-yoth', 'R1'],
+    ['shattered-aeons', 'R4'],
+  ])('sends %s without a resolution where the guide does: %s', (id, target) => {
     const guide = CAMPAIGNS.find(({ textKey }) => textKey === 'theForgottenAge')?.guide;
 
-    expect(guide?.scenarios[scenarioId('shattered-aeons')]?.noResolution).toEqual({
-      sameAs: resolutionId('R4'),
+    expect(guide?.scenarios[scenarioId(id)]?.noResolution).toEqual({
+      sameAs: resolutionId(target),
     });
   });
 });

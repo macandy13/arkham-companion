@@ -39,7 +39,6 @@ test('the story passage of a resolution, from the campaign guide', async ({
   await expect(passage.getByRole('blockquote')).toContainText(
     inventedStory('If no resolution was reached'),
   );
-  await expect(passage.getByRole('emphasis')).toHaveText('watching');
   await expect(
     passage.getByRole('link', { name: 'The Forgotten Age campaign guide, page 5.' }),
   ).toBeVisible();

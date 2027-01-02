@@ -1,4 +1,5 @@
 import type { GuidePassage } from '@arkham/scenarios';
+import { mostFirst } from '@arkham/util';
 
 /**
  * One run of text on a page of a campaign guide PDF, as pdf.js reads it (`loadGuidePages`),
@@ -82,7 +83,7 @@ interface Line {
   readonly page: number;
   readonly column: number;
   readonly y: number;
-  /** The left edge of the line's column, where most of its lines start (`mostCommon`). */
+  /** The left edge of the line's column, where most of its lines start: a title sticks out to its left, an indented instruction starts to its right. */
   readonly left: number;
   readonly runs: readonly Run[];
 }
@@ -106,26 +107,18 @@ function linesOf({ page, width, items }: GuidePageText): Line[] {
     else lines.push({ column, y: run.y, runs: [run] });
   }
   const sorted = lines.map((line) => ({ ...line, runs: [...line.runs].sort((a, b) => a.x - b.x) }));
-  const left = [0, 1].map((column) =>
-    mostCommon(
-      sorted
-        .filter((line) => line.column === column)
-        .map((line) => Math.round(line.runs[0]?.x ?? 0)),
-    ),
+  const left = [0, 1].map(
+    (column) =>
+      mostFirst(
+        sorted
+          .filter((line) => line.column === column)
+          .map((line) => Math.round(line.runs[0]?.x ?? 0)),
+        (x) => x,
+      )[0],
   );
   return sorted
     .map((line) => ({ ...line, page, left: left[line.column] ?? 0 }))
     .sort((a, b) => a.column - b.column || b.y - a.y);
-}
-
-/**
- * The value `values` hold most often. A column's left edge is where most of its lines start:
- * a title sticks out to the left of it, an indented instruction starts to the right.
- */
-function mostCommon(values: readonly number[]): number {
-  const counts = new Map<number, number>();
-  for (const value of values) counts.set(value, (counts.get(value) ?? 0) + 1);
-  return [...counts].reduce((best, entry) => (entry[1] > best[1] ? entry : best), [0, 0])[0];
 }
 
 /** The bold runs a line starts with, as one text. */
