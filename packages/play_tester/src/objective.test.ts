@@ -15,10 +15,13 @@ import {
   investigatorId,
   newGame,
   PlayTable,
+  onlyCopy,
+  placeTokens,
   trait,
   whenAnInvestigatorEnters,
   whenEnemyDefeated,
   whenVictoryDisplayHolds,
+  whenTokensOnSelf,
 } from '@arkham/engine';
 import { actAdvancesOnlyByHand, actObjective, objectivePoints } from './objective';
 
@@ -237,5 +240,64 @@ describe('an act only the players advance', () => {
     },
   ])('says $act.code advances only by hand: $byHand (last act: $last)', ({ act, last, byHand }) => {
     expect(actAdvancesOnlyByHand(tableWithAct(act, last))).toBe(byHand);
+  });
+});
+
+describe('an objective on the tokens of a location', () => {
+  const mouth = instanceId('mouth');
+  /** "When there are 6 resources on the mouth, advance", as Heart of the Elders' pillars. */
+  const mouthWithPillars = blankLocation('mouth', {
+    abilities: [whenTokensOnSelf('resource', fixed(6), advanceAct())],
+  });
+  /** "[action] Spend 1 clue: Place 1 resource on the mouth", as Heart of the Elders' act 2. */
+  const openingTheMaw = blankAct('opening_the_maw', {
+    actions: [
+      {
+        cost: { spend: 'groupClues', amount: fixed(1) },
+        effects: [placeTokens(onlyCopy(cardCode('mouth')), 'resource', 1)],
+      },
+    ],
+  });
+  /** Alice in the hall, next to the mouth, with `act` current. */
+  const aliceNextToTheMouth = (act: CardStats) =>
+    PlayTable.start(
+      newGame()
+        .withLocation(hall, blankLocation('hall'), { revealed: true })
+        .withLocation(mouth, mouthWithPillars, { revealed: true })
+        .withConnection(hall, mouth)
+        .withAct(instanceId('act'), act)
+        .withAct(instanceId('next_act'), blankAct('next_act'))
+        .withInvestigator(alice, { locationId: hall }),
+    );
+
+  it('makes the mouth an objective location while the act places its resources', () => {
+    expect(actObjective(aliceNextToTheMouth(openingTheMaw))).toEqual({
+      locations: [{ code: cardCode('mouth') }],
+      enemies: [],
+    });
+  });
+
+  it('makes the mouth no objective under an act that places nothing', () => {
+    expect(actObjective(aliceNextToTheMouth(blankAct('search_for_the_pattern')))).toBeUndefined();
+  });
+
+  it('scores each resource placed on the mouth at 20', () => {
+    const table = aliceNextToTheMouth(openingTheMaw);
+    const placed = table.fork();
+    placed.play(placeTokens(mouth, 'resource', 2));
+
+    expect(objectivePoints(table, placed, [])).toBe(40);
+  });
+
+  it('leaves clues on an act that advances by its own clues to the look ahead', () => {
+    const act = instanceId('act');
+    const cluesOnTheAct = blankAct('clues_on_the_act', {
+      abilities: [whenTokensOnSelf('clue', fixed(2), advanceAct())],
+    });
+    const table = aliceNextToTheMouth(cluesOnTheAct);
+    const placed = table.fork();
+    placed.play(placeTokens(act, 'clue', 1));
+
+    expect(objectivePoints(table, placed, [])).toBe(0);
   });
 });
