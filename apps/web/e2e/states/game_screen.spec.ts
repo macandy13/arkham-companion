@@ -511,9 +511,8 @@ test('Grasping Hands failed by 2 with no token drawn in the app, its margin of f
   page,
 }) => {
   await resumeImportedGame(page, 'Grasping Hands', graspingHandsDrawnExport('Grasping Hands'));
-  // What the step did before the draw is pinned to the table first and closes by itself, once the
-  // pointer, left where the import was tapped, is off its notes.
-  await page.mouse.move(0, 0);
+  // What the step did before the draw is pinned to the table first; a tap off the notes moves on.
+  await readPinnedNotes(page, /Round 1, Investigation/);
   const decision = page.getByRole('dialog', { name: 'Test for Grasping Hands' });
 
   await decision.getByRole('radio', { name: 'Failed' }).check();
