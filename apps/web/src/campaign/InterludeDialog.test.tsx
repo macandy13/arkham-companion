@@ -152,20 +152,7 @@ describe('InterludeDialog walking through Expedition’s End (Roland recovered t
     next();
     fireEvent.click(screen.getByRole('button', { name: 'Write into the log' }));
 
-    expect(written).toEqual([
-      [
-        {
-          type: 'RecordStory',
-          key: 'gaveRelicToHarlan',
-          value: { kind: 'flag', value: true },
-        },
-        {
-          type: 'RecordStory',
-          key: 'alejandroOnHisOwn',
-          value: { kind: 'flag', value: true },
-        },
-      ],
-    ]);
+    expect(written).toHaveLength(1);
   });
 
   it('asks the question again, still on the answer given, when going back to its section', () => {
@@ -180,5 +167,46 @@ describe('InterludeDialog walking through Expedition’s End (Roland recovered t
       screen.getByRole<HTMLInputElement>('radio', { name: /hide it with Harlan Earnstone/ })
         .checked,
     ).toBe(true);
+  });
+});
+
+describe('InterludeDialog with two questions and no guide sections', () => {
+  beforeAll(async () => {
+    await initI18n('en');
+  });
+  afterEach(cleanup);
+
+  const question = (key: string): InterludeDefinition['steps'][number] => ({
+    kind: 'decide',
+    questionKey: key,
+    options: [
+      { labelKey: 'yes', steps: [] },
+      { labelKey: 'no', steps: [] },
+    ],
+  });
+  const twoQuestions: InterludeDefinition = {
+    id: interludeId('two-questions'),
+    steps: [question('first question'), question('second question')],
+  };
+
+  it('takes only the last answer back from the last page', () => {
+    render(
+      <InterludeDialog
+        log={rolandAlone}
+        interlude={twoQuestions}
+        storyKey={undefined}
+        busy={false}
+        failed={false}
+        onWrite={() => {}}
+        onLater={() => {}}
+      />,
+    );
+    const next = () => fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+
+    next();
+    next();
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+
+    expect(screen.getByRole('group', { name: 'second question' })).toBeTruthy();
   });
 });

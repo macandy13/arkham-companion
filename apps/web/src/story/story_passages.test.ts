@@ -165,7 +165,6 @@ describe('sectionsFor', () => {
 
   it.each([
     ['the-drive-south', 'gasoline', undefined, 'Out of Gas'],
-    ['the-jungle-beckons', 'gasoline', undefined, 'Out of Gas'],
     ['the-jungle-beckons', 'map', 'A Path Discovered', undefined],
     ['the-jungle-beckons', 'canteen', 'Patterns in the Stone', 'Secrets in the Stone'],
     ['those-held-captive', 'chalk', 'The Way Is Open', 'The Way Is Shut'],

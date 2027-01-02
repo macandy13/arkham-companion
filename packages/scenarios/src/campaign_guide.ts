@@ -33,7 +33,10 @@ export interface GuidePassage {
  * app walks the players through the sections one page at a time and asks the questions and
  * shows the changes of the steps up to this one right after it, the guide's "read X, then cross
  * off …" (`walkInterlude`). Where sections share a step, the first asks its question and the
- * last shows its changes, so a section the answer picks comes between them.
+ * last shows its changes, so a section the answer picks comes between them. `checksFirst`: the
+ * guide checks the supplies before the section, which those the check left short read ("cross
+ * off one provisions per investigator … for each they cannot, read Low on Rations"), so the
+ * step's changes come on a page before it.
  */
 export interface GuideSection extends GuidePassage {
   readonly when?: LogCondition;
@@ -41,6 +44,7 @@ export interface GuideSection extends GuidePassage {
   readonly atTheTable?: true;
   readonly recorded?: string;
   readonly step?: number;
+  readonly checksFirst?: true;
 }
 
 /**

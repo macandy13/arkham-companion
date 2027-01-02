@@ -1,4 +1,4 @@
-import type { StepQuestion, StepWalk } from '@arkham/engine';
+import type { ProposedChange, StepQuestion, StepWalk } from '@arkham/engine';
 import type { SectionToRead } from '../story/story_passages';
 
 /** A stretch of a list by its places, from `from` up to but without `to`. */
@@ -13,7 +13,8 @@ export interface Stretch {
  * that section. `changes` are places in `StepWalk.changes`, `answers` places in the answers
  * given: those the page's question took, which going back to the page asks again. A page without
  * a section asks a question the guide's sections only follow (A Mind Recovered or Forever Lost
- * hang on the answer), or is the last one, which lists every change before it is written
+ * hang on the answer), shows a check of the supplies the next section is read after
+ * (`GuideSection.checksFirst`), or is the last one, which lists every change before it is written
  * (`summary`).
  */
 export interface InterludePage {
@@ -29,7 +30,8 @@ export interface InterludePage {
  * `sections` lists (`sectionsFor`), each followed by the question and the changes of the steps up
  * to the one it is tied to (`GuideSection.step`), then a last page for what no section is tied
  * to. Where sections share a step, the first asks its question and the last shown shows its
- * changes; a section that a record picks (`GuideSection.recorded`) is shown once its step is
+ * changes; a section read after its step (`checksFirst`) gets a page for that step before it; a
+ * section that a record picks (`GuideSection.recorded`) is shown once its step is
  * walked and only when the step records it. While a question is open, the pages end with the one
  * asking it: what follows depends on the answer. Without sections there is only the last page,
  * which asks each question in turn, as the dialog did before there were sections.
@@ -48,14 +50,7 @@ export function interludePages(
     recorded === undefined ||
     (step !== undefined &&
       step < walked &&
-      walk.changes
-        .slice(0, changesUpTo(step + 1))
-        .some(
-          (change) =>
-            change.kind === 'command' &&
-            change.command.type === 'RecordStory' &&
-            change.command.key === recorded,
-        ));
+      recordsStory(walk.changes.slice(0, changesUpTo(step + 1)), recorded));
 
   const pages: InterludePage[] = [];
   let shown = 0;
@@ -65,7 +60,7 @@ export function interludePages(
     const claims = step !== undefined && step >= shown;
     if (claims && asking !== undefined && asking <= step) {
       pages.push({
-        ...(section.recorded === undefined && { section }),
+        ...(section.recorded === undefined && !section.checksFirst && { section }),
         changes: { from: changesUpTo(shown), to: walk.changes.length },
         answers: { from: asked, to: given },
         question: walk.question,
@@ -73,6 +68,24 @@ export function interludePages(
       return pages;
     }
     if (!shows(section)) continue;
+    if (claims && section.checksFirst) {
+      // The guide checks the supplies first and the section is read by those it left short.
+      const answersTo = answersUpTo(step + 1);
+      pages.push(
+        {
+          changes: { from: changesUpTo(shown), to: changesUpTo(step + 1) },
+          answers: { from: asked, to: answersTo },
+        },
+        {
+          section,
+          changes: { from: changesUpTo(step + 1), to: changesUpTo(step + 1) },
+          answers: { from: answersTo, to: answersTo },
+        },
+      );
+      shown = step + 1;
+      asked = answersTo;
+      continue;
+    }
     const sharedLater =
       claims && sections.slice(index + 1).some((later) => later.step === step && shows(later));
     const changesTo = claims && !sharedLater ? changesUpTo(step + 1) : changesUpTo(shown);
@@ -91,4 +104,14 @@ export function interludePages(
     ...(walk.question ? { question: walk.question } : { summary: true }),
   });
   return pages;
+}
+
+/** Whether `changes` record the story flag `key`. */
+function recordsStory(changes: readonly ProposedChange[], key: string): boolean {
+  return changes.some(
+    (change) =>
+      change.kind === 'command' &&
+      change.command.type === 'RecordStory' &&
+      change.command.key === key,
+  );
 }

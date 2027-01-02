@@ -129,6 +129,29 @@ describe('interludePages', () => {
     ]);
   });
 
+  it('shows the check of the supplies on a page before the section those left short read', () => {
+    const walk = {
+      changes: [recorded('sleptWell'), recorded('provisionsCrossedOff')],
+      stepEnds: [1, 2],
+      answerEnds: [0, 0],
+    };
+
+    const pages = interludePages(
+      [
+        section('Restful Sleep', { step: 0 }),
+        { ...section('Low on Rations', { step: 1 }), checksFirst: true },
+      ],
+      walk,
+    );
+
+    expect(outline(pages)).toEqual([
+      { read: 'Restful Sleep', changes: [0, 1], answers: [0, 0] },
+      { read: '—', changes: [1, 2], answers: [0, 0] },
+      { read: 'Low on Rations', changes: [2, 2], answers: [0, 0] },
+      { read: '—', changes: [2, 2], answers: [0, 0], summary: true },
+    ]);
+  });
+
   it.each([
     {
       walked: 'with a question open',

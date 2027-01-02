@@ -39,19 +39,22 @@ function carried(supply: (typeof supplies)[keyof typeof supplies]): LogCondition
 
 /**
  * The sections each investigator reads for themselves: their Poisoned weakness, their rations,
- * each followed by the interlude's step `step` (the medicine, the provisions crossed off).
+ * each read after the interlude's step `step` checks the supplies (the medicine, the provisions
+ * crossed off).
  */
 const poisonSpreads = (page: number, step: number): GuideSection => ({
   page,
   heading: 'The Poison Spreads',
   atTheTable: true,
   step,
+  checksFirst: true,
 });
 const lowOnRations = (page: number, step: number): GuideSection => ({
   page,
   heading: 'Low on Rations',
   atTheTable: true,
   step,
+  checksFirst: true,
 });
 /** Those with a blanket read the first, the rest the second; then the trauma of step `step`. */
 const restfulSleep = (page: number, step: number): GuideSection[] => [
@@ -167,8 +170,9 @@ export const FORGOTTEN_AGE_GUIDE: CampaignGuide = {
       { page: 17, heading: 'Out of Gas', unless: carried(supplies.gasoline), step: 0 },
     ],
     [JUNGLE_BECKONS.id]: [
-      { page: 20, heading: 'Interlude III' },
-      { page: 20, heading: 'Out of Gas', unless: carried(supplies.gasoline), step: 0 },
+      // The gasoline is crossed off after the opening; only when none was is Out of Gas read.
+      { page: 20, heading: 'Interlude III', step: 0 },
+      { page: 20, heading: 'Out of Gas', recorded: story.outOfGasInTheJungle, step: 0 },
       { page: 20, heading: 'A Path Discovered', when: carried(supplies.map), step: 1 },
       lowOnRations(20, 2),
       poisonSpreads(21, 3),

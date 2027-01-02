@@ -4,11 +4,14 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import { resolutionId, scenarioId } from '@arkham/engine';
 import { initI18n } from '../i18n';
 import { DEFAULT_SETTINGS, saveSettings } from '../settings/settings';
-import { loadGuidePages } from './guide_pdf';
-import { SectionStory, StoryPassage } from './StoryPassage';
 import type { SectionToRead } from './story_passages';
 
 vi.mock('./guide_pdf', () => ({ loadGuidePages: vi.fn() }));
+// Test files share their worker's modules (vitest.config.ts), so another file may have loaded the
+// real guide reader already: importing afresh makes sure these get the mock.
+vi.resetModules();
+const { loadGuidePages } = await import('./guide_pdf');
+const { SectionStory, StoryPassage } = await import('./StoryPassage');
 
 const forgottenAgeGuide =
   'https://cdn.svc.asmodee.net/production-fantasyflightgames/uploads/2026/09/ahc73_campaign_guide_v2-compressed.pdf';

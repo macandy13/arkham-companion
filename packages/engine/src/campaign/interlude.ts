@@ -125,7 +125,7 @@ export function proposeInterlude(
 /**
  * `proposeInterlude` step by step, for the app to walk the players through an interlude in the
  * guide's order, each question and change right after the story section that leads to it
- * (`GuideSection.then`): the changes of the steps walked so far, where each top-level step ends
+ * (`GuideSection.step`): the changes of the steps walked so far, where each top-level step ends
  * in them, and the question that stops the walk, if one does. Its changes are
  * `proposeInterlude`'s once every question is answered, and the changes before a question are
  * the ones it will keep, as no step reads a later answer. Throws as `proposeInterlude`.

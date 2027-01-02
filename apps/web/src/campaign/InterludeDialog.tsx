@@ -71,14 +71,16 @@ export function InterludeDialog({
     setPicks(new Map());
     setShopPicks(new Map());
   };
+  // The last page, without a section, asks each question no section leads to in turn.
+  const lastPageAnswered =
+    at >= pages.length - 1 && page.section === undefined && page.answers.to > page.answers.from;
   const back = () => {
     const before = pages[at - 1];
-    // The last page asks its questions in turn, so Back there takes the last answer back.
-    const own =
-      page.section === undefined && page.answers.to > page.answers.from ? page : undefined;
-    const reasked = own ?? before;
-    if (reasked && reasked.answers.to > reasked.answers.from)
-      answer(answers.slice(0, reasked.answers.from), answers[reasked.answers.from]);
+    // Back on the last page takes its last answer back, as the dialog did before sections.
+    const own = lastPageAnswered;
+    if (own) answer(answers.slice(0, -1), answers.at(-1));
+    else if (before && before.answers.to > before.answers.from)
+      answer(answers.slice(0, before.answers.from), answers[before.answers.from]);
     if (!own) setAt(at - 1);
   };
 
@@ -144,7 +146,7 @@ export function InterludeDialog({
         )}
         {failed && <p role="alert">{t('resolution.failed')}</p>}
         <footer>
-          {at === 0 && !(page.section === undefined && page.answers.to > page.answers.from) ? (
+          {at === 0 && !lastPageAnswered ? (
             <button type="button" onClick={onLater}>
               {t('resolution.later')}
             </button>
