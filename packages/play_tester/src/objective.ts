@@ -3,6 +3,7 @@ import {
   cardsInZones,
   currentCard,
   enemiesMatching,
+  isRemembered,
   locationOfCard,
   locationsMatching,
   matchesStats,
@@ -53,7 +54,7 @@ export function actObjective(table: PlayTable): ActObjective | undefined {
     }
   }
   if (resigningAdvancesAct(table)) locations.push(...resignLocations(table));
-  locations.push(...tokenObjectiveLocations(table));
+  locations.push(...tokenObjectiveLocations(table), ...factObjectiveLocations(table));
   return locations.length + enemies.length > 0 ? { locations, enemies } : undefined;
 }
 
@@ -179,7 +180,14 @@ const DEFEAT_HITS = 5;
  * On 240 realistic games of seed 5 they took Easy and Standard wins from 25 to 45 of 200; double
  * (20, -12) won 38 and half (5, -3) 30.
  */
-const OBJECTIVE_POINTS = { hit: 10, move: -6, escape: 100, uncovered: 50, token: 20 } as const;
+const OBJECTIVE_POINTS = {
+  hit: 10,
+  move: -6,
+  escape: 100,
+  uncovered: 50,
+  token: 20,
+  fact: 50,
+} as const;
 
 /**
  * The points for the way `after` moved towards the objective of `before`'s act, with the `events`
@@ -197,7 +205,9 @@ export function objectivePoints(
   after: PlayTable,
   events: readonly Event[],
 ): number {
-  const tokens = OBJECTIVE_POINTS.token * (objectiveTokens(after) - objectiveTokens(before));
+  const tokens =
+    OBJECTIVE_POINTS.token * (objectiveTokens(after) - objectiveTokens(before)) +
+    OBJECTIVE_POINTS.fact * (missingFacts(before).length - missingFacts(after, before).length);
   const objective = actObjective(before);
   if (!objective) return tokens;
   const targetsBefore = objectiveEnemies(before, objective);
@@ -286,6 +296,70 @@ function tokenObjectiveLocations(table: PlayTable): CardFilter[] {
   return tokenObjectiveHolders(table).flatMap(({ card, token }) =>
     card !== act && placed.has(token) ? [{ code: card.code }] : [],
   );
+}
+
+/**
+ * The facts the current act on `table` advances on once the table remembers them ("Remember that
+ * you found the process", The City of Archives' act 2 tasks: a `remembered` window whose
+ * condition counts them) and that it doesn't remember yet; the act is `actOf`'s, by default
+ * `table`'s own.
+ */
+function missingFacts(table: PlayTable, actOf: PlayTable = table): string[] {
+  // Read off `actOf`'s act, so a look ahead that advances the act isn't charged the next act's
+  // facts as missing.
+  const act = currentCard(actOf.state, 'act');
+  const abilities = act ? (table.ctx.cards.get(act.code)?.abilities ?? []) : [];
+  const facts = abilities.flatMap(({ window, condition, effects }) =>
+    window.on === 'remembered' &&
+    condition !== undefined &&
+    effects.some((effect) => effect.type === 'Advance' && effect.deck === 'act')
+      ? factsAskedBy(condition)
+      : [],
+  );
+  return [...new Set(facts)].filter((fact) => !isRemembered(table.state.meta, fact));
+}
+
+/** The facts `condition`, or one it combines, counts (`rememberedOf`). */
+function factsAskedBy(condition: AbilityCondition): string[] {
+  switch (condition.kind) {
+    case 'valueOf':
+      return condition.value.kind === 'remembered' ? [...condition.value.facts] : [];
+    case 'allOf':
+    case 'anyOf':
+    case 'atLeastOf':
+      return condition.conditions.flatMap(factsAskedBy);
+    default:
+      return [];
+  }
+}
+
+/**
+ * The locations whose own action lets the table remember a fact the act still waits for
+ * (`missingFacts`): the Great Library's "found the process", the Interview Room's parley.
+ */
+function factObjectiveLocations(table: PlayTable): CardFilter[] {
+  const missing = missingFacts(table);
+  if (missing.length === 0) return [];
+  return locationActions(table)
+    .filter(({ action }) => remindersIn(action.effects).some((text) => missing.includes(text)))
+    .map(({ code }) => ({ code }));
+}
+
+/**
+ * The reminder texts anywhere in `value`: a fact is remembered deep inside an action's effects (a
+ * skill test's `onPass`, a choice's option), whose shapes are too many to list one by one.
+ */
+function remindersIn(value: unknown): string[] {
+  if (Array.isArray(value)) return value.flatMap(remindersIn);
+  if (typeof value !== 'object' || value === null) return [];
+  const own =
+    'type' in value &&
+    value.type === 'AddReminder' &&
+    'text' in value &&
+    typeof value.text === 'string'
+      ? [value.text]
+      : [];
+  return [...own, ...Object.values(value).flatMap(remindersIn)];
 }
 
 /** The enemies in play on `table` that the objective asks to defeat. */
