@@ -1,0 +1,15 @@
+{
+  "head": "4a115fad2f509bf34021e76389c11c14ce83ddbd",
+  "behaviours": [
+    {
+      "texts": [],
+      "test": "campaign_story.spec.ts › the story passage of a resolution from the campaign guide",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-screenshot_shots_campaign_story.spec.ts_the-story-passage-of-a-resolution-from-the-campaign-guide.png",
+        "after": "after-golden-screenshot_shots_campaign_story.spec.ts_the-story-passage-of-a-resolution-from-the-campaign-guide.png"
+      },
+      "phone": {}
+    }
+  ]
+}
